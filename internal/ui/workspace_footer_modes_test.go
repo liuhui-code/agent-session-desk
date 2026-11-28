@@ -50,12 +50,12 @@ func TestWorkspaceCuratedFooterUsesDimRolesAndActualSelectionContext(t *testing.
 		}
 		m.sidebarMode = "grouped"
 		m.cursor = -1
-		if plain = ansi.Strip(m.renderManagementFooter()); !strings.Contains(plain, "Tab Collapse") {
-			t.Fatal("expanded group context missing")
+		if plain = ansi.Strip(m.renderManagementFooter()); strings.Contains(plain, "Collapse") || strings.Contains(plain, "Expand") || strings.Contains(plain, "Tab") {
+			t.Fatal("expanded group retained a fold hint")
 		}
 		m.sidebarCollapsed = true
-		if plain = ansi.Strip(m.renderManagementFooter()); !strings.Contains(plain, "Tab Expand") {
-			t.Fatal("collapsed group context missing")
+		if plain = ansi.Strip(m.renderManagementFooter()); strings.Contains(plain, "Expand") || strings.Contains(plain, "Collapse") || strings.Contains(plain, "Tab") {
+			t.Fatal("collapsed group retained a fold hint")
 		}
 		m.sidebarMode = "flat"
 		m.sessions = nil

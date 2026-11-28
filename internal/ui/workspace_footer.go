@@ -20,13 +20,7 @@ func (m *Model) managementFooterHints() (primary, secondary []footerHint) {
 		return []footerHint{{m.keyLabel("management", "help"), "Help"}, {m.keyLabel("workspace", "toggle_focus"), "Focus"}}, nil
 	}
 	group := m.sidebarGroupSelected()
-	if group {
-		label := "Collapse"
-		if m.groupCollapsed(m.selectedGroup().ID) {
-			label = "Expand"
-		}
-		primary = append(primary, footerHint{"Enter", label})
-	} else if selected, ok := m.selected(); ok && selected.TerminalState == session.TerminalAvailable {
+	if selected, ok := m.selected(); !group && ok && selected.TerminalState == session.TerminalAvailable {
 		primary = append(primary, footerHint{"Enter", "Open"})
 	}
 	primary = append(primary, footerHint{"n", "New"})

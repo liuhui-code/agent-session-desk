@@ -50,12 +50,12 @@ func TestWorkspaceFooterContextMatchesSelectedGroupAndUnavailableSession(t *test
 	m.sidebarMode = "grouped"
 	m.cursor = -1
 	footer := ansi.Strip(m.renderManagementFooter())
-	if !strings.Contains(footer, "Collapse") || strings.Contains(footer, "Open") {
-		t.Fatalf("group footer advertises terminal open: %s", footer)
+	if strings.Contains(footer, "Collapse") || strings.Contains(footer, "Expand") || strings.Contains(footer, "Open") || !strings.Contains(footer, "New") {
+		t.Fatalf("group footer has an unwanted fold/open hint or lost New: %s", footer)
 	}
 	m.sidebarCollapsed = true
-	if footer = ansi.Strip(m.renderManagementFooter()); !strings.Contains(footer, "Expand") {
-		t.Fatalf("collapsed group action not reflected: %s", footer)
+	if footer = ansi.Strip(m.renderManagementFooter()); strings.Contains(footer, "Expand") || strings.Contains(footer, "Collapse") || strings.Contains(footer, "Open") {
+		t.Fatalf("collapsed group has unwanted action hint: %s", footer)
 	}
 	m.sessions = sampleSessions()
 	m.cursor = 0

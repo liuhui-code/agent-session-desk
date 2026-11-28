@@ -1,0 +1,7 @@
+--- FAIL: TestWorkspaceCuratedFooterUsesDimRolesAndActualSelectionContext (0.00s)
+    workspace_footer_modes_test.go:54: expanded group retained a fold hint
+--- FAIL: TestWorkspaceFooterContextMatchesSelectedGroupAndUnavailableSession (0.00s)
+    workspace_footer_test.go:54: group footer has an unwanted fold/open hint or lost New: Navigation:  Enter  Collapse  n  New  F2  Rename     ↑↓ Select │ Alt+J/K Sessions │ F6 Terminal │ ? Help │ / Search │ S Settings │ Alt+V Grouped/Flat │ q Quit
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.173s
+FAIL

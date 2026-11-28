@@ -15,11 +15,7 @@ import (
 func (m *Model) curatedFooterHints() []footerHint {
 	var hints []footerHint
 	if m.sidebarGroupSelected() {
-		action := "Collapse"
-		if m.groupCollapsed(m.selectedGroup().ID) {
-			action = "Expand"
-		}
-		hints = append(hints, footerHint{"Tab", action}, footerHint{"n", "New"}, footerHint{"r", "Rename"})
+		hints = append(hints, footerHint{"n", "New"}, footerHint{"r", "Rename"})
 	} else if selected, ok := m.selected(); ok {
 		if selected.TerminalState == session.TerminalAvailable {
 			hints = append(hints, footerHint{"Enter", "Open"})
