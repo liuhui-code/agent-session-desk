@@ -24,7 +24,7 @@ $records = [Collections.Generic.List[object]]::new()
 $failure = $null
 $nativePassed = 0
 $sourceBefore = $null
-$trackedEnvironment = @('GOFLAGS', 'CGO_ENABLED', 'ASD_PSMUX_TEST_BINARY', 'ASD_PSMUX_TEST_SHA256', 'ASD_FIXTURE_TEST_BINARY', 'ASD_PRODUCT_TEST_BINARY', 'ASD_NATIVE_EVIDENCE_DIR')
+$trackedEnvironment = @('GOFLAGS', 'CGO_ENABLED', 'ASD_PSMUX_TEST_BINARY', 'ASD_PSMUX_TEST_SHA256', 'ASD_FIXTURE_TEST_BINARY', 'ASD_PRODUCT_TEST_BINARY', 'ASD_NATIVE_EVIDENCE_DIR', 'ASD_SHELL_TEST_BINARY')
 $savedEnvironment = @{}
 foreach ($name in $trackedEnvironment) {
     $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
@@ -89,6 +89,7 @@ try {
     $env:ASD_FIXTURE_TEST_BINARY = $fixture
     $env:ASD_PRODUCT_TEST_BINARY = $product
     $env:ASD_NATIVE_EVIDENCE_DIR = $nativeEvidence
+    $env:ASD_SHELL_TEST_BINARY = (Get-Command pwsh).Source
     Invoke-Recorded 'native' 'go' @('test', '-count=1', '-timeout=8m', '-json', '-run', '^TestWindowsPsmuxNative', './internal/backend')
     $events = @(Get-Content -LiteralPath (Join-Path $evidence 'native.stdout') | ForEach-Object { $_ | ConvertFrom-Json })
     $testEvents = @($events | Where-Object { $_.PSObject.Properties.Name -contains 'Test' -and $_.Test -like 'TestWindowsPsmuxNative*' })
