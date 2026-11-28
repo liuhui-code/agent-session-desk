@@ -1,8 +1,8 @@
-# Windows 便携开发预发布（Alpha 2 候选）
+# Windows 便携预发布（Alpha 2）
 
 完整解压新 ZIP 到一个可写的新目录，双击 **Start.cmd**。包内已附独立 Windows Terminal 与固定终端后台，不需要 WSL、Go、PowerShell 7 或单独安装 psmux；本轮实际环境和限制以发行验证报告为准。不要覆盖正在使用的旧安装目录。
 
-首次打开是英文空工作区，管理模式按 `n` 新建普通系统 PowerShell；之后新建沿用最近成功配置，`N` 显式填写自定义 Agent 的程序、参数、目录和环境。`Alt+J/K` 切换会话，`F6` 切换管理／终端焦点，`Ctrl+S` 显隐侧栏。宿主自带“＋”打开英文标题 `Terminal` 的普通 PowerShell，它不会登记为工作台 Session。
+首次打开是英文空工作区，管理模式按 `n` 新建普通系统 PowerShell；之后新建沿用最近成功配置，`N` 显式填写自定义 Agent 的程序、参数、目录和环境。`Alt+J/K` 切换会话，`Alt+1～9` 按当前已打开视图的位置直达，`F6` 切换管理／终端焦点，`Ctrl+S` 显隐侧栏。宿主自带“＋”打开英文标题 `Terminal` 的普通 PowerShell，它不会登记为工作台 Session。
 
 关闭工作台保留后台 Run；再次双击 Start.cmd 接回同一安装目录的会话。电脑重启或 Agent 已退出后，恢复会话配置与恢复 Agent 对话是不同操作；对话恢复需 Agent 声明和明确恢复操作。
 
@@ -25,6 +25,18 @@
 ```
 
 桌宠默认关闭，显式 `--pet` 开启；重复启动只定位原工作台，若要改变启动参数先正常退出 UI 再重开。退出 UI 不等于停止 Agent；停止只对已确认的目标操作。
+
+## 新增快捷操作与范围读取
+
+`F7` 打开指令片段库，先预览再粘贴，不自动追加 Enter。文件配置和原终端提交边界见仓库 docs/SNIPPETS.md。`Alt+1～9` 与 F7 均可通过 metadata.sqlite3 同目录的 keybindings.toml 重绑／禁用；新增的 workspace.tab_1～tab_9 参与原冲突检查，已有自定义 Alt+数字冲突时须明确改绑或禁用对应动作。
+
+CLI 支持读取其他会话的当前屏幕与有界回滚范围：
+
+```powershell
+.\asd.cmd read --start-line -200 --end-line 20 SESSION_ID
+```
+
+替换为 list 返回的完整 Session ID；起止同时必填，两端包含，屏幕顶部为 0，负数为已保留历史。单次最多 2000 行／64 KiB；范围由当前屏幕决定，不是增量游标。无新输出时仍能读取已有文本，原默认 read --lines N 保持兼容。完整字段和范围／快照内部行号的区别见仓库 docs/AGENT_API.md。
 
 ## 更新与回退
 

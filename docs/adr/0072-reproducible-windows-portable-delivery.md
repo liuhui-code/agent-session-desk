@@ -23,3 +23,5 @@ ZIP 与独立 exe／asd-update.json／manifest／SHA256SUMS 共用同一程序�
 按 TDD 保存入口切换／回退、错误哈希／未决 intent、移动宿主／链接逃逸、英文空工作区配置与 ZIP 越界的失败／复验。实际 Windows 新目录首开、普通 shell、重开、升级／回退另存[报告](../testing/results/2026-11-28-windows-portable-delivery.md)，不拿跨编译或模型替代原生流程。
 
 Context7 已核对 [Terminal portable settings 实现](https://github.com/microsoft/terminal/blob/v1.25.3131.0/src/cascadia/TerminalSettingsModel/FileUtils.cpp)、defaultProfile／new-tab profile；[官方外观设置](https://learn.microsoft.com/en-us/windows/terminal/customize-settings/appearance)规定 language。GitHub 官方固定 [Terminal 发行](https://github.com/microsoft/terminal/releases/tag/v1.25.3131.0)资产 digest 与实际下载哈希一致；许可原文保留在 third_party/windows-terminal/LICENSE。原创整体许可、完整依赖审计、全新无开发工具 Windows／其他版本、真实 Agent、完整资源与发布接受仍开放。
+
+2026-11-28 用户明确授权 push 与公开可用版本；本轮沿用既定打包／固定依赖合同，重建包含 ADR-0074/0075/0076 的 Alpha 2，替换原未公开草稿附件。构建、实机、公开下载和在线更新分别留证，见[正式发布报告](../testing/results/2026-11-28-alpha2-public-release.md)；不提升稳定版或完整兼容接受。
