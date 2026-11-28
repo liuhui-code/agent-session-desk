@@ -1,0 +1,165 @@
+{
+    "terminal_replays":  0,
+    "events":  [
+                   {
+                       "at":  "2026-11-28T15:44:46.3609239Z",
+                       "name":  "management navigation before opening B"
+                   },
+                   {
+                       "at":  "2026-11-28T15:44:46.7043976Z",
+                       "name":  "reopened original B explicitly from sidebar"
+                   },
+                   {
+                       "at":  "2026-11-28T15:44:46.9725897Z",
+                       "name":  "Alt1 reopened A"
+                   },
+                   {
+                       "at":  "2026-11-28T15:44:47.0059781Z",
+                       "name":  "Alt2 reopened B"
+                   },
+                   {
+                       "at":  "2026-11-28T15:44:47.2893606Z",
+                       "name":  "original two Run and process identities retained"
+                   },
+                   {
+                       "at":  "2026-11-28T15:44:47.4760762Z",
+                       "name":  "native plus ordinary Terminal"
+                   },
+                   {
+                       "at":  "2026-11-28T15:44:47.5659279Z",
+                       "name":  "only original host tab remains"
+                   },
+                   {
+                       "at":  "2026-11-28T15:44:47.6733065Z",
+                       "name":  "management quit available"
+                   },
+                   {
+                       "at":  "2026-11-28T15:44:47.8500445Z",
+                       "name":  "normal UI and host exit"
+                   }
+               ],
+    "forced_hosts":  0,
+    "controller":  "5.1.19041.6456",
+    "clipboard_apis":  0,
+    "result":  "passed",
+    "after_close":  {
+                        "value":  [
+                                      {
+                                          "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                                          "run_id":  "c980b2bd3883621f7b6c878542466238",
+                                          "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                                          "title":  "Release A",
+                                          "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                          "terminal_state":  "available"
+                                      },
+                                      {
+                                          "session_id":  "3f29e6f2696a840a78fa8c4680d76def",
+                                          "run_id":  "384d3f01c5473dc415db0ddcae50cb50",
+                                          "backend_id":  "asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50",
+                                          "title":  "Release B",
+                                          "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                          "terminal_state":  "available"
+                                      }
+                                  ],
+                        "Count":  2
+                    },
+    "cancel_cycles":  0,
+    "tree":  [
+
+             ],
+    "fixture_identities":  [
+
+                           ],
+    "range_reads":  [
+
+                    ],
+    "memory":  [
+
+               ],
+    "before_document":  "Agent Session Desk                                                                                                                                        \r\n  ▾ My Sessions (2)         {\"event\":\"started\",\"pid\":7092,\"args\":[\"RELEASE_A_READY\"],\"cwd\":\"C:\\\\Users\\\\liu xun                          \r\n                            sktop\\\\projectA\",\"env\":{}}                                                                                  \r\n  ┃ Release A ●           │ CLI fixture · 中文 · é · 🧪 — type exit to end                                                              \r\n                          │ RELEASE_DRAFT_A                                                                                             \r\n    Release B ●           │ {\"event\":\"input\",\"text\":\"RELEASE_DRAFT_A\"}                                                                  \r\n                          │ RELEASE_SNIPPET                                                                                             \r\n                          │ {\"event\":\"input\",\"text\":\"RELEASE_SNIPPET\"}                                                                  \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                                                                                                                                        \r\n  No open tab at this position                                                                                                         ",
+    "managers":  [
+
+                 ],
+    "private_image_count":  0,
+    "calls":  [
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[\n  {\n    \"session_id\": \"a0213dad872a77f67e225f51694b6e2c\",\n    \"run_id\": \"c980b2bd3883621f7b6c878542466238\",\n    \"backend_id\": \"asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238\",\n    \"title\": \"Release A\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  },\n  {\n    \"session_id\": \"3f29e6f2696a840a78fa8c4680d76def\",\n    \"run_id\": \"384d3f01c5473dc415db0ddcae50cb50\",\n    \"backend_id\": \"asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50\",\n    \"title\": \"Release B\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  }\n]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[\n  {\n    \"session_id\": \"a0213dad872a77f67e225f51694b6e2c\",\n    \"run_id\": \"c980b2bd3883621f7b6c878542466238\",\n    \"backend_id\": \"asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238\",\n    \"title\": \"Release A\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  },\n  {\n    \"session_id\": \"3f29e6f2696a840a78fa8c4680d76def\",\n    \"run_id\": \"384d3f01c5473dc415db0ddcae50cb50\",\n    \"backend_id\": \"asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50\",\n    \"title\": \"Release B\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  }\n]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "stop",
+                                   "a0213dad872a77f67e225f51694b6e2c"
+                               ],
+                      "stdout":  "{\n  \"session_id\": \"a0213dad872a77f67e225f51694b6e2c\",\n  \"run_id\": \"c980b2bd3883621f7b6c878542466238\",\n  \"result\": \"backend_session_stopped\"\n}",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "stop",
+                                   "3f29e6f2696a840a78fa8c4680d76def"
+                               ],
+                      "stdout":  "{\n  \"session_id\": \"3f29e6f2696a840a78fa8c4680d76def\",\n  \"run_id\": \"384d3f01c5473dc415db0ddcae50cb50\",\n  \"result\": \"backend_session_stopped\"\n}",
+                      "exit":  0
+                  }
+              ],
+    "original_runs":  [
+                          {
+                              "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                              "run_id":  "c980b2bd3883621f7b6c878542466238",
+                              "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                              "title":  "Release A",
+                              "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                              "terminal_state":  "available"
+                          },
+                          {
+                              "session_id":  "3f29e6f2696a840a78fa8c4680d76def",
+                              "run_id":  "384d3f01c5473dc415db0ddcae50cb50",
+                              "backend_id":  "asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50",
+                              "title":  "Release B",
+                              "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                              "terminal_state":  "available"
+                          }
+                      ],
+    "after_reopen":  {
+                         "value":  [
+                                       {
+                                           "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                                           "run_id":  "c980b2bd3883621f7b6c878542466238",
+                                           "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                                           "title":  "Release A",
+                                           "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                           "terminal_state":  "available"
+                                       },
+                                       {
+                                           "session_id":  "3f29e6f2696a840a78fa8c4680d76def",
+                                           "run_id":  "384d3f01c5473dc415db0ddcae50cb50",
+                                           "backend_id":  "asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50",
+                                           "title":  "Release B",
+                                           "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                           "terminal_state":  "available"
+                                       }
+                                   ],
+                         "Count":  2
+                     },
+    "normal_ui_exits":  1,
+    "forced_products":  0,
+    "fixtures_ended":  2,
+    "manager":  {
+                    "pid":  18104,
+                    "filetime":  "134403540343512482",
+                    "image":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\package\\asd.exe"
+                }
+}

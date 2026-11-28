@@ -1,0 +1,86 @@
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	﻿2026-11-28T15:31:10.8778450Z ##[group]Run $binary = ./tools/ci/install-psmux.ps1
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:31:10.8778960Z ^[[36;1m$binary = ./tools/ci/install-psmux.ps1^[[0m
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:31:10.8779323Z ^[[36;1m./tools/ci/windows.ps1 -PsmuxBinary $binary^[[0m
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:31:10.9352388Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:31:10.9352938Z env:
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:31:10.9353195Z   GOTOOLCHAIN: local
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:31:10.9353470Z ##[endgroup]
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:31:12.7733307Z psmux-version : exit 0 (28 ms)
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:31:12.8024456Z go-version : exit 0 (27 ms)
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:31:13.2794116Z modules : exit 0 (475 ms)
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:34:14.3742392Z unit : exit 0 (181092 ms)
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:28.5687632Z race : exit 0 (194190 ms)
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:38.5104750Z vet : exit 0 (9940 ms)
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:39.4391102Z catalog : exit 1 (927 ms)
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:39.4416031Z ERROR: generated file missing or stale: docs\testing\COVERAGE.md
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:39.4644699Z Windows verification failed: catalog failed with exit code 1
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:39.8672067Z ^[[31;1mException: ^[[0mD:\a\agent-session-desk\agent-session-desk\tools\ci\windows.ps1:146^[[0m
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:39.8672828Z ^[[31;1m^[[0m^[[36;1mLine |^[[0m
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:39.8673355Z ^[[31;1m^[[0m^[[36;1m^[[36;1m 146 | ^[[0m if ($null -ne $failure) { ^[[36;1mthrow $failure^[[0m }^[[0m
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:39.8674010Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m     | ^[[31;1m                           ~~~~~~~~~~~~~~^[[0m
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:39.8674729Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m^[[31;1m^[[31;1m^[[36;1m     | ^[[31;1mcatalog failed with exit code 1^[[0m
+Native contracts and resources (Windows Server 2025)	Run native Windows checks with pinned psmux	2026-11-28T15:37:39.8922200Z ##[error]Process completed with exit code 1.
+Go checks (Linux)	Verify source and tests	﻿2026-11-28T15:30:54.1877274Z ##[group]Run go mod verify
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1877675Z ^[[36;1mgo mod verify^[[0m
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1877959Z ^[[36;1mgo test -count=1 -timeout=5m ./...^[[0m
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1878317Z ^[[36;1mgo test -race -count=1 -timeout=5m ./...^[[0m
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1878631Z ^[[36;1mgo vet ./...^[[0m
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1878936Z ^[[36;1mpython3 -B tools/test_catalog.py check --generated^[[0m
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1879318Z ^[[36;1mpython3 -B tools/ci/check_source_limits.py^[[0m
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1880057Z ^[[36;1mpython3 -B -m unittest discover -s tools/ci -p 'test_*.py' -v^[[0m
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1928833Z shell: /usr/bin/bash -e {0}
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1929124Z env:
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1929329Z   GOTOOLCHAIN: local
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1929921Z   GOFLAGS: -mod=readonly
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:54.1930158Z ##[endgroup]
+Go checks (Linux)	Verify source and tests	2026-11-28T15:30:55.3214760Z all modules verified
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:03.1770867Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd	[no test files]
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:03.2955957Z ok  	github.com/liuhui-code/agent-session-desk/cmd/asd-fixture	0.119s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:03.3010322Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd-launch	[no test files]
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:03.3380617Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd-pet	[no test files]
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:03.3437847Z ok  	github.com/liuhui-code/agent-session-desk/internal/appearance	0.010s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.8853237Z ok  	github.com/liuhui-code/agent-session-desk/internal/backend	2.544s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.8872184Z ok  	github.com/liuhui-code/agent-session-desk/internal/cli	1.084s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.8883597Z ok  	github.com/liuhui-code/agent-session-desk/internal/config	0.226s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.8884712Z ok  	github.com/liuhui-code/agent-session-desk/internal/diagnostics	0.017s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.8885787Z ok  	github.com/liuhui-code/agent-session-desk/internal/document	0.010s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.8886910Z ?   	github.com/liuhui-code/agent-session-desk/internal/hotkey	[no test files]
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.8888002Z ok  	github.com/liuhui-code/agent-session-desk/internal/instance	0.005s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.8889080Z ok  	github.com/liuhui-code/agent-session-desk/internal/keybindings	0.010s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.9781540Z ok  	github.com/liuhui-code/agent-session-desk/internal/manager	0.943s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:05.9800269Z ok  	github.com/liuhui-code/agent-session-desk/internal/pathsuggest	0.009s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:07.0144420Z ok  	github.com/liuhui-code/agent-session-desk/internal/pet	1.915s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:07.0153719Z ok  	github.com/liuhui-code/agent-session-desk/internal/recovery	0.005s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:07.0155599Z ok  	github.com/liuhui-code/agent-session-desk/internal/release	0.011s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:07.0157245Z ok  	github.com/liuhui-code/agent-session-desk/internal/session	0.006s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:07.0158643Z ok  	github.com/liuhui-code/agent-session-desk/internal/snippets	0.013s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:17.3240974Z ok  	github.com/liuhui-code/agent-session-desk/internal/store	11.203s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:17.3241707Z ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	0.547s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:18.9864656Z ok  	github.com/liuhui-code/agent-session-desk/internal/ui	9.390s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:18.9865588Z ok  	github.com/liuhui-code/agent-session-desk/internal/updater	0.123s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:24.4970394Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd	[no test files]
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:25.6340130Z ok  	github.com/liuhui-code/agent-session-desk/cmd/asd-fixture	1.136s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:25.6341501Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd-launch	[no test files]
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:25.6358195Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd-pet	[no test files]
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:25.6537509Z ok  	github.com/liuhui-code/agent-session-desk/internal/appearance	1.017s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:34.2210796Z ok  	github.com/liuhui-code/agent-session-desk/internal/backend	9.163s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:36.7012741Z ok  	github.com/liuhui-code/agent-session-desk/internal/cli	8.639s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:36.7014246Z ok  	github.com/liuhui-code/agent-session-desk/internal/config	1.775s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:36.7016436Z ok  	github.com/liuhui-code/agent-session-desk/internal/diagnostics	1.039s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:36.7018013Z ok  	github.com/liuhui-code/agent-session-desk/internal/document	1.021s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:36.7019116Z ?   	github.com/liuhui-code/agent-session-desk/internal/hotkey	[no test files]
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:36.7020483Z ok  	github.com/liuhui-code/agent-session-desk/internal/instance	1.016s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:36.7021625Z ok  	github.com/liuhui-code/agent-session-desk/internal/keybindings	1.020s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:42.2145195Z ok  	github.com/liuhui-code/agent-session-desk/internal/manager	10.108s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:42.2170377Z ok  	github.com/liuhui-code/agent-session-desk/internal/pathsuggest	1.025s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:56.8775229Z ok  	github.com/liuhui-code/agent-session-desk/internal/pet	23.258s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:56.8776248Z ok  	github.com/liuhui-code/agent-session-desk/internal/recovery	1.027s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:56.8777147Z ok  	github.com/liuhui-code/agent-session-desk/internal/release	1.038s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:56.8778063Z ok  	github.com/liuhui-code/agent-session-desk/internal/session	1.026s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:31:56.8778938Z ok  	github.com/liuhui-code/agent-session-desk/internal/snippets	1.049s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:32:53.5112858Z ok  	github.com/liuhui-code/agent-session-desk/internal/store	76.190s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:32:53.5113580Z ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	1.717s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:32:53.5114217Z ok  	github.com/liuhui-code/agent-session-desk/internal/ui	41.156s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:32:53.5114814Z ok  	github.com/liuhui-code/agent-session-desk/internal/updater	1.293s
+Go checks (Linux)	Verify source and tests	2026-11-28T15:32:54.7616131Z ERROR: generated file missing or stale: docs/testing/COVERAGE.md
+Go checks (Linux)	Verify source and tests	2026-11-28T15:32:54.7693970Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,56 @@
+{
+    "terminal_replays":  0,
+    "events":  [
+
+               ],
+    "forced_hosts":  0,
+    "controller":  "5.1.19041.6456",
+    "clipboard_apis":  0,
+    "result":  "failed",
+    "error":  "使用“3”个参数调用“FindText”时发生异常:“”",
+    "cancel_cycles":  0,
+    "tree":  [
+
+             ],
+    "fixture_identities":  [
+
+                           ],
+    "range_reads":  [
+
+                    ],
+    "memory":  [
+
+               ],
+    "before_document":  "Agent Session Desk                                                                                                                                        \r\n  ▾ My Sessions (2)         {\"event\":\"started\",\"pid\":7092,\"args\":[\"RELEASE_A_READY\"],\"cwd\":\"C:\\\\Users\\\\liu xun                          \r\n                            sktop\\\\projectA\",\"env\":{}}                                                                                  \r\n  ┃ Release A ●           │ CLI fixture · 中文 · é · 🧪 — type exit to end                                                              \r\n                          │ RELEASE_DRAFT_A                                                                                             \r\n    Release B ●           │ {\"event\":\"input\",\"text\":\"RELEASE_DRAFT_A\"}                                                                  \r\n                          │ RELEASE_SNIPPET                                                                                             \r\n                          │ {\"event\":\"input\",\"text\":\"RELEASE_SNIPPET\"}                                                                  \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                                                                                                                                        \r\n  No open tab at this position                                                                                                         ",
+    "managers":  [
+
+                 ],
+    "calls":  [
+
+              ],
+    "original_runs":  [
+                          {
+                              "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                              "run_id":  "c980b2bd3883621f7b6c878542466238",
+                              "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                              "title":  "Release A",
+                              "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                              "terminal_state":  "available"
+                          },
+                          {
+                              "session_id":  "3f29e6f2696a840a78fa8c4680d76def",
+                              "run_id":  "384d3f01c5473dc415db0ddcae50cb50",
+                              "backend_id":  "asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50",
+                              "title":  "Release B",
+                              "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                              "terminal_state":  "available"
+                          }
+                      ],
+    "stack":  "在 \u003cScriptBlock\u003e、\u003c无文件\u003e 中: 第 70 行\r\n在 \u003cScriptBlock\u003e、\u003c无文件\u003e 中: 第 1 行",
+    "forced_products":  0,
+    "manager":  {
+                    "pid":  18104,
+                    "filetime":  "134403540343512482",
+                    "image":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\package\\asd.exe"
+                }
+}

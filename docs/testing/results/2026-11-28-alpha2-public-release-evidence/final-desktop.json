@@ -1,0 +1,97 @@
+{
+    "terminal_replays":  0,
+    "events":  [
+                   {
+                       "at":  "2026-11-28T15:46:28.8176134Z",
+                       "name":  "one owned endpoint"
+                   },
+                   {
+                       "at":  "2026-11-28T15:46:28.9057732Z",
+                       "name":  "owned foreground"
+                   },
+                   {
+                       "at":  "2026-11-28T15:46:28.9259782Z",
+                       "name":  "original package endpoint opened"
+                   },
+                   {
+                       "at":  "2026-11-28T15:46:29.0917546Z",
+                       "name":  "final English empty workspace"
+                   },
+                   {
+                       "at":  "2026-11-28T15:46:29.2083736Z",
+                       "name":  "management quit available"
+                   },
+                   {
+                       "at":  "2026-11-28T15:46:29.3327208Z",
+                       "name":  "normal UI and host exit"
+                   }
+               ],
+    "forced_hosts":  0,
+    "controller":  "5.1.19041.6456",
+    "clipboard_apis":  0,
+    "result":  "passed",
+    "cancel_cycles":  0,
+    "tree":  [
+
+             ],
+    "fixture_identities":  [
+
+                           ],
+    "foreground_request":  true,
+    "range_reads":  [
+
+                    ],
+    "memory":  [
+                   {
+                       "phase":  "final-package-empty",
+                       "working_set":  25571328,
+                       "private_bytes":  60416000,
+                       "at":  "2026-11-28T15:46:29.1415831Z"
+                   }
+               ],
+    "managers":  [
+                     {
+                         "pid":  18624,
+                         "filetime":  "134403543884066546",
+                         "image":  "<TEST_HOME>\\asd-alpha2-package-20261128\\desktop\\package\\asd.exe"
+                     }
+                 ],
+    "calls":  [
+                  {
+                      "args":  [
+                                   "version"
+                               ],
+                      "stdout":  "Agent Session Desk 0.1.0-alpha.2 b7a97d7",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[]",
+                      "exit":  0
+                  }
+              ],
+    "original_runs":  [
+
+                      ],
+    "private_images":  0,
+    "version":  "Agent Session Desk 0.1.0-alpha.2 b7a97d7",
+    "normal_ui_exits":  1,
+    "forced_products":  0,
+    "footer":  "  Navigation:  n  New  g  Groups  F2  Rename    ↑↓ Select │ Alt+J/K Sessions │ F6 Terminal │ ? Help │ / Search │ S Settings │ q Quit   ",
+    "manager":  {
+                    "pid":  18624,
+                    "filetime":  "134403543884066546",
+                    "image":  "<TEST_HOME>\\asd-alpha2-package-20261128\\desktop\\package\\asd.exe"
+                }
+}

@@ -1,0 +1,37 @@
+{
+    "input_count":  0,
+    "forced_products":  0,
+    "current_version":  "Agent Session Desk 0.1.0-alpha.2 f89444c",
+    "original_ended":  true,
+    "pending_files":  [
+                          {
+                              "Name":  "lock",
+                              "Length":  0
+                          }
+                      ],
+    "result":  "passed",
+    "original_run_unchanged":  true,
+    "entry_unchanged":  true,
+    "update_status":  {
+                          "current":  "old.exe",
+                          "pending":  false,
+                          "repair_required":  false
+                      },
+    "download":  {
+                     "args":  [
+                                  "update",
+                                  "download",
+                                  "--install-dir",
+                                  "<TEST_HOME>\\asd-alpha2-package-20261128\\public-update",
+                                  "--tag",
+                                  "v0.1.0-alpha.2"
+                              ],
+                     "stdout":  "asd: context deadline exceeded",
+                     "exit":  1
+                 },
+    "stop":  {
+                 "session_id":  "0cb57a21b45b42a01d5c9c794c79326e",
+                 "run_id":  "aeb24b0599f5ea9fca0834e9689bfb4f",
+                 "result":  "backend_session_stopped"
+             }
+}

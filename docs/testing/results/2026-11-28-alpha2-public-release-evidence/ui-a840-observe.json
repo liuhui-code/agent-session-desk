@@ -1,0 +1,78 @@
+{
+    "terminal_replays":  0,
+    "originals":  [
+                      [
+                          "7092",
+                          "134403540261810193",
+                          "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                          "48820224",
+                          "46170112"
+                      ],
+                      [
+                          "19280",
+                          "134403540266704587",
+                          "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                          "48812032",
+                          "6373376"
+                      ]
+                  ],
+    "events":  [
+
+               ],
+    "forced_hosts":  0,
+    "controller":  "5.1.19041.6456",
+    "clipboard_apis":  0,
+    "result":  "observed",
+    "cancel_cycles":  0,
+    "tree":  [
+
+             ],
+    "live":  {
+                 "value":  [
+                               {
+                                   "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                                   "run_id":  "c980b2bd3883621f7b6c878542466238",
+                                   "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                                   "title":  "Release A",
+                                   "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                   "terminal_state":  "available"
+                               },
+                               {
+                                   "session_id":  "3f29e6f2696a840a78fa8c4680d76def",
+                                   "run_id":  "384d3f01c5473dc415db0ddcae50cb50",
+                                   "backend_id":  "asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50",
+                                   "title":  "Release B",
+                                   "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                   "terminal_state":  "available"
+                               }
+                           ],
+                 "Count":  2
+             },
+    "fixture_identities":  [
+
+                           ],
+    "range_reads":  [
+
+                    ],
+    "memory":  [
+
+               ],
+    "managers":  [
+
+                 ],
+    "calls":  [
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[\n  {\n    \"session_id\": \"a0213dad872a77f67e225f51694b6e2c\",\n    \"run_id\": \"c980b2bd3883621f7b6c878542466238\",\n    \"backend_id\": \"asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238\",\n    \"title\": \"Release A\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  },\n  {\n    \"session_id\": \"3f29e6f2696a840a78fa8c4680d76def\",\n    \"run_id\": \"384d3f01c5473dc415db0ddcae50cb50\",\n    \"backend_id\": \"asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50\",\n    \"title\": \"Release B\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  }\n]",
+                      "exit":  0
+                  }
+              ],
+    "original_runs":  [
+
+                      ],
+    "forced_products":  0,
+    "document":  "Agent Session Desk                                                                                                                                        \r\n  ▾ My Sessions (2)         {\"event\":\"started\",\"pid\":7092,\"args\":[\"RELEASE_A_READY\"],\"cwd\":\"C:\\\\Users\\\\liu xun                          \r\n                            sktop\\\\projectA\",\"env\":{}}                                                                                  \r\n  ┃ Release A ●           │ CLI fixture · 中文 · é · 🧪 — type exit to end                                                              \r\n                          │ RELEASE_DRAFT_A                                                                                             \r\n    Release B ●           │ {\"event\":\"input\",\"text\":\"RELEASE_DRAFT_A\"}                                                                  \r\n                          │ RELEASE_SNIPPET                                                                                             \r\n                          │ {\"event\":\"input\",\"text\":\"RELEASE_SNIPPET\"}                                                                  \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                          │                                                                                                             \r\n                                                                                                                                        \r\n  No open tab at this position                                                                                                         "
+}

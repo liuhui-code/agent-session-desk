@@ -1,8 +1,8 @@
 # 便携版更新与程序回退
 
-main 开发版新增按需 update CLI；U 继续查询公开发布。没有后台检查或常驻更新进程。决定见 [ADR-0070](adr/0070-explicit-portable-update-and-rollback.md)。
+Alpha 2 提供按需 update CLI；U 继续查询公开发布。没有后台检查或常驻更新进程。决定见 [ADR-0070](adr/0070-explicit-portable-update-and-rollback.md)。
 
-Alpha 2 完整便携候选按 [ADR-0072](adr/0072-reproducible-windows-portable-delivery.md)增加固定 `asd-launch.exe`／Start.cmd；每次从 alpha.json 选择当前程序，CLI 与 UI 统一包内缺省作用域。它和 Terminal 配置属于完整 ZIP，不会由仅程序更新补装。候选／草稿不等于已公开可下载版本；实际状态见[交付报告](testing/results/2026-11-28-windows-portable-delivery.md)。
+[Alpha 2 完整便携预发布](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)按 [ADR-0072](adr/0072-reproducible-windows-portable-delivery.md)增加固定 `asd-launch.exe`／Start.cmd；每次从 alpha.json 选择当前程序，CLI 与 UI 统一包内缺省作用域。它和 Terminal 配置属于完整 ZIP，不会由仅程序更新补装。六个公开附件已匿名下载核验，实际 Windows 公网下载／切换／回退结果见[发布报告](testing/results/2026-11-28-alpha2-public-release.md)。
 
 ## 适用范围
 

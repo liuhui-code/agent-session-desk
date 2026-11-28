@@ -19,6 +19,7 @@
 | STAB-009 | 原生新标签关闭后的空 OpenConsole 残留 | 交付轮一次包内空宿主残留的精确 PID／创建时间／哈希已保存，原父进程及直接子进程均不存在。本轮四个普通 Terminal 对照、三个原产品正常退出均无最终残留；cmd exit 对照未完成另列，不能据此关闭。见[阻塞项报告](results/2026-11-28-release-blockers.md) | 继续原生手动与 UIA 生命周期复验，保留 Windows Terminal／系统／后台归属；不推断普遍泄漏或 Agent 状态，不增加常驻清理器 |
 | STAB-010 | 冷 CLI list 可见但 stop 返回目标不在后端 | 片段首轮留存一次真实拒绝；清理器另有 backend 名称误判，不能混同原因。本轮三组双会话 57 次 CLI 与一次真实 UI 关闭后 stop 均成功、八个原 Run 正常回收，未复现旧拒绝；见[补验报告](results/2026-11-28-snippets-windows-validation.md) | 保留原调用参数、作用域、原始枚举与完整 Session／Run／pane 证据再复现，不将未复现记为修复，不放松目标守卫或重复不确定控制操作 |
 | STAB-011 | 旧 CI 资源 UI 驱动与当前 Windows Terminal 启动／窗口所有权不兼容 | run 46156939857 原生契约零 skip 通过后，managed-0 在 UI 就绪前失败，原帧为空、零测量阶段；驱动还沿用旧标题／中文页脚 | 后续重新设计显式测量入口及真实原窗口验证；不放松产品 owner 守卫，不用模型或改名 helper 代替正式程序资源证据；不将本轮公开 Alpha 的局部功能验证提升为资源接受 |
+| STAB-012 | 本机 Windows 公网更新产品流两分钟超时 | Alpha 2 公开后原产品真实 GitHub download 在产品流阶段返回 context deadline exceeded；pending=false、repair_required=false，旧入口及原 Run 保持，无输入；Mac 六附件匿名核验与 Windows 受控原生更新分别通过，见[发布报告](results/2026-11-28-alpha2-public-release.md) | 保留既有超时与目标摘要，另验本机网络／CDN／传输；不归因未证实的协议或代理，不用本地预下载文件冒充公网更新，不提升更新接受 |
 
 2026-11-27 全量冻结 main 基线发现 54 个 UI 顶层失败，超出原登记五项；多数为后续英文／留白／导航变更后的旧断言与前置失配，另发现窄设置密度选项裁切，逐项修复与复验记录在本轮报告。原先五项并非完整失败清单。
 

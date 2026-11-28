@@ -1,26 +1,26 @@
 # Agent Session Desk
 
-下一份 Windows 便携预发布按 [ADR-0072](docs/adr/0072-reproducible-windows-portable-delivery.md)准备：独立英文 Terminal、空工作区首开、固定启动入口随更新清单切换程序，以及 CLI／UI 共用便携数据目录。[使用说明](docs/WINDOWS_PORTABLE.md)与[实际交付验证](docs/testing/results/2026-11-28-windows-portable-delivery.md)区分候选包和已公开的历史 Alpha 1。
+Windows x64 [**v0.1.0-alpha.2 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)：下载 ZIP，完整解压到新目录后双击 **Start.cmd**。独立英文 Terminal、空工作区和固定启动入口已包含；CLI／UI 共用包内数据目录。[使用说明](docs/WINDOWS_PORTABLE.md) · [配置与 Agent 接入](docs/CONFIGURATION.md) · [实际发布验证](docs/testing/results/2026-11-28-alpha2-public-release.md)。
 
-Alpha 2 [候选草稿](https://github.com/liuhui-code/agent-session-desk/releases/tag/untagged-50caef99b4d719d78703)已上传并回下载核对六个附件；尚未公开。STAB-008 的新建／发现发布竞态已修复并经过 Windows 定向复验，草稿附件尚未替换；STAB-009 的空宿主残留继续调查。见[阻塞项报告](docs/testing/results/2026-11-28-release-blockers.md)，未宣称完整发布接受或公网更新通过。
+本版包含 F7 指令片段、Alt+1～9 编号切换、有界屏幕／历史范围读取及底栏提示精简。六个附件已匿名下载校验；Windows 10 定向原生与实际 Terminal 流程分别留证。未签名，STAB-009／010 和旧 CI 资源驱动 STAB-011 继续开放；本机 Windows 公网更新下载超时记为 STAB-012，体验使用完整 ZIP；不代表稳定版、真实 Agent 或完整资源接受。
 
-main 开发版新增 **F7 指令片段库**：搜索全局／当前目录的项目片段，预览后粘贴到原终端，不追加 Enter。配置只读、按需加载；本机 Windows 测试入口已更新，128 项库／20 次取消的[实机与内存补验](docs/testing/results/2026-11-28-snippets-windows-validation.md)已记录。多行在 shell 中仍可能执行，详见[使用与 Agent 配置说明](docs/SNIPPETS.md)。
+Alpha 2 新增 **F7 指令片段库**：搜索全局／当前目录的项目片段，预览后粘贴到原终端，不追加 Enter。配置只读、按需加载；本机 Windows 测试入口已更新，128 项库／20 次取消的[实机与内存补验](docs/testing/results/2026-11-28-snippets-windows-validation.md)已记录。多行在 shell 中仍可能执行，详见[使用与 Agent 配置说明](docs/SNIPPETS.md)。
 
-main 开发版支持[有界屏幕／回滚范围读取](docs/AGENT_API.md#22-读取来源read)：`read --start-line -200 --end-line 20 SESSION_ID`。保留默认快照，单次最多 2000 行／64 KiB，不消费输出，不改变原终端输入；[实际验证与边界](docs/testing/results/2026-11-28-bounded-range-read.md)单独记录。
+Alpha 2 支持[有界屏幕／回滚范围读取](docs/AGENT_API.md#22-读取来源read)：`read --start-line -200 --end-line 20 SESSION_ID`。保留默认快照，单次最多 2000 行／64 KiB，不消费输出，不改变原终端输入；[实际验证与边界](docs/testing/results/2026-11-28-bounded-range-read.md)单独记录。
 
 其他 Agent 接手先看[配置与接入说明](docs/CONFIGURATION.md)和[功能与适配索引](docs/AGENT_ADAPTATION.md)，含配置位置、作用域、优先级、可复制示例与验证边界。
 
-main 开发版加入[可回退的便携更新](docs/UPDATES.md)：显式选择 tag、按需下载与双重 SHA256 校验，关闭工作台后备份并切换程序；回退保留当前数据。仅受管理 alpha.json 安装及相同状态格式／终端库，旧公开包缺更新合同会拒绝；没有后台自动更新。
+Alpha 2 加入[可回退的便携更新](docs/UPDATES.md)：显式选择 tag、按需下载与双重 SHA256 校验，关闭工作台后备份并切换程序；回退保留当前数据。仅受管理 alpha.json 安装及相同状态格式／终端库，旧公开包缺更新合同会拒绝；没有后台自动更新。
 
-main 开发版新增管理模式 **D 诊断**与 **R 恢复中心**：查看连接／失败并主动导出脱敏报告，或明确选择接回原终端、按原配置新建、按 Agent 声明恢复。恢复默认取消，需确认旧 Run 已结束；启动成功不等于对话已恢复。[诊断说明](docs/DIAGNOSTICS.md) · [恢复操作](docs/AGENT_RECOVERY.md#工作台恢复入口)。
+Alpha 2 新增管理模式 **D 诊断**与 **R 恢复中心**：查看连接／失败并主动导出脱敏报告，或明确选择接回原终端、按原配置新建、按 Agent 声明恢复。恢复默认取消，需确认旧 Run 已结束；启动成功不等于对话已恢复。[诊断说明](docs/DIAGNOSTICS.md) · [恢复操作](docs/AGENT_RECOVERY.md#工作台恢复入口)。
 
-自定义 Agent 可按[简易恢复协议 v1](docs/AGENT_RECOVERY.md)和[填写说明](docs/AGENT_RECOVERY_INSTRUCTIONS.md)准备自己的恢复配置；附 JSON Schema 与示例。main 开发版已有声明登记、持久配置、显式恢复与结果提交 CLI；恢复到原 Session 的新 Run，历史由 Agent 保存。实际范围见[验证报告](docs/testing/results/2026-11-27-agent-recovery-execution.md)，真实 Agent／完整重启仍需另验。
+自定义 Agent 可按[简易恢复协议 v1](docs/AGENT_RECOVERY.md)和[填写说明](docs/AGENT_RECOVERY_INSTRUCTIONS.md)准备自己的恢复配置；附 JSON Schema 与示例。Alpha 2 已有声明登记、持久配置、显式恢复与结果提交 CLI；恢复到原 Session 的新 Run，历史由 Agent 保存。实际范围见[验证报告](docs/testing/results/2026-11-27-agent-recovery-execution.md)，真实 Agent／完整重启仍需另验。
 
 **面向 Windows 的本地 CLI Agent 多会话工作台。**
 
-开发版新增[工作台单实例与窗口定位](docs/WORKBENCH_INSTANCES.md)：同一数据作用域重复启动只尝试恢复原工作台，首次启动使用专属 Windows Terminal 窗口；不同作用域分别打开。首次升级须先退出旧版 UI；后台 Run 保留。实际验证范围见[专项报告](docs/testing/results/2026-11-26-workbench-instance.md)。
+Alpha 2 新增[工作台单实例与窗口定位](docs/WORKBENCH_INSTANCES.md)：同一数据作用域重复启动只尝试恢复原工作台，首次启动使用专属 Windows Terminal 窗口；不同作用域分别打开。首次升级须先退出旧版 UI；后台 Run 保留。实际验证范围见[专项报告](docs/testing/results/2026-11-26-workbench-instance.md)。
 
-main 开发版支持[桌宠阻塞提醒](docs/DESKTOP_REMINDERS.md)：复用已有待批准／待回答事项，显示待处理数量。有可验证待办时，点击重新核验并打开原会话；空闲或没有可验证目标时，只恢复原工作台窗口，也支持从最小化状态恢复。查看后仍待处理，继续在原终端表单中选择。无待提醒事项时显示 FREE，等待时显示 WAIT，观察未知时显示 LINK 且不显示右上角角标。独立 `pet-demo` 只用于外观诊断。
+Alpha 2 支持[桌宠阻塞提醒](docs/DESKTOP_REMINDERS.md)：复用已有待批准／待回答事项，显示待处理数量。有可验证待办时，点击重新核验并打开原会话；空闲或没有可验证目标时，只恢复原工作台窗口，也支持从最小化状态恢复。查看后仍待处理，继续在原终端表单中选择。无待提醒事项时显示 FREE，等待时显示 WAIT，观察未知时显示 LINK 且不显示右上角角标。独立 `pet-demo` 只用于外观诊断。
 
 使用新的 Windows 工作台构建，在原启动参数后加 `--pet`；原来的 backend／runtime／namespace／state 参数保持一致。例如：
 
@@ -30,25 +30,25 @@ asd --terminal-bundle DIR --runtime-dir DIR --namespace NAME --state-dir DIR --p
 
 桌宠默认关闭；工作台退出一起关闭，隐藏或退出桌宠不解决事项、不停止会话。拖动可移动，右键或托盘可隐藏／恢复。原事项联动的[Windows 局部验证](docs/testing/results/2026-11-26-pet-blocking.md)和指定宿主的[桌面流程](docs/testing/results/2026-11-26-integrated-desktop.md)分别留证；决定见 [ADR-0051](docs/adr/0051-pet-existing-blocking-reminders.md)。
 
-Windows x64 体验包：[v0.1.0-alpha.1 预发布](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)。下载 ZIP 后按[启动说明](docs/WINDOWS_ALPHA.md)解压并在 Windows Terminal 中运行；该历史预发布不包含上述 `--pet` 联动。本机日常快捷方式已更新到含桌宠和系统记事本开关的开发构建，安装失败及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)。未签名，完整发布验收仍开放。
+Windows x64 当前体验包为上述 Alpha 2；[历史 Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留，不包含桌宠联动或新更新合同。历史日常交付及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)，本次公开包验证单独记录。
 
-开发版支持[打开外置 Markdown 文档](docs/EXTERNAL_MARKDOWN.md)：终端焦点下 `Ctrl+单击` 完整可见的本地 `.md`／`.markdown` 路径或基本 Markdown 链接，按 Windows 默认编辑器／阅读器打开。相对路径按原 pane 报告目录解析，推荐绝对路径；可显式加 `--document-app system-notepad`，保持默认关联；受控文档实际打开与原窗恢复见[桌面报告](docs/testing/results/2026-11-26-integrated-desktop.md)，其他阅读器与实体鼠标仍另验。
+Alpha 2 支持[打开外置 Markdown 文档](docs/EXTERNAL_MARKDOWN.md)：终端焦点下 `Ctrl+单击` 完整可见的本地 `.md`／`.markdown` 路径或基本 Markdown 链接，按 Windows 默认编辑器／阅读器打开。相对路径按原 pane 报告目录解析，推荐绝对路径；可显式加 `--document-app system-notepad`，保持默认关联；受控文档实际打开与原窗恢复见[桌面报告](docs/testing/results/2026-11-26-integrated-desktop.md)，其他阅读器与实体鼠标仍另验。
 
 桌宠最近更新（[ADR-0054](docs/adr/0054-pet-workbench-restore-and-blink-anchor.md)）：
 
 - **空闲点击唤起**：从记事本等应用点猫，可回到原工作台；最小化恢复和草稿保持已有[Windows 实机验证](docs/testing/results/2026-11-26-pet-interaction.md)。
 - **眨眼保持稳定**：保留眨眼，修正睁眼／闭眼图的身体横向偏移；清理猫身与名字之间随换帧跳动的碎片，见[补充验证](docs/testing/results/2026-11-26-pet-fragment.md)。
-- **日常入口已更新**：退出旧工作台，再用桌面快捷方式重开即可生效，后台 Run 保留；公开 Alpha ZIP 仍为历史版本。
+- **日常入口已更新**：退出旧工作台，再用桌面快捷方式重开即可生效，后台 Run 保留；本次公开 Alpha 2 已包含这些功能；日常旧安装不会自动替换。
 
-当前工作区只显示侧栏会话／分组导航，共享左右留白与顶部间距，隐藏侧栏后内容仍保留边距。`Alt+J/K` 切换会话视图，main 开发版新增 [`Alt+1～9` 直达当前已打开的第 1～9 个视图](docs/testing/results/2026-11-28-numbered-tabs.md)（可重绑／禁用），`Ctrl+S` 显隐侧栏，`F6` 切换管理／终端焦点；管理模式固定显示底部快捷键，已移除分组 Expand／Collapse 提示。`F2` 重命名当前活动／所选项；管理 `n` 直接沿最近成功／默认配置创建，`N` 显式编辑，`x` 只关闭视图。最新本机范围见[留白与快捷键验证](docs/testing/results/2026-11-26-workspace-spacing-controls.md)，公开 Alpha 字节仍以其发布报告为准。
+当前工作区只显示侧栏会话／分组导航，共享左右留白与顶部间距，隐藏侧栏后内容仍保留边距。`Alt+J/K` 切换会话视图，Alpha 2 新增 [`Alt+1～9` 直达当前已打开的第 1～9 个视图](docs/testing/results/2026-11-28-numbered-tabs.md)（可重绑／禁用），`Ctrl+S` 显隐侧栏，`F6` 切换管理／终端焦点；管理模式固定显示底部快捷键，已移除分组 Expand／Collapse 提示。`F2` 重命名当前活动／所选项；管理 `n` 直接沿最近成功／默认配置创建，`N` 显式编辑，`x` 只关闭视图。最新本机范围见[留白与快捷键验证](docs/testing/results/2026-11-26-workspace-spacing-controls.md)，公开 Alpha 字节仍以其发布报告为准。
 
-日常便携 Windows Terminal 的原生“＋”使用独立普通 PowerShell，英文标签名 `Terminal`；它与工作台内管理 `n`／`N` 新建 Session 分开。保留标题栏及窗口按钮，宿主界面配置为英文；已打开窗口的语言可能需下次正常重开宿主生效。[配置边界](docs/CONFIGURATION.md#原生-windows-terminal-新标签)与[实际验证](docs/testing/results/2026-11-28-native-terminal-default.md)单列；公开 Alpha 包未因此更新。
+日常便携 Windows Terminal 的原生“＋”使用独立普通 PowerShell，英文标签名 `Terminal`；它与工作台内管理 `n`／`N` 新建 Session 分开。保留标题栏及窗口按钮，宿主界面配置为英文；已打开窗口的语言可能需下次正常重开宿主生效。[配置边界](docs/CONFIGURATION.md#原生-windows-terminal-新标签)与[实际验证](docs/testing/results/2026-11-28-native-terminal-default.md)单列；Alpha 2 包含此原生新标签配置。
 
 会话回切会先显示该 Run 的上次画面，重连验证完成后更新；期间底栏标明只读末帧。最多保留四份／512 KiB 总计费缓存，不增加后台终端连接；首次打开、缓存淘汰或超大画面仍可能出现连接提示。范围与实际检查见[切换报告](docs/testing/results/2026-11-27-warm-session-switch.md)。
 
-开发版新增[原生 Agent 决策提醒](docs/ATTENTION.md)：已绑定的适配器上报授权／选择事件后，顶部留白和会话行显示待处理标记，`Alt+N` 定位原终端，查看不会解决事项或代答。新增 Alt+A／管理 t 打开待办中心，s／S 稍后 10／30 分钟、u 恢复；稍后仍 pending；当前以模拟 CLI 验证，真实 Agent 适配、桌面通知与后台提醒仍开放。
+Alpha 2 新增[原生 Agent 决策提醒](docs/ATTENTION.md)：已绑定的适配器上报授权／选择事件后，顶部留白和会话行显示待处理标记，`Alt+N` 定位原终端，查看不会解决事项或代答。新增 Alt+A／管理 t 打开待办中心，s／S 稍后 10／30 分钟、u 恢复；稍后仍 pending；当前以模拟 CLI 验证，真实 Agent 适配、桌面通知与后台提醒仍开放。
 
-管理模式 `r` 重命名所选会话或分组，`Ctrl+R` 刷新；连接失败时 `r` 重试。会话名称独立保存，列表、Tab、搜索和离线历史使用当前显示名，原终端身份与启动快照不变；会话同名增加简短身份标记。当前数据库为 schema v10，旧程序不能直接读取新 schema。分组改名保留稳定 ID、成员和折叠状态，默认组也可改显示名；同级重名／旧版本提交拒绝。实际验证与剩余范围见[会话重命名](docs/testing/results/2026-11-23-session-rename.md)及[组重命名](docs/testing/results/2026-11-23-group-rename.md)。
+管理模式 `r` 重命名所选会话或分组，`Ctrl+R` 刷新；连接失败时 `r` 重试。会话名称独立保存，列表、Tab、搜索和离线历史使用当前显示名，原终端身份与启动快照不变；会话同名增加简短身份标记。当前数据库为 schema v11，旧程序不能直接读取新 schema。分组改名保留稳定 ID、成员和折叠状态，默认组也可改显示名；同级重名／旧版本提交拒绝。实际验证与剩余范围见[会话重命名](docs/testing/results/2026-11-23-session-rename.md)及[组重命名](docs/testing/results/2026-11-23-group-rename.md)。
 
 管理焦点用 `Shift/Ctrl+↑↓`、`K/J` 或 `+/-` 调整并保存所选会话的同组顺序，组标题仍调整同级组，默认组固定首位；终端焦点的同名键仍交给原程序。详见[组排序验证](docs/testing/results/2026-11-23-group-order.md)及[会话排序验证](docs/testing/results/2026-11-24-session-order.md)。
 
@@ -68,7 +68,7 @@ psmux Tab 的管理焦点 `V` 新鲜捕获并复制列表所选会话的当前 p
 
 > 当前阶段：**M0 首批源码迁入已落地，五项 Windows 原生后端场景已在指定 Windows Server 2025 runner 通过；完整验收仍待完成。** 已有 Go / Charm v2 开发切片，包含 psmux Tab 工作区、原生终端输入、通用 CLI 创建、辅助列表／预览及全屏 attach；已有供体验的实验性预发布，尚未完成稳定版验收。运行方法见 [M0 开发指南](docs/M0_DEVELOPMENT.md)，证据分别记录在[源码迁入报告](docs/testing/results/2026-11-21-m0-source-migration.md)和[Windows 执行报告](docs/testing/results/2026-11-21-m0-native-windows.md)。另已完成 0/1/5/10 会话的[原生 Windows 短资源实验](docs/testing/results/2026-11-21-m0-windows-resources.md)，含真实 TUI 启停、重开与直接程序对照。桌面交互、资源预算、长稳和发布仍需独立验收。项目名称与原创部分的许可证仍待定。
 
-后端协作切片提供 `read`、`send`、`deliver`、`status`：读取来源片段、持久建单，通过 `send --deliver` 或 `deliver` 明确投递；前端不增加通信入口，大写 `M` 仍是 Move。原生粘贴不追加 Enter，写入不代表 agent 接收或完成。当前数据库为 v10；方法及回退边界见[消息说明](docs/MESSAGING.md)。
+后端协作切片提供 `read`、`send`、`deliver`、`status`：读取来源片段、持久建单，通过 `send --deliver` 或 `deliver` 明确投递；前端不增加通信入口，大写 `M` 仍是 Move。原生粘贴不追加 Enter，写入不代表 agent 接收或完成。当前数据库为 v11；方法及回退边界见[消息说明](docs/MESSAGING.md)。
 
 Agent 接入的命令参数、JSON 字段、作用域、幂等和错误恢复合同见[接口参考](docs/AGENT_API.md)，含 PowerShell 调用示例；已提供 agent-bind／inbox／reply／replies，用绑定原 Run 的凭据提交关联结果；实际范围见[结构化回复验证](docs/testing/results/2026-11-26-structured-replies.md)。
 

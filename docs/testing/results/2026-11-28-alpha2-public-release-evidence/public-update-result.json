@@ -1,0 +1,80 @@
+{
+    "fixture_inputs":  0,
+    "error":  "Public update operation refused; no retry",
+    "original_run":  {
+                         "session_id":  "0cb57a21b45b42a01d5c9c794c79326e",
+                         "run_id":  "aeb24b0599f5ea9fca0834e9689bfb4f",
+                         "backend_id":  "asd_0cb57a21b45b42a01d5c9c794c79326e_aeb24b0599f5ea9fca0834e9689bfb4f",
+                         "title":  "Public update original",
+                         "command":  "<TEST_HOME>\\asd-alpha2-package-20261128\\asd-fixture.exe",
+                         "terminal_state":  "available"
+                     },
+    "before_list":  {
+                        "value":  [
+                                      {
+                                          "session_id":  "0cb57a21b45b42a01d5c9c794c79326e",
+                                          "run_id":  "aeb24b0599f5ea9fca0834e9689bfb4f",
+                                          "backend_id":  "asd_0cb57a21b45b42a01d5c9c794c79326e_aeb24b0599f5ea9fca0834e9689bfb4f",
+                                          "title":  "Public update original",
+                                          "command":  "<TEST_HOME>\\asd-alpha2-package-20261128\\asd-fixture.exe",
+                                          "terminal_state":  "available"
+                                      }
+                                  ],
+                        "Count":  1
+                    },
+    "calls":  [
+                  {
+                      "args":  [
+                                   "version"
+                               ],
+                      "stdout":  "Agent Session Desk 0.1.0-alpha.2 f89444c",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "start",
+                                   "--name",
+                                   "Public update original",
+                                   "--cwd",
+                                   "<TEST_HOME>\\asd-alpha2-package-20261128",
+                                   "--env",
+                                   "ASD_FIXTURE_REPORT_PATH=<TEST_HOME>\\asd-alpha2-package-20261128\\public-update-fixture.jsonl",
+                                   "--",
+                                   "<TEST_HOME>\\asd-alpha2-package-20261128\\asd-fixture.exe",
+                                   "PUBLIC_UPDATE_READY"
+                               ],
+                      "stdout":  "{\n  \"session_id\": \"0cb57a21b45b42a01d5c9c794c79326e\",\n  \"run_id\": \"aeb24b0599f5ea9fca0834e9689bfb4f\",\n  \"backend_id\": \"asd_0cb57a21b45b42a01d5c9c794c79326e_aeb24b0599f5ea9fca0834e9689bfb4f\",\n  \"title\": \"Public update original\",\n  \"command\": \"<TEST_HOME>\\\\asd-alpha2-package-20261128\\\\asd-fixture.exe\",\n  \"terminal_state\": \"available\"\n}",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[\n  {\n    \"session_id\": \"0cb57a21b45b42a01d5c9c794c79326e\",\n    \"run_id\": \"aeb24b0599f5ea9fca0834e9689bfb4f\",\n    \"backend_id\": \"asd_0cb57a21b45b42a01d5c9c794c79326e_aeb24b0599f5ea9fca0834e9689bfb4f\",\n    \"title\": \"Public update original\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-package-20261128\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  }\n]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "update",
+                                   "download",
+                                   "--install-dir",
+                                   "<TEST_HOME>\\asd-alpha2-package-20261128\\public-update",
+                                   "--tag",
+                                   "v0.1.0-alpha.2"
+                               ],
+                      "stdout":  "asd: context deadline exceeded",
+                      "exit":  1
+                  }
+              ],
+    "public_download":  true,
+    "original_process":  {
+                             "pid":  4804,
+                             "filetime":  "134403545166352862",
+                             "image":  "<TEST_HOME>\\asd-alpha2-package-20261128\\asd-fixture.exe"
+                         },
+    "production_install_modified":  false,
+    "stack":  "在 Call、\u003c无文件\u003e 中: 第 7 行\r\n在 \u003cScriptBlock\u003e、\u003c无文件\u003e 中: 第 13 行\r\n在 \u003cScriptBlock\u003e、\u003c无文件\u003e 中: 第 1 行",
+    "result":  "failed",
+    "before_version":  "Agent Session Desk 0.1.0-alpha.2 f89444c"
+}

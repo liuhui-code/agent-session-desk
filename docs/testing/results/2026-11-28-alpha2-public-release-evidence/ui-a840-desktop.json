@@ -1,0 +1,457 @@
+{
+    "terminal_replays":  0,
+    "events":  [
+                   {
+                       "at":  "2026-11-28T15:40:22.2893710Z",
+                       "name":  "one owned endpoint"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:22.3970830Z",
+                       "name":  "owned foreground"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:22.4497865Z",
+                       "name":  "original package endpoint opened"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:22.7548022Z",
+                       "name":  "English empty workspace"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:22.8067887Z",
+                       "name":  "footer fold hints absent"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:24.1082865Z",
+                       "name":  "one default terminal"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:24.9840378Z",
+                       "name":  "one original default shell"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:25.0254634Z",
+                       "name":  "ordinary PowerShell prompt"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:25.1011040Z",
+                       "name":  "management quit available"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:25.1974249Z",
+                       "name":  "normal UI and host exit"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:25.7153383Z",
+                       "name":  "default shell stopped without input"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:26.4184273Z",
+                       "name":  "fixture A"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:26.8621413Z",
+                       "name":  "fixture B"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:28.2225236Z",
+                       "name":  "one owned endpoint"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:28.2516996Z",
+                       "name":  "owned foreground"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:28.2546929Z",
+                       "name":  "original package endpoint opened"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:28.5391454Z",
+                       "name":  "original A terminal"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:28.8294087Z",
+                       "name":  "A draft"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:29.1047946Z",
+                       "name":  "Alt2 original B"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:29.3637441Z",
+                       "name":  "B draft"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:29.4199060Z",
+                       "name":  "Alt1 original A draft"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:30.0014250Z",
+                       "name":  "A exact submission once"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:30.0543194Z",
+                       "name":  "B draft retained"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:30.2853022Z",
+                       "name":  "B exact submission once"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:30.3092383Z",
+                       "name":  "A before project snippets"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:31.2393173Z",
+                       "name":  "F7 library"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:31.5354261Z",
+                       "name":  "project snippet preview"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:31.6053313Z",
+                       "name":  "snippet pasted draft"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:31.6357014Z",
+                       "name":  "snippet explicit submission once"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:32.9681808Z",
+                       "name":  "range repeat preserved original content and input counts"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:33.5228815Z",
+                       "name":  "management quit available"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:33.6453699Z",
+                       "name":  "normal UI and host exit"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:34.5055334Z",
+                       "name":  "one owned endpoint"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:34.5366492Z",
+                       "name":  "owned foreground"
+                   },
+                   {
+                       "at":  "2026-11-28T15:40:34.5396421Z",
+                       "name":  "original package endpoint opened"
+                   }
+               ],
+    "forced_hosts":  0,
+    "controller":  "5.1.19041.6456",
+    "clipboard_apis":  0,
+    "result":  "failed",
+    "error":  "Timeout: reopened original B",
+    "cancel_cycles":  0,
+    "tree":  [
+
+             ],
+    "fixture_identities":  [
+                               {
+                                   "pid":  7092,
+                                   "filetime":  "134403540261810193",
+                                   "image":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe"
+                               },
+                               {
+                                   "pid":  19280,
+                                   "filetime":  "134403540266704587",
+                                   "image":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe"
+                               }
+                           ],
+    "foreground_request":  true,
+    "range_reads":  [
+                        {
+                            "record_id":  "8a408b85bd8dd4f7f7acfa6e6cf3b590",
+                            "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                            "run_id":  "c980b2bd3883621f7b6c878542466238",
+                            "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                            "sequence":  1,
+                            "recorded_at":  "2026-11-28T15:40:32.61188Z",
+                            "text":  "{\"event\":\"started\",\"pid\":7092,\"args\":[\"RELEASE_A_READY\"],\"cwd\":\"<TEST_HOME>\\\\asd-\nsktop\\\\projectA\",\"env\":{}}\nCLI fixture 路 涓枃 路 e虂 路 馃И 鈥?type exit to end\nRELEASE_DRAFT_A\n{\"event\":\"input\",\"text\":\"RELEASE_DRAFT_A\"}\nRELEASE_SNIPPET\n{\"event\":\"input\",\"text\":\"RELEASE_SNIPPET\"}\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+                            "truncated":  false,
+                            "source":  "screen_snapshot",
+                            "complete":  false,
+                            "start_line":  1,
+                            "end_line":  33,
+                            "requested_range":  {
+                                                    "start_line":  0,
+                                                    "end_line":  31
+                                                }
+                        },
+                        {
+                            "record_id":  "38f14ce543ab740dfaed7761f922afa2",
+                            "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                            "run_id":  "c980b2bd3883621f7b6c878542466238",
+                            "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                            "sequence":  2,
+                            "recorded_at":  "2026-11-28T15:40:32.946205Z",
+                            "text":  "{\"event\":\"started\",\"pid\":7092,\"args\":[\"RELEASE_A_READY\"],\"cwd\":\"<TEST_HOME>\\\\asd-\nsktop\\\\projectA\",\"env\":{}}\nCLI fixture 路 涓枃 路 e虂 路 馃И 鈥?type exit to end\nRELEASE_DRAFT_A\n{\"event\":\"input\",\"text\":\"RELEASE_DRAFT_A\"}\nRELEASE_SNIPPET\n{\"event\":\"input\",\"text\":\"RELEASE_SNIPPET\"}\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+                            "truncated":  false,
+                            "source":  "screen_snapshot",
+                            "complete":  false,
+                            "start_line":  1,
+                            "end_line":  33,
+                            "requested_range":  {
+                                                    "start_line":  0,
+                                                    "end_line":  31
+                                                }
+                        }
+                    ],
+    "memory":  [
+                   {
+                       "phase":  "two-fixtures-ready",
+                       "working_set":  26959872,
+                       "private_bytes":  61145088,
+                       "at":  "2026-11-28T15:40:28.5628305Z"
+                   },
+                   {
+                       "phase":  "after-number-and-snippets",
+                       "working_set":  29499392,
+                       "private_bytes":  63111168,
+                       "at":  "2026-11-28T15:40:31.6448139Z"
+                   }
+               ],
+    "default_session":  {
+                            "group_revision":  1,
+                            "session_id":  "2a255d011e6d2d87fa1cb101a44b279b",
+                            "run_id":  "3229d30bff80395f036dfc6736baf4f1",
+                            "backend_id":  "asd_2a255d011e6d2d87fa1cb101a44b279b_3229d30bff80395f036dfc6736baf4f1",
+                            "title":  "powershell.exe",
+                            "command":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                            "terminal_state":  "available"
+                        },
+    "managers":  [
+                     {
+                         "pid":  13020,
+                         "filetime":  "134403540219771719",
+                         "image":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\package\\asd.exe"
+                     },
+                     {
+                         "pid":  11404,
+                         "filetime":  "134403540278134097",
+                         "image":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\package\\asd.exe"
+                     },
+                     {
+                         "pid":  18104,
+                         "filetime":  "134403540343512482",
+                         "image":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\package\\asd.exe"
+                     }
+                 ],
+    "previous_empty_cleanup":  {
+                                   "forced_host":  0,
+                                   "manager_exit":  "0",
+                                   "normal_q":  true,
+                                   "manager":  [
+                                                   "18568",
+                                                   "134403522508753379",
+                                                   "<TEST_HOME>\\asd-alpha2-public-20261128\\desktop\\package\\asd.exe"
+                                               ],
+                                   "forced_manager":  0,
+                                   "host":  "23300|134403522459319231|<TEST_HOME>\\asd-alpha2-public-20261128\\desktop\\package\\terminal-host\\WindowsTerminal.exe|83013632|32063488",
+                                   "result":  "closed"
+                               },
+    "calls":  [
+                  {
+                      "args":  [
+                                   "version"
+                               ],
+                      "stdout":  "Agent Session Desk 0.1.0-alpha.2 a840ff8",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[\n  {\n    \"group_revision\": 1,\n    \"session_id\": \"2a255d011e6d2d87fa1cb101a44b279b\",\n    \"run_id\": \"3229d30bff80395f036dfc6736baf4f1\",\n    \"backend_id\": \"asd_2a255d011e6d2d87fa1cb101a44b279b_3229d30bff80395f036dfc6736baf4f1\",\n    \"title\": \"powershell.exe\",\n    \"command\": \"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\",\n    \"terminal_state\": \"available\"\n  }\n]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[\n  {\n    \"group_revision\": 1,\n    \"session_id\": \"2a255d011e6d2d87fa1cb101a44b279b\",\n    \"run_id\": \"3229d30bff80395f036dfc6736baf4f1\",\n    \"backend_id\": \"asd_2a255d011e6d2d87fa1cb101a44b279b_3229d30bff80395f036dfc6736baf4f1\",\n    \"title\": \"powershell.exe\",\n    \"command\": \"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\",\n    \"terminal_state\": \"available\"\n  }\n]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "stop",
+                                   "2a255d011e6d2d87fa1cb101a44b279b"
+                               ],
+                      "stdout":  "{\n  \"session_id\": \"2a255d011e6d2d87fa1cb101a44b279b\",\n  \"run_id\": \"3229d30bff80395f036dfc6736baf4f1\",\n  \"result\": \"backend_session_stopped\"\n}",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "start",
+                                   "--name",
+                                   "Release A",
+                                   "--cwd",
+                                   "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\projectA",
+                                   "--env",
+                                   "ASD_FIXTURE_REPORT_PATH=<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\A.jsonl",
+                                   "--",
+                                   "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                   "RELEASE_A_READY"
+                               ],
+                      "stdout":  "{\n  \"session_id\": \"a0213dad872a77f67e225f51694b6e2c\",\n  \"run_id\": \"c980b2bd3883621f7b6c878542466238\",\n  \"backend_id\": \"asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238\",\n  \"title\": \"Release A\",\n  \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n  \"terminal_state\": \"available\"\n}",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "start",
+                                   "--name",
+                                   "Release B",
+                                   "--cwd",
+                                   "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\projectB",
+                                   "--env",
+                                   "ASD_FIXTURE_REPORT_PATH=<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\B.jsonl",
+                                   "--",
+                                   "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                   "RELEASE_B_READY"
+                               ],
+                      "stdout":  "{\n  \"session_id\": \"3f29e6f2696a840a78fa8c4680d76def\",\n  \"run_id\": \"384d3f01c5473dc415db0ddcae50cb50\",\n  \"backend_id\": \"asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50\",\n  \"title\": \"Release B\",\n  \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n  \"terminal_state\": \"available\"\n}",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[\n  {\n    \"session_id\": \"a0213dad872a77f67e225f51694b6e2c\",\n    \"run_id\": \"c980b2bd3883621f7b6c878542466238\",\n    \"backend_id\": \"asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238\",\n    \"title\": \"Release A\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  },\n  {\n    \"session_id\": \"3f29e6f2696a840a78fa8c4680d76def\",\n    \"run_id\": \"384d3f01c5473dc415db0ddcae50cb50\",\n    \"backend_id\": \"asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50\",\n    \"title\": \"Release B\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  }\n]",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "read",
+                                   "--start-line",
+                                   "0",
+                                   "--end-line",
+                                   "31",
+                                   "a0213dad872a77f67e225f51694b6e2c"
+                               ],
+                      "stdout":  "{\n  \"record_id\": \"8a408b85bd8dd4f7f7acfa6e6cf3b590\",\n  \"session_id\": \"a0213dad872a77f67e225f51694b6e2c\",\n  \"run_id\": \"c980b2bd3883621f7b6c878542466238\",\n  \"backend_id\": \"asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238\",\n  \"sequence\": 1,\n  \"recorded_at\": \"2026-11-28T15:40:32.61188Z\",\n  \"text\": \"{\\\"event\\\":\\\"started\\\",\\\"pid\\\":7092,\\\"args\\\":[\\\"RELEASE_A_READY\\\"],\\\"cwd\\\":\\\"<TEST_HOME>\\\\\\\\asd-\\nsktop\\\\\\\\projectA\\\",\\\"env\\\":{}}\\nCLI fixture 路 涓枃 路 e虂 路 馃И 鈥?type exit to end\\nRELEASE_DRAFT_A\\n{\\\"event\\\":\\\"input\\\",\\\"text\\\":\\\"RELEASE_DRAFT_A\\\"}\\nRELEASE_SNIPPET\\n{\\\"event\\\":\\\"input\\\",\\\"text\\\":\\\"RELEASE_SNIPPET\\\"}\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\",\n  \"truncated\": false,\n  \"source\": \"screen_snapshot\",\n  \"complete\": false,\n  \"start_line\": 1,\n  \"end_line\": 33,\n  \"requested_range\": {\n    \"start_line\": 0,\n    \"end_line\": 31\n  }\n}",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "read",
+                                   "--start-line",
+                                   "0",
+                                   "--end-line",
+                                   "31",
+                                   "a0213dad872a77f67e225f51694b6e2c"
+                               ],
+                      "stdout":  "{\n  \"record_id\": \"38f14ce543ab740dfaed7761f922afa2\",\n  \"session_id\": \"a0213dad872a77f67e225f51694b6e2c\",\n  \"run_id\": \"c980b2bd3883621f7b6c878542466238\",\n  \"backend_id\": \"asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238\",\n  \"sequence\": 2,\n  \"recorded_at\": \"2026-11-28T15:40:32.946205Z\",\n  \"text\": \"{\\\"event\\\":\\\"started\\\",\\\"pid\\\":7092,\\\"args\\\":[\\\"RELEASE_A_READY\\\"],\\\"cwd\\\":\\\"<TEST_HOME>\\\\\\\\asd-\\nsktop\\\\\\\\projectA\\\",\\\"env\\\":{}}\\nCLI fixture 路 涓枃 路 e虂 路 馃И 鈥?type exit to end\\nRELEASE_DRAFT_A\\n{\\\"event\\\":\\\"input\\\",\\\"text\\\":\\\"RELEASE_DRAFT_A\\\"}\\nRELEASE_SNIPPET\\n{\\\"event\\\":\\\"input\\\",\\\"text\\\":\\\"RELEASE_SNIPPET\\\"}\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\",\n  \"truncated\": false,\n  \"source\": \"screen_snapshot\",\n  \"complete\": false,\n  \"start_line\": 1,\n  \"end_line\": 33,\n  \"requested_range\": {\n    \"start_line\": 0,\n    \"end_line\": 31\n  }\n}",
+                      "exit":  0
+                  },
+                  {
+                      "args":  [
+                                   "list",
+                                   "--json"
+                               ],
+                      "stdout":  "[\n  {\n    \"session_id\": \"a0213dad872a77f67e225f51694b6e2c\",\n    \"run_id\": \"c980b2bd3883621f7b6c878542466238\",\n    \"backend_id\": \"asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238\",\n    \"title\": \"Release A\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  },\n  {\n    \"session_id\": \"3f29e6f2696a840a78fa8c4680d76def\",\n    \"run_id\": \"384d3f01c5473dc415db0ddcae50cb50\",\n    \"backend_id\": \"asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50\",\n    \"title\": \"Release B\",\n    \"command\": \"<TEST_HOME>\\\\asd-alpha2-release-20261128\\\\desktop\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  }\n]",
+                      "exit":  0
+                  }
+              ],
+    "original_runs":  [
+                          {
+                              "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                              "run_id":  "c980b2bd3883621f7b6c878542466238",
+                              "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                              "title":  "Release A",
+                              "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                              "terminal_state":  "available"
+                          },
+                          {
+                              "session_id":  "3f29e6f2696a840a78fa8c4680d76def",
+                              "run_id":  "384d3f01c5473dc415db0ddcae50cb50",
+                              "backend_id":  "asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50",
+                              "title":  "Release B",
+                              "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                              "terminal_state":  "available"
+                          }
+                      ],
+    "default_process":  "19116|134403540237103347|C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe|67846144|78495744",
+    "after_actions":  {
+                          "value":  [
+                                        {
+                                            "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                                            "run_id":  "c980b2bd3883621f7b6c878542466238",
+                                            "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                                            "title":  "Release A",
+                                            "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                            "terminal_state":  "available"
+                                        },
+                                        {
+                                            "session_id":  "3f29e6f2696a840a78fa8c4680d76def",
+                                            "run_id":  "384d3f01c5473dc415db0ddcae50cb50",
+                                            "backend_id":  "asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50",
+                                            "title":  "Release B",
+                                            "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                            "terminal_state":  "available"
+                                        }
+                                    ],
+                          "Count":  2
+                      },
+    "version":  "Agent Session Desk 0.1.0-alpha.2 a840ff8",
+    "empty_footer":  "  Navigation:  n  New  g  Groups  F2  Rename    ↑↓ Select │ Alt+J/K Sessions │ F6 Terminal │ ? Help │ / Search │ S Settings │ q Quit   ",
+    "stack":  "在 WaitFor、\u003c无文件\u003e 中: 第 5 行\r\n在 \u003cScriptBlock\u003e、\u003c无文件\u003e 中: 第 86 行\r\n在 \u003cScriptBlock\u003e、\u003c无文件\u003e 中: 第 1 行",
+    "forced_products":  0,
+    "before_ui":  {
+                      "value":  [
+                                    {
+                                        "session_id":  "a0213dad872a77f67e225f51694b6e2c",
+                                        "run_id":  "c980b2bd3883621f7b6c878542466238",
+                                        "backend_id":  "asd_a0213dad872a77f67e225f51694b6e2c_c980b2bd3883621f7b6c878542466238",
+                                        "title":  "Release A",
+                                        "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                        "terminal_state":  "available"
+                                    },
+                                    {
+                                        "session_id":  "3f29e6f2696a840a78fa8c4680d76def",
+                                        "run_id":  "384d3f01c5473dc415db0ddcae50cb50",
+                                        "backend_id":  "asd_3f29e6f2696a840a78fa8c4680d76def_384d3f01c5473dc415db0ddcae50cb50",
+                                        "title":  "Release B",
+                                        "command":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\asd-fixture.exe",
+                                        "terminal_state":  "available"
+                                    }
+                                ],
+                      "Count":  2
+                  },
+    "manager":  {
+                    "pid":  18104,
+                    "filetime":  "134403540343512482",
+                    "image":  "<TEST_HOME>\\asd-alpha2-release-20261128\\desktop\\package\\asd.exe"
+                }
+}

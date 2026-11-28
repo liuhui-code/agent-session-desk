@@ -660,3 +660,7 @@ FL-012/015/018：ADR-0057 有界页变化标识，静默不代表 ready；见[�
 Alpha 2 CI 跟进：ADR-0009 既有一秒锁预算与并发结果测试对齐，仅允许 typed SQLITE_BUSY 并在解锁后核验原记录；生产策略不变。f3ae8a4 的原生门禁通过，旧资源 UI 测量前置失败登记 STAB-011；完整资源状态不提升，失败与后续复验见正式发布报告。
 
 2026-11-28 用户底栏反馈：FL-003/012/018 按 [ADR-0077](adr/0077-remove-group-fold-footer-hints.md)移除所有底栏模式的 Expand／Collapse 组状态提示，不添加替代提示或修改原分组交互。[快速 UI 结果](testing/results/2026-11-28-footer-fold-hints.md)单列，并纳入本次 Alpha 2 发布候选。
+
+2026-11-28 Alpha 2 已公开：最终 tag 固定 b7a97d7，包含 ADR-0077 底栏调整；程序与 launcher 同一干净提交。六个公开附件的 API 摘要、大小与匿名下载字节一致，真实包空首开及先前同产品源码的双终端操作分别记录；[发布报告](testing/results/2026-11-28-alpha2-public-release.md)保留各构建、CI／驱动失败和后续更新证据。各 FL 的完整 Windows／真实 Agent／资源／稳定版接受状态不提升。
+
+Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上限超时，旧入口／原 Run／输入未改动，未进入 apply／rollback；记 STAB-012。公开六附件匿名可下载与受控原生更新通过不替代本机公网更新接受。最终八个私有测试任务均不存在、五个候选根无剩余进程，日常安装未替换。

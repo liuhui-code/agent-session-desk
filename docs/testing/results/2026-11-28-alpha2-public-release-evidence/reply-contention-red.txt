@@ -1,0 +1,5 @@
+--- FAIL: TestReplySameIDReturnsBoundedBusyThenOriginalRecordAfterUnlock (1.17s)
+    reply_contention_test.go:65: old all-same-ID-success expectation: *sqlite.Error database is locked (5) (SQLITE_BUSY)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/store	2.906s
+FAIL
