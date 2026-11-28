@@ -66,3 +66,26 @@ func TestSnippetShortcutCanBeReplacedAndDisabled(t *testing.T) {
 		t.Fatal("snippet shortcut not disabled")
 	}
 }
+
+func TestNumberedTabKeysLoadRemapDisableAndRejectConflicts(t *testing.T) {
+	p := t.TempDir() + "/keys.toml"
+	if err := os.WriteFile(p, []byte("schema_version=1\n[workspace]\ntab_2='alt+x'\ntab_9=''\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	m, err := Load(p)
+	if err != nil {
+		t.Fatal("numbered actions did not load:", err)
+	}
+	if key, mapped, off := m.Translate("workspace", "alt+x"); key != "alt+2" || !mapped || off {
+		t.Fatal("replacement did not select the same ordinal")
+	}
+	for _, old := range []string{"alt+2", "alt+9"} {
+		if _, _, off := m.Translate("workspace", old); !off {
+			t.Fatalf("old/disabled key retained: %s", old)
+		}
+	}
+	m.Overrides["workspace.tab_1"] = "alt+x"
+	if m.Validate() == nil {
+		t.Fatal("conflicting numbered shortcut accepted")
+	}
+}

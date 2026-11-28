@@ -1,0 +1,23 @@
+{
+  "task": 3,
+  "private_images": [],
+  "calls": [
+    {
+      "args": [
+        "doctor"
+      ],
+      "elapsed_ms": 181,
+      "stdout": "{\n  \"backend\": \"psmux\",\n  \"version\": \"3.4.0\",\n  \"experimental\": true,\n  \"windows_validated\": false,\n  \"binary_provenance_validated\": false,\n  \"note\": \"Version probe only; record official binary hash and run native Windows acceptance separately.\"\n}",
+      "exit": 0
+    },
+    {
+      "args": [
+        "list",
+        "--json"
+      ],
+      "elapsed_ms": 289,
+      "stdout": "[]",
+      "exit": 0
+    }
+  ]
+}

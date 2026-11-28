@@ -2482,7 +2482,7 @@
 
 - 功能：[FL-012](../COVERAGE.md#fl-012)
 - 需求：[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0074](../../adr/0074-bounded-instruction-snippets.md)
+- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0074](../../adr/0074-bounded-instruction-snippets.md)、[ADR-0075](../../adr/0075-numbered-open-tab-shortcuts.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / windows_e2e
 - 类型：state、boundary
 - 设计 / 执行：`designed / not_run`
@@ -2501,12 +2501,14 @@
 1. 分别为 A/B 编辑不同的管理器草稿，反复切换并重命名会话。
 2. 回到 A 检查草稿，再显式提交到已经确认的目标。
 3. 在活动 A 且侧栏选中 B 时打开片段；加载中取消、全局唤起、原 Run 替换、连接失败和 copy/search 模式分别复验。
+4. 通过 Alt+1～9 在已打开视图中直达，验证缺失位置、Tab 排序／关闭、分组折叠、原输入在途及模态；核对原 Run 与草稿。
 
 #### 预期与不变量
 
 - 草稿按稳定 Session 关联，不因名称或列表顺序变化串到 B。
 - 提交只使用当前确认的草稿和目标；未提交的 B 草稿保持原样。
 - 片段以明确展示的活动原 Session/Run/pane/view 为目标；取消／旧回执不重开；身份或连接变化不写入、不在重连后重放。
+- 按当前 Tab 位置选择原身份，缺失不循环／新建／写入；原输入先排空，切换中不改投，焦点／侧栏显隐保持，临时揭示不保存。
 
 #### 需要的证据
 
@@ -2704,7 +2706,7 @@
 
 - 功能：[FL-012](../COVERAGE.md#fl-012)
 - 需求：[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0017](../../adr/0017-sidebar-density-preferences.md)、[ADR-0022](../../adr/0022-default-group-sidebar-navigation.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0017](../../adr/0017-sidebar-density-preferences.md)、[ADR-0022](../../adr/0022-default-group-sidebar-navigation.md)、[ADR-0075](../../adr/0075-numbered-open-tab-shortcuts.md)
 - 优先级 / 阶段 / 层次：P1 / M1 / manual
 - 类型：usability、compatibility
 - 设计 / 执行：`designed / not_run`
@@ -2723,6 +2725,7 @@
 1. 查看列表、表单和 attach 进入前的键位提示，逐一执行显示的主要操作。
 2. 如支持重绑定，应用一组合法变更后再次核对。
 3. 核对管理帮助中的 Alt+V、1、左键与组标题 Enter／右／l／Tab，并确认 h 仍为只读历史。
+4. 检查编号直达帮助与 tab_1～tab_9 的默认、改绑、禁用及新增默认键冲突配置。
 
 #### 预期与不变量
 
@@ -2730,6 +2733,7 @@
 - 不继续展示历史稿中未采纳的 F6 或未实现操作；重绑定能力未实现时不宣称可用。
 - 帮助的管理 S、左右／空格即时保存与 Esc/S 返回和实际行为一致；终端焦点下不拦截这些字面键。
 - 帮助说明与管理／终端输入归属一致，明确本产品 h 差异，不把尚未实现的自定义组入口列为可用。
+- 帮助区分已打开视图顺序与侧栏组数字；配置冲突明确拒绝，旧键回到原终端且受导航屏障约束。
 
 #### 需要的证据
 

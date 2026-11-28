@@ -1,0 +1,172 @@
+{
+  "terminal_replays": 0,
+  "events": [
+    {
+      "at": "2026-11-28T12:21:52.9980728Z",
+      "name": "fixture A"
+    },
+    {
+      "at": "2026-11-28T12:22:01.1917160Z",
+      "name": "fixture B"
+    },
+    {
+      "at": "2026-11-28T12:22:07.2151481Z",
+      "name": "fixture C"
+    },
+    {
+      "at": "2026-11-28T12:22:11.6637004Z",
+      "name": "original discovery before UI"
+    },
+    {
+      "at": "2026-11-28T12:22:54.3340596Z",
+      "name": "one owned endpoint"
+    }
+  ],
+  "forced_hosts": 0,
+  "controller": "5.1.19041.6456",
+  "clipboard_apis": 0,
+  "result": "failed",
+  "error": "Original host count differs",
+  "cancel_cycles": 0,
+  "tree": [],
+  "fixture_identities": [
+    {
+      "pid": 6356,
+      "filetime": "134403421072912349",
+      "image": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe"
+    },
+    {
+      "pid": 10344,
+      "filetime": "134403421171336540",
+      "image": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe"
+    },
+    {
+      "pid": 23416,
+      "filetime": "134403421242877719",
+      "image": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe"
+    }
+  ],
+  "memory": [],
+  "foreground_request": false,
+  "calls": [
+    {
+      "args": [
+        "start",
+        "--name",
+        "Number A",
+        "--cwd",
+        "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\projectA",
+        "--env",
+        "ASD_FIXTURE_REPORT_PATH=%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\A.jsonl",
+        "--",
+        "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe",
+        "NUMBERED_A_READY"
+      ],
+      "stdout": "{\n  \"session_id\": \"73e2fc6c8b364b11e47ba662b0e764a5\",\n  \"run_id\": \"9a77f5c1cfb4718b8b91b0b980784beb\",\n  \"backend_id\": \"asd_73e2fc6c8b364b11e47ba662b0e764a5_9a77f5c1cfb4718b8b91b0b980784beb\",\n  \"title\": \"Number A\",\n  \"command\": \"%USERPROFILE%\\\\asd-numbered-tabs-20261128\\\\desktop2\\\\asd-fixture.exe\",\n  \"terminal_state\": \"available\"\n}",
+      "exit": 0
+    },
+    {
+      "args": [
+        "start",
+        "--name",
+        "Number B",
+        "--cwd",
+        "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\projectB",
+        "--env",
+        "ASD_FIXTURE_REPORT_PATH=%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\B.jsonl",
+        "--",
+        "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe",
+        "NUMBERED_B_READY"
+      ],
+      "stdout": "{\n  \"session_id\": \"ce28d582c9ac2a99bfc44edaaf857b0b\",\n  \"run_id\": \"ff6daac359a513a59544ab7c7fe63ee9\",\n  \"backend_id\": \"asd_ce28d582c9ac2a99bfc44edaaf857b0b_ff6daac359a513a59544ab7c7fe63ee9\",\n  \"title\": \"Number B\",\n  \"command\": \"%USERPROFILE%\\\\asd-numbered-tabs-20261128\\\\desktop2\\\\asd-fixture.exe\",\n  \"terminal_state\": \"available\"\n}",
+      "exit": 0
+    },
+    {
+      "args": [
+        "start",
+        "--name",
+        "Number C",
+        "--cwd",
+        "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\projectC",
+        "--env",
+        "ASD_FIXTURE_REPORT_PATH=%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\C.jsonl",
+        "--",
+        "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe",
+        "NUMBERED_C_READY"
+      ],
+      "stdout": "{\n  \"session_id\": \"4a4314d98f00e5fec16660d59b492b45\",\n  \"run_id\": \"06a1ccfdcace9ada19b85089904dc292\",\n  \"backend_id\": \"asd_4a4314d98f00e5fec16660d59b492b45_06a1ccfdcace9ada19b85089904dc292\",\n  \"title\": \"Number C\",\n  \"command\": \"%USERPROFILE%\\\\asd-numbered-tabs-20261128\\\\desktop2\\\\asd-fixture.exe\",\n  \"terminal_state\": \"available\"\n}",
+      "exit": 0
+    },
+    {
+      "args": [
+        "list",
+        "--json"
+      ],
+      "stdout": "[\n  {\n    \"session_id\": \"73e2fc6c8b364b11e47ba662b0e764a5\",\n    \"run_id\": \"9a77f5c1cfb4718b8b91b0b980784beb\",\n    \"backend_id\": \"asd_73e2fc6c8b364b11e47ba662b0e764a5_9a77f5c1cfb4718b8b91b0b980784beb\",\n    \"title\": \"Number A\",\n    \"command\": \"%USERPROFILE%\\\\asd-numbered-tabs-20261128\\\\desktop2\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  },\n  {\n    \"session_id\": \"ce28d582c9ac2a99bfc44edaaf857b0b\",\n    \"run_id\": \"ff6daac359a513a59544ab7c7fe63ee9\",\n    \"backend_id\": \"asd_ce28d582c9ac2a99bfc44edaaf857b0b_ff6daac359a513a59544ab7c7fe63ee9\",\n    \"title\": \"Number B\",\n    \"command\": \"%USERPROFILE%\\\\asd-numbered-tabs-20261128\\\\desktop2\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  },\n  {\n    \"session_id\": \"4a4314d98f00e5fec16660d59b492b45\",\n    \"run_id\": \"06a1ccfdcace9ada19b85089904dc292\",\n    \"backend_id\": \"asd_4a4314d98f00e5fec16660d59b492b45_06a1ccfdcace9ada19b85089904dc292\",\n    \"title\": \"Number C\",\n    \"command\": \"%USERPROFILE%\\\\asd-numbered-tabs-20261128\\\\desktop2\\\\asd-fixture.exe\",\n    \"terminal_state\": \"available\"\n  }\n]",
+      "exit": 0
+    }
+  ],
+  "original_runs": [
+    {
+      "session_id": "73e2fc6c8b364b11e47ba662b0e764a5",
+      "run_id": "9a77f5c1cfb4718b8b91b0b980784beb",
+      "backend_id": "asd_73e2fc6c8b364b11e47ba662b0e764a5_9a77f5c1cfb4718b8b91b0b980784beb",
+      "title": "Number A",
+      "command": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe",
+      "terminal_state": "available"
+    },
+    {
+      "session_id": "ce28d582c9ac2a99bfc44edaaf857b0b",
+      "run_id": "ff6daac359a513a59544ab7c7fe63ee9",
+      "backend_id": "asd_ce28d582c9ac2a99bfc44edaaf857b0b_ff6daac359a513a59544ab7c7fe63ee9",
+      "title": "Number B",
+      "command": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe",
+      "terminal_state": "available"
+    },
+    {
+      "session_id": "4a4314d98f00e5fec16660d59b492b45",
+      "run_id": "06a1ccfdcace9ada19b85089904dc292",
+      "backend_id": "asd_4a4314d98f00e5fec16660d59b492b45_06a1ccfdcace9ada19b85089904dc292",
+      "title": "Number C",
+      "command": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe",
+      "terminal_state": "available"
+    }
+  ],
+  "prior_error": "Timeout: owned foreground",
+  "stack": "在 <ScriptBlock>、<无文件> 中: 第 31 行\r\n在 <ScriptBlock>、<无文件> 中: 第 1 行",
+  "forced_products": 0,
+  "before_ui": {
+    "value": [
+      {
+        "session_id": "73e2fc6c8b364b11e47ba662b0e764a5",
+        "run_id": "9a77f5c1cfb4718b8b91b0b980784beb",
+        "backend_id": "asd_73e2fc6c8b364b11e47ba662b0e764a5_9a77f5c1cfb4718b8b91b0b980784beb",
+        "title": "Number A",
+        "command": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe",
+        "terminal_state": "available"
+      },
+      {
+        "session_id": "ce28d582c9ac2a99bfc44edaaf857b0b",
+        "run_id": "ff6daac359a513a59544ab7c7fe63ee9",
+        "backend_id": "asd_ce28d582c9ac2a99bfc44edaaf857b0b_ff6daac359a513a59544ab7c7fe63ee9",
+        "title": "Number B",
+        "command": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe",
+        "terminal_state": "available"
+      },
+      {
+        "session_id": "4a4314d98f00e5fec16660d59b492b45",
+        "run_id": "06a1ccfdcace9ada19b85089904dc292",
+        "backend_id": "asd_4a4314d98f00e5fec16660d59b492b45_06a1ccfdcace9ada19b85089904dc292",
+        "title": "Number C",
+        "command": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\asd-fixture.exe",
+        "terminal_state": "available"
+      }
+    ],
+    "Count": 3
+  },
+  "manager": {
+    "pid": 4028,
+    "filetime": "134403421577543754",
+    "image": "%USERPROFILE%\\asd-numbered-tabs-20261128\\desktop2\\package\\asd.exe"
+  }
+}

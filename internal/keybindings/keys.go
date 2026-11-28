@@ -14,6 +14,9 @@ type Definition struct {
 var Definitions = []Definition{
 	{"global", "wake", []string{"ctrl+alt+space"}},
 	{"workspace", "snippets", []string{"f7"}},
+	{"workspace", "tab_1", []string{"alt+1"}}, {"workspace", "tab_2", []string{"alt+2"}}, {"workspace", "tab_3", []string{"alt+3"}},
+	{"workspace", "tab_4", []string{"alt+4"}}, {"workspace", "tab_5", []string{"alt+5"}}, {"workspace", "tab_6", []string{"alt+6"}},
+	{"workspace", "tab_7", []string{"alt+7"}}, {"workspace", "tab_8", []string{"alt+8"}}, {"workspace", "tab_9", []string{"alt+9"}},
 	{"workspace", "previous", []string{"alt+p"}}, {"workspace", "next", []string{"alt+j", "ctrl+pgdown"}}, {"workspace", "back", []string{"alt+k", "ctrl+pgup"}},
 	{"workspace", "attention", []string{"alt+a"}}, {"workspace", "next_attention", []string{"alt+n"}}, {"workspace", "toggle_sidebar", []string{"ctrl+s"}}, {"workspace", "rename", []string{"f2"}}, {"workspace", "toggle_focus", []string{"f6"}},
 	{"management", "diagnostics", []string{"D"}}, {"management", "recovery", []string{"R"}},

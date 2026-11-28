@@ -120,3 +120,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0073](0073-live-discovery-publication-boundary.md) | live 发现记录的单次发布边界 | 已接受 | 构建窗口的模型／原生 RED 与复验分列，不重试或放松身份守卫 |
 
 | [0074](0074-bounded-instruction-snippets.md) | 有界全局／项目指令片段、预览及原终端显式粘贴 | 已接受 | 只读文件、单加载与原连接 FIFO，实际验证分列，不追加 Enter |
+
+| [0075](0075-numbered-open-tab-shortcuts.md) | Alt+1～9 按当前位置直达已打开 Tab | 已接受 | 复用原身份／输入排空与配置；实际执行范围单列 |

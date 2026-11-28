@@ -1,0 +1,76 @@
+{
+  "baseline_commit": "d18af65ec7a4ed5a003b771cb309f5528fe24b6a",
+  "modified_source": true,
+  "program_sha256": "673a963c26655026232b0a98c297be4a1049f47b8e6fb9f34ace54cf60a475c4",
+  "go_build_info": "/private/tmp/asd-numbered-tabs-20261128/asd.exe: go1.27.4\n\tpath\tgithub.com/liuhui-code/agent-session-desk/cmd/asd\n\tmod\tgithub.com/liuhui-code/agent-session-desk\tv0.1.0-alpha.1.0.20261128091227-d18af65ec7a4+dirty\t\n\tdep\tcharm.land/bubbles/v2\tv2.2.2\th1:lXTAX9eRzW4t92r+pG4qTzkV1vU6rIO6TaIoETFf7v4=\n\tdep\tcharm.land/bubbletea/v2\tv2.1.2\th1:vB3XAcHhLB2gR3HOHpwO3lHB3nbvaowIgL3e5x/DUZo=\n\tdep\tcharm.land/lipgloss/v2\tv2.1.1\th1:F+vKWis9Kz3MFRsbICSDFtT1ZwVL+8f+36Dtg+OpKwc=\n\tdep\tgithub.com/BurntSushi/toml\tv1.6.0\th1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=\n\tdep\tgithub.com/atotto/clipboard\tv0.1.4\th1:EH0zSVneZPSuFR11BlR9YppQTVDbh5+16AmcJi4g1z4=\n\tdep\tgithub.com/charmbracelet/colorprofile\tv0.4.3\th1:QPa1IWkYI+AOB+fE+mg/5/4HRMZcaXex9t5KX76i20Q=\n\tdep\tgithub.com/charmbracelet/ultraviolet\tv0.0.0-20261008173134-6b8d4baf91b4\th1:hISLzUbwcvJbGoNR6A3L/TpguRRnACBmZOee8LcHLJw=\n\tdep\tgithub.com/charmbracelet/x/ansi\tv0.11.9\th1:kIrqLBxtTVbLyyHO2Evoi93EjQo1mylWmpNEsfPxXAM=\n\tdep\tgithub.com/charmbracelet/x/term\tv0.2.2\th1:xVRT/S2ZcKdhhOuSP4t5cLi5o+JxklsoEObBSgfgZRk=\n\tdep\tgithub.com/charmbracelet/x/windows\tv0.2.2\th1:IofanmuvaxnKHuV04sC0eBy/smG6kIKrWG2/jYn2GuM=\n\tdep\tgithub.com/clipperhouse/displaywidth\tv0.11.0\th1:lBc6kY44VFw+TDx4I8opi/EtL9m20WSEFgwIwO+UVM8=\n\tdep\tgithub.com/clipperhouse/uax29/v2\tv2.7.0\th1:+gs4oBZ2gPfVrKPthwbMzWZDaAFPGYK72F0NJv2v7Vk=\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/lucasb-eyer/go-colorful\tv1.4.1\th1:1EO+WB73+EH8EVbzlrG3KLAfEypQWVHIBqlTf+2hNss=\n\tdep\tgithub.com/mattn/go-isatty\tv0.0.24\th1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=\n\tdep\tgithub.com/mattn/go-runewidth\tv0.0.31\th1:1oCV4ReTlosDBc6rYRw5cL8S/4y8iv5oRl4SJ5IBgwo=\n\tdep\tgithub.com/muesli/cancelreader\tv0.2.2\th1:3I4Kt4BQjOR54NavqnDogx/MIoWBFa0StPA8ELUXHmA=\n\tdep\tgithub.com/ncruces/go-strftime\tv1.1.0\th1:vtPmPWMkb539RGV9WpWT9EwJGvrOCKvMNI4obWL47Hk=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/rivo/uniseg\tv0.4.8-0.20261110175422-3a370411ca06\th1:e3d0GqpC//2tTV8c43tVSNmUS/NaR0JUXyqigUuc6Co=\n\tdep\tgithub.com/sahilm/fuzzy\tv0.1.3\th1:juByESSS32nVD81vr6tHmKmA/8zde7gE+x5CLxrzXPU=\n\tdep\tgithub.com/xo/terminfo\tv1.0.0\th1:2ZpYzqWzyyytjk3TP6aJVDhkMAkc99/1xKQdA3TDTBY=\n\tdep\tgolang.org/x/sync\tv0.24.0\th1:iqiDrGoDgyuvAKrhLQthUEzU/R378N78gXbBjxed7oA=\n\tdep\tgolang.org/x/sys\tv0.49.0\th1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.62.0\th1:gMaCjSM1qpl+iOjiWhR1LYP3zqrYDI+5GYLGt6veP2g=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=windows\n\tbuild\tGOAMD64=v1\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=d18af65ec7a4ed5a003b771cb309f5528fe24b6a\n\tbuild\tvcs.time=2026-11-28T09:12:27Z\n\tbuild\tvcs.modified=true\n",
+  "source_files": {
+    "internal/keybindings/keys.go": "ab6efea05317882e8f43e847803324aa97487ca12137b8d54d92393e328b345d",
+    "internal/keybindings/keys_test.go": "6e34b053e6eb026d4b9896e5c405b2b6d9d5826b88f6f7d8b8d693286c540c43",
+    "internal/ui/help_entries.go": "00e4852810b1d982a8c529303defbf9e631540ffb2e86bae5e4c35a77d13ea35",
+    "internal/ui/workspace_keys.go": "5b228ed649896104a837669dc8b581aea4ea229c6c6659600bfdc081e152abcb",
+    "internal/ui/workspace_numbered_test.go": "fb049a12ebb685b024d0b75065230908e104628506ddb58dbef3c2ac2e658766"
+  },
+  "test_binaries": {
+    "ui.test.exe": "8ac1f7c1a7cc31e58a1e54106444730f0a246eb9555eaa97dd8b9a5d4b6f17b0",
+    "keys.test.exe": "24a7a0d9c5bfa46faa8528e49e415d48ddf3f0b12d885862bf1d3ab99fad6cb4"
+  },
+  "private_drivers": {
+    "status.ps1": "4a19a015be9058d2a5f97ec77e323e4733597f0a1389f26ffa454c1c02b3c84c",
+    "desktop2-run.ps1": "b679e2bbac7923f6e666fe050ac908836585ec247e4ef49ff5b07ff1a7c9f49b",
+    "probe.ps1": "ce78b97158adb08e9c9690a4802236bd3fa14550becdfb2ab5be592d4e101fa3",
+    "status2.ps1": "0efc2aa3c41d290c3053a650416a5f0840e2e7b977030fa774ff37aaa6f1248c",
+    "desktop-run.ps1": "82b7701d67fa226795ae1ebd1409d4bc9aa48a277fe2e1a53588e20306773450",
+    "inspect-driver.ps1": "cb352ae5e9365220124dee03056fa6f7067df00aa236c52fa8a0d38ae103d313",
+    "desktop2-prepare.ps1": "fac95c797dc630b0f71ffa1c6bd85bf5eb5f2a7768cc05d2f5fec21aa65d6952",
+    "desktop2-worker.ps1": "a98c24d8556fd30f39de1b3545d3a820226d8ae879a5f0b269c24796c61abb1e",
+    "result-read.ps1": "e5f4dfd34aeda1746146716e6cba8d8d973f1e4a04c84b45508398540a00a30d",
+    "desktop-worker.ps1": "19dbef56dd0221dba940b4e0aba3e67e9676b19ac5d85abec15879a0a52032cf",
+    "desktop-prepare.ps1": "dccdb0109ea2f4351ea66cece733e8e1b6cb2d5c66fceda4b9d0eba27abbca1a",
+    "prepare.ps1": "d85db117dab886ecc4e6f98ea2c6796e9260c345ef68ccdb9b18eb10d489f5f0",
+    "inspect-progress.ps1": "c3e169f3fc2f35ff9aac6c1705f5745caa71298f33771988625ff80eb17dc5fa",
+    "native.ps1": "1e38207266b283a165792e560428e752cdf69e7d185a5e111e90636f19e2340a",
+    "cleanup-worker.ps1": "2a3bdbd8a3fd299886d9fec821204d6c7743ae00999065e31194ea7d3e24bb71",
+    "cleanup-run.ps1": "1242eb4c2f889f406af3eb34f8e542189f98b8daf30204d3ea57dc24bdca6a57",
+    "status-cleanup.ps1": "f430ba5ad2a7b9796083ba310321dd91fd38a34c9ae2d609f01bb45b198460e0",
+    "resume-worker.ps1": "75800f7b5300e55a39d7465048ea3b746643f84657b724ded0f642c235154613",
+    "resume2-worker.ps1": "f2eed7f1293d941b05c6001060df382c8467d333571a0fa0a548ba8530b14158",
+    "resume2-run.ps1": "a1d91118dad42267064824f3a5990924c6bc12478b06be98406ce2fdcbc1403f",
+    "resume3-worker.ps1": "63bf669bc8a13bd68fff89ea7a0c2f8fdb712c7ddfb4ae54f500ceb98b6a95e0",
+    "resume3-run.ps1": "34b014365e095dff197be60c0f6c93687dd8f33152fe371b3987354409543caa",
+    "final-audit.ps1": "946fa89aed97a44e2ef75d54f374316297dc3a7f27f2b20401bb5b65596ce147",
+    "audit-owned.ps1": "707b53fd8626602a6c40a3144e32d3ed3d56cedac45d343e6640f75591e886fb",
+    "remote.py": "bb97342b918407997099af1fec15956eaddda8ca2708cbb3c83da64cab45005a"
+  },
+  "raw_evidence": {
+    "desktop-passed.json": {
+      "raw_sha256": "7ddd023ac70870dc9e5abb2b3e231d69a24af5db9b6131dcefe4ff70e86c3ac7",
+      "sanitization": "Windows home replaced with %USERPROFILE%; JSON reserialized"
+    },
+    "early-cleanup-timeout.json": {
+      "raw_sha256": "d2a7682ac7a5ede08b5f8ab38688618a57bffe8fc1906cd57dc7741dd2631281",
+      "sanitization": "Windows home replaced with %USERPROFILE%; JSON reserialized"
+    },
+    "noninteractive-resume-blocked.json": {
+      "raw_sha256": "b3b09e9e0e538498d1379892271fa58a54a2f3ce1fa0c60404493c9567669cd2",
+      "sanitization": "Windows home replaced with %USERPROFILE%; JSON reserialized"
+    },
+    "interactive-resume-no-host.json": {
+      "raw_sha256": "b3b09e9e0e538498d1379892271fa58a54a2f3ce1fa0c60404493c9567669cd2",
+      "sanitization": "Windows home replaced with %USERPROFILE%; JSON reserialized"
+    },
+    "final-audit.json": {
+      "raw_sha256": "ec40bafca0f1f6ca61991ec406eb834dbc9395dd8e7a4c29de44fa2b96565d7e",
+      "sanitization": "Windows home replaced with %USERPROFILE%; JSON reserialized"
+    },
+    "A.jsonl": {
+      "raw_sha256": "117af2a82d995e4ab4a75789ed0872682a068df9da50ae1d26c11648d0cbf9ae"
+    },
+    "B.jsonl": {
+      "raw_sha256": "352c75d42bcba6bbebefe1773de9dc5d196b3c439c1783444a0b760ef3b72aa7"
+    },
+    "C.jsonl": {
+      "raw_sha256": "8ee158d3480e9f11c2d7a0e842308ef7cfa2c814ea58d5487a3c17504f51db79"
+    }
+  },
+  "tested_source_unchanged_at_finish": true
+}

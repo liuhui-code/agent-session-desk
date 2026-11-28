@@ -1,0 +1,18 @@
+{
+  "result": "passed",
+  "tests": [
+    {
+      "stdout": "=== RUN   TestWorkspaceNumberSelectsOriginalViewWithoutTerminalInput\n--- PASS: TestWorkspaceNumberSelectsOriginalViewWithoutTerminalInput (0.18s)\n=== RUN   TestWorkspaceMissingNumberDoesNotWrapOrReachTerminal\n--- PASS: TestWorkspaceMissingNumberDoesNotWrapOrReachTerminal (0.00s)\n=== RUN   TestWorkspaceNumbersReachAllNineOpenPositions\n--- PASS: TestWorkspaceNumbersReachAllNineOpenPositions (0.00s)\n=== RUN   TestWorkspaceNumberWaitsForOriginalInputAndDoesNotRetarget\n--- PASS: TestWorkspaceNumberWaitsForOriginalInputAndDoesNotRetarget (0.00s)\n=== RUN   TestWorkspaceNumberKeepsFocusSidebarAndTemporaryReveal\n=== RUN   TestWorkspaceNumberKeepsFocusSidebarAndTemporaryReveal/false\n=== RUN   TestWorkspaceNumberKeepsFocusSidebarAndTemporaryReveal/true\n--- PASS: TestWorkspaceNumberKeepsFocusSidebarAndTemporaryReveal (0.24s)\n    --- PASS: TestWorkspaceNumberKeepsFocusSidebarAndTemporaryReveal/false (0.00s)\n    --- PASS: TestWorkspaceNumberKeepsFocusSidebarAndTemporaryReveal/true (0.00s)\n=== RUN   TestWorkspaceNumberUsesViewOrderAfterReorderAndClose\n--- PASS: TestWorkspaceNumberUsesViewOrderAfterReorderAndClose (0.00s)\n=== RUN   TestWorkspaceNumberRemapAndDisableReturnOldKeyToTerminal\n=== RUN   TestWorkspaceNumberRemapAndDisableReturnOldKeyToTerminal/alt+x\n=== RUN   TestWorkspaceNumberRemapAndDisableReturnOldKeyToTerminal/#00\n--- PASS: TestWorkspaceNumberRemapAndDisableReturnOldKeyToTerminal (0.22s)\n    --- PASS: TestWorkspaceNumberRemapAndDisableReturnOldKeyToTerminal/alt+x (0.00s)\n    --- PASS: TestWorkspaceNumberRemapAndDisableReturnOldKeyToTerminal/#00 (0.00s)\n=== RUN   TestWorkspaceNumberDoesNotEscapeSnippetDialog\n--- PASS: TestWorkspaceNumberDoesNotEscapeSnippetDialog (0.00s)\n=== RUN   TestWorkspaceNumberDoesNotCaptureOtherModifiersOrAnEmptyWorkspace\n--- PASS: TestWorkspaceNumberDoesNotCaptureOtherModifiersOrAnEmptyWorkspace (0.00s)\nPASS\n",
+      "stderr": "",
+      "file": "ui.test.exe",
+      "exit": 0
+    },
+    {
+      "stdout": "=== RUN   TestNumberedTabKeysLoadRemapDisableAndRejectConflicts\n--- PASS: TestNumberedTabKeysLoadRemapDisableAndRejectConflicts (0.40s)\nPASS\n",
+      "stderr": "",
+      "file": "keys.test.exe",
+      "exit": 0
+    }
+  ],
+  "controller": "5.1.19041.6456"
+}

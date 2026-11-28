@@ -650,3 +650,5 @@ FL-012/015/018：ADR-0057 有界页变化标识，静默不代表 ready；见[�
 2026-11-28 指令片段：FL-002/012/015/018 按 [ADR-0074](adr/0074-bounded-instruction-snippets.md)增加 F7 可配置入口、全局／当前 pane 目录的项目 TOML、来源区分和两步预览／原 FIFO 粘贴。只读、每文件 64 项／256 KiB、正文 4096 字节、单加载在途，关闭释放；不自动展开或添加 Enter。模型／原生／资源范围见[实际报告](testing/results/2026-11-28-instruction-snippets.md)，各 FL 仍实现中，完整 Agent／Windows／发布接受不提升。
 
 2026-11-28 片段补验：FL-002/004/005/012/015/018 的 clean c2ac2c0 完成三组双夹具 57 次 CLI 和一次真实 Terminal 双 Run F7 主路径；128 项库二十次取消后 Go UI 私有约 61.08 MiB，点样本最大 62.77 MiB，未观察到持续上涨。本机入口已更新，原 live 身份与配置摘要保持；九任务及私有镜像已回收。[实际结果及边界](testing/results/2026-11-28-snippets-windows-validation.md)保留仪器失败／安全续跑和 STAB-010 未复现状态，不提升完整资源、真实 Agent 或公开发布接受。
+
+2026-11-28 编号直达：FL-004/005/012/015/018 按 [ADR-0075](adr/0075-numbered-open-tab-shortcuts.md)增加 Alt+1～9 与 workspace.tab_1～tab_9；当前 Tab 顺序与稳定身份分开，缺失位置不循环，复用原输入排空／单连接及临时揭示，不加常驻状态。[实际报告](testing/results/2026-11-28-numbered-tabs.md)记录本机检查、原生模型、三夹具实际 Windows Terminal 数字键／草稿验证及剩余门槛，各项完整接受状态不提升。

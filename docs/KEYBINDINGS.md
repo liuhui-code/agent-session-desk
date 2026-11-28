@@ -23,7 +23,7 @@ global 是 Windows 注册键；只允许 Ctrl/Alt 加字母、数字、F1–F11�
 | 作用域 | ID |
 |---|---|
 | global | wake |
-| workspace | snippets, previous, next, back, attention, next_attention, toggle_sidebar, rename, toggle_focus |
+| workspace | tab_1～tab_9, snippets, previous, next, back, attention, next_attention, toggle_sidebar, rename, toggle_focus |
 | management | open_project, check_release, attention, copy_visible, delete, move_up, move_down, copy_mode, tab_left, tab_right, quit, up, down, group, first, last, move_group, open, rename, refresh, attach, history, diagnostics, recovery, new, new_dialog, help, settings, search, group_mode |
 
 权威默认表为 `internal/keybindings/keys.go`。弹窗字段、Esc/Enter、复制模式内部键、组数字跳转／折叠、拖动不属 v1；不做任意终端重映射。已改旧键不再触发该动作，终端焦点交原终端；切换中仍被输入屏障消费。
@@ -33,3 +33,18 @@ global 是 Windows 注册键；只允许 Ctrl/Alt 加字母、数字、F1–F11�
 管理默认 D 为诊断、R 为恢复中心；对应 management.diagnostics／management.recovery。中心内部 E 导出、a 接回／n 新建／r 恢复及确认表单键保持固定，不属 v1 任意重映射。
 
 workspace.snippets 默认 F7，打开指令片段库；固定两次 Enter 分别预览／粘贴，确认键不提交终端。见[配置](SNIPPETS.md)。
+
+## 按编号直达视图
+
+默认 **Alt+1～9** 进入当前已打开 Tab 的第 1～9 个视图，与侧栏分组／持久 Session 排序无关。管理 `[`／`]` 调整视图位置，关闭视图后编号随当前顺序变化；重开 UI 不保证复用上次 Tab 顺序。缺失编号只提示，不循环／新建／传给终端；Alt+0 保持原行为。普通数字仍用于原终端或管理根组跳转。
+
+```toml
+schema_version = 1
+[workspace]
+tab_2 = "alt+f2" # 第二个已打开视图
+tab_9 = ""       # 禁用第九个位置
+```
+
+重启生效；九个动作独立配置。沿既有规则，改键／禁用后原键会返回已聚焦的终端，切换／输入排空屏障及模态消费保持优先。管理／终端焦点与侧栏显隐不因直达而改变；折叠组临时揭示不写偏好。
+
+新增默认键仍参与冲突检查。若原配置已将 Alt+1 用于其他动作，显式设置 `tab_1 = ""` 或改绑它，再保留原动作；不会静默覆盖。旧程序不认识 tab_1～tab_9，回退前先移除新增字段。宿主／输入法截获的键仍不能靠配置强制送达。决定及实际范围见 [ADR-0075](adr/0075-numbered-open-tab-shortcuts.md)。

@@ -14,6 +14,7 @@ func workspaceHelpSections() []helpSection {
 			{"F6", "Toggle navigation/terminal focus"},
 			{"Ctrl+S", "Show/hide sidebar (outside dialogs)"},
 			{"Alt+J / Alt+K", "Next / previous session; preserve terminal draft"},
+			{"Alt+1–9", "Go directly to an open tab by its current position"},
 			{"Alt+N", "Open next due decision in its original terminal; never answer it"},
 			{"Alt+A / reminder", "Pending items: Enter Open, s/S Snooze 10/30m, u Resume, Tab Filter"},
 			{"Enter", "Open the selected session's original run"},

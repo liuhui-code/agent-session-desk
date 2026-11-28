@@ -44,6 +44,14 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 	if w.transition != workspaceIdle && w.transition != workspaceSwitch {
 		return nil
 	}
+	if msg.Code >= '1' && msg.Code <= '9' && msg.Mod&tea.ModAlt != 0 && msg.Mod & ^(tea.ModAlt|tea.ModCapsLock|tea.ModNumLock|tea.ModScrollLock) == 0 {
+		index := int(msg.Code - '1')
+		if index >= len(w.tabs) {
+			m.status = "No open tab at this position"
+			return nil
+		}
+		return m.activateWorkspace(index)
+	}
 	if msg.Mod&tea.ModAlt != 0 && msg.Mod&(tea.ModCtrl|tea.ModShift) == 0 {
 		switch msg.Code {
 		case 'p', 'P':
