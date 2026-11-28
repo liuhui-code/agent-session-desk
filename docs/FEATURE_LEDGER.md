@@ -656,3 +656,5 @@ FL-012/015/018：ADR-0057 有界页变化标识，静默不代表 ready；见[�
 2026-11-28 有界范围：FL-005/007/012/015 按 [ADR-0076](adr/0076-bounded-screen-range-read.md)增加 CLI read 双端屏幕／回滚范围，保留默认快照与局部来源行号；单次 2000 行／64 KiB，捕获前后原身份复验，不加后台状态。[实际验证](testing/results/2026-11-28-bounded-range-read.md)分别记录 TDD、本机与 Windows，完整输出流／游标、真实 Agent 与整体接受仍开放。
 
 2026-11-28 Alpha 2 发布推进：用户明确授权 main push 与公开可用预发布，按 ADR-0072 重建包含指令片段、编号直达和有界范围读取的 Windows 包。[正式发布报告](testing/results/2026-11-28-alpha2-public-release.md)初始为准备记录，发布／原生／公网状态分别追加，不复用旧草稿字节或提升完整接受。
+
+Alpha 2 CI 跟进：ADR-0009 既有一秒锁预算与并发结果测试对齐，仅允许 typed SQLITE_BUSY 并在解锁后核验原记录；生产策略不变。f3ae8a4 的原生门禁通过，旧资源 UI 测量前置失败登记 STAB-011；完整资源状态不提升，失败与后续复验见正式发布报告。

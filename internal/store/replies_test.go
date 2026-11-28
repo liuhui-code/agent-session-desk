@@ -138,19 +138,34 @@ func TestReplyConcurrentWritersDeduplicateOrRefuseReplacement(t *testing.T) {
 			wg.Wait()
 			close(results)
 			wins := 0
+			var refusals []error
 			for err := range results {
 				if err == nil {
 					wins++
+				} else {
+					refusals = append(refusals, err)
 				}
 			}
-			want := 1
-			if sameID {
-				want = 16
-			}
 			rows, err := dbs[0].Replies(ctx, msg.ID)
-			if err != nil || len(rows) != 1 || wins != want {
-				t.Fatalf("wins %d want %d rows %d err %v", wins, want, len(rows), err)
+			if err != nil || len(rows) != 1 || wins < 1 || (!sameID && wins != 1) {
+				t.Fatalf("wins %d rows %d err %v refusals %v", wins, len(rows), err, refusals)
 			}
+			if sameID {
+				for _, refusal := range refusals {
+					if !replyBusy(refusal) {
+						t.Fatalf("same-ID reply refused for a non-contention reason: %v", refusal)
+					}
+				}
+				// The documented one-second lock budget may refuse a busy writer.
+				// Once contention ends, every connection must recover the same result.
+				for _, db := range dbs {
+					retry, err := db.RecordReply(ctx, c, session.ReplyRequest{ID: fmt.Sprintf("%032x", 1), ReplyTo: msg.ID, Body: "result", Claim: key})
+					if err != nil || retry.ID != rows[0].ID || retry.Body != rows[0].Body || !retry.RecordedAt.Equal(rows[0].RecordedAt) {
+						t.Fatalf("same-ID retry changed original result: %+v %v", retry, err)
+					}
+				}
+			}
+
 		})
 	}
 }
