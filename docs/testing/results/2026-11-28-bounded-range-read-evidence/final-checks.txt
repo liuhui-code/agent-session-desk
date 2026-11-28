@@ -1,0 +1,12 @@
+2026-11-28 final checks
+go test ./...: passed after allowing loopback for the existing handshake test
+go test -race ./...: passed
+go vet ./...: passed
+go mod verify: all modules verified
+Windows models/file tests: 8 top-level /15 including subtests passed, no fail/skip
+Windows real-backend test: 1 top-level passed, no fail/skip; two original Runs normally stopped
+Final private Windows test images: 0
+Production source size: all files <= 500 physical lines
+Catalog check --generated: passed; 339 design cases unchanged, no product tests executed by catalog
+Evidence JSON/redaction, tested source fingerprints and ADR/report relative links: verified
+git diff --check: passed

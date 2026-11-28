@@ -1,0 +1,30 @@
+{
+  "result": "passed",
+  "private_images": 0,
+  "tests": [
+    {
+      "stdout": "=== RUN   TestRangeCaptureTargetsOriginalAndBoundsTheRequestedRows\n--- PASS: TestRangeCaptureTargetsOriginalAndBoundsTheRequestedRows (0.60s)\n=== RUN   TestRangeCaptureRejectsInvalidBoundsBeforeAnyBackendCommand\n--- PASS: TestRangeCaptureRejectsInvalidBoundsBeforeAnyBackendCommand (0.36s)\n=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget\n=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/stale-run\n=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/changed-command\n=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/changed-metadata\n=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/removed-pane\n=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/oversize\n=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/too-many-rows\n=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/backend-failure\n--- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget (6.75s)\n    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/stale-run (0.34s)\n    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/changed-command (0.48s)\n    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/changed-metadata (0.98s)\n    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/removed-pane (1.01s)\n    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/oversize (1.19s)\n    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/too-many-rows (1.52s)\n    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/backend-failure (1.14s)\nPASS\n",
+      "stderr": "",
+      "file": "backend.test.exe",
+      "exit": 0
+    },
+    {
+      "stdout": "=== RUN   TestReadRangeAcceptsExplicitBoundsBeforeBackendLookup\n--- PASS: TestReadRangeAcceptsExplicitBoundsBeforeBackendLookup (0.00s)\n=== RUN   TestReadRangeRejectsMalformedRequestsWithoutStateOrRuntimeEffects\n--- PASS: TestReadRangeRejectsMalformedRequestsWithoutStateOrRuntimeEffects (0.03s)\nPASS\n",
+      "stderr": "",
+      "file": "cli.test.exe",
+      "exit": 0
+    },
+    {
+      "stdout": "=== RUN   TestReadRangePersistsOriginalSnapshotWithoutInputOrNewRun\n--- PASS: TestReadRangePersistsOriginalSnapshotWithoutInputOrNewRun (0.51s)\n=== RUN   TestReadRangeRejectsUnsupportedAndInvalidRequestsWithoutFallback\n--- PASS: TestReadRangeRejectsUnsupportedAndInvalidRequestsWithoutFallback (0.00s)\nPASS\n",
+      "stderr": "",
+      "file": "manager.test.exe",
+      "exit": 0
+    },
+    {
+      "stdout": "=== RUN   TestScreenRangeAcceptsInclusiveLimitsAndRejectsUnboundedCoordinates\n--- PASS: TestScreenRangeAcceptsInclusiveLimitsAndRejectsUnboundedCoordinates (0.00s)\nPASS\n",
+      "stderr": "",
+      "file": "session.test.exe",
+      "exit": 0
+    }
+  ]
+}

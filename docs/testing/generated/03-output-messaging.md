@@ -94,7 +94,7 @@
 
 - 功能：[FL-007](../COVERAGE.md#fl-007)
 - 需求：[FR-06](../COVERAGE.md#fr-06)
-- 决策：[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0045](../../adr/0045-explicit-message-outbox-and-owned-paste.md)
+- 决策：[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0045](../../adr/0045-explicit-message-outbox-and-owned-paste.md)、[ADR-0076](../../adr/0076-bounded-screen-range-read.md)
 - 优先级 / 阶段 / 层次：P1 / M3 / windows_e2e
 - 类型：functional
 - 设计 / 执行：`designed / not_run`
@@ -110,13 +110,16 @@
 
 #### 操作步骤
 
-1. 通过管理 CLI 读取 A 的指定范围
-2. 记录响应及输入计数变化
+1. 通过管理 CLI 分别读取 A 的默认快照、read --start-line 0 --end-line 19 屏幕范围、-50..-1 历史范围与 -2..1 交界范围
+2. 无新输出时重复读取同一范围，比较正文与原输入计数
+3. 提交单端、逆序、超跨度／超坐标和混用 --lines 的请求，观察初始化前拒绝
 
 #### 预期与不变量
 
-- 响应携带 A、A1、快照时间、范围/游标与对应正文
-- 无 B 的内容；A、B 的输入计数均不增加
+- 响应携带 A、A1、快照时间及正文；requested_range 仅是本次请求坐标，顶层行号仍为保存正文局部范围，complete=false
+- 两端包含，坐标 -2000..1999、跨度最多 2000 行、正文最多 64 KiB；后端保留裁剪及非原子边界明确，不冒充连续日志或游标
+- 无 B 的内容；所有读取后 A、B 输入计数不增加；无新输出不消费或清空原快照
+- 非法参数不触碰 runtime／state，默认 --lines 行为兼容；保存后可离线读取原 Run 的快照
 
 #### 需要的证据
 

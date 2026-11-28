@@ -1,0 +1,38 @@
+=== RUN   TestRangeCaptureTargetsOriginalAndBoundsTheRequestedRows
+--- PASS: TestRangeCaptureTargetsOriginalAndBoundsTheRequestedRows (0.18s)
+=== RUN   TestRangeCaptureRejectsInvalidBoundsBeforeAnyBackendCommand
+--- PASS: TestRangeCaptureRejectsInvalidBoundsBeforeAnyBackendCommand (0.13s)
+=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget
+=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/stale-run
+=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/changed-command
+=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/changed-metadata
+=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/removed-pane
+=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/oversize
+=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/too-many-rows
+=== RUN   TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/backend-failure
+--- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget (0.91s)
+    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/stale-run (0.08s)
+    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/changed-command (0.12s)
+    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/changed-metadata (0.18s)
+    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/removed-pane (0.15s)
+    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/oversize (0.13s)
+    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/too-many-rows (0.13s)
+    --- PASS: TestRangeCaptureDiscardsChangedOriginalAndHonorsByteBudget/backend-failure (0.12s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/backend	3.728s
+=== RUN   TestReadRangePersistsOriginalSnapshotWithoutInputOrNewRun
+--- PASS: TestReadRangePersistsOriginalSnapshotWithoutInputOrNewRun (0.06s)
+=== RUN   TestReadRangeRejectsUnsupportedAndInvalidRequestsWithoutFallback
+--- PASS: TestReadRangeRejectsUnsupportedAndInvalidRequestsWithoutFallback (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/manager	3.015s
+=== RUN   TestReadRangeAcceptsExplicitBoundsBeforeBackendLookup
+--- PASS: TestReadRangeAcceptsExplicitBoundsBeforeBackendLookup (0.02s)
+=== RUN   TestReadRangeRejectsMalformedRequestsWithoutStateOrRuntimeEffects
+--- PASS: TestReadRangeRejectsMalformedRequestsWithoutStateOrRuntimeEffects (0.02s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/cli	3.674s
+=== RUN   TestScreenRangeAcceptsInclusiveLimitsAndRejectsUnboundedCoordinates
+--- PASS: TestScreenRangeAcceptsInclusiveLimitsAndRejectsUnboundedCoordinates (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/session	4.258s

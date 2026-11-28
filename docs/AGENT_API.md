@@ -44,7 +44,7 @@ asd [全局参数] 子命令 [子命令参数] [位置参数]
 | 命令 | 返回 JSON | 后端在线要求 | 目标输入副作用 |
 | --- | --- | --- | --- |
 | `list --json` | Session 数组；无会话时 `[]` | 需要 | 无；会更新发现元数据 |
-| `read [--lines N] SESSION_ID` | 带来源的屏幕快照 | 需要 | 无；保存有界快照并可能轮转旧记录 |
+| `read [--lines N] SESSION_ID`，或 `read --start-line S --end-line E SESSION_ID` | 带来源的屏幕／回滚范围快照 | 需要 | 无；保存有界快照并可能轮转旧记录 |
 | `send ...` | Message 对象 | 当前实现需要，即使只是建单 | 无；持久保存请求 |
 | `send ... --deliver` | Message 对象，失败时也可能返回对象 | 需要 | 明确尝试一次原生粘贴 |
 | `deliver MESSAGE_ID` | Message 对象，失败时可能没有对象 | 需要 | 明确尝试一次原生粘贴 |
@@ -97,6 +97,20 @@ asd [全局参数] read --lines 60 SESSION_ID
 `start_line/end_line` 是该次 text 以 LF 分隔后的 1-based 含尾区间；末尾 LF 可产生空的末行。sequence 只为保留快照排序，不是整个终端输出流游标。recorded_at 为采集时间，不是 agent 事件时间。complete 固定为 false；truncated=false 也不说明这是完整对话或完整输出。
 
 当前最多保留每 Run 两份、全库 32 份输出记录。新建来源消息前，旧快照可能已轮转；成功建单后保存正文副本，后续来源轮转不改变它。read 会产生保存／轮转副作用，不应当成无成本的高频实时订阅。
+
+main 开发版增加有界范围读取：
+
+```text
+asd [全局参数] read --start-line -200 --end-line 20 SESSION_ID
+asd [全局参数] read --start-line 0 --end-line 19 SESSION_ID
+asd [全局参数] read --start-line -50 --end-line -1 SESSION_ID
+```
+
+两端包含、起止同时必填，不与显式 --lines 共用。当前屏幕顶部为 0，负数向回滚历史定位；坐标限 -2000..1999，起点≤终点，跨度最多 2000 行，文本仍最多 64 KiB。三个例子分别请求历史到当前屏幕、屏幕前 20 行、屏幕上方 50 行历史；实际受后端保留范围裁剪，不承诺恢复已淘汰内容或恰好返回这些行。只指定一端、逆序、超界、超跨度或混用参数均在后端／状态初始化前拒绝。
+
+范围响应额外包含 `"requested_range":{"start_line":-200,"end_line":20}`。这是本次请求坐标，不是实际捕获边界或下一次游标；顶层 start_line/end_line 仍是保存正文内部从 1 开始的行号，send 的来源行选择保持原语义。requested_range 不写入持久输出文件或消息来源，离线 output 仍返回原格式。旧 read 无该字段，未知新增字段应忽略。
+
+范围读取没有新输出时仍返回当时内容，不消费文本；空白范围也可能得到空文本。截断保留尾部，truncated=true；truncated=false 不证明历史未裁剪，complete 始终 false。行号随输出／缩放变化，捕获前后身份复验不是原子屏幕保证。原 --lines N 保持从屏幕上方 N 行历史读到屏幕底部的既有行为，并非恰好 N 行。决定与实际证据见 [ADR-0076](adr/0076-bounded-screen-range-read.md)。
 
 ### 2.3 持久建单：send
 

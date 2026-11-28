@@ -1,0 +1,6 @@
+{
+  "stdout": "=== RUN   TestWindowsPsmuxNativeRangeRead\n    range_capture_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=ff9d8893ecc53ac5caca3bae0146d75ebcaf2cf7edc4abf9d87578469fb7b16b namespace=asd-native-8a2244391bbc\n    range_capture_windows_test.go:30: terminal bundle selects its own backend; --backend cannot be combined with it\n--- FAIL: TestWindowsPsmuxNativeRangeRead (2.46s)\nFAIL\n",
+  "stderr": "",
+  "private_images": 0,
+  "exit": 1
+}

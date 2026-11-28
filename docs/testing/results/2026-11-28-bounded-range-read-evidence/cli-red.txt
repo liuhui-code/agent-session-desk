@@ -1,0 +1,9 @@
+--- FAIL: TestReadRangeAcceptsExplicitBoundsBeforeBackendLookup (0.00s)
+    range_read_test.go:18: valid range did not reach backend lookup: 1 flag provided but not defined: -start-line
+        Usage of read:
+          -lines int
+                screen snapshot lines (1-200) (default 60)
+        asd: flag provided but not defined: -start-line
+FAIL
+FAIL    github.com/liuhui-code/agent-session-desk/internal/cli  0.966s
+FAIL

@@ -1,0 +1,36 @@
+{
+  "fixture_inputs": [
+    {
+      "inputs": 80,
+      "pid": 3228,
+      "first": "RANGE_A_000",
+      "last": "RANGE_A_079"
+    },
+    {
+      "inputs": 80,
+      "pid": 22896,
+      "first": "RANGE_B_000",
+      "last": "RANGE_B_079"
+    }
+  ],
+  "controller": "5.1.19041.6456",
+  "os_version": "10.0.19045",
+  "clipboard_apis": 0,
+  "files": {
+    "session.test.exe": "84b70081189b5925d1229c0a4a911789e4104ec98e706d5e203f94ffd0c3b784",
+    "terminal-runtime/psmux.exe": "ff9d8893ecc53ac5caca3bae0146d75ebcaf2cf7edc4abf9d87578469fb7b16b",
+    "backend.test.exe": "01362580859c4ad3fc54eb30d275fb4c01fcbae435854b1f2a324c9f01f6c02f",
+    "manager.test.exe": "8413705bce4d35e57af39687367b0135f57316838d91ef6c154580388c69a304",
+    "terminal-runtime/OpenConsole.exe": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775",
+    "cli.test.exe": "f879d6c030b12b103d037f9fc8e1ae665626826f27516fe4fb91396e61b7b3c0",
+    "asd.exe": "3f4994dfa3104b7b959a3b85dcd89da268a385d3463b6833420895e3f98577ac",
+    "asd-fixture.exe": "0588f8e14b0d64f06332e45c44f0b3b4ba725ebd7dc65292d55f19780e895a80",
+    "terminal-runtime/conpty.dll": "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492",
+    "baseline-asd.exe": "673a963c26655026232b0a98c297be4a1049f47b8e6fb9f34ace54cf60a475c4"
+  },
+  "os_build": "19045",
+  "private_images": 0,
+  "scheduled_tasks_created": 0,
+  "result": "passed",
+  "at": "2026-11-28T14:31:19.7311236Z"
+}

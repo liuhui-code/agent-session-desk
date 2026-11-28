@@ -32,6 +32,7 @@ Usage:
   asd [global options] history [--limit N]      Read recorded metadata as JSON
   asd [global options] history [--limit N]     Read recorded metadata as JSON
   asd [global options] read [--lines N] SESSION_ID  Capture source-tagged screen lines
+  asd [global options] read --start-line S --end-line E SESSION_ID  Capture a bounded inclusive range
   asd [global options] send --request-id ID --to SESSION_ID --run RUN_ID --body-file FILE
   asd [global options] deliver MESSAGE_ID       Explicit backend paste; no UI or appended Enter
   asd [global options] status MESSAGE_ID        Read a delivery receipt offline

@@ -6,6 +6,8 @@ Alpha 2 [候选草稿](https://github.com/liuhui-code/agent-session-desk/release
 
 main 开发版新增 **F7 指令片段库**：搜索全局／当前目录的项目片段，预览后粘贴到原终端，不追加 Enter。配置只读、按需加载；本机 Windows 测试入口已更新，128 项库／20 次取消的[实机与内存补验](docs/testing/results/2026-11-28-snippets-windows-validation.md)已记录。多行在 shell 中仍可能执行，详见[使用与 Agent 配置说明](docs/SNIPPETS.md)。
 
+main 开发版支持[有界屏幕／回滚范围读取](docs/AGENT_API.md#22-读取来源read)：`read --start-line -200 --end-line 20 SESSION_ID`。保留默认快照，单次最多 2000 行／64 KiB，不消费输出，不改变原终端输入；[实际验证与边界](docs/testing/results/2026-11-28-bounded-range-read.md)单独记录。
+
 其他 Agent 接手先看[配置与接入说明](docs/CONFIGURATION.md)和[功能与适配索引](docs/AGENT_ADAPTATION.md)，含配置位置、作用域、优先级、可复制示例与验证边界。
 
 main 开发版加入[可回退的便携更新](docs/UPDATES.md)：显式选择 tag、按需下载与双重 SHA256 校验，关闭工作台后备份并切换程序；回退保留当前数据。仅受管理 alpha.json 安装及相同状态格式／终端库，旧公开包缺更新合同会拒绝；没有后台自动更新。

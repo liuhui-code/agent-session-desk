@@ -18,9 +18,12 @@ func messagingCommand(ctx context.Context, command string, args []string, opts b
 	var request session.MessageRequest
 	var file string
 	var deliver bool
+	var rangeStart, rangeEnd int
 	lines := 60
 	if command == "read" {
 		f.IntVar(&lines, "lines", 60, "screen snapshot lines (1-200)")
+		f.IntVar(&rangeStart, "start-line", 0, "inclusive screen-relative start; requires --end-line")
+		f.IntVar(&rangeEnd, "end-line", 0, "inclusive screen-relative end; requires --start-line")
 	}
 	if command == "send" {
 		f.BoolVar(&deliver, "deliver", false, "explicitly paste through the backend; no Enter is appended")
@@ -35,6 +38,29 @@ func messagingCommand(ctx context.Context, command string, args []string, opts b
 	}
 	if err := f.Parse(args); err != nil {
 		return err
+	}
+	var requestedRange *screenReadRange
+	if command == "read" {
+		var startSet, endSet, linesSet bool
+		f.Visit(func(v *flag.Flag) {
+			switch v.Name {
+			case "start-line":
+				startSet = true
+			case "end-line":
+				endSet = true
+			case "lines":
+				linesSet = true
+			}
+		})
+		if startSet || endSet {
+			if !startSet || !endSet || linesSet {
+				return fmt.Errorf("read range requires both --start-line and --end-line, without --lines")
+			}
+			if err := session.ValidateScreenRange(rangeStart, rangeEnd); err != nil {
+				return err
+			}
+			requestedRange = &screenReadRange{rangeStart, rangeEnd}
+		}
 	}
 	id := ""
 	if command == "send" {
@@ -128,13 +154,24 @@ func messagingCommand(ctx context.Context, command string, args []string, opts b
 	if err != nil {
 		return err
 	}
-	record, err := service.Read(ctx, target, lines)
+	var record session.OutputRecord
+	if requestedRange != nil {
+		record, err = service.ReadRange(ctx, target, rangeStart, rangeEnd)
+	} else {
+		record, err = service.Read(ctx, target, lines)
+	}
 	if err != nil {
 		return err
 	}
 	return writeJSON(output, struct {
 		session.OutputRecord
-		StartLine int `json:"start_line"`
-		EndLine   int `json:"end_line"`
-	}{record, 1, bytes.Count([]byte(record.Text), []byte{'\n'}) + 1})
+		StartLine      int              `json:"start_line"`
+		EndLine        int              `json:"end_line"`
+		RequestedRange *screenReadRange `json:"requested_range,omitempty"`
+	}{record, 1, bytes.Count([]byte(record.Text), []byte{'\n'}) + 1, requestedRange})
+}
+
+type screenReadRange struct {
+	StartLine int `json:"start_line"`
+	EndLine   int `json:"end_line"`
 }
