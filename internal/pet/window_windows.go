@@ -283,7 +283,8 @@ func petWindowProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 		}
 		killTimer.Call(hwnd, 1)
 		killTimer.Call(hwnd, 2)
-		w.removeTray()
+		// The existing Run defer removes the tray after this callback and the
+		// message loop return. Explorer must not reenter a destroying window.
 		postQuit.Call(0)
 		return 0
 	}

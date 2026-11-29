@@ -17,3 +17,5 @@ Anya 的四帧透明素材由内置 imagegen 按用户指定角色生成；原�
 旧猫审批基线读取窗口标题时超时，栈中原生 UI 线程停在 paint 的 Shell_NotifyIconW(NIM_MODIFY)。托盘改为固定恢复提示，不再按眨眼、角色或待办变化同步修改；实时状态仍绘在宠物本体。沿用一次添加／退出删除和原恢复菜单，不增加线程／进程或消息积压。
 
 移除这条已观察等待路径不证明全部旧阻塞原因，也不保证外壳添加／删除永不阻塞。按 Context7 核对 Microsoft [Shell_NotifyIconW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shell_notifyiconw) 的职责。旧失败与修正后的窗口／提醒／退出结果分别留证。
+
+后续定时退出回归又在 WM_DESTROY→Shell_NotifyIconW(NIM_DELETE) 等待。删除交由既有 Run defer，在窗口回调及消息循环返回后执行；不重复删除、不在销毁回调里同步联系 Explorer。窗口所有权、托盘 ID 和正常退出保留，仍不增加后台工作线程。
