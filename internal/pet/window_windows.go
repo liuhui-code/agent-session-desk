@@ -156,10 +156,8 @@ func (w *nativeWindow) paint() error {
 		title = fmt.Sprintf("ASD Blocking Reminders · %s · %d", w.model.Kind, w.model.Count)
 	}
 	setWindowText.Call(w.hwnd, uintptr(unsafe.Pointer(utf16(title))))
-	if w.tray {
-		d := w.trayData()
-		notifyIcon.Call(1, uintptr(unsafe.Pointer(&d)))
-	}
+	// The tray is a fixed restore control. Do not synchronously contact Explorer
+	// on animation, live-state or character paints; state is drawn on the pet.
 	if w.hidden {
 		return nil
 	}

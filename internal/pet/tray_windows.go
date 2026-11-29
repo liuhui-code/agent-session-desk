@@ -29,7 +29,7 @@ func (w *nativeWindow) trayData() notifyData {
 	d := notifyData{Size: uint32(unsafe.Sizeof(notifyData{})), Window: w.hwnd, ID: 1, Flags: 7, Message: wmTray, Icon: icon}
 	tip := "ASD Pet Demo · click to restore"
 	if w.live != nil {
-		tip = fmt.Sprintf("ASD · %d pending · %s · click to restore", w.model.Count, w.model.Kind)
+		tip = "ASD Blocking Reminders · click to restore"
 	}
 	copy(d.Tip[:], windows.StringToUTF16(tip))
 	return d

@@ -1,0 +1,42 @@
+--- FAIL: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend (0.00s)
+    --- FAIL: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/cat (0.00s)
+        pet_style_test.go:22: style rejected at the wrong boundary: code=1 stderr=flag provided but not defined: -style
+            Usage of pet-demo:
+              -count int
+                	synthetic request count (1-99) (default 1)
+              -duration duration
+                	auto-close after this duration, at most 5m
+              -report string
+                	optional new JSON diagnostics file
+              -state string
+                	demo state: idle, approval, question, unknown (default "idle")
+            asd: flag provided but not defined: -style
+    --- FAIL: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/anya (0.00s)
+        pet_style_test.go:22: style rejected at the wrong boundary: code=1 stderr=flag provided but not defined: -style
+            Usage of pet-demo:
+              -count int
+                	synthetic request count (1-99) (default 1)
+              -duration duration
+                	auto-close after this duration, at most 5m
+              -report string
+                	optional new JSON diagnostics file
+              -state string
+                	demo state: idle, approval, question, unknown (default "idle")
+            asd: flag provided but not defined: -style
+    --- FAIL: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/../anya.png (0.00s)
+        pet_style_test.go:22: style rejected at the wrong boundary: code=1 stderr=flag provided but not defined: -style
+            Usage of pet-demo:
+              -count int
+                	synthetic request count (1-99) (default 1)
+              -duration duration
+                	auto-close after this duration, at most 5m
+              -report string
+                	optional new JSON diagnostics file
+              -state string
+                	demo state: idle, approval, question, unknown (default "idle")
+            asd: flag provided but not defined: -style
+    pet_style_test.go:29: unused style did not reject before state: flag provided but not defined: -pet-style
+        asd: flag provided but not defined: -pet-style
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/cli	2.504s
+FAIL

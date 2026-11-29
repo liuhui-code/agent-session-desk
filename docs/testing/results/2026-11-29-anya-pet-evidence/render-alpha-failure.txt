@@ -1,0 +1,10 @@
+--- FAIL: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor (1.14s)
+    --- FAIL: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/96 (0.19s)
+        style_test.go:49: lost visible character or transparency
+    --- FAIL: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/144 (0.21s)
+        style_test.go:49: lost visible character or transparency
+    --- FAIL: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/192 (0.23s)
+        style_test.go:49: lost visible character or transparency
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/pet	1.942s
+FAIL

@@ -36,3 +36,21 @@ func TestWindowsPetSwitchesCharacterWithoutChangingAttentionOrSurface(t *testing
 		t.Fatal("invalid style changed existing reminder")
 	}
 }
+
+func TestWindowsTrayRestoreHintIsStableAcrossPaintStates(t *testing.T) {
+	companion := NewCompanion(func(Activation) {})
+	w := &nativeWindow{hwnd: 1, live: companion}
+	var tip [128]uint16
+	for _, style := range []Style{Cat, Anya} {
+		for _, kind := range []Kind{Idle, Approval, Question, Unknown} {
+			w.style = style
+			w.model = Model{Kind: kind, Count: 7, blink: true}
+			data := w.trayData()
+			if tip == ([128]uint16{}) {
+				tip = data.Tip
+			} else if tip != data.Tip {
+				t.Fatal("tray restore hint depends on animation or attention")
+			}
+		}
+	}
+}

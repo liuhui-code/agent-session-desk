@@ -11,3 +11,9 @@
 Anya 的四帧透明素材由内置 imagegen 按用户指定角色生成；原图保留，同字节项目副本见[素材来源与完整提示](../../internal/pet/assets/ANYA_PROVENANCE.md)。不覆盖猫图，不把第三方角色记为本项目原创角色，不改变既有整体许可接受状态。两帧空闲素材沿用主体行段清理及横向对齐，caption／徽标仍由程序绘制。
 
 每个产品代码文件继续遵守 500 物理行。先记录 CLI 未识别参数的 RED，再接通选择；四档 DPI 的透明／预乘／四帧／猫默认不变／锚点与 Windows 原生选择、已有审批表单、资源观察分别记录在[实际报告](../testing/results/2026-11-29-anya-pet.md)。跨编译不当作原生执行，实际菜单鼠标、多屏／全部 DPI、长期资源和用户视觉接受保持开放；不修改已公开 Alpha 2 标签或附件。
+
+## 原生复验发现的托盘更新等待
+
+旧猫审批基线读取窗口标题时超时，栈中原生 UI 线程停在 paint 的 Shell_NotifyIconW(NIM_MODIFY)。托盘改为固定恢复提示，不再按眨眼、角色或待办变化同步修改；实时状态仍绘在宠物本体。沿用一次添加／退出删除和原恢复菜单，不增加线程／进程或消息积压。
+
+移除这条已观察等待路径不证明全部旧阻塞原因，也不保证外壳添加／删除永不阻塞。按 Context7 核对 Microsoft [Shell_NotifyIconW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shell_notifyiconw) 的职责。旧失败与修正后的窗口／提醒／退出结果分别留证。
