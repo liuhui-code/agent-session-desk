@@ -1,6 +1,6 @@
 # Agent Session Desk
 
-Windows x64 [**v0.1.0-alpha.2 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)：下载 ZIP，完整解压到新目录后双击 **Start.cmd**。独立英文 Terminal、空工作区和固定启动入口已包含；CLI／UI 共用包内数据目录。[使用说明](docs/WINDOWS_PORTABLE.md) · [配置与 Agent 接入](docs/CONFIGURATION.md) · [实际发布验证](docs/testing/results/2026-11-28-alpha2-public-release.md)。
+Windows x64 [**v0.1.0-alpha.3 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3)：下载 ZIP，完整解压到新目录后双击 **Start.cmd**，默认显示 **Anya**。独立英文 Terminal、空工作区和固定启动入口已包含；CLI／UI 共用包内数据目录。[使用说明](docs/WINDOWS_PORTABLE.md) · [配置与 Agent 接入](docs/CONFIGURATION.md) · [实际发布验证](docs/testing/results/2026-11-29-alpha3-public-release.md)。
 
 本版包含 F7 指令片段、Alt+1～9 编号切换、有界屏幕／历史范围读取及底栏提示精简。六个附件已匿名下载校验；Windows 10 定向原生与实际 Terminal 流程分别留证。未签名，STAB-009／010 和旧 CI 资源驱动 STAB-011 继续开放；本机 Windows 公网更新下载超时记为 STAB-012，体验使用完整 ZIP；不代表稳定版、真实 Agent 或完整资源接受。
 
@@ -28,13 +28,13 @@ Alpha 2 支持[桌宠阻塞提醒](docs/DESKTOP_REMINDERS.md)：复用已有待�
 asd --terminal-bundle DIR --runtime-dir DIR --namespace NAME --state-dir DIR --pet
 ```
 
-main 新增阿尼亚外观：`--pet --pet-style anya`，也可右键 **Character: Anya** 即时切换，默认小猫保留；这是 Alpha 2 之后的源码功能，未替换公开包。选择角色不改变提醒或终端输入，见[角色说明](docs/DESKTOP_REMINDERS.md#选择角色)与[实际验证](docs/testing/results/2026-11-29-anya-pet.md)。
+Alpha 3 新增阿尼亚外观，Start.cmd 默认启用；也可右键 **Character: Cat / Anya** 临时切换。CLI 显式选择为 `--pet --pet-style anya`，省略角色仍为小猫。选择角色不改变提醒或终端输入，见[角色说明](docs/DESKTOP_REMINDERS.md#选择角色)与[实际验证](docs/testing/results/2026-11-29-anya-pet.md)。
 
 本机 Windows 日常快捷方式已按用户选择更新为默认 **Anya**，原配置保留；四帧为微笑睁眼、闭眼眨眼、举手提醒、歪头疑问。通用命令省略角色仍为小猫，右键可临时切回。见[本机交付记录](docs/testing/results/2026-11-29-anya-daily.md)。
 
-桌宠默认关闭；工作台退出一起关闭，隐藏或退出桌宠不解决事项、不停止会话。拖动可移动，右键或托盘可隐藏／恢复。原事项联动的[Windows 局部验证](docs/testing/results/2026-11-26-pet-blocking.md)和指定宿主的[桌面流程](docs/testing/results/2026-11-26-integrated-desktop.md)分别留证；决定见 [ADR-0051](docs/adr/0051-pet-existing-blocking-reminders.md)。
+直接运行 CLI 时桌宠默认关闭；Alpha 3 的 Start.cmd 和本机日常快捷方式已启用。工作台退出一起关闭，隐藏或退出桌宠不解决事项、不停止会话。拖动可移动，右键或托盘可隐藏／恢复。原事项联动的[Windows 局部验证](docs/testing/results/2026-11-26-pet-blocking.md)和指定宿主的[桌面流程](docs/testing/results/2026-11-26-integrated-desktop.md)分别留证；决定见 [ADR-0051](docs/adr/0051-pet-existing-blocking-reminders.md)。
 
-Windows x64 当前体验包为上述 Alpha 2；[历史 Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留，不包含桌宠联动或新更新合同。历史日常交付及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)，本次公开包验证单独记录。
+Windows x64 当前体验包为上述 Alpha 3；[历史 Alpha 2](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)与 [Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留。完整解压到新目录使用，保留旧安装与数据；仅程序更新不会替换旧 Start.cmd 的角色参数。历史日常交付及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)，本次公开包验证单独记录。
 
 Alpha 2 支持[打开外置 Markdown 文档](docs/EXTERNAL_MARKDOWN.md)：终端焦点下 `Ctrl+单击` 完整可见的本地 `.md`／`.markdown` 路径或基本 Markdown 链接，按 Windows 默认编辑器／阅读器打开。相对路径按原 pane 报告目录解析，推荐绝对路径；可显式加 `--document-app system-notepad`，保持默认关联；受控文档实际打开与原窗恢复见[桌面报告](docs/testing/results/2026-11-26-integrated-desktop.md)，其他阅读器与实体鼠标仍另验。
 

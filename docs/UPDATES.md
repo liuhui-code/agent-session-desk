@@ -1,5 +1,7 @@
 # 便携版更新与程序回退
 
+[Alpha 3](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3)已公开，完整 ZIP 的 Start.cmd 默认 Anya。仅程序更新可获得角色功能，但不替换旧启动入口；正常退出 UI 后，原入口显式传入 `--pet --pet-style anya` 才按该角色启动。[本轮验证](testing/results/2026-11-29-alpha3-public-release.md)不关闭既有 Windows 公网下载超时 STAB-012。
+
 Alpha 2 提供按需 update CLI；U 继续查询公开发布。没有后台检查或常驻更新进程。决定见 [ADR-0070](adr/0070-explicit-portable-update-and-rollback.md)。
 
 [Alpha 2 完整便携预发布](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)按 [ADR-0072](adr/0072-reproducible-windows-portable-delivery.md)增加固定 `asd-launch.exe`／Start.cmd；每次从 alpha.json 选择当前程序，CLI 与 UI 统一包内缺省作用域。它和 Terminal 配置属于完整 ZIP，不会由仅程序更新补装。六个公开附件已匿名下载核验，实际 Windows 公网下载／切换／回退结果见[发布报告](testing/results/2026-11-28-alpha2-public-release.md)。

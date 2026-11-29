@@ -1,0 +1,83 @@
+{
+    "version":  "Agent Session Desk 0.1.0-alpha.3 3835d84",
+    "clipboard_apis":  0,
+    "result":  "passed",
+    "daily_after":  {
+                        "previous_instance":  "ended"
+                    },
+    "opens":  [
+                  {
+                      "pid":  10104,
+                      "filetime":  "134403995345727796",
+                      "exit":  0,
+                      "cycle":  1,
+                      "private_bytes":  69165056,
+                      "anya_argument":  true,
+                      "empty":  true,
+                      "working_set":  35102720,
+                      "visible_owned_pet":  true
+                  },
+                  {
+                      "pid":  4204,
+                      "filetime":  "134403995364580489",
+                      "exit":  0,
+                      "cycle":  2,
+                      "private_bytes":  68218880,
+                      "anya_argument":  true,
+                      "empty":  true,
+                      "working_set":  34533376,
+                      "visible_owned_pet":  true
+                  }
+              ],
+    "source":  "3835d8427d876b80212a1c5ec4fc931888dba36b",
+    "events":  [
+                   {
+                       "at":  "2026-11-29T04:18:55.0167343Z",
+                       "name":  "one original package endpoint"
+                   },
+                   {
+                       "at":  "2026-11-29T04:18:55.0562878Z",
+                       "name":  "visible Anya pet owned by manager"
+                   },
+                   {
+                       "at":  "2026-11-29T04:18:55.4155426Z",
+                       "name":  "English empty workspace"
+                   },
+                   {
+                       "at":  "2026-11-29T04:18:55.5322031Z",
+                       "name":  "owned foreground for empty management quit"
+                   },
+                   {
+                       "at":  "2026-11-29T04:18:55.7711043Z",
+                       "name":  "normal manager host and pet exit"
+                   },
+                   {
+                       "at":  "2026-11-29T04:18:56.8242163Z",
+                       "name":  "one original package endpoint"
+                   },
+                   {
+                       "at":  "2026-11-29T04:18:56.8346487Z",
+                       "name":  "visible Anya pet owned by manager"
+                   },
+                   {
+                       "at":  "2026-11-29T04:18:56.8980358Z",
+                       "name":  "English empty workspace"
+                   },
+                   {
+                       "at":  "2026-11-29T04:18:56.9502622Z",
+                       "name":  "owned foreground for empty management quit"
+                   },
+                   {
+                       "at":  "2026-11-29T04:18:57.1598792Z",
+                       "name":  "normal manager host and pet exit"
+                   }
+               ],
+    "private_images":  0,
+    "terminal_input":  0,
+    "forced_products":  0,
+    "daily_preserved":  true,
+    "daily_before":  {
+                         "previous_instance":  "ended"
+                     },
+    "launch_count":  2
+}

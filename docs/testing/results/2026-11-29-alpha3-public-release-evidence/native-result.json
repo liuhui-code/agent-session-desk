@@ -1,0 +1,44 @@
+{
+    "clipboard_apis":  0,
+    "result":  "passed",
+    "resources":  [
+
+                  ],
+    "source":  "3835d8427d876b80212a1c5ec4fc931888dba36b",
+    "tests":  [
+                  {
+                      "stdout":  "=== RUN   TestDemoSpritesAndFramesRemainTransparentPremultipliedAndBounded\n--- PASS: TestDemoSpritesAndFramesRemainTransparentPremultipliedAndBounded (0.26s)\n=== RUN   TestDemoPositionHandlesNegativeMonitorCoordinates\n--- PASS: TestDemoPositionHandlesNegativeMonitorCoordinates (0.00s)\n=== RUN   TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge\n=== RUN   TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/96\n=== RUN   TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/144\n=== RUN   TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/192\n--- PASS: TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge (0.26s)\n    --- PASS: TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/96 (0.07s)\n    --- PASS: TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/144 (0.09s)\n    --- PASS: TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/192 (0.09s)\n=== RUN   TestIdlePetClickRequestsWorkbenchWithoutInventingAttention\n=== RUN   TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/idle\n=== RUN   TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/unknown\n=== RUN   TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/unreachable\n--- PASS: TestIdlePetClickRequestsWorkbenchWithoutInventingAttention (0.00s)\n    --- PASS: TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/idle (0.00s)\n    --- PASS: TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/unknown (0.00s)\n    --- PASS: TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/unreachable (0.00s)\n=== RUN   TestBlinkKeepsTheCatsHorizontalAnchor\n--- PASS: TestBlinkKeepsTheCatsHorizontalAnchor (0.40s)\n=== RUN   TestDemoStatesCannotBecomeRealApproval\n--- PASS: TestDemoStatesCannotBecomeRealApproval (0.00s)\n=== RUN   TestDemoAnimationIsBoundedAndClickOnlyCyclesPreview\n--- PASS: TestDemoAnimationIsBoundedAndClickOnlyCyclesPreview (0.00s)\n=== RUN   TestWindowsNativePetABISizes\n--- PASS: TestWindowsNativePetABISizes (0.00s)\n=== RUN   TestWindowsNativePetGDISurfacesReleaseOriginalObjects\n--- PASS: TestWindowsNativePetGDISurfacesReleaseOriginalObjects (0.00s)\n=== RUN   TestSpriteSamplingKeepsExactChannelsWithoutPerPixelObjects\n--- PASS: TestSpriteSamplingKeepsExactChannelsWithoutPerPixelObjects (0.00s)\n=== RUN   TestIdleSpritesHaveNoDetachedInkBelowTheCat\n--- PASS: TestIdleSpritesHaveNoDetachedInkBelowTheCat (0.38s)\n=== RUN   TestSpriteBandCleanupPreservesBodyPixelsAndCanvas\n--- PASS: TestSpriteBandCleanupPreservesBodyPixelsAndCanvas (0.00s)\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/96\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/144\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/192\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/384\n--- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor (0.76s)\n    --- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/96 (0.13s)\n    --- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/144 (0.15s)\n    --- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/192 (0.17s)\n    --- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/384 (0.30s)\n=== RUN   TestPetStyleDefaultsStayCatAndRejectExternalOrOversizeAssets\n--- PASS: TestPetStyleDefaultsStayCatAndRejectExternalOrOversizeAssets (0.14s)\n=== RUN   TestWindowsPetSwitchesCharacterWithoutChangingAttentionOrSurface\n--- PASS: TestWindowsPetSwitchesCharacterWithoutChangingAttentionOrSurface (0.53s)\n=== RUN   TestWindowsTrayRestoreHintIsStableAcrossPaintStates\n--- PASS: TestWindowsTrayRestoreHintIsStableAcrossPaintStates (0.00s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "pet-core",
+                      "exit":  0
+                  },
+                  {
+                      "stdout":  "=== RUN   TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend\n=== RUN   TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/cat\n=== RUN   TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/anya\n=== RUN   TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/../anya.png\n--- PASS: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend (0.01s)\n    --- PASS: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/cat (0.00s)\n    --- PASS: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/anya (0.00s)\n    --- PASS: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/../anya.png (0.00s)\n=== RUN   TestPetDemoInvalidOptionsDoNotTouchBackendOrState\n--- PASS: TestPetDemoInvalidOptionsDoNotTouchBackendOrState (0.00s)\n=== RUN   TestPetFlagRejectsUnsupportedUseBeforeTouchingState\n--- PASS: TestPetFlagRejectsUnsupportedUseBeforeTouchingState (0.00s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "cli",
+                      "exit":  0
+                  },
+                  {
+                      "stdout":  "=== RUN   TestWindowsIdleBlinkStillPaintsOpenAndClosedFrames\n--- PASS: TestWindowsIdleBlinkStillPaintsOpenAndClosedFrames (4.00s)\n=== RUN   TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState\n--- PASS: TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState (0.29s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "pet-window",
+                      "exit":  0
+                  },
+                  {
+                      "stdout":  "=== RUN   TestWindowsLivePetExistingBlockingForm\n    live_windows_test.go:287: style=cat: existing pending -\u003e real native pet click -\u003e original form/viewed still pending -\u003e explicit y/Enter -\u003e source resolved/idle; original Run 85654abf65091785183f096d382b90c5/ff2588120de259c94bf9528ccbfe4c3d preserved; no desktop focus/clipboard APIs\n--- PASS: TestWindowsLivePetExistingBlockingForm (4.06s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "live-cat",
+                      "exit":  0
+                  },
+                  {
+                      "stdout":  "=== RUN   TestWindowsLivePetExistingBlockingForm\n    live_windows_test.go:287: style=anya: existing pending -\u003e real native pet click -\u003e original form/viewed still pending -\u003e explicit y/Enter -\u003e source resolved/idle; original Run 0501bb755153a602e7b9c551a147740f/f1fbc9b058306783e378ec381740bbf4 preserved; no desktop focus/clipboard APIs\n--- PASS: TestWindowsLivePetExistingBlockingForm (3.21s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "live-anya",
+                      "exit":  0
+                  }
+              ],
+    "os":  "10.0.19045",
+    "private_images":  0,
+    "forced_products":  0,
+    "controller":  "5.1.19041.6456"
+}

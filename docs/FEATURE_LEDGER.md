@@ -674,3 +674,5 @@ Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上�
 2026-11-29 FL-015/016/020 本机交付：按用户要求将 Windows 日常入口更新为同一 a9c1e2a 字节，快捷方式固定选择 Anya。现有更新引擎定向执行通过，元数据兼容快照、旧程序回退记录保留；新工作台与其可见桌宠实际就绪，原配置摘要一致。首轮 PowerShell 参数解析失败及无事务状态、续跑结果和两个控制任务清理均见[实际交付报告](testing/results/2026-11-29-anya-daily.md)。当时 live list 为空，不据此扩展多会话验收；未替换公开 Alpha 2。
 
 2026-11-29 FL-015/016/017/020：用户授权发布 Alpha 3，完整 ZIP 的 Start.cmd 明确默认 Anya，CLI 转发及旧程序更新范围保持；版本标识更新为 0.1.0-alpha.3。准备、最终字节、实机和公开附件状态见[发布报告](testing/results/2026-11-29-alpha3-public-release.md)，不以构建或文档代替原生／整体接受。
+
+2026-11-29 Alpha 3 已公开：tag／产品提交 3835d84，六附件 API 与回下载／匿名下载字节一致；完整包 298 份负载校验和两次默认 Anya 空首开／退出 0 通过，Windows 定向 23／36 零 fail／skip，三控制任务与私有实例清理。CI 46223966735 的 Linux 与 Windows 原生阶段（官方后端 9 门禁）通过，后续旧资源驱动未等到 Tab 就绪，整体 failure／STAB-011 保留。精确边界见[报告](testing/results/2026-11-29-alpha3-public-release.md)，不提升长期资源、真实 Agent 或整体接受。

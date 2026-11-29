@@ -1,0 +1,51 @@
+$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';$d=Join-Path $env:USERPROFILE 'asd-alpha3-20261129';$o=Join-Path $d 'desktop';$root=Join-Path $o 'package';$exe=Join-Path $root 'asd.exe';$hostExe=Join-Path $root 'terminal-host/WindowsTerminal.exe'
+$r=@{result='started';opens=@();events=@();terminal_input=0;clipboard_apis=0;forced_products=0;launch_count=0;source='3835d8427d876b80212a1c5ec4fc931888dba36b'}
+function Save{[IO.File]::WriteAllText((Join-Path $o 'result2.json'),($r|ConvertTo-Json -Depth 10),[Text.UTF8Encoding]::new($false))}
+function Mark($s){$r.events+=@{name=$s;at=[DateTime]::UtcNow.ToString('o')};Save}
+function WaitFor($s,[scriptblock]$f){$end=[DateTime]::UtcNow.AddSeconds(60);do{if(& $f){Mark $s;return};Start-Sleep -Milliseconds 200}while([DateTime]::UtcNow -lt $end);throw ('Timeout: '+$s)}
+try{
+if(Test-Path (Join-Path $o 'result2.json')){throw 'No replay of desktop launch'};Save
+& ([ScriptBlock]::Create([IO.File]::ReadAllText((Join-Path $env:USERPROFILE 'asd-acceptance-20261122/desktop-api.ps1'))))
+Add-Type @'
+using System;using System.Runtime.InteropServices;
+public static class AlphaPetOwner {
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr p,IntPtr after,string c,string n);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr GetProp(IntPtr w,string n);
+ [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr w,out uint p);
+ [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr w);
+ public static int Owner(IntPtr target){IntPtr w=IntPtr.Zero;int count=0,id=0;while((w=FindWindowEx(new IntPtr(-3),w,null,null))!=IntPtr.Zero){if(GetProp(w,"ASD.Workbench.Target.v1")==target){uint p;GetWindowThreadProcessId(w,out p);id=(int)p;count++;}}return count==1?id:0;}
+ public static IntPtr Pet(int owner){IntPtr w=IntPtr.Zero,target=IntPtr.Zero;int count=0;while((w=FindWindowEx(IntPtr.Zero,w,"ASD.Pet.Demo",null))!=IntPtr.Zero){uint p;GetWindowThreadProcessId(w,out p);if(p==(uint)owner && IsWindowVisible(w)){target=w;count++;}}return count==1?target:IntPtr.Zero;}
+}
+'@
+[Environment]::SetEnvironmentVariable('PSModulePath',$null,'Process')
+function Live{$raw=& $exe list --json;if($LASTEXITCODE -ne 0){throw 'Package list failed'};($raw -join "`n").Trim()}
+function Doc{$el=[Windows.Automation.AutomationElement]::FromHandle($script:w);$s='';foreach($x in $el.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)){$tp=$null;if($x.TryGetCurrentPattern([Windows.Automation.TextPattern]::Pattern,[ref]$tp)){$s+=$tp.DocumentRange.GetText(65536)}};$s}
+function DailyIdentity{$f=Join-Path $env:USERPROFILE 'asd-anya-deploy-20261129/delivery/result.json';$v=ConvertFrom-Json ([IO.File]::ReadAllText($f));$p=Get-Process -Id $v.manager.pid -ErrorAction SilentlyContinue;if(!$p -or $p.StartTime.ToUniversalTime().ToFileTimeUtc().ToString() -cne $v.manager.filetime){return @{previous_instance='ended'}};@{pid=$p.Id;filetime=$v.manager.filetime;sha256=(Get-FileHash $p.Path).Hash.ToLowerInvariant()}}
+$prior=ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $o 'result.json')));if($prior.launch_count -ne 0 -or $prior.opens.Count -ne 0){throw 'Previous attempt launched; no replay'}
+if(@([DeskFlow]::HostWindows($hostExe)).Count -ne 0){throw 'Prior private host exists; no replay'}
+
+$r.daily_before=DailyIdentity;$raw=& $exe version;$r.version=$raw -join "`n";if($LASTEXITCODE -ne 0 -or $r.version -notlike '*0.1.0-alpha.3 3835d84*' -or $r.version.Contains('dirty')){throw 'Release version differs'};if((Live) -cne '[]'){throw 'Fresh package not empty'}
+foreach($cycle in @(1,2)){
+$null=Start-Process -FilePath (Join-Path $root 'Start.cmd') -WorkingDirectory $root -PassThru;$r.launch_count++;Save
+WaitFor 'one original package endpoint' {$ws=@([DeskFlow]::HostWindows($hostExe));if($ws.Count -ne 1){return $false};$script:w=$ws[0];$script:owner=[AlphaPetOwner]::Owner($script:w);$script:owner -gt 0}
+$p=Get-Process -Id $script:owner;$null=$p.Handle;if($p.Path -cne $exe){throw 'Endpoint executable differs'}
+WaitFor 'visible Anya pet owned by manager' {[AlphaPetOwner]::Pet($p.Id) -ne [IntPtr]::Zero}
+$cmd=(Get-CimInstance Win32_Process -Filter ('ProcessId='+$p.Id)).CommandLine;if($cmd -notmatch '--pet-style\s+anya'){throw 'Start.cmd did not select Anya'}
+WaitFor 'English empty workspace' {(Doc).Contains('No open views') -and (Doc).Contains('Navigation:')}
+$doc=Doc;if($doc -match '\b(Expand|Collapse)\b'){throw 'Obsolete footer returned'}
+$open=@{cycle=$cycle;pid=$p.Id;filetime=$p.StartTime.ToUniversalTime().ToFileTimeUtc().ToString();anya_argument=$true;visible_owned_pet=$true;empty=$true;private_bytes=$p.PrivateMemorySize64;working_set=$p.WorkingSet64};$r.opens+=,$open;Save
+[uint32]$hid=0;$null=[DeskFlow]::GetWindowThreadProcessId($script:w,[ref]$hid);$hp=Get-Process -Id $hid;$null=$hp.Handle
+$el=[Windows.Automation.AutomationElement]::FromHandle($script:w);$tabs=$el.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::TabItem));if($tabs.Count -ne 1){throw 'Private host gained another tab'}
+$null=[DeskFlow]::SetForegroundWindow($script:w)
+foreach($x in $el.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)){$tp=$null;if($x.Current.IsKeyboardFocusable -and $x.TryGetCurrentPattern([Windows.Automation.TextPattern]::Pattern,[ref]$tp)){try{$x.SetFocus()}catch{}}}
+WaitFor 'owned foreground for empty management quit' {[DeskFlow]::GetForegroundWindow() -eq $script:w}
+foreach($k in @(1,2,4,16,17,18,91,92)){if(([DeskFlow]::GetAsyncKeyState($k) -band 32768) -ne 0){throw 'Held user input; no key sent'}}
+if([AlphaPetOwner]::Owner($script:w) -ne $p.Id -or !(Doc).Contains('Quit') -or (Live) -cne '[]'){throw 'Empty management quit guard'}
+if([DeskFlow]::Text('q') -ne 2){throw 'Quit input incomplete'}
+if(!$p.WaitForExit(20000)){throw 'Original manager did not quit; no force'};$open.exit=$p.ExitCode;if($open.exit -ne 0){throw 'Original manager exit nonzero'}
+if(!$hp.WaitForExit(15000)){throw 'Original host remains; no force'};if([AlphaPetOwner]::Pet($p.Id) -ne [IntPtr]::Zero){throw 'Pet outlived manager'};Mark 'normal manager host and pet exit'
+if((Live) -cne '[]'){throw 'Sample session created'}
+}
+$r.daily_after=DailyIdentity;$r.daily_preserved=($r.daily_before|ConvertTo-Json -Compress) -ceq ($r.daily_after|ConvertTo-Json -Compress);if(!$r.daily_preserved){throw 'Daily manager changed'}
+$r.private_images=@(Get-CimInstance Win32_Process|Where-Object{$_.ExecutablePath -and $_.ExecutablePath.StartsWith($d+'\',[StringComparison]::OrdinalIgnoreCase)}).Count;if($r.private_images -ne 0){throw 'Private image remains'};$r.result='passed'
+}catch{$r.result='failed';$r.error=$_.Exception.Message;$r.stack=$_.ScriptStackTrace}finally{Save}

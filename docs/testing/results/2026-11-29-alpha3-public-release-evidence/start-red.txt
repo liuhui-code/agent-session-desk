@@ -1,0 +1,20 @@
+F
+======================================================================
+FAIL: test_double_click_chooses_anya_while_cli_forwards_arguments (test_start.StartEntryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tools/release/test_start.py", line 10, in test_double_click_chooses_anya_while_cli_forwards_arguments
+    self.assertEqual(shlex.split(command), ["%~dp0asd-launch.exe", "--pet", "--pet-style", "anya"])
+AssertionError: Lists differ: ['%~dp0asd-launch.exe'] != ['%~dp0asd-launch.exe', '--pet', '--pet-style', 'anya']
+
+Second list contains 3 additional elements.
+First extra element 1:
+'--pet'
+
+- ['%~dp0asd-launch.exe']
++ ['%~dp0asd-launch.exe', '--pet', '--pet-style', 'anya']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
