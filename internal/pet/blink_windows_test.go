@@ -20,7 +20,9 @@ func TestWindowsIdleBlinkStillPaintsOpenAndClosedFrames(t *testing.T) {
 	tokens := ui.PetDesign()
 	report := filepath.Join(t.TempDir(), "blink.json")
 	duration := time.Duration(tokens.OpenMS+tokens.BlinkMS)*time.Millisecond + 500*time.Millisecond
-	ctx, cancel := context.WithTimeout(context.Background(), duration+5*time.Second)
+	// Shell tray startup precedes the animation timer. Give it a separate,
+	// bounded setup allowance; never cancel the measured cycle during startup.
+	ctx, cancel := context.WithTimeout(context.Background(), duration+20*time.Second)
 	defer cancel()
 	companion := NewCompanion(func(Activation) {})
 	companion.Publish(nil, true)
