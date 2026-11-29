@@ -664,3 +664,5 @@ Alpha 2 CI 跟进：ADR-0009 既有一秒锁预算与并发结果测试对齐，
 2026-11-28 Alpha 2 已公开：最终 tag 固定 b7a97d7，包含 ADR-0077 底栏调整；程序与 launcher 同一干净提交。六个公开附件的 API 摘要、大小与匿名下载字节一致，真实包空首开及先前同产品源码的双终端操作分别记录；[发布报告](testing/results/2026-11-28-alpha2-public-release.md)保留各构建、CI／驱动失败和后续更新证据。各 FL 的完整 Windows／真实 Agent／资源／稳定版接受状态不提升。
 
 Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上限超时，旧入口／原 Run／输入未改动，未进入 apply／rollback；记 STAB-012。公开六附件匿名可下载与受控原生更新通过不替代本机公网更新接受。最终八个私有测试任务均不存在、五个候选根无剩余进程，日常安装未替换。
+
+2026-11-29 FL-015/016/020：按 [ADR-0078](adr/0078-bounded-selectable-pet-characters.md)新增 Anya 内置桌宠，保留默认猫；--pet-style／独立 Demo --style 与临时 Character 菜单，原窗口／四帧缓存／提醒与输入路径保持。素材来源、TDD、原生与资源范围见[实际报告](testing/results/2026-11-29-anya-pet.md)，不修改已公开 Alpha 2 或提升整体接受。

@@ -126,3 +126,4 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0076](0076-bounded-screen-range-read.md) | 显式有界屏幕／回滚行范围读取 | 已接受 | 默认快照兼容，原身份复验与输入不变；实际证据独立记录 |
 
 | [0077](0077-remove-group-fold-footer-hints.md) | 移除底部导航 Expand／Collapse 提示 | 已接受 | 仅提示集合变化，分组原交互保持，快速 UI 验证单列 |
+| [0078](0078-bounded-selectable-pet-characters.md) | 同一原生桌宠的有界角色选择 | 已接受 | 新增 Anya／保留猫，启动参数与临时菜单选择；[实际验证](../testing/results/2026-11-29-anya-pet.md)单列，完整资源／视觉接受开放 |

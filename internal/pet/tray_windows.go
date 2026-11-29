@@ -70,11 +70,16 @@ func (w *nativeWindow) menu() {
 		labels = []string{"Open workbench / pending item", "Show / hide", "Close desktop reminder"}
 		commands = []uintptr{7, 5, 6}
 	}
+	labels = append(labels, "Character: Cat", "Character: Anya")
+	commands = append(commands, 8, 9)
 	for i, label := range labels {
 		flags := uintptr(0)
 		if w.live == nil && i < 4 && w.model.Kind == []Kind{Idle, Approval, Question, Unknown}[i] {
 			flags = 8
 		} // MF_CHECKED
+		if (commands[i] == 8 && w.style == Cat) || (commands[i] == 9 && w.style == Anya) {
+			flags = 8
+		}
 		appendMenu.Call(menu, flags, commands[i], uintptr(unsafe.Pointer(utf16(label))))
 	}
 	var cursor point
@@ -108,5 +113,16 @@ func (w *nativeWindow) command(command uintptr) {
 		if w.live != nil {
 			w.live.Activate()
 		}
+	case 8, 9:
+		style := Cat
+		if command == 9 {
+			style = Anya
+		}
+		if err := w.setStyle(style); err != nil {
+			w.err = err
+			destroyWindow.Call(w.hwnd)
+			return
+		}
+		w.changed()
 	}
 }

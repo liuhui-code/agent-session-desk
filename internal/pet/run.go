@@ -7,6 +7,7 @@ import (
 )
 
 type Options struct {
+	Style    Style
 	Live     *Companion
 	State    Kind
 	Count    int
@@ -15,6 +16,11 @@ type Options struct {
 }
 
 func Run(ctx context.Context, o Options) error {
+	style, err := ParseStyle(string(o.Style))
+	if err != nil {
+		return err
+	}
+	o.Style = style
 	if o.Live == nil {
 		if _, err := New(o.State, o.Count); err != nil {
 			return err

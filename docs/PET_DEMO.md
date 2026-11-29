@@ -8,13 +8,15 @@
 
 ```text
 asd-pet-demo.exe
+asd-pet-demo.exe --style anya
 asd-pet-demo.exe --state approval --count 2
 asd-pet-demo.exe --state question --duration 30s
 ```
 
 Windows GUI 子系统构建不会额外弹出控制台；专用 cmd/asd-pet 入口和桌面快捷方式都只进入 pet-demo，双击不会落入默认工作台或初始化个人状态。主 asd 开发构建仍可显式执行 asd pet-demo。该命令不使用 --config／backend／runtime／namespace／state-dir，非法参数在初始化窗口或后端前拒绝。其他系统返回不支持，不伪造桌面效果。
 
-- 点击猫：依次查看 idle／approval／question／unknown 的演示姿态。
+- 角色：默认 cat；`--style anya` 选择阿尼亚，右键 Character 菜单可临时切换，不保存配置。
+- 点击角色：依次查看 idle／approval／question／unknown 的演示姿态。
 - 左键拖动：换位置，并限制在目标显示器工作区内。
 - 右键猫或托盘：选择演示状态、隐藏／显示、退出。
 - 隐藏后单击托盘图标恢复；隐藏时停止动画。

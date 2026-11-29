@@ -56,6 +56,10 @@ func TestWindowsLivePetExistingBlockingForm(t *testing.T) {
 	if bundle == "" || fixture == "" || product == "" {
 		t.Skip("explicit native bundle, fixture and CLI required")
 	}
+	style, styleErr := ParseStyle(os.Getenv("ASD_NATIVE_PET_STYLE"))
+	if styleErr != nil {
+		t.Fatal(styleErr)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	root := t.TempDir()
@@ -142,7 +146,7 @@ func TestWindowsLivePetExistingBlockingForm(t *testing.T) {
 	}()
 	petCtx, stopPet := context.WithCancel(ctx)
 	petDone := make(chan error, 1)
-	go func() { petDone <- Run(petCtx, Options{Live: companion}) }()
+	go func() { petDone <- Run(petCtx, Options{Live: companion, Style: style}) }()
 	defer func() {
 		stopPet()
 		if err := <-petDone; err != nil {
@@ -280,5 +284,5 @@ func TestWindowsLivePetExistingBlockingForm(t *testing.T) {
 	if err != nil || !strings.Contains(preview.Text, "DRAFT_A") {
 		t.Fatal("A draft lost", err)
 	}
-	t.Log(fmt.Sprintf("existing pending -> real native pet click -> original form/viewed still pending -> explicit y/Enter -> source resolved/idle; original Run %s/%s preserved; no desktop focus/clipboard APIs", a.RunID, target.RunID))
+	t.Log(fmt.Sprintf("style=%s: existing pending -> real native pet click -> original form/viewed still pending -> explicit y/Enter -> source resolved/idle; original Run %s/%s preserved; no desktop focus/clipboard APIs", style, a.RunID, target.RunID))
 }

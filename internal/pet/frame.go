@@ -16,11 +16,29 @@ import (
 //go:embed assets/orange-cat.png
 var spriteSheet []byte
 
+//go:embed assets/anya.png
+var anyaSpriteSheet []byte
+
 // Only four small premultiplied frames are retained. The decoded source sheet
 // is not an animation cache; no new decode occurs on native timer callbacks.
 func sprites(size int) ([4]*image.RGBA, error) {
+	return spritesForStyle(Cat, size)
+}
+
+func spritesForStyle(style Style, size int) ([4]*image.RGBA, error) {
 	var out [4]*image.RGBA
-	src, err := png.Decode(bytes.NewReader(spriteSheet))
+	style, err := ParseStyle(string(style))
+	if err != nil {
+		return out, err
+	}
+	if size < 1 || size > ui.PetDesignAtDPI(ui.PetDesign().MaxDPI).SpriteSize {
+		return out, fmt.Errorf("sprite size outside bounded DPI range")
+	}
+	sheet := spriteSheet
+	if style == Anya {
+		sheet = anyaSpriteSheet
+	}
+	src, err := png.Decode(bytes.NewReader(sheet))
 	if err != nil {
 		return out, err
 	}

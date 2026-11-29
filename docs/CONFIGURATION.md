@@ -133,7 +133,7 @@ $Scope = @(
 
 [keybindings.toml 示例](examples/keybindings.toml) 只覆盖常用键，其他项继承默认。workspace.tab_1～tab_9 默认 Alt+1～9，按当前已打开视图顺序直达；不是侧栏行号或持久 Session ID。workspace.next／back 为前后切换，workspace.previous 为最近使用会话。全局／工作区／管理作用域、禁用和冲突规则见 [快捷键配置](KEYBINDINGS.md)；对话框内 Esc／Enter 等固定键不属于任意重映射能力。
 
---pet 启用已有阻塞事项的桌宠提醒，默认关闭；--document-app system-notepad 指定系统记事本，默认 default 沿用文件关联。这两个是工作台启动参数，不是 launch.toml 的字段；打开文档的行为见 [外置 Markdown](EXTERNAL_MARKDOWN.md)。
+--pet 启用已有阻塞事项的桌宠提醒，默认关闭；新构建 --pet-style anya 选择阿尼亚，省略仍为 cat，需同时 --pet。角色右键 Character 菜单仅临时切换，不写配置；--document-app system-notepad 指定系统记事本，默认 default 沿用文件关联。这些是工作台启动参数，不是 launch.toml 的字段；打开文档的行为见 [外置 Markdown](EXTERNAL_MARKDOWN.md)。
 
 ## 6. 批量工作区与当前限制
 

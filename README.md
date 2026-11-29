@@ -28,6 +28,8 @@ Alpha 2 支持[桌宠阻塞提醒](docs/DESKTOP_REMINDERS.md)：复用已有待�
 asd --terminal-bundle DIR --runtime-dir DIR --namespace NAME --state-dir DIR --pet
 ```
 
+main 新增阿尼亚外观：`--pet --pet-style anya`，也可右键 **Character: Anya** 即时切换，默认小猫保留；这是 Alpha 2 之后的源码功能，未替换公开包。选择角色不改变提醒或终端输入，见[角色说明](docs/DESKTOP_REMINDERS.md#选择角色)与[实际验证](docs/testing/results/2026-11-29-anya-pet.md)。
+
 桌宠默认关闭；工作台退出一起关闭，隐藏或退出桌宠不解决事项、不停止会话。拖动可移动，右键或托盘可隐藏／恢复。原事项联动的[Windows 局部验证](docs/testing/results/2026-11-26-pet-blocking.md)和指定宿主的[桌面流程](docs/testing/results/2026-11-26-integrated-desktop.md)分别留证；决定见 [ADR-0051](docs/adr/0051-pet-existing-blocking-reminders.md)。
 
 Windows x64 当前体验包为上述 Alpha 2；[历史 Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留，不包含桌宠联动或新更新合同。历史日常交付及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)，本次公开包验证单独记录。

@@ -17,7 +17,7 @@ func (w *nativeWindow) resize(dpi int) error {
 		dpi = 96
 	}
 	t := ui.PetDesignAtDPI(dpi)
-	images, err := sprites(t.SpriteSize)
+	images, err := spritesForStyle(w.style, t.SpriteSize)
 	if err != nil {
 		return err
 	}

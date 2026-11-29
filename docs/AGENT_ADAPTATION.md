@@ -11,7 +11,7 @@
 | 配置总览 | launch／last-launch／ui／keybindings | [配置说明与示例](CONFIGURATION.md)；`internal/config` | 各文件独立版本；含最近配置优先、便携缺省与工作区读取器限制 |
 | 原生对话恢复声明 | 可选 JSON v1；recovery-register／recover／recovery-result | [协议](AGENT_RECOVERY.md)／[Agent 填写说明](AGENT_RECOVERY_INSTRUCTIONS.md) | CLI 已接通；新 Run 独立凭据／attempt，原 Session 身份保持；真实 Agent 与管理 UI 入口另验 |
 | 待办中心 | Alt+A；管理 t | `internal/ui/attention_center*.go`；[ADR-0056](adr/0056-bounded-attention-center-and-snooze.md) | All/Due/Snoozed；s/S 暂停10/30分钟，u恢复；Enter只定位原表单 |
-| 桌宠提醒 | 启动 `--pet` | [说明](DESKTOP_REMINDERS.md) | 复用待办；不批准；工作台退出即停 |
+| 桌宠提醒 | 启动 `--pet`；新构建 `--pet-style anya` 选角色 | [说明](DESKTOP_REMINDERS.md) | 复用待办；不批准；工作台退出即停 |
 | 终端活动 | 会话名后转圈／蓝点 | `internal/ui/activity.go`；[ADR-0057](adr/0057-terminal-activity.md) | 比较有界页，不是 Agent忙闲；离屏不监控、断连不报静默 |
 | 版本／发布查询 | version；check-update；管理 U | `internal/release`；[ADR-0058](adr/0058-build-and-release-check.md) | 按需联网，只显示公开发布；不下载安装 |
 | 便携交付／程序更新 | Start.cmd；asd-launch.exe；update CLI | [交付说明](WINDOWS_PORTABLE.md)；[更新合同](UPDATES.md)；[发布者工具](../tools/release/README.md) | 固定 launcher 跟随入口；仅程序更新不替换 host／launcher；候选与已公开版本分开 |

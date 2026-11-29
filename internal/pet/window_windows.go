@@ -23,6 +23,7 @@ var petProcedure = windows.NewCallback(petWindowProc)
 type nativeWindow struct {
 	hwnd                   uintptr
 	model                  Model
+	style                  Style
 	tokens                 ui.PetTokens
 	images                 [4]*image.RGBA
 	surface                *surface
@@ -55,7 +56,7 @@ func runNative(ctx context.Context, o Options) error {
 		view := o.Live.snapshot()
 		model = project(view.items, view.known)
 	}
-	w := &nativeWindow{model: model, tokens: ui.PetDesign(), live: o.Live}
+	w := &nativeWindow{model: model, tokens: ui.PetDesign(), live: o.Live, style: o.Style}
 	activeWindow = w
 	defer func() { activeWindow = nil }()
 	module, _, _ := getModule.Call(0)
@@ -131,7 +132,8 @@ func runNative(ctx context.Context, o Options) error {
 			ForegroundBefore, ForegroundAfter uintptr
 			ExStyle                           uint32 `json:"ex_style"`
 			State                             Kind   `json:"state"`
-		}{w.model.demo, os.Getpid(), hwnd, w.paints, foregroundBefore, foregroundAfter, uint32(actualStyle), w.model.Kind}
+			Style                             Style  `json:"style"`
+		}{w.model.demo, os.Getpid(), hwnd, w.paints, foregroundBefore, foregroundAfter, uint32(actualStyle), w.model.Kind, w.style}
 		f, err := os.OpenFile(o.Report, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 		if err != nil {
 			return err

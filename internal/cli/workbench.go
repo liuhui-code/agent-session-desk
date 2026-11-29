@@ -18,7 +18,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/ui"
 )
 
-func runWorkbench(ctx context.Context, service *manager.Manager, info backend.Info, options backend.Options, stateDir, configPath string, desktopPet bool, documentApp string, focus func() bool, input io.Reader, output io.Writer) error {
+func runWorkbench(ctx context.Context, service *manager.Manager, info backend.Info, options backend.Options, stateDir, configPath string, desktopPet bool, petStyle pet.Style, documentApp string, focus func() bool, input io.Reader, output io.Writer) error {
 	metadata, _, e := metadataPath(options, stateDir)
 	if e != nil {
 		return e
@@ -66,7 +66,7 @@ func runWorkbench(ctx context.Context, service *manager.Manager, info backend.In
 		done := make(chan struct{})
 		go func() {
 			defer close(done)
-			if err := pet.Run(petCtx, pet.Options{Live: companion}); err != nil && petCtx.Err() == nil {
+			if err := pet.Run(petCtx, pet.Options{Live: companion, Style: petStyle}); err != nil && petCtx.Err() == nil {
 				program.Send(ui.AttentionCompanionFailure{Err: err})
 			}
 		}()

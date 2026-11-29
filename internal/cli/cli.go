@@ -73,6 +73,7 @@ Global options (before the subcommand):
   --state-dir DIR      Persistent metadata directory
   --config PATH        TOML launch configuration (default UI template or start --template)
   --pet                Show existing blocking reminders in a Windows desktop pet
+  --pet-style STYLE    Built-in pet character: cat (default) or anya; requires --pet
   --document-app APP   Windows workbench: default or system-notepad
 
 Start options:
@@ -117,9 +118,11 @@ func run(ctx context.Context, args []string, input io.Reader, output, errorOutpu
 	flags.SetOutput(errorOutput)
 	var options backend.Options
 	var configPath, stateDir, documentApp, windowToken string
+	var petStyleName string
 	var insideTerminal, desktopPet bool
 	flags.StringVar(&documentApp, "document-app", "", "external Markdown app: default or system-notepad")
 	flags.BoolVar(&desktopPet, "pet", false, "native desktop blocking reminder")
+	flags.StringVar(&petStyleName, "pet-style", "", "built-in pet character: cat or anya (requires --pet)")
 	flags.StringVar(&windowToken, "window-token", "", "internal Windows Terminal launch identity")
 	flags.BoolVar(&insideTerminal, "inside-terminal", false, "internal terminal handoff")
 	flags.StringVar(&options.Binary, "backend", "", "terminal backend executable")
@@ -150,6 +153,13 @@ func run(ctx context.Context, args []string, input io.Reader, output, errorOutpu
 	}
 	if desktopPet && (command != "" || runtime.GOOS != "windows") {
 		return fmt.Errorf("--pet requires the Windows workbench without a subcommand")
+	}
+	if petStyleName != "" && !desktopPet {
+		return fmt.Errorf("--pet-style requires --pet")
+	}
+	petStyle, styleErr := pet.ParseStyle(petStyleName)
+	if styleErr != nil {
+		return styleErr
 	}
 	if command == "help" {
 		fmt.Fprint(output, usage)
@@ -318,7 +328,7 @@ func run(ctx context.Context, args []string, input io.Reader, output, errorOutpu
 		return startWorkspace(ctx, service, configPath, commandArgs, output)
 	}
 	if command == "" {
-		return runWorkbench(ctx, service, info, options, stateDir, configPath, desktopPet, documentApp, workbench.focus, input, output)
+		return runWorkbench(ctx, service, info, options, stateDir, configPath, desktopPet, petStyle, documentApp, workbench.focus, input, output)
 	}
 	if command == "start" {
 		created, err := service.Start(ctx, launch)

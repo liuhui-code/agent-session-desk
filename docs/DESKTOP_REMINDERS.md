@@ -6,7 +6,13 @@
 asd --terminal-bundle DIR --runtime-dir DIR --namespace NAME --state-dir DIR --pet
 ```
 
-保留原来那套 backend／runtime／namespace／state 参数，才能看到同一作用域的事项；本功能不新增 Agent 接入步骤，也不自动识别所有终端中的授权文字。旧 exe 不支持此开关，独立 `asd-pet-demo.exe` 仍是外观演示。本机日常快捷方式已启用桌宠与系统记事本，数据库备份、升级及安装竞争修复见[交付报告](testing/results/2026-11-26-integrated-desktop.md)；历史公开 ZIP 未更新。
+保留原来那套 backend／runtime／namespace／state 参数，才能看到同一作用域的事项；本功能不新增 Agent 接入步骤，也不自动识别所有终端中的授权文字。旧 exe 不支持此开关，独立 `asd-pet-demo.exe` 仍是外观演示。本机日常快捷方式已启用桌宠与系统记事本，数据库备份、升级及安装竞争修复见[交付报告](testing/results/2026-11-26-integrated-desktop.md)；Alpha 2 包含既有提醒联动；新增 Anya 的可用构建单独记录。
+
+## 选择角色
+
+新构建保留默认小猫，新增阿尼亚：`asd --pet --pet-style anya`，其余原 scope 参数保持。也可右键桌宠／托盘，选择 **Character: Anya** 或 **Character: Cat**，即时切换，不需要退出终端。菜单选择只影响本次运行；下次由启动参数决定。不写入 launch.toml 或 ui.toml，不修改 Agent 配置。改变已运行工作台的启动参数须先正常退出 UI；重复启动仍只恢复原实例。
+
+阿尼亚沿用 FREE／WAIT／LINK、点击定位和原表单授权，切换角色不会批准或处理事项。只解码当前角色的四帧，不额外启动进程。独立预览为 `asd pet-demo --style anya`，始终标 DEMO。[ADR-0078](adr/0078-bounded-selectable-pet-characters.md) · [实际验证与边界](testing/results/2026-11-29-anya-pet.md)。已公开 Alpha 2 不含这次角色新增，需本轮构建。
 
 - 空闲猫显示 FREE（无待提醒事项，不代表 Agent ready）；待处理显示 WAIT 及数量，待批准为 `!`、待回答为 `?`。
 - 点击猫／右键 Open workbench / pending item：有可验证待办时优先打开未查看事项，重新核验后定位原会话；否则只恢复原工作台窗口，支持已最小化的原窗口。看过仍待处理，继续在原终端表单中选择。
