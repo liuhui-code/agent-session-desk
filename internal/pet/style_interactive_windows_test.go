@@ -33,6 +33,7 @@ func TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState(t *testing.T) {
 		}
 	}()
 	find := user.NewProc("FindWindowExW")
+	visible := user.NewProc("IsWindowVisible")
 	send := user.NewProc("SendMessageW")
 	var hwnd uintptr
 	until := time.Now().Add(5 * time.Second)
@@ -45,8 +46,10 @@ func TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState(t *testing.T) {
 			var pid uint32
 			windowPID.Call(h, uintptr(unsafe.Pointer(&pid)))
 			if pid == uint32(os.Getpid()) {
-				hwnd = h
-				break
+				if shown, _, _ := visible.Call(h); shown != 0 {
+					hwnd = h
+					break
+				}
 			}
 			after = h
 		}
