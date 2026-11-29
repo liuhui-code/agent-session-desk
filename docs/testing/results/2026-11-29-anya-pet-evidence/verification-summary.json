@@ -1,0 +1,38 @@
+{
+  "source": "a9c1e2a1a3fdaa56cc804e9f2c55d0c000726f65",
+  "tests": [
+    {
+      "name": "pet-core",
+      "exit": 0,
+      "top_level_passes": 16,
+      "including_subtests": 26
+    },
+    {
+      "name": "cli",
+      "exit": 0,
+      "top_level_passes": 3,
+      "including_subtests": 6
+    },
+    {
+      "name": "pet-window",
+      "exit": 0,
+      "top_level_passes": 2,
+      "including_subtests": 2
+    },
+    {
+      "name": "live-cat",
+      "exit": 0,
+      "top_level_passes": 1,
+      "including_subtests": 1
+    },
+    {
+      "name": "live-anya",
+      "exit": 0,
+      "top_level_passes": 1,
+      "including_subtests": 1
+    }
+  ],
+  "core_parent_result": "failed",
+  "core_parent_failure": "\u4f7f\u7528\u201c1\u201d\u4e2a\u53c2\u6570\u8c03\u7528\u201cFinish\u201d\u65f6\u53d1\u751f\u5f02\u5e38:\u201coriginal process still running\u201d",
+  "note": "Component checks combine two actual runs; the core parent failed later in its old resource observer. Resource result is separate."
+}

@@ -1,0 +1,83 @@
+panic: test timed out after 2m10s
+	running tests:
+		TestWindowsLivePetExistingBlockingForm (2m10s)
+
+goroutine 4479 [running]:
+testing.(*M).startAlarm.func1()
+	/private/tmp/git-intent-tools/go/src/testing/testing.go:2961 +0x34a
+created by time.goFunc
+	/private/tmp/git-intent-tools/go/src/time/sleep.go:182 +0x2d
+
+goroutine 1 [chan receive, 2 minutes]:
+testing.(*T).Run(0x2e61cd4b0200, {0x7ff72d99e2fe?, 0x2e61cd49faa8?}, 0x7ff72e13d288)
+	/private/tmp/git-intent-tools/go/src/testing/testing.go:2268 +0x4d2
+testing.runTests.func1(0x2e61cd4b0200)
+	/private/tmp/git-intent-tools/go/src/testing/testing.go:2744 +0x37
+testing.tRunner(0x2e61cd4b0200, 0x2e61cd49fbc8)
+	/private/tmp/git-intent-tools/go/src/testing/testing.go:2195 +0xc3
+testing.runTests({0x7ff72d9a0644, 0x29}, {0x7ff72d9a7d73, 0x36}, 0x2e61cd4241f8, {0x7ff72e49be08, 0x16, 0x16}, {0xc2bb02b69862ff08, 0x1e457908d5, ...})
+	/private/tmp/git-intent-tools/go/src/testing/testing.go:2742 +0x505
+testing.(*M).Run(0x2e61cd441900)
+	/private/tmp/git-intent-tools/go/src/testing/testing.go:2602 +0x6af
+main.main()
+	_testmain.go:88 +0x9b
+
+goroutine 19 [syscall, 1 minutes]:
+syscall.syscalln(0x35?, 0x70?, {0x2e61cd4390e0?, 0x22df4c160c0?, 0x22dcdf212b8?})
+	/private/tmp/git-intent-tools/go/src/runtime/syscall_windows.go:427 +0x48
+syscall.SyscallN(0x2e61cd78a000?, {0x2e61cd4390e0?, 0x0?, 0x61ce41f178?})
+	/private/tmp/git-intent-tools/go/src/syscall/dll_windows.go:99 +0x1e
+golang.org/x/sys/windows.(*Proc).Call(0x22df3202338?, {0x2e61cd4390e0?, 0x2e61cd4390e0?, 0x2e61cdf01808?})
+	/private/tmp/asd-stability-20261127/mod-cache/golang.org/x/sys@v0.49.0/windows/dll_windows.go:166 +0x1c
+golang.org/x/sys/windows.(*LazyProc).Call(0x2e61cd4c5ce0, {0x2e61cd4390e0, 0x3, 0x3})
+	/private/tmp/asd-stability-20261127/mod-cache/golang.org/x/sys@v0.49.0/windows/dll_windows.go:316 +0x4a
+github.com/liuhui-code/agent-session-desk/internal/pet.TestWindowsLivePetExistingBlockingForm.func11()
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/live_windows_test.go:200 +0x85
+github.com/liuhui-code/agent-session-desk/internal/pet.TestWindowsLivePetExistingBlockingForm.func12()
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/live_windows_test.go:203 +0x17
+github.com/liuhui-code/agent-session-desk/internal/pet.TestWindowsLivePetExistingBlockingForm.func2({0x7ff72d985b7e, 0x8}, 0x2e61ce41fac8)
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/live_windows_test.go:94 +0x62
+github.com/liuhui-code/agent-session-desk/internal/pet.TestWindowsLivePetExistingBlockingForm(0x2e61cd4b0600)
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/live_windows_test.go:203 +0x13c9
+testing.tRunner(0x2e61cd4b0600, 0x7ff72e13d288)
+	/private/tmp/git-intent-tools/go/src/testing/testing.go:2195 +0xc3
+created by testing.(*T).Run in goroutine 1
+	/private/tmp/git-intent-tools/go/src/testing/testing.go:2260 +0x4b4
+
+goroutine 20 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x2e61cd41f6c0, {0x7ff72e13bb80, 0x2e61cd454730})
+	/private/tmp/git-intent-tools/go/src/database/sql/sql.go:1266 +0x89
+created by database/sql.OpenDB in goroutine 19
+	/private/tmp/git-intent-tools/go/src/database/sql/sql.go:846 +0x135
+
+goroutine 123 [syscall, 1 minutes, locked to thread]:
+syscall.syscalln(0x0?, 0x0?, {0x2e61cd5025f0?, 0x0?, 0x0?})
+	/private/tmp/git-intent-tools/go/src/runtime/syscall_windows.go:427 +0x48
+syscall.SyscallN(0x0?, {0x2e61cd5025f0?, 0x0?, 0x0?})
+	/private/tmp/git-intent-tools/go/src/syscall/dll_windows.go:99 +0x1e
+golang.org/x/sys/windows.(*Proc).Call(0x22df3204db8?, {0x2e61cd5025f0?, 0x2e61cd5025f0?, 0x2e61cd3e8808?})
+	/private/tmp/asd-stability-20261127/mod-cache/golang.org/x/sys@v0.49.0/windows/dll_windows.go:166 +0x1c
+golang.org/x/sys/windows.(*LazyProc).Call(0x7ff72e48bf98, {0x2e61cd5025f0, 0x2, 0x2})
+	/private/tmp/asd-stability-20261127/mod-cache/golang.org/x/sys@v0.49.0/windows/dll_windows.go:316 +0x4a
+github.com/liuhui-code/agent-session-desk/internal/pet.(*nativeWindow).paint(0x2e61cd736160)
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/window_windows.go:161 +0x1fe
+github.com/liuhui-code/agent-session-desk/internal/pet.(*nativeWindow).changed(0x2e61cd736160)
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/window_windows.go:189 +0x1c
+github.com/liuhui-code/agent-session-desk/internal/pet.petWindowProc(0x30562, 0x2d2f2529?, 0x0, 0x0)
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/window_windows.go:209 +0x709
+syscall.syscalln(0x22df3218420?, 0x2e61cd6b20e0?, {0x2e61cd5025a8?, 0x7ff72d4b0b6d?, 0x2e61cd4249d8?})
+	/private/tmp/git-intent-tools/go/src/runtime/syscall_windows.go:427 +0x48
+syscall.SyscallN(0x7ff72d4b0c4a?, {0x2e61cd5025a8?, 0x0?, 0x7ff72d4b3620?})
+	/private/tmp/git-intent-tools/go/src/syscall/dll_windows.go:99 +0x1e
+golang.org/x/sys/windows.(*Proc).Call(0x7ff72e48ba48?, {0x2e61cd5025a8?, 0x2e61cd5025a0?, 0x2e61cd3e8808?})
+	/private/tmp/asd-stability-20261127/mod-cache/golang.org/x/sys@v0.49.0/windows/dll_windows.go:166 +0x1c
+golang.org/x/sys/windows.(*LazyProc).Call(0x7ff72e48ba48, {0x2e61cd5025a8, 0x1, 0x1})
+	/private/tmp/asd-stability-20261127/mod-cache/golang.org/x/sys@v0.49.0/windows/dll_windows.go:316 +0x4a
+github.com/liuhui-code/agent-session-desk/internal/pet.runNative({0x7ff72e13bb80?, 0x2e61cd455450}, {{0x2e61cd51c010, 0x3}, 0x2e61cd455360, {0x0, 0x0}, 0x0, 0x0, {0x0, ...}})
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/window_windows.go:124 +0xe85
+github.com/liuhui-code/agent-session-desk/internal/pet.Run({0x7ff72e13bb80, 0x2e61cd455450}, {{0x2e61cd51c010, 0x3}, 0x2e61cd455360, {0x0, 0x0}, 0x0, 0x0, {0x0, ...}})
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/run.go:32 +0x134
+github.com/liuhui-code/agent-session-desk/internal/pet.TestWindowsLivePetExistingBlockingForm.func8()
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/live_windows_test.go:149 +0x59
+created by github.com/liuhui-code/agent-session-desk/internal/pet.TestWindowsLivePetExistingBlockingForm in goroutine 19
+	<LOCAL_HOME>/Documents/code/agent-session-desk/internal/pet/live_windows_test.go:149 +0xe5b

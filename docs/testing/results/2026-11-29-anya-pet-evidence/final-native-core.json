@@ -1,0 +1,94 @@
+{
+    "clipboard_apis":  0,
+    "stack":  "在 \u003cScriptBlock\u003e、\u003c无文件\u003e 中: 第 25 行\r\n在 \u003cScriptBlock\u003e、\u003c无文件\u003e 中: 第 1 行",
+    "result":  "failed",
+    "resources":  [
+                      {
+                          "image":  "<TEST_HOME>\\asd-anya-20261129\\lean\\asd.exe",
+                          "filetime":  "134403967321992513",
+                          "pid":  1840,
+                          "style":  "anya",
+                          "samples":  [
+                                          {
+                                              "working_set":  79474688,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:13.3204314Z"
+                                          },
+                                          {
+                                              "working_set":  79474688,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:14.0399128Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:14.7495941Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:15.4525536Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:16.1554860Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:16.8594610Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:17.5689702Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:18.2721100Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:18.9839267Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:19.6908586Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:20.4291672Z"
+                                          },
+                                          {
+                                              "working_set":  79413248,
+                                              "private_bytes":  62017536,
+                                              "at":  "2026-11-29T03:32:21.1335000Z"
+                                          }
+                                      ]
+                      }
+                  ],
+    "source":  "a9c1e2a1a3fdaa56cc804e9f2c55d0c000726f65",
+    "tests":  [
+                  {
+                      "stdout":  "=== RUN   TestDemoSpritesAndFramesRemainTransparentPremultipliedAndBounded\n--- PASS: TestDemoSpritesAndFramesRemainTransparentPremultipliedAndBounded (0.23s)\n=== RUN   TestDemoPositionHandlesNegativeMonitorCoordinates\n--- PASS: TestDemoPositionHandlesNegativeMonitorCoordinates (0.00s)\n=== RUN   TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge\n=== RUN   TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/96\n=== RUN   TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/144\n=== RUN   TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/192\n--- PASS: TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge (0.23s)\n    --- PASS: TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/96 (0.07s)\n    --- PASS: TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/144 (0.07s)\n    --- PASS: TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge/192 (0.08s)\n=== RUN   TestIdlePetClickRequestsWorkbenchWithoutInventingAttention\n=== RUN   TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/idle\n=== RUN   TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/unknown\n=== RUN   TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/unreachable\n--- PASS: TestIdlePetClickRequestsWorkbenchWithoutInventingAttention (0.00s)\n    --- PASS: TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/idle (0.00s)\n    --- PASS: TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/unknown (0.00s)\n    --- PASS: TestIdlePetClickRequestsWorkbenchWithoutInventingAttention/unreachable (0.00s)\n=== RUN   TestBlinkKeepsTheCatsHorizontalAnchor\n--- PASS: TestBlinkKeepsTheCatsHorizontalAnchor (0.36s)\n=== RUN   TestDemoStatesCannotBecomeRealApproval\n--- PASS: TestDemoStatesCannotBecomeRealApproval (0.00s)\n=== RUN   TestDemoAnimationIsBoundedAndClickOnlyCyclesPreview\n--- PASS: TestDemoAnimationIsBoundedAndClickOnlyCyclesPreview (0.00s)\n=== RUN   TestWindowsNativePetABISizes\n--- PASS: TestWindowsNativePetABISizes (0.00s)\n=== RUN   TestWindowsNativePetGDISurfacesReleaseOriginalObjects\n--- PASS: TestWindowsNativePetGDISurfacesReleaseOriginalObjects (0.00s)\n=== RUN   TestSpriteSamplingKeepsExactChannelsWithoutPerPixelObjects\n--- PASS: TestSpriteSamplingKeepsExactChannelsWithoutPerPixelObjects (0.00s)\n=== RUN   TestIdleSpritesHaveNoDetachedInkBelowTheCat\n--- PASS: TestIdleSpritesHaveNoDetachedInkBelowTheCat (0.36s)\n=== RUN   TestSpriteBandCleanupPreservesBodyPixelsAndCanvas\n--- PASS: TestSpriteBandCleanupPreservesBodyPixelsAndCanvas (0.00s)\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/96\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/144\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/192\n=== RUN   TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/384\n--- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor (0.87s)\n    --- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/96 (0.15s)\n    --- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/144 (0.17s)\n    --- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/192 (0.20s)\n    --- PASS: TestAnyaUsesDistinctBoundedTransparentFramesAndKeepsBlinkAnchor/384 (0.35s)\n=== RUN   TestPetStyleDefaultsStayCatAndRejectExternalOrOversizeAssets\n--- PASS: TestPetStyleDefaultsStayCatAndRejectExternalOrOversizeAssets (0.16s)\n=== RUN   TestWindowsPetSwitchesCharacterWithoutChangingAttentionOrSurface\n--- PASS: TestWindowsPetSwitchesCharacterWithoutChangingAttentionOrSurface (0.50s)\n=== RUN   TestWindowsTrayRestoreHintIsStableAcrossPaintStates\n--- PASS: TestWindowsTrayRestoreHintIsStableAcrossPaintStates (0.00s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "pet-core",
+                      "exit":  0
+                  },
+                  {
+                      "stdout":  "=== RUN   TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend\n=== RUN   TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/cat\n=== RUN   TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/anya\n=== RUN   TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/../anya.png\n--- PASS: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend (0.01s)\n    --- PASS: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/cat (0.00s)\n    --- PASS: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/anya (0.00s)\n    --- PASS: TestPetDemoStyleIsValidatedBeforeNativeWindowOrBackend/../anya.png (0.00s)\n=== RUN   TestPetDemoInvalidOptionsDoNotTouchBackendOrState\n--- PASS: TestPetDemoInvalidOptionsDoNotTouchBackendOrState (0.00s)\n=== RUN   TestPetFlagRejectsUnsupportedUseBeforeTouchingState\n--- PASS: TestPetFlagRejectsUnsupportedUseBeforeTouchingState (0.00s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "cli",
+                      "exit":  0
+                  }
+              ],
+    "os":  "10.0.19045",
+    "error":  "使用“1”个参数调用“Finish”时发生异常:“original process still running”",
+    "forced_products":  0,
+    "controller":  "5.1.19041.6456"
+}

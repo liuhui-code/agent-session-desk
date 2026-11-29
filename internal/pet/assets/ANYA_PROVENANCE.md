@@ -1,6 +1,6 @@
 # 阿尼亚桌宠素材
 
-- 文件：anya.png，1254×1254、8-bit RGBA、2×2 透明姿态图；约 1.19 MiB。
+- 文件：[anya.png](anya.png)，1254×1254、8-bit RGBA、2×2 透明姿态图；约 1.19 MiB。
 - SHA256：03f7100ea52f17a1d694a0284695a3ac7ec2dcfd5ee0c3f49b9fcbe1f14f532b。
 - 生成日期：2026-11-29（Asia/Shanghai）；内置 image_gen.imagegen，transparent_background=true，无输入参考图，无 CLI fallback 或 API key。
 - 原始文件：`$CODEX_HOME/generated_images/01a21335-64b2-74f0-8571-c2e10c2a6740/exec-ab0bcf84-2596-4827-9deb-5a22ac126f30.png`。原文件保留，项目内使用同字节副本，不覆盖橘白猫素材。

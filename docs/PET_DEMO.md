@@ -4,7 +4,7 @@
 
 [ADR-0050](adr/0050-native-windows-pet-demo.md) 定义第一版可试用样机。它展示橘白猫与合成提醒，固定标有 DEMO；不连接真实 Agent、不批准、不发送选项／回车，不取代现有 Alt+N 提醒。
 
-使用本轮 Windows x64 样机构建，运行：
+新增 Anya 的本轮 Windows 实测使用 `asd.exe pet-demo --style anya`，独立 GUI-only 入口的退出观察另见 [STAB-013](testing/DEFERRED_STABILITY.md)。以下专用 GUI 样机历史入口继续保留，不能套用控制台入口的通过结果：
 
 ```text
 asd-pet-demo.exe

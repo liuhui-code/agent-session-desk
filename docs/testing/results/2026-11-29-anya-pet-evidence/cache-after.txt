@@ -1,0 +1,8 @@
+goos: darwin
+goarch: amd64
+pkg: github.com/liuhui-code/agent-session-desk/internal/pet
+cpu: Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+BenchmarkPetSpriteCache/cat-12         	       1	  63650485 ns/op	 6691696 B/op	     142 allocs/op
+BenchmarkPetSpriteCache/anya-12        	       1	  54322455 ns/op	 6623224 B/op	     145 allocs/op
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/pet	0.751s

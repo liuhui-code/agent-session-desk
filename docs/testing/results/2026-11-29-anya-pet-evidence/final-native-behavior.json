@@ -1,0 +1,32 @@
+{
+    "clipboard_apis":  0,
+    "result":  "passed",
+    "resources":  [
+
+                  ],
+    "source":  "a9c1e2a1a3fdaa56cc804e9f2c55d0c000726f65",
+    "tests":  [
+                  {
+                      "stdout":  "=== RUN   TestWindowsIdleBlinkStillPaintsOpenAndClosedFrames\n--- PASS: TestWindowsIdleBlinkStillPaintsOpenAndClosedFrames (4.01s)\n=== RUN   TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState\n--- PASS: TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState (0.30s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "pet-window",
+                      "exit":  0
+                  },
+                  {
+                      "stdout":  "=== RUN   TestWindowsLivePetExistingBlockingForm\n    live_windows_test.go:287: style=cat: existing pending -\u003e real native pet click -\u003e original form/viewed still pending -\u003e explicit y/Enter -\u003e source resolved/idle; original Run 8456964ccea74a0e0ed9d6a2d9787bd8/d618e86122fd8520f0ca87ea5867401c preserved; no desktop focus/clipboard APIs\n--- PASS: TestWindowsLivePetExistingBlockingForm (4.10s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "live-cat",
+                      "exit":  0
+                  },
+                  {
+                      "stdout":  "=== RUN   TestWindowsLivePetExistingBlockingForm\n    live_windows_test.go:287: style=anya: existing pending -\u003e real native pet click -\u003e original form/viewed still pending -\u003e explicit y/Enter -\u003e source resolved/idle; original Run d5e70622beab90beef0df4a95694a68d/42e6b7d00d0b06632acf788465ba10c9 preserved; no desktop focus/clipboard APIs\n--- PASS: TestWindowsLivePetExistingBlockingForm (3.18s)\nPASS\n",
+                      "stderr":  "",
+                      "name":  "live-anya",
+                      "exit":  0
+                  }
+              ],
+    "os":  "10.0.19045",
+    "private_images":  0,
+    "forced_products":  0,
+    "controller":  "5.1.19041.6456"
+}
