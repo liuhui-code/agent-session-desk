@@ -19,3 +19,7 @@ Anya 的四帧透明素材由内置 imagegen 按用户指定角色生成；原�
 移除这条已观察等待路径不证明全部旧阻塞原因，也不保证外壳添加／删除永不阻塞。按 Context7 核对 Microsoft [Shell_NotifyIconW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shell_notifyiconw) 的职责。旧失败与修正后的窗口／提醒／退出结果分别留证。
 
 后续定时退出回归又在 WM_DESTROY→Shell_NotifyIconW(NIM_DELETE) 等待。删除交由既有 Run defer，在窗口回调及消息循环返回后执行；不重复删除、不在销毁回调里同步联系 Explorer。窗口所有权、托盘 ID 和正常退出保留，仍不增加后台工作线程。
+
+## 保持像素输出的缩放分配优化
+
+实测原缓存构造每次约 157 万次分配，来源为 Image.At 对每个源像素装箱。对解码后的 RGBA／NRGBA 直接读值并调用原 16-bit RGBA 换算，其他类型保留通用读取；不提前量化颜色、不改变缩放／锚点／透明度或图像原文件。32 份缓存（两角色、四档 DPI、每角色四帧）逐字节摘要相同，零逐像素分配回归和基准分别保存；这不是全进程或长期资源预算。

@@ -46,6 +46,7 @@ func spritesForStyle(style Style, size int) ([4]*image.RGBA, error) {
 	if b.Dx() < 2 || b.Dy() < 2 {
 		return out, fmt.Errorf("expected a 2x2 sprite sheet")
 	}
+	readPixel := rgbaReader(src)
 	for i := range out {
 		x0, x1 := b.Dx()*(i%2)/2, b.Dx()*(i%2+1)/2
 		y0, y1 := b.Dy()*(i/2)/2, b.Dy()*(i/2+1)/2
@@ -57,7 +58,7 @@ func spritesForStyle(style Style, size int) ([4]*image.RGBA, error) {
 				var sum [4]uint64
 				for sy := top; sy < max(top+1, bottom); sy++ {
 					for sx := left; sx < max(left+1, right); sx++ {
-						r, g, b, a := src.At(b.Min.X+sx, b.Min.Y+sy).RGBA()
+						r, g, b, a := readPixel(b.Min.X+sx, b.Min.Y+sy)
 						sum[0] += uint64(r)
 						sum[1] += uint64(g)
 						sum[2] += uint64(b)
