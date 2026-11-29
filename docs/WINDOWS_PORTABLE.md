@@ -1,4 +1,4 @@
-# Windows 便携预发布（Alpha 2）
+# Windows 便携预发布（Alpha 3）
 
 完整解压新 ZIP 到一个可写的新目录，双击 **Start.cmd**。包内已附独立 Windows Terminal 与固定终端后台，不需要 WSL、Go、PowerShell 7 或单独安装 psmux；本轮实际环境和限制以发行验证报告为准。不要覆盖正在使用的旧安装目录。
 
@@ -24,7 +24,7 @@
 .\asd.cmd --pet
 ```
 
-桌宠默认关闭，显式 `--pet` 开启；重复启动只定位原工作台，若要改变启动参数先正常退出 UI 再重开。退出 UI 不等于停止 Agent；停止只对已确认的目标操作。
+本包 Start.cmd 默认显示 Anya 桌宠，四帧为微笑睁眼、闭眼眨眼、举手提醒、歪头疑问；右键 Character: Cat／Anya 可临时切换角色。`asd.cmd` 继续原样转发 CLI 参数，直接运行它时桌宠默认关闭；显式 `.\asd.cmd --pet --pet-style anya` 开启 Anya，省略角色则为小猫。重复启动只定位原工作台，若要改变启动参数先正常退出 UI 再重开。退出 UI 不等于停止 Agent；停止只对已确认的目标操作。
 
 ## 新增快捷操作与范围读取
 
