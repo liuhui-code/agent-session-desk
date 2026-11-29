@@ -1,0 +1,56 @@
+{
+    "launcher_before_sha256":  "90813f170542481125488aef9e12257cd60d3ee717ef9b65b41613bbd9a590eb",
+    "live_preserved":  true,
+    "source":  "a9c1e2a1a3fdaa56cc804e9f2c55d0c000726f65",
+    "engine_exit":  0,
+    "update_status":  {
+                          "current":  "asd-update-1.exe",
+                          "previous":  "asd-snippets-c2ac2c0.exe",
+                          "pending":  false,
+                          "repair_required":  false
+                      },
+    "config_before_sha256":  "454b2f327b827fdabe90d8ab05b7e428078a18e79a494bdf3d968e1a836a4bd2",
+    "forced":  0,
+    "anya_argument":  true,
+    "program_sha256":  "34992e1a653a275c45fd116748aac94ae4764ba7a09eccc8a01deceedbc277f0",
+    "stages":  [
+                   {
+                       "at":  "2026-11-29T04:04:26.1322887Z",
+                       "name":  "original UI offline; no backend Run stopped"
+                   },
+                   {
+                       "at":  "2026-11-29T04:04:26.2138794Z",
+                       "name":  "private launcher backed up; Anya startup argument selected"
+                   },
+                   {
+                       "at":  "2026-11-29T04:05:51.0428860Z",
+                       "name":  "existing update engine applied compatible program and validated metadata backup"
+                   },
+                   {
+                       "at":  "2026-11-29T04:05:51.3431413Z",
+                       "name":  "original shortcut launched once"
+                   },
+                   {
+                       "at":  "2026-11-29T04:06:11.1904799Z",
+                       "name":  "Anya workbench ready; live identities and user configuration preserved"
+                   }
+               ],
+    "original_managers":  0,
+    "live_after_sha256":  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "result":  "updated-running",
+    "launch_count":  1,
+    "entrypoint":  "asd-update-1.exe",
+    "live_before_sha256":  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "manager":  {
+                    "working_set":  37867520,
+                    "pid":  2740,
+                    "filetime":  "134403987697598441",
+                    "private_bytes":  71950336
+                },
+    "clipboard_apis":  0,
+    "launcher_after_sha256":  "288493f7452ee8767cc40af91ce6779b3eef3a2221a9d5f15c69aa2634107b69",
+    "config_after_sha256":  "454b2f327b827fdabe90d8ab05b7e428078a18e79a494bdf3d968e1a836a4bd2",
+    "terminal_input":  0,
+    "visible_owned_pet":  true,
+    "config_preserved":  true
+}

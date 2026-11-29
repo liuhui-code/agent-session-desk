@@ -1,0 +1,6 @@
+$ErrorActionPreference='Stop';$d=Join-Path $env:USERPROFILE 'asd-anya-deploy-20261129';Copy-Item (Join-Path $env:USERPROFILE 'asd-acceptance-20261122/anya-deploy-worker.ps1') (Join-Path $d 'worker.ps1')
+$task='AsdAnyaDailyDelivery_20261129';if(Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue){throw 'Fresh task required'}
+$boot='$d=Join-Path $env:USERPROFILE "asd-anya-deploy-20261129";& ([ScriptBlock]::Create([IO.File]::ReadAllText((Join-Path $d "worker.ps1"))))'
+$arg='-NoProfile -NonInteractive -WindowStyle Hidden -STA -EncodedCommand '+[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($boot))
+$a=New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe') -Argument $arg;$q=New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value) -LogonType Interactive -RunLevel Limited
+Register-ScheduledTask -TaskName $task -Action $a -Principal $q -Settings (New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 8))|Out-Null;Start-ScheduledTask -TaskName $task;@{started=$true}|ConvertTo-Json

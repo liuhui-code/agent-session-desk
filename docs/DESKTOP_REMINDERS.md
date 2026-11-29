@@ -10,6 +10,8 @@ asd --terminal-bundle DIR --runtime-dir DIR --namespace NAME --state-dir DIR --p
 
 ## 选择角色
 
+2026-11-29，本机 Windows 日常快捷方式已更新到 a9c1e2a 构建，并固定传入 `--pet --pet-style anya`，因此该快捷方式默认显示 Anya。四个表情：空闲睁眼微笑、闭眼眨眼、举手提醒、歪头疑问。原配置不改，菜单仍可临时切换小猫；[交付记录](testing/results/2026-11-29-anya-daily.md)与公开 Alpha 2 分开。
+
 新构建保留默认小猫，新增阿尼亚：`asd --pet --pet-style anya`，其余原 scope 参数保持。也可右键桌宠／托盘，选择 **Character: Anya** 或 **Character: Cat**，即时切换，不需要退出终端。菜单选择只影响本次运行；下次由启动参数决定。不写入 launch.toml 或 ui.toml，不修改 Agent 配置。改变已运行工作台的启动参数须先正常退出 UI；重复启动仍只恢复原实例。
 
 阿尼亚沿用 FREE／WAIT／LINK、点击定位和原表单授权，切换角色不会批准或处理事项。只解码当前角色的四帧，不额外启动进程。独立预览为 `asd pet-demo --style anya`，始终标 DEMO。[ADR-0078](adr/0078-bounded-selectable-pet-characters.md) · [实际验证与边界](testing/results/2026-11-29-anya-pet.md)。已公开 Alpha 2 不含这次角色新增，需本轮构建。

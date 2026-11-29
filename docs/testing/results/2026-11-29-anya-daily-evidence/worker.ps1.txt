@@ -1,0 +1,59 @@
+$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue'
+$d=Join-Path $env:USERPROFILE 'asd-anya-deploy-20261129';$root=Join-Path ([Environment]::GetFolderPath('Desktop')) 'Agent Session Desk Alpha 8234c4e'
+$o=Join-Path $d 'delivery';if(Test-Path $o){throw 'Fresh delivery required'};New-Item -ItemType Directory $o|Out-Null
+$r=@{result='started';stages=@();forced=0;terminal_input=0;clipboard_apis=0;launch_count=0;source='a9c1e2a1a3fdaa56cc804e9f2c55d0c000726f65'}
+function Save{[IO.File]::WriteAllText((Join-Path $o 'progress.json'),($r|ConvertTo-Json -Depth 10),[Text.UTF8Encoding]::new($false))}
+function Stage($s){$r.stages+=@{name=$s;at=[DateTime]::UtcNow.ToString('o')};Save}
+function Hash($f){(Get-FileHash $f).Hash.ToLowerInvariant()}
+function Digest($s){$h=[Security.Cryptography.SHA256]::Create();try{[BitConverter]::ToString($h.ComputeHash([Text.Encoding]::UTF8.GetBytes($s))).Replace('-','').ToLowerInvariant()}finally{$h.Dispose()}}
+function Configs{$a=@();foreach($n in @('local-host.json','data/state/ui.toml','data/state/launch.toml','data/state/last-launch.toml','data/state/recent-dirs.toml','data/state/keybindings.toml','data/state/snippets.toml')){$f=Join-Path $root $n;if(Test-Path $f){$a+=@{name=$n;sha256=(Hash $f)}}};ConvertTo-Json -InputObject $a -Compress}
+try{
+& ([ScriptBlock]::Create([IO.File]::ReadAllText((Join-Path $env:USERPROFILE 'asd-acceptance-20261122/desktop-api.ps1'))))
+Add-Type @'
+using System;using System.Runtime.InteropServices;
+public static class AnyaDelivery {
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr p,IntPtr after,string c,string n);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr GetProp(IntPtr w,string n);
+ [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr w,out uint p);
+ [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w,uint m,UIntPtr a,IntPtr b);
+ [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr w);
+ public static IntPtr Window(int owner){IntPtr w=IntPtr.Zero,target=IntPtr.Zero;int count=0;while((w=FindWindowEx(new IntPtr(-3),w,null,null))!=IntPtr.Zero){uint p;GetWindowThreadProcessId(w,out p);var t=GetProp(w,"ASD.Workbench.Target.v1");if(p==(uint)owner && t!=IntPtr.Zero){target=t;count++;}}return count==1?target:IntPtr.Zero;}
+ public static IntPtr Pet(int owner){IntPtr w=IntPtr.Zero,target=IntPtr.Zero;int count=0;while((w=FindWindowEx(IntPtr.Zero,w,"ASD.Pet.Demo",null))!=IntPtr.Zero){uint p;GetWindowThreadProcessId(w,out p);if(p==(uint)owner && IsWindowVisible(w)){target=w;count++;}}return count==1?target:IntPtr.Zero;}
+}
+'@
+$mf=Join-Path $root 'alpha.json';$pre=ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $d 'preflight.json')))
+if((Hash $mf) -cne $pre.manifest_sha256){throw 'Manifest differs from preflight'}
+$m=ConvertFrom-Json ([IO.File]::ReadAllText($mf));$old=Join-Path $root $m.entrypoint
+if((Hash $old) -cne $pre.entry_sha256){throw 'Current program differs'}
+$source=Join-Path $env:USERPROFILE 'asd-anya-20261129/lean/asd.exe';$expected='34992e1a653a275c45fd116748aac94ae4764ba7a09eccc8a01deceedbc277f0'
+if((Hash $source) -cne $expected){throw 'Candidate identity differs'}
+$runtime=Join-Path $root 'terminal-runtime';$g=@('--terminal-bundle',$runtime,'--runtime-dir',(Join-Path $root 'data/runtime'),'--namespace','asd-alpha-8234c4e','--state-dir',(Join-Path $root 'data/state'))
+function Live($program){$raw=& $program @g list --json;if($LASTEXITCODE -ne 0){throw 'Live identity observation failed'};$parsed=ConvertFrom-Json ($raw -join "`n");$items=@();foreach($v in $parsed){$items+=,[ordered]@{s=$v.session_id;r=$v.run_id;b=$v.backend_id}};ConvertTo-Json -InputObject @($items|Sort-Object s,r) -Compress}
+$before=Live $old;$configs=Configs;[IO.File]::WriteAllText((Join-Path $o 'live-before-private.json'),$before);$r.live_before_sha256=Digest $before;$r.config_before_sha256=Digest $configs
+$links=@();$shell=New-Object -ComObject WScript.Shell;foreach($f in @(Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter '*Session*Desk*.lnk')){$l=$shell.CreateShortcut($f.FullName);if($l.Arguments -match '-EncodedCommand ([A-Za-z0-9+/=]+)'){$boot=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($Matches[1]));if($boot.Contains('Agent Session Desk Alpha 8234c4e') -and $boot.Contains('start-integrated-74a86959.ps1')){$links+=,$f.FullName}}};if($links.Count -ne 1){throw 'Original integrated shortcut not unique'}
+$owners=@();foreach($q in @(Get-Process)){try{if($q.Path -and $q.Path.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase) -and [AnyaDelivery]::Window($q.Id) -ne [IntPtr]::Zero){$owners+=,$q}}catch{}}
+if($owners.Count -gt 1){throw 'Multiple original workbenches; no close'}
+$r.original_managers=$owners.Count
+if($owners.Count -eq 1){$q=$owners[0];$null=$q.Handle;if($q.Path -cne $old){throw 'Original executable differs'};$w=[AnyaDelivery]::Window($q.Id);$el=[Windows.Automation.AutomationElement]::FromHandle($w);$tabs=$el.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::TabItem));if($tabs.Count -ne 1){throw 'Original host has multiple tabs; no whole-window close'};$r.original_identity=@{pid=$q.Id;filetime=$q.StartTime.ToUniversalTime().ToFileTimeUtc().ToString()};if(![AnyaDelivery]::PostMessage($w,16,[UIntPtr]::Zero,[IntPtr]::Zero)){throw 'Normal close refused'};if(!$q.WaitForExit(20000)){throw 'Original manager still live; no force'};$r.original_exit=$q.ExitCode}
+Stage 'original UI offline; no backend Run stopped'
+$launcher=Join-Path $root 'start-integrated-74a86959.ps1';$s=[IO.File]::ReadAllText($launcher);$r.launcher_before_sha256=Hash $launcher
+if($r.launcher_before_sha256 -cne '90813f170542481125488aef9e12257cd60d3ee717ef9b65b41613bbd9a590eb' -or ([regex]::Matches($s,"'--pet'")).Count -ne 1 -or $s.Contains('--pet-style')){throw 'Reviewed launcher differs'}
+$s=$s.Replace("'--pet'","'--pet' '--pet-style' 'anya'");$tokens=$null;$errors=$null;$null=[Management.Automation.Language.Parser]::ParseInput($s,[ref]$tokens,[ref]$errors);if($errors.Count){throw 'Updated launcher syntax invalid'}
+Copy-Item $launcher (Join-Path $o 'launcher-before-private.ps1');Copy-Item $mf (Join-Path $o 'alpha-before-private.json')
+$lt=$launcher+'.anya.tmp';if(Test-Path $lt){throw 'Launcher temporary file occupied'};[IO.File]::WriteAllText($lt,$s,[Text.UTF8Encoding]::new($true));Move-Item $lt $launcher -Force;$r.launcher_after_sha256=Hash $launcher
+$m.files.'start-integrated-74a86959.ps1'=$r.launcher_after_sha256;$mt=Join-Path $root 'alpha.anya.tmp';if(Test-Path $mt){throw 'Manifest temporary file occupied'};[IO.File]::WriteAllText($mt,($m|ConvertTo-Json -Depth 16),[Text.UTF8Encoding]::new($true));Move-Item $mt $mf -Force
+Stage 'private launcher backed up; Anya startup argument selected'
+$contract=Join-Path $o 'asd-update.json';$log=& $source update package --program $source --tag local-anya-a9c1e2a --output $contract;if($LASTEXITCODE -ne 0){throw 'Candidate contract generation failed'}
+$env:ASD_ANYA_INSTALL_ROOT=$root;$env:ASD_ANYA_INSTALL_CANDIDATE=$source;$env:ASD_ANYA_INSTALL_CONTRACT=$contract
+$log=& (Join-Path $d 'delivery.test.exe') -test.run '^TestAuthorizedAnyaDailyInstall$' -test.v -test.timeout 120s 2>&1;$code=$LASTEXITCODE;[IO.File]::WriteAllText((Join-Path $o 'engine.log'),($log -join "`n"));if($code -ne 0){throw 'Update engine failed; inspect status before further action'}
+$nextManifest=ConvertFrom-Json ([IO.File]::ReadAllText($mf));$new=Join-Path $root $nextManifest.entrypoint
+if((Hash $new) -cne $expected -or $nextManifest.files.'start-integrated-74a86959.ps1' -cne (Hash $launcher)){throw 'Installed program or launcher hash differs'}
+$raw=& $new update status --install-dir $root;if($LASTEXITCODE -ne 0){throw 'Installed status failed'};$status=ConvertFrom-Json ($raw -join "`n");if($status.pending -or $status.repair_required){throw 'Update transaction remains incomplete'}
+$r.entrypoint=$nextManifest.entrypoint;$r.update_status=$status;$r.program_sha256=$expected;$r.engine_exit=$code;Stage 'existing update engine applied compatible program and validated metadata backup'
+$si=[Diagnostics.ProcessStartInfo]::new();$si.FileName=$links[0];$si.UseShellExecute=$true;$null=[Diagnostics.Process]::Start($si);$r.launch_count++;Stage 'original shortcut launched once'
+$until=[DateTime]::UtcNow.AddSeconds(180);$next=$null;do{$ps=@(Get-Process|Where-Object{$_.Path -ceq $new});if($ps.Count -eq 1 -and [AnyaDelivery]::Window($ps[0].Id) -ne [IntPtr]::Zero -and [AnyaDelivery]::Pet($ps[0].Id) -ne [IntPtr]::Zero){$next=$ps[0];break};Start-Sleep -Milliseconds 250}while([DateTime]::UtcNow -lt $until);if(!$next){throw 'New UI and visible pet timed out; no launch replay'}
+$cmd=(Get-CimInstance Win32_Process -Filter ('ProcessId='+$next.Id)).CommandLine;$r.anya_argument=$cmd -match '--pet-style\s+anya';if(!$r.anya_argument){throw 'Actual new process not Anya'}
+$after=Live $new;[IO.File]::WriteAllText((Join-Path $o 'live-after-private.json'),$after);$r.live_after_sha256=Digest $after;$r.config_after_sha256=Digest (Configs);$r.live_preserved=$before -ceq $after;$r.config_preserved=$configs -ceq (Configs);if(!$r.live_preserved -or !$r.config_preserved){throw 'Live identity or user configuration changed'}
+$r.manager=@{pid=$next.Id;filetime=$next.StartTime.ToUniversalTime().ToFileTimeUtc().ToString();private_bytes=$next.PrivateMemorySize64;working_set=$next.WorkingSet64};$r.visible_owned_pet=$true;$r.result='updated-running';Stage 'Anya workbench ready; live identities and user configuration preserved'
+}catch{$r.result='failed';$r.error=$_.Exception.Message;Save}
+[IO.File]::WriteAllText((Join-Path $o 'result.json'),($r|ConvertTo-Json -Depth 10),[Text.UTF8Encoding]::new($false))

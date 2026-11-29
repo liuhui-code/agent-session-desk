@@ -1,0 +1,35 @@
+//go:build windows
+
+package cli
+
+import (
+ "context"
+ "encoding/json"
+ "fmt"
+ "os"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/liuhui-code/agent-session-desk/internal/updater"
+)
+
+// Temporary delivery adapter: exercise the existing engine, with its real
+// offline gate, for the explicitly authorized private Windows installation.
+func TestAuthorizedAnyaDailyInstall(t *testing.T) {
+ root := os.Getenv("ASD_ANYA_INSTALL_ROOT")
+ candidate := os.Getenv("ASD_ANYA_INSTALL_CANDIDATE")
+ contract := os.Getenv("ASD_ANYA_INSTALL_CONTRACT")
+ if root == "" || candidate == "" || contract == "" { t.Skip("explicit delivery environment required") }
+ if filepath.Base(root) != "Agent Session Desk Alpha 8234c4e" { t.Fatal("unapproved installation") }
+ b, err := os.ReadFile(contract); if err != nil { t.Fatal(err) }
+ var c updater.Contract
+ if err = json.Unmarshal(b, &c); err != nil { t.Fatal(err) }
+ if c.SHA256 != "34992e1a653a275c45fd116748aac94ae4764ba7a09eccc8a01deceedbc277f0" || c.Revision != "a9c1e2a1a3fdaa56cc804e9f2c55d0c000726f65" { t.Fatal("candidate identity differs") }
+ src, err := os.Open(candidate); if err != nil { t.Fatal(err) }; defer src.Close()
+ ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second); defer cancel()
+ e := newUpdateEngine(root, true)
+ if err = e.Stage(ctx, c, src); err != nil { t.Fatal(err) }
+ r, err := e.Apply(ctx); if err != nil { t.Fatal(err) }
+ b, err = json.Marshal(r); if err != nil { t.Fatal(err) }; fmt.Println(string(b))
+}

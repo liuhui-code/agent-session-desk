@@ -1,0 +1,24 @@
+{
+    "forced":  0,
+    "clipboard_apis":  0,
+    "live_before_sha256":  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "config_before_sha256":  "454b2f327b827fdabe90d8ab05b7e428078a18e79a494bdf3d968e1a836a4bd2",
+    "result":  "failed",
+    "launcher_before_sha256":  "90813f170542481125488aef9e12257cd60d3ee717ef9b65b41613bbd9a590eb",
+    "source":  "a9c1e2a1a3fdaa56cc804e9f2c55d0c000726f65",
+    "stages":  [
+                   {
+                       "at":  "2026-11-29T04:04:26.1322887Z",
+                       "name":  "original UI offline; no backend Run stopped"
+                   },
+                   {
+                       "at":  "2026-11-29T04:04:26.2138794Z",
+                       "name":  "private launcher backed up; Anya startup argument selected"
+                   }
+               ],
+    "error":  "flag provided but not defined: -test",
+    "terminal_input":  0,
+    "launcher_after_sha256":  "288493f7452ee8767cc40af91ce6779b3eef3a2221a9d5f15c69aa2634107b69",
+    "original_managers":  0,
+    "launch_count":  0
+}
