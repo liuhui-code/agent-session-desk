@@ -77,10 +77,7 @@ func (c *PSMux) readScreen() (Screen, error) {
 		c.receiveClipboard(frame.Clipboard)
 		return Screen{Width: p.Cols, Height: p.Rows, Cursor: Cursor{min(p.CursorCol, p.Cols-1), p.CursorRow, !p.Hidden && !p.CopyMode && offset == 0, p.Shape}, Rows: p.Runs, AlternateScreen: p.Alternate, WantsMouse: p.Mouse, CopyMode: p.CopyMode, ScrollbackOffset: offset, Status: frame.Status, CopyPrompt: nativeCopyPrompt(p.CopyMode, frame.Status, frame.StatusLabel, frame.StatusCursor), Selection: selection, CopyCursor: copyCursor, CopyHighlights: highlights}, nil
 	}
-	if c.scanner.Err() != nil {
-		return Screen{}, errors.New("terminal stream read failed or exceeded frame limit")
-	}
-	return Screen{}, errors.New("terminal disconnected; Run state is unknown")
+	return Screen{}, streamReadError(c.scanner.Err())
 }
 
 func validSize(w, h int) bool { return w > 0 && w <= MaxWidth && h > 0 && h <= MaxHeight }

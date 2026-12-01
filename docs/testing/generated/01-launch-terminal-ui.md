@@ -1805,7 +1805,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0081](../../adr/0081-terminal-stream-failures-and-record-boundaries.md)
 - 优先级 / 阶段 / 层次：P1 / M0 / windows_e2e
 - 类型：negative、boundary、stability
 - 设计 / 执行：`designed / not_run`
@@ -1824,12 +1824,14 @@
 1. 分别输出无效 UTF-8、未终止 ESC/OSC 和长控制序列样本；对一直不终止的组观察有界处理及管理操作
 2. 对恢复组先发送该序列合法终止符或已声明的复位序列，再输出正常结束标记
 3. 尝试 detach/重入并检查管理器终端恢复
+4. 协议层另注入完整 LF／CRLF、分段、EOF 缺 LF、最大合法行与超限行、真实读取 timeout／reset；与子终端 VT 样本分开记录。
 
 #### 预期与不变量
 
 - 异常输入不导致崩溃、忙循环、无界积累或管理侧命令副作用
 - 合法终止/复位后正常标记可按合同处理；不要求未终止控制序列中的普通文本立即显示
 - 异常字节按已声明策略处理，不伪造完整解析成功
+- 诊断区分 EOF／真实超限／读取超时／OS 码，不泄露正文、端点或密钥；未完成定界的帧不得授予交互权限，真实故障保留最后画面只读，不自动重连／重播输入。
 
 #### 需要的证据
 

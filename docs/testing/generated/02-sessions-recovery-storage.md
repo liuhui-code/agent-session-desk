@@ -856,7 +856,7 @@
 
 - 功能：[FL-005](../COVERAGE.md#fl-005)、[FL-006](../COVERAGE.md#fl-006)、[FL-013](../COVERAGE.md#fl-013)
 - 需求：[FR-04](../COVERAGE.md#fr-04)、[FR-05](../COVERAGE.md#fr-05)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0081](../../adr/0081-terminal-stream-failures-and-record-boundaries.md)
 - 优先级 / 阶段 / 层次：P0 / M1 / windows_e2e
 - 类型：state、negative
 - 设计 / 执行：`designed / not_run`
@@ -873,12 +873,14 @@
 
 1. 让 agent 写出结束检查点并退出。
 2. 检查 shell、pane、agent 事件以及管理器状态。
+3. 固定原 Session/Run/pane 与 shell PID/FILETIME，Agent 退出回提示符后空闲至少 30 秒，期间记录流刷新／NC／错误，再输入命令；覆盖旧连接读写回调迟到。
 
 #### 预期与不变量
 
 - 可以显示终端/shell 存活，但不得由此继续声称 agent 活跃。
 - 具备明确退出证据时显示退出；无法取得 agent 证据时显示 agent 状态未知。
 - shell 提示符不被当成 agent 的 ready 或任务完成回执。
+- 同一原 shell 可继续输入，空闲或旧回调不无故撤销当前连接；真实流失败必须保留身份并撤销输入权限，显式重试不重放，不能将本地替身／POSIX 结果当作 Windows 或真实 Agent 证据。
 
 #### 需要的证据
 

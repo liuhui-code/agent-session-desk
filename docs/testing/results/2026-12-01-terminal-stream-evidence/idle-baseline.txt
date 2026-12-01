@@ -1,0 +1,5 @@
+=== RUN   TestPSMuxAgentExitAndIdleKeepOriginalTerminalStream
+    stream_diagnostic_test.go:125: same asd_test / pane 7: Agent flags restored; idle >3s and NC survive; text+Enter target unchanged; final shell frame received
+--- PASS: TestPSMuxAgentExitAndIdleKeepOriginalTerminalStream (3.13s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	4.076s

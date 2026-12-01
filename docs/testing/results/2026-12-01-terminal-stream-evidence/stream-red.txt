@@ -1,0 +1,26 @@
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/EOF
+    stream_failure_test.go:56: got terminal disconnected; Run state is unknown; want terminal stream ended (EOF); Run state is unknown
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/timeout
+    stream_failure_test.go:56: got terminal stream read failed or exceeded frame limit; want terminal stream read timed out; Run state is unknown
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/reset
+    stream_failure_test.go:56: got terminal stream read failed or exceeded frame limit; want terminal stream read failed (os error 54); Run state is unknown
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/Windows_reset_code
+    stream_failure_test.go:56: got terminal stream read failed or exceeded frame limit; want terminal stream read failed (os error 10054); Run state is unknown
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/private_read_error
+    stream_failure_test.go:56: got terminal stream read failed or exceeded frame limit; want terminal stream read failed; Run state is unknown
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/frame_limit
+    stream_failure_test.go:56: got terminal stream read failed or exceeded frame limit; want terminal frame exceeds 2097152-byte stream limit; Run state is unknown
+--- FAIL: TestPSMuxStreamFailureReasonsStayDistinct (0.01s)
+    --- FAIL: TestPSMuxStreamFailureReasonsStayDistinct/EOF (0.00s)
+    --- FAIL: TestPSMuxStreamFailureReasonsStayDistinct/timeout (0.00s)
+    --- FAIL: TestPSMuxStreamFailureReasonsStayDistinct/reset (0.00s)
+    --- FAIL: TestPSMuxStreamFailureReasonsStayDistinct/Windows_reset_code (0.00s)
+    --- FAIL: TestPSMuxStreamFailureReasonsStayDistinct/private_read_error (0.00s)
+    --- FAIL: TestPSMuxStreamFailureReasonsStayDistinct/frame_limit (0.01s)
+=== RUN   TestPSMuxRequiresCompleteNewlineDelimitedFrame
+    stream_failure_test.go:75: published={Width:0 Height:0 Cursor:{X:0 Y:0 Visible:false Shape:0} Rows:[] AlternateScreen:false WantsMouse:false CopyMode:false ScrollbackOffset:0 Status: CopyPrompt:<nil> Selection:<nil> CopyCursor:<nil> CopyHighlights:[]} err=terminal disconnected; Run state is unknown
+--- FAIL: TestPSMuxRequiresCompleteNewlineDelimitedFrame (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.567s
+FAIL

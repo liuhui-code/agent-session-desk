@@ -1,0 +1,8 @@
+=== RUN   TestAgentReturnAndIdleDoNotReplaceOriginalWorkspace
+    workspace_agent_return_test.go:53: original Session/Run/Tab/connection retained across Agent flags, shell restoration, refresh and stale read/write callbacks; one text+Enter
+--- PASS: TestAgentReturnAndIdleDoNotReplaceOriginalWorkspace (0.00s)
+=== RUN   TestCurrentStreamFailureRemainsReadOnlyUntilExplicitOriginalRetry
+    workspace_agent_return_test.go:105: current failure revoked input; explicit retry retained original Session/Run/Tab; no unsent replay; old failure ignored
+--- PASS: TestCurrentStreamFailureRemainsReadOnlyUntilExplicitOriginalRetry (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	0.889s

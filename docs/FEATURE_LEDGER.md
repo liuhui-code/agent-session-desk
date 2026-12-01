@@ -682,3 +682,5 @@ Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上�
 同日快捷键定位按用户最新要求完成代码分析：固定 UI／控制行、发布后端纯函数和 UV 解码探针分别验证，确认 S-Tab 编码兼容差异及普通 C-S-c 选择错误；Ctrl+C 按焦点／复制模式／信号路由给出条件性判断。不改变 Shift+Tab／Ctrl+C 的产品行为。[定位报告](testing/results/2026-12-01-keyboard-routing-diagnosis.md)保留 Windows 同 Agent 对照与删除原生验收为后续门槛，本轮不再等待测试机／Agent 命令，不能宣称现场确认或修复。
 
 2026-12-01 FL-012/018 按 [ADR-0080](adr/0080-terminal-backtab-and-interrupt-evidence.md)修复终端 Shift+Tab→BTab，普通 Tab／管理焦点／其他修饰键回归保持；真实 Model/FIFO/控制连接与固定后端源生成夹具／UV 解码逐边界验证。Ctrl+C 连续控制写入与 pane 单字节、本地进程树反例见[报告](testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)，不据合成反例推断现场；没有修改中断信号路径。Windows 未启动，本轮无连接／实机／发布，保留原生 Agent 及删除验收，339 目录执行基线不提升。
+
+2026-12-01 FL-002/004/012/016/018：按 [ADR-0081](adr/0081-terminal-stream-failures-and-record-boundaries.md)新增安全错误分型和严格 LF 帧边界，原上限／身份验证／失败后只读保持；本地 Agent 状态帧→shell→静默／NC／输入、真实回环 reset、旧代次隔离及独立 POSIX shell 探针见[报告](testing/results/2026-12-01-terminal-stream-after-agent.md)。Windows 未启动，现场断流根因及症状修复均未确认；仅修复已复现的诊断混淆和缺尾帧接受，保留删除／BackTab 既有提交，未推送／发布，设计目录执行状态不提升。

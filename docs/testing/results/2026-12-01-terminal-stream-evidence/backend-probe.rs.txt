@@ -1,0 +1,20 @@
+// MIT psmux source; see third_party/psmux/LICENSE.
+use std::io;
+fn is_read_retry(e: &io::Error) -> bool {
+    matches!(
+        e.kind(),
+        io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut | io::ErrorKind::Interrupted
+    ) || matches!(e.raw_os_error(), Some(997) | Some(10004) | Some(10060))
+}
+#[test] fn expected_idle_errors_retry() {
+    for kind in [io::ErrorKind::WouldBlock,io::ErrorKind::TimedOut,io::ErrorKind::Interrupted] {
+        assert!(is_read_retry(&io::Error::from(kind)));
+    }
+    for code in [997,10004,10060] { assert!(is_read_retry(&io::Error::from_raw_os_error(code))); }
+}
+#[test] fn real_errors_do_not_retry() {
+    for kind in [io::ErrorKind::ConnectionReset,io::ErrorKind::BrokenPipe,io::ErrorKind::InvalidData] {
+        assert!(!is_read_retry(&io::Error::from(kind)));
+    }
+    assert!(!is_read_retry(&io::Error::from_raw_os_error(10054)));
+}

@@ -177,3 +177,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-01 用户要求会话删除和 Windows Agent 原生快捷键根因定位。删除按 [ADR-0079](adr/0079-reviewed-session-deletion.md)接受作用域内逻辑删除、默认取消、明确停止影响和只读历史／外部文件保留；metadata v12／兼容更新拒绝跨格式。停止与 SQL 不宣称原子，不确定结果先刷新、不得重放。[删除验证](testing/results/2026-12-01-session-deletion.md)与[快捷键定位](testing/results/2026-12-01-keyboard-routing-diagnosis.md)分别记录；快捷键尚未完成实机对照，不预先实施重绑或后端修复。
 
 2026-12-01：按 [ADR-0080](adr/0080-terminal-backtab-and-interrupt-evidence.md)在终端输入边界把纯 Shift+Tab 命名为 BTab，沿既有 FIFO／psmux 路径，不占用管理 Tab、不改其他修饰组合。Ctrl+C 依据用户“直跑可用、应用内始终无效”的新线索继续追踪原进程／模式；当前证据不能安全选择信号修复，保持原逻辑，不补发广播或替代为停止。
+
+2026-12-01：按 [ADR-0081](adr/0081-terminal-stream-failures-and-record-boundaries.md)分开持久流读取失败、正常 EOF、真实超限与超时，诊断不泄露端点／正文；拒绝 EOF 前未完成 LF 定界的帧。保留 2 MiB 上限、输入失败屏障与原 Session/Run，既不以空闲推断进程退出，也不猜修自动重连。[实际报告](testing/results/2026-12-01-terminal-stream-after-agent.md)明确 Windows 现场原因尚未确认。

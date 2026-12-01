@@ -130,3 +130,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0079](0079-reviewed-session-deletion.md) | 审阅原 Session 后停止与持久逻辑删除 | 已接受 | 默认取消、保留只读历史与项目／Agent 文件、SQLite v12；[本地验证](../testing/results/2026-12-01-session-deletion.md)，Windows 尚未执行 |
 
 | [0080](0080-terminal-backtab-and-interrupt-evidence.md) | 终端 BackTab 映射与中断修复证据边界 | 已接受 | 终端 Shift+Tab→BTab；Ctrl+C 保持原路由，固定源码探针与后续原生对照分列 |
+
+| [0081](0081-terminal-stream-failures-and-record-boundaries.md) | 持久流错误分型与完整帧边界 | 已接受 | 区分 EOF／timeout／OS 码／超限，拒绝无 LF 末帧；[本地验证](../testing/results/2026-12-01-terminal-stream-after-agent.md)，现场断流根因仍未证实 |

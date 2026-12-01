@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "scope": "POSIX PTY shell and synthetic child only; no app/psmux/ConPTY/real Agent",
+  "events": [
+    "original shell PID confirmed",
+    "synthetic child entered alternate screen/mouse/cursor states",
+    "child exited; original shell PID confirmed",
+    "idle completed; original shell still accepts command",
+    "post-idle command response confirmed"
+  ],
+  "idle_seconds": 3.208,
+  "shell_exit": 0,
+  "same_shell_pid": true,
+  "terminal_content_retained": false
+}

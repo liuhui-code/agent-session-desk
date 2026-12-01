@@ -1,0 +1,27 @@
+=== RUN   TestPSMuxAgentExitAndIdleKeepOriginalTerminalStream
+    stream_diagnostic_test.go:125: same asd_test / pane 7: Agent flags restored; idle >3s and NC survive; text+Enter target unchanged; final shell frame received
+--- PASS: TestPSMuxAgentExitAndIdleKeepOriginalTerminalStream (3.13s)
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/EOF
+    stream_failure_test.go:62: EOF -> terminal stream ended (EOF); Run state is unknown; later input refused
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/timeout
+    stream_failure_test.go:62: timeout -> terminal stream read timed out; Run state is unknown; later input refused
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/reset
+    stream_failure_test.go:62: reset -> terminal stream read failed (os error 54); Run state is unknown; later input refused
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/Windows_reset_code
+    stream_failure_test.go:62: Windows reset code -> terminal stream read failed (os error 10054); Run state is unknown; later input refused
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/private_read_error
+    stream_failure_test.go:62: private read error -> terminal stream read failed; Run state is unknown; later input refused
+=== RUN   TestPSMuxStreamFailureReasonsStayDistinct/frame_limit
+    stream_failure_test.go:62: frame limit -> terminal frame exceeds 2097152-byte stream limit; Run state is unknown; later input refused
+--- PASS: TestPSMuxStreamFailureReasonsStayDistinct (0.01s)
+    --- PASS: TestPSMuxStreamFailureReasonsStayDistinct/EOF (0.00s)
+    --- PASS: TestPSMuxStreamFailureReasonsStayDistinct/timeout (0.00s)
+    --- PASS: TestPSMuxStreamFailureReasonsStayDistinct/reset (0.00s)
+    --- PASS: TestPSMuxStreamFailureReasonsStayDistinct/Windows_reset_code (0.00s)
+    --- PASS: TestPSMuxStreamFailureReasonsStayDistinct/private_read_error (0.00s)
+    --- PASS: TestPSMuxStreamFailureReasonsStayDistinct/frame_limit (0.01s)
+=== RUN   TestPSMuxRequiresCompleteNewlineDelimitedFrame
+--- PASS: TestPSMuxRequiresCompleteNewlineDelimitedFrame (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	3.782s

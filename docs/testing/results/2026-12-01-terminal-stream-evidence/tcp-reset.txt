@@ -1,0 +1,5 @@
+=== RUN   TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit
+    stream_tcp_test.go:84: real loopback TCP: quiet Next cancelled, same pane input still written, peer RST -> terminal stream read failed (os error 54); Run state is unknown
+--- PASS: TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit (0.02s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	0.895s

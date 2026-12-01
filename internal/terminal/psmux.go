@@ -42,6 +42,7 @@ func OpenPSMux(ctx context.Context, conn net.Conn, opts PSMuxOptions) (*PSMux, e
 	}
 	c.scanner = bufio.NewScanner(conn)
 	c.scanner.Buffer(make([]byte, 4096), MaxFrameBytes)
+	c.scanner.Split(scanStreamLine)
 	c.stop = context.AfterFunc(ctx, func() { _ = conn.Close() })
 	ok := false
 	defer func() {

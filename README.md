@@ -4,6 +4,8 @@ main 新增[应用内会话删除](docs/SESSION_DELETION.md)，尚未发布：�
 
 main 另修复终端 Shift+Tab 的 BackTab 转发，尚未发布；Ctrl+C 差异继续定位，原生验证仍待完成。[验证与排查记录](docs/testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)。
 
+main 另补充终端流的错误分类和完整帧检查，尚未发布；退出 Agent 后的现场断流原因仍待 Windows 对照。[排查与本地验证](docs/testing/results/2026-12-01-terminal-stream-after-agent.md)。
+
 Windows x64 [**v0.1.0-alpha.3 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3)：下载 ZIP，完整解压到新目录后双击 **Start.cmd**，默认显示 **Anya**。独立英文 Terminal、空工作区和固定启动入口已包含；CLI／UI 共用包内数据目录。[使用说明](docs/WINDOWS_PORTABLE.md) · [配置与 Agent 接入](docs/CONFIGURATION.md) · [实际发布验证](docs/testing/results/2026-11-29-alpha3-public-release.md)。
 
 本版包含 F7 指令片段、Alt+1～9 编号切换、有界屏幕／历史范围读取及底栏提示精简。六个附件已匿名下载校验；Windows 10 定向原生与实际 Terminal 流程分别留证。未签名，STAB-009／010 和旧 CI 资源驱动 STAB-011 继续开放；本机 Windows 公网更新下载超时记为 STAB-012，体验使用完整 ZIP；不代表稳定版、真实 Agent 或完整资源接受。

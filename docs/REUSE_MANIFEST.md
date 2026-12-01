@@ -174,3 +174,5 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 同日 `tools/experiments/keyboard-routing/` 仅作诊断，从 Alpha 3 固定源码归档逐字提取 psmux 七个纯函数及四个常量；未纳入产品运行时代码。MIT 版权沿用 third_party/psmux/LICENSE，归档／成员／函数摘要和行号保存于提取记录，见该目录 README。选择 Windows 纯编码分支不代表执行 Windows API 或接受后端更新。
 
 2026-12-01 ADR-0080：同一固定 psmux MIT 诊断提取扩至十个函数、纯 proc_tree 模块及两条分发字面量，成员／函数摘要随报告保存。probe_environment.rs.txt 是本项目诊断 double；未迁入产品，也未替换已发布后端。微软 v1.25.3131.0 对照仅阅读并链接源码，未复制到产品或声称与 SDK DLL 函数逐字等同。
+
+2026-12-01 ADR-0081：tools/experiments/terminal-stream/probe_backend_idle.py 从同一摘要固定的 Alpha 3 源码提取 is_read_retry（MIT）执行纯谓词，不运行后端循环；成员／函数摘要与原行号保留。POSIX PTY 合成子程序脚本为本项目独立诊断，不纳入产品或 Windows 兼容实现。
