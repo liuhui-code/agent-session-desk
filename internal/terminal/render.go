@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"unicode"
 
 	"github.com/charmbracelet/x/ansi"
 )
@@ -40,12 +39,7 @@ func (s Screen) render(width, height int, copyStyles *CopyStyles) string {
 					column += run.Width
 					continue
 				}
-				text := strings.Map(func(r rune) rune {
-					if unicode.IsControl(r) {
-						return -1
-					}
-					return r
-				}, run.Text)
+				text := renderText(run.Text)
 				codes := runSGR(run)
 				if codes != "" {
 					line.WriteString("\x1b[" + codes + "m")

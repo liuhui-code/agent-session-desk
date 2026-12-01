@@ -27,6 +27,9 @@ func screenRetentionBytes(s terminal.Screen) int {
 		n += 64
 		for _, r := range row.Runs {
 			n += 128 + 2*(len(r.Text)+len(r.Foreground)+len(r.Background))
+			if r.Link != nil {
+				n += 32 + 2*len(*r.Link)
+			}
 		}
 	}
 	return n
@@ -59,6 +62,10 @@ func (w *workspaceState) rememberScreen() {
 			r.Text = strings.Clone(r.Text)
 			r.Foreground = strings.Clone(r.Foreground)
 			r.Background = strings.Clone(r.Background)
+			if r.Link != nil {
+				link := strings.Clone(*r.Link)
+				r.Link = &link
+			}
 		}
 	}
 	w.snapshots = append([]workspaceSnapshot{{key: key, bytes: size, screen: s}}, next...)

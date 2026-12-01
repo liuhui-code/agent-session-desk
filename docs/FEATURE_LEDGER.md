@@ -690,3 +690,5 @@ Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上�
 2026-12-01 FL-002/012/015/018：按 [ADR-0082](adr/0082-typed-terminal-keyboard-routing.md)将未消费终端键携原观察字段经原 FIFO 交给适配器，集中选择一个固定 psmux 操作；补齐 Ctrl+标点／Space 并修复 Ctrl+Shift 字母与 Alt+Shift 的已证实选择错误。不改普通 Ctrl+C 信号路径或宿主模式，兼容范围见[矩阵](TERMINAL_KEYBOARD.md)，TDD、本地模型／控制连接／固定源探针及待验见[实际报告](testing/results/2026-12-01-typed-terminal-keyboard.md)。未连接 Windows、推送或发布，原生／真实 Agent／资源及完整接受状态不提升，339 项 designed/not_run 仍保持。
 
 同日 FL-012/016/018 Markdown Ctrl+点击仅做[代码定位](testing/results/2026-12-01-markdown-click-diagnosis.md)：固定 Alpha 3／main 的 13 个核心文件相同；原 parser／serializer 保留 OSC 8 link，Go Run 解码后丢失，另复现满宽装饰／上一行满宽守卫拒绝。两版各 12／47 定向 characterization 通过，正向普通路径／基本 Markdown／鼠标请求／复制浏览对照保持。无产品修改、Windows／真实编辑器执行或发布，未宣称用户现场根因确认；ADR-0052 与目录接受状态不变。
+
+同日后续 FL-012/015/016/018：按 [ADR-0083](adr/0083-preserve-explicit-document-links-and-visible-ranges.md)审视固定 WezTerm／VS Code 后实现有界 OSC 8 目标保留、按 Go 重绘格命中和单行明确边界；原文件校验／编辑器／Run 语义保持，复制翻页拒绝旧解析，快照 URI 计费及独立复制。定向 20／72、完整普通／race 各 815／1998 通过，1 个非 Windows 跳过；首次沙箱回环监听失败、复验及交叉构建分别留证于[报告](testing/results/2026-12-01-markdown-click-fix.md)。不改后端、不猜多行、不推送／发布，缺 wrap map 的左边缘裸引用与复制 native／Go 宽度不一致继续拒绝；Windows／真实 Agent／实体鼠标和整体接受开放。

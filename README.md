@@ -46,6 +46,8 @@ Windows x64 当前体验包为上述 Alpha 3；[历史 Alpha 2](https://github.c
 
 Alpha 2 支持[打开外置 Markdown 文档](docs/EXTERNAL_MARKDOWN.md)：终端焦点下 `Ctrl+单击` 完整可见的本地 `.md`／`.markdown` 路径或基本 Markdown 链接，按 Windows 默认编辑器／阅读器打开。相对路径按原 pane 报告目录解析，推荐绝对路径；可显式加 `--document-app system-notepad`，保持默认关联；受控文档实际打开与原窗恢复见[桌面报告](docs/testing/results/2026-11-26-integrated-desktop.md)，其他阅读器与实体鼠标仍另验。
 
+本地 main 已修复 OSC 8 隐藏的 Markdown 目标丢失及满宽边框误拒绝，按显示格识别完整单行引用，见[实现与验证](docs/testing/results/2026-12-01-markdown-click-fix.md)。尚未发布到 Alpha 3，Windows 实体 Ctrl+单击仍待验。
+
 桌宠最近更新（[ADR-0054](docs/adr/0054-pet-workbench-restore-and-blink-anchor.md)）：
 
 - **空闲点击唤起**：从记事本等应用点猫，可回到原工作台；最小化恢复和草稿保持已有[Windows 实机验证](docs/testing/results/2026-11-26-pet-interaction.md)。

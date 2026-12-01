@@ -5,7 +5,7 @@
 - 用例：339；全部 designed / not_run。
 - 依据明确：217；待决策：122；后置：0。
 - FL：20；FR：14，均有设计引用。
-- 已记录 ADR：82；本库引用 ADR：51。下方逐项列出数量，零引用不等于已覆盖。
+- 已记录 ADR：83；本库引用 ADR：53。下方逐项列出数量，零引用不等于已覆盖。
 - 本轮设计基线执行：0；没有产品通过结论。本表不统计后续独立运行报告，实际证据见 [results/](results/)。
 
 [总索引](CASE_INDEX.md) · [测试策略](TEST_STRATEGY.md) · [未决项](BUDGETS_AND_DECISIONS.md)
@@ -340,7 +340,7 @@
 | [ADR-0049](../adr/0049-native-agent-decision-attention.md) | 0 |
 | [ADR-0050](../adr/0050-native-windows-pet-demo.md) | 0 |
 | [ADR-0051](../adr/0051-pet-existing-blocking-reminders.md) | 0 |
-| [ADR-0052](../adr/0052-open-external-markdown-documents.md) | 0 |
+| [ADR-0052](../adr/0052-open-external-markdown-documents.md) | 1 |
 | [ADR-0053](../adr/0053-windows-workflow-and-explicit-system-editor.md) | 0 |
 | [ADR-0054](../adr/0054-pet-workbench-restore-and-blink-anchor.md) | 0 |
 | [ADR-0055](../adr/0055-scoped-workbench-instance-and-owned-window.md) | 1 |
@@ -371,5 +371,6 @@
 | [ADR-0080](../adr/0080-terminal-backtab-and-interrupt-evidence.md) | 2 |
 | [ADR-0081](../adr/0081-terminal-stream-failures-and-record-boundaries.md) | 2 |
 | [ADR-0082](../adr/0082-typed-terminal-keyboard-routing.md) | 1 |
+| [ADR-0083](../adr/0083-preserve-explicit-document-links-and-visible-ranges.md) | 1 |
 
 FL-018 按 ADR-0014 纳入首版计划；沿用原 TC-DEFER 编号，不代表已实现或已验收。

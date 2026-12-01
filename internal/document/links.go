@@ -19,11 +19,29 @@ var (
 // At maps the displayed terminal cell to a single fully visible reference.
 // It supports inline Markdown, quoted paths and plain paths; no VT is executed.
 func At(text string, column int) (string, bool) {
-	if column < 0 || len(text) > 64*1024 || !utf8.ValidString(text) {
-		return "", false
-	}
-	hit := func(start, end int) bool {
+	ref, ok := referenceAt(text, func(start, end int) bool {
 		return column >= ansi.StringWidth(text[:start]) && column < ansi.StringWidth(text[:end])
+	})
+	return ref.Text, ok
+}
+
+// Reference preserves the complete visible syntax's byte range. Delimited
+// references include their quotes or Markdown brackets, not just the target.
+type Reference struct {
+	Text       string
+	Start, End int
+	Delimited  bool
+}
+
+// AtByte accepts a byte offset supplied by a rendered grapheme/cell map. It
+// does not infer cell coordinates from widths of arbitrary string prefixes.
+func AtByte(text string, offset int) (Reference, bool) {
+	return referenceAt(text, func(start, end int) bool { return offset >= start && offset < end })
+}
+
+func referenceAt(text string, hit func(int, int) bool) (Reference, bool) {
+	if len(text) > 64*1024 || !utf8.ValidString(text) {
+		return Reference{}, false
 	}
 	for _, m := range inlineLink.FindAllStringSubmatchIndex(text, -1) {
 		if !hit(m[0], m[1]) {
@@ -34,18 +52,18 @@ func At(text string, column int) (string, bool) {
 			start, end = m[4], m[5]
 		}
 		ref := strings.TrimSpace(text[start:end])
-		return ref, markdownReference.MatchString(ref)
+		return Reference{ref, m[0], m[1], true}, markdownReference.MatchString(ref)
 	}
 	for _, m := range quotedLink.FindAllStringIndex(text, -1) {
 		if hit(m[0], m[1]) {
 			ref := text[m[0]+1 : m[1]-1]
-			return ref, markdownReference.MatchString(ref)
+			return Reference{ref, m[0], m[1], true}, markdownReference.MatchString(ref)
 		}
 	}
 	// Complex Markdown or an unquoted path containing spaces is ambiguous.
 	// Refuse to reinterpret a suffix as a different relative filename.
 	if strings.Contains(text, "](") {
-		return "", false
+		return Reference{}, false
 	}
 	uncertainPrefix := false
 	boundary := func(r rune) bool { return unicode.IsSpace(r) || strings.ContainsRune("`\"'()[]{}<>", r) }
@@ -69,13 +87,13 @@ func At(text string, column int) (string, bool) {
 		isLink := markdownReference.MatchString(ref)
 		if hit(start, end) && isLink {
 			if uncertainPrefix {
-				return "", false
+				return Reference{}, false
 			}
-			return ref, true
+			return Reference{ref, start, end, false}, true
 		}
 		if !isLink && strings.ContainsAny(ref, `/\`) {
 			uncertainPrefix = true
 		}
 	}
-	return "", false
+	return Reference{}, false
 }

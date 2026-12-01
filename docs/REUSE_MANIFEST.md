@@ -1,5 +1,7 @@
 # M0 源码复用清单
 
+2026-12-01 ADR-0083：只阅读固定 WezTerm `b65608c35ff43c8cc746945b48f1f6d96472e116` 的 OSC 8 recipe／open-uri 文档与 VS Code 1.106.3 `bf9252a2fb45be6893dd8870c0bf37e2e1766d61` 的链接 adapter／local detector，借鉴目标、识别、格范围与打开职责分离。本地 Go 适配独立实现，未复制 Lua／TypeScript 产品源码、增加依赖或修改 psmux。两仓库 MIT，来源／SHA256／完整许可见[证据](testing/results/2026-12-01-markdown-click-fix-evidence/upstream.json)，实现与边界见[报告](testing/results/2026-12-01-markdown-click-fix.md)。
+
 日期：2026-11-21。范围：首批选择性迁入，**不是完整 fork，也不是 M0 全部验收完成**。
 
 这次已将五个派生源码文件接入可构建的产品代码。路径、固定提交、上游原始文件 SHA-256 和原文许可校验值另存于[机器可读清单](../third_party/reuse-manifest.json)。实际验证见[迁入报告](testing/results/2026-11-21-m0-source-migration.md)，运行方式见[开发指南](M0_DEVELOPMENT.md)。

@@ -49,6 +49,7 @@ func (c *PSMux) readScreen() (Screen, error) {
 		if !validSize(p.Cols, p.Rows) || p.CursorCol < 0 || p.CursorCol > p.Cols || p.CursorRow < 0 || p.CursorRow >= p.Rows || len(p.Runs) > p.Rows {
 			return Screen{}, fmt.Errorf("terminal frame exceeds screen bounds (size=%dx%d cursor=%d,%d rows=%d)", p.Cols, p.Rows, p.CursorCol, p.CursorRow, len(p.Runs))
 		}
+		boundLinks(p.Runs)
 		for _, row := range p.Runs {
 			if len(row.Runs) > p.Cols {
 				return Screen{}, errors.New("terminal row exceeds screen bounds")

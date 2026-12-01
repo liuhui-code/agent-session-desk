@@ -3,13 +3,9 @@ package ui
 import (
 	"context"
 	"fmt"
-	"strings"
 	"time"
-	"unicode"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
-	"github.com/liuhui-code/agent-session-desk/internal/document"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 )
 
@@ -21,6 +17,8 @@ type documentOpen struct {
 	target     session.Session
 	ctx        context.Context
 	cancel     context.CancelFunc
+	copyMode   bool
+	offset     uint64
 }
 type documentResolved struct {
 	operation *documentOpen
@@ -44,32 +42,15 @@ func (m *Model) startDocumentClick(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 	if x < 0 || x >= width || y < 0 || y >= height || y >= len(w.screen.Rows) || w.screen.CopyPrompt != nil {
 		return nil, false
 	}
-	line := func(row int) string {
-		var out strings.Builder
-		for _, run := range w.screen.Rows[row].Runs {
-			if run.Flags&(1<<6) != 0 {
-				out.WriteString(strings.Repeat(" ", run.Width))
-				continue
-			}
-			out.WriteString(strings.Map(func(r rune) rune {
-				if unicode.IsControl(r) {
-					return -1
-				}
-				return r
-			}, run.Text))
-		}
-		return out.String()
-	}
-	text := strings.TrimRight(line(y), " ")
-	// The transport has no soft-wrap map. Never guess from a clipped/wrapped row.
-	if ansi.StringWidth(text) >= width || (y > 0 && ansi.StringWidth(strings.TrimRight(line(y-1), " ")) >= width) {
-		return nil, false
-	}
-	ref, ok := document.At(text, x)
+	ref, ok := m.workspaceDocumentReference(x, y, width)
 	if !ok {
 		return nil, false
 	}
 	w.documentPointer = true
+	if ref == "" {
+		m.status = "Could not open Markdown: invalid explicit link metadata"
+		return nil, true
+	}
 	if w.document != nil {
 		m.status = "Markdown open already in progress"
 		return nil, true
@@ -80,7 +61,7 @@ func (m *Model) startDocumentClick(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 		return nil, true
 	}
 	ctx, cancel := context.WithTimeout(w.ctx, 5*time.Second)
-	op := &documentOpen{generation: w.generation, target: w.tabs[w.active].session, ctx: ctx, cancel: cancel}
+	op := &documentOpen{generation: w.generation, target: w.tabs[w.active].session, ctx: ctx, cancel: cancel, copyMode: w.screen.CopyMode, offset: w.screen.ScrollbackOffset}
 	w.document = op
 	m.status = "Opening Markdown…"
 	return func() tea.Msg {
@@ -105,7 +86,7 @@ func (m *Model) documentEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if op == nil || w.document != op {
 			return nil, true
 		}
-		if v.err == nil && (op.generation != w.generation || w.conn == nil || w.err != nil || w.transition != workspaceIdle || len(w.tabs) == 0 || !sameStopTarget(w.tabs[w.active].session, op.target)) {
+		if v.err == nil && (op.generation != w.generation || w.conn == nil || w.err != nil || w.transition != workspaceIdle || len(w.tabs) == 0 || !sameStopTarget(w.tabs[w.active].session, op.target) || op.copyMode != w.screen.CopyMode || op.offset != w.screen.ScrollbackOffset) {
 			v.err = fmt.Errorf("original view changed")
 		}
 		if v.err != nil {

@@ -1,0 +1,126 @@
+{
+  "targeted-final": {
+    "tests": {
+      "pass": 72,
+      "top_pass": 20
+    },
+    "packages": {
+      "pass": 4
+    },
+    "failures": [],
+    "skips": [],
+    "raw_log_sha256": "b8e85c3651b2f4b115003ef31670bee5f0050bccf8faf2c06f9966d74f9cce9c"
+  },
+  "all-tests": {
+    "tests": {
+      "pass": 1991,
+      "top_pass": 810,
+      "fail": 3,
+      "top_fail": 3,
+      "skip": 1,
+      "top_skip": 1
+    },
+    "packages": {
+      "skip": 4,
+      "pass": 17,
+      "fail": 3
+    },
+    "failures": [
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+        "test": "TestFailedTerminalHandshakeReturnsNilConnection"
+      },
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/release",
+        "test": "TestCheck"
+      },
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+        "test": "TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit"
+      }
+    ],
+    "skips": [
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "test": "TestWindowsLaunchEnvironmentAndScriptBoundary"
+      }
+    ],
+    "raw_log_sha256": "edae1f0638198cbf59cd24e4ddb2db50006f5c4515e3829369c9e6a561b2d4fd"
+  },
+  "race-tests": {
+    "tests": {
+      "pass": 1991,
+      "top_pass": 810,
+      "fail": 3,
+      "top_fail": 3,
+      "skip": 1,
+      "top_skip": 1
+    },
+    "packages": {
+      "skip": 4,
+      "pass": 17,
+      "fail": 3
+    },
+    "failures": [
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+        "test": "TestFailedTerminalHandshakeReturnsNilConnection"
+      },
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/release",
+        "test": "TestCheck"
+      },
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+        "test": "TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit"
+      }
+    ],
+    "skips": [
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "test": "TestWindowsLaunchEnvironmentAndScriptBoundary"
+      }
+    ],
+    "raw_log_sha256": "f5c654d3e015fd5c59a5f49ee7ee256654e9c6ed5b10bee1b260aefd008e5de2"
+  },
+  "all-tests-complete": {
+    "tests": {
+      "pass": 1998,
+      "top_pass": 815,
+      "skip": 1,
+      "top_skip": 1
+    },
+    "packages": {
+      "skip": 4,
+      "pass": 20
+    },
+    "failures": [],
+    "skips": [
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "test": "TestWindowsLaunchEnvironmentAndScriptBoundary"
+      }
+    ],
+    "raw_log_sha256": "7ea646f2333165646cf95a1b1b924843e48f732ea5684633edc35ea34bffffb3"
+  },
+  "race-tests-complete": {
+    "tests": {
+      "pass": 1998,
+      "top_pass": 815,
+      "skip": 1,
+      "top_skip": 1
+    },
+    "packages": {
+      "skip": 4,
+      "pass": 20
+    },
+    "failures": [],
+    "skips": [
+      {
+        "package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "test": "TestWindowsLaunchEnvironmentAndScriptBoundary"
+      }
+    ],
+    "raw_log_sha256": "11752bf1ce110df27aa7e987dab9bb7be8e00c6f6d3f4805f5636c843e699784"
+  }
+}

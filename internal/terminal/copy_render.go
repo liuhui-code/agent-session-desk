@@ -2,7 +2,6 @@ package terminal
 
 import (
 	"strings"
-	"unicode"
 
 	"github.com/charmbracelet/x/ansi"
 )
@@ -62,12 +61,7 @@ func (s Screen) copyRowRoles(row, width int) []int {
 }
 
 func paintCopyRun(run Run, start int, roles []int, styles CopyStyles) string {
-	text := strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) {
-			return -1
-		}
-		return r
-	}, run.Text)
+	text := renderText(run.Text)
 	var out, segment strings.Builder
 	role, col := -1, start
 	flush := func() {

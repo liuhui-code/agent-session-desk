@@ -1,0 +1,7 @@
+--- FAIL: TestDisplayCellProjectionMatchesRenderedGraphemes (0.00s)
+    display_line_test.go:29: one grapheme split across display cells {中文é  [{0 3 0x22912ce2c4f0 false} {0 3 0x22912ce2c4f0 false} {3 6 0x22912ce2c500 false} {3 6 0x22912ce2c500 false} {6 7 <nil> false}]}
+--- FAIL: TestDisplayProjectionHidesConflictingSameCellTargets (0.00s)
+    display_line_test.go:53: hidden or conflicting attribute escaped {0 1 0x22912ce2c580 false}
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	0.694s
+FAIL

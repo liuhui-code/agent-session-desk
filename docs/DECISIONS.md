@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-01：[ADR-0083](adr/0083-preserve-explicit-document-links-and-visible-ranges.md)采用有界 OSC 8 目标保留、独立文件校验／打开与基于重绘格子的单行范围命中，替代 ADR-0052 的整行满宽拒绝。没有可靠 wrap map 时仍不拼接跨行；编辑器和文件范围保持。源码对照、RED→GREEN、本地检查与 Windows 待验分别见[实际报告](testing/results/2026-12-01-markdown-click-fix.md)。
+
 2026-11-26：用户确认优先单实例启动与可靠窗口定位。按 [ADR-0055](adr/0055-scoped-workbench-instance-and-owned-window.md)采用 Windows 命名互斥、随 UI 存活的窗口唤起端点及首次 WT 的明确窗口标识；不新增常驻进程或任务传输。重复启动不创建第二工作台，异常释放不保留锁文件；实际执行另记。
 
 2026-11-26：按 [ADR-0052](adr/0052-open-external-markdown-documents.md)从终端 Ctrl+单击本地 Markdown，复用 Windows 默认文件关联与原 pane 报告目录；不内嵌阅读器，默认阅读器桌面接受另验。

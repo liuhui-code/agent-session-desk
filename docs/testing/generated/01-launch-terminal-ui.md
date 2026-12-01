@@ -1759,7 +1759,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0029](../../adr/0029-native-copy-pointer-gestures.md)、[ADR-0030](../../adr/0030-direct-terminal-drag-selection.md)、[ADR-0031](../../adr/0031-program-left-mouse-routing.md)、[ADR-0038](../../adr/0038-program-mouse-buttons-and-motion.md)、[ADR-0040](../../adr/0040-verified-conpty-single-mouse-channel.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0029](../../adr/0029-native-copy-pointer-gestures.md)、[ADR-0030](../../adr/0030-direct-terminal-drag-selection.md)、[ADR-0031](../../adr/0031-program-left-mouse-routing.md)、[ADR-0038](../../adr/0038-program-mouse-buttons-and-motion.md)、[ADR-0040](../../adr/0040-verified-conpty-single-mouse-channel.md)、[ADR-0052](../../adr/0052-open-external-markdown-documents.md)、[ADR-0083](../../adr/0083-preserve-explicit-document-links-and-visible-ranges.md)
 - 优先级 / 阶段 / 层次：P1 / M0 / manual
 - 类型：compatibility、usability
 - 设计 / 执行：`designed / not_run`
@@ -1782,6 +1782,7 @@
 5. 声明 WantsMouse 的程序左按／拖／释放，越过 Tab／框，压力填满等待队列；穿插键／粘贴／滚轮／切 Tab／缩放与外部模式／屏幕增长后恢复，核对原程序和新 Run 独立输入。
 6. 对声明 WantsMouse 的实时程序执行三按钮与八种 Shift／Alt／Ctrl 组合、锁定状态、修饰变化及错按钮释放；阻塞 writer 后持续运动、切 Tab，核对最后接受状态释放。无按钮无修饰运动持续 200 次，穿插外部模式／尺寸往返、离开 pane、键／切 Tab 和旧连接回执。
 7. 为VT raw stdin与Win32 ReadConsoleInput分别记录每个显式手势的原始序列和独立区间，对比普通/修饰、hover及单次wheel；与无产品直接终端对照。记录具体OS、实际DLL宿主和明确候选profile。
+8. 按 ADR-0083 输出合成 Markdown 裸路径、引号、Markdown 标记、file URI 与 OSC 8 隐藏目标；覆盖 Unicode 宽字两格、满宽边框、上一行满宽、左右截断、复制翻页、焦点与程序鼠标。先用编辑器替身核对原 Run 单次打开，再将 Windows 默认关联／系统记事本及宿主是否消费点击另行实测；不得触碰用户文档。
 
 #### 预期与不变量
 

@@ -19,6 +19,8 @@ file:///C:/project/docs/plan.md
 
 打开失败会在底部显示原因；没有默认应用时，先在 Windows 中为 .md 配置默认编辑器／阅读器。成功提示表示已请求打开，不表示已阅读。切换会话或断连会取消尚未提交的解析结果。
 
-Alpha 3 已包含该功能源码与入口，公开 Start.cmd 缺省使用 Windows 文件关联；此前日常快捷方式的系统记事本参数不代表所有公开包默认值。当前实现根据显示文字识别，不保留 OSC 8 的隐藏目标，且有整行满宽／疑似续行限制。Alpha 3 与 main 的[代码排查及合成验证](testing/results/2026-12-01-markdown-click-diagnosis.md)分别记录确定行为和 Windows 待验项；历史默认阅读器／实体鼠标验证边界见[原实际报告](testing/results/2026-11-26-external-markdown.md)、[日常交付](testing/results/2026-11-26-integrated-desktop.md)和 [ADR-0052](adr/0052-open-external-markdown-documents.md)。
+本地 main 按 [ADR-0083](adr/0083-preserve-explicit-document-links-and-visible-ranges.md)已保留 OSC 8 隐藏的本地 Markdown 目标；标题可以是“查看文档”，无效目标不会退回猜标题。满宽边框内、或由行内空白／引号／基本 Markdown 明确隔开的完整单行引用可以点击。右边缘裸路径、上一行满宽后从第 0 格开始的无包围裸路径仍可能续行，继续拒绝，不自动拼接。实际范围见[修复报告](testing/results/2026-12-01-markdown-click-fix.md)。
+
+Alpha 3 已包含原功能入口，公开 Start.cmd 缺省使用 Windows 文件关联，但**尚未包含这次修复**；此前日常快捷方式的记事本参数不代表所有公开包默认值。发布版旧限制及 Windows 待验见[前轮诊断](testing/results/2026-12-01-markdown-click-diagnosis.md)；历史默认阅读器／实体鼠标验证边界见[原实际报告](testing/results/2026-11-26-external-markdown.md)、[日常交付](testing/results/2026-11-26-integrated-desktop.md)和 [ADR-0052](adr/0052-open-external-markdown-documents.md)。
 
 用户可在工作台启动时显式指定 `--document-app system-notepad`，使用系统记事本，不修改默认关联；省略或 `--document-app default` 继续使用 Windows 有效关联。[R5 桌面报告](testing/results/2026-11-26-integrated-desktop.md)已验证受控文档实际可见及外部编辑器跨 UI 退出存活，其他阅读器和实体鼠标仍另验。

@@ -7,6 +7,8 @@ const (
 	MaxWidth      = 500
 	MaxHeight     = 200
 	MaxFrameBytes = 2 * 1024 * 1024
+	MaxLinkBytes  = 4096
+	MaxLinksBytes = 64 * 1024
 )
 
 type Screen struct {
@@ -59,4 +61,7 @@ type Run struct {
 	Background string `json:"bg"`
 	Flags      uint8  `json:"flags"`
 	Width      int    `json:"width"`
+	// nil means no explicit link; an empty target means invalid metadata and
+	// must never fall back to interpreting the displayed label as a filename.
+	Link *string `json:"link,omitempty"`
 }
