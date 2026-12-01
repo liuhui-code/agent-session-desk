@@ -1,0 +1,31 @@
+package ui
+import(
+ "context"
+ "strings"
+ "sync/atomic"
+ "testing"
+ tea "charm.land/bubbletea/v2"
+ "github.com/liuhui-code/agent-session-desk/internal/session"
+ "github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+type diagnosticDocMouseService struct{documentFixture}
+type diagnosticDocMouseConnection struct{terminal.Connection;stream *workspaceStream}
+func(c *diagnosticDocMouseConnection)Mouse(ctx context.Context,a,b string,m uint8,x,y int)error{return c.stream.record(ctx,"diag-mouse:"+a+":"+b)}
+func(s *diagnosticDocMouseService)OpenTerminal(ctx context.Context,v session.Session,w,h int)(terminal.Connection,error){c,e:=s.workspaceFixture.OpenTerminal(ctx,v,w,h);if e!=nil{return nil,e};return &diagnosticDocMouseConnection{Connection:c,stream:c.(*workspaceStream)},nil}
+func TestDiagnosticMarkdownActualMouseCapabilityPriorityAndFallback(t *testing.T){
+ s:=&diagnosticDocMouseService{documentFixture:documentFixture{workspaceFixture:workspaceFixture{fakeService:fakeService{list:func(context.Context)([]session.Session,error){return sampleSessions(),nil}}}}}
+ s.frame=func(_ session.Session,w,h int)terminal.Screen{return terminal.Screen{Width:w,Height:h,WantsMouse:true,Rows:[]terminal.Row{{Runs:[]terminal.Run{{Text:"docs/plan.md",Width:12}}}}}}
+ var opened atomic.Int32
+ h:=newWorkspaceHarness(t,s,Options{OpenDocument:func(context.Context,string)error{opened.Add(1);return nil}})
+ h.until(func()bool{return h.m.workspace.conn!=nil&&!h.m.workspace.busy&&h.m.workspace.pending==0})
+ g:=h.m.workspaceGeometry();click:=diagnosticClick(t,g.x+6,g.y,16);h.send(click)
+ h.until(func()bool{return opened.Load()==1&&h.m.workspace.document==nil})
+ if len(diagnosticWrites(&s.documentFixture))!=0{t.Fatal("valid link leaked to a capable program mouse")}
+ h.send(tea.MouseReleaseMsg{X:click.X,Y:click.Y,Button:tea.MouseLeft,Mod:tea.ModCtrl})
+ h.m.workspace.screen.Rows[0].Runs[0].Text="not a document"
+ h.send(click);h.until(func()bool{return h.m.workspace.pending==0})
+ writes:=diagnosticWrites(&s.documentFixture)
+ if len(writes)!=1||!strings.HasPrefix(writes[0],"diag-mouse:down:"){t.Fatal("unrecognized reference did not fall through",writes)}
+ h.send(tea.MouseReleaseMsg{X:click.X,Y:click.Y,Button:tea.MouseLeft,Mod:tea.ModCtrl});h.until(func()bool{return h.m.workspace.pending==0})
+ t.Log("real optional ProgramMouseConnection: valid reference opens stub first; rejected text falls through once; no native input/editor used")
+}

@@ -688,3 +688,5 @@ Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上�
 同日 FL-012/018 快捷键研究固定 WezTerm 官方 release `20240203-110809-5046fc22`／commit `5046fc225992db6ba2ef8812743fadfdfe4b184a`，逐层对照绑定／焦点／模式编码到 ConPTY，见[排查记录](testing/results/2026-12-01-wezterm-keyboard-comparison.md)。本机 WezTerm 原片段 8 项、应用定向 4 项和固定 psmux 原片段 14 项分别通过，不合并成真实端到端证据。保持 ADR-0080 BTab；Ctrl+C 隔离单路对照仍为建议，没有改变产品／配置／依赖、接受新 ADR 或连接 Windows，现场根因及原生验收继续开放。
 
 2026-12-01 FL-002/012/015/018：按 [ADR-0082](adr/0082-typed-terminal-keyboard-routing.md)将未消费终端键携原观察字段经原 FIFO 交给适配器，集中选择一个固定 psmux 操作；补齐 Ctrl+标点／Space 并修复 Ctrl+Shift 字母与 Alt+Shift 的已证实选择错误。不改普通 Ctrl+C 信号路径或宿主模式，兼容范围见[矩阵](TERMINAL_KEYBOARD.md)，TDD、本地模型／控制连接／固定源探针及待验见[实际报告](testing/results/2026-12-01-typed-terminal-keyboard.md)。未连接 Windows、推送或发布，原生／真实 Agent／资源及完整接受状态不提升，339 项 designed/not_run 仍保持。
+
+同日 FL-012/016/018 Markdown Ctrl+点击仅做[代码定位](testing/results/2026-12-01-markdown-click-diagnosis.md)：固定 Alpha 3／main 的 13 个核心文件相同；原 parser／serializer 保留 OSC 8 link，Go Run 解码后丢失，另复现满宽装饰／上一行满宽守卫拒绝。两版各 12／47 定向 characterization 通过，正向普通路径／基本 Markdown／鼠标请求／复制浏览对照保持。无产品修改、Windows／真实编辑器执行或发布，未宣称用户现场根因确认；ADR-0052 与目录接受状态不变。

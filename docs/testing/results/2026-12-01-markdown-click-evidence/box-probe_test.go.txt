@@ -1,0 +1,17 @@
+package ui
+import(
+ "strings"
+ "testing"
+ "github.com/charmbracelet/x/ansi"
+ "github.com/liuhui-code/agent-session-desk/internal/document"
+ "github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+func TestDiagnosticMarkdownFullWidthBorderBlocksOtherwiseValidPath(t *testing.T){
+ h,s,opened:=documentHarness(t,nil);g:=h.m.workspaceGeometry()
+ text:="│ C:/synthetic/plan.md ";text+=strings.Repeat(" ",g.width-ansi.StringWidth(text)-1)+"│"
+ if ref,ok:=document.At(text,6);!ok||ref!="C:/synthetic/plan.md"{t.Fatal("bad probe: textual reference does not hit",ref,ok)}
+ h.m.workspace.screen.Width=g.width;h.m.workspace.screen.Rows=[]terminal.Row{{Runs:[]terminal.Run{{Text:text,Width:g.width}}}}
+ h.send(diagnosticClick(t,g.x+6,g.y,16))
+ if diagnosticRefCount(s)!=0||opened.Load()!=0{t.Fatal("full-width guard changed")}
+ t.Log("valid unwrapped path inside full-width border: text hit succeeds, UI rejects before resolver")
+}

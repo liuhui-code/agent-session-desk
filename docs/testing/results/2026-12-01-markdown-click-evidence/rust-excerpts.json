@@ -1,0 +1,48 @@
+{
+  "archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "parts": [
+    {
+      "member": "src/util.rs",
+      "member_sha256": "c0fdd265cbee55573739e9e9339bf14574c457294c0e4a694d429f566436c58a",
+      "line": 1380,
+      "part_sha256": "a2d423a358401cfb6abbfca8b1a1471f30ed21d82b424eee73cfd79716dbf07f"
+    },
+    {
+      "member": "src/layout.rs",
+      "member_sha256": "d88357aac479348cd6cc1c6b40f85176e1d2e19198739f3f560ecbd097767814",
+      "line": 16,
+      "part_sha256": "30413f188d1be343d95569c47f4feb4c7ad9f806d8356ca4f1ce63d50390ae1c"
+    },
+    {
+      "member": "src/layout.rs",
+      "member_sha256": "d88357aac479348cd6cc1c6b40f85176e1d2e19198739f3f560ecbd097767814",
+      "line": 40,
+      "part_sha256": "221fc361fe5c307e2abbb80f2395c9eae8feb5644b907020877309eeaf33504a"
+    },
+    {
+      "member": "src/layout.rs",
+      "member_sha256": "d88357aac479348cd6cc1c6b40f85176e1d2e19198739f3f560ecbd097767814",
+      "line": 50,
+      "part_sha256": "6973e38c28389de53babc0631125e3ee955837738a76eab815261c433a441c12"
+    },
+    {
+      "member": "src/layout.rs",
+      "member_sha256": "d88357aac479348cd6cc1c6b40f85176e1d2e19198739f3f560ecbd097767814",
+      "line": 187,
+      "part_sha256": "30724a262c01247538c27ea1a6f7f584826c61dbe8c5985903529e1f3521ad50"
+    },
+    {
+      "member": "src/layout.rs",
+      "member_sha256": "d88357aac479348cd6cc1c6b40f85176e1d2e19198739f3f560ecbd097767814",
+      "line": 161,
+      "part_sha256": "35d5fa56d32221e49a615571c7a5ecdf854ba59ce64a0a3ab5c575accc33d32f"
+    },
+    {
+      "member": "src/layout.rs",
+      "member_sha256": "d88357aac479348cd6cc1c6b40f85176e1d2e19198739f3f560ecbd097767814",
+      "line": 192,
+      "part_sha256": "70c028ab057884e663ea1ac657162abdfd558f8d7080526d3ce50606c7f10681"
+    }
+  ],
+  "scope": "real fixed vt100 parser and exact serializer; no psmux server or ConPTY"
+}

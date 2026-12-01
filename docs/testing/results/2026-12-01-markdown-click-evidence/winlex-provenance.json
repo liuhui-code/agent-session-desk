@@ -1,0 +1,90 @@
+{
+  "parts": [
+    {
+      "file": "main/internal/document/resolve.go",
+      "sha256": "f8313f2e6d88360a74ddd1a1b9d5c52e76422283767b14ead4b6fd705ec0a6df",
+      "function": "referencePath",
+      "line": 13,
+      "part_sha256": "1da7b7566d974a9dd03fca7631d9fa6889701c1d12640b13144c50bbbe84b33d"
+    },
+    {
+      "file": "main/internal/document/resolve.go",
+      "sha256": "f8313f2e6d88360a74ddd1a1b9d5c52e76422283767b14ead4b6fd705ec0a6df",
+      "function": "NeedsDirectory",
+      "line": 51,
+      "part_sha256": "ef16f3b2ad1127fd1edd373e3e082d1aec5354c7500cb54849007290f826d7c9"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path_windows.go",
+      "sha256": "71db3a5186f770fb41318666a2fafa4aa36bdcea28bdd8147a18db6dcfd4113f",
+      "function": "IsPathSeparator",
+      "line": 19,
+      "part_sha256": "28c15c299419b9a8ffe976f3388dbb996c53d284920a52b41795bf01e87b7937"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path_windows.go",
+      "sha256": "71db3a5186f770fb41318666a2fafa4aa36bdcea28bdd8147a18db6dcfd4113f",
+      "function": "toUpper",
+      "line": 176,
+      "part_sha256": "93820559c38796178e9f80d97c4886e2d76b1908621184ac899bf1ed9b08b943"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path_windows.go",
+      "sha256": "71db3a5186f770fb41318666a2fafa4aa36bdcea28bdd8147a18db6dcfd4113f",
+      "function": "IsAbs",
+      "line": 184,
+      "part_sha256": "57c7db18a6d4a9fb9716825c6400661a46866795d536ebda34e1fb5c32098448"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path_windows.go",
+      "sha256": "71db3a5186f770fb41318666a2fafa4aa36bdcea28bdd8147a18db6dcfd4113f",
+      "function": "volumeNameLen",
+      "line": 206,
+      "part_sha256": "655b65392ee184ecaacf3df30d7190ec04abe113e1862535b157241bb5e38b3c"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path_windows.go",
+      "sha256": "71db3a5186f770fb41318666a2fafa4aa36bdcea28bdd8147a18db6dcfd4113f",
+      "function": "validVolumeNameLen",
+      "line": 256,
+      "part_sha256": "521a1a0eade09c58c75779172100517ff330e3f306d9d5419ae6175ac271d1b7"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path_windows.go",
+      "sha256": "71db3a5186f770fb41318666a2fafa4aa36bdcea28bdd8147a18db6dcfd4113f",
+      "function": "pathHasPrefixFold",
+      "line": 270,
+      "part_sha256": "a200fe95cae856a3a3736fe6aebbb6372fb254aa1d9df5545fbfa4bf9a68e4aa"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path_windows.go",
+      "sha256": "71db3a5186f770fb41318666a2fafa4aa36bdcea28bdd8147a18db6dcfd4113f",
+      "function": "uncLen",
+      "line": 292,
+      "part_sha256": "b49ff9029236d92f81dcc7818772e32257c3844a57cd17558f5f05074b426f70"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path_windows.go",
+      "sha256": "71db3a5186f770fb41318666a2fafa4aa36bdcea28bdd8147a18db6dcfd4113f",
+      "function": "cutPath",
+      "line": 306,
+      "part_sha256": "5cdfac07b83d3af110c3ed8547742270d61ba269e0373d0ac431daa35f015cf1"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path.go",
+      "sha256": "dd1a0138328d6353d089d6ba8e04905d9e951bedfef1b85913c64de2ca2fd223",
+      "function": "FromSlash",
+      "line": 184,
+      "part_sha256": "e7d633d38b1c685ee476d058b5d4e8978b77cd3cb8d78480effea217ed634c44"
+    },
+    {
+      "file": "GOROOT/src/internal/filepathlite/path.go",
+      "sha256": "dd1a0138328d6353d089d6ba8e04905d9e951bedfef1b85913c64de2ca2fd223",
+      "function": "replaceStringByte",
+      "line": 191,
+      "part_sha256": "f96336e096e6e66263973e0bbf31066ca7bbdceb0ee5b4ab89bce0ad6e542305"
+    }
+  ],
+  "product_commit": "bc1084719089904f1c473a02eca37977c196afb4",
+  "scope": "Exact functions; Windows GOOS/namespace adapters to original pure lexical functions. No Windows filesystem/ConPTY/API or Resolve execution."
+}

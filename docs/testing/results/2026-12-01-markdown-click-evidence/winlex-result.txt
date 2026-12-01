@@ -1,0 +1,23 @@
+=== RUN   TestWindowsLexicalReferences
+    winlex_test.go:5: ref="C:\\synthetic\\plan.md" path="C:\\synthetic\\plan.md" relative=false err=<nil> needs_err=<nil>
+    winlex_test.go:5: ref="C:/work space/plan.md" path="C:\\work space\\plan.md" relative=false err=<nil> needs_err=<nil>
+    winlex_test.go:5: ref="C:relative\\plan.md" path="" relative=true err=drive-relative paths require an absolute path needs_err=drive-relative paths require an absolute path
+    winlex_test.go:5: ref="\\root\\plan.md" path="" relative=true err=root-relative paths require an absolute path needs_err=root-relative paths require an absolute path
+    winlex_test.go:5: ref="\\\\server\\share\\plan.md" path="" relative=true err=network and device paths are not supported needs_err=network and device paths are not supported
+    winlex_test.go:5: ref="\\\\?\\C:\\plan.md" path="" relative=true err=network and device paths are not supported needs_err=network and device paths are not supported
+    winlex_test.go:5: ref="file:///C:/work%20space/plan.md" path="C:\\work space\\plan.md" relative=false err=<nil> needs_err=<nil>
+    winlex_test.go:5: ref="file://localhost/C:/plan.md" path="" relative=true err=only local Markdown files can be opened needs_err=only local Markdown files can be opened
+    winlex_test.go:5: ref="file://server/share/plan.md" path="" relative=true err=only local Markdown files can be opened needs_err=only local Markdown files can be opened
+    winlex_test.go:5: ref="file:/C:/plan.md" path="" relative=true err=invalid local Markdown path needs_err=invalid local Markdown path
+    winlex_test.go:5: ref="FILE:///C:/plan.md" path="C:\\plan.md" relative=false err=<nil> needs_err=<nil>
+    winlex_test.go:5: ref="file:///C:/plan%2Emd" path="" relative=true err=only .md or .markdown files can be opened needs_err=only .md or .markdown files can be opened
+    winlex_test.go:5: ref="docs/plan.md" path="docs\\plan.md" relative=true err=<nil> needs_err=<nil>
+    winlex_test.go:5: ref="C:/plan.md:12:3" path="C:\\plan.md" relative=false err=<nil> needs_err=<nil>
+    winlex_test.go:5: ref="C:/plan.md#L12" path="C:\\plan.md" relative=false err=<nil> needs_err=<nil>
+    winlex_test.go:5: ref="C:/plan.md:12#L12" path="" relative=true err=only .md or .markdown files can be opened needs_err=only .md or .markdown files can be opened
+    winlex_test.go:5: ref="%USERPROFILE%/plan.md" path="%USERPROFILE%\\plan.md" relative=true err=<nil> needs_err=<nil>
+    winlex_test.go:5: ref="~/plan.md" path="~\\plan.md" relative=true err=<nil> needs_err=<nil>
+    winlex_test.go:5: ref="C:/plan.md:ads" path="" relative=true err=only .md or .markdown files can be opened needs_err=only .md or .markdown files can be opened
+--- PASS: TestWindowsLexicalReferences (0.00s)
+PASS
+ok  	asd-md-winlex-diagnostic	1.444s

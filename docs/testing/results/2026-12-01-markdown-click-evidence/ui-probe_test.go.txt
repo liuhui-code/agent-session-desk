@@ -1,0 +1,118 @@
+package ui
+
+import (
+ "bufio"
+ "context"
+ "encoding/json"
+ "fmt"
+ "net"
+ "os"
+ "path/filepath"
+ "strings"
+ "testing"
+ "time"
+ tea "charm.land/bubbletea/v2"
+ "github.com/charmbracelet/x/ansi"
+ uv "github.com/charmbracelet/ultraviolet"
+ "github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+
+// Synthetic control peer + real adapter. No psmux daemon/ConPTY/editor.
+func diagnosticParsedFrame(t *testing.T, name string) terminal.Screen {
+ t.Helper()
+ data,err:=os.ReadFile(filepath.Join(os.Getenv("ASD_MD_DIAGNOSTIC_FRAMES"),name+".json"));if err!=nil{t.Fatal(err)}
+ client,server:=net.Pipe();defer server.Close()
+ ctx,cancel:=context.WithTimeout(context.Background(),3*time.Second);defer cancel()
+ go func(){r:=bufio.NewReader(server);_,_=r.ReadString('\n');_,_=fmt.Fprintln(server,"OK");for range 4{_,_=r.ReadString('\n')};_,_=server.Write(data);<-ctx.Done()}()
+ c,err:=terminal.OpenPSMux(ctx,client,terminal.PSMuxOptions{Key:"synthetic",Session:"asd_diag",Pane:7,Width:100,Height:3});if err!=nil{t.Fatal(err)};defer c.Close()
+ s,err:=c.Next(ctx);if err!=nil{t.Fatal(err)};return s
+}
+func diagnosticClick(t *testing.T,x,y int,mod int) tea.MouseClickMsg {
+ t.Helper();raw:=fmt.Sprintf("\x1b[<%d;%d;%dM",mod,x+1,y+1)
+ var d uv.EventDecoder;n,event:=d.Decode([]byte(raw));v,ok:=event.(uv.MouseClickEvent)
+ if !ok||n!=len(raw){t.Fatalf("decode %q: %T n=%d",raw,event,n)}
+ result:=tea.MouseClickMsg(v);if result.X!=x||result.Y!=y{t.Fatal("coordinate normalization",result)}
+ return result
+}
+func diagnosticRefCount(s *documentFixture) int{s.docMu.Lock();defer s.docMu.Unlock();return len(s.refs)}
+func diagnosticWrites(s *documentFixture) []string{
+ s.mu.Lock();stream:=s.streams["first"];s.mu.Unlock();stream.mu.Lock();defer stream.mu.Unlock();return append([]string(nil),stream.writes...)
+}
+func TestDiagnosticMarkdownPublishedFrameLinkLoss(t *testing.T){
+ cases:=[]struct{name string;x,y int;want string}{
+  {"plain",8,0,"C:/synthetic/docs/plan.md"},
+  {"markdown",1,0,"C:/synthetic/docs/plan.md"},
+  {"osc8-label",1,0,""},
+  {"osc8-filename",1,0,"plan.md"},
+  {"osc8-path",1,0,"C:/synthetic/display.md"},
+  {"full-previous-hard-newline",8,1,""},
+ }
+ for _,tc:=range cases{t.Run(tc.name,func(t *testing.T){
+  screen:=diagnosticParsedFrame(t,tc.name)
+  encoded,_:=json.Marshal(screen);rendered:=screen.Render(100,3)
+  if strings.Contains(string(encoded),`"link"`)||strings.Contains(rendered,"\x1b]8;"){t.Fatal("assumption contradicted: link survived in model/render")}
+  h,s,opened:=documentHarness(t,nil);h.m.workspace.screen=screen;g:=h.m.workspaceGeometry()
+  h.send(diagnosticClick(t,g.x+tc.x,g.y+tc.y,16))
+  if tc.want==""{if diagnosticRefCount(s)!=0||opened.Load()!=0{t.Fatal("unexpected open")}}else{
+   h.until(func()bool{return opened.Load()==1&&h.m.workspace.document==nil})
+   s.docMu.Lock();if len(s.refs)!=1||s.refs[0]!=tc.want{t.Fatal(s.refs)};s.docMu.Unlock()
+  }
+  t.Logf("frame=%s resolver_calls=%d editor_stub_calls=%d expected_ref=%q terminal_writes=%v",tc.name,diagnosticRefCount(s),opened.Load(),tc.want,diagnosticWrites(s))
+ })}
+}
+func TestDiagnosticMarkdownVisibleTextAndGuardMatrix(t *testing.T){
+ for _,tc:=range []struct{name,text,hit string;want bool}{
+  {"quoted Windows spaces",`"C:\work space\plan.md"`,"plan",true},
+  {"unquoted Windows spaces",`C:\work space\plan.md`,"plan",false},
+  {"angle Markdown spaces",`[Read](<C:/work space/plan.md>)`,"Read",true},
+  {"URI percent spaces",`file:///C:/work%20space/plan.md`,"plan",true},
+  {"line column",`C:/synthetic/plan.md:12:3`,"plan",true},
+  {"hash line",`C:/synthetic/plan.md#L12`,"plan",true},
+  {"mixed suffix",`C:/synthetic/plan.md:12#L12`,"plan",false},
+  {"complex Markdown",`[Read](docs/plan.md "title")`,"Read",false},
+ }{t.Run(tc.name,func(t *testing.T){
+  h,s,opened:=documentHarness(t,nil);g:=h.m.workspaceGeometry()
+  h.m.workspace.screen.Rows=[]terminal.Row{{Runs:[]terminal.Run{{Text:tc.text,Width:ansi.StringWidth(tc.text)}}}}
+  col:=ansi.StringWidth(tc.text[:strings.Index(tc.text,tc.hit)])
+  h.send(diagnosticClick(t,g.x+col,g.y,16))
+  if tc.want{h.until(func()bool{return opened.Load()==1&&h.m.workspace.document==nil})}else if diagnosticRefCount(s)!=0||opened.Load()!=0{t.Fatal("unsupported format unexpectedly opened")}
+  t.Logf("%s resolver_calls=%d editor_stub_calls=%d",tc.name,diagnosticRefCount(s),opened.Load())
+ })}
+ for _,tc:=range []struct{name string;change func(*Model,workspaceGeometry);mod int}{
+  {"right edge full row",func(m *Model,g workspaceGeometry){s:="C:/a.md";m.workspace.screen.Width=g.width;m.workspace.screen.Rows[0]=terminal.Row{Runs:[]terminal.Run{{Text:strings.Repeat("x",g.width-len(s))+s,Width:g.width}}}},16},
+  {"management first click",func(m *Model,g workspaceGeometry){m.workspace.focused=false},16},
+  {"copy prompt",func(m *Model,g workspaceGeometry){m.workspace.screen.CopyMode=true;m.workspace.screen.CopyPrompt=&terminal.CopyPrompt{Text:"Search:"}},16},
+  {"active program hold",func(m *Model,g workspaceGeometry){m.workspace.programPointer=&workspaceProgramPointer{}},16},
+  {"active copy hold",func(m *Model,g workspaceGeometry){m.workspace.copyPointer=&workspaceCopyPointer{}},16},
+  {"hidden text",func(m *Model,g workspaceGeometry){m.workspace.screen.Rows[0].Runs[0].Flags=64},16},
+  {"Ctrl Alt instead of Ctrl",func(m *Model,g workspaceGeometry){},24},
+ }{t.Run(tc.name,func(t *testing.T){
+  h,s,opened:=documentHarness(t,nil);g:=h.m.workspaceGeometry();tc.change(h.m,g);g=h.m.workspaceGeometry()
+  h.send(diagnosticClick(t,g.x+6,g.y,tc.mod))
+  if diagnosticRefCount(s)!=0||opened.Load()!=0{t.Fatal("guard did not block")}
+  t.Logf("%s: no resolver/editor call; focused=%t status=%q",tc.name,h.m.workspace.focused,h.m.status)
+ })}
+}
+func TestDiagnosticMarkdownMouseAndCopyDoNotPreemptValidReference(t *testing.T){
+ for _,kind:=range []string{"agent mouse enabled","copy browsing","Ctrl with lock flags"}{t.Run(kind,func(t *testing.T){
+  h,s,opened:=documentHarness(t,nil);g:=h.m.workspaceGeometry()
+  switch kind{case "agent mouse enabled":h.m.workspace.screen.WantsMouse=true;case "copy browsing":h.m.workspace.screen.CopyMode=true}
+  msg:=diagnosticClick(t,g.x+6,g.y,16);if kind=="Ctrl with lock flags"{msg.Mod|=tea.ModCapsLock|tea.ModNumLock}
+  h.send(msg);h.until(func()bool{return opened.Load()==1&&h.m.workspace.document==nil})
+  if len(diagnosticWrites(s))!=0{t.Fatal("valid document click leaked input")}
+  t.Logf("%s opened through editor stub, no terminal input",kind)
+ })}
+}
+func TestDiagnosticMarkdownOpenerFailureIsReported(t *testing.T){
+ h,s,opened:=documentHarness(t,nil);h.m.openDocument=func(context.Context,string)error{opened.Add(1);return fmt.Errorf("synthetic association failure")}
+ g:=h.m.workspaceGeometry();h.send(diagnosticClick(t,g.x+6,g.y,16))
+ h.until(func()bool{return opened.Load()==1&&h.m.workspace.document==nil})
+ if !strings.Contains(h.m.status,"synthetic association failure"){t.Fatal(h.m.status)}
+ if diagnosticRefCount(s)!=1{t.Fatal("opener preceded resolver")};t.Log(h.m.status)
+}
+func TestDiagnosticMarkdownBackendCellWidthVersusTextWidth(t *testing.T){
+ screen:=diagnosticParsedFrame(t,"prefix-zwj");text:="";for _,r:=range screen.Rows[0].Runs{text+=r.Text}
+ col:=ansi.StringWidth(text[:strings.Index(text,"C:/")]);h,s,opened:=documentHarness(t,nil);h.m.workspace.screen=screen;g:=h.m.workspaceGeometry()
+ h.send(diagnosticClick(t,g.x+2,g.y,16));if h.m.workspace.document!=nil{h.until(func()bool{return opened.Load()==1&&h.m.workspace.document==nil})}
+ t.Logf("fixed backend C column=2, ansi text C column=%d, click_at_backend_column resolver=%d editor=%d",col,diagnosticRefCount(s),opened.Load())
+}

@@ -1,0 +1,12 @@
+   Compiling asd-md-fixed-probe v0.0.0 (/private/tmp/asd-md-diagnosis-20261201/rust-probe)
+warning: unused imports: `Deserialize` and `Serialize`
+ --> src/main.rs:2:13
+  |
+2 | use serde::{Serialize,Deserialize};
+  |             ^^^^^^^^^ ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `asd-md-fixed-probe` (bin "asd-md-fixed-probe") generated 1 warning (run `cargo fix --bin "asd-md-fixed-probe" -p asd-md-fixed-probe` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running `/private/tmp/asd-md-diagnosis-20261201/rust-probe/target/debug/asd-md-fixed-probe /private/tmp/asd-md-diagnosis-20261201/frames-v2`

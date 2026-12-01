@@ -1,0 +1,9 @@
+package winlex
+import "testing"
+func TestWindowsLexicalReferences(t *testing.T){
+ for _,r:=range []string{`C:\synthetic\plan.md`,`C:/work space/plan.md`,`C:relative\plan.md`,`\root\plan.md`,`\\server\share\plan.md`,`\\?\C:\plan.md`,`file:///C:/work%20space/plan.md`,`file://localhost/C:/plan.md`,`file://server/share/plan.md`,`file:/C:/plan.md`,`FILE:///C:/plan.md`,`file:///C:/plan%2Emd`,`docs/plan.md`,`C:/plan.md:12:3`,`C:/plan.md#L12`,`C:/plan.md:12#L12`,`%USERPROFILE%/plan.md`,`~/plan.md`,`C:/plan.md:ads`}{
+  p,e:=referencePath(r);relative,de:=NeedsDirectory(r);t.Logf("ref=%q path=%q relative=%t err=%v needs_err=%v",r,p,relative,e,de)
+ }
+ for _,r:=range []string{`C:\synthetic\plan.md`,`file:///C:/synthetic/plan.md`}{if p,e:=referencePath(r);e!=nil||!IsAbs(p){t.Fatal(r,p,e)}}
+ for _,r:=range []string{`C:relative\plan.md`,`\\server\share\plan.md`,`file://localhost/C:/plan.md`}{if _,e:=referencePath(r);e==nil{t.Fatal("policy rejection missing",r)}}
+}
