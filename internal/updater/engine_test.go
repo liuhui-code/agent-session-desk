@@ -37,7 +37,7 @@ func setup(t *testing.T) (Engine, Contract, []byte) {
 	os.WriteFile(filepath.Join(dir, "alpha.json"), a, 0600)
 	e := Engine{Root: dir, Offline: func(_ context.Context, f func() error) error { return f() }, Probe: func(context.Context, string) (Probe, error) {
 		return Probe{Protocol: 1, Platform: c.Platform, Revision: c.Revision, Compatibility: c.Compatibility}, nil
-	}, Check: func(context.Context, string) (int, error) { return 11, nil }, Backup: func(_ context.Context, src, dst string) error {
+	}, Check: func(context.Context, string) (int, error) { return 12, nil }, Backup: func(_ context.Context, src, dst string) error {
 		b, err := os.ReadFile(src)
 		if err != nil {
 			return err

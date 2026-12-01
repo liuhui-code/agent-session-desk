@@ -2,9 +2,11 @@ package manager
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"github.com/liuhui-code/agent-session-desk/internal/store"
 )
 
 // Workspace records immutable discovery before projecting mutable names and
@@ -15,7 +17,9 @@ func (m *Manager) Workspace(ctx context.Context) (session.Workspace, error) {
 		return session.Workspace{}, err
 	}
 	for _, v := range rows {
-		if err = m.metadata.Save(ctx, v); err != nil {
+		if err = m.metadata.Save(ctx, v); errors.Is(err, store.ErrSessionDeleted) {
+			continue
+		} else if err != nil {
 			return session.Workspace{}, fmt.Errorf("record backend discovery: %w", err)
 		}
 	}

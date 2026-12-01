@@ -42,7 +42,7 @@ func validateMetadata(ctx context.Context, db *sql.DB) (int, error) {
 	if err = tx.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version); err != nil {
 		return 0, err
 	}
-	if app != 0x41534431 || (version < 1 || version > 11) {
+	if app != 0x41534431 || (version < 1 || version > 12) {
 		return 0, fmt.Errorf("unsupported metadata application/schema; source preserved")
 	}
 	var integrity string
@@ -89,6 +89,9 @@ func validateMetadata(ctx context.Context, db *sql.DB) (int, error) {
 	}
 	if version >= 11 {
 		queries = append(queries, recoveryQueries...)
+	}
+	if version >= 12 {
+		queries = append(queries, deletionColumns)
 	}
 	for _, query := range queries {
 		rows, e := tx.QueryContext(ctx, query)

@@ -6,6 +6,7 @@ func (m *Model) failWorkspace(err error) {
 	m.attention.centerIntent = nil
 	m.attention.busy, m.attention.opening = false, nil
 	m.sessionStopIntent = nil
+	m.sessionDeletionIntent = nil
 	if m.sessionOrder != nil {
 		m.sessionOrder.quitting = false
 	}

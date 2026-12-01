@@ -103,7 +103,7 @@
 | [TC-SESSION-010](generated/02-sessions-recovery-storage.md#tc-session-010) | 连续切换仅允许按需创建 attach 客户端 | FL-004、FL-005、FL-006 | P0 | M2 | windows_e2e | 依据明确 |
 | [TC-SESSION-011](generated/02-sessions-recovery-storage.md#tc-session-011) | 已退出会话归档保留可识别的历史 | FL-004、FL-011 | P1 | M2 | integration | 依据明确 |
 | [TC-SESSION-012](generated/02-sessions-recovery-storage.md#tc-session-012) | 运行中会话归档遵守明确处置策略 | FL-004、FL-006、FL-011 | P1 | M2 | integration | 待决策 |
-| [TC-SESSION-013](generated/02-sessions-recovery-storage.md#tc-session-013) | 删除范围明确且不波及其他记录 | FL-004、FL-011、FL-013 | P2 | M2 | integration | 待决策 |
+| [TC-SESSION-013](generated/02-sessions-recovery-storage.md#tc-session-013) | 删除范围明确且不波及其他记录 | FL-004、FL-011、FL-013 | P2 | M2 | integration | 依据明确 |
 | [TC-SESSION-014](generated/02-sessions-recovery-storage.md#tc-session-014) | 并发重命名与过期列表操作不误作用于替代会话 | FL-004、FL-005、FL-013 | P0 | M2 | integration | 依据明确 |
 | [TC-LIFE-001](generated/02-sessions-recovery-storage.md#tc-life-001) | detach 后原任务继续运行 | FL-006、FL-005 | P0 | M0 | windows_e2e | 依据明确 |
 | [TC-LIFE-002](generated/02-sessions-recovery-storage.md#tc-life-002) | 正常退出管理器保留终端后台 | FL-006 | P0 | M2 | windows_e2e | 依据明确 |

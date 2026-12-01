@@ -14,7 +14,7 @@ func TestUpdateProbeReadsNoBackendOrPrivateState(t *testing.T) {
 		t.Fatal(code, diag.String())
 	}
 	var p updater.Probe
-	if json.Unmarshal(out.Bytes(), &p) != nil || p.Protocol != 1 || p.Compatibility.Metadata != 11 {
+	if json.Unmarshal(out.Bytes(), &p) != nil || p.Protocol != 1 || p.Compatibility.Metadata != 12 {
 		t.Fatal("invalid update capability", out.String())
 	}
 }

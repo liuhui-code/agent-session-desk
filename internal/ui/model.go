@@ -125,6 +125,8 @@ type Model struct {
 	previewCancel     context.CancelFunc
 	pollGeneration    uint64
 	pollPending       bool
+
+	sessionDeletion, sessionDeletionIntent *sessionDeletionDialog
 }
 
 func New(ctx context.Context, service Service) *Model {
@@ -174,6 +176,7 @@ func (m *Model) Close() {
 	}
 	m.groupRemoval, m.groupRemovalIntent = nil, nil
 	m.sessionStop, m.sessionStopIntent = nil, nil
+	m.sessionDeletion, m.sessionDeletionIntent = nil, nil
 	m.search = nil
 	m.rename = nil
 	m.renameTarget = nil

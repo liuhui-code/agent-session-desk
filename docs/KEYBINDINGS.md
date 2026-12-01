@@ -24,13 +24,15 @@ global 是 Windows 注册键；只允许 Ctrl/Alt 加字母、数字、F1–F11�
 |---|---|
 | global | wake |
 | workspace | tab_1～tab_9, snippets, previous, next, back, attention, next_attention, toggle_sidebar, rename, toggle_focus |
-| management | open_project, check_release, attention, copy_visible, delete, move_up, move_down, copy_mode, tab_left, tab_right, quit, up, down, group, first, last, move_group, open, rename, refresh, attach, history, diagnostics, recovery, new, new_dialog, help, settings, search, group_mode |
+| management | open_project, check_release, attention, copy_visible, delete, delete_session, move_up, move_down, copy_mode, tab_left, tab_right, quit, up, down, group, first, last, move_group, open, rename, refresh, attach, history, diagnostics, recovery, new, new_dialog, help, settings, search, group_mode |
 
 权威默认表为 `internal/keybindings/keys.go`。弹窗字段、Esc/Enter、复制模式内部键、组数字跳转／折叠、拖动不属 v1；不做任意终端重映射。已改旧键不再触发该动作，终端焦点交原终端；切换中仍被输入屏障消费。
 
 帮助有覆盖时显示实际表；缺省仍保留原帮助。删除／改键不会修改会话、后端、配置模板或数据库。
 
 管理默认 D 为诊断、R 为恢复中心；对应 management.diagnostics／management.recovery。中心内部 E 导出、a 接回／n 新建／r 恢复及确认表单键保持固定，不属 v1 任意重映射。
+
+main 的 `management.delete_session` 默认 `delete`，在管理模式或历史列表审阅删除本应用 Session，空串禁用；可重绑如 `ctrl+d`。原 `management.delete` 继续 d 的停止／删除组语义，不改旧配置。终端焦点 Delete 仍是原终端输入，确认键固定；对象、保留范围和 v12 迁移见[删除说明](SESSION_DELETION.md)。旧公开程序不认识新增配置项，回退时保留原配置副本。
 
 workspace.snippets 默认 F7，打开指令片段库；固定两次 Enter 分别预览／粘贴，确认键不提交终端。见[配置](SNIPPETS.md)。
 

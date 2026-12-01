@@ -247,7 +247,7 @@ func TestWindowsNativePortableUpdateRollbackAndKilledTransaction(t *testing.T) {
 		t.Fatal("wrong switched program", receipt)
 	}
 	checkLauncher(candidate)
-	if check, e := store.Check(ctx, filepath.Join(root, ".asd-update", receipt.Backup)); e != nil || check.SchemaVersion != 11 {
+	if check, e := store.Check(ctx, filepath.Join(root, ".asd-update", receipt.Backup)); e != nil || check.SchemaVersion != 12 {
 		t.Fatal("real metadata backup", check, e)
 	}
 	if _, err = svc.Rename(ctx, original, "Work after update"); err != nil {

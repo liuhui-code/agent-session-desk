@@ -12,6 +12,9 @@ func (m *Model) workspaceModelEvent(msg tea.Msg) (tea.Cmd, bool) {
 	if cmd, handled := m.attentionCenterEvent(msg); handled {
 		return cmd, true
 	}
+	if cmd, handled := m.sessionDeletionEvent(msg); handled {
+		return cmd, true
+	}
 	if cmd, handled := m.sessionStopEvent(msg); handled {
 		return cmd, true
 	}

@@ -19,6 +19,7 @@ var Definitions = []Definition{
 	{"workspace", "tab_7", []string{"alt+7"}}, {"workspace", "tab_8", []string{"alt+8"}}, {"workspace", "tab_9", []string{"alt+9"}},
 	{"workspace", "previous", []string{"alt+p"}}, {"workspace", "next", []string{"alt+j", "ctrl+pgdown"}}, {"workspace", "back", []string{"alt+k", "ctrl+pgup"}},
 	{"workspace", "attention", []string{"alt+a"}}, {"workspace", "next_attention", []string{"alt+n"}}, {"workspace", "toggle_sidebar", []string{"ctrl+s"}}, {"workspace", "rename", []string{"f2"}}, {"workspace", "toggle_focus", []string{"f6"}},
+	{"management", "delete_session", []string{"delete"}},
 	{"management", "diagnostics", []string{"D"}}, {"management", "recovery", []string{"R"}},
 	{"management", "search", []string{"/"}}, {"management", "group_mode", []string{"alt+v"}},
 	{"management", "open_project", []string{"W"}}, {"management", "check_release", []string{"U"}}, {"management", "attention", []string{"t"}}, {"management", "copy_visible", []string{"V"}}, {"management", "delete", []string{"d"}},
@@ -65,7 +66,7 @@ func Normalize(s string) (string, error) {
 	} else {
 		key = strings.ToLower(key)
 		valid := false
-		for _, v := range []string{"space", "enter", "tab", "esc", "backspace", "up", "down", "left", "right", "home", "end", "pgup", "pgdown", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11"} {
+		for _, v := range []string{"space", "enter", "tab", "esc", "backspace", "delete", "up", "down", "left", "right", "home", "end", "pgup", "pgdown", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11"} {
 			valid = valid || key == v
 		}
 		if !valid {

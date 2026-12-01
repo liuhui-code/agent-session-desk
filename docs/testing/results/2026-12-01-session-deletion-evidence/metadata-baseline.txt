@@ -1,0 +1,74 @@
+--- FAIL: TestRecoveryV10MigrationBackupAndRunSnapshot (0.03s)
+    agent_recovery_migration_test.go:51: open metadata: SQL logic error: table session_deletions already exists (1)
+--- FAIL: TestAttentionSnoozeV9MigrationRecoveryAndConflictPreservation (0.02s)
+    attention_snooze_lifecycle_test.go:106: open metadata: SQL logic error: table session_deletions already exists (1)
+--- FAIL: TestAttentionV8MigrationAndScopeIsolation (0.02s)
+    attention_test.go:286: open metadata: SQL logic error: table session_deletions already exists (1)
+--- FAIL: TestV3GroupMigrationAndSnapshotPreserveOriginalEvidence (0.04s)
+    groups_migration_test.go:84: current schema check: {SchemaVersion:12 Integrity:ok ForeignKeys:ok} <nil>
+--- FAIL: TestMessageSchemaV5UpgradeBackupAndCapacity (0.02s)
+    messages_migration_test.go:42: open metadata: SQL logic error: table session_deletions already exists (1)
+--- FAIL: TestV2UpgradeAndNamedSnapshotPreserveOriginalRunEvidence (0.02s)
+    names_migration_test.go:68: current schema check: {SchemaVersion:12 Integrity:ok ForeignKeys:ok} <nil>
+--- FAIL: TestV1SnapshotRestoresThroughNormalMigrationWithoutChangingBackup (0.01s)
+    recovery_test.go:242: migration: store.CheckResult{SchemaVersion:12, Integrity:"ok", ForeignKeys:"ok"} <nil>
+--- FAIL: TestReplySchemaV6MigrationRecoveryAndNoPlaintextCredential (0.02s)
+    replies_migration_test.go:57: open metadata: SQL logic error: table session_deletions already exists (1)
+--- FAIL: TestSessionOrderV4ReadOnlyMigrationAndV5Snapshot (0.02s)
+    session_order_migration_test.go:52: v5 migration: {SchemaVersion:12 Integrity:ok ForeignKeys:ok} <nil>
+--- FAIL: TestClaimV7MigrationPreservesLegacyReplyWithoutMintingOwnership (0.02s)
+    task_claims_migration_test.go:48: open metadata: SQL logic error: table session_deletions already exists (1)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/store	15.166s
+--- FAIL: TestContractRequiresSameFormatsAndRuntimeBeforeDownloadCanBeUsed (0.00s)
+    contract_test.go:11: unsupported update state formats
+--- FAIL: TestContractAcceptsOnlyIdenticalStateFormatsAndCleanExactBuild (0.00s)
+    contract_test.go:23: unsupported update state formats
+--- FAIL: TestVerifiedDownloadStagesWithoutExecutingAProgram (0.00s)
+    download_test.go:64: update contract differs from release assets
+--- FAIL: TestBackupFailureNeverChangesProgramOrConfiguration (0.00s)
+    engine_test.go:53: unsupported update state formats
+--- FAIL: TestSwitchAndRollbackKeepCurrentMetadataAndOnePreviousProgram (0.00s)
+    engine_test.go:70: unsupported update state formats
+--- FAIL: TestInterruptedPreparationRequiresExplicitRepairWithoutReplay (0.00s)
+    engine_test.go:94: unsupported update state formats
+--- FAIL: TestRepeatedUpdatesKeepThreeProgramSlotsAndPreviousRunnable (0.00s)
+    engine_test.go:126: 0 unsupported update state formats
+--- FAIL: TestCommittedIntentRepairDoesNotReplayAProgram (0.00s)
+    engine_test.go:156: unsupported update state formats
+--- FAIL: TestEmptyInstallationDoesNotClaimANonexistentBackup (0.00s)
+    engine_test.go:177: unsupported update state formats
+panic: test timed out after 10m0s
+	running tests:
+		TestConcurrentUpdateRefusesInsteadOfOverwritingStaging (10m0s)
+
+goroutine 26 [running]:
+testing.(*M).startAlarm.func1()
+	<test-root>/go/src/testing/testing.go:2961 +0x34a
+created by time.goFunc
+	<test-root>/go/src/time/sleep.go:182 +0x2d
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x1ae60330c248, {0x765c7a3?, 0x1ae60339faa0?}, 0x79d67e8)
+	<test-root>/go/src/testing/testing.go:2268 +0x4f2
+testing.runTests.func1(0x1ae60330c248)
+	<test-root>/go/src/testing/testing.go:2744 +0x37
+testing.tRunner(0x1ae60330c248, 0x1ae60339fbc8)
+	<test-root>/go/src/testing/testing.go:2195 +0xea
+testing.runTests({0x76577ff, 0x29}, {0x765da00, 0x3a}, 0x1ae6031ca1c8, {0x7a31528, 0x13, 0x13}, {0xc2bbb0f59f2f69e8, 0x8bb2dda0cf, ...})
+	<test-root>/go/src/testing/testing.go:2742 +0x510
+testing.(*M).Run(0x1ae603258be0)
+	<test-root>/go/src/testing/testing.go:2602 +0x6af
+main.main()
+	_testmain.go:82 +0x9b
+
+goroutine 24 [chan receive]:
+github.com/liuhui-code/agent-session-desk/internal/updater.TestConcurrentUpdateRefusesInsteadOfOverwritingStaging(0x1ae603411688)
+	<repository>/internal/updater/engine_test.go:216 +0x519
+testing.tRunner(0x1ae603411688, 0x79d67e8)
+	<test-root>/go/src/testing/testing.go:2195 +0xea
+created by testing.(*T).Run in goroutine 1
+	<test-root>/go/src/testing/testing.go:2260 +0x4d4
+FAIL	github.com/liuhui-code/agent-session-desk/internal/updater	600.910s
+ok  	github.com/liuhui-code/agent-session-desk/internal/manager	4.231s
+FAIL

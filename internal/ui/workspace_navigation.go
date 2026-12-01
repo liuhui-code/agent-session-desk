@@ -56,6 +56,8 @@ func (m *Model) finishWorkspaceNavigation() tea.Cmd {
 		return m.openGroupDialog()
 	case workspaceRemoval:
 		return m.openGroupRemoval()
+	case workspaceDeleteSession:
+		return m.openSessionDeletion()
 	case workspaceStop:
 		return m.openSessionStop()
 	case workspaceAttention:

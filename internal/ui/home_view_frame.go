@@ -53,6 +53,12 @@ func (m *Model) View() tea.View {
 		m.applyViewColors(&view)
 		return view
 	}
+	if m.workspace != nil && m.sessionDeletion != nil {
+		view := tea.NewView(m.renderSessionDeletion())
+		view.AltScreen = true
+		m.applyViewColors(&view)
+		return view
+	}
 	if m.workspace != nil && m.sessionStop != nil {
 		view := tea.NewView(m.renderSessionStop())
 		view.AltScreen = true

@@ -1,0 +1,40 @@
+=== RUN   TestSessionDeletionExplicitEntryDefaultsToCancelAndRemovesOnlyReviewedTabs
+    session_deletion_test.go:40: before delete focused=true busy=false trans=1 target=1 err=<nil>
+    session_deletion_test.go:42: after delete dialog=<nil> intent=<nil> status="Switching tabs; wait before changing focus"
+    session_deletion_test.go:43: workspace did not reach expected state:
+                                                                                                                                
+          [38;2;187;187;187m  开发[38;2;22;119;255m ●[m            [m   shell marker second                                                                            
+                                                                                                                                
+          [38;2;188;212;226;48;2;32;48;59m┃ 评审[38;2;22;119;255;48;2;32;48;59m ●[m            [m[38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                              [38;2;51;51;51m │ [m                                                                                               
+                                                                                                                                
+                                                                                                                                
+--- FAIL: TestSessionDeletionExplicitEntryDefaultsToCancelAndRemovesOnlyReviewedTabs (3.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	3.753s
+FAIL

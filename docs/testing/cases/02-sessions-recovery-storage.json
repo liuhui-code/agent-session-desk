@@ -704,7 +704,8 @@
       ],
       "adrs": [
         "ADR-0001",
-        "ADR-0004"
+        "ADR-0004",
+        "ADR-0079"
       ],
       "priority": "P2",
       "stage": "M2",
@@ -716,10 +717,8 @@
       "level": "integration",
       "status": "designed",
       "execution": "not_run",
-      "spec_state": "needs_decision",
-      "decision_refs": [
-        "TBD-ARCHIVE-DELETE"
-      ],
+      "spec_state": "ready",
+      "decision_refs": [],
       "environments": [
         "ENV-WIN-BASE"
       ],
@@ -728,16 +727,21 @@
         "FX-DATA"
       ],
       "preconditions": [
-        "仅在隔离目录建立 A、B 与共享引用记录；TBD-ARCHIVE-DELETE 已规定删除范围。"
+        "仅在隔离目录建立 A、B 与项目文件／Agent 历史哨兵；采用 ADR-0079 的应用内逻辑删除与只读记录保留规则。"
       ],
       "steps": [
-        "发起 A 的删除并先取消一次。",
-        "再次按已定规则删除，核对 A 的元数据、日志、运行以及 B 的数据。"
+        "在管理模式或历史列表使用可配置的 Delete 入口，核对完整名称、Session/最新 Run、程序、记录数与停止／保留影响，先按默认 Cancel。",
+        "对仍有后台终端的 A 明确确认 Stop and delete；再覆盖已确认停止且后端无终端的 A。",
+        "确认前改变名称／归属／Run 集合、制造同 Session 多终端或后端枚举失败；停止后注入 SQL／提交故障。",
+        "删除后核对列表、Tab、恢复拒绝、历史 Deleted 标记、输出记录及 B 的状态；重开数据库和 UI，并再次发布旧发现。"
       ],
       "expected": [
-        "取消时元数据、日志和进程均不变。",
-        "确认后的处置逐项匹配声明的范围，不把删除视图、记录和活 Run 混为一事。",
-        "B 及不属于 A 的文件不被删除；悬空引用按既定规则报告。"
+        "默认取消及未完成／不可见预览不停止、不删除、不注入输入；终端焦点 Delete 保留原程序语义。",
+        "仅核验后的唯一原终端可停止；停止与 SQL 非原子，停止成功但删除失败须保留停止证据并报告，不虚构回滚或自动重试。",
+        "作用域内 tombstone、凭据撤销与待办失效事务提交；当前列表／恢复入口及关联 Tab 移除，原应用历史和有界输出只读保留。",
+        "过期／ABA／多终端／未知后端／未决恢复拒绝；重复确认和迟到回执不能影响其他 Session 或恢复删除目标。",
+        "B、项目文件和 Agent 自身历史不变；持久 tombstone 阻止重启与旧发现使 A 复活。",
+        "status/execution 继续 designed/not_run；局部模型／数据库证据不冒充 Windows／真实 Agent 完整验收。"
       ],
       "evidence": [
         "测试环境、产品提交、依赖版本与隔离数据目录标识。",

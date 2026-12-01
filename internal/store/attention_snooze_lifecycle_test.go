@@ -107,7 +107,7 @@ func TestAttentionSnoozeV9MigrationRecoveryAndConflictPreservation(t *testing.T)
 	}
 	db.Close()
 	check, err = store.Check(ctx, backup)
-	if err != nil || check.SchemaVersion != 11 {
+	if err != nil || check.SchemaVersion != 12 {
 		t.Fatal("v9 migration", check, err)
 	}
 	raw, err = sql.Open("sqlite", path)

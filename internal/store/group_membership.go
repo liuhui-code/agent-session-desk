@@ -30,7 +30,16 @@ func (s *Store) workspace(ctx context.Context, q rowsReader, items []session.Ses
 	if err != nil {
 		return session.Workspace{}, err
 	}
-	result := session.Workspace{Groups: groups, Sessions: append([]session.Session(nil), items...)}
+	result := session.Workspace{Groups: groups, Sessions: []session.Session{}}
+	for _, v := range items {
+		deleted, e := s.isDeleted(ctx, q, v.ID)
+		if e != nil {
+			return session.Workspace{}, e
+		}
+		if !deleted {
+			result.Sessions = append(result.Sessions, v)
+		}
+	}
 	for i := range result.Sessions {
 		v := &result.Sessions[i]
 		var positionGroup string

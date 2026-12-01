@@ -35,7 +35,11 @@ func (m *Model) renderHistory(_ int) string {
 		if i == h.cursor {
 			prefix = m.tokens.marks.selected + strings.Repeat(" ", max(0, m.tokens.layout.rowPrefixWidth-lipgloss.Width(m.tokens.marks.selected)))
 		}
-		row := cellTruncate(prefix+label(r.Session.Title), m.width, m.tokens.marks.ellipsis)
+		name := label(r.Session.Title)
+		if r.Deleted {
+			name += " [Deleted]"
+		}
+		row := cellTruncate(prefix+name, m.width, m.tokens.marks.ellipsis)
 		if i == h.cursor {
 			row = m.styles.highlight.Render(row)
 		} else {
@@ -54,6 +58,9 @@ func (m *Model) historyDetailLines() []string {
 	}
 	r := h.rows[h.cursor]
 	fields := []string{"Read-only record · Current online state unknown", "Name: " + label(r.Session.Title), "Session：" + label(r.Session.ID), "Run：" + label(r.Session.RunID), "Backend：" + label(r.Session.BackendID), "Program: " + label(r.Session.Command), "First recorded: " + r.RecordedAt.UTC().Format(time.RFC3339Nano), "Agent result: unknown"}
+	if r.Deleted {
+		fields = append(fields, "Session: Deleted from app; retained record cannot restore it")
+	}
 	stop := "Not recorded (does not imply still running)"
 	if r.StopConfirmedAt != nil {
 		stop = r.StopConfirmedAt.UTC().Format(time.RFC3339Nano)
@@ -76,6 +83,9 @@ func (m *Model) renderHistoryHelpBar() string {
 	parts := []string{m.styles.menuKey("↑↓/PgUp/PgDown", action)}
 	if !m.history.detail {
 		parts = append(parts, m.styles.menuKey("Enter", "Details"))
+		if _, ok := m.service.(sessionDeletionService); ok {
+			parts = append(parts, m.styles.menuKey(m.keyLabel("management", "delete_session"), "Delete session"))
+		}
 	}
 	parts = append(parts, m.styles.menuKey("r", "Refresh"), m.styles.menuKey("Esc/h", "Back"), m.styles.menuKey("q", "Quit"))
 	return strings.Join(parts, m.tokens.itemGap())

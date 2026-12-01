@@ -21,6 +21,7 @@ func workspaceHelpSections() []helpSection {
 			{"N", "Edit a launch configuration"},
 			{"n / + button", "Create from last/default configuration"},
 			{"x / × button", "Close only the view; keep the run alive"},
+			{"Delete (navigation / history)", "Review deleting this app Session; default Cancel; preserve files and Agent history"},
 			{"d (navigation focus)", "Confirm stopping the selected session; preserve tab and history"},
 			{"[ / ]", "Move the active tab left or right"},
 			{"F7", "Search instruction snippets; preview then paste without adding Enter"},

@@ -56,7 +56,7 @@ func (c Contract) Validate() error {
 		return fmt.Errorf("invalid update contract")
 	}
 	p := c.Compatibility
-	if p.Metadata != 11 || p.UI != 7 || p.Launch != 1 || p.Keybindings != 1 || p.RecentDirs != 1 || p.Recovery != 1 || len(p.Runtime) != 3 {
+	if p.Metadata != 12 || p.UI != 7 || p.Launch != 1 || p.Keybindings != 1 || p.RecentDirs != 1 || p.Recovery != 1 || len(p.Runtime) != 3 {
 		return fmt.Errorf("unsupported update state formats")
 	}
 	for _, name := range []string{"psmux.exe", "conpty.dll", "OpenConsole.exe"} {

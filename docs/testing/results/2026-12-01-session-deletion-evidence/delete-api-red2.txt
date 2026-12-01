@@ -1,0 +1,7 @@
+# github.com/liuhui-code/agent-session-desk/internal/store_test [github.com/liuhui-code/agent-session-desk/internal/store.test]
+internal/store/session_deletion_test.go:16:16: s.PreviewSessionDeletion undefined (type *store.Store has no field or method PreviewSessionDeletion)
+internal/store/session_deletion_test.go:17:11: s.DeleteSession undefined (type *store.Store has no field or method DeleteSession)
+internal/store/session_deletion_test.go:18:44: undefined: store.ErrSessionDeleted
+internal/store/session_deletion_test.go:20:66: rows[0].Deleted undefined (type store.Record has no field or method Deleted)
+FAIL	github.com/liuhui-code/agent-session-desk/internal/store [build failed]
+FAIL

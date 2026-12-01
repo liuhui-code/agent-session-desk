@@ -1,0 +1,5 @@
+--- FAIL: TestDeletionPreviewDoesNotPublishNewDiscoveryBeforeConfirmation (0.01s)
+    session_deletion_test.go:186: preview changed stored Run set [{false { 0 0  0 11111111111111111111111111111111 33333333333333333333333333333333 replacement 开发 0 agent.exe unknown <nil>} 2026-12-01 04:36:23.619768 +0000 UTC <nil> <nil>} {false { 0 0  0 11111111111111111111111111111111 22222222222222222222222222222222 asd_observed 开发 0 agent.exe unknown <nil>} 2026-12-01 04:36:23.618809 +0000 UTC <nil> <nil>}] <nil>
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/manager	0.700s
+FAIL

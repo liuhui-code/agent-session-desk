@@ -56,3 +56,5 @@ open_project = "W"
 适配时先搜索 `workspace_keys.go`、各模态事件及 `hotkey_windows.go`；不要只替换一处字符串。全局事件与终端输入不同，字母大小写可能代表不同动作。配置不能绕过原输入排空、身份核验及不确定结果不重试。
 
 连接行程序标签：CurrentProgram仅内部瞬态；Command仍为启动快照。勿从标签/消失推断就绪或完成，见[ADR-0061](adr/0061-observed-program-label.md)。
+
+2026-12-01 main 的[会话删除](SESSION_DELETION.md)：UI/Manager 先 PreviewSessionDeletion 再 DeleteSession，审阅绑定 scope／当前投影／Run 集合，运行目标先核验停止。SQLite v12 的 tombstone 不可被发现 Save 复活；逻辑 Session 从当前列表／恢复移除，凭据撤销，待办失效；HistoryRecord 新增可选 session_deleted，保留的历史／输出不授权重新恢复。不得将删除翻译为 rm/rmdir、项目清理或 Agent 自身历史删除；没有新增 Agent 传输协议或自动删除 CLI。真实 Windows／Agent 验证范围见[报告](testing/results/2026-12-01-session-deletion.md)。

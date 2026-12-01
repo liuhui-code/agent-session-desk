@@ -95,7 +95,7 @@ func (s *Store) RegisterRecovery(ctx context.Context, c session.AgentCredential,
 
 func (s *Store) latestRecoveryRun(ctx context.Context, q rowReader, id string) (session.Session, error) {
 	var v session.Session
-	err := q.QueryRowContext(ctx, `SELECT r.session_id,r.id,r.backend_id,coalesce(n.title,s.title),r.launch_command FROM runs r JOIN sessions s ON s.scope=r.scope AND s.id=r.session_id LEFT JOIN session_names n ON n.scope=s.scope AND n.session_id=s.id WHERE r.scope=? AND r.session_id=? ORDER BY r.recorded_ns DESC,r.id DESC LIMIT 1`, s.scope, id).Scan(&v.ID, &v.RunID, &v.BackendID, &v.Title, &v.Command)
+	err := q.QueryRowContext(ctx, `SELECT r.session_id,r.id,r.backend_id,coalesce(n.title,s.title),r.launch_command FROM runs r JOIN sessions s ON s.scope=r.scope AND s.id=r.session_id LEFT JOIN session_names n ON n.scope=s.scope AND n.session_id=s.id WHERE r.scope=? AND r.session_id=? AND NOT EXISTS(SELECT 1 FROM session_deletions d WHERE d.scope=r.scope AND d.session_id=r.session_id) ORDER BY r.recorded_ns DESC,r.id DESC LIMIT 1`, s.scope, id).Scan(&v.ID, &v.RunID, &v.BackendID, &v.Title, &v.Command)
 	return v, err
 }
 

@@ -1,0 +1,5 @@
+--- FAIL: TestDeletionRevokesAndRejectsFreshAgentBinding (0.01s)
+    session_deletion_test.go:92: deleted Session accepted a fresh credential
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/store	0.997s
+FAIL

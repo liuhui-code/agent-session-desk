@@ -676,3 +676,7 @@ Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上�
 2026-11-29 FL-015/016/017/020：用户授权发布 Alpha 3，完整 ZIP 的 Start.cmd 明确默认 Anya，CLI 转发及旧程序更新范围保持；版本标识更新为 0.1.0-alpha.3。准备、最终字节、实机和公开附件状态见[发布报告](testing/results/2026-11-29-alpha3-public-release.md)，不以构建或文档代替原生／整体接受。
 
 2026-11-29 Alpha 3 已公开：tag／产品提交 3835d84，六附件 API 与回下载／匿名下载字节一致；完整包 298 份负载校验和两次默认 Anya 空首开／退出 0 通过，Windows 定向 23／36 零 fail／skip，三控制任务与私有实例清理。CI 46223966735 的 Linux 与 Windows 原生阶段（官方后端 9 门禁）通过，后续旧资源驱动未等到 Tab 就绪，整体 failure／STAB-011 保留。精确边界见[报告](testing/results/2026-11-29-alpha3-public-release.md)，不提升长期资源、真实 Agent 或整体接受。
+
+2026-12-01 FL-003/004/011/012/013/018：按 [ADR-0079](adr/0079-reviewed-session-deletion.md)增加管理／历史 Delete、只读审阅与默认取消、运行目标 Stop and delete、身份／投影／Run 集合复验及 SQLite v12 tombstone。列表／Tab／恢复移除，凭据撤销及待办失效；原应用历史／输出保留并标 Deleted，不动项目／Agent 历史，失败不重放。TC-SESSION-013 仅规格转 ready，设计／执行基线不提升。实际本地测试与 Windows 未执行范围见[报告](testing/results/2026-12-01-session-deletion.md)，尚未发布。
+
+同日快捷键定位按用户最新要求完成代码分析：固定 UI／控制行、发布后端纯函数和 UV 解码探针分别验证，确认 S-Tab 编码兼容差异及普通 C-S-c 选择错误；Ctrl+C 按焦点／复制模式／信号路由给出条件性判断。不改变 Shift+Tab／Ctrl+C 的产品行为。[定位报告](testing/results/2026-12-01-keyboard-routing-diagnosis.md)保留 Windows 同 Agent 对照与删除原生验收为后续门槛，本轮不再等待测试机／Agent 命令，不能宣称现场确认或修复。

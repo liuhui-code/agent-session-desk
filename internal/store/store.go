@@ -98,7 +98,7 @@ func (s *Store) initialize(ctx context.Context) error {
 			return err
 		}
 		version = 3
-	} else if app != applicationID || (version < 1 || version > 11) {
+	} else if app != applicationID || (version < 1 || version > 12) {
 		return fmt.Errorf("unsupported metadata application/schema; file preserved")
 	}
 	var journal string
@@ -167,6 +167,14 @@ func (s *Store) initialize(ctx context.Context) error {
 		if _, err = tx.ExecContext(ctx, recoverySchema+" PRAGMA user_version=11;"); err != nil {
 			return err
 		}
+	}
+	if version <= 11 {
+		if _, err = tx.ExecContext(ctx, deletionSchema+" PRAGMA user_version=12;"); err != nil {
+			return err
+		}
+	}
+	if _, err = tx.ExecContext(ctx, deletionColumns); err != nil {
+		return err
 	}
 	for _, query := range recoveryQueries {
 		rows, e := tx.QueryContext(ctx, query)
@@ -267,6 +275,12 @@ func (s *Store) save(ctx context.Context, v session.Session, initialGroup string
 		}
 	}
 
+	if deleted, err := s.isDeleted(ctx, s.db, v.ID); err != nil {
+		return err
+	} else if deleted {
+		return ErrSessionDeleted
+	}
+
 	if found, err := s.matches(ctx, s.db, v); err != nil {
 		return err
 	} else if found && initialGroup == "" {
@@ -280,6 +294,11 @@ func (s *Store) save(ctx context.Context, v session.Session, initialGroup string
 		return err
 	}
 	defer tx.Rollback()
+	if deleted, err := s.isDeleted(ctx, tx, v.ID); err != nil {
+		return err
+	} else if deleted {
+		return ErrSessionDeleted
+	}
 	if initialGroup != "" {
 		var exists int
 		if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM groups WHERE scope=? AND id=?`, s.scope, initialGroup).Scan(&exists); err != nil {
@@ -322,7 +341,7 @@ func (s *Store) History(ctx context.Context, limit int) ([]Record, error) {
 	if limit < 1 || limit > 1000 {
 		return nil, fmt.Errorf("history limit must be 1–1000")
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT s.id,r.id,r.backend_id,COALESCE(n.title,s.title),r.launch_command,r.recorded_ns,r.stopped_ns,e.pane_id,e.source,e.observed_ns,COALESCE(n.revision,0),coalesce(g.group_id,''),coalesce(g.revision,0) FROM runs r JOIN sessions s ON s.scope=r.scope AND s.id=r.session_id LEFT JOIN pane_exits e ON e.scope=r.scope AND e.run_id=r.id LEFT JOIN session_names n ON n.scope=s.scope AND n.session_id=s.id LEFT JOIN session_groups g ON g.scope=s.scope AND g.session_id=s.id WHERE r.scope=? ORDER BY r.recorded_ns DESC,r.id DESC LIMIT ?`, s.scope, limit)
+	rows, err := s.db.QueryContext(ctx, `SELECT s.id,r.id,r.backend_id,COALESCE(n.title,s.title),r.launch_command,r.recorded_ns,r.stopped_ns,e.pane_id,e.source,e.observed_ns,COALESCE(n.revision,0),coalesce(g.group_id,''),coalesce(g.revision,0),EXISTS(SELECT 1 FROM session_deletions d WHERE d.scope=s.scope AND d.session_id=s.id) FROM runs r JOIN sessions s ON s.scope=r.scope AND s.id=r.session_id LEFT JOIN pane_exits e ON e.scope=r.scope AND e.run_id=r.id LEFT JOIN session_names n ON n.scope=s.scope AND n.session_id=s.id LEFT JOIN session_groups g ON g.scope=s.scope AND g.session_id=s.id WHERE r.scope=? ORDER BY r.recorded_ns DESC,r.id DESC LIMIT ?`, s.scope, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -333,7 +352,7 @@ func (s *Store) History(ctx context.Context, limit int) ([]Record, error) {
 		var at int64
 		var stopped, exitAt sql.NullInt64
 		var pane, source sql.NullString
-		if err = rows.Scan(&r.Session.ID, &r.Session.RunID, &r.Session.BackendID, &r.Session.Title, &r.Session.Command, &at, &stopped, &pane, &source, &exitAt, &r.Session.TitleRevision, &r.Session.GroupID, &r.Session.GroupRevision); err != nil {
+		if err = rows.Scan(&r.Session.ID, &r.Session.RunID, &r.Session.BackendID, &r.Session.Title, &r.Session.Command, &at, &stopped, &pane, &source, &exitAt, &r.Session.TitleRevision, &r.Session.GroupID, &r.Session.GroupRevision, &r.Deleted); err != nil {
 			return nil, err
 		}
 		if r.Session.GroupID == session.DefaultGroupID {

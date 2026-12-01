@@ -56,7 +56,7 @@ func TestMessageSchemaV5UpgradeBackupAndCapacity(t *testing.T) {
 		t.Fatal(e)
 	}
 	check, e := store.Check(ctx, path)
-	if e != nil || check.SchemaVersion != 11 {
+	if e != nil || check.SchemaVersion != 12 {
 		t.Fatalf("v6 integrity: %+v %v", check, e)
 	}
 	backup := filepath.Join(t.TempDir(), "backup.sqlite3")

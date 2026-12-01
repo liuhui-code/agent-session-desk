@@ -38,7 +38,7 @@ func TestContractAcceptsOnlyIdenticalStateFormatsAndCleanExactBuild(t *testing.T
 	}
 }
 func testContract() Contract {
-	return Contract{Protocol: 1, Tag: "v0.1.0-test", Platform: "windows/amd64", Revision: strings.Repeat("a", 40), Product: "asd-windows-amd64.exe", SHA256: strings.Repeat("c", 64), Size: 3, Compatibility: Compatibility{Metadata: 11, UI: 7, Launch: 1, Keybindings: 1, RecentDirs: 1, Recovery: 1, Runtime: map[string]string{"psmux.exe": strings.Repeat("d", 64), "conpty.dll": strings.Repeat("e", 64), "OpenConsole.exe": strings.Repeat("f", 64)}}}
+	return Contract{Protocol: 1, Tag: "v0.1.0-test", Platform: "windows/amd64", Revision: strings.Repeat("a", 40), Product: "asd-windows-amd64.exe", SHA256: strings.Repeat("c", 64), Size: 3, Compatibility: Compatibility{Metadata: 12, UI: 7, Launch: 1, Keybindings: 1, RecentDirs: 1, Recovery: 1, Runtime: map[string]string{"psmux.exe": strings.Repeat("d", 64), "conpty.dll": strings.Repeat("e", 64), "OpenConsole.exe": strings.Repeat("f", 64)}}}
 }
 
 func TestAmbiguousUpdateJSONIsRejected(t *testing.T) {

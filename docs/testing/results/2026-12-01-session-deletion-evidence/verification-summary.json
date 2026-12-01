@@ -1,0 +1,25 @@
+{
+  "scope": "Local Go tests; terminal doubles/net.Pipe, not native Windows or real Agent",
+  "passed_top_level": 18,
+  "passed_including_subtests": 25,
+  "failed": 0,
+  "skipped": 0,
+  "packages": {
+    "github.com/liuhui-code/agent-session-desk/internal/store": {
+      "top": 6,
+      "including_subtests": 6
+    },
+    "github.com/liuhui-code/agent-session-desk/internal/manager": {
+      "top": 4,
+      "including_subtests": 11
+    },
+    "github.com/liuhui-code/agent-session-desk/internal/terminal": {
+      "top": 1,
+      "including_subtests": 1
+    },
+    "github.com/liuhui-code/agent-session-desk/internal/ui": {
+      "top": 7,
+      "including_subtests": 7
+    }
+  }
+}

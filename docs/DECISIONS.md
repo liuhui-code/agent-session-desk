@@ -173,3 +173,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-11-24：[ADR-0039](adr/0039-launch-dialog-environment-overrides.md) 补齐通用新建表单的临时 Launch.Env，JSON KEY=value 数组、空白继承、字面值与既有后端守卫，原 TOML 只读。带覆盖的失败仅保留静态字段定位／通用摘要，不原文展示 stderr，未知 Session/Run 仍核对且不重试。[本地证据](testing/results/2026-11-24-launch-environment.md)不替代真实子进程／Windows 或整体接受。
 
 2026-11-27：[ADR-0056](adr/0056-bounded-attention-center-and-snooze.md) 复用有界快照，提供待办中心；SQLite v10 保存单项暂停及独立修订，无每项定时器。
+
+2026-12-01 用户要求会话删除和 Windows Agent 原生快捷键根因定位。删除按 [ADR-0079](adr/0079-reviewed-session-deletion.md)接受作用域内逻辑删除、默认取消、明确停止影响和只读历史／外部文件保留；metadata v12／兼容更新拒绝跨格式。停止与 SQL 不宣称原子，不确定结果先刷新、不得重放。[删除验证](testing/results/2026-12-01-session-deletion.md)与[快捷键定位](testing/results/2026-12-01-keyboard-routing-diagnosis.md)分别记录；快捷键尚未完成实机对照，不预先实施重绑或后端修复。

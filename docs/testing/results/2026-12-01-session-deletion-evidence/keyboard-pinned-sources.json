@@ -1,0 +1,28 @@
+{
+  "module_sources": {
+    "charm.land/bubbletea/v2@v2.1.2/tty_windows.go": "24835b590c48653ad2ca7ced02fb12beb6517684516039af8c8a566aef499517",
+    "charm.land/bubbletea/v2@v2.1.2/tty.go": "04585fc90e569d81e87741967edbbde6642342beb342a474383918bd226df1dc",
+    "charm.land/bubbletea/v2@v2.1.2/input.go": "29d670f3e9f050d8b93c7e49a0a913b448073b045c05ad726ec0a53094fda478",
+    "github.com/charmbracelet/ultraviolet@v0.0.0-20261008173134-6b8d4baf91b4/decoder.go": "6a4f2106ddc551c10471922e515cdc36b55d6c43bb2625623523ccd4e8895e52",
+    "github.com/charmbracelet/ultraviolet@v0.0.0-20261008173134-6b8d4baf91b4/terminal_reader_windows.go": "4022cce38469b8d610bcb9ee0e75c3b9d1721b30e3de67ce9bd8d2c9b1b61358",
+    "github.com/charmbracelet/ultraviolet@v0.0.0-20261008173134-6b8d4baf91b4/cancelreader_windows.go": "c3b643adb462d06248fbeed99ce00e243f9d7540704ddfc9ad2ccac0022ea38e"
+  },
+  "published_product_revision": "3835d8427d876b80212a1c5ec4fc931888dba36b",
+  "app_files": {
+    "internal/ui/workspace_input.go": {
+      "worktree_sha256": "71358d7e81e6bc0574c081c3a9a238994c3ecae27284320b1ec3fc80fa031dc5",
+      "published_sha256": "71358d7e81e6bc0574c081c3a9a238994c3ecae27284320b1ec3fc80fa031dc5",
+      "equal": true
+    },
+    "internal/terminal/input.go": {
+      "worktree_sha256": "133ba6e553523d834e4a363d2ea2b2ae1442b4cfd30fe16118cf50b9c07daca5",
+      "published_sha256": "133ba6e553523d834e4a363d2ea2b2ae1442b4cfd30fe16118cf50b9c07daca5",
+      "equal": true
+    },
+    "internal/backend/terminal.go": {
+      "worktree_sha256": "b1dd14fc8f3864587e42dc5e3464c0405d2f84490520cd2e02623fa4afe7462c",
+      "published_sha256": "b1dd14fc8f3864587e42dc5e3464c0405d2f84490520cd2e02623fa4afe7462c",
+      "equal": true
+    }
+  }
+}

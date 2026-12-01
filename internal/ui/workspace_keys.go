@@ -126,6 +126,11 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 		return m.beginAttentionCenter()
 	case "V":
 		return m.copyVisiblePane()
+	case "delete":
+		if v, ok := m.selected(); ok {
+			return m.beginSessionDeletion(v.ID)
+		}
+		return nil
 	case "d":
 		if m.sidebarGroupSelected() {
 			return m.beginGroupRemoval()

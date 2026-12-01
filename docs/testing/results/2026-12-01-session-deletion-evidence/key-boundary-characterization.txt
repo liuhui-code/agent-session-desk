@@ -1,0 +1,23 @@
+=== RUN   TestKeyboardFocusRoutingCharacterization
+    keyboard_routing_diagnostic_test.go:49: terminal focus: shift+tab -> key:S-Tab
+    keyboard_routing_diagnostic_test.go:49: terminal focus: ctrl+c -> key:C-c
+    keyboard_routing_diagnostic_test.go:49: terminal focus: ctrl+left -> key:C-Left
+    keyboard_routing_diagnostic_test.go:49: terminal focus: alt+b -> key:M-b
+    keyboard_routing_diagnostic_test.go:49: terminal focus: shift+enter -> key:S-Enter
+    keyboard_routing_diagnostic_test.go:49: terminal focus: ctrl+shift+c -> key:C-S-c
+    keyboard_routing_diagnostic_test.go:60: management focus: shift+tab -> no terminal write
+    keyboard_routing_diagnostic_test.go:63: management Ctrl+C was not isolated from terminal
+--- FAIL: TestKeyboardFocusRoutingCharacterization (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.706s
+=== RUN   TestNamedKeyboardControlWireCharacterization
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 S-Tab\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 C-c\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 C-Left\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 M-b\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 S-Enter\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 C-S-c\n"
+--- PASS: TestNamedKeyboardControlWireCharacterization (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	2.320s
+FAIL

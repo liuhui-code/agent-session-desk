@@ -13,7 +13,7 @@ import (
 // not merely change user_version and accidentally test a hybrid database.
 func removeRecoveryV11(t *testing.T, db *sql.DB) {
 	t.Helper()
-	if _, err := db.Exec(`DROP TABLE recovery_attempts; DROP TABLE recovery_profiles; DROP TABLE run_launches; ALTER TABLE runs DROP COLUMN launch_title; ALTER TABLE runs DROP COLUMN launch_command;`); err != nil {
+	if _, err := db.Exec(`DROP TABLE session_deletions; DROP TABLE recovery_attempts; DROP TABLE recovery_profiles; DROP TABLE run_launches; ALTER TABLE runs DROP COLUMN launch_title; ALTER TABLE runs DROP COLUMN launch_command;`); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -54,7 +54,7 @@ func TestRecoveryV10MigrationBackupAndRunSnapshot(t *testing.T) {
 	if e = db.Save(ctx, v); e != nil {
 		t.Fatal("snapshot migrated differently", e)
 	}
-	if check, e := store.Check(ctx, backup); e != nil || check.SchemaVersion != 11 {
+	if check, e := store.Check(ctx, backup); e != nil || check.SchemaVersion != 12 {
 		t.Fatal("v11 check", check, e)
 	}
 }

@@ -1,0 +1,19 @@
+ok  	github.com/liuhui-code/agent-session-desk/internal/store	16.527s
+--- FAIL: TestSwitchAndRollbackKeepCurrentMetadataAndOnePreviousProgram (0.05s)
+    engine_test.go:74: {    } metadata format/integrity check failed
+--- FAIL: TestInterruptedPreparationRequiresExplicitRepairWithoutReplay (0.05s)
+    engine_test.go:100: {old.exe  true false} <nil>
+--- FAIL: TestRepeatedUpdatesKeepThreeProgramSlotsAndPreviousRunnable (0.05s)
+    engine_test.go:129: 0 metadata format/integrity check failed
+--- FAIL: TestCommittedIntentRepairDoesNotReplayAProgram (0.09s)
+    engine_test.go:160: metadata format/integrity check failed
+--- FAIL: TestSwitchedManifestRetainsPowerShellUTF8Encoding (0.06s)
+    engine_test.go:241: metadata format/integrity check failed
+--- FAIL: TestRepairReleasesUncommittedProgramAndBackupSlots (0.09s)
+    engine_test.go:290: statat .asd-update/intent.json: no such file or directory
+--- FAIL: TestEntrypointFollowsApplyAndRollback (0.09s)
+    entrypoint_test.go:27: metadata format/integrity check failed
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/updater	2.203s
+ok  	github.com/liuhui-code/agent-session-desk/internal/manager	2.458s
+FAIL

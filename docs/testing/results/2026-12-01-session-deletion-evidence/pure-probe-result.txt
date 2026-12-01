@@ -1,0 +1,21 @@
+
+running 8 tests
+test backtab_has_a_native_tab_shift_record ... BTab bytes=1b 5b 5a; record=(VK_TAB=9, UChar=9, Shift=16)
+ok
+test ctrl_c_raw_byte_has_no_named_key_conversion ... C-c byte=03; named_key_record=None; native signal routing is not executed
+ok
+test ctrl_router_classification_and_reachability_are_conditional ... shell classification and console membership can select different Ctrl+C routes
+ok
+test explicit_win32_ctrl_c_record_keeps_vk_and_modifier_fields ... reference Ctrl+C records keep VK_C=67, UChar=3, Ctrl=8; parsing by ConPTY is not executed
+ok
+test generic_ctrl_selector_on_shifted_letter_selects_s ... C-S-c generic selector=S; Ctrl byte=13 (Ctrl+S), not 03
+ok
+test modified_left_keeps_control_in_the_native_record ... C-Left record=(VK_LEFT=37, UChar=0, Ctrl|Enhanced=264)
+ok
+test modified_tab_is_not_recognized_as_a_native_key_record ... S-Tab bytes=[1b, 5b, 39, 3b, 32, 7e]; named_key_record=None
+ok
+test windows_shift_and_alt_enter_share_the_same_convention ... S-Enter and M-Enter bytes=1b 0d; this encoding cannot distinguish them
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

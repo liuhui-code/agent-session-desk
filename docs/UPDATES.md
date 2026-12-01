@@ -1,5 +1,7 @@
 # 便携版更新与程序回退
 
+main 的[会话逻辑删除](SESSION_DELETION.md)将 metadata 升为 v12，当前公开 Alpha 3 为 v11。仅程序更新必须同格式，不能用上述旧包回退已迁移的数据库；应保留有效旧备份和原安装，关闭旧 UI 后再使用新构建。此切片尚未发布，不把修改 user_version 或清库当成迁移方式。
+
 [Alpha 3](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3)已公开，完整 ZIP 的 Start.cmd 默认 Anya。仅程序更新可获得角色功能，但不替换旧启动入口；正常退出 UI 后，原入口显式传入 `--pet --pet-style anya` 才按该角色启动。[本轮验证](testing/results/2026-11-29-alpha3-public-release.md)不关闭既有 Windows 公网下载超时 STAB-012。
 
 Alpha 2 提供按需 update CLI；U 继续查询公开发布。没有后台检查或常驻更新进程。决定见 [ADR-0070](adr/0070-explicit-portable-update-and-rollback.md)。
@@ -8,7 +10,7 @@ Alpha 2 提供按需 update CLI；U 继续查询公开发布。没有后台检�
 
 ## 适用范围
 
-仅原生 Windows amd64、已有 alpha.json 的受管理便携目录和固定 terminal-runtime。首次换到支持 update probe 的程序仍走人工交付；历史 Alpha ZIP 不会因此自动具有更新能力。当前程序和候选都须为可识别的干净构建，并声明相同 SQLite v11、UI v7、launch／keybindings／recent-dirs／Agent recovery v1 以及三份终端运行库哈希。
+仅原生 Windows amd64、已有 alpha.json 的受管理便携目录和固定 terminal-runtime。首次换到支持 update probe 的程序仍走人工交付；历史 Alpha ZIP 不会因此自动具有更新能力。当前程序和候选都须为可识别的干净构建，并声明相同 SQLite 格式（公开 Alpha 3 为 v11，main 删除切片为 v12）、UI v7、launch／keybindings／recent-dirs／Agent recovery v1 以及三份终端运行库哈希。
 
 本轮只更新程序 exe；涉及后端、外部资源、新依赖许可证集合或状态格式变化的发布，须完整打包并另行验证。更新只切换安装入口，保留数据库格式、启动模板、界面偏好与快捷键文件，保留 Run 与已接受输入，不把新进程启动当作恢复对话。SHA256 和 GitHub HTTPS 只提供本次传输／资产一致性，不等于代码签名或独立发行者认证。
 
@@ -70,3 +72,5 @@ intent 存在时不再 apply／rollback。repair 只核对旧／新入口完整�
 必须将这两个原始文件作为同一个公开本仓库 Release 的资产发布：`asd-windows-amd64.exe`、`asd-update.json`。发布不由 package 命令触发；现有 workflow 不会自动为本功能发布。下载端要求两资产均 uploaded，API digest 为 sha256；合同中的 tag／源 revision／大小／产品摘要必须与资产及实际 probe 一致。合同 protocol=1，platform=windows/amd64；字段以 internal/updater/contract.go 为准，不能靠手填虚假的兼容值越过检查。
 
 只允许 GitHub 的本仓库下载入口及明确的 GitHub 资产 CDN HTTPS 重定向，不附带账户、凭据或本地会话内容；超过三跳拒绝。规范 JSON 拒绝重复键、大小写别名、未知字段及不合法 typed 值。旧发布不会被补造更新声明，也不因本功能实现而获得完整 Windows／签名／许可／发布接受。
+
+main 的 v12 删除切片尚未发布，不能与 Alpha 3 的 v11 作仅程序互换；勿手改更新合同或数据库版本绕过校验。

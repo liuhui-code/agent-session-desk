@@ -1,0 +1,16 @@
+{
+  "at_utc": "2026-12-01T04:40:02.372187+00:00",
+  "command": [
+    "ssh",
+    "-o",
+    "ConnectTimeout=6",
+    "-o",
+    "BatchMode=yes",
+    "windows-pc",
+    "exit"
+  ],
+  "exit": 255,
+  "stderr": "ssh: connect to host <configured-Windows-host> port 22: Operation timed out\r\n",
+  "original_stderr_sha256": "9065d3ff0768e8db05eed519795513915a353ff550d24f14d1569c66fad897eb",
+  "windows_commands_executed": false
+}

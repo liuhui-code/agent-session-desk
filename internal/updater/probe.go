@@ -7,7 +7,7 @@ import (
 )
 
 func CurrentCompatibility() Compatibility {
-	return Compatibility{Metadata: 11, UI: 7, Launch: 1, Keybindings: 1, RecentDirs: 1, Recovery: 1, Runtime: backend.TerminalBundleFingerprints()}
+	return Compatibility{Metadata: 12, UI: 7, Launch: 1, Keybindings: 1, RecentDirs: 1, Recovery: 1, Runtime: backend.TerminalBundleFingerprints()}
 }
 func CurrentProbe() Probe {
 	p := Probe{Protocol: 1, Platform: runtime.GOOS + "/" + runtime.GOARCH, Compatibility: CurrentCompatibility()}

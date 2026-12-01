@@ -5,6 +5,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/liuhui-code/agent-session-desk/internal/keybindings"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 )
 
@@ -97,6 +98,18 @@ func (m *Model) historyResult(msg historyMsg) tea.Cmd {
 	return nil
 }
 func (m *Model) historyKey(key string) tea.Cmd {
+	if m.workspace != nil && !m.history.busy && m.history.err == nil && len(m.history.rows) > 0 {
+		for _, d := range keybindings.Definitions {
+			if d.Scope == "management" && d.Action == "delete_session" {
+				for _, k := range m.workspace.bindings.Keys(d) {
+					if key == k {
+						return m.beginSessionDeletion(m.history.rows[m.history.cursor].Session.ID)
+					}
+				}
+			}
+		}
+	}
+
 	if m.history.busy && key != "esc" && key != "h" {
 		return nil
 	}

@@ -20,7 +20,7 @@
 | [TC-SESSION-010](#tc-session-010) | 连续切换仅允许按需创建 attach 客户端 | P0 | M2 | 依据明确 |
 | [TC-SESSION-011](#tc-session-011) | 已退出会话归档保留可识别的历史 | P1 | M2 | 依据明确 |
 | [TC-SESSION-012](#tc-session-012) | 运行中会话归档遵守明确处置策略 | P1 | M2 | 待决策 |
-| [TC-SESSION-013](#tc-session-013) | 删除范围明确且不波及其他记录 | P2 | M2 | 待决策 |
+| [TC-SESSION-013](#tc-session-013) | 删除范围明确且不波及其他记录 | P2 | M2 | 依据明确 |
 | [TC-SESSION-014](#tc-session-014) | 并发重命名与过期列表操作不误作用于替代会话 | P0 | M2 | 依据明确 |
 | [TC-LIFE-001](#tc-life-001) | detach 后原任务继续运行 | P0 | M0 | 依据明确 |
 | [TC-LIFE-002](#tc-life-002) | 正常退出管理器保留终端后台 | P0 | M2 | 依据明确 |
@@ -557,29 +557,34 @@
 
 - 功能：[FL-004](../COVERAGE.md#fl-004)、[FL-011](../COVERAGE.md#fl-011)、[FL-013](../COVERAGE.md#fl-013)
 - 需求：[FR-03](../COVERAGE.md#fr-03)、[FR-10](../COVERAGE.md#fr-10)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0079](../../adr/0079-reviewed-session-deletion.md)
 - 优先级 / 阶段 / 层次：P2 / M2 / integration
 - 类型：functional、negative、recovery
 - 设计 / 执行：`designed / not_run`
-- 规范状态：待决策（`needs_decision`）
-- 待决依据：[TBD-ARCHIVE-DELETE](../BUDGETS_AND_DECISIONS.md)
+- 规范状态：依据明确（`ready`）
+- 待决依据：—
 - 环境：[ENV-WIN-BASE](../ENVIRONMENTS.md#env-win-base)
 - 夹具：[FX-PROCESS](../FIXTURES_AND_FAULTS.md#fx-process)、[FX-DATA](../FIXTURES_AND_FAULTS.md#fx-data)
 
 #### 前置条件
 
-- 仅在隔离目录建立 A、B 与共享引用记录；TBD-ARCHIVE-DELETE 已规定删除范围。
+- 仅在隔离目录建立 A、B 与项目文件／Agent 历史哨兵；采用 ADR-0079 的应用内逻辑删除与只读记录保留规则。
 
 #### 操作步骤
 
-1. 发起 A 的删除并先取消一次。
-2. 再次按已定规则删除，核对 A 的元数据、日志、运行以及 B 的数据。
+1. 在管理模式或历史列表使用可配置的 Delete 入口，核对完整名称、Session/最新 Run、程序、记录数与停止／保留影响，先按默认 Cancel。
+2. 对仍有后台终端的 A 明确确认 Stop and delete；再覆盖已确认停止且后端无终端的 A。
+3. 确认前改变名称／归属／Run 集合、制造同 Session 多终端或后端枚举失败；停止后注入 SQL／提交故障。
+4. 删除后核对列表、Tab、恢复拒绝、历史 Deleted 标记、输出记录及 B 的状态；重开数据库和 UI，并再次发布旧发现。
 
 #### 预期与不变量
 
-- 取消时元数据、日志和进程均不变。
-- 确认后的处置逐项匹配声明的范围，不把删除视图、记录和活 Run 混为一事。
-- B 及不属于 A 的文件不被删除；悬空引用按既定规则报告。
+- 默认取消及未完成／不可见预览不停止、不删除、不注入输入；终端焦点 Delete 保留原程序语义。
+- 仅核验后的唯一原终端可停止；停止与 SQL 非原子，停止成功但删除失败须保留停止证据并报告，不虚构回滚或自动重试。
+- 作用域内 tombstone、凭据撤销与待办失效事务提交；当前列表／恢复入口及关联 Tab 移除，原应用历史和有界输出只读保留。
+- 过期／ABA／多终端／未知后端／未决恢复拒绝；重复确认和迟到回执不能影响其他 Session 或恢复删除目标。
+- B、项目文件和 Agent 自身历史不变；持久 tombstone 阻止重启与旧发现使 A 复活。
+- status/execution 继续 designed/not_run；局部模型／数据库证据不冒充 Windows／真实 Agent 完整验收。
 
 #### 需要的证据
 

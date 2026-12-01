@@ -309,7 +309,7 @@ func TestAttentionV8MigrationAndScopeIsolation(t *testing.T) {
 	if _, err = other.Attention(ctx, e.ID); err == nil {
 		t.Fatal("cross-scope lookup")
 	}
-	if check, err := store.Check(ctx, path); err != nil || check.SchemaVersion != 11 {
+	if check, err := store.Check(ctx, path); err != nil || check.SchemaVersion != 12 {
 		t.Fatal("schema10 invalid", err)
 	}
 }

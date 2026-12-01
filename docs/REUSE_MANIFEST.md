@@ -168,3 +168,7 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 沿既有 MIT 派生 UI 实现单一侧栏、无框工作区及悬浮提示；删除可视 Tab 条与其拖动状态，未增加来源复制或依赖。Dark 颜色以用户本机 iTerm Default 的公开视觉参数为新输入，保留 Light 的既有来源及其他许可；参考配置仅含字体名／颜色，不含 iTerm 连接配置。用户个人 Meslo 字体只在其两台机器间复制和当前用户安装，未纳入 Git 或 Alpha ZIP，不能当作发行物许可审计完成。实际当前可用字体为Consolas10，同款Meslo未验收，见[报告](testing/results/2026-11-25-minimal-workspace.md)。
 
 2026-11-28 ADR-0072：发行候选新增微软官方 Windows Terminal v1.25.3131.0 x64 portable ZIP，SHA256 `273d6f1502eca1b5bd95c43f5d4d7ec72cc503df340102f8659717e5bead3437`，实际下载与 GitHub API digest 一致。完整二进制分发目录及原 NOTICE.html 随包保留，固定 tag 的 MIT 原文保存在 third_party/windows-terminal/LICENSE；没有将其源码迁入 Go 或安装其附带字体。继续沿用已有修改版 psmux／ConPTY 字节及相应源码／许可，其他 Go 模块集合由打包器比对实际构建信息，不因打包选择自动升级依赖。
+
+2026-12-01 ADR-0079：session_deletion.go／session_deletion_view.go 沿用既有 session_stop 派生的确认交互／布局，来源仍为 Agent Deck 80494e527393b7ead00da30018e6ee7e60e9d7a0 的 confirm_dialog.go（MIT）；新文件保留版权／来源，改为整 Session 审阅、默认取消、只读预览和停止／逻辑删除分阶段结果。未新增依赖或复制其他 Agent 实现；样式及提示分隔复用既有 design tokens。
+
+同日 `tools/experiments/keyboard-routing/` 仅作诊断，从 Alpha 3 固定源码归档逐字提取 psmux 七个纯函数及四个常量；未纳入产品运行时代码。MIT 版权沿用 third_party/psmux/LICENSE，归档／成员／函数摘要和行号保存于提取记录，见该目录 README。选择 Windows 纯编码分支不代表执行 Windows API 或接受后端更新。
