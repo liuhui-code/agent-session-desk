@@ -1,0 +1,5 @@
+--- FAIL: TestKeyboardRejectsLossyOrInjectableInput (0.00s)
+    keyboard_test.go:85: invalid input accepted: key="\xff" phase=0 mod=0 err=<nil>
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.598s
+FAIL

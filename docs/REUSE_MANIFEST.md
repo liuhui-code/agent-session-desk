@@ -178,3 +178,5 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 2026-12-01 ADR-0081：tools/experiments/terminal-stream/probe_backend_idle.py 从同一摘要固定的 Alpha 3 源码提取 is_read_retry（MIT）执行纯谓词，不运行后端循环；成员／函数摘要与原行号保留。POSIX PTY 合成子程序脚本为本项目独立诊断，不纳入产品或 Windows 兼容实现。
 
 2026-12-01 WezTerm 快捷键研究：官方 MIT release `20240203-110809-5046fc22`／commit `5046fc225992db6ba2ef8812743fadfdfe4b184a` 的选定归一／编码／GUI gate 函数及 match arms 原样提取到文档证据探针；API／类型 double 独立注明，原版权和完整 LICENSE 随存。34 个选读文件的不可变链接与 SHA256、逐片段位置及摘要见[研究证据](testing/results/2026-12-01-wezterm-keyboard-evidence/source-manifest.json)。没有迁入产品、完整终端运行时或新构建依赖，亦不据此接受 WezTerm 后端；方案与验证边界见[排查记录](testing/results/2026-12-01-wezterm-keyboard-comparison.md)。
+
+2026-12-01 ADR-0082：Go 逻辑键事件／操作选择为本项目独立适配，只参考上述 WezTerm 的职责边界，未移植其 Rust 编码器或新增依赖。`probe_control_handlers.py` 从同一固定 psmux MIT 归档原样提取命名分发 arms、Ctrl 映射和 DECCKM 函数；来源、片段 SHA／行号与完整许可见[实际报告](testing/results/2026-12-01-typed-terminal-keyboard.md)。宿主 wrapper／writer／mode 为 double，Windows cfg 分支未执行，不等同原生后端验证或接受更新。

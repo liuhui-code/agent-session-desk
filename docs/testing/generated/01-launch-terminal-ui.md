@@ -1684,7 +1684,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0082](../../adr/0082-typed-terminal-keyboard-routing.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：compatibility、boundary
 - 设计 / 执行：`designed / not_run`
@@ -1703,11 +1703,13 @@
 
 1. attach 到按键记录 fixture，发送方向键、Tab、Enter 和实际支持的功能键。
 2. detach 后在列表与表单发送相同键，比较两种模式下的接收者。
+3. 按 docs/TERMINAL_KEYBOARD.md 对照 Ctrl+标点／Space、Ctrl+Shift 字母、Alt+Shift、release／repeat、未知修饰；核对原 pane 目标和单次控制请求，分别记录本地与 Windows 结果。
 
 #### 预期与不变量
 
 - attach 中普通终端键只由目标处理，不同时触发会话导航/提交管理表单。
 - 管理模式中的导航键不泄漏到后台 agent；已保留的 detach 键明确显示并按约定处理。
+- 应用绑定／管理／模态消费后不再发终端；BTab 保持，逻辑字段到 FIFO 不丢失；固定后端不支持的组合明确拒绝。Ctrl+Shift 字母与 Ctrl+Space 不误成 Ctrl+S，不能以本地片段通过宣称现场 Ctrl+C 已修复。
 
 #### 需要的证据
 

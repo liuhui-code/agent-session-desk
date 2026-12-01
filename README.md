@@ -4,6 +4,8 @@ main 新增[应用内会话删除](docs/SESSION_DELETION.md)，尚未发布：�
 
 main 另修复终端 Shift+Tab 的 BackTab 转发，尚未发布；Ctrl+C 差异继续定位，原生验证仍待完成。[验证与排查记录](docs/testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)。
 
+main 另接入有界逻辑键事件与统一后端操作选择，补齐 Ctrl+标点、Ctrl+Space，修正 Ctrl+Shift 字母／Alt+Shift 被误读为 S；保留绑定、焦点与普通 Ctrl+C 路径。尚未发布，Windows Agent 待验，见[兼容矩阵](docs/TERMINAL_KEYBOARD.md)。
+
 main 另补充终端流的错误分类和完整帧检查，尚未发布；退出 Agent 后的现场断流原因仍待 Windows 对照。[排查与本地验证](docs/testing/results/2026-12-01-terminal-stream-after-agent.md)。
 
 Windows x64 [**v0.1.0-alpha.3 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3)：下载 ZIP，完整解压到新目录后双击 **Start.cmd**，默认显示 **Anya**。独立英文 Terminal、空工作区和固定启动入口已包含；CLI／UI 共用包内数据目录。[使用说明](docs/WINDOWS_PORTABLE.md) · [配置与 Agent 接入](docs/CONFIGURATION.md) · [实际发布验证](docs/testing/results/2026-11-29-alpha3-public-release.md)。

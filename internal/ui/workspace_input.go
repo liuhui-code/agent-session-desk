@@ -12,6 +12,7 @@ const workspaceInputCapacity = 64 // defensive input bound, not an agent queue
 
 type workspaceInput struct {
 	kind, text       string
+	key              terminal.KeyEvent
 	button           string
 	modifiers        uint8
 	width, height    int
@@ -28,11 +29,11 @@ type workspaceInputDone struct {
 
 func (m *Model) workspaceWrite(action workspaceInput) tea.Cmd {
 	w := m.workspace
-	if len(action.text) > terminal.MaxInputBytes {
+	if len(action.text) > terminal.MaxInputBytes || len(action.key.Text) > terminal.MaxInputBytes {
 		m.status = "Terminal input exceeds byte limit; not sent"
 		return nil
 	}
-	if (w.busy || w.transition == workspaceSwitch) && (action.kind == "text" || action.kind == "key" || action.kind == "paste") {
+	if (w.busy || w.transition == workspaceSwitch) && (action.kind == "text" || action.kind == "key" || action.kind == "key-event" || action.kind == "paste") {
 		if len(w.buffered) >= workspaceInputCapacity {
 			m.status = "Connecting input buffer full; input not sent"
 			return nil
@@ -83,6 +84,8 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 					err = conn.SendText(ctx, action.text)
 				case "key":
 					err = conn.SendKey(ctx, action.text)
+				case "key-event":
+					err = conn.SendKeyEvent(ctx, action.key)
 				case "paste":
 					err = conn.Paste(ctx, action.text)
 				case "resize":
@@ -130,44 +133,14 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 }
 
 func (m *Model) workspaceTerminalKey(msg tea.KeyPressMsg) tea.Cmd {
-	key := msg.Key()
-	// Pinned psmux encodes S-Tab as CSI 9;2~, which is not BackTab.
-	// BTab preserves Shift+Tab through its VT/native-key conversion paths.
-	if key.Code == tea.KeyTab && key.Mod & ^(tea.ModCapsLock|tea.ModNumLock|tea.ModScrollLock) == tea.ModShift {
-		return m.workspaceWrite(workspaceInput{kind: "key", text: "BTab"})
+	if len(msg.Text) > terminal.MaxInputBytes {
+		m.status = "Terminal input exceeds byte limit; not sent"
+		return nil
 	}
-	if key.Text != "" && key.Mod&(tea.ModCtrl|tea.ModAlt) == 0 {
-		return m.workspaceWrite(workspaceInput{kind: "text", text: key.Text})
-	}
-	names := map[rune]string{
-		tea.KeyEnter: "Enter", tea.KeyTab: "Tab", tea.KeyBackspace: "BSpace", tea.KeyEscape: "Escape",
-		tea.KeyLeft: "Left", tea.KeyRight: "Right", tea.KeyUp: "Up", tea.KeyDown: "Down",
-		tea.KeyHome: "Home", tea.KeyEnd: "End", tea.KeyPgUp: "PPage", tea.KeyPgDown: "NPage",
-		tea.KeyDelete: "DC", tea.KeyInsert: "IC",
-	}
-	name := names[key.Code]
-	if key.Code >= tea.KeyF1 && key.Code <= tea.KeyF12 {
-		name = fmt.Sprintf("F%d", key.Code-tea.KeyF1+1)
-	}
-	if name == "" && key.Code >= 'a' && key.Code <= 'z' {
-		name = string(key.Code)
-	}
-	if name == "" && key.Code >= '0' && key.Code <= '9' {
-		name = string(key.Code)
-	}
-	if name == "" {
+	event := workspaceKeyEvent(msg.Key())
+	if _, err := terminal.EncodeKey(event); err != nil {
 		m.status = "Key combination unsupported; not sent"
 		return nil
 	}
-	prefix := ""
-	if key.Mod&tea.ModCtrl != 0 {
-		prefix += "C-"
-	}
-	if key.Mod&tea.ModAlt != 0 {
-		prefix += "M-"
-	}
-	if key.Mod&tea.ModShift != 0 {
-		prefix += "S-"
-	}
-	return m.workspaceWrite(workspaceInput{kind: "key", text: prefix + name})
+	return m.workspaceWrite(workspaceInput{kind: "key-event", key: event})
 }

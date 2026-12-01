@@ -69,7 +69,7 @@ func (c *PSMux) Resize(ctx context.Context, width, height int) error {
 }
 
 // Named keys are converted by psmux using the target program's terminal modes.
-var keyName = regexp.MustCompile(`^(?:C-|M-|S-)*(?:[a-zA-Z0-9]|Enter|BSpace|Tab|BTab|Escape|Left|Right|Up|Down|Home|End|PPage|NPage|DC|IC|F[1-9]|F1[0-2])$`)
+var keyName = regexp.MustCompile(`^(?:C-|M-|S-)*(?:[a-zA-Z0-9@\[\]\\^_/?-]|Space|Enter|BSpace|Tab|BTab|Escape|Left|Right|Up|Down|Home|End|PPage|NPage|DC|IC|F[1-9]|F1[0-2])$`)
 
 func (c *PSMux) SendKey(ctx context.Context, name string) error {
 	if len(name) > 64 || !keyName.MatchString(name) {

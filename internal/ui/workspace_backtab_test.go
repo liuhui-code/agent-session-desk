@@ -49,7 +49,7 @@ func (s *keyboardWireService) OpenTerminal(ctx context.Context, v session.Sessio
 			if err != nil {
 				return
 			}
-			if strings.HasPrefix(line, "send-keys ") {
+			if strings.HasPrefix(line, "send-keys ") || strings.HasPrefix(line, "send-key ") {
 				select {
 				case s.lines <- line:
 				case <-ctx.Done():
@@ -58,7 +58,11 @@ func (s *keyboardWireService) OpenTerminal(ctx context.Context, v session.Sessio
 			}
 		}
 	}()
-	return terminal.OpenPSMux(ctx, client, terminal.PSMuxOptions{Key: "synthetic", Session: v.BackendID, Pane: 7, Width: w, Height: h})
+	live, err := terminal.OpenPSMux(ctx, client, terminal.PSMuxOptions{Key: "synthetic", Session: v.BackendID, Pane: 7, Width: w, Height: h})
+	if err != nil {
+		return nil, err // Do not return a typed nil Connection during cancellation.
+	}
+	return live, nil
 }
 
 func TestWorkspaceBackTabControlWireAndFixedCodec(t *testing.T) {

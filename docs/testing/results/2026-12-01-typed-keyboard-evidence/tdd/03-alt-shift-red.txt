@@ -1,0 +1,5 @@
+--- FAIL: TestKeyboardAltShiftUsesActualCharacter (0.00s)
+    keyboard_test.go:21: {Key:b Text: ShiftedCode:66 BaseCode:0 Mod:3 Phase:0} -> {Text: Name:M-S-b Native:false} <nil>, want "M-B"
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	0.644s
+FAIL

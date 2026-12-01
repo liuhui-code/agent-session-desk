@@ -1,0 +1,9 @@
+--- FAIL: TestWorkspaceOversizedInputIsRefusedBeforeQueueing (0.00s)
+    workspace_test.go:331: oversized input was not refused at the UI boundary
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	9.073s
+--- FAIL: TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit (0.00s)
+    stream_tcp_test.go:21: listen tcp 127.0.0.1:0: bind: operation not permitted
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	4.279s
+FAIL

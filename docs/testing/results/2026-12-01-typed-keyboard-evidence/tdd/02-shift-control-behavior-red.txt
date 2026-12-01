@@ -1,0 +1,5 @@
+--- FAIL: TestWorkspaceKeyboardShiftControlUsesSingleKeyHandler (0.00s)
+    workspace_keyboard_event_test.go:39: Ctrl+Shift+C must not use the fixed generic Ctrl arm (which emits Ctrl+S): "send-keys -t %7 C-S-c\n"
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.785s
+FAIL

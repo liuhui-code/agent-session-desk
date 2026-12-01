@@ -1,0 +1,5 @@
+--- FAIL: TestKeyboardSpaceIsNotTheLetterS (0.00s)
+    keyboard_test.go:38: Ctrl+Space must use the actual case-sensitive single-key arm: {Text: Name:C-Space Native:false} <nil>
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	0.648s
+FAIL

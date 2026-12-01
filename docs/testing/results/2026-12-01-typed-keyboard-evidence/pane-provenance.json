@@ -1,0 +1,101 @@
+{
+  "archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "windows_api_executed": false,
+  "windows_cfg": "pure encoding branches only; host executable",
+  "functions": [
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "function": "parse_modified_special_key",
+      "line": 1941,
+      "function_sha256": "0890dff6d4ecca1c5f598b9dba5d20019bb23773eb84368604954b64201ad265"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "function": "encode_fkey",
+      "line": 2042,
+      "function_sha256": "ca8669a92cc3f03ea304923ac5929b0b312383f88cf4420eb4b19e2f0ad67734"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "function": "ctrl_char_send_keys_byte",
+      "line": 2087,
+      "function_sha256": "d13e3820d86c309636c255bc953b02275b91fec6eae6b3aafc532f9d806f06d1"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "function": "win32_input_key_seq",
+      "line": 2319,
+      "function_sha256": "2436f6e78af1643b7603a44cc6c62fa48cbf91a37460de983a632a97fd349c40"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "function": "named_key_record",
+      "line": 2449,
+      "function_sha256": "5e96c0f061bcb50b41e209724a0c87e1582279e2aa93678494ac77bb8abf202f"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "function": "write_named_key_as_record",
+      "line": 2570,
+      "function_sha256": "bba4a0ee74fa8f7687f2b3aa0ad2b673c7db408001744288c8ef9c970dd1fd1a"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "function": "write_pane_input",
+      "line": 2610,
+      "function_sha256": "e7b4110b551e365977fdc7ab8976b066d8f74d8b8099b79422eaddb637090373"
+    },
+    {
+      "member": "psmux-alpha.1/src/platform.rs",
+      "member_sha256": "9cc1d7603fad87e7877b29e085d91af86fa039b128b2ec6741f0ea09a62f6185",
+      "function": "is_shell_exe",
+      "line": 4732,
+      "function_sha256": "29648352644a5ab2cfd95b7989d19c2dcec6542b6027a712e92726b7c661ce2a"
+    },
+    {
+      "member": "psmux-alpha.1/src/platform.rs",
+      "member_sha256": "9cc1d7603fad87e7877b29e085d91af86fa039b128b2ec6741f0ea09a62f6185",
+      "function": "is_system_exe",
+      "line": 4349,
+      "function_sha256": "c77e96a0a00fb61d3c7d72f6a09bb44df6d010cbbd161cfb256459e964caaeb8"
+    },
+    {
+      "member": "psmux-alpha.1/src/platform.rs",
+      "member_sha256": "9cc1d7603fad87e7877b29e085d91af86fa039b128b2ec6741f0ea09a62f6185",
+      "function": "broadcast_can_reach_foreground",
+      "line": 5159,
+      "function_sha256": "db854daa0849289d31a1b7dd55a6c8cd9f3ec42593984e3115187a77a7a98b62"
+    }
+  ],
+  "dispatch": {
+    "member": "psmux-alpha.1/src/server/mod.rs",
+    "sha256": "ae4cc7ed52f54a05472ceb2deaf76b577dbe4833a28f20e8aafc365ab5c07b8e",
+    "arms": {
+      "BTab": {
+        "literal": "\"\\x1b[Z\"",
+        "line": 4350
+      },
+      "Tab": {
+        "literal": "\"\\t\"",
+        "line": 4349
+      }
+    }
+  },
+  "process_tree": {
+    "member": "psmux-alpha.1/src/platform.rs",
+    "line": 3147,
+    "sha256": "6ec615e33c9408b5f531122e4f9f64e329a7cc5bb53346dd1f383381b742b358"
+  },
+  "probe_sha256": "98d8b8267405b7e4fbcfc6b583579d2000f69de188147c64e95cb8d117e5828a",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "build_exit": 0,
+  "test_exit": 0,
+  "fixture_verified": true
+}

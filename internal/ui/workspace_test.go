@@ -126,6 +126,19 @@ func (s *workspaceStream) SendText(ctx context.Context, text string) error {
 func (s *workspaceStream) SendKey(ctx context.Context, key string) error {
 	return s.record(ctx, "key:"+key)
 }
+func (s *workspaceStream) SendKeyEvent(ctx context.Context, e terminal.KeyEvent) error {
+	plan, err := terminal.EncodeKey(e)
+	if err != nil {
+		return err
+	}
+	if plan.Name != "" {
+		return s.SendKey(ctx, plan.Name)
+	}
+	if plan.Text != "" {
+		return s.SendText(ctx, plan.Text)
+	}
+	return nil
+}
 func (s *workspaceStream) Paste(ctx context.Context, text string) error {
 	return s.record(ctx, "paste:"+text)
 }

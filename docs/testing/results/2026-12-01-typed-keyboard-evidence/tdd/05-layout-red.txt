@@ -1,0 +1,5 @@
+--- FAIL: TestKeyboardDoesNotGuessShiftedPunctuationLayout (0.00s)
+    keyboard_test.go:91: Shift+1 without text/layout information became a bare digit: <nil>
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	0.649s
+FAIL

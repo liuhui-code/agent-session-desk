@@ -1,0 +1,61 @@
+{
+  "archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "parts": [
+    {
+      "member": "psmux-alpha.1/src/server/mod.rs",
+      "member_sha256": "ae4cc7ed52f54a05472ceb2deaf76b577dbe4833a28f20e8aafc365ab5c07b8e",
+      "line": 4427,
+      "part_sha256": "b57a6ee558417335618ecab8cc26e6f702c5d120ed2e0f04fd3ce9cf42facc16"
+    },
+    {
+      "member": "psmux-alpha.1/src/server/mod.rs",
+      "member_sha256": "ae4cc7ed52f54a05472ceb2deaf76b577dbe4833a28f20e8aafc365ab5c07b8e",
+      "line": 4443,
+      "part_sha256": "0939338fc01128513b3d4cab7c478e104558d79c9a2bec6203a32a3a4810d7d1"
+    },
+    {
+      "member": "psmux-alpha.1/src/server/mod.rs",
+      "member_sha256": "ae4cc7ed52f54a05472ceb2deaf76b577dbe4833a28f20e8aafc365ab5c07b8e",
+      "line": 4510,
+      "part_sha256": "b947de7b774c760aa3cd53429cc0e8381d52490a744bcd9d5bb4a8ac1d486dd5"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "line": 4252,
+      "part_sha256": "f10a0b7849edbac3fe3aabd54f8fa73debd2227340b0704de2c4ea83dca5f291"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "line": 4329,
+      "part_sha256": "212032017d6441fc429ba1cb8ad79a6af60521df086ad88c2cec4d618dd1eb38"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "line": 4194,
+      "part_sha256": "de008be1917bca1cdda56ce7fcf3689b65568927cbe794bf937ae7874f17da33"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "function": "ctrl_char_send_keys_byte",
+      "line": 2087,
+      "part_sha256": "d13e3820d86c309636c255bc953b02275b91fec6eae6b3aafc532f9d806f06d1"
+    },
+    {
+      "member": "psmux-alpha.1/src/input.rs",
+      "member_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd",
+      "function": "csi_cursor_to_ss3",
+      "line": 2263,
+      "part_sha256": "e318a31c01c5ef36914513ba255eea638bb2c2efec51999fc5263948c3b51c0f"
+    }
+  ],
+  "probe_sha256": "8e4e02f17c7ea14903ef6f15050ae1d6bbc0b5c35d9cb9a2a528fd8efe50ce9b",
+  "build_exit": 1,
+  "test_exit": null,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "windows_api_executed": false,
+  "scope": "Exact selected arms/functions; non-Windows host cfg, API doubles, not a server/ConPTY"
+}

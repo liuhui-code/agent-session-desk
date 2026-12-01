@@ -8,6 +8,7 @@ type Connection interface {
 	Next(context.Context) (Screen, error)
 	SendText(context.Context, string) error
 	SendKey(context.Context, string) error
+	SendKeyEvent(context.Context, KeyEvent) error
 	Paste(context.Context, string) error
 	Resize(context.Context, int, int) error
 	Refresh(context.Context) error
