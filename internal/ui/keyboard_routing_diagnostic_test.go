@@ -32,7 +32,10 @@ func TestKeyboardFocusRoutingCharacterization(t *testing.T) {
 		msg  tea.KeyPressMsg
 		want string
 	}{
-		{tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift}, "key:S-Tab"},
+		{tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift}, "key:BTab"},
+		{tea.KeyPressMsg{Code: tea.KeyTab}, "key:Tab"},
+		{tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift | tea.ModCapsLock | tea.ModNumLock}, "key:BTab"},
+		{tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModCtrl | tea.ModShift}, "key:C-S-Tab"},
 		{tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}, "key:C-c"},
 		{tea.KeyPressMsg{Code: tea.KeyLeft, Mod: tea.ModCtrl}, "key:C-Left"},
 		{tea.KeyPressMsg{Code: 'b', Mod: tea.ModAlt}, "key:M-b"},
@@ -54,10 +57,11 @@ func TestKeyboardFocusRoutingCharacterization(t *testing.T) {
 		t.Fatal("focus did not switch")
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift})
+	h.send(tea.KeyPressMsg{Code: tea.KeyTab})
 	if len(keys()) != len(cases) || h.m.closed {
-		t.Fatal("management Shift+Tab reached Agent or quit")
+		t.Fatal("management Tab/Shift+Tab reached Agent or quit")
 	}
-	t.Log("management focus: shift+tab -> no terminal write")
+	t.Log("management focus: tab / shift+tab -> no terminal write")
 	h.send(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
 	h.until(func() bool { return h.m.closed })
 	if len(keys()) != len(cases) {

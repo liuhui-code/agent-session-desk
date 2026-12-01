@@ -1,0 +1,15 @@
+=== RUN   TestKeyboardFocusRoutingCharacterization
+    keyboard_routing_diagnostic_test.go:52: terminal focus: shift+tab -> key:BTab
+    keyboard_routing_diagnostic_test.go:52: terminal focus: tab -> key:Tab
+    keyboard_routing_diagnostic_test.go:52: terminal focus: shift+tab -> key:BTab
+    keyboard_routing_diagnostic_test.go:52: terminal focus: ctrl+shift+tab -> key:C-S-Tab
+    keyboard_routing_diagnostic_test.go:52: terminal focus: ctrl+c -> key:C-c
+    keyboard_routing_diagnostic_test.go:52: terminal focus: ctrl+left -> key:C-Left
+    keyboard_routing_diagnostic_test.go:52: terminal focus: alt+b -> key:M-b
+    keyboard_routing_diagnostic_test.go:52: terminal focus: shift+enter -> key:S-Enter
+    keyboard_routing_diagnostic_test.go:52: terminal focus: ctrl+shift+c -> key:C-S-c
+    keyboard_routing_diagnostic_test.go:64: management focus: tab / shift+tab -> no terminal write
+    keyboard_routing_diagnostic_test.go:70: management focus: ctrl+c -> app quit, no terminal write
+--- PASS: TestKeyboardFocusRoutingCharacterization (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	0.794s

@@ -1,0 +1,29 @@
+// Host-only API doubles for exact write_pane_input/write_named_key_as_record.
+// No signal router, console API, ConPTY, process, or global mode is executed.
+mod types {
+    pub struct Pane {
+        pub writer: std::io::Cursor<Vec<u8>>,
+        pub win32_input_latched: bool,
+        pub child_pid: Option<u32>,
+        pub vti: bool,
+    }
+}
+mod window_ops {
+    pub fn pane_reads_vt_bytes(p: &mut crate::types::Pane) -> bool { p.vti }
+}
+mod platform {
+    pub mod mouse_inject {
+        // Scan code 15 is a synthetic Tab reference, not an OS query result.
+        pub fn vk_to_scan(vk: u16) -> u16 { if vk == 9 { 15 } else { 0 } }
+    }
+}
+mod debug_log {
+    pub fn input_log(_: &str, _: &str) {}
+}
+fn pane(vti: bool, latched: bool) -> types::Pane {
+    types::Pane { writer: std::io::Cursor::new(Vec::new()), win32_input_latched: latched,
+                  child_pid: Some(100), vti }
+}
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}

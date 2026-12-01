@@ -1646,7 +1646,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0080](../../adr/0080-terminal-backtab-and-interrupt-evidence.md)
 - 优先级 / 阶段 / 层次：P0 / M1 / windows_e2e
 - 类型：functional、state
 - 设计 / 执行：`designed / not_run`
@@ -1662,13 +1662,15 @@
 
 #### 操作步骤
 
-1. 在 A 运行可中断任务，B 输出后台计数；attach A 并按 Ctrl+C。
-2. 观察 A 的控制事件、B 计数及管理器是否仍可返回。
+1. 同一 Agent、版本和合成 cwd，在原生终端直跑与应用内终端焦点分别运行可取消任务；A 为当前目标、B 输出独立计数，分别记录直接启动 Agent 和 shell 内输入 Agent 命令。
+2. 每次只按一次 Ctrl+C 并覆盖重复按键；观察 root/Agent PID 与创建时间、前台分类、console membership、处理模式、控制行、信号结果、原始字节及 Agent 读取；管理焦点另列，不代答任何授权。
+3. 保留辅助 attach 对照，记录宿主选区／复制模式作为变量；核对 A、B、shell 和管理器生命周期，不把这些变量当既定原因。
 
 #### 预期与不变量
 
 - Ctrl+C 按目标终端行为送达 A，不误终止 B、所有 server 或管理器本身。
 - 目标忽略或处理 Ctrl+C 的行为按实证展示，不将“按过键”当成已停止。
+- 控制行写成功不冒充 Agent 收到；未证明实际递送条件时，不重复发送中断、不降级为强杀，不以合成进程树反例声称现场根因。
 
 #### 需要的证据
 

@@ -57,3 +57,72 @@ fn explicit_win32_ctrl_c_record_keeps_vk_and_modifier_fields() {
     assert_eq!(record, "\x1b[67;46;3;1;8;1_\x1b[67;46;3;0;8;1_");
     println!("reference Ctrl+C records keep VK_C=67, UChar=3, Ctrl=8; parsing by ConPTY is not executed");
 }
+
+#[test]
+fn fixed_dispatch_and_pane_writes_preserve_backtab_and_plain_tab() {
+    assert_eq!(SENDKEYS_BTAB.as_bytes(), b"\x1b[Z");
+    assert_eq!(SENDKEYS_TAB.as_bytes(), b"\t");
+    for (name, bytes) in [("BTab", SENDKEYS_BTAB), ("Tab", SENDKEYS_TAB)] {
+        let mut native = pane(false, false);
+        let mut vt = pane(true, false);
+        write_pane_input(&mut native, bytes.as_bytes());
+        write_pane_input(&mut vt, bytes.as_bytes());
+        assert_eq!(native.writer.get_ref(), bytes.as_bytes());
+        if name == "BTab" {
+            assert_eq!(vt.writer.get_ref(), win32_input_key_seq(9, 15, 9, SHIFT_PRESSED).as_bytes());
+            assert!(vt.win32_input_latched);
+        } else {
+            assert_eq!(vt.writer.get_ref(), b"\t");
+            assert!(!vt.win32_input_latched);
+        }
+        println!("KEY_ENCODING {} {} {}", name, hex(native.writer.get_ref()), hex(vt.writer.get_ref()));
+    }
+}
+#[test]
+fn ctrl_c_remains_one_raw_byte_after_pane_writer_in_each_mode() {
+    for vti in [false, true] {
+        for latched in [false, true] {
+            let mut p = pane(vti, latched);
+            write_pane_input(&mut p, &[ctrl_char_send_keys_byte('c').unwrap()]);
+            assert_eq!(p.writer.get_ref(), b"\x03");
+            println!("Ctrl+C pane boundary vti={vti} latched={latched}: exactly 03; signal router/API not executed");
+        }
+    }
+    println!("KEY_ENCODING C-c 03 03");
+}
+fn leaf<'a>(rows: &'a [(u32, u32, String)], times: &[(u32, Option<u64>)]) -> Option<&'a (u32, u32, String)> {
+    proc_tree::deepest_genuine_descendant(rows, 100, &mut |p| times.iter().find(|r| r.0 == p).and_then(|r| r.1),
+                                         &|r| !is_system_exe(&r.2))
+}
+#[test]
+fn nested_shell_wrappers_resolve_to_non_shell_agent() {
+    let rows = vec![(100, 1, "powershell.exe".into()), (200, 100, "cmd.exe".into()),
+                    (300, 200, "node.exe".into())];
+    let result = leaf(&rows, &[(100,Some(10)),(200,Some(20)),(300,Some(30))]).unwrap();
+    assert_eq!(result.0, 300);
+    assert!(!is_shell_exe(&result.2));
+    println!("synthetic powershell -> cmd -> node: leaf=300 non-shell; root shell is not automatically foreground");
+}
+#[test]
+fn highest_pid_sibling_can_replace_actual_agent_in_attribution() {
+    let rows = vec![(100, 1, "powershell.exe".into()), (200, 100, "custom-agent.exe".into()),
+                    (900, 100, "pwsh.exe".into())];
+    // The Agent is newer, but psmux orders siblings by PID, not creation time.
+    let result = leaf(&rows, &[(100,Some(10)),(200,Some(50)),(900,Some(20))]).unwrap();
+    assert_eq!(result.0, 900);
+    assert!(is_shell_exe(&result.2));
+    println!("synthetic stable sibling tree: highest PID shell wins over newer Agent; this is not an observed Windows tree");
+}
+#[test]
+fn unknown_creation_rejects_agent_edge_instead_of_trusting_pid() {
+    let rows = vec![(100, 1, "powershell.exe".into()), (200, 100, "custom-agent.exe".into())];
+    assert!(leaf(&rows, &[(100,Some(10)),(200,None)]).is_none());
+    println!("synthetic unreadable child creation time: no descendant; caller's root fallback may classify shell");
+}
+#[test]
+fn pid_reuse_does_not_adopt_older_unrelated_agent() {
+    let rows = vec![(100, 1, "powershell.exe".into()), (200, 100, "unrelated-agent.exe".into())];
+    assert!(leaf(&rows, &[(100,Some(50)),(200,Some(10))]).is_none());
+    assert!(!broadcast_can_reach_foreground(100, Some(300), &[100,200]));
+    println!("synthetic PID reuse rejected and absent console leaf cannot receive this broadcast");
+}

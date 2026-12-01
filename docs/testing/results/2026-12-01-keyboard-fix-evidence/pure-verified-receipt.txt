@@ -1,0 +1,29 @@
+{
+  "archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "windows_api_executed": false,
+  "windows_cfg": "pure encoding branches only; host executable",
+  "dispatch": {
+    "member": "psmux-alpha.1/src/server/mod.rs",
+    "sha256": "ae4cc7ed52f54a05472ceb2deaf76b577dbe4833a28f20e8aafc365ab5c07b8e",
+    "arms": {
+      "BTab": {
+        "literal": "\"\\x1b[Z\"",
+        "line": 4350
+      },
+      "Tab": {
+        "literal": "\"\\t\"",
+        "line": 4349
+      }
+    }
+  },
+  "process_tree": {
+    "member": "psmux-alpha.1/src/platform.rs",
+    "line": 3147,
+    "sha256": "6ec615e33c9408b5f531122e4f9f64e329a7cc5bb53346dd1f383381b742b358"
+  },
+  "probe_sha256": "98d8b8267405b7e4fbcfc6b583579d2000f69de188147c64e95cb8d117e5828a",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "build_exit": 0,
+  "test_exit": 0,
+  "fixture_verified": true
+}

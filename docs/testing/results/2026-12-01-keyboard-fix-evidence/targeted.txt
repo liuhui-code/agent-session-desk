@@ -1,0 +1,51 @@
+=== RUN   TestFixedInputDecoderCharacterization
+    keyboard_decoder_diagnostic_test.go:40: host backtab hex=1b5b5a -> shift+tab code=9 mod=1 text=""
+    keyboard_decoder_diagnostic_test.go:40: host ctrl-c hex=03 -> ctrl+c code=99 mod=4 text=""
+    keyboard_decoder_diagnostic_test.go:40: host ctrl-left hex=1b5b313b3544 -> ctrl+left code=1114116 mod=4 text=""
+    keyboard_decoder_diagnostic_test.go:40: host alt-b hex=1b62 -> alt+b code=98 mod=2 text=""
+    keyboard_decoder_diagnostic_test.go:33: psmux modified tab hex=1b5b393b327e -> uv.UnknownCsiEvent "\x1b[9;2~"
+    keyboard_decoder_diagnostic_test.go:40: psmux shift-enter hex=1b0d -> alt+enter code=13 mod=2 text=""
+    keyboard_decoder_diagnostic_test.go:40: win32 shift-tab down hex=1b5b393b31353b393b313b31363b315f -> shift+tab code=9 mod=1 text=""
+    keyboard_decoder_diagnostic_test.go:40: win32 ctrl-c down hex=1b5b36373b34363b333b313b383b315f -> ctrl+c code=99 mod=4 text=""
+--- PASS: TestFixedInputDecoderCharacterization (0.00s)
+=== RUN   TestKeyboardFocusRoutingCharacterization
+    keyboard_routing_diagnostic_test.go:52: terminal focus: shift+tab -> key:BTab
+    keyboard_routing_diagnostic_test.go:52: terminal focus: tab -> key:Tab
+    keyboard_routing_diagnostic_test.go:52: terminal focus: shift+tab -> key:BTab
+    keyboard_routing_diagnostic_test.go:52: terminal focus: ctrl+shift+tab -> key:C-S-Tab
+    keyboard_routing_diagnostic_test.go:52: terminal focus: ctrl+c -> key:C-c
+    keyboard_routing_diagnostic_test.go:52: terminal focus: ctrl+left -> key:C-Left
+    keyboard_routing_diagnostic_test.go:52: terminal focus: alt+b -> key:M-b
+    keyboard_routing_diagnostic_test.go:52: terminal focus: shift+enter -> key:S-Enter
+    keyboard_routing_diagnostic_test.go:52: terminal focus: ctrl+shift+c -> key:C-S-c
+    keyboard_routing_diagnostic_test.go:64: management focus: tab / shift+tab -> no terminal write
+    keyboard_routing_diagnostic_test.go:70: management focus: ctrl+c -> app quit, no terminal write
+--- PASS: TestKeyboardFocusRoutingCharacterization (0.00s)
+=== RUN   TestWorkspaceBackTabControlWireAndFixedCodec
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 BTab" fixed codec=1b5b5a -> shift+tab
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 BTab" fixed codec=1b5b393b31353b393b313b31363b315f1b5b393b31353b393b303b31363b315f -> shift+tab
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 Tab" fixed codec=09 -> tab
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 Tab" fixed codec=09 -> tab
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:124: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+--- PASS: TestWorkspaceBackTabControlWireAndFixedCodec (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	1.420s
+=== RUN   TestNamedKeyboardControlWireCharacterization
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 S-Tab\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 C-c\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 C-Left\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 M-b\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 S-Enter\n"
+    keyboard_routing_diagnostic_test.go:54: control wire: "send-keys -t %7 C-S-c\n"
+--- PASS: TestNamedKeyboardControlWireCharacterization (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	2.021s
+=== RUN   TestStartPreservesCommandBoundaryAndPrivateMetadata
+--- PASS: TestStartPreservesCommandBoundaryAndPrivateMetadata (0.07s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/backend	0.705s

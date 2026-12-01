@@ -1,0 +1,8 @@
+=== RUN   TestWorkspaceBackTabControlWireAndFixedCodec
+    workspace_backtab_test.go:123: actual wire="send-keys -t %7 BTab" fixed codec=1b5b5a -> shift+tab
+    workspace_backtab_test.go:123: actual wire="send-keys -t %7 BTab" fixed codec=1b5b393b31353b393b313b31363b315f1b5b393b31353b393b303b31363b315f -> shift+tab
+    workspace_backtab_test.go:123: actual wire="send-keys -t %7 Tab" fixed codec=09 -> tab
+    workspace_backtab_test.go:123: actual wire="send-keys -t %7 Tab" fixed codec=09 -> tab
+--- PASS: TestWorkspaceBackTabControlWireAndFixedCodec (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	0.792s

@@ -172,3 +172,5 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 2026-12-01 ADR-0079：session_deletion.go／session_deletion_view.go 沿用既有 session_stop 派生的确认交互／布局，来源仍为 Agent Deck 80494e527393b7ead00da30018e6ee7e60e9d7a0 的 confirm_dialog.go（MIT）；新文件保留版权／来源，改为整 Session 审阅、默认取消、只读预览和停止／逻辑删除分阶段结果。未新增依赖或复制其他 Agent 实现；样式及提示分隔复用既有 design tokens。
 
 同日 `tools/experiments/keyboard-routing/` 仅作诊断，从 Alpha 3 固定源码归档逐字提取 psmux 七个纯函数及四个常量；未纳入产品运行时代码。MIT 版权沿用 third_party/psmux/LICENSE，归档／成员／函数摘要和行号保存于提取记录，见该目录 README。选择 Windows 纯编码分支不代表执行 Windows API 或接受后端更新。
+
+2026-12-01 ADR-0080：同一固定 psmux MIT 诊断提取扩至十个函数、纯 proc_tree 模块及两条分发字面量，成员／函数摘要随报告保存。probe_environment.rs.txt 是本项目诊断 double；未迁入产品，也未替换已发布后端。微软 v1.25.3131.0 对照仅阅读并链接源码，未复制到产品或声称与 SDK DLL 函数逐字等同。

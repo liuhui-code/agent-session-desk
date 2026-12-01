@@ -91,3 +91,7 @@ python3 -B tools/experiments/keyboard-routing/extract_and_probe.py \
 5. 会话删除补原生停止、取消／故障、列表与 UI 重开及原项目／Agent 历史不变的验收，见[删除报告](2026-12-01-session-deletion.md)。
 
 本轮不要求用户启动机器或提供具体 Agent。影响范围仅到固定源码分支及合成输入边界；没有把代码推演、darwin 探针或 Windows 交叉编译写成 Windows 现场根因确认、已修复或发布接受。
+
+## 后续修复与新增用户线索
+
+同日用户补充“普通终端 Ctrl+C 可用，应用内拉起本地 Agent 后反复按也无效”，并授权 Shift+Tab 修复。本报告保留为修复前证据；当前 main 已按 ADR-0080 把纯终端 Shift+Tab 改为 BTab，Ctrl+C 路由未改。新增原函数 pane 写入／进程树探针、真实 Model→控制连接及固定编码／解码对照，结论与具体缺口见[后续报告](2026-12-01-backtab-fix-and-ctrl-c.md)。不再把焦点、选区或复制模式列作该现场现象的已确认解释。

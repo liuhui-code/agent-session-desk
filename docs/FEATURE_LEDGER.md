@@ -680,3 +680,5 @@ Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上�
 2026-12-01 FL-003/004/011/012/013/018：按 [ADR-0079](adr/0079-reviewed-session-deletion.md)增加管理／历史 Delete、只读审阅与默认取消、运行目标 Stop and delete、身份／投影／Run 集合复验及 SQLite v12 tombstone。列表／Tab／恢复移除，凭据撤销及待办失效；原应用历史／输出保留并标 Deleted，不动项目／Agent 历史，失败不重放。TC-SESSION-013 仅规格转 ready，设计／执行基线不提升。实际本地测试与 Windows 未执行范围见[报告](testing/results/2026-12-01-session-deletion.md)，尚未发布。
 
 同日快捷键定位按用户最新要求完成代码分析：固定 UI／控制行、发布后端纯函数和 UV 解码探针分别验证，确认 S-Tab 编码兼容差异及普通 C-S-c 选择错误；Ctrl+C 按焦点／复制模式／信号路由给出条件性判断。不改变 Shift+Tab／Ctrl+C 的产品行为。[定位报告](testing/results/2026-12-01-keyboard-routing-diagnosis.md)保留 Windows 同 Agent 对照与删除原生验收为后续门槛，本轮不再等待测试机／Agent 命令，不能宣称现场确认或修复。
+
+2026-12-01 FL-012/018 按 [ADR-0080](adr/0080-terminal-backtab-and-interrupt-evidence.md)修复终端 Shift+Tab→BTab，普通 Tab／管理焦点／其他修饰键回归保持；真实 Model/FIFO/控制连接与固定后端源生成夹具／UV 解码逐边界验证。Ctrl+C 连续控制写入与 pane 单字节、本地进程树反例见[报告](testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)，不据合成反例推断现场；没有修改中断信号路径。Windows 未启动，本轮无连接／实机／发布，保留原生 Agent 及删除验收，339 目录执行基线不提升。

@@ -131,6 +131,11 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 
 func (m *Model) workspaceTerminalKey(msg tea.KeyPressMsg) tea.Cmd {
 	key := msg.Key()
+	// Pinned psmux encodes S-Tab as CSI 9;2~, which is not BackTab.
+	// BTab preserves Shift+Tab through its VT/native-key conversion paths.
+	if key.Code == tea.KeyTab && key.Mod & ^(tea.ModCapsLock|tea.ModNumLock|tea.ModScrollLock) == tea.ModShift {
+		return m.workspaceWrite(workspaceInput{kind: "key", text: "BTab"})
+	}
 	if key.Text != "" && key.Mod&(tea.ModCtrl|tea.ModAlt) == 0 {
 		return m.workspaceWrite(workspaceInput{kind: "text", text: key.Text})
 	}
