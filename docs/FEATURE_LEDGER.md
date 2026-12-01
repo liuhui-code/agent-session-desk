@@ -684,3 +684,5 @@ Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上�
 2026-12-01 FL-012/018 按 [ADR-0080](adr/0080-terminal-backtab-and-interrupt-evidence.md)修复终端 Shift+Tab→BTab，普通 Tab／管理焦点／其他修饰键回归保持；真实 Model/FIFO/控制连接与固定后端源生成夹具／UV 解码逐边界验证。Ctrl+C 连续控制写入与 pane 单字节、本地进程树反例见[报告](testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)，不据合成反例推断现场；没有修改中断信号路径。Windows 未启动，本轮无连接／实机／发布，保留原生 Agent 及删除验收，339 目录执行基线不提升。
 
 2026-12-01 FL-002/004/012/016/018：按 [ADR-0081](adr/0081-terminal-stream-failures-and-record-boundaries.md)新增安全错误分型和严格 LF 帧边界，原上限／身份验证／失败后只读保持；本地 Agent 状态帧→shell→静默／NC／输入、真实回环 reset、旧代次隔离及独立 POSIX shell 探针见[报告](testing/results/2026-12-01-terminal-stream-after-agent.md)。Windows 未启动，现场断流根因及症状修复均未确认；仅修复已复现的诊断混淆和缺尾帧接受，保留删除／BackTab 既有提交，未推送／发布，设计目录执行状态不提升。
+
+同日 FL-012/018 快捷键研究固定 WezTerm 官方 release `20240203-110809-5046fc22`／commit `5046fc225992db6ba2ef8812743fadfdfe4b184a`，逐层对照绑定／焦点／模式编码到 ConPTY，见[排查记录](testing/results/2026-12-01-wezterm-keyboard-comparison.md)。本机 WezTerm 原片段 8 项、应用定向 4 项和固定 psmux 原片段 14 项分别通过，不合并成真实端到端证据。保持 ADR-0080 BTab；Ctrl+C 隔离单路对照仍为建议，没有改变产品／配置／依赖、接受新 ADR 或连接 Windows，现场根因及原生验收继续开放。

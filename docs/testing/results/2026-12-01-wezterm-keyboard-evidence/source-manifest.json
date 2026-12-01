@@ -1,0 +1,216 @@
+{
+  "repository": "https://github.com/wezterm/wezterm",
+  "tag": "20240203-110809-5046fc22",
+  "commit": "5046fc225992db6ba2ef8812743fadfdfe4b184a",
+  "ref_verification": {
+    "command": "git ls-remote --tags https://github.com/wezterm/wezterm.git 20240203-110809-5046fc22*",
+    "observed_stdout": "5046fc225992db6ba2ef8812743fadfdfe4b184a\trefs/tags/20240203-110809-5046fc22\n"
+  },
+  "scope": "Selected official files only; not a complete repository scan",
+  "files": [
+    {
+      "path": "Cargo.lock",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/Cargo.lock",
+      "sha256": "ea08b9e19f82c0bfcc890a70e17279cd4d46487c0d3ffd72c76b8684af7ede50",
+      "bytes": 172785
+    },
+    {
+      "path": "Cargo.toml",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/Cargo.toml",
+      "sha256": "7228083a9a7f49f349dd600af68f5be19f1fcc508d780670ec2a16be38488d1d",
+      "bytes": 706
+    },
+    {
+      "path": "LICENSE.md",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/LICENSE.md",
+      "sha256": "37db33bbbd7348969eda397b89a16f252d56c1ca7481b6ccaf56ccdcbab5dcca",
+      "bytes": 1529
+    },
+    {
+      "path": "config/src/config.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/config/src/config.rs",
+      "sha256": "c0e52a0648bba197acdc053b4efdbef5426c072fec1ae633070f91095a2c0134",
+      "bytes": 67679
+    },
+    {
+      "path": "config/src/keyassignment.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/config/src/keyassignment.rs",
+      "sha256": "5593d7eab59c4987ae2f0d0033f03e953b49b8b334ed83e1b6312c92120a1a8e",
+      "bytes": 19185
+    },
+    {
+      "path": "config/src/lib.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/config/src/lib.rs",
+      "sha256": "bddf0adbb812cf00fb023bd54b05ca1decdf0b4d40a60bf756843d145cf16b9e",
+      "bytes": 25592
+    },
+    {
+      "path": "docs/config/default-keys.md",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/docs/config/default-keys.md",
+      "sha256": "11701dce6ab210fd6f00d744d0b3a0102982fd4f3a9ee6b99b21c939dd152ff5",
+      "bytes": 5176
+    },
+    {
+      "path": "docs/config/key-encoding.md",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/docs/config/key-encoding.md",
+      "sha256": "3dbd57f5b19190b9b9b2740d67187616405766d301dc90a4f4b4950542718251",
+      "bytes": 3553
+    },
+    {
+      "path": "docs/config/key-tables.md",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/docs/config/key-tables.md",
+      "sha256": "952c35769cc448f52aa242538809c269abe99f6cc32a221fc389fcefecf6792b",
+      "bytes": 4963
+    },
+    {
+      "path": "docs/config/keyboard-concepts.md",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/docs/config/keyboard-concepts.md",
+      "sha256": "7ef08b890e245390c6925fd19fca2ab5091289bb7a062cd26f50ac3f0a6dc8a4",
+      "bytes": 7219
+    },
+    {
+      "path": "docs/config/keys.md",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/docs/config/keys.md",
+      "sha256": "d516d83fc8e20f936961b3f00d21c56c48f4f5b839a85dc84455ab16b48e81f9",
+      "bytes": 7854
+    },
+    {
+      "path": "docs/config/lua/config/allow_win32_input_mode.md",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/docs/config/lua/config/allow_win32_input_mode.md",
+      "sha256": "2c209f251a9ba6fc2e6016bc412b445e4efa6b847fe6439b36a5a7265ab9a83c",
+      "bytes": 598
+    },
+    {
+      "path": "mux/src/domain.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/mux/src/domain.rs",
+      "sha256": "afbf6f4d9986f68fc1caa80214470072f2286edba43a4fb8e1b7ffdae2fc7b8f",
+      "bytes": 23732
+    },
+    {
+      "path": "mux/src/localpane.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/mux/src/localpane.rs",
+      "sha256": "18559a30a6f7001d436b7d236b6b300bec7c6cc3cfd61cb78d07309cecb67420",
+      "bytes": 39369
+    },
+    {
+      "path": "pty/Cargo.toml",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/pty/Cargo.toml",
+      "sha256": "bd23e8014d3a9d5c2b4711967f590c1ab0adfdf15e51d30756d0da3fe286b607",
+      "bytes": 923
+    },
+    {
+      "path": "pty/src/win/conpty.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/pty/src/win/conpty.rs",
+      "sha256": "8af0d7654aad62aaa67685b7b8550bc638b732360f7de1357cc5b0a35bc47ca1",
+      "bytes": 2984
+    },
+    {
+      "path": "pty/src/win/mod.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/pty/src/win/mod.rs",
+      "sha256": "c983e63d15800f73ac05105a69ec2b53fea482c066ea5559682bd024561f999a",
+      "bytes": 4398
+    },
+    {
+      "path": "pty/src/win/psuedocon.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/pty/src/win/psuedocon.rs",
+      "sha256": "483f5abcda72e1b264541d6faf29ac3c61b901ee5cc6aff46934b82f5e29c179",
+      "bytes": 5909
+    },
+    {
+      "path": "term/src/terminalstate/keyboard.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/term/src/terminalstate/keyboard.rs",
+      "sha256": "2fe83c7892a32a6e464d906b989af5aba2e89451b0c774dcc9d196eeb82a7b51",
+      "bytes": 2101
+    },
+    {
+      "path": "term/src/terminalstate/mod.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/term/src/terminalstate/mod.rs",
+      "sha256": "5bbdf36cae5d86c29fa4decda94fde6d370e2295c6451245c6218fec665082d9",
+      "bytes": 105050
+    },
+    {
+      "path": "term/src/terminalstate/performer.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/term/src/terminalstate/performer.rs",
+      "sha256": "8fa1deaeb4610f0a76be95df189fc64300336028cf60e3781f2bd179c547b02a",
+      "bytes": 47790
+    },
+    {
+      "path": "termwiz/Cargo.toml",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/termwiz/Cargo.toml",
+      "sha256": "f94cac1e5f113ad0ca74ad4ec5d9e3a7d484a0014f26c4be485621eec01f7fde",
+      "bytes": 2335
+    },
+    {
+      "path": "termwiz/src/escape/csi.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/termwiz/src/escape/csi.rs",
+      "sha256": "c6a2c9b3ea8d300c353a5950f84f4d77f059c2406a377c70f3f23b9837342463",
+      "bytes": 118994
+    },
+    {
+      "path": "termwiz/src/input.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/termwiz/src/input.rs",
+      "sha256": "be85fdac74431be6327c70c4db613d5fbb28c88da45b6a4379099786a07a7b41",
+      "bytes": 68677
+    },
+    {
+      "path": "wezterm-gui/src/commands.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-gui/src/commands.rs",
+      "sha256": "f1d116811ab9e2c398073f0ed0e3691ba8c34bbf918f7ce5ce7602892139cbcb",
+      "bytes": 84190
+    },
+    {
+      "path": "wezterm-gui/src/inputmap.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-gui/src/inputmap.rs",
+      "sha256": "a756dfe1cc2984e14944cc97582e62e20e2ccaadc06f9ffbb7ba163a40aa838e",
+      "bytes": 30238
+    },
+    {
+      "path": "wezterm-gui/src/overlay/copy.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-gui/src/overlay/copy.rs",
+      "sha256": "46507d9c80a648413a434299974bbe8ea2525cc8d2a4d026dec4fc3c297d1f63",
+      "bytes": 67083
+    },
+    {
+      "path": "wezterm-gui/src/termwindow/keyevent.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-gui/src/termwindow/keyevent.rs",
+      "sha256": "defb2e017d25789fe4068326a3d0d4175b4ca297a323fef36f7b573cabd535f5",
+      "bytes": 30963
+    },
+    {
+      "path": "wezterm-gui/src/termwindow/mod.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-gui/src/termwindow/mod.rs",
+      "sha256": "7a6febe485da459b25ab28e8435d2199703da6156af44c21ce24992ad91d7d75",
+      "bytes": 129069
+    },
+    {
+      "path": "wezterm-input-types/Cargo.toml",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-input-types/Cargo.toml",
+      "sha256": "1170abcd5579c8bad1e9944bb18d3cd31bfa09167d761442d6dc9949883f997b",
+      "bytes": 594
+    },
+    {
+      "path": "wezterm-input-types/src/lib.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-input-types/src/lib.rs",
+      "sha256": "ef6d98f5ad8414a396c046e3db1b53bb7575e44887223445245e3b61000f60ec",
+      "bytes": 99289
+    },
+    {
+      "path": "window/src/lib.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/window/src/lib.rs",
+      "sha256": "453bce26c7e8364c704d4cc162fe5acdf0776819040f4f35343b68db000ea53e",
+      "bytes": 10600
+    },
+    {
+      "path": "window/src/os/windows/keycodes.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/window/src/os/windows/keycodes.rs",
+      "sha256": "1da9bbe18d3809842f2adcca068eb8e4dd45c8cf2a5e312fa07858211b381099",
+      "bytes": 8196
+    },
+    {
+      "path": "window/src/os/windows/window.rs",
+      "url": "https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/window/src/os/windows/window.rs",
+      "sha256": "876428e3906d6c72e2408bebca03af7b93429b6b4c6f84b370abd080c8aec83a",
+      "bytes": 98845
+    }
+  ]
+}

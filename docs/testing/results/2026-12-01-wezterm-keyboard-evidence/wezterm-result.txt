@@ -1,0 +1,25 @@
+
+running 8 tests
+test ctrl_c_character_modes ... CtrlC Xterm modifyOtherKeys=None -> 03
+CtrlC CsiU modifyOtherKeys=None -> 03
+CtrlC Xterm modifyOtherKeys=Some(1) -> 03
+CtrlC Xterm modifyOtherKeys=Some(2) -> 1b5b32373b353b39397e
+ok
+test mode_permission_and_raw_event_gate ... ok
+test right_ctrl_and_composition_are_distinct ... ok
+test shift_and_ctrl_normalization ... ok
+test tab_legacy_cases ... TAB Modifiers(0) -> 09
+TAB Modifiers(2) -> 1b5b5a
+TAB Modifiers(8) -> 1b5b393b3575
+TAB Modifiers(10) -> 1b5b313b355a
+TAB Modifiers(6) -> 1b1b5b5a
+ok
+test tab_modes_are_not_one_universal_sequence ... ShiftTab modifyOtherKeys2 -> 1b5b32373b323b397e
+ok
+test win32_backtab_preserves_shift_record ... ok
+test win32_ctrl_c_down_and_up ... Win32 CtrlC down=true -> 1b5b36373b34363b333b313b383b315f
+Win32 CtrlC down=false -> 1b5b36373b34363b333b303b383b315f
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

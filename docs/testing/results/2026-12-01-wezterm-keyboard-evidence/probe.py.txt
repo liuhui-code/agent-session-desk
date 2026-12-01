@@ -1,0 +1,125 @@
+import hashlib,json,pathlib,re,subprocess,sys
+root=pathlib.Path(sys.argv[1]);src=root/'source';out=root/(sys.argv[2] if len(sys.argv)>2 else 'probe');out.mkdir()
+sha=lambda b:hashlib.sha256(b).hexdigest()
+EXPECTED={'wezterm-input-types/src/lib.rs': 'ef6d98f5ad8414a396c046e3db1b53bb7575e44887223445245e3b61000f60ec', 'termwiz/src/input.rs': 'be85fdac74431be6327c70c4db613d5fbb28c88da45b6a4379099786a07a7b41', 'wezterm-gui/src/termwindow/keyevent.rs': 'defb2e017d25789fe4068326a3d0d4175b4ca297a323fef36f7b573cabd535f5', 'LICENSE.md': '37db33bbbd7348969eda397b89a16f252d56c1ca7481b6ccaf56ccdcbab5dcca'}
+for name,want in EXPECTED.items():
+ if sha((src/name).read_bytes())!=want:raise ValueError("Fixed source differs: "+name)
+records=[]
+def block(path,pattern,label):
+ raw=(src/path).read_bytes();text=raw.decode();m=re.search(pattern,text,re.M)
+ if not m:raise ValueError(label)
+ start=text.index('{',m.start());depth=0;i=start
+ while i<len(text):
+  if text.startswith('//',i):
+   end=text.find('\n',i);i=len(text) if end<0 else end+1;continue
+  if text.startswith('/*',i):
+   end=text.find('*/',i+2);i=len(text) if end<0 else end+2;continue
+  if text[i]=='"' or (text[i]=="'" and re.match(r"'(?:[^'\\\n]|\\.)+'",text[i:i+15])):
+   q=text[i];i+=1
+   while i<len(text):
+    if text[i]=='\\':i+=2;continue
+    if text[i]==q:i+=1;break
+    i+=1
+   continue
+  depth+=(text[i]=='{')-(text[i]=='}')
+  if depth==0:
+   body=text[m.start():i+1]
+   records.append({'path':path,'member_sha256':sha(raw),'part':label,'line':text[:m.start()].count('\n')+1,'part_sha256':sha(body.encode())})
+   return body
+  i+=1
+ raise ValueError('unbalanced '+label)
+types='wezterm-input-types/src/lib.rs';input='termwiz/src/input.rs';gui='wezterm-gui/src/termwindow/keyevent.rs'
+normal=[block(types,r'^fn '+name+r'\(',name) for name in ['normalize_shift','normalize_ctrl']]
+ctrl=block(types,r'^pub fn ctrl_mapping\(','ctrl_mapping')
+helpers=[block(input,r'^fn '+name+r'\(',name) for name in ['is_ascii','is_ambiguous_ascii_ctrl','csi_u_encode']]
+win=block(types,r'    pub fn encode_win32_input_mode\(&self\) -> Option<String> \{\n        let phys','Windows encode_win32_input_mode')
+mods=block(types,r'    pub fn encode_xterm\(','encode_xterm')
+gate=block(gui,r'    fn encode_win32_input\(','GUI mode gate')
+text=(src/input).read_text()
+a=text.index('            Tab if !mods.is_empty()');b=text.index('\n            Home',a);tab=text[a:b]
+a=text.index('            Char(c)\n                if is_ambiguous_ascii_ctrl');b=text.index('\n            // When alt is pressed',a);cc=text[a:b]
+for name,body in [('Tab match arms',tab),('Ctrl character match arms',cc)]:
+ records.append({'path':input,'member_sha256':sha((src/input).read_bytes()),'part':name,'line':text[:text.index(body)].count('\n')+1,'part_sha256':sha(body.encode())})
+support=r'''
+use std::{fmt::Write,sync::Arc};
+type Result<T> = std::result::Result<T,std::fmt::Error>;
+#[derive(Clone,Copy,Debug,PartialEq,Eq)] struct Modifiers(u16);
+impl Modifiers {
+ const NONE:Self=Self(0); const SHIFT:Self=Self(1<<1);const ALT:Self=Self(1<<2);const CTRL:Self=Self(1<<3);
+ const SUPER:Self=Self(1<<4);const LEFT_ALT:Self=Self(1<<5);const RIGHT_ALT:Self=Self(1<<6);
+ const LEFT_CTRL:Self=Self(1<<8);const RIGHT_CTRL:Self=Self(1<<9);const LEFT_SHIFT:Self=Self(1<<10);const RIGHT_SHIFT:Self=Self(1<<11);const ENHANCED_KEY:Self=Self(1<<12);
+ fn contains(self,v:Self)->bool{self.0&v.0==v.0} fn intersects(self,v:Self)->bool{self.0&v.0!=0} fn is_empty(self)->bool{self.0==0}
+}
+impl std::ops::BitOr for Modifiers {type Output=Self;fn bitor(self,r:Self)->Self{Self(self.0|r.0)}}
+impl std::ops::BitAnd for Modifiers {type Output=Self;fn bitand(self,r:Self)->Self{Self(self.0&r.0)}}
+impl std::ops::Not for Modifiers {type Output=Self;fn not(self)->Self{Self(!self.0)}}
+impl std::ops::Sub for Modifiers {type Output=Self;fn sub(self,r:Self)->Self{Self(self.0&!r.0)}}
+#[derive(Clone,Debug,PartialEq,Eq)]enum KeyCode{Char(char),Composed(String),Tab}
+struct RawKeyEvent{raw_code:u32,scan_code:u32}
+struct KeyEvent{raw:Option<RawKeyEvent>,key:KeyCode,modifiers:Modifiers,key_is_down:bool,repeat_count:u16,win32_uni_char:Option<char>}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]enum KeyboardEncoding{Xterm,CsiU,Win32}
+struct KeyCodeEncodeModes{encoding:KeyboardEncoding,modify_other_keys:Option<i64>}
+struct Config{allow_win32_input_mode:bool}
+struct TermWindow{config:Config}
+trait Pane{fn get_keyboard_encoding(&self)->KeyboardEncoding;}
+struct ModePane(KeyboardEncoding);impl Pane for ModePane{fn get_keyboard_encoding(&self)->KeyboardEncoding{self.0}}
+fn modes(encoding:KeyboardEncoding,modify_other_keys:Option<i64>)->KeyCodeEncodeModes{KeyCodeEncodeModes{encoding,modify_other_keys}}
+fn event(key:KeyCode,mods:Modifiers,vkey:u32,scan:u32,uni:char,down:bool)->KeyEvent{
+ KeyEvent{key,modifiers:mods,raw:Some(RawKeyEvent{raw_code:vkey,scan_code:scan}),win32_uni_char:Some(uni),key_is_down:down,repeat_count:1}
+}
+fn hex(s:&str)->String{s.bytes().map(|b|format!("{b:02x}")).collect()}
+'''
+probe='// WezTerm MIT, Copyright (c) 2018-Present Wez Furlong. See accompanying LICENSE.txt.\n'
+probe+='// Host-only exact bodies/arms plus small API/type doubles; no GUI, Windows, ConPTY or PTY runtime.\n#![allow(dead_code)]\n'+support
+probe+='\nimpl Modifiers{'+mods+'}\nimpl KeyEvent{'+win+'}\nimpl TermWindow{'+gate+'}\n'+'\n'.join(normal+[ctrl]+helpers)
+probe+='\nfn encode_tab(mods:Modifiers,modes:KeyCodeEncodeModes)->Result<String>{use KeyCode::*;let mut buf=String::new();match KeyCode::Tab{'+tab+'\n_=>unreachable!()}Ok(buf)}\n'
+probe+='fn encode_c(mods:Modifiers,modes:KeyCodeEncodeModes)->Result<String>{use KeyCode::*;let mut buf=String::new();match KeyCode::Char(\'c\'){'+cc+'\n_=>unreachable!()}Ok(buf)}\n'
+probe+=r'''
+#[test]fn shift_and_ctrl_normalization(){
+ assert_eq!(normalize_shift(KeyCode::Char('c'),Modifiers::CTRL|Modifiers::SHIFT),(KeyCode::Char('C'),Modifiers::CTRL));
+ assert_eq!(normalize_shift(KeyCode::Char('\t'),Modifiers::SHIFT),(KeyCode::Char('\t'),Modifiers::SHIFT));
+ assert_eq!(normalize_ctrl(KeyCode::Char('\x03'),Modifiers::CTRL),(KeyCode::Char('c'),Modifiers::CTRL));
+}
+#[test]fn tab_legacy_cases(){
+ for (mods,want) in [(Modifiers::NONE,"\t"),(Modifiers::SHIFT,"\x1b[Z"),(Modifiers::CTRL,"\x1b[9;5u"),(Modifiers::CTRL|Modifiers::SHIFT,"\x1b[1;5Z"),(Modifiers::ALT|Modifiers::SHIFT,"\x1b\x1b[Z")]{
+ let got=encode_tab(mods,modes(KeyboardEncoding::Xterm,None)).unwrap();assert_eq!(got,want);println!("TAB {:?} -> {}",mods,hex(&got));}
+}
+#[test]fn tab_modes_are_not_one_universal_sequence(){
+ let got=encode_tab(Modifiers::SHIFT,modes(KeyboardEncoding::Xterm,Some(2))).unwrap();assert_eq!(got,"\x1b[27;2;9~");println!("ShiftTab modifyOtherKeys2 -> {}",hex(&got));
+ assert_eq!(encode_tab(Modifiers::SHIFT,modes(KeyboardEncoding::CsiU,None)).unwrap(),"\x1b[Z");
+}
+#[test]fn ctrl_c_character_modes(){
+ for (enc,mok,want)in [(KeyboardEncoding::Xterm,None,"\x03"),(KeyboardEncoding::CsiU,None,"\x03"),(KeyboardEncoding::Xterm,Some(1),"\x03"),(KeyboardEncoding::Xterm,Some(2),"\x1b[27;5;99~")]{
+ let got=encode_c(Modifiers::CTRL,modes(enc,mok)).unwrap();assert_eq!(got,want);println!("CtrlC {:?} modifyOtherKeys={:?} -> {}",enc,mok,hex(&got));}
+}
+#[test]fn win32_ctrl_c_down_and_up(){
+ for (down,want)in [(true,"\x1b[67;46;3;1;8;1_"),(false,"\x1b[67;46;3;0;8;1_")]{
+ let e=event(KeyCode::Char('c'),Modifiers::CTRL|Modifiers::LEFT_CTRL,67,46,'\x03',down);
+ let got=e.encode_win32_input_mode().unwrap();assert_eq!(got,want);println!("Win32 CtrlC down={down} -> {}",hex(&got));}
+}
+#[test]fn win32_backtab_preserves_shift_record(){
+ let e=event(KeyCode::Char('\t'),Modifiers::SHIFT|Modifiers::LEFT_SHIFT,9,15,'\t',true);
+ assert_eq!(e.encode_win32_input_mode().unwrap(),"\x1b[9;15;9;1;16;1_");
+}
+#[test]fn mode_permission_and_raw_event_gate(){
+ let e=event(KeyCode::Char('c'),Modifiers::CTRL,67,46,'\x03',true);
+ let mode:Arc<dyn Pane>=Arc::new(ModePane(KeyboardEncoding::Win32));
+ assert!(TermWindow{config:Config{allow_win32_input_mode:false}}.encode_win32_input(&mode,&e).is_none());
+ let legacy:Arc<dyn Pane>=Arc::new(ModePane(KeyboardEncoding::Xterm));
+ let w=TermWindow{config:Config{allow_win32_input_mode:true}};
+ assert!(w.encode_win32_input(&legacy,&e).is_none());assert!(w.encode_win32_input(&mode,&e).is_some());
+ let no_raw=KeyEvent{raw:None,..e};assert!(w.encode_win32_input(&mode,&no_raw).is_none());
+}
+#[test]fn right_ctrl_and_composition_are_distinct(){
+ let e=event(KeyCode::Char('c'),Modifiers::CTRL|Modifiers::RIGHT_CTRL,67,46,'\x03',true);
+ assert_eq!(e.encode_win32_input_mode().unwrap(),"\x1b[67;46;3;1;4;1_");
+ let e=KeyEvent{key:KeyCode::Composed("synthetic".into()),..e};assert!(e.encode_win32_input_mode().is_none());
+}
+'''
+(out/'probe.rs').write_text(probe);(out/'LICENSE.txt').write_bytes((src/'LICENSE.md').read_bytes())
+cmd=['rustc','--edition=2021','--test',str(out/'probe.rs'),'-o',str(out/'probe')]
+build=subprocess.run(cmd,capture_output=True,text=True);(out/'build.txt').write_text(build.stdout+build.stderr)
+result=subprocess.run([str(out/'probe'),'--nocapture','--test-threads=1'],capture_output=True,text=True)if build.returncode==0 else build
+(out/'result.txt').write_text(result.stdout+result.stderr)
+receipt={'commit':'5046fc225992db6ba2ef8812743fadfdfe4b184a','release_tag':'20240203-110809-5046fc22','parts':records,'probe_sha256':sha(probe.encode()),'build_exit':build.returncode,'test_exit':result.returncode,'rustc':subprocess.check_output(['rustc','--version'],text=True).strip(),'native_windows_api_executed':False,'scope':'Unmodified selected function bodies/match arms; host API/type doubles, not complete WezTerm runtime'}
+(out/'provenance.json').write_text(json.dumps(receipt,indent=2)+'\n');print('build',build.returncode,'test',result.returncode,'probe lines',len(probe.splitlines()))

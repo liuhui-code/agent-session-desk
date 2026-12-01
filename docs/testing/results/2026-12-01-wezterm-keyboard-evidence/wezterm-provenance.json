@@ -1,0 +1,89 @@
+{
+  "commit": "5046fc225992db6ba2ef8812743fadfdfe4b184a",
+  "release_tag": "20240203-110809-5046fc22",
+  "parts": [
+    {
+      "path": "wezterm-input-types/src/lib.rs",
+      "member_sha256": "ef6d98f5ad8414a396c046e3db1b53bb7575e44887223445245e3b61000f60ec",
+      "part": "normalize_shift",
+      "line": 1431,
+      "part_sha256": "9aa06884610fc3d8e4c51ef96359a006e940985485e9c9166b5ec7b0e7b5a57b"
+    },
+    {
+      "path": "wezterm-input-types/src/lib.rs",
+      "member_sha256": "ef6d98f5ad8414a396c046e3db1b53bb7575e44887223445245e3b61000f60ec",
+      "part": "normalize_ctrl",
+      "line": 1456,
+      "part_sha256": "157096f2756634c5cabfdedb36d45b86d2b34f11fb08a6f9fd45fbc883e4f075"
+    },
+    {
+      "path": "wezterm-input-types/src/lib.rs",
+      "member_sha256": "ef6d98f5ad8414a396c046e3db1b53bb7575e44887223445245e3b61000f60ec",
+      "part": "ctrl_mapping",
+      "line": 2151,
+      "part_sha256": "b2d7714888d749d3cb4ce4c8d197ef6fd3227a456a1f5df0e191d4f77641a9f4"
+    },
+    {
+      "path": "termwiz/src/input.rs",
+      "member_sha256": "be85fdac74431be6327c70c4db613d5fbb28c88da45b6a4379099786a07a7b41",
+      "part": "is_ascii",
+      "line": 595,
+      "part_sha256": "b40eace13dd1e273f2f0a4b7df4a2fea85fe25fada2eca1d6e366d423f94d2b0"
+    },
+    {
+      "path": "termwiz/src/input.rs",
+      "member_sha256": "be85fdac74431be6327c70c4db613d5fbb28c88da45b6a4379099786a07a7b41",
+      "part": "is_ambiguous_ascii_ctrl",
+      "line": 588,
+      "part_sha256": "8216eb19439b30b15828ca3b6a89aad16c359e435c9d63ca3fde63abf46351a5"
+    },
+    {
+      "path": "termwiz/src/input.rs",
+      "member_sha256": "be85fdac74431be6327c70c4db613d5fbb28c88da45b6a4379099786a07a7b41",
+      "part": "csi_u_encode",
+      "line": 599,
+      "part_sha256": "494cc232ca640e7d8fb19be9ba1a38e04cf73b76e2ac48688bc98dc8909f6437"
+    },
+    {
+      "path": "wezterm-input-types/src/lib.rs",
+      "member_sha256": "ef6d98f5ad8414a396c046e3db1b53bb7575e44887223445245e3b61000f60ec",
+      "part": "Windows encode_win32_input_mode",
+      "line": 1575,
+      "part_sha256": "24c389dce255ac4d736e0dad78133d6c5fbce1bfb4349ec982d95a04c667de03"
+    },
+    {
+      "path": "wezterm-input-types/src/lib.rs",
+      "member_sha256": "ef6d98f5ad8414a396c046e3db1b53bb7575e44887223445245e3b61000f60ec",
+      "part": "encode_xterm",
+      "line": 547,
+      "part_sha256": "e80b0dbb65b4aa2b474413d4331e7fe4efe54838cb1dc0376d7b5a2b3786b3d3"
+    },
+    {
+      "path": "wezterm-gui/src/termwindow/keyevent.rs",
+      "member_sha256": "defb2e017d25789fe4068326a3d0d4175b4ca297a323fef36f7b573cabd535f5",
+      "part": "GUI mode gate",
+      "line": 191,
+      "part_sha256": "3ec9bbaef227f7ba370f7288a5ebe5e82449d83849c836d7023def90f7d77d78"
+    },
+    {
+      "path": "termwiz/src/input.rs",
+      "member_sha256": "be85fdac74431be6327c70c4db613d5fbb28c88da45b6a4379099786a07a7b41",
+      "part": "Tab match arms",
+      "line": 366,
+      "part_sha256": "fab274886e8cab9e1048651410197c44db4466740d421eeb51b32dfbd96c624c"
+    },
+    {
+      "path": "termwiz/src/input.rs",
+      "member_sha256": "be85fdac74431be6327c70c4db613d5fbb28c88da45b6a4379099786a07a7b41",
+      "part": "Ctrl character match arms",
+      "line": 296,
+      "part_sha256": "feaf933e1c235c36ae0f14016a0fb99cb14e1a0db6f4190998f41fec5e3f9daa"
+    }
+  ],
+  "probe_sha256": "e73d1ada1b63b44b287571061fa1c132aaa5ac7cec26a80b16ef59ab941bd3f1",
+  "build_exit": 0,
+  "test_exit": 0,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "native_windows_api_executed": false,
+  "scope": "Unmodified selected function bodies/match arms; host API/type doubles, not complete WezTerm runtime"
+}
