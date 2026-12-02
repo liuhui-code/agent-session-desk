@@ -2,7 +2,11 @@
 // companion. The separate pet-demo command remains a visual diagnostic.
 package pet
 
-import "fmt"
+import (
+	"fmt"
+	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"time"
+)
 
 type Kind string
 
@@ -14,11 +18,13 @@ const (
 )
 
 type Model struct {
-	Inferred bool
-	Kind     Kind
-	Count    int
-	blink    bool
-	demo     bool
+	Inferred   bool
+	Uncertain  bool
+	observedAt time.Time
+	Kind       Kind
+	Count      int
+	blink      bool
+	demo       bool
 }
 
 func New(kind Kind, count int) (Model, error) {
@@ -38,12 +44,29 @@ func (m Model) Label() string {
 		return "LINK"
 	}
 	if m.Count > 0 {
-		if m.Inferred {
+		if m.Inferred || m.Uncertain {
 			return "WAIT?"
 		}
 		return "WAIT"
 	}
+	if m.Uncertain {
+		return "FREE?"
+	}
 	return "FREE"
+}
+
+// Native paints/animation can age an observation even while Update is stalled.
+// Hidden pets need no timer: activation checks the snapshot's age independently.
+func (m *Model) Age(now time.Time) {
+	if m.demo || m.observedAt.IsZero() {
+		return
+	}
+	if now.Before(m.observedAt) || !now.Before(m.observedAt.Add(session.AttentionFreshFor)) {
+		m.Uncertain = true
+		if m.Count == 0 {
+			m.Kind = Unknown
+		}
+	}
 }
 func (m Model) Cell() int {
 	switch m.Kind {

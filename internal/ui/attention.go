@@ -16,6 +16,7 @@ type attentionService interface {
 	OpenAttention(context.Context, string, int64) (session.AttentionItem, error)
 }
 type attentionState struct {
+	observedAt           time.Time
 	forms                formwatch.Tracker
 	reported             []session.AttentionItem
 	center, centerIntent *attentionCenter
@@ -33,9 +34,11 @@ func (m *Model) nextAttention() tea.Cmd {
 	if _, ok := m.service.(attentionService); !ok || m.attention.busy || len(m.attention.items) == 0 {
 		return nil
 	}
-	if m.listErr != nil {
+	now := time.Now()
+	snapshot := m.attentionSnapshotAt(now)
+	if snapshot.Freshness != session.ObservationFresh {
 		m.status = "Reminder observation unavailable; refresh before opening"
-		return nil
+		return m.loadSessions()
 	}
 	items := m.attention.items
 	start := 0
@@ -45,10 +48,9 @@ func (m *Model) nextAttention() tea.Cmd {
 		}
 	}
 	index := -1
-	now := time.Now()
 	for n := range items {
 		i := (start + n) % len(items)
-		if !items[i].ReminderDue(now) {
+		if !snapshot.CanNavigate(items[i], now) {
 			continue
 		}
 		if index < 0 {
@@ -99,7 +101,8 @@ func (m *Model) attentionEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 	}
 	item := result.item
-	if result.err != nil || !valid || item.ID != intent.ID || item.Version != intent.Version || item.State != "pending" || !item.TerminalAvailable || !sameRun(item.Source, intent.Source) || item.Source.BackendID != intent.Source.BackendID {
+	now := time.Now()
+	if result.err != nil || !valid || !m.attentionSnapshotAt(now).CanNavigate(item, now) || item.ID != intent.ID || item.Version != intent.Version || item.State != "pending" || !item.TerminalAvailable || !sameRun(item.Source, intent.Source) || item.Source.BackendID != intent.Source.BackendID {
 		m.status = "Reminder changed or original terminal unavailable; refresh and check again"
 		return tea.Batch(m.connectWorkspace(), m.loadSessions()), true
 	}
@@ -114,7 +117,7 @@ func (m *Model) attentionEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 	}
 	m.attention.last = item.ID
-	m.publishAttention(true)
+	m.publishAttention()
 	w := m.workspace
 	index := -1
 	for i := range w.tabs {
@@ -163,9 +166,10 @@ func (m *Model) attentionHeader() (string, int, int) {
 	if snoozed := len(m.attention.items) - due; snoozed > 0 {
 		text += fmt.Sprintf(m.tokens.attention.snoozedLabel, snoozed)
 	}
-	uncertain := m.listErr != nil
+	observation := m.attentionSnapshotAt(time.Now())
+	uncertain := observation.Freshness != session.ObservationFresh
 	for _, item := range m.attention.items {
-		uncertain = uncertain || !item.TerminalAvailable
+		uncertain = uncertain || !observation.TargetAvailable(item)
 	}
 	if uncertain {
 		text += m.tokens.attention.uncertain

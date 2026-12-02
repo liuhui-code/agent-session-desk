@@ -1,5 +1,7 @@
 # ADR-0065：桌宠空闲 FREE 与未知状态无角标
 
+后续 [ADR-0089](0089-bounded-attention-freshness-and-stream-health.md)已实施观察鲜度与原流健康分层，替代本 ADR 中全局未知覆盖 pending 的规则；增加 FREE?，保留 WAIT?／数量。LINK 仍不证明任务状态，历史执行证据保持原义。
+
 - 日期：2026-11-27
 - 状态：已接受，按用户明确要求实现
 - 关联：ADR-0051、FL-020；仅替代原空闲文案与未知角标的表现

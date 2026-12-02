@@ -23,7 +23,7 @@ func (m *Model) pollForms(now time.Time) {
 		}
 	}
 	m.rebuildAttention()
-	m.publishAttention(m.listErr == nil && !m.attaching)
+	m.publishAttention()
 }
 
 func (m *Model) rebuildAttention() {
@@ -62,8 +62,10 @@ func (m *Model) rebuildAttention() {
 // No inferred identity is submitted to the trusted store's OpenAttention.
 func (m *Model) openInferredAttention(intent session.AttentionItem) tea.Cmd {
 	var current session.AttentionItem
+	now := time.Now()
+	observation := m.attentionSnapshotAt(now)
 	for _, item := range m.attention.items {
-		if item.Inferred && item.ID == intent.ID && item.Version == intent.Version && sameRun(item.Source, intent.Source) && item.Source.BackendID == intent.Source.BackendID && item.TerminalAvailable && item.ReminderDue(time.Now()) && m.listErr == nil {
+		if item.Inferred && item.ID == intent.ID && item.Version == intent.Version && sameRun(item.Source, intent.Source) && item.Source.BackendID == intent.Source.BackendID && observation.CanNavigate(item, now) {
 			current = item
 			m.attention.forms.View(item.ID, time.Now())
 			now := time.Now()

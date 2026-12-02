@@ -1,0 +1,9 @@
+=== RUN   TestPetStatusDiagnosticLinkIsObservationNotAgentState
+    status_diagnostic_test.go:18: empty pending, known=true -> FREE
+    status_diagnostic_test.go:18: empty pending, known=false -> LINK
+    status_diagnostic_test.go:18: empty pending, known=true -> FREE
+    status_diagnostic_test.go:24: {false unknown 2 false false}
+--- FAIL: TestPetStatusDiagnosticLinkIsObservationNotAgentState (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/pet	1.360s
+FAIL

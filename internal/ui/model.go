@@ -26,6 +26,7 @@ type Service interface {
 }
 
 type sessionsMsg struct {
+	observedAt  time.Time
 	attention   []session.AttentionItem
 	orderStamps map[string]string
 	generation  uint64
@@ -61,7 +62,7 @@ type Model struct {
 	project                          projectState
 	releaseBusy                      bool
 	openDocument                     func(context.Context, string) error
-	attentionObserver                func([]session.AttentionItem, bool)
+	attentionObserver                func(session.AttentionSnapshot)
 	attentionFocus                   func() bool
 	attention                        attentionState
 	colorProfile                     colorprofile.Profile
@@ -251,17 +252,18 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.listErr = msg.err
 		if msg.err != nil {
-			m.publishAttention(false)
+			m.publishAttention()
 			m.invalidatePreview()
 			return m, nil
 		}
 		m.groupOrderFailed = false
 		m.sessionOrderFailed = false
 		selected, hadSelection := m.selected()
+		m.attention.observedAt = msg.observedAt
 		m.sessions = msg.sessions
 		m.attention.forms.Reconcile(m.sessions)
 		m.acceptAttentionSnapshot(msg.attention)
-		m.publishAttention(true)
+		m.publishAttention()
 		m.groups = msg.groups
 		m.orderStamps = msg.orderStamps
 		m.groupsObserved++
@@ -422,10 +424,10 @@ func (m *Model) loadSessions() tea.Cmd {
 		defer cancel()
 		if service, ok := m.service.(groupService); ok {
 			view, err := service.Workspace(ctx)
-			return sessionsMsg{generation: generation, attention: view.Attention, sessions: view.Sessions, groups: view.Groups, orderStamps: view.OrderStamps, err: err}
+			return sessionsMsg{observedAt: time.Now(), generation: generation, attention: view.Attention, sessions: view.Sessions, groups: view.Groups, orderStamps: view.OrderStamps, err: err}
 		}
 		sessions, err := m.service.List(ctx)
-		return sessionsMsg{generation: generation, sessions: sessions, err: err}
+		return sessionsMsg{observedAt: time.Now(), generation: generation, sessions: sessions, err: err}
 	}
 }
 
@@ -460,7 +462,7 @@ func (m *Model) attach() tea.Cmd {
 		return nil
 	}
 	m.attaching = true
-	m.publishAttention(false)
+	m.publishAttention()
 	m.invalidatePreview()
 	m.listGeneration++
 	if m.listCancel != nil {

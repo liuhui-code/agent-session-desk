@@ -1,0 +1,8 @@
+=== RUN   TestPetStatusDiagnosticLinkIsObservationNotAgentState
+    status_diagnostic_test.go:18: empty pending, known=true -> FREE
+    status_diagnostic_test.go:18: empty pending, known=false -> LINK
+    status_diagnostic_test.go:18: empty pending, known=true -> FREE
+    status_diagnostic_test.go:26: one unreachable pending keeps reachable WAIT and count=2, with uncertainty
+--- PASS: TestPetStatusDiagnosticLinkIsObservationNotAgentState (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/pet	0.926s

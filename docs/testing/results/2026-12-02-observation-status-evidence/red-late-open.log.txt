@@ -1,0 +1,6 @@
+=== RUN   TestLateAttentionOpenCannotNavigateAfterObservationExpires
+    attention_status_diagnostic_test.go:76: late open result navigated from an expired observation
+--- FAIL: TestLateAttentionOpenCannotNavigateAfterObservationExpires (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.566s
+FAIL

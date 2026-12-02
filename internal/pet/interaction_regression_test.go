@@ -22,7 +22,7 @@ func TestIdlePetClickRequestsWorkbenchWithoutInventingAttention(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var requests []Activation
 			c := NewCompanion(func(a Activation) { requests = append(requests, a) })
-			c.Publish(tc.items, tc.known)
+			c.Publish(knownObservation(tc.items, tc.known))
 			if !c.Activate() {
 				t.Fatal("pet click silently ignored instead of opening its workbench")
 			}

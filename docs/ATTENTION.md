@@ -78,3 +78,13 @@ pending 阻止本产品对该 Run 的新 `deliver`／`send --deliver` 和新 `cl
 复用最多 256 条，关闭时不新增常驻组件；到期通过现有轮询，退出 UI 后不承诺持续提醒。SQLite 升至 v10，旧程序拒读；详见 [ADR-0056](adr/0056-bounded-attention-center-and-snooze.md)。
 
 2026-12-02 [iTerm2 状态对照诊断](testing/results/2026-12-02-iterm2-status.md)：桌宠 FREE 是“无待提醒事项”，LINK 是“观察未知”，均不证明 Agent 空闲／工作。一次 Workspace 错误即切 LINK 的现状已用隔离模型复现，当前终端可以仍正常。后续分离连接／鲜度／任务语义的方案尚未实施；现有显式／推断权限边界不变。
+
+## 提醒观察与连接状态（ADR-0089，本地已实现）
+
+[ADR-0089](adr/0089-bounded-attention-freshness-and-stream-health.md)替代过去一个 known bool 的投影：成功读取完成时刻、观察 fresh/stale/unavailable、原 Session/Run/pane 的 stream 健康分别保存。重绘、表单采样或重复发布不延长 15 秒观察窗口；迟到回执按其完成时间判定，只有新的成功读取恢复鲜度。
+
+没有待提醒事项：fresh 显示 FREE；窗口内 stale 显示 FREE?；无基线／过期或已确认原流失败显示 LINK。仍有到期 pending 时，显示 WAIT／WAIT? 与最后观察数量，目标不可达不遮盖其他待办。问号可能来自表单推断、观察过期或目标不可达，内部来源分开；FREE 不代表 Agent idle，LINK 不代表任务运行／阻塞。原生动画和点击会按当前时间检查过期，隐藏后点击也不获得陈旧权限。
+
+宠物、Alt+N 和直接导航均要求 fresh、当前到期且原目标可达，再执行既有 OpenAttention/version/Run 核验；迟到 OpenAttention 回执也重新检查。过期点击只恢复工作台，不回答／批准／写终端。观察不可用不会把真实 pending 自动解决或撤回；来源退出／清除、暂停和显式事件优先级保持。
+
+实际验证、资源与 Windows 边界见[报告](testing/results/2026-12-02-observation-status.md)。任意自定义 Agent 的内部 running/idle 仍需可观察信号；当前没有宣告 OSC 7501／21337 或将 host_progress 当 waiting_user。

@@ -74,7 +74,7 @@ func (m *Model) attentionCenterSnooze(item session.AttentionItem, duration time.
 	if item.Inferred {
 		m.attention.forms.Snooze(item.ID, duration, time.Now())
 		m.rebuildAttention()
-		m.publishAttention(m.listErr == nil)
+		m.publishAttention()
 		return nil
 	}
 	service, ok := m.service.(attentionSnoozeService)
@@ -119,7 +119,7 @@ func (m *Model) attentionCenterEvent(msg tea.Msg) (tea.Cmd, bool) {
 				}
 			}
 		}
-		m.publishAttention(m.listErr == nil)
+		m.publishAttention()
 		return m.loadSessions(), true
 	}
 	d := m.attention.center

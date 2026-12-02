@@ -1,0 +1,6 @@
+=== RUN   TestDelayedSuccessfulRefreshDoesNotRenewItsObservationTime
+    attention_status_diagnostic_test.go:63: late receipt became a new observation 1 2026-12-02 22:55:13.938553 +0800 CST m=+0.004702021 2026-12-02 22:54:58.93855 +0800 CST m=-14.995300592
+--- FAIL: TestDelayedSuccessfulRefreshDoesNotRenewItsObservationTime (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.972s
+FAIL

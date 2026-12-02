@@ -20,4 +20,5 @@ func (m *Model) failWorkspace(err error) {
 	w.buffered = nil
 	w.transition = workspaceIdle
 	m.status = ""
+	m.publishAttention()
 }

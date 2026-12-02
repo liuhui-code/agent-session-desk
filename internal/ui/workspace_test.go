@@ -193,6 +193,10 @@ func (h *workspaceHarness) run(cmd tea.Cmd) {
 	}()
 }
 func (h *workspaceHarness) send(msg tea.Msg) {
+	if observation, ok := msg.(sessionsMsg); ok && observation.observedAt.IsZero() {
+		observation.observedAt = time.Now() // Synthetic completed read, before Update.
+		msg = observation
+	}
 	if batch, ok := msg.(tea.BatchMsg); ok {
 		for _, cmd := range batch {
 			h.run(cmd)

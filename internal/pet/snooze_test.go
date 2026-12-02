@@ -16,7 +16,7 @@ func TestSnoozedItemDoesNotAlertOrNavigateButExpiredItemReturns(t *testing.T) {
 	}
 	var got Activation
 	c := NewCompanion(func(a Activation) { got = a })
-	c.Publish([]session.AttentionItem{item}, true)
+	c.Publish(knownObservation([]session.AttentionItem{item}, true))
 	if !c.Activate() || got.ID != "" {
 		t.Fatal("snoozed pet click opened an item")
 	}

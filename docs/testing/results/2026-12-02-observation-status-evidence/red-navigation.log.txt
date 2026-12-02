@@ -1,0 +1,11 @@
+=== RUN   TestExpiredReminderCannotNavigateThroughKeyboardOrPet
+=== RUN   TestExpiredReminderCannotNavigateThroughKeyboardOrPet/keyboard
+    attention_status_diagnostic_test.go:46: expired observation acquired navigation authority
+=== RUN   TestExpiredReminderCannotNavigateThroughKeyboardOrPet/pet
+    attention_status_diagnostic_test.go:46: expired observation acquired navigation authority
+--- FAIL: TestExpiredReminderCannotNavigateThroughKeyboardOrPet (0.00s)
+    --- FAIL: TestExpiredReminderCannotNavigateThroughKeyboardOrPet/keyboard (0.00s)
+    --- FAIL: TestExpiredReminderCannotNavigateThroughKeyboardOrPet/pet (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.973s
+FAIL

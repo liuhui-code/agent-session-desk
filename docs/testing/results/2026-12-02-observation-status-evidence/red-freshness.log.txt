@@ -1,0 +1,14 @@
+# github.com/liuhui-code/agent-session-desk/internal/session [github.com/liuhui-code/agent-session-desk/internal/session.test]
+internal/session/attention_observation_test.go:10:5: undefined: AttentionSnapshot
+internal/session/attention_observation_test.go:10:48: undefined: ObservationFresh
+internal/session/attention_observation_test.go:11:32: undefined: ObservationFresh
+internal/session/attention_observation_test.go:12:14: undefined: ObservationStale
+internal/session/attention_observation_test.go:13:49: undefined: ObservationStale
+internal/session/attention_observation_test.go:14:34: undefined: AttentionFreshFor
+internal/session/attention_observation_test.go:14:55: undefined: ObservationUnavailable
+internal/session/attention_observation_test.go:15:14: undefined: ObservationFresh
+internal/session/attention_observation_test.go:16:34: undefined: AttentionFreshFor
+internal/session/attention_observation_test.go:16:67: undefined: ObservationUnavailable
+internal/session/attention_observation_test.go:16:67: too many errors
+FAIL	github.com/liuhui-code/agent-session-desk/internal/session [build failed]
+FAIL

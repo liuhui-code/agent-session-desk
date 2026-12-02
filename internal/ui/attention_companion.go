@@ -20,12 +20,6 @@ type WorkbenchActivate struct{}
 type GlobalActivate struct{}
 type HotkeyFailure struct{}
 
-func (m *Model) publishAttention(known bool) {
-	if m.attentionObserver != nil {
-		m.attentionObserver(append([]session.AttentionItem(nil), m.attention.items...), known)
-	}
-}
-
 func (m *Model) companionEvent(msg tea.Msg) (tea.Cmd, bool) {
 	switch v := msg.(type) {
 	case HotkeyFailure:
@@ -66,6 +60,11 @@ func (m *Model) companionEvent(msg tea.Msg) (tea.Cmd, bool) {
 func (m *Model) beginAttention(item session.AttentionItem) tea.Cmd {
 	if _, ok := m.service.(attentionService); !ok || m.attention.busy || m.listErr != nil || m.workspace.transition != workspaceIdle || m.groupOrder != nil || m.sessionOrder != nil {
 		return nil
+	}
+	now := time.Now()
+	if !m.attentionSnapshotAt(now).CanNavigate(item, now) {
+		m.status = "Reminder observation unavailable; refresh before opening"
+		return m.loadSessions()
 	}
 	m.attention.opening = &item
 	m.attention.busy = true

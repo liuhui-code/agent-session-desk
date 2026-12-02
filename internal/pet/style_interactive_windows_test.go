@@ -20,7 +20,7 @@ func TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState(t *testing.T) {
 	defer cancel()
 	report := filepath.Join(t.TempDir(), "style.json")
 	c := NewCompanion(func(Activation) {})
-	c.Publish(nil, true)
+	c.Publish(knownObservation(nil, true))
 	done := make(chan error, 1)
 	go func() { done <- Run(ctx, Options{Live: c, Style: Cat, Report: report}) }()
 	stopped := false

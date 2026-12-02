@@ -1,0 +1,68 @@
+{
+  "windows_executed": false,
+  "real_agent_executed": false,
+  "checks": [
+    {
+      "command": "go test ./...",
+      "exit_code": 0,
+      "log": "go-test.log.txt",
+      "sha256": "adcb8822716da8d74e7e5c89e590ac2e50b9e4bcf035fc5b8e30ed2ae898d368"
+    },
+    {
+      "command": "go test -race ./...",
+      "exit_code": 0,
+      "log": "go-race.log.txt",
+      "sha256": "8e4165a6239f2b4d222b9fb0bce9648b76975397004a3771a7b4c8b3ca1999ce"
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "log": "go-vet.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "go mod verify",
+      "exit_code": 0,
+      "log": "mod-verify.log.txt",
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    {
+      "command": "GOOS=windows GOARCH=amd64 go build -o /private/tmp/asd-observation-status.exe ./cmd/asd",
+      "exit_code": 0,
+      "log": "windows-build.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "exit_code": 0,
+      "log": "windows-test-build.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "commands": [
+        "GOOS=windows GOARCH=amd64 go test -c -o /private/tmp/asd-observation-pet.test.exe ./internal/pet",
+        "GOOS=windows GOARCH=amd64 go test -c -o /private/tmp/asd-observation-ui.test.exe ./internal/ui"
+      ]
+    },
+    {
+      "command": "go test -race ./internal/ui ./internal/pet ./internal/session -run '(AttentionSnapshot|AttentionNavigation|TransientObservation|ObservationExpiry|ConfirmedFailure|NativeAging|FailedRefreshPreserves|ActualStreamFailure|ExpiredReminder|DelayedSuccessful|LateAttentionOpen|StaleObservation|UnchangedFreshObservation|StaleCaptions)' -count=1 -v",
+      "exit_code": 0,
+      "log": "final-targeted-race.log.txt",
+      "sha256": "88607063ee796c75c19b78b714e3cdd041a3af6f5861d7673b01c841e8f7cbb3"
+    },
+    {
+      "command": "python3 -B tools/test_catalog.py check --generated",
+      "exit_code": 0,
+      "log": "catalog.log.txt",
+      "sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538"
+    },
+    {
+      "command": "python3 -B tools/ci/check_source_limits.py",
+      "exit_code": 0,
+      "log": "source-limits.log.txt",
+      "sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d"
+    }
+  ],
+  "notes": [
+    "Full product code checks passed. Last two test assertions separately covered by final targeted race; final vet and Windows test binaries include them.",
+    "Windows artifacts cross-built only, never executed or installed.",
+    "Raw failed RED logs retained, old baseline evidence unchanged."
+  ]
+}

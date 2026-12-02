@@ -1,0 +1,6 @@
+=== RUN   TestTransientObservationFailurePreservesLastObservationWithoutLINK
+    observation_test.go:27: short observation failure became lost connection: {Inferred:false Uncertain:false Kind:unknown Count:0 blink:false demo:false} LINK
+--- FAIL: TestTransientObservationFailurePreservesLastObservationWithoutLINK (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/pet	1.986s
+FAIL

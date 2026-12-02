@@ -178,7 +178,7 @@ func (m *Model) submitSessionDeletion() tea.Cmd {
 func (m *Model) forgetDeletedSession(id string) {
 	m.attention.forms.ForgetSession(id)
 	m.rebuildAttention()
-	m.publishAttention(m.listErr == nil)
+	m.publishAttention()
 	w := m.workspace
 	active := uint64(0)
 	if len(w.tabs) > 0 {

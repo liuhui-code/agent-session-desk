@@ -14,7 +14,10 @@ func syntheticConfirmation() terminal.Screen {
 func TestUnreportedNativeFormPublishesInferredReminder(t *testing.T) {
 	h, _ := attentionUIFixture(t)
 	var published []session.AttentionItem
-	h.m.attentionObserver = func(items []session.AttentionItem, known bool) {
+	h.m.attentionObserver = func(snapshot session.AttentionSnapshot) {
+		items := snapshot.Items
+		known := snapshot.Freshness == session.ObservationFresh
+
 		if known {
 			published = items
 		}

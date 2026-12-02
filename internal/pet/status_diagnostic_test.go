@@ -20,8 +20,8 @@ func TestPetStatusDiagnosticLinkIsObservationNotAgentState(t *testing.T) {
 	a, b := liveItem("a", "approval"), liveItem("b", "question")
 	b.TerminalAvailable = false
 	m := project([]session.AttentionItem{a, b}, true)
-	if m.Label() != "LINK" || m.Count != 2 {
+	if m.Label() != "WAIT?" || m.Kind != Approval || m.Count != 2 {
 		t.Fatal(m)
 	}
-	t.Log("one unreachable pending overrides WAIT with LINK while preserving count=2")
+	t.Log("one unreachable pending keeps reachable WAIT and count=2, with uncertainty")
 }

@@ -25,7 +25,7 @@ func TestWindowsIdleBlinkStillPaintsOpenAndClosedFrames(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), duration+20*time.Second)
 	defer cancel()
 	companion := NewCompanion(func(Activation) {})
-	companion.Publish(nil, true)
+	companion.Publish(knownObservation(nil, true))
 	if err := Run(ctx, Options{Live: companion, Duration: duration, Report: report}); err != nil {
 		t.Fatal(err)
 	}

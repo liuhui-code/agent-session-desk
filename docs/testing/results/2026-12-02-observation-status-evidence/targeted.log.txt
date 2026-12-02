@@ -1,0 +1,48 @@
+=== RUN   TestAttentionSnapshotFreshnessCannotBeRenewedByRepublishing
+--- PASS: TestAttentionSnapshotFreshnessCannotBeRenewedByRepublishing (0.00s)
+=== RUN   TestAttentionNavigationUsesFreshnessAndExactFailedTarget
+--- PASS: TestAttentionNavigationUsesFreshnessAndExactFailedTarget (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/session	0.824s
+=== RUN   TestUnreportedLiveFormActualPollToCompanionAndClear
+--- PASS: TestUnreportedLiveFormActualPollToCompanionAndClear (4.00s)
+=== RUN   TestLivePetUsesExistingPendingAndViewedNeverClearsIt
+--- PASS: TestLivePetUsesExistingPendingAndViewedNeverClearsIt (0.00s)
+=== RUN   TestLivePetClickOnlyRequestsExactNavigationAndDoesNotMutatePending
+--- PASS: TestLivePetClickOnlyRequestsExactNavigationAndDoesNotMutatePending (0.00s)
+=== RUN   TestInferredFormPetProjectionAndCoalescedActivation
+--- PASS: TestInferredFormPetProjectionAndCoalescedActivation (0.00s)
+=== RUN   TestTransientObservationFailurePreservesLastObservationWithoutLINK
+--- PASS: TestTransientObservationFailurePreservesLastObservationWithoutLINK (0.00s)
+=== RUN   TestObservationExpiryPreservesPendingAndCannotAuthorizeActivation
+--- PASS: TestObservationExpiryPreservesPendingAndCannotAuthorizeActivation (0.00s)
+=== RUN   TestConfirmedFailureOnlyDisablesItsOwnRun
+--- PASS: TestConfirmedFailureOnlyDisablesItsOwnRun (0.00s)
+=== RUN   TestNativeAgingCannotKeepEmptyFREEForever
+--- PASS: TestNativeAgingCannotKeepEmptyFREEForever (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/pet	5.039s
+=== RUN   TestCompanionActivationReusesAttentionNavigationWithoutAnswering
+--- PASS: TestCompanionActivationReusesAttentionNavigationWithoutAnswering (0.00s)
+=== RUN   TestCompanionStaleActivationDoesNotOpenNewerPrompt
+--- PASS: TestCompanionStaleActivationDoesNotOpenNewerPrompt (0.00s)
+=== RUN   TestFailedRefreshPreservesLastObservationAndConnectedStream
+--- PASS: TestFailedRefreshPreservesLastObservationAndConnectedStream (0.00s)
+=== RUN   TestExpiredReminderCannotNavigateThroughKeyboardOrPet
+=== RUN   TestExpiredReminderCannotNavigateThroughKeyboardOrPet/keyboard
+=== RUN   TestExpiredReminderCannotNavigateThroughKeyboardOrPet/pet
+--- PASS: TestExpiredReminderCannotNavigateThroughKeyboardOrPet (0.00s)
+    --- PASS: TestExpiredReminderCannotNavigateThroughKeyboardOrPet/keyboard (0.00s)
+    --- PASS: TestExpiredReminderCannotNavigateThroughKeyboardOrPet/pet (0.00s)
+=== RUN   TestDelayedSuccessfulRefreshDoesNotRenewItsObservationTime
+--- PASS: TestDelayedSuccessfulRefreshDoesNotRenewItsObservationTime (0.00s)
+=== RUN   TestActualStreamFailurePublishesItsOriginalTargetImmediately
+--- PASS: TestActualStreamFailurePublishesItsOriginalTargetImmediately (0.00s)
+=== RUN   TestCompanionWorkbenchClickRestoresWindowWithoutChangingNavigation
+--- PASS: TestCompanionWorkbenchClickRestoresWindowWithoutChangingNavigation (0.00s)
+=== RUN   TestCompanionWorkbenchRestoreFailureIsVisibleWithoutSwitchingRun
+--- PASS: TestCompanionWorkbenchRestoreFailureIsVisibleWithoutSwitchingRun (0.00s)
+=== RUN   TestUnreportedNativeFormPublishesInferredReminder
+--- PASS: TestUnreportedNativeFormPublishesInferredReminder (1.05s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	2.055s

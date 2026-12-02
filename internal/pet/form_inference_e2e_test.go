@@ -124,9 +124,9 @@ func TestUnreportedLiveFormActualPollToCompanionAndClear(t *testing.T) {
 			_, cmd := m.Update(msg)
 			run(cmd)
 			v := c.snapshot()
-			projection := project(v.items, v.known)
+			projection := projectObservation(v, time.Now())
 			if !waiting && projection.Count == 1 {
-				if projection.Label() != "WAIT?" || !v.items[0].Inferred || v.items[0].Source.RunID != svc.source.RunID {
+				if projection.Label() != "WAIT?" || !v.Items[0].Inferred || v.Items[0].Source.RunID != svc.source.RunID {
 					t.Fatal("wrong projection/Run")
 				}
 				waiting = true

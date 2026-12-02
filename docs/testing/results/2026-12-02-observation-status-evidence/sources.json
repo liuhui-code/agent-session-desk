@@ -1,0 +1,190 @@
+{
+  "parent": "cbc7493af82a62e37a0d83fed1c4fc41fff93545",
+  "go_version": "go version go1.27.4 darwin/amd64",
+  "sources": [
+    {
+      "path": "internal/pet/blink_windows_test.go",
+      "parent_sha256": "8600f62550db8b4808801b2a58b3afdc9e0bab99c292517d258acbcc175b7bb1",
+      "current_sha256": "37d7b664de1d75b6df4c5150f8f392692d761f2e2e2df8c58ccd971474bfbc78",
+      "physical_lines": 46
+    },
+    {
+      "path": "internal/pet/form_inference_e2e_test.go",
+      "parent_sha256": "f81641df8230fe6c4906f378cd33a65b2f39b40b49725d2a4db47e6f2baf1db3",
+      "current_sha256": "4d440b4d5c90eb6b6ff771915675610b9db79ece094e262f66a2516c2bfc7b99",
+      "physical_lines": 148
+    },
+    {
+      "path": "internal/pet/interaction_regression_test.go",
+      "parent_sha256": "2cb60b7bf2c02c7e680d4806ad179db315797744d73e438d8a1fbde072cc4e74",
+      "current_sha256": "7f3ee9f6bd3ab76b96a1795ea10ad859f683b92982448cecb62808a608ceb77e",
+      "physical_lines": 68
+    },
+    {
+      "path": "internal/pet/live.go",
+      "parent_sha256": "8b8e6cd088e6292634042eb9fce4ed9942a53e76a84197c5098137b2c3a676bb",
+      "current_sha256": "16c2091fc61afcd34c7a3b94c6741e0f13f7ade0bc6c497db0092819deac2608",
+      "physical_lines": 129
+    },
+    {
+      "path": "internal/pet/live_test.go",
+      "parent_sha256": "747191bfc98bf464864f8aa06165b118d7d3ecd754586555d9ce7d9c234fe6ec",
+      "current_sha256": "504e929d17905235f6767fa775e0d81dc7b41a3bd1133538c19276af62eb4391",
+      "physical_lines": 103
+    },
+    {
+      "path": "internal/pet/model.go",
+      "parent_sha256": "a614193281e3f016f008d8dfef51f290dbb5206fb3b6c91c77a29f6c1e92d88c",
+      "current_sha256": "22af8b532cd453e8bd6c1d628b7e6b4713c6f08875745b8f652ecddde7de187f",
+      "physical_lines": 100
+    },
+    {
+      "path": "internal/pet/observation_test.go",
+      "parent_sha256": null,
+      "current_sha256": "facb0239e42214c33db61096f6d149935d3d070f4125df5264c749993360c157",
+      "physical_lines": 137
+    },
+    {
+      "path": "internal/pet/snooze_test.go",
+      "parent_sha256": "ff1b2224562d1bab086e3e2f4dac66db8cbfa00805848297dc1cca2f28ab872c",
+      "current_sha256": "4be97f6d713450e0ffe228d5e40e45f6b2c07b1d3703ecb568e464ff8b04625f",
+      "physical_lines": 28
+    },
+    {
+      "path": "internal/pet/status_diagnostic_test.go",
+      "parent_sha256": "ce2f71c0d861c04d5dfdc486b84e616a21e944f4da60921adf2ca5756dc0f0f9",
+      "current_sha256": "0d4fd568e11c91536f85026a79ff649cd7e0b7acd141b5fa399d1e52ac62efa2",
+      "physical_lines": 27
+    },
+    {
+      "path": "internal/pet/style_interactive_windows_test.go",
+      "parent_sha256": "a30b6b013034fa534021a775e2c728ff2bcd85739c683ee709743593b37f120c",
+      "current_sha256": "1fd0e23379804dea72ed5a308d4bf848f262cd4c65959be6cacbfe5f0da02c17",
+      "physical_lines": 95
+    },
+    {
+      "path": "internal/pet/window_windows.go",
+      "parent_sha256": "ef41ac4ca75c27e2d9cadd3f4243aee790737597c5e2b99b82a4112940069b29",
+      "current_sha256": "547fb3b7c84c3fa90ac92c300ed51c40494132f1ff81036063b32d621f67201b",
+      "physical_lines": 297
+    },
+    {
+      "path": "internal/session/attention_observation.go",
+      "parent_sha256": null,
+      "current_sha256": "a800ccb468eea805fce563f8d9005aff9c770676c0250ae35b31fe3d920d2895",
+      "physical_lines": 65
+    },
+    {
+      "path": "internal/session/attention_observation_test.go",
+      "parent_sha256": null,
+      "current_sha256": "803f7c1fe056c5746efd0d0a1e3a27fbebf386cc89eed5b3217913105223fdb0",
+      "physical_lines": 62
+    },
+    {
+      "path": "internal/ui/attention.go",
+      "parent_sha256": "be0a7b7e3742859a06d0dc91b32f4eb1d405bc62d9e9e6dc87090dc2308c4f13",
+      "current_sha256": "ce8ac87ca7db837f1c9bc4d2a05ac8048a19295bb86934e73dbc8004eeb97871",
+      "physical_lines": 198
+    },
+    {
+      "path": "internal/ui/attention_center.go",
+      "parent_sha256": "bdd0ada2ad32643f9c633e585aa0b8091c995fdf01459f1acf0a87d9c18468d4",
+      "current_sha256": "66d204a28df9155b4b9a3216def5c3b0c751ef0014c6dff7922357336f6265ad",
+      "physical_lines": 247
+    },
+    {
+      "path": "internal/ui/attention_companion.go",
+      "parent_sha256": "1b07c7991f7b96eb250033f7531c0453d4b174fe9c47fd74ecf1fd75725a8e6b",
+      "current_sha256": "3658185edae3e6efcbd0efe0d7b3a1390c22b82ab899b8539890bf90e37f8c6d",
+      "physical_lines": 72
+    },
+    {
+      "path": "internal/ui/attention_companion_test.go",
+      "parent_sha256": "c679988b36d3373c18da2a173189c722bb1d22ff4e6b0ed866c97b23f5cd54ac",
+      "current_sha256": "ada979f9f8c2d76692c0c418e73213572ae1937c9bc385f6a7a82f0c5eda5157",
+      "physical_lines": 47
+    },
+    {
+      "path": "internal/ui/attention_observation.go",
+      "parent_sha256": null,
+      "current_sha256": "823ebb15a94a671003f3bfe67ff08b27cb3a443073a925ffb402dead195e60f5",
+      "physical_lines": 32
+    },
+    {
+      "path": "internal/ui/attention_status_diagnostic_test.go",
+      "parent_sha256": "fa0b2b9f817c2d5e2479822bfd488afd0cd448e5c07606ec1b114bbcf7ea22a9",
+      "current_sha256": "c85cb1a0ce48de702ceec473f9c9bf044a7b311e2ca1a33fa198a80af24c2e7b",
+      "physical_lines": 107
+    },
+    {
+      "path": "internal/ui/form_inference.go",
+      "parent_sha256": "80328926e34d6deeada0dda8d8c11a2c1e676fe726626fe728c431b00d51b15a",
+      "current_sha256": "66ad44e97b752d92d8b79c5dca35e72f15f232398a9c41f1cde235a506ca3c3c",
+      "physical_lines": 82
+    },
+    {
+      "path": "internal/ui/form_inference_test.go",
+      "parent_sha256": "d188eee7bacfa5e93a0b44bc152555c284f380c25a7bd6937306bb033c3a760e",
+      "current_sha256": "c8f383d723c7d2ac36aab1fc657cd727848db6a08ef797867ec44aef53ad4271",
+      "physical_lines": 32
+    },
+    {
+      "path": "internal/ui/form_inference_transport_test.go",
+      "parent_sha256": "911d845d7f4ab5be8a1e79d3bfdfb9f39002344a95e0d280750962f2da6ed914",
+      "current_sha256": "c6dededa5639da3ba56d9757a4580d09b63463b3741d6759cece3a588149dd81",
+      "physical_lines": 69
+    },
+    {
+      "path": "internal/ui/model.go",
+      "parent_sha256": "dcd2eeed0374660bfe46a098b1c9ea073932b68106e8ae136909cd91573ad3ef",
+      "current_sha256": "e223b86aff5f57a2e64462779a495046fa1a830765b955e6187165f095e91c39",
+      "physical_lines": 489
+    },
+    {
+      "path": "internal/ui/session_deletion.go",
+      "parent_sha256": "b680d460369793a5348fa2dbbfabb1d32404b794453934eafad100fd03f090e5",
+      "current_sha256": "4edf088e19475f3901dc850009028d62ef29a23ed83a61524b86e3acac2430c9",
+      "physical_lines": 220
+    },
+    {
+      "path": "internal/ui/sidebar_settings.go",
+      "parent_sha256": "1aad0234c018ff84e2b21429c4b4a42df500a7f9e613c3fd30a2bdf69015a15c",
+      "current_sha256": "21884f6725bcae2ffac79acdaf0a704158fd4f6bcae8b716336ce5bc192c90ac",
+      "physical_lines": 219
+    },
+    {
+      "path": "internal/ui/workspace_failure.go",
+      "parent_sha256": "248a01cae0a4cf6f6c55275941b2d411035f955d64fc64c7e17bb901b9db9ddf",
+      "current_sha256": "34dc4bd79544861e3f5127ffc465a0fc5cf858429f3ebf97497915090339a542",
+      "physical_lines": 24
+    },
+    {
+      "path": "internal/ui/workspace_test.go",
+      "parent_sha256": "a7624b88334fa3502df964f676a7b390104a7c4ba1a9e45531537ff1789df99c",
+      "current_sha256": "0d6594f36622c1517408a9543bb0fc6518e3cbd6566e01822dd9509e551644c5",
+      "physical_lines": 438
+    }
+  ],
+  "windows_cross_builds": [
+    {
+      "name": "asd-observation-status.exe",
+      "bytes": 26883584,
+      "sha256": "af88ca2eadf498759d1858c7f312a96773699865593d303d1cdc935eff67842f",
+      "executed": false
+    },
+    {
+      "name": "asd-observation-ui.test.exe",
+      "bytes": 26605056,
+      "sha256": "2f018838b786e8fd4192b82e876cb7869e5ee5a5f0698c2dba9a584429bcb6d5",
+      "executed": false
+    },
+    {
+      "name": "asd-observation-pet.test.exe",
+      "bytes": 26565120,
+      "sha256": "7e0ce7a6a9a2fd01112ad64218acde8af3d0dcbad784b5ec65c1ba3cfa9f477c",
+      "executed": false
+    }
+  ],
+  "upstream_reference": "2026-12-02-iterm2-status-evidence/sources.json",
+  "windows_or_real_agent_executed": false
+}

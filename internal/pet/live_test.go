@@ -31,8 +31,8 @@ func TestLivePetUsesExistingPendingAndViewedNeverClearsIt(t *testing.T) {
 		t.Fatal("source resolution not reflected")
 	}
 	model = project([]session.AttentionItem{a, b}, false)
-	if model.Kind != Unknown || model.Count != 1 {
-		t.Fatal("disconnect resolved pending or claimed freshness")
+	if model.Kind != Question || model.Count != 1 || model.Label() != "WAIT?" {
+		t.Fatal("unavailable observation resolved/hid pending or claimed freshness")
 	}
 	b.State = "invalidated"
 	model = project([]session.AttentionItem{a, b}, true)
@@ -48,7 +48,7 @@ func TestLivePetClickOnlyRequestsExactNavigationAndDoesNotMutatePending(t *testi
 	now := time.Now()
 	a.ViewedAt = &now
 	items := []session.AttentionItem{a, b}
-	c.Publish(items, true)
+	c.Publish(knownObservation(items, true))
 	items[1].State = "resolved"
 	if !c.Activate() {
 		t.Fatal("pending activation missing")
@@ -56,10 +56,10 @@ func TestLivePetClickOnlyRequestsExactNavigationAndDoesNotMutatePending(t *testi
 	if len(requests) != 1 || requests[0].ID != b.ID || requests[0].Version != b.Version {
 		t.Fatal("click lost request identity/version")
 	}
-	if view := c.snapshot(); project(view.items, view.known).Count != 2 {
+	if view := c.snapshot(); projectObservation(view, time.Now()).Count != 2 {
 		t.Fatal("navigation cleared pending or retained caller slice")
 	}
-	c.Publish([]session.AttentionItem{a, b}, false)
+	c.Publish(knownObservation([]session.AttentionItem{a, b}, false))
 	if !c.Activate() || len(requests) != 2 || requests[1] != (Activation{}) {
 		t.Fatal("stale view must restore only the workbench, without authorizing item navigation")
 	}
@@ -74,13 +74,13 @@ func TestInferredFormPetProjectionAndCoalescedActivation(t *testing.T) {
 	c.setWake(func() { wakes++ })
 	_ = c.snapshot()
 	for range 1000 {
-		c.Publish([]session.AttentionItem{item}, true)
+		c.Publish(knownObservation([]session.AttentionItem{item}, true))
 	}
 	if wakes != 2 {
 		t.Fatalf("unbounded wakes %d", wakes)
 	}
 	view := c.snapshot()
-	m := project(view.items, view.known)
+	m := projectObservation(view, time.Now())
 	if m.Label() != "WAIT?" || m.Kind != Question || m.Count != 1 {
 		t.Fatalf("inference not marked: %+v %q", m, m.Label())
 	}
@@ -88,7 +88,7 @@ func TestInferredFormPetProjectionAndCoalescedActivation(t *testing.T) {
 	if len(clicks) != 1 || clicks[0].ID != item.ID {
 		t.Fatal("lost navigation identity")
 	}
-	if c.snapshot().items[0].State != "pending" {
+	if c.snapshot().Items[0].State != "pending" {
 		t.Fatal("click resolved inference")
 	}
 	explicit := liveItem("b", "approval")
@@ -96,8 +96,8 @@ func TestInferredFormPetProjectionAndCoalescedActivation(t *testing.T) {
 	if m.Kind != Approval || m.Count != 2 || m.Label() != "WAIT?" {
 		t.Fatal("mixed priority/source ambiguity lost")
 	}
-	c.Publish(nil, true)
-	if m := project(c.snapshot().items, true); m.Label() != "FREE" {
+	c.Publish(knownObservation(nil, true))
+	if m := project(c.snapshot().Items, true); m.Label() != "FREE" {
 		t.Fatal("clear didn't reach pet")
 	}
 }

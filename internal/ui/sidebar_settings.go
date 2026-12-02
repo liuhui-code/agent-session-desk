@@ -30,7 +30,7 @@ type Options struct {
 	Keybindings       keybindings.Map
 	LoadProject       func(context.Context) ([]session.Launch, error)
 	OpenDocument      func(context.Context, string) error
-	AttentionObserver func([]session.AttentionItem, bool)
+	AttentionObserver func(session.AttentionSnapshot)
 	AttentionFocus    func() bool
 	LoadQuickLaunch   func(context.Context) (session.Launch, error)
 	RememberLaunch    func(context.Context, session.Launch) error

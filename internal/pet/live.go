@@ -13,10 +13,7 @@ type Activation struct {
 	ID      string
 	Version int64
 }
-type liveView struct {
-	items []session.AttentionItem
-	known bool
-}
+type liveView = session.AttentionSnapshot
 
 // Companion consumes the workbench's existing snapshots. It never queries a
 // backend, resolves a request or sends terminal input. Native wakes coalesce.
@@ -31,10 +28,10 @@ type Companion struct {
 
 func NewCompanion(activate func(Activation)) *Companion { return &Companion{activate: activate} }
 
-func (c *Companion) Publish(items []session.AttentionItem, known bool) {
+func (c *Companion) Publish(view session.AttentionSnapshot) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.view = liveView{append([]session.AttentionItem(nil), items[:min(len(items), session.MaxAttentionItems)]...), known}
+	c.view = view.Clone()
 	if !c.queued && c.wake != nil {
 		c.queued = true
 		c.wake() // internal nonblocking PostMessage; serialized with detach
@@ -45,7 +42,7 @@ func (c *Companion) snapshot() liveView {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.queued = false
-	return liveView{append([]session.AttentionItem(nil), c.view.items...), c.view.known}
+	return c.view.Clone()
 }
 
 func (c *Companion) setWake(wake func()) {
@@ -65,8 +62,8 @@ func (c *Companion) Activate() bool {
 		return false
 	}
 	var pending []session.AttentionItem
-	for _, item := range c.view.items {
-		if c.view.known && item.ReminderDue(time.Now()) && item.TerminalAvailable {
+	for _, item := range c.view.Items {
+		if c.view.CanNavigate(item, time.Now()) {
 			pending = append(pending, item)
 		}
 	}
@@ -96,16 +93,18 @@ func (c *Companion) Activate() bool {
 	return true
 }
 
-func project(items []session.AttentionItem, known bool) Model {
-	m := Model{Kind: Idle}
+func projectObservation(view session.AttentionSnapshot, now time.Time) Model {
+	freshness := view.EffectiveFreshness(now)
+	m := Model{Kind: Idle, Uncertain: freshness != session.ObservationFresh, observedAt: view.ObservedAt}
+	items := view.Items
 	for _, item := range items {
-		if !item.ReminderDue(time.Now()) {
+		if !item.ReminderDue(now) {
 			continue
 		}
 		m.Count++
 		m.Inferred = m.Inferred || item.Inferred
-		if !item.TerminalAvailable {
-			known = false
+		if !view.TargetAvailable(item) {
+			m.Uncertain = true
 		}
 		if item.Kind == "approval" {
 			m.Kind = Approval
@@ -113,8 +112,18 @@ func project(items []session.AttentionItem, known bool) Model {
 			m.Kind = Question
 		}
 	}
-	if !known {
+	if m.Count == 0 && (freshness == session.ObservationUnavailable || view.Stream.Health == session.StreamFailed) {
 		m.Kind = Unknown
 	}
 	return m
+}
+
+// Update observation time without repainting unchanged captions or restarting
+// the blink cycle. Native delivery still coalesces to one latest snapshot.
+func (m *Model) acceptObservation(view session.AttentionSnapshot, now time.Time) bool {
+	next := projectObservation(view, now)
+	changed := next.Kind != m.Kind || next.Count != m.Count || next.Inferred != m.Inferred || next.Uncertain != m.Uncertain
+	next.blink = m.blink
+	*m = next
+	return changed
 }

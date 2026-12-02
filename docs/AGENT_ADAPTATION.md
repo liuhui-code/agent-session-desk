@@ -61,6 +61,10 @@ open_project = "W"
 
 2026-12-01 main 的[会话删除](SESSION_DELETION.md)：UI/Manager 先 PreviewSessionDeletion 再 DeleteSession，审阅绑定 scope／当前投影／Run 集合，运行目标先核验停止。SQLite v12 的 tombstone 不可被发现 Save 复活；逻辑 Session 从当前列表／恢复移除，凭据撤销，待办失效；HistoryRecord 新增可选 session_deleted，保留的历史／输出不授权重新恢复。不得将删除翻译为 rm/rmdir、项目清理或 Agent 自身历史删除；没有新增 Agent 传输协议或自动删除 CLI。真实 Windows／Agent 验证范围见[报告](testing/results/2026-12-01-session-deletion.md)。
 
+## 提醒观察接口
+
+提醒观察的内部 Go 回调已按 [ADR-0089](adr/0089-bounded-attention-freshness-and-stream-health.md)改为 `Options.AttentionObserver func(session.AttentionSnapshot)`，Companion.Publish 收同一快照；它不是 Agent 必须调用的新协议。ObservedAt 来自完成的成功读取，不能由转发／重绘填当前时间。快照分开保留观察鲜度和原 Session/Run/BackendID 的 stream 健康，Items 仍限 256；只读展示最后 pending 不授予新的导航、输入或批准权限。详见[提醒合同](ATTENTION.md)。
+
 ## 终端连接的通用键盘合同
 
 见 [TERMINAL_KEYBOARD](TERMINAL_KEYBOARD.md) 与 [ADR-0088](adr/0088-semantic-keyboard-policy-per-endpoint.md)。适配 Agent 不要求上报键盘协议：前台程序继续由当前 pane 后端按实际模式接收。内部新增 Connection 时必须实现纯函数 `InputPolicy().Plan(KeyEvent)` 与 `SendKeyEvent`，声明真实传输能力；不可仅凭外层宿主、Agent 名或旧 Screen 宣称支持 Win32 raw／CSI-u／Kitty。

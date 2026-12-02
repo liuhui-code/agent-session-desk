@@ -10,6 +10,7 @@ import (
 	"os"
 	"runtime"
 	"sync/atomic"
+	"time"
 	"unsafe"
 
 	"github.com/liuhui-code/agent-session-desk/internal/ui"
@@ -54,7 +55,7 @@ func runNative(ctx context.Context, o Options) error {
 	model, _ := New(o.State, o.Count)
 	if o.Live != nil {
 		view := o.Live.snapshot()
-		model = project(view.items, view.known)
+		model = projectObservation(view, time.Now())
 	}
 	w := &nativeWindow{model: model, tokens: ui.PetDesign(), live: o.Live, style: o.Style}
 	activeWindow = w
@@ -151,6 +152,7 @@ func runNative(ctx context.Context, o Options) error {
 }
 
 func (w *nativeWindow) paint() error {
+	w.model.Age(time.Now())
 	title := "ASD Pet Demo · " + string(w.model.Kind)
 	if w.live != nil {
 		title = fmt.Sprintf("ASD Blocking Reminders · %s · %d", w.model.Kind, w.model.Count)
@@ -201,9 +203,7 @@ func petWindowProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 	case wmLiveUpdate:
 		if w.live != nil {
 			view := w.live.snapshot()
-			model := project(view.items, view.known)
-			if model.Kind != w.model.Kind || model.Count != w.model.Count || model.Inferred != w.model.Inferred {
-				w.model = model
+			if w.model.acceptObservation(view, time.Now()) {
 				w.changed()
 			}
 		}
