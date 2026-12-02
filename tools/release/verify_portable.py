@@ -1,5 +1,6 @@
 """Validate a fresh package; native CLI checks never open the workbench."""
 import argparse
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -41,12 +42,12 @@ def verify_manifest(root):
 
 
 def schema(path):
-    with sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
         return db.execute("PRAGMA user_version").fetchone()[0]
 
 
 def table_rows(path):
-    with sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
         tables = [r[0] for r in db.execute("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
         result = {}
         for table in tables:
