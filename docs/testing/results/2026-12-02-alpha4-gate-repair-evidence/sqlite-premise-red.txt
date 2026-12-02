@@ -1,0 +1,6 @@
+=== RUN   TestOpenHeldWriterCharacterization
+    open_contention_test.go:23: original all-opens-succeed premise: elapsed=1.019462781s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+--- FAIL: TestOpenHeldWriterCharacterization (1.08s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/store	2.123s
+FAIL

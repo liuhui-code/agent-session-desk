@@ -1,0 +1,17 @@
+# ADR-0085：发布门禁的真实宿主与数据库初始化竞争分界
+
+2026-12-02，验证中。延续 ADR-0009／0072；对应 STAB-011／015。
+
+## 已证实与决定
+
+原发布失败原样保留。独立 SQLite 持锁连接的 BEGIN IMMEDIATE 使真正 store.Open 在约一秒返回带原始类型的 SQLITE_BUSY，没有可用 Store。这复现的是原测试“并发打开都须成功”的错误前提；不证明旧 CI 的锁持有者或调度细节。生产 busy_timeout=1000 ms、事务、错误返回及迁移策略不变。
+
+将四连接并发提交测试的 Open 前置，仍要求四份 Save 全部提交、身份／数量／完整性不丢失；另保留真实并发 Open 和确定性持锁测试，严格区分 typed SQLITE_BUSY、其他错误、失败迁移无改动、解锁后的显式 Open／Save 与备份保留。没有吞掉生产错误、自动重放任务或延长锁预算。v0、v11、v12 分别验证，不将初始 schema 竞争混作已接受提交丢失。原恢复／killed-writer 原生门禁保持。
+
+资源门禁不再假设默认产品会在任意 detached ConPTY 中绕过 Windows Terminal／HWND 交接。先在隔离 runner 使用实际、固定摘要的官方 Terminal 1.25.3131.0，运行 pinned psmux 的 attached client 和原 asd.exe，保留活祖先链、一次性窗口 token 与真实应用标题应答。只改变测量启动探针，不放松产品 CaptureWindow／PID／FILETIME／nonce 守卫，不用替身 TUI 或改名 helper 冒充正式程序。
+
+探针先观察实际 pane_title，再启用 psmux 的 set-titles 转发，让原窗口通过真实 OSC 标题路径应答；不预先伪造产品标题。成功还需当前英文工作区、管理退出，以及后续正式七场景资源、原 120×32／负载／采样／清理标准。测量宿主开销单列，不宣称真实 Agent 或用户 Windows Terminal 实体键鼠验收。
+
+## 依据和验证
+
+SQLite 官方 [结果码](https://www.sqlite.org/rescode.html)、[事务](https://www.sqlite.org/lang_transaction.html)、[busy timeout](https://www.sqlite.org/capi3ref.html#sqlite3_busy_timeout)区分 BEGIN 的有界拒绝和提交／回滚；Context7 本轮核对。Win32 官方 [窗口 PID](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowthreadprocessid)和[可见性](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindowvisible)仅描述窗口身份，不等于焦点或物理桌面输入。固定 psmux 与 Terminal 来源、实际运行、失败和原始证据追加至[修复记录](../testing/results/2026-12-02-alpha4-gate-repair.md)。当前仅接受诊断分界，不预先宣称宿主探针或资源门禁通过。

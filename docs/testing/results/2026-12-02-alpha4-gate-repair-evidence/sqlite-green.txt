@@ -1,0 +1,20 @@
+=== RUN   TestConcurrentConnectionsKeepAllCommittedIdentities
+--- PASS: TestConcurrentConnectionsKeepAllCommittedIdentities (0.03s)
+=== RUN   TestOpenHeldWriterPreservesSchemaAndRecovers
+=== RUN   TestOpenHeldWriterPreservesSchemaAndRecovers/A
+    open_contention_test.go:52: schema=0 stage=Open/init elapsed=1.026188916s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+=== RUN   TestOpenHeldWriterPreservesSchemaAndRecovers/L
+    open_contention_test.go:52: schema=11 stage=Open/init elapsed=1.024737016s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+=== RUN   TestOpenHeldWriterPreservesSchemaAndRecovers/M
+    open_contention_test.go:52: schema=12 stage=Open/init elapsed=1.021888972s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+--- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers (3.18s)
+    --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers/A (1.04s)
+    --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers/L (1.10s)
+    --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers/M (1.04s)
+=== RUN   TestConcurrentOpenSeparatesBoundedRefusalFromCommittedData
+    open_contention_test.go:141: concurrent Open successes=4 bounded_refusals=0
+--- PASS: TestConcurrentOpenSeparatesBoundedRefusalFromCommittedData (0.04s)
+=== RUN   TestSaveHeldWriterLeavesNoPartialRecord
+--- PASS: TestSaveHeldWriterLeavesNoPartialRecord (1.03s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/store	5.270s

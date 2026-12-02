@@ -16,17 +16,24 @@ func TestConcurrentConnectionsKeepAllCommittedIdentities(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "metadata.sqlite3")
 	const n = 4
 	var wg sync.WaitGroup
+	// Open/migration has a separate bounded-contention contract. Prepare each
+	// connection before measuring concurrent Save commits; do not accidentally
+	// require four cold schema initializations to fit one busy_timeout window.
+	connections := make([]*store.Store, n)
+	for i := range connections {
+		var err error
+		connections[i], err = store.Open(ctx, path, "scope")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer connections[i].Close()
+	}
 	errs := make(chan error, n)
 	for i := 0; i < n; i++ {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			db, err := store.Open(ctx, path, "scope")
-			if err != nil {
-				errs <- err
-				return
-			}
-			defer db.Close()
+			db := connections[i]
 			v := sample()
 			v.ID = fmt.Sprintf("%032x", i+1)
 			v.RunID = fmt.Sprintf("%032x", i+100)

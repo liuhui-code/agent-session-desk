@@ -1,0 +1,36 @@
+name: Diagnose Alpha release gates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Probe the real workspace in an isolated owned Terminal
+        run: |
+          go build -trimpath -buildvcs=true -o build/asd-windows-native.exe ./cmd/asd
+          if ($LASTEXITCODE -ne 0) { throw 'Product build failed' }
+          $psmux = ./tools/ci/install-psmux.ps1
+          $terminal = python -B tools/ci/prepare-resource-terminal.py build/gate-terminal
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned Terminal preparation failed' }
+          ./tools/ci/probe-resource-startup.ps1 -PsmuxBinary $psmux -TerminalBinary $terminal
+      - name: Preserve probe evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-gate-probe-${{ github.sha }}
+          path: build/gate-probe/
+          if-no-files-found: error
+          retention-days: 14

@@ -138,3 +138,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0083](0083-preserve-explicit-document-links-and-visible-ranges.md) | 有界保留 OSC 8 目标与可见单行范围命中 | 已接受 | 原路径／编辑器策略保持；明确边界替代整行拒绝，原帧／格坐标本地回归，Windows 待验 |
 
 | [0084](0084-bounded-workspace-presentation-and-copy-motion.md) | 无变化工作区绘制复用、复制端点合并与取屏让步 | 已接受 | 单 View／原 FIFO 容量，保留边缘／程序轨迹与身份屏障；本地同条件 A/B 与原生待验分列 |
+
+| [0085](0085-release-gate-probes-and-initialization-contention.md) | 真实测量宿主与 Open／Save 竞争分界 | 验证中 | 不放松窗口身份、锁预算或原资源标准；Alpha 4 门禁修复留存独立证据 |
