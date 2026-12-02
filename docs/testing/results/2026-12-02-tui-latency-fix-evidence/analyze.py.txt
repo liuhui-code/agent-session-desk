@@ -1,0 +1,37 @@
+import pathlib,json,math,hashlib,shutil
+repo=pathlib.Path.cwd();out=repo/'docs/testing/results/2026-12-02-tui-latency-fix-evidence';old=repo/'docs/testing/results/2026-12-01-tui-input-latency-evidence/main';new=pathlib.Path('/private/tmp/asd-tui-fix-20261202/candidate-results')
+def lines(f):return [json.loads(l) for l in f.read_text().splitlines() if l.strip()]
+def q(a):
+ a=sorted(a);return {'n':len(a),**{k:a[int((len(a)-1)*x)] for k,x in [('p50_ms',.5),('p95_ms',.95),('p99_ms',.99),('max_ms',1)]}} if a else {}
+report={'baseline':'0f2d06baeb981507a79ac708e3b5f47f7a29b374 (production identical to 4c93b83)','baseline_execution':'2026-12-01, reused archived data; not remeasured','endpoint':'real Go Tea/Model/transport with synthetic peer; Write completion, not Windows pixels','families':{},'resources':[]}
+for family in ['program','gesture','idle','lifecycle']:
+ entries={}
+ for folder,key in [(old,'before'),(new,'after')]:
+  samples=lines(folder/(family+'-samples.jsonl'))
+  for s in lines(folder/(family+'-summary.jsonl')):
+   case=s.get('case',s.get('phase'));r=entries.setdefault(case,{});rows=[x for x in samples if x.get('case',x.get('phase'))==case];r[key]={'summary':s,'stages':{}}
+   for field in {k for x in rows for k in x if k.endswith('_ms')}:
+    r[key]['stages'][field]=q([x[field] for x in rows if isinstance(x.get(field),(float,int)) and x[field]>=0])
+   if all(all(k in x for k in ['input_to_read_ms','read_to_filter_ms','filter_to_update_ms']) for x in rows):r[key]['stages']['input_to_update_derived_ms']=q([x['input_to_read_ms']+x['read_to_filter_ms']+x['filter_to_update_ms'] for x in rows])
+   for exposed,label in [(True,'burst'),(False,'non_burst')]:
+    selected=[x for x in rows if bool(x.get('mouse_burst',x.get('burst',False)))==exposed]
+    if selected:r[key][label]={field:q([x[field] for x in selected if isinstance(x.get(field),(int,float)) and x[field]>=0]) for field in r[key]['stages']}
+   if s.get('elapsed_ms'):r[key]['frames_per_sec_including_echo']=s['frames_emitted']*1000/s['elapsed_ms']
+   if s.get('elapsed_seconds'):r[key]['frames_per_sec_including_echo']=s['frames_written']/s['elapsed_seconds']
+ for case,r in entries.items():
+  assert 'before'in r and 'after'in r
+  for key in ['before','after']:assert r[key]['summary']['feedback']['n']==30
+ report['families'][family]=entries
+for prior in lines(old/'model-cost.jsonl'):
+ after=next(x for x in lines(new/'model-cost.jsonl') if x['kind']==prior['kind'] and x['window']==prior['window']);report['resources'].append({'before':prior,'after':after})
+(out/'comparison.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+(out/'after').mkdir(exist_ok=True)
+for f in new.iterdir():
+ if f.is_file():shutil.copy2(f,out/'after'/f.name)
+for name in ['candidate-overlay.json']:shutil.copy2(pathlib.Path('/private/tmp/asd-tui-fix-20261202')/name,out/name)
+print('PROGRAM FEEDBACK before -> after p50/p95/max; max queue; max input->peer')
+for f in ['program','idle','gesture']:
+ for case,r in report['families'][f].items():
+  def fmt(s):return '/'.join('%.2f'%s[x] for x in ['p50_ms','p95_ms','max_ms'])
+  print(case,fmt(r['before']['summary']['feedback']),'->',fmt(r['after']['summary']['feedback']),r['after']['summary'].get('read_to_filter',{}).get('max_ms'))
+print('resources 240x70',next(x for x in report['resources'] if x['before']['window']==[240,70] and x['before']['kind']=='agent-cell-style'))

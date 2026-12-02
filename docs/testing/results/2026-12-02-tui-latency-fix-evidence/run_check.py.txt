@@ -1,0 +1,8 @@
+import subprocess,sys,pathlib,os,time,datetime,json
+label=sys.argv[1];args=sys.argv[2:];cwd=os.getcwd()
+if args and args[0]=='--cwd':cwd=args[1];args=args[2:]
+env=os.environ.copy();env.update(PATH='/private/tmp/asd-delete-keys-20261201/go/bin:'+env['PATH'],GOTOOLCHAIN='local',GOPATH='/private/tmp/asd-delete-keys-20261201/go-path',GOMODCACHE='/private/tmp/asd-tui-fix-20261202/mod-cache',GOCACHE='/private/tmp/asd-stability-20261127/go-cache')
+p=pathlib.Path('/Users/liuhui/Documents/code/agent-session-desk/docs/testing/results/2026-12-02-tui-latency-fix-evidence');p.mkdir(exist_ok=True)
+start=datetime.datetime.now(datetime.timezone.utc).isoformat();t=time.monotonic();r=subprocess.run(args,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+(p/(label+'.txt')).write_bytes(r.stdout);(p/(label+'.json')).write_text(json.dumps({'argv':args,'cwd':cwd,'start_utc':start,'elapsed_seconds':time.monotonic()-t,'exit_code':r.returncode,'log':label+'.txt'},indent=2)+'\n')
+print(label+': exit '+str(r.returncode)+'; '+str(p/(label+'.txt')));print(r.stdout.decode(errors='replace')[-2500:] if len(r.stdout)<20000 else 'Full output retained in log.');sys.exit(r.returncode)

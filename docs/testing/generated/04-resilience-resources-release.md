@@ -230,7 +230,7 @@
 
 - 功能：[FL-015](../COVERAGE.md#fl-015)、[FL-004](../COVERAGE.md#fl-004)
 - 需求：[FR-03](../COVERAGE.md#fr-03)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)、[ADR-0084](../../adr/0084-bounded-workspace-presentation-and-copy-motion.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / windows_e2e
 - 类型：performance、concurrency、stability
 - 设计 / 执行：`designed / not_run`
@@ -248,12 +248,13 @@
 
 1. 所有会话持续输出 30 分钟
 2. 按固定脚本搜索、切换、attach、detach，并向已占用输入的目标输入唯一标记
+3. 固定三种窗口和样式密度，分别操作普通 shell／合成 Agent 的鼠标突发、复制边缘拖选、键盘／应用表单；记录输入到 Update／pane 投递／写出，另以慢 sink 作对照
 
 #### 预期与不变量
 
 - 每个标记只进入选定 Run，切换不产生新的 agent Run
 - 输入响应和队列积压有完整观测；按已固定预算判定
-- 预览刷新可合并，命令事件不得因显示丢帧而丢失
+- 完整屏幕快照和 ADR-0084 限定的复制端点允许合并；终端字节、按键、按下／松开、wheel 和程序拖动轨迹不因绘制优化静默丢失，超出原容量的不可替换动作明确拒绝并保留释放槽位
 
 #### 需要的证据
 

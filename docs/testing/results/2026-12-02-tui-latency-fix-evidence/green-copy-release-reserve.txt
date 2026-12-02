@@ -1,0 +1,16 @@
+=== RUN   TestCopyMotionBacklogKeepsEndpointsAndInputBarriers
+--- PASS: TestCopyMotionBacklogKeepsEndpointsAndInputBarriers (0.00s)
+=== RUN   TestCopyEdgePressureKeepsOneFinalRelease
+--- PASS: TestCopyEdgePressureKeepsOneFinalRelease (0.00s)
+=== RUN   TestWorkspaceUnchangedMotionHasBoundedViewWork
+--- PASS: TestWorkspaceUnchangedMotionHasBoundedViewWork (0.00s)
+=== RUN   TestWorkspaceFrameReaderYieldsAfterExpensiveView
+=== RUN   TestWorkspaceFrameReaderYieldsAfterExpensiveView/read
+=== RUN   TestWorkspaceFrameReaderYieldsAfterExpensiveView/cancel
+--- PASS: TestWorkspaceFrameReaderYieldsAfterExpensiveView (0.06s)
+    --- PASS: TestWorkspaceFrameReaderYieldsAfterExpensiveView/read (0.06s)
+    --- PASS: TestWorkspaceFrameReaderYieldsAfterExpensiveView/cancel (0.00s)
+=== RUN   TestProgramMouseKeepsOneReleaseSlotUnderMotionPressure
+--- PASS: TestProgramMouseKeepsOneReleaseSlotUnderMotionPressure (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	0.864s

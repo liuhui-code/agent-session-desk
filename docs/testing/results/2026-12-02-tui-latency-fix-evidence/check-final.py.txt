@@ -1,0 +1,36 @@
+import pathlib,json,gzip,hashlib,subprocess,re,datetime
+repo=pathlib.Path.cwd();p=repo/'docs/testing/results/2026-12-02-tui-latency-fix-evidence';results=[]
+def rec(name,**kw):results.append(dict(check=name,**kw))
+for r in json.loads((p/'candidate-overlay.json').read_text())['overlay']:
+ assert hashlib.sha256((repo/r['file']).read_bytes()).hexdigest()==r['sha256'],r['file']
+rec('final_worktree_matches_measured_candidate_overlay',passed=True,files=9)
+old=repo/'docs/testing/results/2026-12-01-tui-input-latency-evidence'
+assert not subprocess.check_output(['git','diff','--name-only','--',str(old)]).strip()
+for r in json.loads((old/'index.json').read_text())['files']:assert hashlib.sha256((old/r['file']).read_bytes()).hexdigest()==r['sha256']
+rec('baseline_evidence_preserved',passed=True)
+for r in json.loads((p/'compressed-logs.json').read_text()):
+ d=gzip.decompress((p/r['compressed']).read_bytes());assert hashlib.sha256(d).hexdigest()==r['uncompressed_sha256'] and len(d)==r['uncompressed_bytes']
+rec('full_transcripts_losslessly_compressed',passed=True,logs=3)
+for label in ['final-full-normal','final-full-race','final-vet','final-mod-verify','final-windows-cross-build','final-after-program','final-after-gestures','final-after-idle','final-after-model-cost','final-after-same-session']:
+ r=json.loads((p/(label+'.json')).read_text());assert r['exit_code']==0 and (p/r['log']).exists(),label
+rec('final_execution_receipts_and_logs',passed=True,count=10,native_windows_execution=False)
+comparison=json.loads((p/'comparison.json').read_text())
+count=0
+for family,items in comparison['families'].items():
+ for name,r in items.items():
+  for key in ['before','after']:assert r[key]['summary']['feedback']['n']==30
+  count+=1
+rec('paired_feedback_samples',passed=True,conditions=count,samples_per_condition=30,after_samples=count*30)
+for commit in ['4c93b83','58d0a78','e693066','5e91d28','5fb5f13','e7f1850','0f2d06b']:subprocess.run(['git','merge-base','--is-ancestor',commit,'HEAD'],check=True)
+rec('prior_local_commits_preserved',passed=True)
+for argv in [['python3','-B','tools/ci/check_source_limits.py'],['python3','-B','tools/test_catalog.py','check','--generated'],['git','diff','--check']]:
+ r=subprocess.run(argv,capture_output=True,text=True);assert r.returncode==0,r.stdout+r.stderr;rec('command',argv=argv,exit_code=r.returncode,stdout=r.stdout,stderr=r.stderr)
+# Exact relative links in the newly authored design/report/replay docs.
+links=0
+for f in [repo/'docs/adr/0084-bounded-workspace-presentation-and-copy-motion.md',repo/'docs/testing/results/2026-12-02-tui-latency-fix.md',p/'REPLAY.md']:
+ for target in re.findall(r'\]\(([^)]+)\)',f.read_text()):
+  if '://' in target or target.startswith('#'):continue
+  assert (f.parent/target.split('#',1)[0]).exists(),(str(f),target);links+=1
+rec('new_relative_links',passed=True,count=links)
+(p/'checks.json').write_text(json.dumps({'checked_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'results':results,'native_windows_contacted':False},ensure_ascii=False,indent=2)+'\n')
+print('PASS: candidate/baseline hashes, compressed logs, 10 final receipts, 810 paired feedback samples, source/catalog/links')

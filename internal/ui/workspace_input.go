@@ -11,6 +11,7 @@ import (
 const workspaceInputCapacity = 64 // defensive input bound, not an agent queue
 
 type workspaceInput struct {
+	motion           *copyMotionSlot
 	kind, text       string
 	key              terminal.KeyEvent
 	button           string
@@ -28,34 +29,41 @@ type workspaceInputDone struct {
 }
 
 func (m *Model) workspaceWrite(action workspaceInput) tea.Cmd {
+	cmd, _ := m.queueWorkspaceInput(action)
+	return cmd
+}
+
+func (m *Model) queueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 	w := m.workspace
+	w.sealCopyMotion()
 	if len(action.text) > terminal.MaxInputBytes || len(action.key.Text) > terminal.MaxInputBytes {
 		m.status = "Terminal input exceeds byte limit; not sent"
-		return nil
+		return nil, false
 	}
 	if (w.busy || w.transition == workspaceSwitch) && (action.kind == "text" || action.kind == "key" || action.kind == "key-event" || action.kind == "paste") {
 		if len(w.buffered) >= workspaceInputCapacity {
 			m.status = "Connecting input buffer full; input not sent"
-			return nil
+			return nil, false
 		}
 		w.buffered = append(w.buffered, action)
-		return nil
+		return nil, false
 	}
 	if w.conn == nil || w.inputs == nil || w.err != nil || w.busy {
 		m.status = "Terminal disconnected; input not sent"
-		return nil
+		return nil, false
 	}
 	action.reply = make(chan error, 1)
-	if w.programPointer != nil && len(w.inputs) >= cap(w.inputs)-1 {
+	releasing := (action.kind == "pointer" || action.kind == "program-mouse") && action.text == "up"
+	if !releasing && (w.programPointer != nil || w.copyPointer != nil) && len(w.inputs) >= cap(w.inputs)-1 {
 		m.status = "Mouse input queue full; release position reserved for the original target"
-		return nil
+		return nil, true
 	}
 	select {
 	case w.inputs <- action:
 		w.pending++
 	default:
 		m.status = "Terminal input queue full; input not sent"
-		return nil
+		return nil, false
 	}
 	generation, ctx := w.generation, w.ctx
 	return func() tea.Msg {
@@ -65,7 +73,7 @@ func (m *Model) workspaceWrite(action workspaceInput) tea.Cmd {
 		case <-ctx.Done():
 			return workspacePointerReceipt(generation, ctx.Err(), action.hover)
 		}
-	}
+	}, false
 }
 
 func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs <-chan workspaceInput) {
@@ -77,6 +85,9 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 			case action := <-inputs:
 				if ctx.Err() != nil {
 					return
+				}
+				if action.motion != nil {
+					action.x, action.y = action.motion.take()
 				}
 				var err error
 				switch action.kind {

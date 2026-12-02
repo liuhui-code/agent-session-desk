@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "^TestWorkspaceFrameReaderYieldsAfterExpensiveView$",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/Users/liuhui/Documents/code/agent-session-desk",
+  "start_utc": "2026-12-02T07:10:05.889769+00:00",
+  "elapsed_seconds": 3.345531911,
+  "exit_code": 1,
+  "log": "red-frame-budget.txt"
+}

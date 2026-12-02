@@ -186,3 +186,5 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 2026-12-01 Markdown 诊断：同一 Alpha 3 固定源归档的 vt100-psmux 解析库在临时目录原样编译，layout serializer／colour helper／类型原片段只进入文档诊断证据；MIT 许可与片段摘要随存。Windows 词法另提取 Go 1.27.4 的 BSD 纯路径函数，namespace／GOOS 适配明确标注，原 Go LICENSE 随存；不执行 Windows 文件系统或 API。没有迁入产品、后端更新或新运行依赖。来源与边界见[排查记录](testing/results/2026-12-01-markdown-click-diagnosis.md)。
 
 2026-12-01／02 性能诊断：同一固定 Alpha 3 MIT 归档的 vt100 parser 原 crate 与 rows serializer／colour helpers 仅用于独立 Rust 组件探针，历史循环为明确适配；原库／片段 SHA256 与完整许可证保存于[诊断证据](testing/results/2026-12-01-tui-input-latency-evidence/REPLAY.md)。Go 八份隔离测试为本项目诊断夹具，没有迁入产品。微软 Terminal v1.25.3131.0／commit f88b209f1e57e1d8ca35977260c3cddacccaeb31 的十源文件仅阅读并保存不可变链接／摘要；Bubble Tea v2.1.2 与固定 UV 源码同样只对照。没有新增运行依赖、复制微软源码到产品或采用新后端。
+
+2026-12-02 ADR-0084：工作区 presentation／copy-motion 队列为本项目独立 Go 适配，未移植 xterm.js 或 WezTerm 代码。只读取 xterm.js 7f598a36753f4d950ee63dc91bd6a92290f7e037 的 MIT WriteBuffer／LICENSE，以及 WezTerm 7caaf136e49c7f1785be69403c54a734a6ce6f27 的 MIT mux／config／LICENSE；固定 URL、许可和摘要见[本轮证据](testing/results/2026-12-02-tui-latency-fix-evidence/REPLAY.md)。原 UI 视图／输入的既有版权与许可头保持，Go 模块、psmux 与微软宿主字节未更新；没有新增运行依赖。

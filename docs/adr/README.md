@@ -136,3 +136,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0082](0082-typed-terminal-keyboard-routing.md) | 有界逻辑键事件与固定后端单路编码 | 已接受 | 保留绑定／焦点／BTab；修复 Ctrl+Shift 字母、Ctrl+Space 与 Alt+Shift 的已证实选择错误，普通 Ctrl+C 原路由及 Windows 待验保持 |
 
 | [0083](0083-preserve-explicit-document-links-and-visible-ranges.md) | 有界保留 OSC 8 目标与可见单行范围命中 | 已接受 | 原路径／编辑器策略保持；明确边界替代整行拒绝，原帧／格坐标本地回归，Windows 待验 |
+
+| [0084](0084-bounded-workspace-presentation-and-copy-motion.md) | 无变化工作区绘制复用、复制端点合并与取屏让步 | 已接受 | 单 View／原 FIFO 容量，保留边缘／程序轨迹与身份屏障；本地同条件 A/B 与原生待验分列 |

@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "^TestDiagnosticLatencySameSession$",
+    "-count=1",
+    "-v",
+    "-timeout",
+    "90s"
+  ],
+  "cwd": "/private/tmp/asd-tui-fix-20261202/candidate",
+  "start_utc": "2026-12-02T07:23:12.524546+00:00",
+  "elapsed_seconds": 7.208976106000001,
+  "exit_code": 0,
+  "log": "final-after-same-session.txt"
+}

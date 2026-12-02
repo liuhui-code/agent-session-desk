@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "^TestDiagnosticLatencyIdleStress$",
+    "-count=1",
+    "-v",
+    "-timeout",
+    "90s"
+  ],
+  "cwd": "/private/tmp/asd-tui-fix-20261202/candidate",
+  "start_utc": "2026-12-02T07:23:06.107223+00:00",
+  "elapsed_seconds": 3.9940340529999996,
+  "exit_code": 0,
+  "log": "final-after-idle.txt"
+}

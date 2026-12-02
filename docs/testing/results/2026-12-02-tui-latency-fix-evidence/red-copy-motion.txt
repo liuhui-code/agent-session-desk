@@ -1,0 +1,7 @@
+Command: go test ./internal/ui -run '^TestCopyMotionBacklogKeepsEndpointsAndInputBarriers$' -count=1 -v
+Observed before copy-slot implementation; exit 1:
+=== RUN   TestCopyMotionBacklogKeepsEndpointsAndInputBarriers
+    workspace_motion_queue_test.go:37: replaceable copy positions exhausted the queue: pending=65 status="Terminal input queue full; input not sent"
+--- FAIL: TestCopyMotionBacklogKeepsEndpointsAndInputBarriers (0.00s)
+FAIL
+github.com/liuhui-code/agent-session-desk/internal/ui 0.842s

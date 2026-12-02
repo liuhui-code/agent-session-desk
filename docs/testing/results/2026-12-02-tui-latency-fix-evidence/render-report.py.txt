@@ -1,0 +1,13 @@
+import pathlib,json
+p=pathlib.Path('docs/testing/results/2026-12-02-tui-latency-fix-evidence');d=json.loads((p/'comparison.json').read_text());report=pathlib.Path('docs/testing/results/2026-12-02-tui-latency-fix.md');s=report.read_text()
+rows=[('shell 空闲，120×32','program','shell-idle'),('样式 60 fps，160×50','program','agent-styled-60fps'),('逐格 60 fps，160×50','program','agent-cell-60fps'),('约 9 runs＋160 移动，240×70','program','agent-wide-mouse-burst'),('逐格＋160 移动，240×70','program','agent-cell-mouse-burst'),('逐格＋8 ms paced 移动，240×70','program','agent-paced-cell-motion'),('逐格空闲＋160 移动，240×70','idle','agent-cell-idle-mouse-burst'),('逐格复制＋80 移动，240×70','gesture','agent-dense-history-drag-burst'),('普通历史选择，120×32','gesture','shell-history-selection'),('样式输出下复制选择，160×50','gesture','agent-output-history-selection'),('shell wheel，120×32','gesture','shell-wheel'),('样式输出下 wheel，160×50','gesture','agent-output-wheel'),('应用重命名表单，160×50','program','app-form-after-agent'),('100 ms 慢 sink，120×32','program','slow-sink-controlled')]
+def fmt(x):return '／'.join('%.2f'%x[k] for k in ['p50_ms','p95_ms','max_ms'])
+table=['| 条件 | 原 p50／p95／max | 新 p50／p95／max |','| --- | --- | --- |']
+for name,f,k in rows:
+ r=d['families'][f][k];table.append('| '+name+' | '+fmt(r['before']['summary']['feedback'])+' | '+fmt(r['after']['summary']['feedback'])+' |')
+s=s.replace('<!-- feedback-table -->','\n'.join(table))
+table=['| 阶段（各 30 次） | 原 p95／max | 新 p95／max |','| --- | --- | --- |'];r=d['families']['program']['agent-cell-mouse-burst']
+for name,field in [('输入→Update 开始（逐样本相加）','input_to_update_derived_ms'),('Update 本身','update_ms'),('输入→合成 peer 收到命令','input_to_peer_ms'),('输入→含对应回显的 View','input_to_eligible_view_ms'),('输入→Writer 返回','input_to_sink_complete_ms')]:
+ def f(key):return '／'.join('%.3f'%r[key]['stages'][field][q] for q in ['p95_ms','max_ms'])
+ table.append('| '+name+' | '+f('before')+' | '+f('after')+' |')
+s=s.replace('<!-- stage-table -->','\n'.join(table));report.write_text(s)

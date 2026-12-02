@@ -19,7 +19,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 )
 
-func (m *Model) View() tea.View {
+func (m *Model) view() tea.View {
 	if m.snippets.dialog != nil {
 		content, cursor := m.renderSnippets()
 		view := tea.NewView(content)

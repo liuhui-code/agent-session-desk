@@ -43,6 +43,7 @@ const (
 )
 
 type workspaceState struct {
+	copyMotion                            *copyMotionSlot
 	snapshots                             []workspaceSnapshot
 	bindings                              keybindings.Map
 	document                              *documentOpen
@@ -95,6 +96,7 @@ type workspaceResized struct {
 }
 
 func (w *workspaceState) disconnect() {
+	w.sealCopyMotion()
 	if w.document != nil {
 		w.document.cancel()
 		w.document = nil
@@ -228,7 +230,7 @@ func (m *Model) readWorkspace() tea.Cmd {
 	w := m.workspace
 	w.readBusy = true
 	generation, conn, ctx := w.generation, w.conn, w.ctx
-	return func() tea.Msg { screen, err := conn.Next(ctx); return workspaceFrame{generation, screen, err} }
+	return presentationRead(ctx, conn, generation, m.presentation.cost)
 }
 
 func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {

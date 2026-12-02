@@ -1,0 +1,42 @@
+{
+  "base": "4c93b83",
+  "overlay": [
+    {
+      "file": "internal/ui/home_view_frame.go",
+      "sha256": "92cd0802e368af77775fbc7c7f6a87a0c39708f3a06a71cc914018d525a70e83"
+    },
+    {
+      "file": "internal/ui/model.go",
+      "sha256": "c3e3ad1b2b78f538a479f0e61110d75f2a462376dd303c9b373dd872dd5c166d"
+    },
+    {
+      "file": "internal/ui/workspace.go",
+      "sha256": "2c9fc7619711eec9a25ed386d0b152fdad4540d56f7fa2c00cbd425b79008802"
+    },
+    {
+      "file": "internal/ui/workspace_copy_pointer.go",
+      "sha256": "f37a2c669447019cf317c88d54bdd331806ed702403aab433d132d705e3f98ad"
+    },
+    {
+      "file": "internal/ui/workspace_input.go",
+      "sha256": "5f5eec11bb3fff8235d557c5b2453c2cbcff9d33294bf421c663f4f24ddb722b"
+    },
+    {
+      "file": "internal/ui/workspace_motion_queue.go",
+      "sha256": "cc6fdf82ea15845f1b67d4024ddc0aeb759b8f0a7605d5610af2ffb2162e5d38"
+    },
+    {
+      "file": "internal/ui/workspace_motion_queue_test.go",
+      "sha256": "53e2531edf017e5c35436e66887d2ab85b2e7d776f5b5420a5ae77b52067cce8"
+    },
+    {
+      "file": "internal/ui/workspace_presentation.go",
+      "sha256": "c6d226764cbaae35ae414578a85b7d33878a6cf36f8186a63365b43d5b87bdac"
+    },
+    {
+      "file": "internal/ui/workspace_presentation_test.go",
+      "sha256": "62caf97e79bec0f86795ab251446c4dd4d70f8860d1f1dd0aee4883e5494d24a"
+    }
+  ],
+  "diagnostic_sources_unchanged": true
+}

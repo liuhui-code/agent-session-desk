@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "^TestDiagnosticLatencyProgram$",
+    "-count=1",
+    "-v",
+    "-timeout",
+    "240s"
+  ],
+  "cwd": "/private/tmp/asd-tui-fix-20261202/candidate",
+  "start_utc": "2026-12-02T07:15:23.820084+00:00",
+  "elapsed_seconds": 27.88380674,
+  "exit_code": 0,
+  "log": "after-program.txt"
+}

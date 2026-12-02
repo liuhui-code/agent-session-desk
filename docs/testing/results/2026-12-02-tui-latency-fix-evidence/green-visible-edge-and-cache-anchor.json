@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "Test(CopyFirstAndLastVisibleRowAreScrollBarriers|QuietFooterRestoresLastRowAndCursorAndKeepsCriticalFeedback|WorkspaceUnchangedMotionHasBoundedViewWork|CopyMotionBacklogKeepsEndpointsAndInputBarriers|CopyEdgePressureKeepsOneFinalRelease|WorkspaceFrameReaderYieldsAfterExpensiveView)$",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/Users/liuhui/Documents/code/agent-session-desk",
+  "start_utc": "2026-12-02T07:21:22.746801+00:00",
+  "elapsed_seconds": 5.136451683,
+  "exit_code": 0,
+  "log": "green-visible-edge-and-cache-anchor.txt"
+}

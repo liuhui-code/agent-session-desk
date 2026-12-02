@@ -52,6 +52,7 @@ type attachDoneMsg struct{ err error }
 // Model implements the stable Bubble Tea v2 API. Mutable UI state is touched
 // only by Init/Update; asynchronous commands return values, never mutate it.
 type Model struct {
+	presentation                     workspacePresentation
 	snippets                         snippetState
 	launchSeed                       *session.Launch
 	recoveryUI                       recoveryUIState
@@ -153,6 +154,7 @@ func newModelWithTokens(ctx context.Context, service Service, tokens designToken
 // Close releases pending reads. Call it after Program.Run even if the program
 // exits because of an external error or signal. It does not stop a session.
 func (m *Model) Close() {
+	m.presentation = workspacePresentation{}
 	m.closed = true
 	if d := m.snippets.dialog; d != nil && d.cancel != nil {
 		d.cancel()
@@ -193,6 +195,8 @@ func (m *Model) Init() tea.Cmd {
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	stamp, track := m.beginPresentation(msg)
+	defer m.endPresentation(stamp, track)
 	if m.closed {
 		return m, nil
 	}

@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "^TestCopyFirstAndLastVisibleRowAreScrollBarriers$",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/Users/liuhui/Documents/code/agent-session-desk",
+  "start_utc": "2026-12-02T07:20:08.371411+00:00",
+  "elapsed_seconds": 3.7716550730000002,
+  "exit_code": 1,
+  "log": "red-visible-edge-barrier.txt"
+}

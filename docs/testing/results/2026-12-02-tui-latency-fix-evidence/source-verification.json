@@ -1,0 +1,98 @@
+{
+  "product_overlay_matches": [
+    {
+      "file": "internal/ui/home_view_frame.go",
+      "sha256": "92cd0802e368af77775fbc7c7f6a87a0c39708f3a06a71cc914018d525a70e83"
+    },
+    {
+      "file": "internal/ui/model.go",
+      "sha256": "c3e3ad1b2b78f538a479f0e61110d75f2a462376dd303c9b373dd872dd5c166d"
+    },
+    {
+      "file": "internal/ui/workspace.go",
+      "sha256": "2c9fc7619711eec9a25ed386d0b152fdad4540d56f7fa2c00cbd425b79008802"
+    },
+    {
+      "file": "internal/ui/workspace_copy_pointer.go",
+      "sha256": "f37a2c669447019cf317c88d54bdd331806ed702403aab433d132d705e3f98ad"
+    },
+    {
+      "file": "internal/ui/workspace_input.go",
+      "sha256": "5f5eec11bb3fff8235d557c5b2453c2cbcff9d33294bf421c663f4f24ddb722b"
+    },
+    {
+      "file": "internal/ui/workspace_motion_queue.go",
+      "sha256": "cc6fdf82ea15845f1b67d4024ddc0aeb759b8f0a7605d5610af2ffb2162e5d38"
+    },
+    {
+      "file": "internal/ui/workspace_motion_queue_test.go",
+      "sha256": "53e2531edf017e5c35436e66887d2ab85b2e7d776f5b5420a5ae77b52067cce8"
+    },
+    {
+      "file": "internal/ui/workspace_presentation.go",
+      "sha256": "c6d226764cbaae35ae414578a85b7d33878a6cf36f8186a63365b43d5b87bdac"
+    },
+    {
+      "file": "internal/ui/workspace_presentation_test.go",
+      "sha256": "62caf97e79bec0f86795ab251446c4dd4d70f8860d1f1dd0aee4883e5494d24a"
+    }
+  ],
+  "original_eight_probes_unchanged": true,
+  "fixed_modules_match_original_measurement": [
+    {
+      "module": "charm.land/bubbletea/v2@v2.1.2",
+      "file": "tea.go",
+      "sha256": "d559d60a2f32ad7588acbb770c61b47a11bad45152e45548f564df551971c4a7",
+      "bytes": 46238
+    },
+    {
+      "module": "charm.land/bubbletea/v2@v2.1.2",
+      "file": "cursed_renderer.go",
+      "sha256": "3bb31a17c5c1125c10a21a9c9bedaa3b8c8ff7ab693e945f9b6d1ceba01c73e5",
+      "bytes": 31341
+    },
+    {
+      "module": "charm.land/bubbletea/v2@v2.1.2",
+      "file": "tty.go",
+      "sha256": "04585fc90e569d81e87741967edbbde6642342beb342a474383918bd226df1dc",
+      "bytes": 4436
+    },
+    {
+      "module": "charm.land/bubbletea/v2@v2.1.2",
+      "file": "input.go",
+      "sha256": "29d670f3e9f050d8b93c7e49a0a913b448073b045c05ad726ec0a53094fda478",
+      "bytes": 1422
+    },
+    {
+      "module": "github.com/charmbracelet/ultraviolet@v0.0.0-20261008173134-6b8d4baf91b4",
+      "file": "terminal_reader.go",
+      "sha256": "ec6086f97216fe833c526d440a01bf5f73fdc76523fe30bdb137f00fc123cc94",
+      "bytes": 13960
+    },
+    {
+      "module": "github.com/charmbracelet/ultraviolet@v0.0.0-20261008173134-6b8d4baf91b4",
+      "file": "terminal_reader_windows.go",
+      "sha256": "4022cce38469b8d610bcb9ee0e75c3b9d1721b30e3de67ce9bd8d2c9b1b61358",
+      "bytes": 9793
+    },
+    {
+      "module": "github.com/charmbracelet/ultraviolet@v0.0.0-20261008173134-6b8d4baf91b4",
+      "file": "decoder.go",
+      "sha256": "6a4f2106ddc551c10471922e515cdc36b55d6c43bb2625623523ccd4e8895e52",
+      "bytes": 54905
+    }
+  ],
+  "psmux_edge_reference": {
+    "archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+    "member": "psmux-alpha.1/src/window_ops.rs",
+    "sha256": "477803dbedca4892b8891044e81e37a1ea0a6f9c853429809bafde5b317aa5b3",
+    "lines": [
+      1738,
+      1809,
+      1833,
+      1836,
+      2004,
+      2006
+    ]
+  }
+}

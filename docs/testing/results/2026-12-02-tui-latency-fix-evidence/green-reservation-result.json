@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "Test(CopyMotionBacklogKeepsEndpointsAndInputBarriers|CopyEdgePressureKeepsOneFinalRelease|WorkspaceUnchangedMotionHasBoundedViewWork|WorkspaceFrameReaderYieldsAfterExpensiveView|ProgramMouseKeepsOneReleaseSlotUnderMotionPressure)$",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/Users/liuhui/Documents/code/agent-session-desk",
+  "start_utc": "2026-12-02T07:14:12.397284+00:00",
+  "elapsed_seconds": 6.159151221,
+  "exit_code": 0,
+  "log": "green-reservation-result.txt"
+}

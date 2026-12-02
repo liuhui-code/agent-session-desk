@@ -1,0 +1,77 @@
+{
+  "checked_utc": "2026-12-02T07:47:36.832518+00:00",
+  "results": [
+    {
+      "check": "final_worktree_matches_measured_candidate_overlay",
+      "passed": true,
+      "files": 9
+    },
+    {
+      "check": "baseline_evidence_preserved",
+      "passed": true
+    },
+    {
+      "check": "full_transcripts_losslessly_compressed",
+      "passed": true,
+      "logs": 3
+    },
+    {
+      "check": "final_execution_receipts_and_logs",
+      "passed": true,
+      "count": 10,
+      "native_windows_execution": false
+    },
+    {
+      "check": "paired_feedback_samples",
+      "passed": true,
+      "conditions": 27,
+      "samples_per_condition": 30,
+      "after_samples": 810
+    },
+    {
+      "check": "prior_local_commits_preserved",
+      "passed": true
+    },
+    {
+      "check": "command",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/ci/check_source_limits.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Production source size: all files <= 500 lines\n",
+      "stderr": ""
+    },
+    {
+      "check": "command",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/test_catalog.py",
+        "check",
+        "--generated"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"cases\": 339, \"suites\": 5, \"spec_state\": {\"needs_decision\": 122, \"ready\": 217}, \"feature_design_coverage\": 20, \"requirement_design_coverage\": 14, \"product_tests_executed_by_this_tool\": 0}\nCatalog validation only; no product or Windows tests were executed.\n",
+      "stderr": ""
+    },
+    {
+      "check": "command",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "new_relative_links",
+      "passed": true,
+      "count": 14
+    }
+  ],
+  "native_windows_contacted": false
+}

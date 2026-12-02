@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "^(TestWorkspaceFrameReaderYieldsAfterExpensiveView|TestCopyMotionBacklogKeepsEndpointsAndInputBarriers|TestWorkspaceUnchangedMotionHasBoundedViewWork)$",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/Users/liuhui/Documents/code/agent-session-desk",
+  "start_utc": "2026-12-02T07:11:30.642067+00:00",
+  "elapsed_seconds": 3.66684636,
+  "exit_code": 0,
+  "log": "green-frame-budget.txt"
+}

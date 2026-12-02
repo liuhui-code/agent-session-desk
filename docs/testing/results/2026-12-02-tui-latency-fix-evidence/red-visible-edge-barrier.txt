@@ -1,0 +1,6 @@
+=== RUN   TestCopyFirstAndLastVisibleRowAreScrollBarriers
+    workspace_motion_queue_test.go:104: visible first/last row autoscroll events were merged: pointer:down,3,2;pointer:drag,4,30;pointer:up,4,2
+--- FAIL: TestCopyFirstAndLastVisibleRowAreScrollBarriers (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.152s
+FAIL

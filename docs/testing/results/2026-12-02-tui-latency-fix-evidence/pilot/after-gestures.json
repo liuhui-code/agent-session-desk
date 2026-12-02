@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "^TestDiagnosticLatencyGestures$",
+    "-count=1",
+    "-v",
+    "-timeout",
+    "240s"
+  ],
+  "cwd": "/private/tmp/asd-tui-fix-20261202/candidate",
+  "start_utc": "2026-12-02T07:16:30.268245+00:00",
+  "elapsed_seconds": 22.027673931,
+  "exit_code": 0,
+  "log": "after-gestures.txt"
+}

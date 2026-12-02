@@ -1,0 +1,7 @@
+Command: go test ./internal/ui -run '^TestWorkspaceUnchangedMotionHasBoundedViewWork$' -count=1 -v
+Observed before production changes, Go 1.27.4, fresh fixed-dependency cache; exit 1:
+=== RUN   TestWorkspaceUnchangedMotionHasBoundedViewWork
+    workspace_presentation_test.go:24: unchanged motion rebuilt the full view: 571 allocations/event, budget 100
+--- FAIL: TestWorkspaceUnchangedMotionHasBoundedViewWork (0.03s)
+FAIL
+github.com/liuhui-code/agent-session-desk/internal/ui 0.819s

@@ -1,0 +1,11 @@
+=== RUN   TestWorkspaceFrameReaderYieldsAfterExpensiveView
+=== RUN   TestWorkspaceFrameReaderYieldsAfterExpensiveView/read
+    workspace_presentation_test.go:72: next snapshot consumed immediately; no input/render yield budget
+=== RUN   TestWorkspaceFrameReaderYieldsAfterExpensiveView/cancel
+    workspace_presentation_test.go:80: read identity/cancellation changed: {generation:42 screen:{Width:10 Height:2 Cursor:{X:0 Y:0 Visible:false Shape:0} Rows:[] AlternateScreen:false WantsMouse:false CopyMode:false ScrollbackOffset:0 Status: CopyPrompt:<nil> Selection:<nil> CopyCursor:<nil> CopyHighlights:[]} err:<nil>}
+--- FAIL: TestWorkspaceFrameReaderYieldsAfterExpensiveView (0.00s)
+    --- FAIL: TestWorkspaceFrameReaderYieldsAfterExpensiveView/read (0.00s)
+    --- FAIL: TestWorkspaceFrameReaderYieldsAfterExpensiveView/cancel (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.786s
+FAIL

@@ -1,0 +1,40 @@
+{
+  "final-full-normal": {
+    "top_level": {
+      "pass": 820,
+      "skip": 1
+    },
+    "including_subtests": {
+      "pass": 2005,
+      "skip": 1
+    },
+    "skips": [
+      {
+        "Time": "2026-12-02T15:25:21.331537+08:00",
+        "Action": "skip",
+        "Package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "Test": "TestWindowsLaunchEnvironmentAndScriptBoundary",
+        "Elapsed": 0
+      }
+    ]
+  },
+  "final-full-race": {
+    "top_level": {
+      "pass": 820,
+      "skip": 1
+    },
+    "including_subtests": {
+      "pass": 2005,
+      "skip": 1
+    },
+    "skips": [
+      {
+        "Time": "2026-12-02T15:25:57.766372+08:00",
+        "Action": "skip",
+        "Package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "Test": "TestWindowsLaunchEnvironmentAndScriptBoundary",
+        "Elapsed": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "^TestDiagnosticLatencyProgram$",
+    "-count=1",
+    "-v",
+    "-timeout",
+    "240s"
+  ],
+  "cwd": "/private/tmp/asd-tui-fix-20261202/candidate",
+  "start_utc": "2026-12-02T07:14:52.742352+00:00",
+  "elapsed_seconds": 0.022183371,
+  "exit_code": 1,
+  "log": "after-program-preparation-failed.txt",
+  "original_log": "after-program.txt",
+  "archive_note": "renamed after initial snapshot preparation failure"
+}

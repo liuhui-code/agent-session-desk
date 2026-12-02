@@ -70,14 +70,17 @@ func (m *Model) writeCopyPointer(action string, x, y int) tea.Cmd {
 		m.status = "Pointer outside terminal bounds; gesture cancelled"
 		return nil
 	}
-	before := w.pending
 	input := workspaceInput{kind: "pointer", text: action, x: x, y: y}
 	if action == "begin" {
 		input = workspaceInput{kind: "copy-drag", anchorX: w.copyPointer.anchorX, anchorY: w.copyPointer.anchorY, x: x, y: y}
 	}
-	cmd := m.workspaceWrite(input)
-	if w.pending == before { // A refused queue write cannot start/continue a drag.
-		w.copyPointer = nil
+	cmd, accepted, reserved := m.writeCopyMotion(input)
+	if !accepted { // A refused queue write cannot start/continue a drag.
+		// Preserve a known hold only when the bounded FIFO reserved its release
+		// slot. Edge scroll events are never coalesced; excess work stays refused.
+		if action != "drag" || !reserved {
+			w.copyPointer = nil
+		}
 	}
 	return cmd
 }

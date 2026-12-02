@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "./internal/ui",
+    "-run",
+    "^TestCopyEdgePressureKeepsOneFinalRelease$",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/Users/liuhui/Documents/code/agent-session-desk",
+  "start_utc": "2026-12-02T07:13:03.255613+00:00",
+  "elapsed_seconds": 4.454749871,
+  "exit_code": 1,
+  "log": "red-copy-release-reserve.txt"
+}

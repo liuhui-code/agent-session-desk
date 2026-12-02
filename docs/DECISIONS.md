@@ -181,3 +181,7 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-01：按 [ADR-0080](adr/0080-terminal-backtab-and-interrupt-evidence.md)在终端输入边界把纯 Shift+Tab 命名为 BTab，沿既有 FIFO／psmux 路径，不占用管理 Tab、不改其他修饰组合。Ctrl+C 依据用户“直跑可用、应用内始终无效”的新线索继续追踪原进程／模式；当前证据不能安全选择信号修复，保持原逻辑，不补发广播或替代为停止。
 
 2026-12-01：按 [ADR-0081](adr/0081-terminal-stream-failures-and-record-boundaries.md)分开持久流读取失败、正常 EOF、真实超限与超时，诊断不泄露端点／正文；拒绝 EOF 前未完成 LF 定界的帧。保留 2 MiB 上限、输入失败屏障与原 Session/Run，既不以空闲推断进程退出，也不猜修自动重连。[实际报告](testing/results/2026-12-01-terminal-stream-after-agent.md)明确 Windows 现场原因尚未确认。
+
+### 2026-12-02：STAB-014 有界绘制与复制移动
+
+按用户授权接受 [ADR-0084](adr/0084-bounded-workspace-presentation-and-copy-motion.md)：只复用无可见变化事件的当前画面，同手势严格内部复制端点可合并，保留边缘／程序轨迹／输入屏障，并以有限取屏让步控制连续绘制成本。固定 xterm.js／WezTerm 只参考处理原则，不复制实现或改宿主设置。本地 A/B、失败与复验见[报告](testing/results/2026-12-02-tui-latency-fix.md)；现场共同迟缓和 Windows 验收保持开放。

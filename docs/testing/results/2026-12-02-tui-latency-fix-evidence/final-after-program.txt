@@ -1,0 +1,28 @@
+=== RUN   TestDiagnosticLatencyProgram
+=== RUN   TestDiagnosticLatencyProgram/shell-idle
+=== RUN   TestDiagnosticLatencyProgram/agent-idle-same-screen
+=== RUN   TestDiagnosticLatencyProgram/agent-styled-idle
+=== RUN   TestDiagnosticLatencyProgram/agent-styled-60fps
+=== RUN   TestDiagnosticLatencyProgram/agent-cell-60fps
+=== RUN   TestDiagnosticLatencyProgram/agent-wide-mouse-burst
+=== RUN   TestDiagnosticLatencyProgram/agent-paced-cell-motion
+=== RUN   TestDiagnosticLatencyProgram/agent-cell-mouse-burst
+=== RUN   TestDiagnosticLatencyProgram/shell-mouse-burst
+=== RUN   TestDiagnosticLatencyProgram/agent-mouse-burst
+=== RUN   TestDiagnosticLatencyProgram/app-form-after-agent
+=== RUN   TestDiagnosticLatencyProgram/slow-sink-controlled
+--- PASS: TestDiagnosticLatencyProgram (23.95s)
+    --- PASS: TestDiagnosticLatencyProgram/shell-idle (0.65s)
+    --- PASS: TestDiagnosticLatencyProgram/agent-idle-same-screen (0.65s)
+    --- PASS: TestDiagnosticLatencyProgram/agent-styled-idle (0.72s)
+    --- PASS: TestDiagnosticLatencyProgram/agent-styled-60fps (0.80s)
+    --- PASS: TestDiagnosticLatencyProgram/agent-cell-60fps (1.94s)
+    --- PASS: TestDiagnosticLatencyProgram/agent-wide-mouse-burst (1.04s)
+    --- PASS: TestDiagnosticLatencyProgram/agent-paced-cell-motion (8.01s)
+    --- PASS: TestDiagnosticLatencyProgram/agent-cell-mouse-burst (3.98s)
+    --- PASS: TestDiagnosticLatencyProgram/shell-mouse-burst (0.69s)
+    --- PASS: TestDiagnosticLatencyProgram/agent-mouse-burst (0.99s)
+    --- PASS: TestDiagnosticLatencyProgram/app-form-after-agent (0.59s)
+    --- PASS: TestDiagnosticLatencyProgram/slow-sink-controlled (3.69s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	25.186s
