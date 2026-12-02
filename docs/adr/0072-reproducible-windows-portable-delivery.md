@@ -31,3 +31,5 @@ Context7 已核对 [Terminal portable settings 实现](https://github.com/micros
 ## 2026-12-03：CI checkout 的 Git 长路径前提
 
 Alpha 5 首轮 Windows checkout 明确在 263 字符的已归档 Alpha 4 证据路径失败，未运行产品门禁；Linux 同提交成功。仅在 Verify Windows 和 portable 的隔离 runner 上、checkout 之前设置 Git core.longpaths=true，失败即停止。不删除／改名历史证据，不改注册表、用户宿主、产品路径检查、构建／资源／身份门槛。通过相同根目录的真实 checkout 和后续全门禁验证，失败日志见 [Alpha 5 记录](../testing/results/2026-12-03-alpha5-release.md)。该设置不等于产品任意长路径或 Windows 10 兼容接受。
+
+依据：[Git for Windows 官方长路径说明](https://gitforwindows.org/git-cannot-create-a-file-or-directory-with-a-long-path.html)与[官方 FAQ](https://gitforwindows.org/faq)说明默认限制及 core.longpaths 的显式启用范围；不是产品文件系统能力承诺。Context7 的通用 Git 索引未覆盖 Windows 专项，按官方说明与实际失败日志核对。
