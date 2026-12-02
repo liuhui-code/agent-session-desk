@@ -48,6 +48,17 @@ jobs:
         run: |
           $psmux = ./tools/ci/install-psmux.ps1
           ./tools/ci/windows.ps1 -PsmuxBinary $psmux -EvidenceDirectory build/portable-native
+      - name: Run full short native resource gates
+        run: |
+          ./tools/ci/test-windows-process-metrics.ps1 -EvidencePath build/portable-native/process-metrics-graph-results.json
+          ./tools/ci/test-windows-fixture-journal.ps1
+          ./tools/ci/test-windows-resource-ui.ps1
+          ./tools/ci/test-windows-resource-drain.ps1
+          ./tools/ci/test-windows-resource-driver.ps1
+          $psmux = ./tools/ci/install-psmux.ps1
+          ./tools/ci/windows-resources.ps1 -PsmuxBinary $psmux -EvidenceDirectory build/portable-native/resources
+          python -B tools/ci/summarize_resources.py build/portable-native/resources
+          if ($LASTEXITCODE -ne 0) { throw 'Native resource analysis failed' }
       - name: Build clean product and fixed launcher
         env:
           CGO_ENABLED: '0'

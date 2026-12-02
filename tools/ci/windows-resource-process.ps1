@@ -26,8 +26,8 @@ function Start-RecordedProcess {
     $process.StartInfo = $info
     if (-not $process.Start()) { throw "Could not start $Executable" }
     if ($DiscardOutput) {
-        $stdout = $process.StandardOutput.BaseStream.CopyToAsync([IO.Stream]::Null)
-        $stderr = $process.StandardError.BaseStream.CopyToAsync([IO.Stream]::Null)
+        $stdout = [AsdResourcePipeDrainer]::Drain($process.StandardOutput.BaseStream)
+        $stderr = [AsdResourcePipeDrainer]::Drain($process.StandardError.BaseStream)
     } else {
         $stdout = $process.StandardOutput.ReadToEndAsync()
         $stderr = $process.StandardError.ReadToEndAsync()
@@ -38,4 +38,23 @@ function Start-RecordedProcess {
 function Get-MuxEnvironment {
     param([string]$DataDirectory, [string]$Config)
     return @{ PSMUX_DATA_DIR = $DataDirectory; PSMUX_CONFIG_FILE = $Config; PSMUX_NO_WARM = '1'; PSMUX_ALLOW_NESTING = '1'; TERM = 'xterm-256color' }
+}
+
+# Redirected anonymous pipes use synchronous handles on Windows. Drain each
+# long-lived stream on a dedicated bounded reader instead of occupying the
+# shared pool needed by other stream continuations. Reader errors remain tasks
+# that Close-Case must join; never buffer or discard error results.
+function Initialize-AsdResourcePipeDrainer {
+    if ('AsdResourcePipeDrainer' -as [type]) { return }
+    Add-Type -TypeDefinition @'
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+public static class AsdResourcePipeDrainer {
+    public static Task Drain(Stream input) {
+        return Task.Factory.StartNew(() => input.CopyTo(Stream.Null),
+            CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+    }
+}
+'@
 }

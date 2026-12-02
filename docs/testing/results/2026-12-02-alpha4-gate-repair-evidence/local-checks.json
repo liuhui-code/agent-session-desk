@@ -1,0 +1,49 @@
+[
+  {
+    "label": "unit",
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=5m",
+      "./..."
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 37.158964661
+  },
+  {
+    "label": "race",
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "-json",
+      "-count=1",
+      "-timeout=5m",
+      "./..."
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 103.971900073
+  },
+  {
+    "label": "vet",
+    "argv": [
+      "go",
+      "vet",
+      "./..."
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 1.1191245539999954
+  },
+  {
+    "label": "modules",
+    "argv": [
+      "go",
+      "mod",
+      "verify"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 1.9252975830000025
+  }
+]

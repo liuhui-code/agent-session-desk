@@ -34,7 +34,7 @@ GitHub Verify 工作流在普通测试及五项原生后端合同后执行本流
 | 直接运行 1 / 5 / 10 个 fixture | 空闲及全部输出 | stdin 管道控制，stdout/stderr 异步排空到 NUL；**不是相同终端条件** |
 | 正常清理 | 每档完成后 | 精确产品 stop；已归属进程身份消失；强制兜底单独记录为失败 |
 
-托管场景每档创建新的后台与 TUI，避免上一档保留历史污染下一档初始空闲。界面大小为 120 × 32，后台 history limit 为 2000。CI 无交互桌面，由独立 psmux ConPTY 承载**普通产品 TUI**；这是测量脚手架，不是在产品架构中添加第二套终端宿主。driver 占用单列，不能据此宣布 Windows Terminal 的字体、中文输入法、焦点或 attach 体验通过。
+托管场景每档创建新的后台与 TUI，避免上一档保留历史污染下一档初始空闲。界面大小为 120 × 32，后台 history limit 为 2000。当前 CI 使用全新固定摘要的官方 Terminal 1.25.3131.0 窗口，运行 attached psmux ConPTY 承载**原产品 TUI**。真实活祖先链／窗口 token／HWND／PID／FILETIME／nonce 和标题应答必须通过；不在产品中增加无窗口绕过入口。Terminal 和 psmux 的测量开销同列 driver，和产品分开。此为 runner 自动化窗口／受控输入，不是用户机器的实体键鼠、IME、字体或真实 Agent 接受。历史 detached ConPTY 结果仍按当时口径保留。
 
 fixture 默认不启用负载命令。实验显式设置 `ASD_FIXTURE_ENABLE_LOAD=1`，随后通过其 stdin 发送 `load 100 256 25000`：目标每秒 100 行、每行 256 字节（含 LF）、持续 25 秒。计数以独立 JSONL 中实际 stdout 写入为准；普通欢迎文本、输入事件与 JSON 记录不算 payload。每次只有一个输出 worker，复用定长 buffer，无输出队列或补发积压。报告仅记录起止事件，不复制每行输出。试验核对负载覆盖完整采样窗口；不能只依据配置值假定所有会话正在输出。
 
@@ -71,7 +71,7 @@ CIM 与进程句柄可能分别报告扩展 DOS 路径和普通绝对路径。�
 
 `windows-resource-ui.ps1` 独立管理 UI 的启动／退出。零会话必须先出现管理焦点；非零会话必须出现正常 Tab／终端页脚且不处连接／不可交互提示，再经正常 TUI 输入路径向已知受控 fixture 提交一次 `resource-ui-ready-N`。独立 fixture journal 只收到一次对应标记后才开始采样；缺确认不重试输入。这只是测试 fixture 合同，不能作为通用 agent 就绪判断。
 
-退出先读最后一个非空页脚；终端／复制模式只发送一次 F6，观察管理页脚后才发送 q。已在管理模式直接 q；未知焦点拒绝发送退出文字。不能对新 Tab 界面沿用旧列表模式的盲发 q，也不以直接杀管理器代替正常退出证据。失败时仍保留原有严格身份兜底与失败记录。
+当前空工作区按实际英文 Navigation 页脚识别；终端页脚隐藏，只有原 fixture 的单次输入 ACK 和独占测试控制才保留终端焦点证据。终端／复制模式只发送一次 F6，观察实际管理页脚后才发送 q。已在管理模式直接 q；缺少 ACK／未知焦点拒绝发送退出文字。退出还须原进程 exit 0、nonce 解除及原窗口正常关闭。不能对新 Tab 界面沿用旧列表模式的盲发 q，也不以直接杀管理器代替正常退出证据。失败时仍保留原有严格身份兜底与失败记录。
 
 产品运行／元数据继续隔离在每档专有 runtime-dir，不新增用户全局配置。采样和归属算法未因 Tab 改变，短窗口及缺测口径也不变；新工具代码或 CI 步骤存在不等于新资源结果，实际运行仍须另存精确报告。
 
@@ -91,3 +91,5 @@ Windows 10 build 19045 的独立原始输入读取器已复现：同一个 psmux
 工具在启动前／结束后核对固定文件哈希及有效 Microsoft 签名；每次 UI 就绪后，必须观察到精确 driver PID／FILETIME／路径对应进程加载该 DLL，以及该进程下精确匹配的 OpenConsole。设置了变量或 psmux 静默回落都不能算候选已加载。只给 measurement driver 的子进程环境添加 `PSMUX_CONPTY_DIR`，backend 控制路径继续清除继承值；回归通过独立真实子进程检查隔离，并拒绝被改动的私有文件副本。
 
 摘要 `measurement_driver_host` 和事件 `measurement-host-observed` 保留所请求和实际观察的宿主。候选的 OpenConsole 归属 measurement driver，按原父链／身份规则计量；不能算作产品额外 Host，也不能从产品计数中简单减去消除测量干扰。宿主候选与系统宿主结果分别记账；本选项不关闭 Windows 10 的产品／目标 agent 兼容矩阵，也不将上游诊断开关提升为已支持的产品配置。
+
+2026-12-02：STAB-011 的旧启动／标题／页脚分界和观察器冷编译对握手的干扰见 [ADR-0085](../adr/0085-release-gate-probes-and-initialization-contention.md)与[逐轮修复记录](results/2026-12-02-alpha4-gate-repair.md)。固定官方 Terminal archive 与程序哈希沿 ADR-0072，标题转发仅在已观察真实 pane_title 后开启；不伪造窗口应答。脚本／本报告的存在不等于最终运行通过。

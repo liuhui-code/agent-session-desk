@@ -15,3 +15,7 @@
 ## 依据和验证
 
 SQLite 官方 [结果码](https://www.sqlite.org/rescode.html)、[事务](https://www.sqlite.org/lang_transaction.html)、[busy timeout](https://www.sqlite.org/capi3ref.html#sqlite3_busy_timeout)区分 BEGIN 的有界拒绝和提交／回滚；Context7 本轮核对。Win32 官方 [窗口 PID](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowthreadprocessid)和[可见性](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindowvisible)仅描述窗口身份，不等于焦点或物理桌面输入。固定 psmux 与 Terminal 来源、实际运行、失败和原始证据追加至[修复记录](../testing/results/2026-12-02-alpha4-gate-repair.md)。当前仅接受诊断分界，不预先宣称宿主探针或资源门禁通过。
+
+正式实现细化：资源宿主被单列为 measurement_terminal／driver 观察开销；准备窗口观察器在启动产品前完成，不能占用产品三秒 title 应答预算。只有旧 helper 的固定归档（SHA256 `39507f07e3b5da8dec542384bbcd75a5ac546c9a6d05b090de8776b71c021b30`，与 f88ed46 字节相同）和真实当前空帧的对照才作为识别失配回归；最终可用性另外要求实际 fixture ACK、原 manager exit 0、nonce 清除和 HWND 关闭。
+
+排空细化：direct 对照的 stdout／stderr 同步管道采用每流一个 LongRunning reader，最多十进程二十 reader，避免占用控制续接所需的共享 .NET pool；没有输出缓存或额外夹具进程。受控 pool／阻塞 Stream 对照要求旧排空无法推进控制任务、新排空可推进且全部 reader join；实际七场景仍须原 >=2000 行与完整采样覆盖。其开销计入 sampler，不转嫁或遗漏为产品成本。

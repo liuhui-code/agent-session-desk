@@ -26,6 +26,7 @@ jobs:
           go build -trimpath -buildvcs=true -o build/asd-fixture-windows-native.exe ./cmd/asd-fixture
           if ($LASTEXITCODE -ne 0) { throw 'Fixture build failed' }
           ./tools/ci/test-windows-resource-ui.ps1
+          ./tools/ci/test-windows-resource-drain.ps1
           go test -race -count=1 -v -run 'Test(OpenHeld|ConcurrentOpen|SaveHeld|ConcurrentConnections|V11DeletionMigration)' ./internal/store
           if ($LASTEXITCODE -ne 0) { throw 'Initialization contention regression failed' }
           ./tools/ci/windows-resources.ps1 -PsmuxBinary $psmux -EvidenceDirectory build/gate-probe/resources

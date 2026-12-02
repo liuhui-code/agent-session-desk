@@ -45,6 +45,18 @@ def schema(path):
         return db.execute("PRAGMA user_version").fetchone()[0]
 
 
+def table_rows(path):
+    with sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True) as db:
+        tables = [r[0] for r in db.execute("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+        result = {}
+        for table in tables:
+            quoted = '"' + table.replace('"', '""') + '"'
+            columns = list(db.execute("PRAGMA table_info(" + quoted + ")"))
+            order = ",".join(str(i + 1) for i in range(len(columns)))
+            result[table] = list(db.execute("SELECT * FROM " + quoted + " ORDER BY " + order))
+        return result
+
+
 def verify_native(args):
     if os.name != "nt":
         raise RuntimeError("Native portable checks require Windows")
@@ -82,17 +94,31 @@ def verify_native(args):
                        "keybindings.toml": b"schema_version = 1\n"}
             for name, data in configs.items():
                 (state / name).write_bytes(data)
-            run("alpha3-history", [legacy / "asd.exe", "--state-dir", state, "history"])
+            common = ["--state-dir", state, "--runtime-dir", Path(scratch) / "owned runtime", "--namespace", "asd-release-migration-fixture"]
+            old = [legacy / "asd.exe", *common]
+            new = [current, *common]
+            run("alpha3-history", [*old, "history"])
+            created = json.loads(run("alpha3-start-fixture", [*old, "start", "--name", "migration-fixture", "--",
+                                Path(os.environ["SystemRoot"]) / "System32" / "cmd.exe", "/d"]))
+            run("alpha3-stop-fixture", [*old, "stop", created["session_id"]])
+            if json.loads(run("alpha3-list-empty", [*old, "list", "--json"])):
+                raise RuntimeError("Controlled legacy fixture still discoverable")
             database = state / "metadata.sqlite3"
             if schema(database) != 11:
                 raise RuntimeError("Alpha 3 did not create native v11 metadata")
+            original = table_rows(database)
+            if len(original["sessions"]) != 1 or len(original["runs"]) != 1:
+                raise RuntimeError("Expected one genuine legacy Session/Run")
             backup = Path(scratch) / "before-migration.sqlite3"
-            run("alpha3-backup", [legacy / "asd.exe", "--state-dir", state, "metadata", "backup", backup])
-            run("alpha4-history", [current, "--state-dir", state, "history"])
+            run("alpha3-backup", [*old, "metadata", "backup", backup])
+            run("alpha4-history", [*new, "history"])
             if schema(database) != 12 or schema(backup) != 11:
                 raise RuntimeError("Migration/backup schema mismatch")
+            migrated = table_rows(database)
+            if table_rows(backup) != original or any(migrated.get(t) != rows for t, rows in original.items()):
+                raise RuntimeError("Migration or backup changed legacy table records")
             before = sha(database)
-            run("alpha3-rejects-v12", [legacy / "asd.exe", "--state-dir", state, "history"], False)
+            run("alpha3-rejects-v12", [*old, "history"], False)
             if sha(database) != before or any((state / n).read_bytes() != b for n, b in configs.items()):
                 raise RuntimeError("Rejected old reader or migration changed protected fixture files")
             rejected = Path(scratch) / "must-not-exist.json"
@@ -103,6 +129,8 @@ def verify_native(args):
         return {"revision": args.revision, "tag": args.tag, "version": version,
                 "native_cli_only": True, "payload_files_verified": count,
                 "metadata_migrated": [11, 12], "backup_retained_schema": 11,
+                "legacy_fixture_stopped": True, "legacy_sessions": 1, "legacy_runs": 1,
+                "legacy_tables_preserved": len(original),
                 "fixture_config_bytes_unchanged": True, "workbench_started": False}
     finally:
         (args.evidence / "commands.json").write_text(json.dumps(receipts, indent=2) + "\n")

@@ -2,7 +2,7 @@
 
 实现合同见 [ADR-0072](../../docs/adr/0072-reproducible-windows-portable-delivery.md)。此目录供发布者使用，下载 ZIP 的用户不需要 Python 或 Go。package_windows.py 不下载依赖、不构建程序、不启动 UI，也不创建／公开 Release。
 
-Windows 离线时可显式调度 `.github/workflows/windows-portable.yml`，传入尚未占用的 tag 与已推送完整 revision：沿用原 windows.ps1 原生合同门禁，构建同提交产品／launcher，由实际 Windows 程序生成更新合同，再按本打包器生成六附件。仅复用 SHA256 固定的公开 Alpha 3 运行库／许可／源码，官方 Terminal archive 另作固定摘要核验，不复用旧产品字节。verify_portable.py 校验完整初始负载后只执行隔离 CLI／launcher、v11→v12 空元数据 fixture、旧备份保留及反向拒绝；不启动工作台、不碰用户日常安装，不代替 Start.cmd 桌面／真实 Agent／资源验收。workflow 只生成候选 artifact，不创建标签或 Release；公开发布和下载核验仍独立执行，原 Verify 门禁和未完成项均须保留真实结果。
+Windows 离线时可显式调度 `.github/workflows/windows-portable.yml`，传入尚未占用的 tag 与已推送完整 revision：沿用原 windows.ps1 原生合同及完整七场景短资源门禁，全部通过后才构建同提交产品／launcher，由实际 Windows 程序生成更新合同，再按本打包器生成六附件。仅复用 SHA256 固定的公开 Alpha 3 运行库／许可／源码，官方 Terminal archive 另作固定摘要核验，不复用旧产品字节。verify_portable.py 校验完整初始负载后只执行隔离 CLI／launcher、v11→v12 空元数据 fixture、旧备份保留及反向拒绝；不启动工作台、不碰用户日常安装，不代替 Start.cmd 桌面／真实 Agent／资源验收。workflow 只生成候选 artifact，不创建标签或 Release；公开发布和下载核验仍独立执行，原 Verify 门禁和未完成项均须保留真实结果。
 
 1. 从干净提交分别构建 `./cmd/asd` 与 `./cmd/asd-launch`，采用 `-trimpath -buildvcs=true`、`GOOS=windows GOARCH=amd64 CGO_ENABLED=0`；保存各自 `go version -m` 输出。产品与 launcher 必须相同提交，Windows 原生执行证据另存。
 2. 在 Windows 上对这个实际程序运行 `update package --program EXE --tag v0.1.0-alpha.4 --output asd-update.json`。保留原文件，不手填兼容性或为了改显示版本重建已测字节。

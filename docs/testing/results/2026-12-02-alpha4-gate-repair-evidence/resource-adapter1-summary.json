@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "commit": "9c8e74f5fc6e56ca0c06120d8532437786f6f491",
+  "completed_utc": "2026-12-02T09:30:27.8518609Z",
+  "result": "fail",
+  "failure": "Measurement window lacks the original product owner binding.",
+  "elapsed_ms": 4328.131,
+  "sample_count": 1,
+  "windows_caption": "Microsoft Windows Server 2025 Datacenter",
+  "windows_version": "10.0.26100",
+  "image_os": "win25-vs2026",
+  "image_version": "20261123.321.1",
+  "total_visible_memory_kib": 16771836,
+  "whole_machine_counters_collected": false,
+  "logical_processors": 4,
+  "powershell": "7.6.10",
+  "binary_sha256": {
+    "direct": "23d5dfe25c4da2b8cc113fbfb00fba5048534fadfe31b8ada0d700e11beaa3f2",
+    "product": "a917fc71321cbe9c75fe0c6e1e4dcadc5c2889964bbe3a37203d829b36305d57",
+    "driver": "bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca",
+    "managed": "23d5dfe25c4da2b8cc113fbfb00fba5048534fadfe31b8ada0d700e11beaa3f2",
+    "backend": "bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca",
+    "terminal": "337c583db0b4b53c726a851933e3d3df86c09e0d4812d14d68ad703e81293fc9"
+  },
+  "warmup_seconds": 3,
+  "sample_seconds": 12,
+  "target_interval_ms": 1000,
+  "load": {
+    "line_bytes": 256,
+    "lines_per_second": 100,
+    "output_only_stdout": true,
+    "duration_ms": 25000
+  },
+  "terminal": {
+    "history_limit": 2000,
+    "interactive_windows_terminal": false,
+    "width": 120,
+    "height": 32,
+    "host": "isolated official Terminal + attached measurement psmux ConPTY"
+  },
+  "measurement_driver_host": {
+    "mode": "system",
+    "directory": null,
+    "files": [],
+    "version": null
+  },
+  "scenarios": [
+    {
+      "id": "managed-0",
+      "mode": "managed",
+      "count": 0,
+      "namespace": "asd-res-2a8fb17a7184",
+      "sessions": [],
+      "selected_session": null,
+      "fixture_reports": []
+    }
+  ],
+  "phases": [],
+  "cleanup": [],
+  "limitations": [
+    "Short baseline only: no performance budget, long-soak, leak-free, real-agent or Windows desktop acceptance.",
+    "One-second live-process snapshots miss short-lived clients; observed CPU is a lower bound, not complete process-lifetime CPU.",
+    "Working-set sums may double-count shared pages; private bytes are private committed memory, not physical residency.",
+    "Driver/sampler resources are separate; shared WMI-provider overhead and driver interference cannot be subtracted away.",
+    "Direct fixtures write to drained pipes; their output path is not equivalent to a terminal/ConPTY baseline.",
+    "An unobserved or unassignable console helper is a coverage gap, not proof of zero auxiliary processes.",
+    "Retained handles protect owned-image cleanup from PID reuse; exited handles are released at the next observation. This scaffolding can affect kernel/sampler cost."
+  ]
+}

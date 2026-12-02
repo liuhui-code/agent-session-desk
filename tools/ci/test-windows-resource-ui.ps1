@@ -52,6 +52,12 @@ $rejected = $false
 try { $null = Get-AsdResourceUIFocus "Navigation: q Quit in child output`nunknown owner" } catch { $rejected = $true }
 if (-not $rejected) { throw 'A mode word in child output was mistaken for the UI footer.' }
 $empty = Get-Content -Raw (Join-Path $PSScriptRoot 'testdata/resource-empty-workspace.txt')
+$legacy = Join-Path $PSScriptRoot '../../docs/testing/results/2026-11-23-tab-resource-host-evidence/sources/windows-resource-ui.ps1'
+# This archived helper is byte-identical to f88ed46 (recorded SHA256 in ADR).
+. $legacy
+$legacyAccepted = Test-AsdResourceUIReady $empty 0
+. (Join-Path $PSScriptRoot 'windows-resource-ui.ps1')
+if ($legacyAccepted) { throw 'The fixed legacy characterization changed unexpectedly.' }
 if (-not (Test-AsdResourceUIReady $empty 0)) { throw 'Actual current empty workspace was not accepted.' }
 foreach ($errorText in @('Connecting to the original terminal…', 'Terminal not interactive: stream failed', 'Reconnecting · read-only last observed screen')) {
     if (Test-AsdResourceUIReady "session-00`n$errorText" 1) { throw 'A disconnected or connecting Tab was accepted.' }

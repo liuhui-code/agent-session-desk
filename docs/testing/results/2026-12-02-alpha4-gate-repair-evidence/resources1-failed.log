@@ -1,0 +1,46 @@
+probe	Verify repaired native contracts and full resource scenarios	﻿2026-12-02T09:29:21.6784956Z ##[group]Run go build -trimpath -buildvcs=true -o build/asd-windows-native.exe ./cmd/asd
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6785719Z ^[[36;1mgo build -trimpath -buildvcs=true -o build/asd-windows-native.exe ./cmd/asd^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6786258Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Product build failed' }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6786643Z ^[[36;1m$psmux = ./tools/ci/install-psmux.ps1^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6787159Z ^[[36;1mgo build -trimpath -buildvcs=true -o build/asd-fixture-windows-native.exe ./cmd/asd-fixture^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6787713Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Fixture build failed' }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6788094Z ^[[36;1m./tools/ci/test-windows-resource-ui.ps1^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6789256Z ^[[36;1mgo test -race -count=1 -v -run 'Test(OpenHeld|ConcurrentOpen|SaveHeld|ConcurrentConnections|V11DeletionMigration)' ./internal/store^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6790019Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Initialization contention regression failed' }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6790676Z ^[[36;1m./tools/ci/windows-resources.ps1 -PsmuxBinary $psmux -EvidenceDirectory build/gate-probe/resources^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6791330Z ^[[36;1mpython -B tools/ci/summarize_resources.py build/gate-probe/resources^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.6791801Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Resource analysis failed' }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.7456792Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.7457492Z env:
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.7457721Z   GOTOOLCHAIN: local
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:21.7457989Z ##[endgroup]
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:29:32.5835813Z Resource UI routing/ready guards passed. Unit substitutes only; original HWND and fixture ACK are independently required by native resource execution.
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:13.2209316Z === RUN   TestConcurrentConnectionsKeepAllCommittedIdentities
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:13.5474842Z --- PASS: TestConcurrentConnectionsKeepAllCommittedIdentities (0.33s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:13.5478697Z === RUN   TestOpenHeldWriterPreservesSchemaAndRecovers
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:13.5480964Z === RUN   TestOpenHeldWriterPreservesSchemaAndRecovers/v0
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:14.5642536Z     open_contention_test.go:53: schema=0 stage=Open/init elapsed=1.0138853s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:14.7237968Z === RUN   TestOpenHeldWriterPreservesSchemaAndRecovers/v11
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:15.9214756Z     open_contention_test.go:53: schema=11 stage=Open/init elapsed=1.0197736s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:16.1451834Z === RUN   TestOpenHeldWriterPreservesSchemaAndRecovers/v12
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:17.3119663Z     open_contention_test.go:53: schema=12 stage=Open/init elapsed=1.0206887s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:17.5324677Z --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers (3.98s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:17.5325986Z     --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers/v0 (1.18s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:17.5327052Z     --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers/v11 (1.42s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:17.5328095Z     --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers/v12 (1.39s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:17.5329040Z === RUN   TestConcurrentOpenSeparatesBoundedRefusalFromCommittedData
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:17.8195624Z     open_contention_test.go:142: concurrent Open successes=4 bounded_refusals=0
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:17.8213624Z --- PASS: TestConcurrentOpenSeparatesBoundedRefusalFromCommittedData (0.29s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:17.8214436Z === RUN   TestSaveHeldWriterLeavesNoPartialRecord
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:18.9901247Z --- PASS: TestSaveHeldWriterLeavesNoPartialRecord (1.17s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:18.9906454Z === RUN   TestV11DeletionMigrationAndSnapshotKeepTombstones
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:19.4548847Z --- PASS: TestV11DeletionMigrationAndSnapshotKeepTombstones (0.46s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:19.4551010Z PASS
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:20.4685277Z ok  	github.com/liuhui-code/agent-session-desk/internal/store	7.327s
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:27.4225992Z Resource baseline failed: Measurement window lacks the original product owner binding.
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:27.9228571Z ^[[31;1mException: ^[[0mD:\a\agent-session-desk\agent-session-desk\tools\ci\windows-resources.ps1:474^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:27.9229653Z ^[[31;1m^[[0m^[[36;1mLine |^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:27.9230809Z ^[[31;1m^[[0m^[[36;1m^[[36;1m 474 | ^[[0m if ($null -ne $failure) { ^[[36;1mthrow $failure^[[0m }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:27.9231861Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m     | ^[[31;1m                           ~~~~~~~~~~~~~~^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:27.9233252Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m^[[31;1m^[[31;1m^[[36;1m     | ^[[31;1mMeasurement window lacks the original product owner binding.^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:30:27.9564976Z ##[error]Process completed with exit code 1.

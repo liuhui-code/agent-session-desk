@@ -1,0 +1,45 @@
+probe	Probe the real workspace in an isolated owned Terminal	﻿2026-12-02T09:17:07.8377100Z ##[group]Run go build -trimpath -buildvcs=true -o build/asd-windows-native.exe ./cmd/asd
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.8378278Z ^[[36;1mgo build -trimpath -buildvcs=true -o build/asd-windows-native.exe ./cmd/asd^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.8378797Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Product build failed' }^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.8379189Z ^[[36;1m$psmux = ./tools/ci/install-psmux.ps1^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.8379649Z ^[[36;1m$terminal = python -B tools/ci/prepare-resource-terminal.py build/gate-terminal^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.8380220Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Pinned Terminal preparation failed' }^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.8380808Z ^[[36;1m./tools/ci/probe-resource-startup.ps1 -PsmuxBinary $psmux -TerminalBinary $terminal^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.9398661Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.9399200Z env:
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.9399455Z   GOTOOLCHAIN: local
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:07.9399738Z ##[endgroup]
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:08.6860360Z go: downloading charm.land/bubbletea/v2 v2.1.2
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:10.4820791Z go: downloading golang.org/x/sys v0.49.0
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:11.9238796Z go: downloading github.com/charmbracelet/x/ansi v0.11.9
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:11.9363535Z go: downloading github.com/BurntSushi/toml v1.6.0
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:12.6046773Z go: downloading modernc.org/sqlite v1.62.0
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:12.6125102Z go: downloading charm.land/bubbles/v2 v2.2.2
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:12.7166158Z go: downloading charm.land/lipgloss/v2 v2.1.1
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:12.8976517Z go: downloading github.com/charmbracelet/colorprofile v0.4.3
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:13.2464988Z go: downloading github.com/charmbracelet/ultraviolet v0.0.0-20261008173134-6b8d4baf91b4
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:13.3262283Z go: downloading github.com/charmbracelet/x/term v0.2.2
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:13.7090949Z go: downloading github.com/lucasb-eyer/go-colorful v1.4.1
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:13.8144606Z go: downloading github.com/muesli/cancelreader v0.2.2
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:15.7031654Z go: downloading github.com/clipperhouse/displaywidth v0.11.0
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:15.7570142Z go: downloading github.com/clipperhouse/uax29/v2 v2.7.0
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:16.0774658Z go: downloading github.com/mattn/go-runewidth v0.0.31
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:17.1359986Z go: downloading github.com/atotto/clipboard v0.1.4
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:17.1404954Z go: downloading github.com/rivo/uniseg v0.4.8-0.20261110175422-3a370411ca06
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:17.1678899Z go: downloading github.com/xo/terminfo v1.0.0
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:17.2032099Z go: downloading github.com/sahilm/fuzzy v0.1.3
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:17.2452740Z go: downloading github.com/charmbracelet/x/windows v0.2.2
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:17.2839995Z go: downloading golang.org/x/sync v0.24.0
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:20.0280839Z go: downloading modernc.org/libc v1.80.1
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:25.3215003Z go: downloading github.com/dustin/go-humanize v1.1.0
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:25.3215794Z go: downloading github.com/ncruces/go-strftime v1.1.0
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:25.3216463Z go: downloading github.com/mattn/go-isatty v0.0.24
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:25.3218125Z go: downloading modernc.org/mathutil v1.7.1
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:25.3733009Z go: downloading modernc.org/memory v1.12.1
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:17:25.4008135Z go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:18:28.9064413Z ^[[31;1mException: ^[[0mD:\a\agent-session-desk\agent-session-desk\tools\ci\probe-resource-startup.ps1:65^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:18:28.9065548Z ^[[31;1m^[[0m^[[36;1mLine |^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:18:28.9066278Z ^[[31;1m^[[0m^[[36;1m^[[36;1m  65 | ^[[0m if ($null -ne $failure) { ^[[36;1mthrow $failure^[[0m }^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:18:28.9066899Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m     | ^[[31;1m                           ~~~~~~~~~~~~~~^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:18:28.9067607Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m^[[31;1m^[[31;1m^[[36;1m     | ^[[31;1mReal workspace was not ready in owned Terminal^[[0m
+probe	Probe the real workspace in an isolated owned Terminal	2026-12-02T09:18:28.9335865Z ##[error]Process completed with exit code 1.
