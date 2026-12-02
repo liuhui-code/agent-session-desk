@@ -1471,7 +1471,7 @@
 
 - 功能：[FL-017](../COVERAGE.md#fl-017)、[FL-013](../COVERAGE.md#fl-013)、[FL-011](../COVERAGE.md#fl-011)
 - 需求：[FR-10](../COVERAGE.md#fr-10)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0091](../../adr/0091-workbench-portable-update-and-restart.md)
 - 优先级 / 阶段 / 层次：P0 / M4 / release
 - 类型：release、recovery、negative
 - 设计 / 执行：`designed / not_run`

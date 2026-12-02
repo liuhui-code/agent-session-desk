@@ -1,0 +1,6 @@
+=== RUN   TestDownloadCanContinueWhileUserReturnsToOriginalTerminal
+    update_test.go:211: download was cancelled or stole the original terminal
+--- FAIL: TestDownloadCanContinueWhileUserReturnsToOriginalTerminal (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.712s
+FAIL

@@ -1,0 +1,52 @@
+=== RUN   TestUpdatesWaitForAcceptedInputAndDoNotConsumeTerminalU
+--- PASS: TestUpdatesWaitForAcceptedInputAndDoNotConsumeTerminalU (0.00s)
+=== RUN   TestClosingUpdatePanelCancelsSingleWorkerAndIgnoresLateResult
+panic: test timed out after 15s
+	running tests:
+		TestClosingUpdatePanelCancelsSingleWorkerAndIgnoresLateResult (15s)
+
+goroutine 18 [running]:
+testing.(*M).startAlarm.func1()
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2961 +0x34a
+created by time.goFunc
+	/private/tmp/asd-delete-keys-20261201/go/src/time/sleep.go:182 +0x2d
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x37b8082f8488, {0x1101e5eb?, 0x37b80841faa0?}, 0x11884058)
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2268 +0x4f2
+testing.runTests.func1(0x37b8082f8488)
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2744 +0x37
+testing.tRunner(0x37b8082f8488, 0x37b80841fbc8)
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2195 +0xea
+testing.runTests({0x1100c7e8, 0x29}, {0x11017cb7, 0x35}, 0x37b80821a1f8, {0x1197aa90, 0x1c4, 0x1c4}, {0xc2bc2fbfa99c63b8, 0x37e41245a, ...})
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2742 +0x510
+testing.(*M).Run(0x37b8082b7cc0)
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2602 +0x6af
+main.main()
+	_testmain.go:950 +0x9b
+
+goroutine 34 [chan receive]:
+github.com/liuhui-code/agent-session-desk/internal/ui.TestClosingUpdatePanelCancelsSingleWorkerAndIgnoresLateResult(0x37b808570008)
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/update_test.go:105 +0x1d1
+testing.tRunner(0x37b808570008, 0x11884058)
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2195 +0xea
+created by testing.(*T).Run in goroutine 1
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2260 +0x4d4
+
+goroutine 40 [select]:
+github.com/liuhui-code/agent-session-desk/internal/ui.(*workspaceStream).Next(0x37b80856c1e0, {0x11882658, 0x37b80856c190})
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_test.go:94 +0x11d
+github.com/liuhui-code/agent-session-desk/internal/ui.presentationRead.func1()
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_presentation.go:110 +0x269
+github.com/liuhui-code/agent-session-desk/internal/ui.(*workspaceHarness).run.func1()
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_test.go:182 +0x2f
+created by github.com/liuhui-code/agent-session-desk/internal/ui.(*workspaceHarness).run in goroutine 34
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_test.go:181 +0x75
+
+goroutine 39 [select]:
+github.com/liuhui-code/agent-session-desk/internal/ui.startWorkspaceWriter.func1()
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_input.go:86 +0xe9
+created by github.com/liuhui-code/agent-session-desk/internal/ui.startWorkspaceWriter in goroutine 34
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_input.go:84 +0xac
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	15.924s
+FAIL

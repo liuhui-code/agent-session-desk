@@ -76,3 +76,7 @@ open_project = "W"
 宿主别名只在 UI 入口转成 Identity／Location，SourceCode／Text／ShiftedCode／BaseCode／修饰／重复标志保留。应用动作先消费，余下输入经同 Run 原 FIFO 到端点编码一次；不要在 UI 加新的 psmux key-name 特判。需要扩展键类时先补类别×修饰×焦点／模式回归与真实后端证明，不能把键值或 BaseCode 当 Win32 VK。当前 psmux 只提供已有 legacy／native gate 路径，F13+、完整 release、独立 keypad 与不明 AltGr 来源仍有限制。
 
 剪贴板属于应用粘贴动作，PasteMsg 与实际到达的 Windows Ctrl+V 走各自单次路径，不能在键 codec 再读取或加 Enter。`ErrUnsupportedKey` 只允许表示未发送的本地拒绝；运输结果不确定仍禁止重放。用户最新确认 Ctrl+C 可用，当前失败的是 Ctrl+V；保留 C-c 原路径，不补发中断信号或改成停止会话。Windows 粘贴／Enter／真实 Agent 的最终效果仍需实机验收。
+
+## 更新适配
+
+管理 `U` 的原地更新见 [ADR-0091](adr/0091-workbench-portable-update-and-restart.md) 与 [UPDATES](UPDATES.md)。`ui.Options.Updates` 是宿主注入的按需查询／审阅／下载／丢弃能力；`Model.UpdateRequest()` 仅在明确确认并完成 UI 关闭后返回审阅标识，不能从按钮回调直接 apply。CLI 外层必须等 `run()` 的数据库／实例 defer 完成后才调用 `ApplyReviewed`，计划变化拒绝。新程序只走一次有限外层 WT 启动，丢弃内部窗口 token，保留用户参数；不在后台重试／广播信号／恢复数据库／复用终端输入。更新 protocol 与状态格式均不变，跨格式、真实 Windows 升级仍单独验收。

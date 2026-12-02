@@ -1,0 +1,7 @@
+=== RUN   TestManagementUpdateDownloadsOnceAndRequiresExplicitRestartConsent
+--- PASS: TestManagementUpdateDownloadsOnceAndRequiresExplicitRestartConsent (0.00s)
+=== RUN   TestUpdatesWaitForAcceptedInputAndDoNotConsumeTerminalU
+--- PASS: TestUpdatesWaitForAcceptedInputAndDoNotConsumeTerminalU (0.00s)
+=== RUN   TestClosingUpdatePanelCancelsSingleWorkerAndIgnoresLateResult
+signal: interrupt
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	49.690s

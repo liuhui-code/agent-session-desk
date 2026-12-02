@@ -12,7 +12,7 @@ import (
 )
 
 // Bounded output; no shell, stderr or terminal input. This runs only after
-// explicit apply/rollback and program hash checks in the update engine.
+// explicit review/apply/rollback and program hash checks in the update engine.
 type probeBuffer struct{ data []byte }
 
 func (b *probeBuffer) Write(p []byte) (int, error) {

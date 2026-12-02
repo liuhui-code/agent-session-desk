@@ -32,7 +32,7 @@ type presentationStamp struct {
 
 func (m *Model) presentationStamp() (presentationStamp, bool) {
 	w := m.workspace
-	if w == nil || m.snippets.dialog != nil || m.recoveryUI.center != nil || m.diagnostic.open || m.attention.center != nil || m.attaching || m.history.open || m.help || m.launch != nil || m.densitySettings != nil || m.search != nil || m.rename != nil || m.groupDialog != nil || m.groupRemoval != nil || m.sessionStop != nil || m.sessionDeletion != nil {
+	if w == nil || m.snippets.dialog != nil || m.recoveryUI.center != nil || m.diagnostic.open || m.releaseUI.open || m.attention.center != nil || m.attaching || m.history.open || m.help || m.launch != nil || m.densitySettings != nil || m.search != nil || m.rename != nil || m.groupDialog != nil || m.groupRemoval != nil || m.sessionStop != nil || m.sessionDeletion != nil {
 		return presentationStamp{}, false
 	}
 	return presentationStamp{workspace: w, width: m.width, height: m.height, cursor: m.cursor, top: m.viewOffset, active: w.active, generation: w.generation, focused: w.focused, failed: w.err != nil, footer: w.footerHovered, closed: m.closed, status: m.status, geometry: m.workspaceGeometry(), split: w.split}, true

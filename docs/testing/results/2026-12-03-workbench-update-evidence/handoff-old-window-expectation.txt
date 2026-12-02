@@ -1,0 +1,6 @@
+=== RUN   TestWorkbenchUpdateHandoffWaitsForShutdownAndStartsExactlyOnce
+    workbench_update_test.go:38: /bundle/next.exe [--pet --pet-style anya --config=my.toml]
+--- FAIL: TestWorkbenchUpdateHandoffWaitsForShutdownAndStartsExactlyOnce (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/cli	1.260s
+FAIL

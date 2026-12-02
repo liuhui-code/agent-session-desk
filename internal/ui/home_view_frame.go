@@ -20,6 +20,12 @@ import (
 )
 
 func (m *Model) view() tea.View {
+	if m.releaseUI.open {
+		view := tea.NewView(m.renderUpdates())
+		view.AltScreen = true
+		m.applyViewColors(&view)
+		return view
+	}
 	if m.snippets.dialog != nil {
 		content, cursor := m.renderSnippets()
 		view := tea.NewView(content)

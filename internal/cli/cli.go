@@ -103,7 +103,13 @@ func (e *envFlags) Set(value string) error {
 
 // Run is separated from os.Exit so argument/terminal boundaries can be checked.
 func Run(ctx context.Context, args []string, input io.Reader, output, errorOutput io.Writer) int {
-	if err := run(ctx, args, input, output, errorOutput); err != nil {
+	err := run(ctx, args, input, output, errorOutput)
+	var restart *workbenchUpdateExit
+	if errors.As(err, &restart) {
+		restart.args = append([]string(nil), args...)
+		err = finishWorkbenchUpdate(ctx, restart, input, output, errorOutput)
+	}
+	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}

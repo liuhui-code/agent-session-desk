@@ -11,11 +11,12 @@ import (
 )
 
 type Engine struct {
-	Root    string
-	Offline func(context.Context, func() error) error
-	Probe   func(context.Context, string) (Probe, error)
-	Check   func(context.Context, string) (int, error)
-	Backup  func(context.Context, string, string) error
+	expectedPlan string
+	Root         string
+	Offline      func(context.Context, func() error) error
+	Probe        func(context.Context, string) (Probe, error)
+	Check        func(context.Context, string) (int, error)
+	Backup       func(context.Context, string, string) error
 }
 type plan struct {
 	Protocol int      `json:"protocol"`
@@ -153,6 +154,9 @@ func (e Engine) Apply(ctx context.Context) (Receipt, error) {
 			p, err := f.pending()
 			if err != nil {
 				return err
+			}
+			if e.expectedPlan != "" && planID(p) != e.expectedPlan {
+				return fmt.Errorf("reviewed update changed; no installation switch")
 			}
 			a, err := f.installation()
 			if err != nil {

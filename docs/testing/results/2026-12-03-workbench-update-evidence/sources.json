@@ -1,0 +1,125 @@
+{
+  "baseline": "40a279c056abf8cc6cf425a6addaa8c26e1bd6e5",
+  "snapshot": "Final task source before local commit; after full checks only the probe comment was corrected to include review. No executable logic changed; final Windows product/CLI test builds rebuilt.",
+  "files": [
+    {
+      "path": "internal/cli/cli.go",
+      "size": 18002,
+      "sha256": "ae36a9d7f37f5c81dd7da013ec46a0d61e5573432a899e5020dc2e395c4fb67f",
+      "physical_lines": 456,
+      "kind": "product"
+    },
+    {
+      "path": "internal/cli/portable_update_probe.go",
+      "size": 1089,
+      "sha256": "0c1748d7de8ddd8a571fb024693291c6439a94b73b21c14c17157bb179493d08",
+      "physical_lines": 41,
+      "kind": "product"
+    },
+    {
+      "path": "internal/cli/workbench.go",
+      "size": 3613,
+      "sha256": "2bcfeb4d5c02d388c11dca614e6d2d301375af92021e897a64bea419067a86dd",
+      "physical_lines": 107,
+      "kind": "product"
+    },
+    {
+      "path": "internal/cli/workbench_update.go",
+      "size": 5064,
+      "sha256": "11b8f1bc3b14a0b5576a2db2ea52f15bc7ecb1f2a592ab19c5ba642de54ac0f1",
+      "physical_lines": 138,
+      "kind": "product"
+    },
+    {
+      "path": "internal/cli/workbench_update_test.go",
+      "size": 4133,
+      "sha256": "2b00d8b0a619a53a83e2264e508a6fd8409d5e594e58a53c265fac04e61a5748",
+      "physical_lines": 117,
+      "kind": "test"
+    },
+    {
+      "path": "internal/ui/home_view_frame.go",
+      "size": 12345,
+      "sha256": "2e98017507b4a78c2f3162e4fa7cf1990a4f1dafd24d7af6e3c62a6fc9c6541d",
+      "physical_lines": 333,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/model.go",
+      "size": 15040,
+      "sha256": "e7afe60a13c3d03a481cf092572c43fde3839d574ddee1c1f79b141c77c54c5f",
+      "physical_lines": 496,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/release.go",
+      "size": 6341,
+      "sha256": "88a9046f7b180a8d66a0cd146daff8400d244c0702b39236660dc6cf7ee40d53",
+      "physical_lines": 229,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/sidebar_settings.go",
+      "size": 7809,
+      "sha256": "f463e6f01eed9deff8c6b740bc8c69b65c448ad0089809cfaa68c899b83c0af8",
+      "physical_lines": 223,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/update_test.go",
+      "size": 9812,
+      "sha256": "c471d5de35cefc7a27fdd4fd6c01bbdb1710a4512f85bb63070e3921ba27fad8",
+      "physical_lines": 253,
+      "kind": "test"
+    },
+    {
+      "path": "internal/ui/update_view.go",
+      "size": 2885,
+      "sha256": "138ed8fcb5ba6863366ce1a2b731a30ab71b95ecd799360c5384909728528630",
+      "physical_lines": 66,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/workspace.go",
+      "size": 13720,
+      "sha256": "f031267628aa96dd2c0f1efcd04f54362df0b875fc6e9610092f78f3c02ee9e1",
+      "physical_lines": 494,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/workspace_navigation.go",
+      "size": 2739,
+      "sha256": "95935d157f693be27ad61f8e14b732a42c0a14531deca592b5feb5dc53645ee1",
+      "physical_lines": 97,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/workspace_presentation.go",
+      "size": 3818,
+      "sha256": "1e5163040372f9f73b1b82c3f257e28258cf676ed1f0b169e1c3c0ab5d94e7fe",
+      "physical_lines": 113,
+      "kind": "product"
+    },
+    {
+      "path": "internal/updater/engine.go",
+      "size": 10194,
+      "sha256": "37bca4198cd84799f478113ab254d75c8245d5f5ab2ea1e871ee284f9cf52416",
+      "physical_lines": 319,
+      "kind": "product"
+    },
+    {
+      "path": "internal/updater/review.go",
+      "size": 2430,
+      "sha256": "3105c083760518f183328e0db225a212b80620dde86b321633d16acf10641b8f",
+      "physical_lines": 85,
+      "kind": "product"
+    },
+    {
+      "path": "internal/updater/review_test.go",
+      "size": 5694,
+      "sha256": "65d9455b5fd7fd0e3298d8520220de1099a111e825fd3005ed6daacb0d297dd9",
+      "physical_lines": 170,
+      "kind": "test"
+    }
+  ]
+}

@@ -21,6 +21,7 @@ import (
 )
 
 type Options struct {
+	Updates           UpdateActions
 	LoadDefaultLaunch func(context.Context) (session.Launch, error)
 	ReadClipboard     func(context.Context) (string, error)
 	LoadSnippets      func(context.Context, session.Session) (snippets.Library, error)
@@ -54,6 +55,7 @@ type Options struct {
 
 func NewWithOptions(ctx context.Context, service Service, options Options) *Model {
 	m := New(ctx, service)
+	m.releaseUI.actions = options.Updates
 	m.readClipboard = options.ReadClipboard
 	m.snippets.load = options.LoadSnippets
 	m.recoveryUI.review, m.recoveryUI.restore = options.ReviewRecovery, options.RestoreRecovery

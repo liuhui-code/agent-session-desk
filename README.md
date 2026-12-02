@@ -26,6 +26,8 @@ Alpha 2 支持[有界屏幕／回滚范围读取](docs/AGENT_API.md#22-读取来
 
 其他 Agent 接手先看[配置与接入说明](docs/CONFIGURATION.md)和[功能与适配索引](docs/AGENT_ADAPTATION.md)，含配置位置、作用域、优先级、可复制示例与验证边界。
 
+main 新增管理 `U` 的[原地更新面板](docs/UPDATES.md#工作台内更新本地-main尚未发布)（未发布）：按需检查、校验下载、默认取消的重启确认，正常退出后切换入口并打开新 Terminal 窗口；保留后台 Run 和前版，无常驻更新进程。相同状态格式／终端库限制保留，Windows 实机待验。
+
 Alpha 2 加入[可回退的便携更新](docs/UPDATES.md)：显式选择 tag、按需下载与双重 SHA256 校验，关闭工作台后备份并切换程序；回退保留当前数据。仅受管理 alpha.json 安装及相同状态格式／终端库，旧公开包缺更新合同会拒绝；没有后台自动更新。
 
 Alpha 2 新增管理模式 **D 诊断**与 **R 恢复中心**：查看连接／失败并主动导出脱敏报告，或明确选择接回原终端、按原配置新建、按 Agent 声明恢复。恢复默认取消，需确认旧 Run 已结束；启动成功不等于对话已恢复。[诊断说明](docs/DIAGNOSTICS.md) · [恢复操作](docs/AGENT_RECOVERY.md#工作台恢复入口)。

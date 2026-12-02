@@ -8,6 +8,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/keybindings"
 	"github.com/liuhui-code/agent-session-desk/internal/release"
 	"io"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -36,6 +37,10 @@ func runWorkbench(ctx context.Context, service *manager.Manager, info backend.In
 		return diagnostics.Export(ctx, filepath.Join(filepath.Dir(metadata), "diagnostics"), report)
 	}
 	settings = withRecoveryControls(settings, service, options, stateDir)
+	var updateRoot string
+	if input == os.Stdin && output == os.Stdout {
+		settings.Updates, updateRoot = workbenchUpdates(options, stateDir)
+	}
 	settings.Keybindings = keys
 	settings.ReadClipboard = hostclipboard.Reader()
 	settings.AttentionFocus = focus
@@ -95,5 +100,8 @@ func runWorkbench(ctx context.Context, service *manager.Manager, info backend.In
 		}()
 	}
 	_, err := program.Run()
+	if request := model.UpdateRequest(); err == nil && request.PlanID != "" {
+		return &workbenchUpdateExit{root: updateRoot, review: request}
+	}
 	return err
 }

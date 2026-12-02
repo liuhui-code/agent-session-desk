@@ -1,0 +1,14 @@
+=== RUN   TestManagementUpdateDownloadsOnceAndRequiresExplicitRestartConsent
+--- PASS: TestManagementUpdateDownloadsOnceAndRequiresExplicitRestartConsent (0.02s)
+=== RUN   TestUpdatesWaitForAcceptedInputAndDoNotConsumeTerminalU
+--- PASS: TestUpdatesWaitForAcceptedInputAndDoNotConsumeTerminalU (0.00s)
+=== RUN   TestClosingUpdatePanelCancelsSingleWorkerAndIgnoresLateResult
+--- PASS: TestClosingUpdatePanelCancelsSingleWorkerAndIgnoresLateResult (0.00s)
+=== RUN   TestUpdateCannotConfirmWhenImpactAndCandidateDoNotFit
+--- PASS: TestUpdateCannotConfirmWhenImpactAndCandidateDoNotFit (0.00s)
+=== RUN   TestUpdateDoesNotDownloadWhenInstallationInspectionFails
+--- PASS: TestUpdateDoesNotDownloadWhenInstallationInspectionFails (0.00s)
+=== RUN   TestDownloadCanContinueWhileUserReturnsToOriginalTerminal
+--- PASS: TestDownloadCanContinueWhileUserReturnsToOriginalTerminal (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	2.183s

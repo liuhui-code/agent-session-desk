@@ -150,3 +150,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0089](0089-bounded-attention-freshness-and-stream-health.md) | 有界观察鲜度、原终端健康与桌宠状态分层 | 已接受／本地实现 | 单次失败不再整体 LINK，最后观察／过期导航／原目标守卫；Windows 与真实 Agent 待验 |
 
 | [0090](0090-simple-session-creation-and-chronological-defaults.md) | 两字段新建、tab 编号与默认时间顺序 | 已接受／本地实现 | 保留配置／CLI 和手动排序；原始／投影边界、本地回归与 Windows 待验分列 |
+
+| [0091](0091-workbench-portable-update-and-restart.md) | 工作台原地更新与退出后重启 | 已接受／本地实现 | 复用有界更新／回退，审阅绑定与退出交接；本地证据与 Windows 待验分列 |

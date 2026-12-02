@@ -63,7 +63,7 @@ type Model struct {
 	recoveryUI                       recoveryUIState
 	diagnostic                       diagnosticState
 	project                          projectState
-	releaseBusy                      bool
+	releaseUI                        releaseState
 	openDocument                     func(context.Context, string) error
 	attentionObserver                func(session.AttentionSnapshot)
 	attentionFocus                   func() bool
@@ -206,6 +206,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.observeDiagnostics(msg)
+	if cmd, handled := m.releaseEvent(msg); handled {
+		return m, cmd
+	}
 	if cmd, handled := m.recoveryEvent(msg); handled {
 		return m, cmd
 	}

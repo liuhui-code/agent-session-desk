@@ -40,6 +40,7 @@ const (
 	workspaceDeleteSession
 	workspaceAttention
 	workspaceAttentionCenter
+	workspaceUpdate
 )
 
 type workspaceState struct {
@@ -171,7 +172,7 @@ func (m *Model) workspaceSessions() tea.Cmd {
 
 func (m *Model) connectWorkspace() tea.Cmd {
 	w := m.workspace
-	if len(w.tabs) == 0 || m.closed || m.snippets.dialog != nil || m.recoveryUI.center != nil || m.diagnostic.open || m.attention.busy || m.attention.center != nil || m.attaching || m.history.open || m.help || m.launch != nil || m.densitySettings != nil || m.search != nil || m.rename != nil || m.groupDialog != nil || m.groupRemoval != nil || m.sessionStop != nil || m.sessionDeletion != nil {
+	if len(w.tabs) == 0 || m.closed || m.snippets.dialog != nil || m.recoveryUI.center != nil || m.diagnostic.open || m.releaseUI.open || m.attention.busy || m.attention.center != nil || m.attaching || m.history.open || m.help || m.launch != nil || m.densitySettings != nil || m.search != nil || m.rename != nil || m.groupDialog != nil || m.groupRemoval != nil || m.sessionStop != nil || m.sessionDeletion != nil {
 		return nil
 	}
 	g := m.workspaceGeometry()
@@ -245,9 +246,6 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 	}
 	if cmd, handled := m.workspaceClipboardEvent(msg); handled {
 		return cmd, true
-	}
-	if c, ok := m.releaseEvent(msg); ok {
-		return c, true
 	}
 	if c, ok := m.projectEvent(msg); ok {
 		return c, true

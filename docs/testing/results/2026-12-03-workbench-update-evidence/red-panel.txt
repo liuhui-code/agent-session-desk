@@ -1,0 +1,9 @@
+# github.com/liuhui-code/agent-session-desk/internal/ui [github.com/liuhui-code/agent-session-desk/internal/ui.test]
+internal/ui/update_test.go:16:56: unknown field Updates in struct literal of type Options
+internal/ui/update_test.go:16:65: undefined: UpdateActions
+internal/ui/update_test.go:26:32: h.m.releaseUI undefined (type *Model has no field or method releaseUI)
+internal/ui/update_test.go:30:33: h.m.releaseUI undefined (type *Model has no field or method releaseUI)
+internal/ui/update_test.go:34:21: h.m.UpdateRequest undefined (type *Model has no field or method UpdateRequest)
+internal/ui/update_test.go:40:22: h.m.UpdateRequest undefined (type *Model has no field or method UpdateRequest)
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui [build failed]
+FAIL

@@ -1,0 +1,286 @@
+{
+  "baseline": "40a279c056abf8cc6cf425a6addaa8c26e1bd6e5",
+  "date": "2026-12-03",
+  "environment": "Go 1.27.4 darwin/amd64; isolated local fixtures. Windows offline.",
+  "toolchain_setup": "source /private/tmp/asd-delete-keys-20261201/env.sh; GOMODCACHE=/private/tmp/asd-tui-fix-20261202/mod-cache",
+  "checks": [
+    {
+      "command": "go test ./...",
+      "log": "go-test.txt",
+      "result": "pass"
+    },
+    {
+      "command": "go test -race ./...",
+      "log": "go-race.txt",
+      "result": "pass"
+    },
+    {
+      "command": "go vet ./...",
+      "log": "go-vet.txt",
+      "result": "pass"
+    },
+    {
+      "command": "go mod verify",
+      "log": "mod-verify.txt",
+      "result": "pass"
+    },
+    {
+      "command": "GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o /private/tmp/asd-workbench-update.exe ./cmd/asd",
+      "log": "windows-build.txt",
+      "result": "pass"
+    },
+    {
+      "command": "GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o /private/tmp/asd-workbench-update-ui.test.exe ./internal/ui",
+      "log": "windows-ui-test-build.txt",
+      "result": "pass"
+    },
+    {
+      "command": "GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o /private/tmp/asd-workbench-update-cli.test.exe ./internal/cli",
+      "log": "windows-cli-test-build.txt",
+      "result": "pass"
+    },
+    {
+      "command": "go test -race ./internal/ui ./internal/updater ./internal/cli -run 'Test(ManagementUpdate|UpdatesWait|ClosingUpdate|UpdateConfirmation|UpdateCannotConfirm|UpdateDoesNotDownload|DownloadCanContinue|ExplicitDownloadCancel|Review|UpdateReview|WorkbenchUpdate|RestartArguments)' -timeout 90s -count=1 -v",
+      "log": "final-focused-race.txt",
+      "result": "pass"
+    },
+    {
+      "command": "python3 -B tools/ci/check_source_limits.py",
+      "log": "source-limits.txt",
+      "result": "pass"
+    },
+    {
+      "command": "python3 -B tools/test_catalog.py check --generated",
+      "log": "catalog.txt",
+      "result": "pass"
+    }
+  ],
+  "targeted": {
+    "top_level_pass": 16,
+    "subtest_pass": 18,
+    "failures": 0
+  },
+  "artifacts": [
+    {
+      "path": "/private/tmp/asd-workbench-update.exe",
+      "size": 26903552,
+      "sha256": "4a180b2bcb4ae8767844c19d1d06bc426140dc4e4dc2fb2c2c64baacde626916",
+      "purpose": "Windows amd64 compile only; never executed, installed or published"
+    },
+    {
+      "path": "/private/tmp/asd-workbench-update-ui.test.exe",
+      "size": 26533888,
+      "sha256": "c99d85c66b9c3d237e762f8a4b4381d31a5b69362c820db23c9435e533769e2f",
+      "purpose": "Windows amd64 compile only; never executed, installed or published"
+    },
+    {
+      "path": "/private/tmp/asd-workbench-update-cli.test.exe",
+      "size": 28023808,
+      "sha256": "71f67be6d2378380b1af5c2b5d76bc3459e516988ec55fcf0d13173f4ab1d417",
+      "purpose": "Windows amd64 compile only; never executed, installed or published"
+    }
+  ],
+  "logs": [
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/before-background-go-race.txt",
+      "size": 1916,
+      "sha256": "e3abd15e17f169bbe44393b57b04eb5096c76b532098c2713af2bb38392898e4"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/before-background-go-test.txt",
+      "size": 1912,
+      "sha256": "1fb5febd0ed2aa47f4b92ba2945d9eb6ac4d84b02b9b7d46f98849ae5ad13df4"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/before-background-go-vet.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/before-background-mod-verify.txt",
+      "size": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/before-background-windows-build.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/before-background-windows-cli-test-build.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/before-background-windows-ui-test-build.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/catalog-render.txt",
+      "size": 293,
+      "sha256": "43ef0ac1e0859edbb897058e45b2166eb386c42592103aca91f320b9628d5b8d"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/catalog.txt",
+      "size": 257,
+      "sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/final-focused-race.txt",
+      "size": 5453,
+      "sha256": "b8d0d33b7e2dae97a90b72034de13d9dfa694b964c46c59255bb3333b9a5e0bb"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/focused-first.txt",
+      "size": 459,
+      "sha256": "393f5a875085116dc1cb63db8543855f4b85c307dbe46c516fdfc325e7fe2dc5"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/focused-green.txt",
+      "size": 3867,
+      "sha256": "64a6815effaaffa76641ce7d9a826356758b2b96cc69b0a9c950dfc38571d002"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/focused-race.txt",
+      "size": 4985,
+      "sha256": "5798d1a28a2fbfd424b7dc56c2250dacb2db4a6f46ab1fea2cf7eb2d8519b7a2"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/focused-timeout.txt",
+      "size": 3074,
+      "sha256": "5b6086587e1f133e21d5bf894a06f970632820a5b50b3ff91d45892f2f77f369"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/go-race.txt",
+      "size": 1917,
+      "sha256": "dc1fb16042a34ee345c25734dc668a0b185f09a8be8f05e2c6067db5056bdb97"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/go-test.txt",
+      "size": 1915,
+      "sha256": "2387f90e18c01b46f0de1f05f71a319a3cf075030f52ae73e7b33c71b7eee205"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/go-vet.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/green-background-download.txt",
+      "size": 947,
+      "sha256": "66eb50bfc4dbaaa3c0b99914e4288c285789aa9e4be3703559d405bd431696f5"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/green-panel.txt",
+      "size": 233,
+      "sha256": "e8a0824ec25ea42cd900259fb60f46fd8771026298c338a1de64bc30d9defe34"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/green-review.txt",
+      "size": 224,
+      "sha256": "378c50e1e12c765139e3882d8c688a9294588edf581a739c88b32296d3551e3d"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/green-small-confirm.txt",
+      "size": 369,
+      "sha256": "4a71e6b5dd7d5b3d57d0d14f74ef58d5763ebbc9754c6f55bbf6b71dd45b67f7"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/green-unavailable-download.txt",
+      "size": 213,
+      "sha256": "b218a8f30586a7af0964c698340d177ce3ca2b2a08ba0c9a176140dcab866534"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/handoff-old-window-expectation.txt",
+      "size": 323,
+      "sha256": "ddf75b7e8dc39c89ca46acff965a349cf9c5ef5ca526e54854aeabba9adaa826"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/mod-verify.txt",
+      "size": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/panel-driver-first.txt",
+      "size": 293,
+      "sha256": "5ced13ca7d8b91166028005ae460086791640552e2b4e1c85493f5b17b22f374"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/red-background-download.txt",
+      "size": 298,
+      "sha256": "f4dce1cfc796d7f4e6b9b3c97cd7ef3c6b3aa1ae5ba2095d927100fb71cdb40e"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/red-handoff.txt",
+      "size": 430,
+      "sha256": "f21f6b1bd548008b6bb59376004aeeccafa30c46ba3a069cd6c832c5add0d7e7"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/red-panel.txt",
+      "size": 781,
+      "sha256": "75aba5e515da453ad6deef5223b9769833a94abde09de80445bd99368d938fff"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/red-review.txt",
+      "size": 313,
+      "sha256": "1f6427340f5667eab9ca7507ba3da543dd2d9587ea3dedbc0829ebd521fd4287"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/red-small-confirm.txt",
+      "size": 274,
+      "sha256": "88ec05cf9dd93d315cecde37240f7078110dccd2c4221643c90224ac7f282b5e"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/red-unavailable-download.txt",
+      "size": 280,
+      "sha256": "29d8f908903806f3db4f0b614e0f287e76a50f3c9593e89a3946620212b61ca2"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/review-handoff-regressions.txt",
+      "size": 3174,
+      "sha256": "0dc48d92c5963045fd25e3daebb3ada1f045c6ed1a6baa05a3ea21ae50de9e85"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/source-limits.txt",
+      "size": 47,
+      "sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/sqlite-lifecycle.txt",
+      "size": 248,
+      "sha256": "5ac1a2d5b9cc0dcd69a9884d28022c0958f20c513e424bcc5526bb10e004715f"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/windows-build-info.txt",
+      "size": 3002,
+      "sha256": "21e4b07fb4b2fc4be40c612458139e48fba79b34fbd2500387abb55fbbbcc34e"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/windows-build.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/windows-cli-test-build.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/2026-12-03-workbench-update-evidence/windows-ui-test-build.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "build_boundary": "Uncommitted baseline+dirty cross-builds, not clean update candidates or release assets. Candidate byte/probe/offline/launch replacements in local tests are explicitly synthetic. SQLite backup/integrity/storage exercised real code.",
+  "windows_native": "not run",
+  "deployment_push_release": "not performed",
+  "after_full_checks": "Only portable_update_probe.go comment added review to the list of probe callers. No logic changes; final Windows product/CLI test builds rebuilt.",
+  "raw_build_info": {
+    "base64_path": "docs/testing/results/2026-12-03-workbench-update-evidence/windows-build-info.raw.b64",
+    "decoded_sha256": "7fbe42e69122405a9458881254dcabc4d617da8057f17ac1dbb01c32addfb3a5",
+    "decoded_size": 3003,
+    "readable_projection": "docs/testing/results/2026-12-03-workbench-update-evidence/windows-build-info.txt",
+    "note": "Original go version -m emits a trailing tab; readable text strips trailing whitespace only. Original bytes preserved in base64."
+  }
+}

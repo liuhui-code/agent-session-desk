@@ -716,3 +716,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-02 FL-012/020：按 [ADR-0089](adr/0089-bounded-attention-freshness-and-stream-health.md)实现有时间的提醒快照与独立原流健康。短暂读取失败保留 FREE?／WAIT?，一个目标不可达不再覆盖全部待办；只有成功读取推进鲜度，迟到／过期／旧 Run 不获得导航权，真断流及时发布。原输出活动与任务语义继续分离，不声称支持任意 Agent 的内部 running/idle。[RED→GREEN、完整本地及交叉构建范围](testing/results/2026-12-02-observation-status.md)独立记账，Windows 尚未执行，未发布，完整接受状态不提升。
 
 2026-12-03 FL-001/003/012/018：按 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)将编辑新建改为名称＋可选单个命令，移除新建目录／参数／环境字段，保留配置／CLI 与原快建入口。默认 tab_N 编号参考同 scope 的原名／现名元数据，默认按首次记录时间升序，显式手动排序优先；不批量改旧名称，不以名字作地址。对旧创建界面测试按新决定替换，分组目录异步守卫保留；[实际回归与 Windows 待验](testing/results/2026-12-02-simple-session.md)分列，未发布，完整接受状态不提升。
+
+2026-12-03 FL-016/017/018：按 [ADR-0091](adr/0091-workbench-portable-update-and-restart.md)接入管理 U 更新面板、单下载 worker、候选审阅与默认取消的重启确认。仅当前受管理便携作用域，排空后退出 UI／释放数据库和实例，再绑定计划 apply，成功仅启动一次有限外层 WT；无常驻更新服务、跨格式放行或自动输入。备份／回退保持当前数据，失败明确 status/repair 路径；[本地回归及 Windows 待验](testing/results/2026-12-03-workbench-update.md)分别记录，未推送／发布，完整接受状态不提升。

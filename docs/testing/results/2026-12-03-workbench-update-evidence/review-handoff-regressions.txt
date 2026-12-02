@@ -1,0 +1,42 @@
+=== RUN   TestReviewBindsVerifiedCandidateWithoutSwitchingOrBackingUp
+--- PASS: TestReviewBindsVerifiedCandidateWithoutSwitchingOrBackingUp (0.06s)
+=== RUN   TestReviewedApplyRejectsReplacedPlanWithoutAnyOfflineSideEffects
+--- PASS: TestReviewedApplyRejectsReplacedPlanWithoutAnyOfflineSideEffects (0.09s)
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/dirty
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/platform
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/other-program
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/runtime
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/candidate
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/probe
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/formats
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/intent
+--- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate (0.38s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/dirty (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/platform (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/other-program (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/runtime (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/candidate (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/probe (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/formats (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/intent (0.05s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	2.148s
+=== RUN   TestWorkbenchUpdateHandoffWaitsForShutdownAndStartsExactlyOnce
+--- PASS: TestWorkbenchUpdateHandoffWaitsForShutdownAndStartsExactlyOnce (0.00s)
+=== RUN   TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram
+=== RUN   TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/apply
+=== RUN   TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/entry
+=== RUN   TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/changed-entry
+=== RUN   TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/start
+=== RUN   TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/cancel
+--- PASS: TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram (0.00s)
+    --- PASS: TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/apply (0.00s)
+    --- PASS: TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/entry (0.00s)
+    --- PASS: TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/changed-entry (0.00s)
+    --- PASS: TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/start (0.00s)
+    --- PASS: TestWorkbenchUpdateFailureNeverRetriesOrStartsAnotherProgram/cancel (0.00s)
+=== RUN   TestRestartArgumentsPreserveLiteralValuesAndDropOnlyInternalWindowBinding
+--- PASS: TestRestartArgumentsPreserveLiteralValuesAndDropOnlyInternalWindowBinding (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/cli	2.435s
