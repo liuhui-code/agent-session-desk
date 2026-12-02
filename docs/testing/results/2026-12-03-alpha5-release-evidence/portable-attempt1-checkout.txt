@@ -1,0 +1,259 @@
+﻿2026-12-02T16:51:27.9074618Z Current runner version: '2.338.2'
+2026-12-02T16:51:27.9100957Z ##[group]Runner Image Provisioner
+2026-12-02T16:51:27.9101836Z Hosted Compute Agent
+2026-12-02T16:51:27.9102398Z Version: 20261111.635
+2026-12-02T16:51:27.9103064Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T16:51:27.9103818Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T16:51:27.9104449Z Worker ID: {9a4412a4-8618-4a21-8d3a-596988dc94d9}
+2026-12-02T16:51:27.9105117Z Region: centralus
+2026-12-02T16:51:27.9105952Z Cloud: Azure
+2026-12-02T16:51:27.9106738Z ##[endgroup]
+2026-12-02T16:51:27.9108886Z ##[group]Operating System
+2026-12-02T16:51:27.9109577Z Microsoft Windows Server 2025
+2026-12-02T16:51:27.9110245Z 10.0.26100
+2026-12-02T16:51:27.9110743Z Datacenter
+2026-12-02T16:51:27.9111224Z ##[endgroup]
+2026-12-02T16:51:27.9111777Z ##[group]Runner Image
+2026-12-02T16:51:27.9112340Z Image: windows-2025-vs2026
+2026-12-02T16:51:27.9112958Z Version: 20261123.321.1
+2026-12-02T16:51:27.9114604Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-12-02T16:51:27.9116279Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-12-02T16:51:27.9117234Z ##[endgroup]
+2026-12-02T16:51:27.9118761Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T16:51:27.9122058Z Contents: read
+2026-12-02T16:51:27.9122884Z Metadata: read
+2026-12-02T16:51:27.9123643Z ##[endgroup]
+2026-12-02T16:51:27.9126253Z Secret source: Actions
+2026-12-02T16:51:27.9127637Z Cache mode: write
+2026-12-02T16:51:27.9128633Z Prepare workflow directory
+2026-12-02T16:51:27.9722369Z Prepare all required actions
+2026-12-02T16:51:27.9799305Z Getting action download info
+2026-12-02T16:51:28.3125094Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-02T16:51:28.4389213Z Download action repository 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5' (SHA:d8cbb8045d7f43706b9177cceb36c1f91a6644d5)
+2026-12-02T16:51:28.9254897Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-02T16:51:29.1588862Z Complete job name: portable
+2026-12-02T16:51:29.2991584Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-02T16:51:29.2992956Z with:
+2026-12-02T16:51:29.2993429Z   persist-credentials: false
+2026-12-02T16:51:29.2994020Z   repository: liuhui-code/agent-session-desk
+2026-12-02T16:51:29.2998341Z   token: ***
+2026-12-02T16:51:29.2998792Z   ssh-strict: true
+2026-12-02T16:51:29.2999241Z   ssh-user: git
+2026-12-02T16:51:29.2999655Z   clean: true
+2026-12-02T16:51:29.3000116Z   sparse-checkout-cone-mode: true
+2026-12-02T16:51:29.3000644Z   fetch-depth: 1
+2026-12-02T16:51:29.3001086Z   fetch-tags: false
+2026-12-02T16:51:29.3001543Z   show-progress: true
+2026-12-02T16:51:29.3001985Z   lfs: false
+2026-12-02T16:51:29.3002391Z   submodules: false
+2026-12-02T16:51:29.3002861Z   set-safe-directory: true
+2026-12-02T16:51:29.3003370Z   allow-unsafe-pr-checkout: false
+2026-12-02T16:51:29.3004125Z env:
+2026-12-02T16:51:29.3004659Z   ASD_RELEASE_TAG: v0.1.0-alpha.5
+2026-12-02T16:51:29.3005698Z   ASD_EXPECTED_REVISION: b8cbcf1be080a1dd37d65f228de2e3e06d499ebd
+2026-12-02T16:51:29.3006476Z   GOFLAGS: -mod=readonly
+2026-12-02T16:51:29.3006950Z ##[endgroup]
+2026-12-02T16:51:29.4559277Z Syncing repository: liuhui-code/agent-session-desk
+2026-12-02T16:51:29.4561284Z ##[group]Getting Git version info
+2026-12-02T16:51:29.4562169Z Working directory is 'D:\a\agent-session-desk\agent-session-desk'
+2026-12-02T16:51:29.5456043Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-02T16:51:29.7929754Z git version 2.56.1.windows.1
+2026-12-02T16:51:29.7989170Z ##[endgroup]
+2026-12-02T16:51:29.8006588Z Temporarily overriding HOME='D:\a\_temp\3ca7cf13-dda9-4c6c-9e71-e85bc76e7067' before making global git config changes
+2026-12-02T16:51:29.8011969Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T16:51:29.8018099Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\agent-session-desk\agent-session-desk
+2026-12-02T16:51:29.8782765Z Deleting the contents of 'D:\a\agent-session-desk\agent-session-desk'
+2026-12-02T16:51:29.8788484Z ##[group]Determining repository object format
+2026-12-02T16:51:29.8791159Z ##[endgroup]
+2026-12-02T16:51:29.8792898Z ##[group]Initializing the repository
+2026-12-02T16:51:29.8803773Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\agent-session-desk\agent-session-desk
+2026-12-02T16:51:29.9547240Z Initialized empty Git repository in D:/a/agent-session-desk/agent-session-desk/.git/
+2026-12-02T16:51:29.9600504Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/liuhui-code/agent-session-desk
+2026-12-02T16:51:30.0254717Z ##[endgroup]
+2026-12-02T16:51:30.0255672Z ##[group]Disabling automatic garbage collection
+2026-12-02T16:51:30.0264356Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-02T16:51:30.0657905Z ##[endgroup]
+2026-12-02T16:51:30.0659813Z ##[group]Setting up auth
+2026-12-02T16:51:30.0662091Z Removing SSH command configuration
+2026-12-02T16:51:30.0670980Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T16:51:30.1065936Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T16:51:31.4296908Z Removing HTTP extra header
+2026-12-02T16:51:31.4305834Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T16:51:31.4676226Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T16:51:32.0055824Z Removing includeIf entries pointing to credentials config files
+2026-12-02T16:51:32.0069291Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T16:51:32.0527995Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T16:51:32.6370889Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-02T16:51:32.6808386Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/agent-session-desk/agent-session-desk/.git.path D:\a\_temp\git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config
+2026-12-02T16:51:32.7198010Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/agent-session-desk/agent-session-desk/.git/worktrees/*.path D:\a\_temp\git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config
+2026-12-02T16:51:32.7626773Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config
+2026-12-02T16:51:32.8018773Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config
+2026-12-02T16:51:32.8427978Z ##[endgroup]
+2026-12-02T16:51:32.8428671Z ##[group]Fetching the repository
+2026-12-02T16:51:32.8441273Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b8cbcf1be080a1dd37d65f228de2e3e06d499ebd:refs/remotes/origin/main
+2026-12-02T16:51:35.6043764Z From https://github.com/liuhui-code/agent-session-desk
+2026-12-02T16:51:35.6047083Z  * [new ref]         b8cbcf1be080a1dd37d65f228de2e3e06d499ebd -> origin/main
+2026-12-02T16:51:35.6095767Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-12-02T16:51:35.6565322Z   origin/main
+2026-12-02T16:51:35.6612986Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-12-02T16:51:35.6988540Z b8cbcf1be080a1dd37d65f228de2e3e06d499ebd
+2026-12-02T16:51:35.7020986Z ##[endgroup]
+2026-12-02T16:51:35.7021616Z ##[group]Determining the checkout info
+2026-12-02T16:51:35.7022436Z ##[endgroup]
+2026-12-02T16:51:35.7035434Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-02T16:51:35.7547268Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-02T16:51:35.7930478Z ##[group]Checking out the ref
+2026-12-02T16:51:35.7939427Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-02T16:51:36.8945680Z Updating files:  26% (3984/15297)
+2026-12-02T16:51:36.9302620Z Updating files:  27% (4131/15297)
+2026-12-02T16:51:36.9697253Z Updating files:  28% (4284/15297)
+2026-12-02T16:51:37.0063885Z Updating files:  29% (4437/15297)
+2026-12-02T16:51:37.0431957Z Updating files:  30% (4590/15297)
+2026-12-02T16:51:37.0780443Z Updating files:  31% (4743/15297)
+2026-12-02T16:51:37.1103237Z Updating files:  32% (4896/15297)
+2026-12-02T16:51:37.1460126Z Updating files:  33% (5049/15297)
+2026-12-02T16:51:37.1746309Z Updating files:  34% (5201/15297)
+2026-12-02T16:51:37.2099125Z Updating files:  35% (5354/15297)
+2026-12-02T16:51:37.2430298Z Updating files:  36% (5507/15297)
+2026-12-02T16:51:37.2836153Z Updating files:  37% (5660/15297)
+2026-12-02T16:51:37.3186490Z Updating files:  38% (5813/15297)
+2026-12-02T16:51:37.3519611Z Updating files:  39% (5966/15297)
+2026-12-02T16:51:37.3868519Z Updating files:  40% (6119/15297)
+2026-12-02T16:51:37.4208037Z Updating files:  41% (6272/15297)
+2026-12-02T16:51:37.4497606Z Updating files:  42% (6425/15297)
+2026-12-02T16:51:37.4857384Z Updating files:  43% (6578/15297)
+2026-12-02T16:51:37.5222618Z Updating files:  44% (6731/15297)
+2026-12-02T16:51:37.5542065Z Updating files:  45% (6884/15297)
+2026-12-02T16:51:37.5918498Z Updating files:  46% (7037/15297)
+2026-12-02T16:51:37.6258918Z Updating files:  47% (7190/15297)
+2026-12-02T16:51:37.6659093Z Updating files:  48% (7343/15297)
+2026-12-02T16:51:37.6973606Z Updating files:  49% (7496/15297)
+2026-12-02T16:51:37.7362804Z Updating files:  50% (7649/15297)
+2026-12-02T16:51:37.7782075Z Updating files:  51% (7802/15297)
+2026-12-02T16:51:37.8138557Z Updating files:  52% (7955/15297)
+2026-12-02T16:51:37.8497556Z Updating files:  53% (8108/15297)
+2026-12-02T16:51:37.8761125Z Updating files:  54% (8261/15297)
+2026-12-02T16:51:37.8859827Z Updating files:  54% (8361/15297)
+2026-12-02T16:51:37.9208426Z Updating files:  55% (8414/15297)
+2026-12-02T16:51:37.9514867Z Updating files:  56% (8567/15297)
+2026-12-02T16:51:37.9893574Z Updating files:  57% (8720/15297)
+2026-12-02T16:51:38.1511784Z Updating files:  58% (8873/15297)
+2026-12-02T16:51:38.1858325Z Updating files:  59% (9026/15297)
+2026-12-02T16:51:38.2197840Z Updating files:  60% (9179/15297)
+2026-12-02T16:51:38.2535918Z Updating files:  61% (9332/15297)
+2026-12-02T16:51:38.2969121Z Updating files:  62% (9485/15297)
+2026-12-02T16:51:38.3258631Z Updating files:  63% (9638/15297)
+2026-12-02T16:51:38.3646823Z Updating files:  64% (9791/15297)
+2026-12-02T16:51:38.3923401Z Updating files:  65% (9944/15297)
+2026-12-02T16:51:38.4275694Z Updating files:  66% (10097/15297)
+2026-12-02T16:51:38.4642683Z Updating files:  67% (10249/15297)
+2026-12-02T16:51:38.5026755Z Updating files:  68% (10402/15297)
+2026-12-02T16:51:38.5408572Z Updating files:  69% (10555/15297)
+2026-12-02T16:51:38.6003959Z Updating files:  70% (10708/15297)
+2026-12-02T16:51:38.6399183Z Updating files:  71% (10861/15297)
+2026-12-02T16:51:38.6870978Z Updating files:  72% (11014/15297)
+2026-12-02T16:51:38.7151140Z Updating files:  73% (11167/15297)
+2026-12-02T16:51:38.7494332Z Updating files:  74% (11320/15297)
+2026-12-02T16:51:38.7841395Z Updating files:  75% (11473/15297)
+2026-12-02T16:51:38.8181863Z Updating files:  76% (11626/15297)
+2026-12-02T16:51:38.8535342Z Updating files:  77% (11779/15297)
+2026-12-02T16:51:38.8866116Z Updating files:  78% (11932/15297)
+2026-12-02T16:51:38.8906295Z Updating files:  79% (12085/15297)
+2026-12-02T16:51:38.9259005Z Updating files:  79% (12103/15297)
+2026-12-02T16:51:38.9607087Z Updating files:  80% (12238/15297)
+2026-12-02T16:51:38.9990395Z Updating files:  81% (12391/15297)
+2026-12-02T16:51:39.0319307Z Updating files:  82% (12544/15297)
+2026-12-02T16:51:39.0673923Z Updating files:  83% (12697/15297)
+2026-12-02T16:51:39.1140486Z Updating files:  84% (12850/15297)
+2026-12-02T16:51:39.1550633Z Updating files:  85% (13003/15297)
+2026-12-02T16:51:39.2465155Z Updating files:  86% (13156/15297)
+2026-12-02T16:51:39.2788077Z Updating files:  87% (13309/15297)
+2026-12-02T16:51:39.3185534Z Updating files:  88% (13462/15297)
+2026-12-02T16:51:39.3594073Z Updating files:  89% (13615/15297)
+2026-12-02T16:51:39.4006762Z Updating files:  90% (13768/15297)
+2026-12-02T16:51:39.5787256Z Updating files:  91% (13921/15297)
+2026-12-02T16:51:39.5808619Z ##[error]error: unable to create file docs/testing/results/2026-12-02-alpha4-gate-repair-evidence/final-portable/portable-native/metadata/fixture-case/runtime/asd-config-native/recent-dirs-92b09f0f809dc84d753a41f0c8d5faa12c8f5ad95462f902a27471462bd810f5.toml: Filename too long
+2026-12-02T16:51:39.7384198Z Updating files:  92% (14074/15297)
+2026-12-02T16:51:39.7744003Z Updating files:  93% (14227/15297)
+2026-12-02T16:51:39.8120063Z Updating files:  94% (14380/15297)
+2026-12-02T16:51:39.8470085Z Updating files:  95% (14533/15297)
+2026-12-02T16:51:39.8923210Z Updating files:  96% (14686/15297)
+2026-12-02T16:51:39.9055171Z Updating files:  96% (14785/15297)
+2026-12-02T16:51:39.9429260Z Updating files:  97% (14839/15297)
+2026-12-02T16:51:39.9811813Z Updating files:  98% (14992/15297)
+2026-12-02T16:51:40.0207605Z Updating files:  99% (15145/15297)
+2026-12-02T16:51:40.0208100Z Updating files: 100% (15297/15297)
+2026-12-02T16:51:40.0208780Z Updating files: 100% (15297/15297), done.
+2026-12-02T16:51:40.0520935Z Switched to a new branch 'main'
+2026-12-02T16:51:40.0537791Z branch 'main' set up to track 'origin/main'.
+2026-12-02T16:51:40.0647446Z ##[group]Removing auth
+2026-12-02T16:51:40.0647860Z Removing SSH command configuration
+2026-12-02T16:51:40.0656436Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T16:51:40.1045093Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T16:51:40.6940138Z Removing HTTP extra header
+2026-12-02T16:51:40.6949513Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T16:51:40.7339064Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T16:51:41.3511614Z Removing includeIf entries pointing to credentials config files
+2026-12-02T16:51:41.3520778Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T16:51:41.3870483Z includeif.gitdir:D:/a/agent-session-desk/agent-session-desk/.git.path
+2026-12-02T16:51:41.3872759Z includeif.gitdir:D:/a/agent-session-desk/agent-session-desk/.git/worktrees/*.path
+2026-12-02T16:51:41.3926319Z includeif.gitdir:/github/workspace/.git.path
+2026-12-02T16:51:41.3928095Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T16:51:41.3975731Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/agent-session-desk/agent-session-desk/.git.path
+2026-12-02T16:51:41.4351989Z D:\a\_temp\git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config
+2026-12-02T16:51:41.4400601Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/agent-session-desk/agent-session-desk/.git.path D\:\\a\\_temp\\git\-credentials\-5aa5fa9f\-537b\-4e42\-ba4c\-fbb22511f02e\.config
+2026-12-02T16:51:41.4805051Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/agent-session-desk/agent-session-desk/.git/worktrees/*.path
+2026-12-02T16:51:41.5160420Z D:\a\_temp\git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config
+2026-12-02T16:51:41.5205554Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/agent-session-desk/agent-session-desk/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-5aa5fa9f\-537b\-4e42\-ba4c\-fbb22511f02e\.config
+2026-12-02T16:51:41.5600151Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-02T16:51:41.5957004Z /github/runner_temp/git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config
+2026-12-02T16:51:41.6001789Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-5aa5fa9f\-537b\-4e42\-ba4c\-fbb22511f02e\.config
+2026-12-02T16:51:41.6385790Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T16:51:41.6724699Z /github/runner_temp/git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config
+2026-12-02T16:51:41.6764324Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5aa5fa9f\-537b\-4e42\-ba4c\-fbb22511f02e\.config
+2026-12-02T16:51:41.7134154Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T16:51:42.2570730Z Removing credentials config 'D:\a\_temp\git-credentials-5aa5fa9f-537b-4e42-ba4c-fbb22511f02e.config'
+2026-12-02T16:51:42.2582155Z ##[endgroup]
+2026-12-02T16:51:42.2607084Z ##[error]The process 'C:\Program Files\Git\bin\git.exe' failed with exit code 1
+2026-12-02T16:51:42.3042343Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-02T16:51:42.3042825Z with:
+2026-12-02T16:51:42.3043128Z   name: portable-evidence-b8cbcf1be080a1dd37d65f228de2e3e06d499ebd
+2026-12-02T16:51:42.3043868Z   path: build/portable-native/
+build/portable-check/
+build/portable-input/build-info.txt
+build/portable-input/launcher-build-info.txt
+
+2026-12-02T16:51:42.3044483Z   if-no-files-found: warn
+2026-12-02T16:51:42.3044696Z   retention-days: 14
+2026-12-02T16:51:42.3044893Z   compression-level: 6
+2026-12-02T16:51:42.3045111Z   overwrite: false
+2026-12-02T16:51:42.3045323Z   include-hidden-files: false
+2026-12-02T16:51:42.3045543Z   archive: true
+2026-12-02T16:51:42.3045725Z env:
+2026-12-02T16:51:42.3045896Z   ASD_RELEASE_TAG: v0.1.0-alpha.5
+2026-12-02T16:51:42.3046208Z   ASD_EXPECTED_REVISION: b8cbcf1be080a1dd37d65f228de2e3e06d499ebd
+2026-12-02T16:51:42.3046545Z   GOFLAGS: -mod=readonly
+2026-12-02T16:51:42.3046748Z ##[endgroup]
+2026-12-02T16:51:42.4808956Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-02T16:51:42.4813266Z The least common ancestor is D:\a\agent-session-desk\agent-session-desk\build. This will be the root directory of the artifact
+2026-12-02T16:51:42.4819415Z ##[warning]No files were found with the provided path: build/portable-native/
+build/portable-check/
+build/portable-input/build-info.txt
+build/portable-input/launcher-build-info.txt. No artifacts will be uploaded.
+2026-12-02T16:51:42.5169092Z Post job cleanup.
+2026-12-02T16:51:42.7216507Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-02T16:51:42.7574079Z git version 2.56.1.windows.1
+2026-12-02T16:51:42.7654535Z Temporarily overriding HOME='D:\a\_temp\88386b54-bcc8-45e4-9fb2-b97599463ab8' before making global git config changes
+2026-12-02T16:51:42.7655790Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T16:51:42.7666430Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\agent-session-desk\agent-session-desk
+2026-12-02T16:51:42.8147016Z Removing SSH command configuration
+2026-12-02T16:51:42.8158916Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T16:51:42.8591414Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T16:51:43.4580024Z Removing HTTP extra header
+2026-12-02T16:51:43.4590021Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T16:51:43.4960791Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T16:51:44.0652895Z Removing includeIf entries pointing to credentials config files
+2026-12-02T16:51:44.0663939Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T16:51:44.1039839Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T16:51:44.6901000Z Cleaning up orphan processes
+

@@ -27,6 +27,10 @@ jobs:
       ASD_EXPECTED_REVISION: ${{ inputs.expected_revision }}
       GOFLAGS: -mod=readonly
     steps:
+      - name: Enable Git long paths for evidence checkout
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE -ne 0) { throw 'Git long-path setup failed' }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false

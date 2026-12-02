@@ -27,3 +27,7 @@ Context7 已核对 [Terminal portable settings 实现](https://github.com/micros
 2026-11-28 用户明确授权 push 与公开可用版本；本轮沿用既定打包／固定依赖合同，重建包含 ADR-0074/0075/0076 的 Alpha 2，替换原未公开草稿附件。构建、实机、公开下载和在线更新分别留证，见[正式发布报告](../testing/results/2026-11-28-alpha2-public-release.md)；不提升稳定版或完整兼容接受。
 
 2026-12-02 Alpha 4 准备：Windows 日常机离线，增加手动、完整 revision 绑定的 hosted Windows 候选构建，不连接日常机。实际 Windows exe 生成合同，固定 launcher 同源；旧 Alpha 3 runtime／许可／源码仅在摘要和实际模块集合匹配后复用。隔离 CLI fixture 验证 v11→v12、保留备份和旧版／仅程序跨格式拒绝，不代替桌面首开或有数据接受。workflow 只产 artifact，不创建 Release；现有 Verify／资源失败仍阻止本轮公开，不能通过新 workflow 绕过。版本、日志和实际结果见[准备记录](../testing/results/2026-12-02-alpha4-public-release.md)。
+
+## 2026-12-03：CI checkout 的 Git 长路径前提
+
+Alpha 5 首轮 Windows checkout 明确在 263 字符的已归档 Alpha 4 证据路径失败，未运行产品门禁；Linux 同提交成功。仅在 Verify Windows 和 portable 的隔离 runner 上、checkout 之前设置 Git core.longpaths=true，失败即停止。不删除／改名历史证据，不改注册表、用户宿主、产品路径检查、构建／资源／身份门槛。通过相同根目录的真实 checkout 和后续全门禁验证，失败日志见 [Alpha 5 记录](../testing/results/2026-12-03-alpha5-release.md)。该设置不等于产品任意长路径或 Windows 10 兼容接受。
