@@ -83,7 +83,7 @@ func TestWorkspaceKeyboardRetainsHostFieldsInConnectingBuffer(t *testing.T) {
 		t.Fatal("host event wasn't buffered", h.m.status)
 	}
 	e := w.buffered[0].key
-	if e.Key != "b" || e.ShiftedCode != 'B' || e.BaseCode != 'q' || e.Phase != terminal.KeyRepeat || e.Mod != terminal.KeyAlt|terminal.KeyShift|terminal.KeyCapsLock {
+	if e.Identity != terminal.IdentityCharacter || e.SourceCode != 'b' || e.Location != terminal.LocationStandard || e.Key != "b" || e.ShiftedCode != 'B' || e.BaseCode != 'q' || e.Phase != terminal.KeyRepeat || e.Mod != terminal.KeyAlt|terminal.KeyShift|terminal.KeyCapsLock {
 		t.Fatalf("host information discarded before adapter: %+v", e)
 	}
 	for range workspaceInputCapacity {
@@ -144,7 +144,7 @@ func TestWorkspaceKeyboardRetainsObservedFieldsThroughFIFO(t *testing.T) {
 	h.send(tea.KeyPressMsg{Code: '1', Text: "!", ShiftedCode: '!', BaseCode: '1', Mod: tea.ModShift | tea.ModCapsLock, IsRepeat: true})
 	select {
 	case got := <-s.events:
-		want := terminal.KeyEvent{Key: "1", Text: "!", ShiftedCode: '!', BaseCode: '1', Mod: terminal.KeyShift | terminal.KeyCapsLock, Phase: terminal.KeyRepeat}
+		want := terminal.KeyEvent{Identity: terminal.IdentityCharacter, SourceCode: '1', Key: "1", Text: "!", ShiftedCode: '!', BaseCode: '1', Mod: terminal.KeyShift | terminal.KeyCapsLock, Phase: terminal.KeyRepeat}
 		if got != want {
 			t.Fatalf("FIFO lost observed key fields: %+v want %+v", got, want)
 		}

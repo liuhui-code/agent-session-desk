@@ -189,3 +189,7 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-02：用户要求无 Agent 上报的主动提醒。按 [ADR-0086](adr/0086-bounded-inferred-terminal-forms.md) 复用活动 pane 的既有屏幕，在一秒轮询上确认窄格式表单，显示推断而不创建可信审批、持久正文或输入权限。离屏首现与真实 Agent 格式仍待验，补充 ADR-0051 的边界。
 
 2026-12-02：[ADR-0087](adr/0087-host-paste-logical-controls-and-inline-documents.md) 将宿主粘贴、Windows 原始 Ctrl+V 手势与逻辑控制键分开，在原 writer 中保持剪贴板/Enter 顺序；行内引用只保护其自身语法范围。固定终端模式和用户源场景证据分列，不以合成路径断言实际宿主/Agent根因。
+
+2026-12-02：按 [ADR-0088](adr/0088-semantic-keyboard-policy-per-endpoint.md) 将键盘收敛为通用语义分类与每连接输入策略，宿主别名／应用动作／psmux 编码分层；不以逐键 UI 特判扩充。保留原逻辑观察字段，keypad 在 legacy 中有据归一，不能表达的类别明确拒绝。连接前缓存和连接后本地拒绝继续原排空与身份保护，实际运输失败不重试；Ctrl+C 不新发信号。本地矩阵不等于 Windows 现场修复。
+
+2026-12-02 用户纠正当前症状：Ctrl+C 可用，失效的是 Ctrl+V。当前文档／验收按此修正；历史中断调查保留，不继续视作现场缺陷。统一键盘策略保留 C-c 原路，粘贴作为应用动作独立于键编码，Windows 实测仍待验。

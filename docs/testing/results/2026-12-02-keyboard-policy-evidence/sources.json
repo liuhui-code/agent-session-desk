@@ -1,0 +1,133 @@
+{
+  "parent": "b48b9c17f137a06e6d5b13c387c7731f9c6c04c4",
+  "platform": "macOS-26.6.2-x86_64-i386-64bit",
+  "sources": [
+    {
+      "path": "go.mod",
+      "parent_sha256": "6496960c442ca5c1219eac71507e7824f355db8979e9bfbb2b3d0be2af0fae55",
+      "current_sha256": "6496960c442ca5c1219eac71507e7824f355db8979e9bfbb2b3d0be2af0fae55",
+      "current_lines": 39
+    },
+    {
+      "path": "go.sum",
+      "parent_sha256": "fbd67b7e2a63c21105ddb9af71d10f0bf386026d97883b24a1a58a438b1cc892",
+      "current_sha256": "fbd67b7e2a63c21105ddb9af71d10f0bf386026d97883b24a1a58a438b1cc892",
+      "current_lines": 96
+    },
+    {
+      "path": "internal/terminal/connection.go",
+      "parent_sha256": "249d58eda2870a6d7f739d867564e4512f63ff3efbcf3aec35c4cd51e242b4cf",
+      "current_sha256": "48ba51f0228a432f367499169176440575f441239da0f13531ec83da8e8e2746",
+      "current_lines": 24
+    },
+    {
+      "path": "internal/terminal/key_identity.go",
+      "parent_sha256": null,
+      "current_sha256": "38fe39d5fbe69e0504ca8c8f94fdf3e5d04bfb3b33b529a530324f3420418aeb",
+      "current_lines": 162
+    },
+    {
+      "path": "internal/terminal/key_policy.go",
+      "parent_sha256": null,
+      "current_sha256": "0f0d7903fb39855c41d9bee202e5b66f691196474c137bc0224cd3785ac6d97d",
+      "current_lines": 94
+    },
+    {
+      "path": "internal/terminal/key_policy_test.go",
+      "parent_sha256": null,
+      "current_sha256": "59a1497dcb551d8bcd302be33e0ff43e3624fad107235c137811cde1c3a2fb59",
+      "current_lines": 172
+    },
+    {
+      "path": "internal/terminal/key_text.go",
+      "parent_sha256": "9c146dfa9ae9d05cc23fbd4acf2a4ad931c7c2cc5208f7c9a8ce1b3ebc6ba7b1",
+      "current_sha256": null,
+      "current_lines": null
+    },
+    {
+      "path": "internal/terminal/keyboard.go",
+      "parent_sha256": "aa061dd3bf73c858d3ed9f40c3df69afa6a4b8069c642c1861a439892c3b38f3",
+      "current_sha256": "2145ecff25d7e7dd5623481bd0800770df0bf1afef4bdd351e0f109e4ac036a3",
+      "current_lines": 78
+    },
+    {
+      "path": "internal/terminal/keyboard_psmux.go",
+      "parent_sha256": null,
+      "current_sha256": "265f8d6b21fb13a576c2d2a3fc9f2a094d3c75330ca331f777a4f329b91794bb",
+      "current_lines": 132
+    },
+    {
+      "path": "internal/ui/keyboard_policy_test.go",
+      "parent_sha256": null,
+      "current_sha256": "f13a3683ee544d35aed29e4511e3ed5a52b25e8621ca456297720ab2505517d2",
+      "current_lines": 203
+    },
+    {
+      "path": "internal/ui/workspace_clipboard_paste.go",
+      "parent_sha256": "a325f299d20c6975e224c17eb8060990a3f31fd41deb554e65970da7007ad347",
+      "current_sha256": "f3aa9518a757025d4c1410cc7bacdb131c28d8aa25c64e0b863f5a31ba09e468",
+      "current_lines": 49
+    },
+    {
+      "path": "internal/ui/workspace_input.go",
+      "parent_sha256": "2f7a951edab6aa85ba1edc1bd920964c927a9060500bb425ff158d9396212dc1",
+      "current_sha256": "69a34b837ff86c1d085f2e632ac84364da944226d2a9e4eb3559192a4e1333f1",
+      "current_lines": 175
+    },
+    {
+      "path": "internal/ui/workspace_input_policy.go",
+      "parent_sha256": null,
+      "current_sha256": "60040ed70d8fdb4bd941d376dbac2fc68d968b4d6588ee1ad664c841e32b41f5",
+      "current_lines": 25
+    },
+    {
+      "path": "internal/ui/workspace_keyboard.go",
+      "parent_sha256": "df1e66d79a3f611ec3587a563f2ee3d7b64dcee73b1066b6b892131e821b0900",
+      "current_sha256": "eb999ccaa7e9eeb9feff08afb48056884ac7fe9736683640eb17719302b7cf68",
+      "current_lines": 135
+    },
+    {
+      "path": "internal/ui/workspace_keyboard_event_test.go",
+      "parent_sha256": "a0613b28fb28ce6fe93833b814da050afe6ea7d471b70e0f877cde6ab4360255",
+      "current_sha256": "98da6e6aaf1c67dc0e3023b3b37ac71a95be69e8e1a4aeb2bd13c460d2311585",
+      "current_lines": 159
+    },
+    {
+      "path": "internal/ui/workspace_keys.go",
+      "parent_sha256": "00b44dc26b178af0a4efad173df8e0c3455b2812c30dbb161682c629d9e3ea2c",
+      "current_sha256": "3fc6233c7e813f30793957b34a1fc713f6493106ff13adcf5a9384ed774bb894",
+      "current_lines": 272
+    },
+    {
+      "path": "internal/ui/workspace_test.go",
+      "parent_sha256": "8e3d6090a69e8d8251917c4d528f36f1cfb41a204567b55173c248541807b0ff",
+      "current_sha256": "a7624b88334fa3502df964f676a7b390104a7c4ba1a9e45531537ff1789df99c",
+      "current_lines": 434
+    }
+  ],
+  "references": [
+    {
+      "name": "ultraviolet_key",
+      "sha256": "463e72220aa20cdf39b2af711798fd07c5b409f132eb8a41b2e847eee31d77ba"
+    },
+    {
+      "name": "psmux_input",
+      "sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd"
+    },
+    {
+      "name": "wezterm_input",
+      "sha256": "be85fdac74431be6327c70c4db613d5fbb28c88da45b6a4379099786a07a7b41"
+    },
+    {
+      "name": "psmux_server",
+      "sha256": "ae4cc7ed52f54a05472ceb2deaf76b577dbe4833a28f20e8aafc365ab5c07b8e"
+    }
+  ],
+  "windows_build": {
+    "name": "asd-keyboard-policy-windows.exe",
+    "bytes": 26869760,
+    "sha256": "8fa0bdd5748cf079ea3005a35c11d25e670b356973b228e91d8d3dbe7c315678",
+    "cross_build_only": true,
+    "executed": false
+  }
+}

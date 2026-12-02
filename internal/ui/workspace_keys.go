@@ -98,6 +98,12 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 		return m.workspaceSize()
 	}
 	if w.focused && len(w.tabs) > 0 {
+		if clipboardShortcut(msg) && m.readClipboard != nil {
+			if msg.IsRepeat {
+				return nil
+			}
+			return m.workspaceWrite(workspaceInput{kind: "clipboard-paste", clipboard: m.readClipboard})
+		}
 		return m.workspaceTerminalKey(msg)
 	}
 	if m.groupOrder != nil || m.sessionOrder != nil {

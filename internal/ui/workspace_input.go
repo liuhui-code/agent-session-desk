@@ -2,7 +2,6 @@ package ui
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	tea "charm.land/bubbletea/v2"
@@ -142,7 +141,7 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 					err = fmt.Errorf("Unknown terminal input type")
 				}
 				action.reply <- err
-				if err != nil && !errors.Is(err, errClipboardPaste) {
+				if err != nil && !recoverableInputError(err) {
 					return
 				}
 			}
@@ -151,22 +150,17 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 }
 
 func (m *Model) workspaceTerminalKey(msg tea.KeyPressMsg) tea.Cmd {
-	if pureModifier(msg) {
-		return nil
-	}
-	if clipboardShortcut(msg) && m.readClipboard != nil {
-		if msg.IsRepeat {
-			return nil
-		}
-		return m.workspaceWrite(workspaceInput{kind: "clipboard-paste", clipboard: m.readClipboard})
-	}
 	if len(msg.Text) > terminal.MaxInputBytes {
 		m.status = "Terminal input exceeds byte limit; not sent"
 		return nil
 	}
 	event := workspaceKeyEvent(msg.Key())
-	if _, err := terminal.EncodeKey(event); err != nil {
+	plan, err := m.planTerminalKey(event)
+	if err != nil {
 		m.status = "Key combination unsupported; not sent"
+		return nil
+	}
+	if plan.Disposition != terminal.KeyTransmit {
 		return nil
 	}
 	return m.workspaceWrite(workspaceInput{kind: "key-event", key: event})

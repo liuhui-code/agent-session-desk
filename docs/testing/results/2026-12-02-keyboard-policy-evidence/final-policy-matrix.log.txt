@@ -1,0 +1,11 @@
+=== RUN   TestPSMuxPolicyCategoryMatrix
+    key_policy_test.go:72: 1200 class/modifier/lock/phase combinations
+--- PASS: TestPSMuxPolicyCategoryMatrix (0.04s)
+=== RUN   TestPSMuxPolicyTextAndCharacterClasses
+--- PASS: TestPSMuxPolicyTextAndCharacterClasses (0.00s)
+=== RUN   TestGenericNormalizerAndLegacyFacadeStaySeparate
+--- PASS: TestGenericNormalizerAndLegacyFacadeStaySeparate (0.00s)
+=== RUN   TestModifierLocationsAndReleasesHaveNoWireOperation
+--- PASS: TestModifierLocationsAndReleasesHaveNoWireOperation (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	2.073s

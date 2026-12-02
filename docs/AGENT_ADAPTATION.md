@@ -60,3 +60,11 @@ open_project = "W"
 连接行程序标签：CurrentProgram仅内部瞬态；Command仍为启动快照。勿从标签/消失推断就绪或完成，见[ADR-0061](adr/0061-observed-program-label.md)。
 
 2026-12-01 main 的[会话删除](SESSION_DELETION.md)：UI/Manager 先 PreviewSessionDeletion 再 DeleteSession，审阅绑定 scope／当前投影／Run 集合，运行目标先核验停止。SQLite v12 的 tombstone 不可被发现 Save 复活；逻辑 Session 从当前列表／恢复移除，凭据撤销，待办失效；HistoryRecord 新增可选 session_deleted，保留的历史／输出不授权重新恢复。不得将删除翻译为 rm/rmdir、项目清理或 Agent 自身历史删除；没有新增 Agent 传输协议或自动删除 CLI。真实 Windows／Agent 验证范围见[报告](testing/results/2026-12-01-session-deletion.md)。
+
+## 终端连接的通用键盘合同
+
+见 [TERMINAL_KEYBOARD](TERMINAL_KEYBOARD.md) 与 [ADR-0088](adr/0088-semantic-keyboard-policy-per-endpoint.md)。适配 Agent 不要求上报键盘协议：前台程序继续由当前 pane 后端按实际模式接收。内部新增 Connection 时必须实现纯函数 `InputPolicy().Plan(KeyEvent)` 与 `SendKeyEvent`，声明真实传输能力；不可仅凭外层宿主、Agent 名或旧 Screen 宣称支持 Win32 raw／CSI-u／Kitty。
+
+宿主别名只在 UI 入口转成 Identity／Location，SourceCode／Text／ShiftedCode／BaseCode／修饰／重复标志保留。应用动作先消费，余下输入经同 Run 原 FIFO 到端点编码一次；不要在 UI 加新的 psmux key-name 特判。需要扩展键类时先补类别×修饰×焦点／模式回归与真实后端证明，不能把键值或 BaseCode 当 Win32 VK。当前 psmux 只提供已有 legacy／native gate 路径，F13+、完整 release、独立 keypad 与不明 AltGr 来源仍有限制。
+
+剪贴板属于应用粘贴动作，PasteMsg 与实际到达的 Windows Ctrl+V 走各自单次路径，不能在键 codec 再读取或加 Enter。`ErrUnsupportedKey` 只允许表示未发送的本地拒绝；运输结果不确定仍禁止重放。用户最新确认 Ctrl+C 可用，当前失败的是 Ctrl+V；保留 C-c 原路径，不补发中断信号或改成停止会话。Windows 粘贴／Enter／真实 Agent 的最终效果仍需实机验收。

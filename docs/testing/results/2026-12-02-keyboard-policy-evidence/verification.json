@@ -1,0 +1,59 @@
+{
+  "windows_executed": false,
+  "notes": [
+    "Only isolated local synthetic tests; no user sessions, clipboard or files accessed.",
+    "Full tests/race permit local loopback; first sandbox-denied attempt retained.",
+    "Final legacy equivalence assertions added after full run; final-policy-matrix executes them with race.",
+    "Catalog required regeneration after adding ADR-0088; intermediate drift not treated as pass."
+  ],
+  "checks": [
+    {
+      "command": "go test ./...",
+      "exit_code": 0,
+      "log": "go-test.log.txt",
+      "sha256": "c01965eaf9a0736337b0b0790e6d823a9475f321d0539829d4af545bb48f1d7a"
+    },
+    {
+      "command": "go test -race ./...",
+      "exit_code": 0,
+      "log": "go-race.log.txt",
+      "sha256": "1be0bcbfb80d6c2a248c48296f718ee24aace1b58ab7001266c84e55cdb42f9a"
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "log": "go-vet.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "go mod verify",
+      "exit_code": 0,
+      "log": "mod-verify.log.txt",
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    {
+      "command": "GOOS=windows GOARCH=amd64 go build -o /private/tmp/asd-keyboard-policy-windows.exe ./cmd/asd",
+      "exit_code": 0,
+      "log": "windows-build.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "python3 -B tools/ci/check_source_limits.py",
+      "exit_code": 0,
+      "log": "source-limits.log.txt",
+      "sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d"
+    },
+    {
+      "command": "python3 -B tools/test_catalog.py check --generated",
+      "exit_code": 0,
+      "log": "catalog.log.txt",
+      "sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538"
+    },
+    {
+      "command": "go test -race ./internal/terminal -run Test(PSMuxPolicy|GenericNormalizer|ModifierLocations) -count=1 -v",
+      "exit_code": 0,
+      "log": "final-policy-matrix.log.txt",
+      "sha256": "384eeeb1b0aeff00016f817f7b5cee18ced64d24e693082f2cf85f7010ba47b6"
+    }
+  ]
+}

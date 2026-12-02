@@ -126,6 +126,7 @@ func (s *workspaceStream) SendText(ctx context.Context, text string) error {
 func (s *workspaceStream) SendKey(ctx context.Context, key string) error {
 	return s.record(ctx, "key:"+key)
 }
+func (s *workspaceStream) InputPolicy() terminal.KeyboardPolicy { return terminal.PSMuxInputPolicy() }
 func (s *workspaceStream) SendKeyEvent(ctx context.Context, e terminal.KeyEvent) error {
 	plan, err := terminal.EncodeKey(e)
 	if err != nil {

@@ -1,0 +1,6 @@
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	1.801s
+--- FAIL: TestWorkspaceKeyboardRetainsObservedFieldsThroughFIFO (0.00s)
+    workspace_keyboard_event_test.go:149: FIFO lost observed key fields: {Identity:1 Location:0 SourceCode:49 Key:1 Text:! ShiftedCode:33 BaseCode:49 Mod:9 Phase:1} want {Identity:0 Location:0 SourceCode:0 Key:1 Text:! ShiftedCode:33 BaseCode:49 Mod:9 Phase:1}
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.035s
+FAIL

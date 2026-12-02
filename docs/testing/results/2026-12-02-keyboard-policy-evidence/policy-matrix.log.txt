@@ -1,0 +1,139 @@
+=== RUN   TestPSMuxPolicyCategoryMatrix
+    key_policy_test.go:68: 1200 class/modifier/lock/phase combinations
+--- PASS: TestPSMuxPolicyCategoryMatrix (0.00s)
+=== RUN   TestPSMuxPolicyTextAndCharacterClasses
+--- PASS: TestPSMuxPolicyTextAndCharacterClasses (0.00s)
+=== RUN   TestGenericNormalizerAndLegacyFacadeStaySeparate
+--- PASS: TestGenericNormalizerAndLegacyFacadeStaySeparate (0.00s)
+=== RUN   TestModifierLocationsAndReleasesHaveNoWireOperation
+--- PASS: TestModifierLocationsAndReleasesHaveNoWireOperation (0.00s)
+=== RUN   TestPSMuxKeyEventsWriteOnceAndDoNotReplay
+--- PASS: TestPSMuxKeyEventsWriteOnceAndDoNotReplay (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	1.003s
+=== RUN   TestRawCtrlVUsesOneOrderedPasteBeforeEnter
+--- PASS: TestRawCtrlVUsesOneOrderedPasteBeforeEnter (0.00s)
+=== RUN   TestHostPasteDoesNotReadClipboardAndPreservesOnePayload
+--- PASS: TestHostPasteDoesNotReadClipboardAndPreservesOnePayload (0.00s)
+=== RUN   TestClipboardFailureIsLocalAndWriterKeepsFollowingInput
+--- PASS: TestClipboardFailureIsLocalAndWriterKeepsFollowingInput (0.00s)
+=== RUN   TestClipboardReadRespectsFocusRepeatAndBinding
+--- PASS: TestClipboardReadRespectsFocusRepeatAndBinding (0.00s)
+=== RUN   TestClipboardReadCancelledWithOriginalRunNeverPastesToNewRun
+--- PASS: TestClipboardReadCancelledWithOriginalRunNeverPastesToNewRun (0.00s)
+=== RUN   TestFailedClipboardReadStillDrainsPendingSessionSwitch
+--- PASS: TestFailedClipboardReadStillDrainsPendingSessionSwitch (0.00s)
+=== RUN   TestHostKeypadCategoryUsesSharedLogicalSemantics
+--- PASS: TestHostKeypadCategoryUsesSharedLogicalSemantics (0.01s)
+=== RUN   TestHostKeypadCharactersUseObservedTextOrLogicalCharacter
+--- PASS: TestHostKeypadCharactersUseObservedTextOrLogicalCharacter (0.00s)
+=== RUN   TestWorkspaceUsesEndpointPolicyRatherThanPSMuxPreflight
+--- PASS: TestWorkspaceUsesEndpointPolicyRatherThanPSMuxPreflight (0.00s)
+=== RUN   TestConnectingEndpointRejectionDrainsFollowingInputAndClose
+--- PASS: TestConnectingEndpointRejectionDrainsFollowingInputAndClose (0.00s)
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/text
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/IME_commit
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/tab
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/backtab
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/enter
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/escape
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/backspace
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/navigation
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/function
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/keypad
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/repeat
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/modifier
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/unsupported
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/text
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/IME_commit
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/tab
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/backtab
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/enter
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/escape
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/backspace
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/navigation
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/function
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/keypad
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/repeat
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/modifier
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/unsupported
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/text
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/IME_commit
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/tab
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/backtab
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/enter
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/escape
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/backspace
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/navigation
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/function
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/keypad
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/repeat
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/modifier
+=== RUN   TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/unsupported
+--- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire (0.03s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/text (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/IME_commit (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/tab (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/backtab (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/enter (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/escape (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/backspace (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/navigation (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/function (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/keypad (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/repeat (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/modifier (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/terminal/unsupported (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/text (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/IME_commit (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/tab (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/backtab (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/enter (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/escape (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/backspace (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/navigation (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/function (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/keypad (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/repeat (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/modifier (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/observed_copy_mode/unsupported (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/text (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/IME_commit (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/tab (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/backtab (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/enter (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/escape (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/backspace (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/navigation (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/function (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/keypad (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/repeat (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/modifier (0.00s)
+    --- PASS: TestSharedKeyboardPolicyThroughModelFIFOAndActualWire/management/unsupported (0.00s)
+=== RUN   TestWorkspaceBackTabControlWireAndFixedCodec
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 BTab" fixed codec=1b5b5a -> shift+tab
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 BTab" fixed codec=1b5b393b31353b393b313b31363b315f1b5b393b31353b393b303b31363b315f -> shift+tab
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 Tab" fixed codec=09 -> tab
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 Tab" fixed codec=09 -> tab
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+    workspace_backtab_test.go:128: actual wire="send-keys -t %7 C-c" fixed codec=03 -> ctrl+c
+--- PASS: TestWorkspaceBackTabControlWireAndFixedCodec (0.00s)
+=== RUN   TestWorkspaceKeyboardPunctuationWire
+--- PASS: TestWorkspaceKeyboardPunctuationWire (0.00s)
+=== RUN   TestWorkspaceKeyboardModeAndBindingIsolation
+--- PASS: TestWorkspaceKeyboardModeAndBindingIsolation (0.00s)
+=== RUN   TestWorkspaceKeyboardRetainsHostFieldsInConnectingBuffer
+--- PASS: TestWorkspaceKeyboardRetainsHostFieldsInConnectingBuffer (0.00s)
+=== RUN   TestWorkspaceKeyboardShiftControlUsesSingleKeyHandler
+--- PASS: TestWorkspaceKeyboardShiftControlUsesSingleKeyHandler (0.00s)
+=== RUN   TestWorkspaceKeyboardRetainsObservedFieldsThroughFIFO
+--- PASS: TestWorkspaceKeyboardRetainsObservedFieldsThroughFIFO (0.00s)
+=== RUN   TestClipboardOldCompletionCannotReleaseANewerRequestInSameView
+--- PASS: TestClipboardOldCompletionCannotReleaseANewerRequestInSameView (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	2.182s

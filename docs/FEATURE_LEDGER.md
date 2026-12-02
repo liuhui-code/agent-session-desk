@@ -708,3 +708,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-02 FL-020／FR-14：新增无显式上报的活动 pane 确认表单推断（[ADR-0086](adr/0086-bounded-inferred-terminal-forms.md)）。稳定采样、WAIT?／来源标记、会话身份去重/消失清除和显式事项优先；不持久正文，不更改可信事件、审批或自动投递权限。仅本地最小实现、尚未发布；[实际报告](testing/results/2026-12-02-terminal-form-inference.md)包含性能和离屏／Windows 待验，整体接受不提升。
 
 2026-12-02 FL-012/018：按 [ADR-0087](adr/0087-host-paste-logical-controls-and-inline-documents.md) 修复 associated-text/keypad Enter、独立修饰键旧提示，补 Windows 原始 Ctrl+V 的只读有界剪贴板 FIFO；宿主 PasteMsg 保持单次下发。行内 Markdown 的中文句读及整行误拒绝修为局部范围，保留路径/身份/编辑器守卫。见[本地回归及实机边界](testing/results/2026-12-02-input-inline-regressions.md)；未部署/发布，真实用户场景尚待 Windows 对照。
+
+2026-12-02 FL-012/018 通用键盘策略：在 `b48b9c1` 之上按 [ADR-0088](adr/0088-semantic-keyboard-policy-per-endpoint.md) 收敛宿主语义、应用消费与连接能力／编码；保留位置／原键提示并覆盖 keypad 同类键，分开本地未发送与不确定运输错误。1,200 组分类矩阵、39 组焦点／观察模式实际控制连接用例及原绑定／单次投递回归见[报告](testing/results/2026-12-02-keyboard-policy.md)。未部署／发布；用户最新确认 Ctrl+C 可用，当前 Ctrl+V／Enter 及真实 Agent 效果仍待实机对照，原 FL 完整接受状态不提升。

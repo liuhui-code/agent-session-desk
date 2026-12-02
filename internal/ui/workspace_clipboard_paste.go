@@ -32,25 +32,18 @@ func writeClipboardPaste(ctx context.Context, conn terminal.Connection, read fun
 	}
 	return conn.Paste(ctx, text)
 }
+func recoverableInputError(err error) bool {
+	return errors.Is(err, errClipboardPaste) || errors.Is(err, terminal.ErrUnsupportedKey)
+}
 func (m *Model) failWorkspaceInput(err error) bool {
+	if errors.Is(err, terminal.ErrUnsupportedKey) {
+		m.status = "Key combination unsupported; not sent"
+		return false
+	}
 	if errors.Is(err, errClipboardPaste) {
 		m.status = errClipboardPaste.Error()
 		return false
 	}
 	m.failWorkspace(err)
 	return true
-}
-
-func pureModifier(msg tea.KeyPressMsg) bool {
-	if msg.Text != "" {
-		return false
-	}
-	switch msg.Code {
-	case tea.KeyLeftCtrl, tea.KeyRightCtrl, tea.KeyLeftShift, tea.KeyRightShift,
-		tea.KeyLeftAlt, tea.KeyRightAlt, tea.KeyLeftSuper, tea.KeyRightSuper,
-		tea.KeyLeftMeta, tea.KeyRightMeta, tea.KeyLeftHyper, tea.KeyRightHyper,
-		tea.KeyCapsLock, tea.KeyNumLock, tea.KeyScrollLock:
-		return true
-	}
-	return false
 }
