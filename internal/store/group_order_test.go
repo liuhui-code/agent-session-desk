@@ -375,7 +375,7 @@ func TestGroupOrderSkipsExpandedDescendantsAndPersistsTheOriginalTree(t *testing
 		t.Fatal(err)
 	}
 	view, err := db.Workspace(ctx, []session.Session{sample()})
-	if err != nil || len(view.Groups) != 4 || view.Groups[1] != ordered[1] || view.Groups[2] != ordered[2] || view.Groups[3] != child || len(view.Sessions) != 1 || view.Sessions[0] != moved {
+	if err != nil || len(view.Groups) != 4 || view.Groups[1] != ordered[1] || view.Groups[2] != ordered[2] || view.Groups[3] != child || len(view.Sessions) != 1 || !sameSessionBeforeCreationProjection(view.Sessions[0], moved) {
 		t.Fatalf("reopen lost order, descendants or original Run: %+v %v", view, err)
 	}
 }

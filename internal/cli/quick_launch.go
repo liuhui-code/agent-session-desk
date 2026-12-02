@@ -3,9 +3,7 @@ package cli
 import (
 	"context"
 	"fmt"
-	"os"
 	"path/filepath"
-	"runtime"
 
 	"github.com/liuhui-code/agent-session-desk/internal/backend"
 	"github.com/liuhui-code/agent-session-desk/internal/config"
@@ -22,26 +20,31 @@ func withQuickLaunch(settings ui.Options, opts backend.Options, stateDir, explic
 	}
 	settings.LoadProject = func(ctx context.Context) ([]session.Launch, error) { return config.LoadWorkspace(defaults, "default") }
 	last := filepath.Join(dir, "last-launch.toml")
-	settings.LoadQuickLaunch = func(ctx context.Context) (session.Launch, error) {
+	prepare := func(ctx context.Context) error {
 		if err := ctx.Err(); err != nil {
-			return session.Launch{}, err
+			return err
 		}
 		if pathErr != nil {
-			return session.Launch{}, pathErr
+			return pathErr
 		}
 		if explicit == "" {
-			home, err := os.UserHomeDir()
+			l, err := session.DefaultTerminalLaunch()
 			if err != nil {
-				return session.Launch{}, err
+				return err
 			}
-			l := session.Launch{Executable: "sh", Dir: home}
-			if runtime.GOOS == "windows" {
-				l.Executable = "powershell.exe"
-				l.Args = []string{"-NoLogo", "-NoProfile", "-NoExit"}
-			}
-			if err := config.EnsureDefaultLaunch(defaults, l); err != nil {
-				return session.Launch{}, err
-			}
+			return config.EnsureDefaultLaunch(defaults, l)
+		}
+		return nil
+	}
+	settings.LoadDefaultLaunch = func(ctx context.Context) (session.Launch, error) {
+		if err := prepare(ctx); err != nil {
+			return session.Launch{}, err
+		}
+		return config.LoadLaunch(defaults, "default")
+	}
+	settings.LoadQuickLaunch = func(ctx context.Context) (session.Launch, error) {
+		if err := prepare(ctx); err != nil {
+			return session.Launch{}, err
 		}
 		return config.LoadQuickLaunch(defaults, last)
 	}

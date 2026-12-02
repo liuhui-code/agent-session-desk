@@ -15,7 +15,7 @@ func (m *Model) pathPopupAvailable() bool {
 	return m.width >= m.tokens.paths.minWidth && m.height >= m.tokens.paths.minHeight
 }
 func (m *Model) overlayPathPicker(view string, p *pathPicker, x, inputY int) string {
-	if p == nil || p.hidden || !m.pathPopupAvailable() || m.focusedPathPicker() != p || (!p.launch && len(p.matches) == 0) {
+	if p == nil || p.hidden || !m.pathPopupAvailable() || m.focusedPathPicker() != p || len(p.matches) == 0 {
 		return view
 	}
 	t := m.tokens.paths
@@ -32,15 +32,11 @@ func (m *Model) overlayPathPicker(view string, p *pathPicker, x, inputY int) str
 	}
 	available := max(inputY, m.height-inputY-1) - boxStyle.GetVerticalFrameSize()
 	fixed := 1
-	if p.launch {
-		fixed++
-	}
+
 	rows = max(1, min(rows, available-fixed))
 	showCounts := available-fixed-rows >= 2
 	realCursor := p.selected
-	if p.launch {
-		realCursor--
-	}
+
 	start := max(0, min(realCursor-rows/2, len(p.matches)-rows))
 	end := min(len(p.matches), start+rows)
 	var lines []string
@@ -48,13 +44,7 @@ func (m *Model) overlayPathPicker(view string, p *pathPicker, x, inputY int) str
 		text = cellTruncate(label(text), content, m.tokens.marks.ellipsis)
 		return style.Render(text + strings.Repeat(" ", max(0, content-lipgloss.Width(text))))
 	}
-	if p.launch {
-		prefix, style := t.idle, s.pathCustom
-		if p.selected == 0 {
-			prefix, style = t.selected, s.pathCustomSelected
-		}
-		lines = append(lines, render(prefix+t.custom, style))
-	}
+
 	if start > 0 && showCounts {
 		lines = append(lines, render(fmt.Sprintf("%s%s%d", t.idle, t.above, start), s.pathText))
 	}
@@ -69,17 +59,10 @@ func (m *Model) overlayPathPicker(view string, p *pathPicker, x, inputY int) str
 		lines = append(lines, render(fmt.Sprintf("%s%s%d", t.idle, t.below, len(p.matches)-end), s.pathText))
 	}
 	hint := "↑↓ Select | Tab/Enter Accept | Esc Hide"
-	if !p.launch && len(p.matches) < len(p.corpus) {
+	if len(p.matches) < len(p.corpus) {
 		hint = fmt.Sprintf("%d/%d matches | %s", len(p.matches), len(p.corpus), hint)
 	}
-	if p.launch {
-		hint = "→/Space Browse"
-		if p.active {
-			hint = "↑↓ Browse | Space Accept | Enter Next"
-		} else if len(p.cycle) > 0 {
-			hint = "Tab Cycle directories | Enter Next"
-		}
-	}
+
 	lines = append(lines, render(hint, s.pathHint))
 	box := boxStyle.Width(width).Render(strings.Join(lines, "\n"))
 	bw, bh := lipgloss.Size(box)

@@ -1,0 +1,262 @@
+{
+  "baseline": "27b6ce33c5135dfa57b1b296a75c1d1041529b91",
+  "description": "Final uncommitted task source fingerprint; product unchanged after full checks. Final cross-scope test addition checked by targeted race.",
+  "files": [
+    {
+      "path": "internal/cli/quick_launch.go",
+      "bytes": 2062,
+      "sha256": "ac92b39ef1cab0514c7d829ace533e527443cbeaa493ae9fad091739098d76f2",
+      "physical_lines": 69,
+      "kind": "product"
+    },
+    {
+      "path": "internal/manager/manager.go",
+      "bytes": 3269,
+      "sha256": "14658336ce99fb01aeb73b6aca85aa3f2b3ac5f4db8ffff5fd3808b04dbffc8c",
+      "physical_lines": 104,
+      "kind": "product"
+    },
+    {
+      "path": "internal/session/creation_order_test.go",
+      "bytes": 584,
+      "sha256": "2e7e8410aa7f59b8e1b84d0b93bbcb6cc58f50c57e22a540bfcbc3ef3d30ee97",
+      "physical_lines": 25,
+      "kind": "test"
+    },
+    {
+      "path": "internal/session/default_terminal.go",
+      "bytes": 508,
+      "sha256": "4fafb7ae3cd3ca0cfc6185b4f7b81a8574bfe9c7560ef7d1a3caeba3c352cd6d",
+      "physical_lines": 21,
+      "kind": "product"
+    },
+    {
+      "path": "internal/session/group.go",
+      "bytes": 2905,
+      "sha256": "c301ea031b83c6c0a090da2a3932907198c34d40d3eb7b6d810bb79cfc51bdba",
+      "physical_lines": 98,
+      "kind": "product"
+    },
+    {
+      "path": "internal/session/order.go",
+      "bytes": 2380,
+      "sha256": "69a84afe13eb7969ae50196d9b5812f0eac51798392cc0048c0c52c3082088cf",
+      "physical_lines": 83,
+      "kind": "product"
+    },
+    {
+      "path": "internal/session/session.go",
+      "bytes": 3788,
+      "sha256": "43f52d49ff8c2849bcf66959909cab903b2d1d7f49ebd6baeb24e4d89eeb1578",
+      "physical_lines": 104,
+      "kind": "product"
+    },
+    {
+      "path": "internal/session/tab_names.go",
+      "bytes": 634,
+      "sha256": "324565f04ae4d339fbe3596c753a413514dbc564eeeb6be15fa58d7624ff33a6",
+      "physical_lines": 28,
+      "kind": "product"
+    },
+    {
+      "path": "internal/session/tab_names_test.go",
+      "bytes": 447,
+      "sha256": "549cbb7138b83ebe542a847e33c04899e4924a3c98537eb18cdc74b85da5a857",
+      "physical_lines": 21,
+      "kind": "test"
+    },
+    {
+      "path": "internal/store/creation_projection_test.go",
+      "bytes": 2338,
+      "sha256": "b8cf4b6e3c46f80a9bfc64f59ce03ce2d6e3b4adb557540c1fdc5c5da53949fe",
+      "physical_lines": 81,
+      "kind": "test"
+    },
+    {
+      "path": "internal/store/creation_time.go",
+      "bytes": 924,
+      "sha256": "1fe3d02a074cc9b18549b000d225b9d1602cd1970812e4fe4cd68347d7771456",
+      "physical_lines": 34,
+      "kind": "product"
+    },
+    {
+      "path": "internal/store/group_membership.go",
+      "bytes": 5508,
+      "sha256": "c66e19d89f7322b4637bc461c38a7c2621ca86de4891297f6e94b05e3f394baf",
+      "physical_lines": 149,
+      "kind": "product"
+    },
+    {
+      "path": "internal/store/group_order_test.go",
+      "bytes": 11784,
+      "sha256": "e318bdfd6bce55cda5ea555ac0ee565c6caf21b8f90887e392aac561b0e57f9a",
+      "physical_lines": 381,
+      "kind": "test"
+    },
+    {
+      "path": "internal/store/group_removal_conflict_test.go",
+      "bytes": 8287,
+      "sha256": "5376181a85a790f271a878e73476bd1e9f5c212876667d71eee71162725188b4",
+      "physical_lines": 258,
+      "kind": "test"
+    },
+    {
+      "path": "internal/store/group_removal_test.go",
+      "bytes": 3030,
+      "sha256": "fcae4d15cafe3e0d1c3e44bf64967f27535bf50b225b0a4bfdf9219ecbdc7c76",
+      "physical_lines": 95,
+      "kind": "test"
+    },
+    {
+      "path": "internal/store/group_rename_test.go",
+      "bytes": 6309,
+      "sha256": "c94098bc880b98662a22000f5da3d8dc60a84f1a0bedf4878285bceb7c8b4c23",
+      "physical_lines": 211,
+      "kind": "test"
+    },
+    {
+      "path": "internal/store/store.go",
+      "bytes": 13616,
+      "sha256": "0e19e6733fdd7b60baac836a553001f5d74911dd610ac2bfce1ac7b051c1fe75",
+      "physical_lines": 419,
+      "kind": "product"
+    },
+    {
+      "path": "internal/store/tab_names.go",
+      "bytes": 795,
+      "sha256": "a89ae51b56a02ce814d5320966fe8232efcd55b61b23b630a8288dbdea8aabc7",
+      "physical_lines": 25,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/dialog_long_fields_test.go",
+      "bytes": 3964,
+      "sha256": "3bc7ecbb7d538c86b75fa09237621517eebc6d70098994abf73ac922766b5822",
+      "physical_lines": 112,
+      "kind": "test"
+    },
+    {
+      "path": "internal/ui/group_dialog.go",
+      "bytes": 8833,
+      "sha256": "1188f43120596f5a024f61e5491641596b6fe7b548e097c72ea17848587dba10",
+      "physical_lines": 329,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/groups_test.go",
+      "bytes": 6691,
+      "sha256": "49db061cf5e22eb56432e3671e34699eb6f9cdaa58c1ef91f4dae1bff1aedeb5",
+      "physical_lines": 166,
+      "kind": "test"
+    },
+    {
+      "path": "internal/ui/launch_dialog.go",
+      "bytes": 7358,
+      "sha256": "40981e41a53078695239645c065ad751dcfa4f5d5c89fdcb64f888a477546829",
+      "physical_lines": 250,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/launch_dialog_test.go",
+      "bytes": 1887,
+      "sha256": "331d489ed23c5b596d0542d88d470e7dd86436facb8db1e7d941b412768f4867",
+      "physical_lines": 57,
+      "kind": "test"
+    },
+    {
+      "path": "internal/ui/launch_dialog_view.go",
+      "bytes": 4328,
+      "sha256": "5e076dd27eafa7cdf20875a95b9c333cb1d4313c2bd90e3a30a7b48f2a7d62d4",
+      "physical_lines": 130,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/launch_environment_test.go",
+      "bytes": 2082,
+      "sha256": "ca51b62e48e7a2b815a82f15fdd3ee3ec4a2cf66e4c1bfed5cea739d4f6d675b",
+      "physical_lines": 56,
+      "kind": "test"
+    },
+    {
+      "path": "internal/ui/launch_environment_view_test.go",
+      "bytes": 2363,
+      "sha256": "a6d66815c3058ca73946cc023c8b9e6a5ae65cff0267019788746011fb22dfc0",
+      "physical_lines": 67,
+      "kind": "test"
+    },
+    {
+      "path": "internal/ui/model.go",
+      "bytes": 14962,
+      "sha256": "13198977192ef4f32467ffdeea1008b7c50fbe9608bd0530311ec143aec53096",
+      "physical_lines": 493,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/path_picker.go",
+      "bytes": 6076,
+      "sha256": "4c115d19edc607800d3d7809227d3eeb6cc59181af7c80fc36bb0edbcbe03d47",
+      "physical_lines": 220,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/path_picker_keys.go",
+      "bytes": 928,
+      "sha256": "9264e563a665c4f45207e641dacb4d9d2fbf8cd9b42c240467117863843cc6cd",
+      "physical_lines": 33,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/path_picker_view.go",
+      "bytes": 2532,
+      "sha256": "f1280ca8c8d5b53534bb803db36a8eaad1c1ce2475874c950e4a947a48b451c2",
+      "physical_lines": 79,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/path_picker_view_test.go",
+      "bytes": 3413,
+      "sha256": "744a9cc786001628f98e184c33b6ae3d4018ae930334d0f6b03cd2fb848fa9fe",
+      "physical_lines": 92,
+      "kind": "test"
+    },
+    {
+      "path": "internal/ui/path_picker_worker_test.go",
+      "bytes": 1790,
+      "sha256": "db6728e43551e8a17d4f0558581fb539f0a8ab7c60c2862dc36b965d7849ef32",
+      "physical_lines": 57,
+      "kind": "test"
+    },
+    {
+      "path": "internal/ui/quick_launch.go",
+      "bytes": 3145,
+      "sha256": "33169c533a5225c496f58ef538a2ada17bac5c913096da859724112a00026d39",
+      "physical_lines": 112,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/sidebar_settings.go",
+      "bytes": 7737,
+      "sha256": "59b182fd9469c5931d4666e0af374f4db4a86b81fcc651e27d9112a929d83590",
+      "physical_lines": 221,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/simple_launch.go",
+      "bytes": 1119,
+      "sha256": "e6551065b25fd9db8c3db9d6bb4dc10c77a327861c08c53661b05681b0e76dbf",
+      "physical_lines": 44,
+      "kind": "product"
+    },
+    {
+      "path": "internal/ui/simple_launch_test.go",
+      "bytes": 2787,
+      "sha256": "5f435474d80e9c1127c01e568ac183abd7f5bc1de94741708541c80f656b7806",
+      "physical_lines": 74,
+      "kind": "test"
+    }
+  ],
+  "deleted_tests": [
+    "internal/ui/path_picker_exact_tab_test.go",
+    "internal/ui/path_picker_launch_test.go"
+  ]
+}

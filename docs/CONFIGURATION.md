@@ -50,7 +50,9 @@ Windows Terminal 自带“＋”／Ctrl+Shift+T 创建宿主标签，不经过�
 
 ## 3. 普通新建：默认配置与最近配置
 
-管理 `n` 直接新建，`N` 显式打开编辑表单。读取顺序：
+管理 `n` 直接新建，`N` 显式打开编辑表单。
+
+本地 main 按 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)将 `N` 简化为名称与可选命令：名称自动建议 tab_N；命令留空读 default 模板，填写时按单个可执行名／路径启动并清除旧 shell 参数／环境覆盖。组默认目录仍继承。Args／Dir／Env 仍可通过配置和 CLI 使用，但不再是新建表单字段。`n` 的执行配置继续按以下最近优先顺序读取，Name 则每次重新生成，不重复旧名称。
 
 1. 有合法 last-launch.toml：使用 templates.last，即使同时传入了 --config。
 2. 没有最近记录：使用 --config 指定文件的 templates.default；未指定时读元数据旁的 launch.toml。

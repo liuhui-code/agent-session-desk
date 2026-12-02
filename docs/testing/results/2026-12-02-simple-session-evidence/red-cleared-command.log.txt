@@ -1,0 +1,6 @@
+=== RUN   TestClearingRecoveryCommandUsesDefaultsInsteadOfOldAgent
+    simple_launch_test.go:71: empty command still launched old agent { tab_1 old-agent [old]  [PRIVATE=old]} <nil>
+--- FAIL: TestClearingRecoveryCommandUsesDefaultsInsteadOfOldAgent (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.689s
+FAIL

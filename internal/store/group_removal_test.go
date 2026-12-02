@@ -65,7 +65,7 @@ func TestGroupRemovalPreservesLiveAndHistoricalMembersOriginalRunsAfterReopen(t 
 	want := live
 	want.GroupID = ""
 	want.GroupRevision++
-	if view.Sessions[0] != want {
+	if !sameSessionBeforeCreationProjection(view.Sessions[0], want) {
 		t.Fatalf("removal changed original live Run: %+v", view.Sessions[0])
 	}
 	if err = db.Close(); err != nil {

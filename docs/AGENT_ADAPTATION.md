@@ -61,6 +61,10 @@ open_project = "W"
 
 2026-12-01 main 的[会话删除](SESSION_DELETION.md)：UI/Manager 先 PreviewSessionDeletion 再 DeleteSession，审阅绑定 scope／当前投影／Run 集合，运行目标先核验停止。SQLite v12 的 tombstone 不可被发现 Save 复活；逻辑 Session 从当前列表／恢复移除，凭据撤销，待办失效；HistoryRecord 新增可选 session_deleted，保留的历史／输出不授权重新恢复。不得将删除翻译为 rm/rmdir、项目清理或 Agent 自身历史删除；没有新增 Agent 传输协议或自动删除 CLI。真实 Windows／Agent 验证范围见[报告](testing/results/2026-12-01-session-deletion.md)。
 
+## 新建与会话顺序
+
+新建适配见 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)：UI 只选择名称和单个可选命令，高级 Args／Dir／Env 仍属于配置／CLI／已审阅恢复快照。`Session.CreatedAt` 是 Store 的首次记录时间投影，原始后端发现必须留零；不是 Agent 启动时间。JSON 的 created_at／Workspace.last_tab_number 为附加信息，显示名 tab_N 仍不能当作 Session/Run/pane 身份或全局唯一键。
+
 ## 提醒观察接口
 
 提醒观察的内部 Go 回调已按 [ADR-0089](adr/0089-bounded-attention-freshness-and-stream-health.md)改为 `Options.AttentionObserver func(session.AttentionSnapshot)`，Companion.Publish 收同一快照；它不是 Agent 必须调用的新协议。ObservedAt 来自完成的成功读取，不能由转发／重绘填当前时间。快照分开保留观察鲜度和原 Session/Run/BackendID 的 stream 健康，Items 仍限 256；只读展示最后 pending 不授予新的导航、输入或批准权限。详见[提醒合同](ATTENTION.md)。

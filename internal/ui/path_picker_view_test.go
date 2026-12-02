@@ -32,7 +32,7 @@ func TestDirectoryPopupUsesMeasuredSourceDisplayBackground(t *testing.T) {
 }
 func TestDirectoryPopupViewportFocusAndThemeMatrix(t *testing.T) {
 	var frames []map[string]any
-	for _, mode := range []string{"launch", "group"} {
+	for _, mode := range []string{"group"} {
 		for _, theme := range []string{"dark", "light"} {
 			for _, profile := range []colorprofile.Profile{colorprofile.TrueColor, colorprofile.ANSI256, colorprofile.ANSI, colorprofile.ASCII} {
 				for _, size := range [][2]int{{120, 40}, {100, 30}, {80, 24}, {50, 16}, {32, 12}, {31, 11}, {16, 8}, {4, 4}} {
@@ -43,20 +43,13 @@ func TestDirectoryPopupViewportFocusAndThemeMatrix(t *testing.T) {
 						m.width, m.height = size[0], size[1]
 						m.colorProfileEvent(tea.ColorProfileMsg{Profile: profile})
 						var p *pathPicker
-						if mode == "launch" {
-							m.openLaunchDialog()
-							m.focusLaunchField(2)
-							p = m.launch.paths
-							m.launch.fields[2].SetValue("directory-draft")
-						} else {
-							m.groupIntent = &groupDialog{}
-							m.openGroupDialog()
-							m.groupDialog.focus = 1
-							m.groupDialog.inputs[0].Blur()
-							m.groupDialog.inputs[1].Focus()
-							m.groupDialog.inputs[1].SetValue("directory-draft")
-							p = m.groupDialog.paths
-						}
+						m.groupIntent = &groupDialog{}
+						m.openGroupDialog()
+						m.groupDialog.focus = 1
+						m.groupDialog.inputs[0].Blur()
+						m.groupDialog.inputs[1].Focus()
+						m.groupDialog.inputs[1].SetValue("directory-draft")
+						p = m.groupDialog.paths
 						p.matches = []string{"/projects/Alpha", "/projects/alpine", "/work/中文 空格", "/work/other", "/work/five", "/work/six", "/work/seven"}
 						p.selected = 3
 						p.active = mode == "launch"

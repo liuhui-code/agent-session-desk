@@ -78,7 +78,7 @@ func (m *Model) openGroupDialog() tea.Cmd {
 	}
 	m.groupDialog = d
 	if !d.move && !d.rename {
-		d.paths = m.newPathPicker(false)
+		d.paths = m.newPathPicker()
 	}
 	m.workspace.focused = false
 	if d.move {

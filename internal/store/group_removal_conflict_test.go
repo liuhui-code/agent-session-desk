@@ -115,7 +115,7 @@ func TestGroupRemovalPreservesIndependentMembershipAndNameEditsInItsProjection(t
 		t.Fatal(err)
 	}
 	view, err := f.db.RemoveGroup(f.ctx, plan, []session.Session{f.first, f.second})
-	if err != nil || len(view.Sessions) != 2 || view.Sessions[1] != moved || view.Sessions[0].RunID != f.first.RunID || session.GroupOf(view.Sessions[0]) != session.DefaultGroupID {
+	if err != nil || len(view.Sessions) != 2 || !sameSessionBeforeCreationProjection(view.Sessions[1], moved) || view.Sessions[0].RunID != f.first.RunID || session.GroupOf(view.Sessions[0]) != session.DefaultGroupID {
 		t.Fatalf("removal overwrote independent metadata/runtime: %+v %v", view, err)
 	}
 }

@@ -13,7 +13,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-func TestEnvironmentFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize(t *testing.T) {
+func TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize(t *testing.T) {
 	var frames []map[string]any
 	for _, theme := range []string{"dark", "light"} {
 		for _, profile := range []colorprofile.Profile{colorprofile.TrueColor, colorprofile.ANSI256, colorprofile.ANSI, colorprofile.ASCII} {
@@ -23,8 +23,8 @@ func TestEnvironmentFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize(t *
 					defer m.Close()
 					m.width, m.height = 120, 40
 					m.openLaunchDialog()
-					m.focusLaunchField(4)
-					field := &m.launch.fields[4]
+					m.focusLaunchField(1)
+					field := &m.launch.fields[1]
 					value := `["ASD_ENV_MARKER=中文 é 1️⃣ ` + strings.Repeat("long-value/", 5) + `Q"]`
 					field.SetValue(value)
 					field.CursorEnd()

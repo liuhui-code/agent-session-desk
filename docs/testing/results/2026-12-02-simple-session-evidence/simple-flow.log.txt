@@ -1,0 +1,18 @@
+=== RUN   TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment
+=== RUN   TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/codex
+=== RUN   TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/deveco
+=== RUN   TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/codeagent
+--- PASS: TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment (0.00s)
+    --- PASS: TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/codex (0.00s)
+    --- PASS: TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/deveco (0.00s)
+    --- PASS: TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/codeagent (0.00s)
+=== RUN   TestGroupDirectoryWorkerStaysSerialAndDropsCancelledOwner
+--- PASS: TestGroupDirectoryWorkerStaysSerialAndDropsCancelledOwner (0.00s)
+=== RUN   TestNewSessionOffersOnlyNameAndOptionalCommand
+--- PASS: TestNewSessionOffersOnlyNameAndOptionalCommand (0.00s)
+=== RUN   TestQuickNewUsesSequentialNamesInsteadOfRememberedName
+--- PASS: TestQuickNewUsesSequentialNamesInsteadOfRememberedName (0.00s)
+=== RUN   TestBlankCommandUsesConfiguredTerminalWithoutExtraFields
+--- PASS: TestBlankCommandUsesConfiguredTerminalWithoutExtraFields (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	1.258s

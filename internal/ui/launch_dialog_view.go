@@ -47,7 +47,7 @@ func (m *Model) renderLaunchDialog() (string, *tea.Cursor) {
 		lines = append(lines, "")
 	}
 	headerRows := len(lines)
-	labels := []string{"Name (optional)", "Program / CLI", "Working directory (optional)", "Arguments (JSON string array, optional)", "Environment (JSON KEY=value array, optional)"}
+	labels := []string{"Name (optional)", "Command (optional)"}
 	cursorRow := -1
 	for i := range d.fields {
 		style := m.styles.formText
@@ -113,9 +113,6 @@ func (m *Model) renderLaunchDialog() (string, *tea.Cursor) {
 				cursor = nil
 			}
 		}
-	}
-	if d.focus == 2 && cursorRow >= 0 && !d.busy {
-		view = m.overlayPathPicker(view, d.paths, x+dialogStyle.GetBorderLeftSize()+t.paddingX, y+dialogStyle.GetBorderTopSize()+paddingY+cursorRow)
 	}
 	return view, cursor
 }

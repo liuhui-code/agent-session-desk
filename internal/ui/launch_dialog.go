@@ -7,7 +7,6 @@ package ui
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"github.com/liuhui-code/agent-session-desk/internal/pathsuggest"
 	"path/filepath"
@@ -24,7 +23,8 @@ type launchService interface {
 	Start(context.Context, session.Launch) (session.Session, error)
 }
 type launchDialog struct {
-	paths           *pathPicker
+	seed            *session.Launch
+	dir             string
 	groupID         string
 	firstSession    bool
 	fields          []textinput.Model
@@ -45,37 +45,28 @@ func (m *Model) openLaunchDialog() tea.Cmd {
 		m.status = "This backend cannot create terminals"
 		return nil
 	}
-	d := &launchDialog{firstSession: len(m.sessions) == 0, paths: m.newPathPicker(true)}
+	name, err := m.nextTabName()
+	d := &launchDialog{firstSession: len(m.sessions) == 0, err: err}
 	group := m.launchGroup
 	m.launchGroup = session.Group{}
-	d.groupID = group.ID
-	placeholders := []string{"Optional; use the program name", "e.g. pwsh.exe, cmd.exe or an agent executable", "Optional; use the current directory", `e.g. ["-NoLogo","-NoProfile"]`, `e.g. ["ASD_MODE=dev"]`}
-	for _, placeholder := range placeholders {
+	d.groupID, d.dir = group.ID, group.DefaultDir
+	for _, placeholder := range []string{"tab_1", "Optional: codex, deveco, codeagent"} {
 		field := textinput.New()
 		field.CharLimit = launchFieldLimit
 		field.Placeholder = placeholder
 		field.Prompt = m.tokens.marks.selected + strings.Repeat(" ", m.tokens.layout.menuGap)
 		field.SetVirtualCursor(false)
 		field.SetStyles(m.styles.formInput)
-		field.KeyMap.Paste.SetEnabled(false) // outer terminal provides explicit PasteMsg
+		field.KeyMap.Paste.SetEnabled(false)
 		d.fields = append(d.fields, field)
 	}
-	d.fields[2].SetValue(group.DefaultDir)
+	d.fields[0].SetValue(name)
 	if seed := m.launchSeed; seed != nil {
 		m.launchSeed = nil
+		d.seed = seed
 		d.groupID = seed.GroupID
-		args, env := seed.Args, seed.Env
-		if args == nil {
-			args = []string{}
-		}
-		if env == nil {
-			env = []string{}
-		}
-		a, _ := json.Marshal(args)
-		e, _ := json.Marshal(env)
-		for i, value := range []string{seed.Name, seed.Executable, seed.Dir, string(a), string(e)} {
-			d.fields[i].SetValue(value)
-		}
+		d.dir = seed.Dir
+		d.fields[1].SetValue(seed.Executable)
 	}
 	m.launch = d
 	m.workspace.focused = false
@@ -118,9 +109,6 @@ func (m *Model) launchEvent(msg tea.Msg) (tea.Cmd, bool) {
 	if d == nil {
 		return nil, false
 	}
-	if m.deferPathTab(msg) {
-		return nil, true
-	}
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = max(0, msg.Width), max(0, msg.Height)
@@ -131,11 +119,6 @@ func (m *Model) launchEvent(msg tea.Msg) (tea.Cmd, bool) {
 	case tea.KeyPressMsg:
 		if d.busy {
 			return nil, true
-		}
-		if d.focus == 2 {
-			if cmd, ok := m.pathPickerKey(d.paths, msg.String(), msg.Text); ok {
-				return cmd, true
-			}
 		}
 		switch msg.String() {
 		case "esc", "ctrl+c":
@@ -162,11 +145,7 @@ func (m *Model) launchEvent(msg tea.Msg) (tea.Cmd, bool) {
 			return nil, true
 		}
 		var cmd tea.Cmd
-		before := d.fields[d.focus].Value()
 		d.fields[d.focus], cmd = d.fields[d.focus].Update(msg)
-		if d.focus == 2 && d.fields[2].Value() != before {
-			cmd = tea.Batch(cmd, m.pathEdited(d.paths, d.fields[2].Value()))
-		}
 		return cmd, true
 	case tea.PasteMsg:
 		if d.busy || d.focus >= len(d.fields) {
@@ -181,16 +160,7 @@ func (m *Model) launchEvent(msg tea.Msg) (tea.Cmd, bool) {
 			return nil, true
 		}
 		var cmd tea.Cmd
-		if d.focus == 2 && d.paths.soft {
-			d.fields[2].SetValue("")
-			d.paths.soft = false
-			d.fields[2].Focus()
-		}
-		before := d.fields[d.focus].Value()
 		d.fields[d.focus], cmd = d.fields[d.focus].Update(msg)
-		if d.focus == 2 && d.fields[2].Value() != before {
-			cmd = tea.Batch(cmd, m.pathEdited(d.paths, d.fields[2].Value()))
-		}
 		return cmd, true
 	}
 	return nil, false
@@ -198,32 +168,17 @@ func (m *Model) launchEvent(msg tea.Msg) (tea.Cmd, bool) {
 
 func (m *Model) focusLaunchField(index int) tea.Cmd {
 	d := m.launch
-	if d.focus == 2 && index != 2 {
-		m.cancelPathPicker(d.paths)
-	}
 	for i := range d.fields {
 		d.fields[i].Blur()
 	}
 	d.focus = index
 	if index < len(d.fields) {
-		cmd := d.fields[index].Focus()
-		if index == 2 {
-			d.paths.soft = d.fields[2].Value() != "" && m.pathPopupAvailable()
-			if d.paths.soft {
-				d.fields[2].Blur()
-				cmd = nil
-			}
-			d.paths.active = false
-			d.paths.hidden = false
-			cmd = tea.Batch(cmd, m.requestPaths(d.paths, d.fields[2].Value()))
-		}
-		return cmd
+		return d.fields[index].Focus()
 	}
 	return nil
 }
 
 func (m *Model) cancelLaunchDialog() tea.Cmd {
-	m.cancelPathPicker(m.launch.paths)
 	m.launch = nil
 	w := m.workspace
 	if w.conn != nil {
@@ -243,39 +198,23 @@ func (m *Model) submitLaunchDialog() tea.Cmd {
 	if d.busy || d.uncertain {
 		return nil
 	}
-	l := session.Launch{GroupID: d.groupID, Name: d.fields[0].Value(), Executable: d.fields[1].Value(), Dir: d.fields[2].Value()}
-	raw := strings.TrimSpace(d.fields[3].Value())
-	if raw != "" {
-		if !strings.HasPrefix(raw, "[") {
-			d.err = fmt.Errorf("Arguments must be a JSON string array")
-			return nil
-		}
-		if err := json.Unmarshal([]byte(raw), &l.Args); err != nil {
-			d.err = fmt.Errorf("Invalid arguments JSON: %w", err)
+	name, command := d.fields[0].Value(), d.fields[1].Value()
+	if strings.TrimSpace(name) == "" {
+		var err error
+		name, err = m.nextTabName()
+		if err != nil {
+			d.err = err
 			return nil
 		}
 	}
-	raw = strings.TrimSpace(d.fields[4].Value())
-	if raw != "" {
-		if !strings.HasPrefix(raw, "[") {
-			d.err = fmt.Errorf("Environment overrides must be a JSON string array")
-			return nil
-		}
-		if err := json.Unmarshal([]byte(raw), &l.Env); err != nil {
-			d.err = fmt.Errorf("Invalid environment JSON")
-			return nil
-		}
-	}
-	if err := l.Validate(); err != nil {
-		d.err = err
-		return nil
-	}
-	m.cancelPathPicker(d.paths)
 	d.busy = true
 	d.err = nil
-	service, ctx, save := m.service.(launchService), m.ctx, m.rememberLaunch
+	service, ctx, save, load := m.service.(launchService), m.ctx, m.rememberLaunch, m.loadDefaultLaunch
 	return func() tea.Msg {
-		var err error
+		l, err := simpleLaunch(ctx, load, d.seed, d.groupID, d.dir, name, command)
+		if err != nil {
+			return launchResult{dialog: d, err: fmt.Errorf("Launch settings unavailable; check default configuration or command")}
+		}
 		l.Dir, err = pathsuggest.ExpandHome(l.Dir)
 		if err != nil {
 			return launchResult{dialog: d, err: err}

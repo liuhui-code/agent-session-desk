@@ -201,7 +201,7 @@ func TestGroupRenamePersistsWithoutChangingDescendantsMembershipOrRun(t *testing
 		t.Fatal(err)
 	}
 	view, err := db.Workspace(ctx, []session.Session{sample()})
-	if err != nil || len(view.Groups) != 3 || view.Groups[1] != named || view.Groups[2] != child || len(view.Sessions) != 1 || view.Sessions[0] != moved {
+	if err != nil || len(view.Groups) != 3 || view.Groups[1] != named || view.Groups[2] != child || len(view.Sessions) != 1 || !sameSessionBeforeCreationProjection(view.Sessions[0], moved) {
 		t.Fatalf("rename lost original tree/member/Run after reopen: %+v %v", view, err)
 	}
 	history, err := db.History(ctx, 10)

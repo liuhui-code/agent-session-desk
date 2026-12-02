@@ -21,6 +21,7 @@ import (
 )
 
 type Options struct {
+	LoadDefaultLaunch func(context.Context) (session.Launch, error)
 	ReadClipboard     func(context.Context) (string, error)
 	LoadSnippets      func(context.Context, session.Session) (snippets.Library, error)
 	ReviewRecovery    func(context.Context, session.Session) (recovery.Review, error)
@@ -65,6 +66,7 @@ func NewWithOptions(ctx context.Context, service Service, options Options) *Mode
 	m.attentionObserver, m.attentionFocus = options.AttentionObserver, options.AttentionFocus
 	m.project.load = options.LoadProject
 	m.loadQuickLaunch, m.rememberLaunch = options.LoadQuickLaunch, options.RememberLaunch
+	m.loadDefaultLaunch = options.LoadDefaultLaunch
 	m.systemTheme.open = options.OpenSystemTheme
 	if m.workspace != nil {
 		m.workspace.directories.load = options.LoadRecentDirs

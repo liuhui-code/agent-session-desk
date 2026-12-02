@@ -71,10 +71,13 @@ func (m *Manager) Start(ctx context.Context, l session.Launch) (session.Session,
 			return v, fmt.Errorf("terminal created (session_id=%s run_id=%s); launch description commit failed; do not retry start: %w", v.ID, v.RunID, err)
 		}
 	}
-	if l.GroupID != "" {
+	{
 		view, e := m.metadata.Workspace(ctx, []session.Session{v})
 		if e != nil {
 			return v, fmt.Errorf("terminal created (session_id=%s run_id=%s); metadata read failed; do not retry start: %w", v.ID, v.RunID, e)
+		}
+		if len(view.Sessions) != 1 || view.Sessions[0].ID != v.ID || view.Sessions[0].RunID != v.RunID || view.Sessions[0].BackendID != v.BackendID {
+			return v, fmt.Errorf("terminal created (session_id=%s run_id=%s); metadata projection changed; do not retry start", v.ID, v.RunID)
 		}
 		v = view.Sessions[0]
 	}

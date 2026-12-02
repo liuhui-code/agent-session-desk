@@ -195,3 +195,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-02 用户纠正当前症状：Ctrl+C 可用，失效的是 Ctrl+V。当前文档／验收按此修正；历史中断调查保留，不继续视作现场缺陷。统一键盘策略保留 C-c 原路，粘贴作为应用动作独立于键编码，Windows 实测仍待验。
 
 2026-12-02：用户授权参考 iTerm2 分层机制解决 LINK 跳变，接受 [ADR-0089](adr/0089-bounded-attention-freshness-and-stream-health.md)。使用带完成时间的快照，区分观察鲜度与原 stream 故障；窗口内 stale 明示问号，长期不可用／真实流错误仍暴露，pending 不被清除或全局遮盖。15 秒为显示／导航观察预算，不是 Agent 任务结束阈值；不新增轮询、自动权限或未支持的状态协议。
+
+2026-12-03：按用户决定接受 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)。新建只显示名称与可选命令，Windows Terminal 继续作外层宿主，必要 shell 不作为选择项；高级启动细节保留配置／CLI。UI 名称默认 tab_N，默认排序用现有元数据的首次记录时间，保留手动排序与稳定身份。SQLite 仍 v12，无数据迁移／批量改名；Windows 实机与交付另验。

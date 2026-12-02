@@ -29,6 +29,11 @@ func (m *Model) startQuickLaunch() tea.Cmd {
 		m.status = "This backend cannot create terminals"
 		return m.connectWorkspace()
 	}
+	name, err := m.nextTabName()
+	if err != nil {
+		m.status = err.Error()
+		return m.connectWorkspace()
+	}
 	request := &quickLaunchState{}
 	m.quickCreate = request
 	load, save, ctx := m.loadQuickLaunch, m.rememberLaunch, m.ctx
@@ -46,6 +51,7 @@ func (m *Model) startQuickLaunch() tea.Cmd {
 			return result
 		}
 		l.GroupID = group
+		l.Name = name
 		l, err = session.ResolveLaunch(l)
 		if err != nil {
 			result.err = fmt.Errorf("Launch configuration could not be resolved; check program and directory")

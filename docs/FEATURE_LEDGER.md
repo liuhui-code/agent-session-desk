@@ -714,3 +714,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-02 FL-012/020 状态监听诊断：固定 iTerm2 `c9b64756` 对照输出静默、shell 生命周期与程序状态；本地复现原终端保持时一次刷新错误就令 FREE→LINK→FREE，以及未解 host_progress 的断点。见[源码／定向 race 证据与分层建议](testing/results/2026-12-02-iterm2-status.md)。仅研究与诊断测试，未改状态行为、未发布；LINK 不代表任务运行／阻塞，Windows 现场触发错误仍待确认。
 
 2026-12-02 FL-012/020：按 [ADR-0089](adr/0089-bounded-attention-freshness-and-stream-health.md)实现有时间的提醒快照与独立原流健康。短暂读取失败保留 FREE?／WAIT?，一个目标不可达不再覆盖全部待办；只有成功读取推进鲜度，迟到／过期／旧 Run 不获得导航权，真断流及时发布。原输出活动与任务语义继续分离，不声称支持任意 Agent 的内部 running/idle。[RED→GREEN、完整本地及交叉构建范围](testing/results/2026-12-02-observation-status.md)独立记账，Windows 尚未执行，未发布，完整接受状态不提升。
+
+2026-12-03 FL-001/003/012/018：按 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)将编辑新建改为名称＋可选单个命令，移除新建目录／参数／环境字段，保留配置／CLI 与原快建入口。默认 tab_N 编号参考同 scope 的原名／现名元数据，默认按首次记录时间升序，显式手动排序优先；不批量改旧名称，不以名字作地址。对旧创建界面测试按新决定替换，分组目录异步守卫保留；[实际回归与 Windows 待验](testing/results/2026-12-02-simple-session.md)分列，未发布，完整接受状态不提升。

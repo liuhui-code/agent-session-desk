@@ -149,8 +149,8 @@ func TestNewTerminalUsesSelectedGroupsDirectoryAndStableIdentity(t *testing.T) {
 	h.send(tea.KeyPressMsg{Code: '2', Text: "2"})
 	h.send(tea.KeyPressMsg{Code: 'n', Text: "n"})
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "Create terminal") })
-	if !strings.Contains(h.m.View().Content, g.DefaultDir) {
-		t.Fatal("selected group directory was not prefilled")
+	if h.m.launch.dir != g.DefaultDir || strings.Contains(h.m.View().Content, "Working directory") {
+		t.Fatal("selected group context was lost or exposed as a field")
 	}
 	h.send(tea.PasteMsg{Content: "shell in project"})
 	h.send(tea.KeyPressMsg{Code: tea.KeyTab})

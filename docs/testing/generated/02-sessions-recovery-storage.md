@@ -152,7 +152,7 @@
 
 - 功能：[FL-004](../COVERAGE.md#fl-004)、[FL-005](../COVERAGE.md#fl-005)
 - 需求：[FR-03](../COVERAGE.md#fr-03)、[FR-04](../COVERAGE.md#fr-04)
-- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0021](../../adr/0021-persistent-session-display-names.md)、[ADR-0025](../../adr/0025-persistent-session-order.md)
+- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0021](../../adr/0021-persistent-session-display-names.md)、[ADR-0025](../../adr/0025-persistent-session-order.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / integration
 - 类型：functional、state
 - 设计 / 执行：`designed / not_run`
@@ -170,7 +170,7 @@
 1. 管理焦点 r 打开原名称预填的弹窗，改为中文名称；取消一次，再明确 Enter 保存并再次改名。
 2. 按原 session_id 查询并进入会话。
 3. 退出管理器后重新打开核对记录。
-4. 把A改成会改变默认名称顺序的新名，等待新的Workspace后在原选择上显式上移，再关闭/搜索重开视图并退出UI重开。
+4. 把A改成位于字母顺序另一端的新名，等待新的Workspace后在原选择上显式上移，再关闭/搜索重开视图并退出UI重开。
 
 #### 预期与不变量
 
@@ -179,7 +179,7 @@
 - 重命名不向 agent 输入额外字符。
 - 列表、Tab、搜索及离线历史显示当前名称；原启动快照保持不变，Ctrl+R 刷新或 UI 重开不回退名称。
 - 选中后台会话改名不激活该 Tab；弹窗等待已接受写入排空，确认字符不进入原终端。
-- 确认改名后刷新名称顺序及审阅stamp，原选择身份与活动Tab保持；后续手动排序只提交一次，不以旧行号或旧顺序判为边界，不提交两个原终端草稿。
+- 确认已知首次记录时间的会话改名不改变默认时间位置，审阅stamp仍更新；原选择身份与活动Tab保持。后续手动排序只提交一次，不以旧行号或旧顺序判为边界，不提交两个原终端草稿。
 
 #### 需要的证据
 
@@ -356,7 +356,7 @@
 
 - 功能：[FL-004](../COVERAGE.md#fl-004)、[FL-005](../COVERAGE.md#fl-005)
 - 需求：[FR-03](../COVERAGE.md#fr-03)、[FR-04](../COVERAGE.md#fr-04)
-- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0023](../../adr/0023-persistent-groups-and-membership.md)、[ADR-0024](../../adr/0024-group-removal-and-member-preservation.md)
+- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0023](../../adr/0023-persistent-groups-and-membership.md)、[ADR-0024](../../adr/0024-group-removal-and-member-preservation.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / integration
 - 类型：functional、state
 - 设计 / 执行：`designed / not_run`
@@ -390,7 +390,7 @@
 - 列表只显示一个 A，不产生复制 Run。
 - 分组变化不会暗中修改既有 Run 的 cwd。
 - 成员关系归属逻辑 Session，移动使用完整原 Session/Run/Backend 和预期成员版本；ABA 或过期窗口拒绝覆盖。
-- 组内新建可预填／覆盖默认目录；Run 与初始归属一并提交，外部终端创建不假定原子。
+- 组内新建隐式继承默认目录，不再提供目录字段；高级目录覆盖通过配置／CLI。Run 与初始归属一并提交，外部终端创建不假定原子。
 - 组改名只改显示名和组版本；稳定 Group ID、父组、顺序、目录、子组、成员版本及 Session/Run/Tab 不变，折叠按 ID 保留，子组展示路径随祖先名更新。
 - 组改名同值不增加版本，同级名称冲突和过期／ABA 编辑拒绝；不同父组同名独立，默认组可改名但身份及位置保持。较旧回执／发现不回退已观测新版本，弹窗文字不进入终端，失败不自动重试。
 - 组排序只在同父兄弟间进行，展开子树不成为相邻排序目标；ordinal 归一化后交换，移动双方和实际改序号的组增加版本，其他组／成员／Run 不改。默认组固定根首位，边界不写版本。

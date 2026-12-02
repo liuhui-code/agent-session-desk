@@ -1,0 +1,180 @@
+{
+  "baseline": "27b6ce33c5135dfa57b1b296a75c1d1041529b91",
+  "dates": [
+    "2026-12-02",
+    "2026-12-03"
+  ],
+  "environment": "Go 1.27.4 darwin/amd64; isolated local fixtures; Windows offline",
+  "command_note": "Reproduction commands; env.sh sets toolchain/GOCACHE and GOMODCACHE=/private/tmp/asd-tui-fix-20261202/mod-cache. No release ldflags; build info is baseline+dirty, not a release artifact.",
+  "checks": [
+    {
+      "command": "go test ./...",
+      "log": "go-test.log.txt",
+      "result": "pass; cached packages explicitly recorded"
+    },
+    {
+      "command": "go test -race ./...",
+      "log": "go-race.log.txt",
+      "result": "pass; cached packages explicitly recorded"
+    },
+    {
+      "command": "go vet ./...",
+      "log": "go-vet.log.txt",
+      "result": "pass"
+    },
+    {
+      "command": "go mod verify",
+      "log": "mod-verify.log.txt",
+      "result": "pass"
+    },
+    {
+      "command": "GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o /private/tmp/asd-simple-session.exe ./cmd/asd",
+      "log": "windows-build.log.txt",
+      "result": "pass; compile only"
+    },
+    {
+      "command": "GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o /private/tmp/asd-simple-ui.test.exe ./internal/ui; GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o /private/tmp/asd-simple-store.test.exe ./internal/store",
+      "log": "windows-tests-build.log.txt",
+      "result": "pass; compile only; two independent compiler invocations"
+    },
+    {
+      "command": "go test -race ./internal/ui ./internal/session ./internal/store -run 'Test(NewSessionOffersOnly|QuickNewUsesSequential|BlankCommand|ClearingRecoveryCommand|NewCommandNever|LaunchDialog|CommandPaste|CommandField|GroupDirectoryWorker|CreationProjection|DefaultOrderIsChronological|TabNames)' -count=1 -v",
+      "log": "final-targeted-race.log.txt",
+      "result": "pass"
+    },
+    {
+      "command": "python3 -B tools/ci/check_source_limits.py",
+      "log": "source-limits.log.txt",
+      "result": "pass"
+    },
+    {
+      "command": "python3 -B tools/test_catalog.py check --generated",
+      "log": "catalog.log.txt",
+      "result": "pass; design catalog only"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/private/tmp/asd-simple-session.exe",
+      "bytes": 26835968,
+      "sha256": "78e08fd9dd063844d12d5f7348b97174681e77c9e523db5097de567aaaef0b4e",
+      "execution": "cross-compiled only; not run on Windows"
+    },
+    {
+      "path": "/private/tmp/asd-simple-ui.test.exe",
+      "bytes": 26469376,
+      "sha256": "00a338871ad717c4c60a6d8995cae33d57123b9a5a805d1b6eff969b0ede26d2",
+      "execution": "cross-compiled only; not run on Windows"
+    },
+    {
+      "path": "/private/tmp/asd-simple-store.test.exe",
+      "bytes": 14121984,
+      "sha256": "e90e7ac559c3a0ad6c26279b95369418a185c2ad4a7a8a64e3ab31224795da12",
+      "execution": "cross-compiled only; not run on Windows"
+    }
+  ],
+  "logs": [
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/catalog-render.log.txt",
+      "bytes": 293,
+      "sha256": "43ef0ac1e0859edbb897058e45b2166eb386c42592103aca91f320b9628d5b8d"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/catalog.log.txt",
+      "bytes": 257,
+      "sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/final-targeted-race.log.txt",
+      "bytes": 16631,
+      "sha256": "2361d17e4285fd5f46ed6e61e5a1641898be15e96557d4036f8bb83ff0f6b63c"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/first-integration.log.txt",
+      "bytes": 4617,
+      "sha256": "b94d8569332ea248fc6310b904378da1bc00bc33fb984b4e766ece580c55cc90"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/go-race.log.txt",
+      "bytes": 1916,
+      "sha256": "73bef7f7583301da0b8f8851c0f675c412a353f97cef1ac49aa82212234a597f"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/go-test.log.txt",
+      "bytes": 1913,
+      "sha256": "2bbcbb710328460011ab6b715a78b0e5d244bfc8b788b87cd42a19cd5e68941b"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/go-vet.log.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/green-cleared-command.log.txt",
+      "bytes": 213,
+      "sha256": "90027b0b17c90edacde25fb9d4a8d9b5365debf6fb672cfb6ae76ac600189907"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/green-form.log.txt",
+      "bytes": 193,
+      "sha256": "002e82643acdb607d57036860af358e17c067da74e7552a47b38df9766b36987"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/green-order.log.txt",
+      "bytes": 366,
+      "sha256": "8ee16069250a61f0657039675c83ddf1d68d6ee593594ac7e72795c609114441"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/mod-verify.log.txt",
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/red-cleared-command.log.txt",
+      "bytes": 333,
+      "sha256": "70baefc05d0fa78399d0ee8973b7d46a11809d755162e3fda6989275e819e761"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/red-form.log.txt",
+      "bytes": 285,
+      "sha256": "5d63033150f12880538883a04d32a7ef5dd38e878524d78cc7aff6d30062d28a"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/red-order.log.txt",
+      "bytes": 288,
+      "sha256": "eee3eec676d85990169732508d64d3760d8566148698c1a34385a362ac383e64"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/second-integration.log.txt",
+      "bytes": 620,
+      "sha256": "fda70bd15e02affdd9d4329faa31d64989b8c95325b600f15a2b225290a4698e"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/simple-flow.log.txt",
+      "bytes": 1275,
+      "sha256": "cc4cb85bf24c039206afc0df47c6bf6a8697f5251660c6e11da5817d2e375670"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/source-limits.log.txt",
+      "bytes": 47,
+      "sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/store-order.log.txt",
+      "bytes": 2836,
+      "sha256": "9d520914807e2ad903113408d205b66a2ed852b673ab8bbf2bcda18e8c790d7c"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/windows-build.log.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/2026-12-02-simple-session-evidence/windows-tests-build.log.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "windows_native": "not run",
+  "push_release_deploy": "not performed"
+}

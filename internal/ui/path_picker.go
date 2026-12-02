@@ -13,18 +13,18 @@ import (
 )
 
 type pathPicker struct {
-	navigated                            bool
-	scanned                              bool
-	disk                                 []string
-	ready                                bool
-	deferred                             []tea.Msg
-	deferredBytes                        int
-	launch, loaded, hidden, active, soft bool
-	generation                           uint64
-	query                                string
-	corpus, matches, cycle               []string
-	selected, cycleIndex                 int
-	exact, tabPending                    bool
+	navigated                    bool
+	scanned                      bool
+	disk                         []string
+	ready                        bool
+	deferred                     []tea.Msg
+	deferredBytes                int
+	loaded, hidden, active, soft bool
+	generation                   uint64
+	query                        string
+	corpus, matches, cycle       []string
+	selected, cycleIndex         int
+	exact, tabPending            bool
 }
 type pathRequest struct {
 	complete   bool
@@ -49,8 +49,8 @@ type directoryState struct {
 	wanted           []string
 }
 
-func (m *Model) newPathPicker(launch bool) *pathPicker {
-	p := &pathPicker{launch: launch, cycleIndex: -1}
+func (m *Model) newPathPicker() *pathPicker {
+	p := &pathPicker{cycleIndex: -1}
 	for _, g := range m.sidebarGroups() {
 		if pathsuggest.Safe(g.DefaultDir) {
 			p.corpus = append(p.corpus, g.DefaultDir)
@@ -60,16 +60,13 @@ func (m *Model) newPathPicker(launch bool) *pathPicker {
 	return p
 }
 func (m *Model) focusedPathPicker() *pathPicker {
-	if m.launch != nil && m.launch.focus == 2 && !m.launch.busy {
-		return m.launch.paths
-	}
 	if d := m.groupDialog; d != nil && !d.move && !d.rename && d.focus == 1 && !d.busy && !d.submitted {
 		return d.paths
 	}
 	return nil
 }
 func (m *Model) ownsPathPicker(p *pathPicker) bool {
-	return p != nil && ((m.launch != nil && m.launch.paths == p) || (m.groupDialog != nil && m.groupDialog.paths == p))
+	return p != nil && m.groupDialog != nil && m.groupDialog.paths == p
 }
 func (m *Model) requestPaths(p *pathPicker, query string, explicit ...bool) tea.Cmd {
 	if p == nil {
@@ -141,9 +138,6 @@ func (m *Model) pathResultEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if p.generation == r.request.generation && m.focusedPathPicker() == p {
 			chosen := ""
 			index := p.selected
-			if p.launch {
-				index--
-			}
 			if p.navigated && index >= 0 && index < len(p.matches) {
 				chosen = p.matches[index]
 			}
@@ -152,9 +146,6 @@ func (m *Model) pathResultEvent(msg tea.Msg) (tea.Cmd, bool) {
 				for i, path := range p.matches {
 					if path == chosen {
 						p.selected = i
-						if p.launch {
-							p.selected++
-						}
 						break
 					}
 				}
@@ -163,28 +154,8 @@ func (m *Model) pathResultEvent(msg tea.Msg) (tea.Cmd, bool) {
 			p.disk = r.completion.Paths
 			p.scanned = r.request.complete || pathsuggest.PathQuery(r.request.query)
 			last := len(p.matches) - 1
-			if p.launch {
-				last++
-			}
 			p.selected = max(0, min(p.selected, last))
-			if p.tabPending {
-				p.tabPending = false
-				// Advancing focus cancels picker state. Retain the accepted
-				// continuation before that transition clears its queue.
-				queued := p.deferred
-				p.deferred = nil
-				p.deferredBytes = 0
-				cmd := m.completePathTab(p, r.completion.Paths)
-				cmds := []tea.Cmd{cmd, m.nextPathRequest()}
-				for _, event := range queued {
-					if m.launch == nil || m.launch.paths != p {
-						break
-					}
-					c, _ := m.launchEvent(event)
-					cmds = append(cmds, c)
-				}
-				return tea.Batch(cmds...), true
-			}
+
 		}
 	}
 	return m.nextPathRequest(), true
@@ -217,27 +188,12 @@ func (m *Model) pathEdited(p *pathPicker, query string) tea.Cmd {
 	p.deferredBytes = 0
 	return m.requestPaths(p, query)
 }
-func (m *Model) pathValue(p *pathPicker) string {
-	if p.launch {
-		return m.launch.fields[2].Value()
-	}
-	return m.groupDialog.inputs[1].Value()
-}
+func (m *Model) pathValue(p *pathPicker) string { return m.groupDialog.inputs[1].Value() }
 func (m *Model) setPathValue(p *pathPicker, value string) {
-	if p.launch {
-		m.launch.fields[2].SetValue(value)
-		m.launch.fields[2].CursorEnd()
-	} else {
-		m.groupDialog.inputs[1].SetValue(value)
-		m.groupDialog.inputs[1].CursorEnd()
-	}
+	m.groupDialog.inputs[1].SetValue(value)
+	m.groupDialog.inputs[1].CursorEnd()
 }
-func (m *Model) focusPathInput(p *pathPicker) tea.Cmd {
-	if p.launch {
-		return m.launch.fields[2].Focus()
-	}
-	return m.groupDialog.inputs[1].Focus()
-}
+func (m *Model) focusPathInput(p *pathPicker) tea.Cmd { return m.groupDialog.inputs[1].Focus() }
 
 func (m *Model) cancelPathPicker(p *pathPicker) {
 	if p == nil {

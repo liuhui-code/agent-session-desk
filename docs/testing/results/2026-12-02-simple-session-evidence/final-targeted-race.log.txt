@@ -1,0 +1,176 @@
+=== RUN   TestLaunchDialogCreatesNamedCommandWithoutShellParsing
+--- PASS: TestLaunchDialogCreatesNamedCommandWithoutShellParsing (0.00s)
+=== RUN   TestLaunchDialogRejectsMultilineAndCancelDoesNotStart
+--- PASS: TestLaunchDialogRejectsMultilineAndCancelDoesNotStart (0.00s)
+=== RUN   TestLaunchDialogDoesNotRetryUncertainCreation
+--- PASS: TestLaunchDialogDoesNotRetryUncertainCreation (0.03s)
+=== RUN   TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment
+=== RUN   TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/codex
+=== RUN   TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/deveco
+=== RUN   TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/codeagent
+--- PASS: TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment (0.01s)
+    --- PASS: TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/codex (0.00s)
+    --- PASS: TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/deveco (0.00s)
+    --- PASS: TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment/codeagent (0.00s)
+=== RUN   TestCommandPasteLimitKeepsOriginalDraft
+--- PASS: TestCommandPasteLimitKeepsOriginalDraft (0.00s)
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[120_40]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[100_30]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[80_24]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[63_16]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[49_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[27_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[10_4]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[1_1]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[120_40]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[100_30]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[80_24]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[63_16]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[49_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[27_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[10_4]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[1_1]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[120_40]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[100_30]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[80_24]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[63_16]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[49_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[27_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[10_4]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[1_1]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[120_40]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[100_30]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[80_24]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[63_16]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[49_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[27_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[10_4]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[1_1]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[120_40]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[100_30]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[80_24]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[63_16]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[49_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[27_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[10_4]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[1_1]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[120_40]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[100_30]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[80_24]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[63_16]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[49_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[27_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[10_4]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[1_1]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[120_40]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[100_30]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[80_24]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[63_16]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[49_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[27_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[10_4]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[1_1]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[120_40]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[100_30]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[80_24]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[63_16]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[49_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[27_12]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[10_4]
+=== RUN   TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[1_1]
+--- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize (0.73s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[120_40] (0.04s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[100_30] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[80_24] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[63_16] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[49_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[27_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[10_4] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/TrueColor/[1_1] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[120_40] (0.03s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[100_30] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[80_24] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[63_16] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[49_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[27_12] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[10_4] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI256/[1_1] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[120_40] (0.03s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[100_30] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[80_24] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[63_16] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[49_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[27_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[10_4] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/ANSI/[1_1] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[120_40] (0.03s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[100_30] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[80_24] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[63_16] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[49_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[27_12] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[10_4] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/dark/Ascii/[1_1] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[120_40] (0.03s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[100_30] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[80_24] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[63_16] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[49_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[27_12] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[10_4] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/TrueColor/[1_1] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[120_40] (0.03s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[100_30] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[80_24] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[63_16] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[49_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[27_12] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[10_4] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI256/[1_1] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[120_40] (0.03s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[100_30] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[80_24] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[63_16] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[49_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[27_12] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[10_4] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/ANSI/[1_1] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[120_40] (0.03s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[100_30] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[80_24] (0.02s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[63_16] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[49_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[27_12] (0.01s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[10_4] (0.00s)
+    --- PASS: TestCommandFieldKeepsValueFocusAndBoundsAcrossThemeProfileAndResize/light/Ascii/[1_1] (0.00s)
+=== RUN   TestLaunchDialogSurfaceFillsTrailingLabelCells
+--- PASS: TestLaunchDialogSurfaceFillsTrailingLabelCells (0.02s)
+=== RUN   TestGroupDirectoryWorkerStaysSerialAndDropsCancelledOwner
+--- PASS: TestGroupDirectoryWorkerStaysSerialAndDropsCancelledOwner (0.00s)
+=== RUN   TestNewSessionOffersOnlyNameAndOptionalCommand
+--- PASS: TestNewSessionOffersOnlyNameAndOptionalCommand (0.02s)
+=== RUN   TestQuickNewUsesSequentialNamesInsteadOfRememberedName
+--- PASS: TestQuickNewUsesSequentialNamesInsteadOfRememberedName (0.00s)
+=== RUN   TestBlankCommandUsesConfiguredTerminalWithoutExtraFields
+--- PASS: TestBlankCommandUsesConfiguredTerminalWithoutExtraFields (0.00s)
+=== RUN   TestClearingRecoveryCommandUsesDefaultsInsteadOfOldAgent
+--- PASS: TestClearingRecoveryCommandUsesDefaultsInsteadOfOldAgent (0.00s)
+=== RUN   TestLaunchDialogKeepsUpstreamRegularAndFirstSessionPadding
+=== RUN   TestLaunchDialogKeepsUpstreamRegularAndFirstSessionPadding/regular
+=== RUN   TestLaunchDialogKeepsUpstreamRegularAndFirstSessionPadding/first-session
+--- PASS: TestLaunchDialogKeepsUpstreamRegularAndFirstSessionPadding (0.13s)
+    --- PASS: TestLaunchDialogKeepsUpstreamRegularAndFirstSessionPadding/regular (0.08s)
+    --- PASS: TestLaunchDialogKeepsUpstreamRegularAndFirstSessionPadding/first-session (0.05s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	3.275s
+=== RUN   TestDefaultOrderIsChronologicalAndRenameDoesNotMoveIt
+--- PASS: TestDefaultOrderIsChronologicalAndRenameDoesNotMoveIt (0.00s)
+=== RUN   TestTabNamesUseCanonicalNumericHighWaterMark
+--- PASS: TestTabNamesUseCanonicalNumericHighWaterMark (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/session	3.979s
+=== RUN   TestCreationProjectionAndTabNamesSurviveRenameAndReopen
+--- PASS: TestCreationProjectionAndTabNamesSurviveRenameAndReopen (0.23s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/store	3.462s

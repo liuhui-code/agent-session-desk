@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 )
@@ -40,12 +41,19 @@ func (s *Store) workspace(ctx context.Context, q rowsReader, items []session.Ses
 			result.Sessions = append(result.Sessions, v)
 		}
 	}
+	creation, err := s.creationTimes(ctx, q, result.Sessions)
+	if err != nil {
+		return session.Workspace{}, err
+	}
 	for i := range result.Sessions {
 		v := &result.Sessions[i]
 		var positionGroup string
 		err = q.QueryRowContext(ctx, `SELECT coalesce(n.title,s.title),coalesce(n.revision,0),coalesce(g.group_id,''),coalesce(g.revision,0),coalesce(p.ordinal,0),coalesce(p.revision,0),coalesce(p.group_id,'') FROM sessions s LEFT JOIN session_names n ON n.scope=s.scope AND n.session_id=s.id LEFT JOIN session_groups g ON g.scope=s.scope AND g.session_id=s.id LEFT JOIN session_positions p ON p.scope=s.scope AND p.session_id=s.id WHERE s.scope=? AND s.id=?`, s.scope, v.ID).Scan(&v.Title, &v.TitleRevision, &v.GroupID, &v.GroupRevision, &v.Order, &v.OrderRevision, &positionGroup)
 		if err != nil {
 			return session.Workspace{}, err
+		}
+		if created := creation[v.ID]; created != 0 {
+			v.CreatedAt = time.Unix(0, created)
 		}
 		if v.Order < 0 || v.OrderRevision < 0 || (v.OrderRevision == 0 && v.Order != 0) || (v.OrderRevision > 0 && positionGroup != session.GroupOf(*v)) {
 			return session.Workspace{}, fmt.Errorf("invalid stored session position")
@@ -74,6 +82,10 @@ func (s *Store) workspace(ctx context.Context, q rowsReader, items []session.Ses
 		if v.GroupID == session.DefaultGroupID {
 			v.GroupID = ""
 		}
+	}
+	result.LastTabNumber, err = s.lastTabNumber(ctx, q)
+	if err != nil {
+		return session.Workspace{}, err
 	}
 	result.OrderStamps, err = s.sessionOrderStamps(ctx, q, groups)
 	if err != nil {

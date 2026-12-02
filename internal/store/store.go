@@ -252,7 +252,7 @@ func (s *Store) SaveInGroup(ctx context.Context, v session.Session, groupID stri
 }
 
 func (s *Store) save(ctx context.Context, v session.Session, initialGroup string) error {
-	if v.TitleRevision != 0 || v.GroupID != "" || v.GroupRevision != 0 || v.Order != 0 || v.OrderRevision != 0 {
+	if !v.CreatedAt.IsZero() || v.TitleRevision != 0 || v.GroupID != "" || v.GroupRevision != 0 || v.Order != 0 || v.OrderRevision != 0 {
 		return fmt.Errorf("discovery must contain the original backend launch snapshot")
 	}
 	if err := validateExit(v); err != nil {

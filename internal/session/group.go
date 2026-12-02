@@ -25,10 +25,11 @@ type Group struct {
 }
 
 type Workspace struct {
-	Attention   []AttentionItem   `json:"attention"`
-	OrderStamps map[string]string `json:"order_stamps,omitempty"`
-	Sessions    []Session         `json:"sessions"`
-	Groups      []Group           `json:"groups"`
+	LastTabNumber uint64            `json:"last_tab_number,omitempty"`
+	Attention     []AttentionItem   `json:"attention"`
+	OrderStamps   map[string]string `json:"order_stamps,omitempty"`
+	Sessions      []Session         `json:"sessions"`
+	Groups        []Group           `json:"groups"`
 }
 
 // GroupOrder captures the sibling positions the caller actually observed.

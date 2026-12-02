@@ -22,6 +22,9 @@ const (
 // Command is display-only (the executable), never a reconstructed shell command.
 // An available terminal does not establish that an agent is busy or ready.
 type Session struct {
+	// CreatedAt is the first recorded metadata observation, not Agent start time.
+	// Raw backend discovery leaves it zero; projection must not be saved as raw.
+	CreatedAt time.Time `json:"created_at,omitempty"`
 	// CurrentProgram is a transient observation, not the immutable launch command.
 	CurrentProgram string        `json:"-"`
 	Order          int64         `json:"order,omitempty"`

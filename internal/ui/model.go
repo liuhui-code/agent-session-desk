@@ -26,13 +26,14 @@ type Service interface {
 }
 
 type sessionsMsg struct {
-	observedAt  time.Time
-	attention   []session.AttentionItem
-	orderStamps map[string]string
-	generation  uint64
-	sessions    []session.Session
-	groups      []session.Group
-	err         error
+	lastTabNumber uint64
+	observedAt    time.Time
+	attention     []session.AttentionItem
+	orderStamps   map[string]string
+	generation    uint64
+	sessions      []session.Session
+	groups        []session.Group
+	err           error
 }
 
 type previewMsg struct {
@@ -53,6 +54,8 @@ type attachDoneMsg struct{ err error }
 // Model implements the stable Bubble Tea v2 API. Mutable UI state is touched
 // only by Init/Update; asynchronous commands return values, never mutate it.
 type Model struct {
+	lastTabNumber                    uint64
+	loadDefaultLaunch                func(context.Context) (session.Launch, error)
 	readClipboard                    func(context.Context) (string, error)
 	presentation                     workspacePresentation
 	snippets                         snippetState
@@ -259,6 +262,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.groupOrderFailed = false
 		m.sessionOrderFailed = false
 		selected, hadSelection := m.selected()
+		m.lastTabNumber = max(m.lastTabNumber, msg.lastTabNumber)
 		m.attention.observedAt = msg.observedAt
 		m.sessions = msg.sessions
 		m.attention.forms.Reconcile(m.sessions)
@@ -424,7 +428,7 @@ func (m *Model) loadSessions() tea.Cmd {
 		defer cancel()
 		if service, ok := m.service.(groupService); ok {
 			view, err := service.Workspace(ctx)
-			return sessionsMsg{observedAt: time.Now(), generation: generation, attention: view.Attention, sessions: view.Sessions, groups: view.Groups, orderStamps: view.OrderStamps, err: err}
+			return sessionsMsg{observedAt: time.Now(), generation: generation, lastTabNumber: view.LastTabNumber, attention: view.Attention, sessions: view.Sessions, groups: view.Groups, orderStamps: view.OrderStamps, err: err}
 		}
 		sessions, err := m.service.List(ctx)
 		return sessionsMsg{observedAt: time.Now(), generation: generation, sessions: sessions, err: err}

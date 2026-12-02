@@ -1,0 +1,11 @@
+--- FAIL: TestGroupDirectoryWorkerStaysSerialAndDropsCancelledOwner (1.00s)
+    path_picker_worker_test.go:37: scan didn't start
+--- FAIL: TestQuickNewUsesSequentialNamesInsteadOfRememberedName (0.00s)
+    simple_launch_test.go:41: quick creation reused name []
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	11.735s
+ok  	github.com/liuhui-code/agent-session-desk/internal/session	(cached)
+ok  	github.com/liuhui-code/agent-session-desk/internal/store	23.249s
+ok  	github.com/liuhui-code/agent-session-desk/internal/manager	5.412s
+ok  	github.com/liuhui-code/agent-session-desk/internal/cli	4.531s
+FAIL
