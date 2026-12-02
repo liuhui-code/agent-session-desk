@@ -1,0 +1,140 @@
+[
+  {
+    "code": 1,
+    "stderr": "psmux: no server running on session 'asd-gate-1beca3481a8c__ui'\n",
+    "stdout": "",
+    "args": [
+      "display-message",
+      "-t",
+      "ui",
+      "-p",
+      "#{pane_title}"
+    ]
+  },
+  {
+    "code": 1,
+    "stderr": "psmux: no server running on session 'asd-gate-1beca3481a8c__ui'\n",
+    "stdout": "",
+    "args": [
+      "capture-pane",
+      "-t",
+      "ui",
+      "-p"
+    ]
+  },
+  {
+    "code": 1,
+    "stderr": "psmux: no server running on session 'asd-gate-1beca3481a8c__ui'\n",
+    "stdout": "",
+    "args": [
+      "display-message",
+      "-t",
+      "ui",
+      "-p",
+      "#{pane_title}"
+    ]
+  },
+  {
+    "code": 1,
+    "stderr": "psmux: no server running on session 'asd-gate-1beca3481a8c__ui'\n",
+    "stdout": "",
+    "args": [
+      "capture-pane",
+      "-t",
+      "ui",
+      "-p"
+    ]
+  },
+  {
+    "code": 0,
+    "stderr": "",
+    "stdout": "runnervmop6rv\n",
+    "args": [
+      "display-message",
+      "-t",
+      "ui",
+      "-p",
+      "#{pane_title}"
+    ]
+  },
+  {
+    "code": 0,
+    "stderr": "",
+    "stdout": "",
+    "args": [
+      "capture-pane",
+      "-t",
+      "ui",
+      "-p"
+    ]
+  },
+  {
+    "code": 0,
+    "stderr": "",
+    "stdout": "Agent Session Desk\n",
+    "args": [
+      "display-message",
+      "-t",
+      "ui",
+      "-p",
+      "#{pane_title}"
+    ]
+  },
+  {
+    "code": 0,
+    "stderr": "",
+    "stdout": "",
+    "args": [
+      "set-option",
+      "-g",
+      "set-titles",
+      "on"
+    ]
+  },
+  {
+    "code": 0,
+    "stderr": "",
+    "stdout": "",
+    "args": [
+      "capture-pane",
+      "-t",
+      "ui",
+      "-p"
+    ]
+  },
+  {
+    "code": 0,
+    "stderr": "",
+    "stdout": "Agent Session Desk\n",
+    "args": [
+      "display-message",
+      "-t",
+      "ui",
+      "-p",
+      "#{pane_title}"
+    ]
+  },
+  {
+    "code": 0,
+    "stderr": "",
+    "stdout": "\n  ▾ My Sessions (0)                          No open views · Create a terminal or reopen one from the sidebar\n\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n                                           │\n\n\n  Navigation:  n  New  g  Groups  F2  Rename  ↑↓ Select │ Alt+J/K Sessions │ F6 Terminal │ ? Help │ / Search │ q Quit\n",
+    "args": [
+      "capture-pane",
+      "-t",
+      "ui",
+      "-p"
+    ]
+  },
+  {
+    "code": 0,
+    "stderr": "",
+    "stdout": "",
+    "args": [
+      "send-keys",
+      "-t",
+      "ui",
+      "-l",
+      "q"
+    ]
+  }
+]

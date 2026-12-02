@@ -3,8 +3,28 @@ function Start-Manager {
     param([object]$Case)
     $Case.ui_sequence++
     $Case.ui_name = 'ui' + $Case.ui_sequence
-    $launch = @('new-session', '-d', '-s', $Case.ui_name, '-x', '120', '-y', '32', '--', $binaries.product, '--backend', $binaries.backend, '--runtime-dir', $Case.runtime, '--namespace', $Case.namespace)
-    $null = Invoke-Mux $Case $launch -Driver
+    $Case.ui_focus = $null
+    $token = [Guid]::NewGuid().ToString('N')
+    $inner = @($binaries.driver, '-L', $Case.driver_namespace, '-f', $Case.driver_config, 'new-session', '-s', $Case.ui_name, '-x', '120', '-y', '32', '--', $binaries.product, '--backend', $binaries.backend, '--runtime-dir', $Case.runtime, '--namespace', $Case.namespace, '--inside-terminal', '--window-token', $token)
+    $launch = @('--window', 'new', 'new-tab', '--profile', '{a81a7af0-f002-4a1e-982a-202611280002}', '--title', "ASD Workbench $token", '--useApplicationTitle', '--') + $inner
+    $hostProcess = Start-RecordedProcess $terminalHost $launch (Get-AsdResourceDriverEnvironment $Case.driver_data $Case.driver_config $driverHost)
+    # The attached client keeps the real Terminal -> client -> server ancestry
+    # alive. A detached server cannot stand in for an owner window.
+    $ready = [Diagnostics.Stopwatch]::StartNew()
+    $relayed = $false
+    do {
+        try { $title = (Invoke-Mux $Case @('display-message', '-t', $Case.ui_name, '-p', '#{pane_title}') -Driver).Trim() } catch { $title = '' }
+        if ($title -eq 'Agent Session Desk') {
+            $Case.ui_window = Find-AsdResourceWindow $token $terminalHost
+            Write-Event 'ui-window-bound-before-title-relay' $Case.ui_window.identity
+            $null = Invoke-Mux $Case @('set-option', '-g', 'set-titles', 'on') -Driver
+            $relayed = $true
+            break
+        }
+        Start-Sleep -Milliseconds 50
+    } while ($ready.Elapsed.TotalSeconds -lt 10)
+    $hostProcess.process.Dispose()
+    if (-not $relayed) { throw 'Product did not emit its title from the token-bound native host.' }
     $pane = (Invoke-Mux $Case @('list-panes', '-t', $Case.ui_name, '-F', '#{pane_id}') -Driver).Trim()
     if ($pane -notmatch '^%\d+$') { throw 'Driver must contain one known original pane.' }
     $Case.ui_target = $Case.ui_name + ':.' + $pane
@@ -15,7 +35,9 @@ function Start-Manager {
     do {
         $screen = Invoke-Mux $Case @('capture-pane', '-t', $Case.ui_target, '-p') -Driver
         if (Test-AsdResourceUIReady $screen $Case.count) {
-            if ($Case.count -gt 0) { Confirm-AsdResourceTabInput $Case }
+            Assert-AsdResourceWindow $Case.ui_window
+            if ($Case.count -gt 0) { Confirm-AsdResourceTabInput $Case; $Case.ui_focus = 'terminal' }
+            else { $Case.ui_focus = 'management' }
             $screen | Set-Content -Encoding utf8 (Join-Path $evidence "$($Case.id)-ui-$($Case.ui_sequence).txt")
             $snapshot = Read-Snapshot $Case.id 'ui-ready' $Case.count
             $manager = @($snapshot.processes | Where-Object { $_.executable_path -eq $binaries.product })
@@ -32,20 +54,24 @@ function Start-Manager {
 }
 
 function Get-AsdResourceUIFocus {
-    param([string]$Screen)
+    param([string]$Screen, [bool]$ConfirmedTerminal = $false)
     $rows = @($Screen -split "`r?`n" | Where-Object { $_.Trim().Length -gt 0 })
     if ($rows.Count -gt 0) {
         $footer = $rows[-1].Trim()
-        if ($footer -match '^管理模式(?:\s|·|$)') { return 'management' }
-        if ($footer -match '^(终端模式|滚动历史|滚动位置)(?:\s|·|$)') { return 'terminal' }
+        if ($footer -match '^Navigation(?::|\s|·|$)' -and $footer -match '(?:q|Quit)(?:\s|$)') { return 'management' }
+
     }
+    # Terminal footer is intentionally hidden. Only the isolated fixture's
+    # one-shot input ACK plus exclusive test control establishes this ownership.
+    if ($ConfirmedTerminal -and (Test-AsdResourceUIReady $Screen 1)) { return 'terminal' }
     throw 'Resource UI focus is unknown; no exit text was sent.'
 }
 
 function Stop-Manager {
     param([object]$Case)
     $screen = Invoke-Mux $Case @('capture-pane', '-t', $Case.ui_target, '-p') -Driver
-    $before = Get-AsdResourceUIFocus $screen
+    Assert-AsdResourceWindow $Case.ui_window
+    $before = Get-AsdResourceUIFocus $screen ($Case.ui_focus -eq 'terminal')
     if ($before -eq 'terminal') {
         $null = Invoke-Mux $Case @('send-keys', '-t', $Case.ui_target, 'F6') -Driver
         $wait = [Diagnostics.Stopwatch]::StartNew()
@@ -65,16 +91,25 @@ function Stop-Manager {
     if (-not $script:held[$key].process.WaitForExit(15000)) { throw 'TUI did not exit normally after management q.' }
     Write-Event 'ui-exited-after-q' @{ scenario = $Case.id; identity = $Case.ui_identity; exit_code = $script:held[$key].process.ExitCode }
     if ($script:held[$key].process.ExitCode -ne 0) { throw 'TUI exited with a failure status.' }
+    Assert-AsdResourceWindow $Case.ui_window 0
     $null = Invoke-Mux $Case @('kill-session', '-t', $Case.ui_name) -Driver
+    Wait-AsdResourceWindowClosed $Case.ui_window
+    Write-Event 'ui-window-closed-normally' $Case.ui_window.identity
+    $Case.ui_focus = $null
     $Case.ui_target = $null
 }
 
 function Test-AsdResourceUIReady {
     param([string]$Screen, [int]$Count)
-    if ($Screen -notmatch 'Agent Session Desk' -or $Screen -match '正在连接原终端|终端不可交互|只读：') { return $false }
-    try { $focus = Get-AsdResourceUIFocus $Screen } catch { return $false }
-    if ($Count -eq 0) { return $focus -eq 'management' }
-    return $focus -eq 'terminal' -and $Screen -match 'session-00'
+    if ($Screen -match '(?i)Connecting to (?:the )?original terminal|Terminal not interactive|Reconnecting.*read-only|Connection failed') { return $false }
+    if ($Count -eq 0) {
+        if ($Screen -notmatch 'No open views') { return $false }
+        try { return (Get-AsdResourceUIFocus $Screen) -eq 'management' } catch { return $false }
+    }
+    # Text is only a preliminary screen check; Start-Manager additionally
+    # requires the real HWND binding and exactly one downstream fixture ACK.
+    return $Screen -match 'session-00'
+
 }
 
 function Confirm-AsdResourceTabInput {

@@ -76,9 +76,10 @@ class ResourceStatisticsTests(unittest.TestCase):
             process(4, 3, role="console_aux"), process(5, 2, owner="product_manager", role="console_aux"),
             process(6, 7, owner="managed_fixture"), process(7, 100, owner="direct_fixture"),
             process(8, 1000, owner="measurement_driver"), process(9, 2000, owner="sampler"),
+            process(10, 4000, owner="measurement_terminal"),
         ]
         result = resource.summarize(summary(1), [sample(0, rows)])
-        for name, expected in (("product_total", 40), ("managed_total", 47), ("backend_total", 28), ("measurement_driver", 1000), ("sampler", 2000)):
+        for name, expected in (("product_total", 40), ("managed_total", 47), ("backend_total", 28), ("measurement_driver", 5000), ("sampler", 2000)):
             self.assertEqual(group(result, name)["metrics"]["private_bytes"]["observed_sum"]["max"], expected, name)
         details = result["phases"][0]["role_owner_groups"]
         auxiliary = next(row for row in details if row["role"] == "console_aux" and row["owner_roles"] == ["backend_server"])

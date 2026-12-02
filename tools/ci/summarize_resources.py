@@ -33,7 +33,7 @@ GROUPS = (
     ("managed_fixture", "托管夹具及其后代", {"managed_fixture"}),
     ("managed_total", "托管总计（产品＋托管夹具）", PRODUCT_OWNERS | {"managed_fixture"}),
     ("direct_fixture", "直接运行夹具及其后代", {"direct_fixture"}),
-    ("measurement_driver", "测量用终端驱动", {"measurement_driver"}),
+    ("measurement_driver", "测量用终端驱动", {"measurement_driver", "measurement_terminal"}),
     ("sampler", "采集器及其后代", {"sampler"}),
 )
 

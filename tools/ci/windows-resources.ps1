@@ -10,7 +10,7 @@ param(
 )
 
 # A bounded, native Windows baseline, not the 15-minute/long-soak catalog tests.
-# The normal TUI runs inside a separate measurement-only psmux ConPTY. Its
+# The normal TUI runs in an attached measurement psmux under pinned Terminal. Its
 # driver and sampler are reported separately, never silently charged to asd.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -19,6 +19,7 @@ if ($WarmupSeconds + $SampleSeconds -gt 20) { throw 'The 25-second fixture load 
 . (Join-Path $PSScriptRoot 'windows-process-metrics.ps1')
 . (Join-Path $PSScriptRoot 'windows-resource-process.ps1')
 . (Join-Path $PSScriptRoot 'windows-resource-ui.ps1')
+. (Join-Path $PSScriptRoot 'windows-resource-window.ps1')
 . (Join-Path $PSScriptRoot 'windows-resource-driver.ps1')
 . (Join-Path $PSScriptRoot 'windows-fixture-journal.ps1')
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -53,6 +54,12 @@ $imageRoles = @{
     $binaries.product = 'product_manager'; $binaries.managed = 'managed_fixture'
     $binaries.direct = 'direct_fixture'
 }
+$terminalHost = python -B (Join-Path $PSScriptRoot 'prepare-resource-terminal.py') (Join-Path $experiment 'terminal')
+if ($LASTEXITCODE -ne 0) { throw 'Pinned isolated measurement Terminal preparation failed.' }
+$terminalHost = [string]$terminalHost
+$imageRoles[$terminalHost] = 'measurement_terminal'
+$hashes['terminal'] = (Get-FileHash $terminalHost -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($hashes.terminal -cne '337c583db0b4b53c726a851933e3d3df86c09e0d4812d14d68ad703e81293fc9') { throw 'Measurement Terminal image mismatch.' }
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $script:sampleIndex = 0
 $script:previousOwned = @()
@@ -305,12 +312,12 @@ function New-Case {
     $driver = Join-Path $root 'driver'
     New-Item -ItemType Directory -Force $data, $driver | Out-Null
     $config = Join-Path $driver 'driver.conf'
-    "set -g status off`nset -g history-limit 2000`nset-window-option -g remain-on-exit on`nset -g warm off`n" | Set-Content -Encoding utf8 $config
+    "set -g status off`nset -g allow-set-title on`nset -g set-titles off`nset -g set-titles-string `"#{pane_title}`"`nset -g history-limit 2000`nset-window-option -g remain-on-exit on`nset -g warm off`n" | Set-Content -Encoding utf8 $config
     return [pscustomobject]@{
         id = $id; mode = $Mode; count = $Count; namespace = $ns; runtime = $runtime; data = $data
         config = (Join-Path $data 'psmux-m0.conf'); driver_data = $driver; driver_config = $config
         driver_namespace = ('driver-' + $ns); sessions = @(); fixtures = @(); selected_session = $null
-        ui_sequence = 0; ui_name = $null; ui_target = $null; ui_identity = $null
+        ui_sequence = 0; ui_name = $null; ui_target = $null; ui_identity = $null; ui_focus = $null; ui_window = $null
     }
 }
 
@@ -415,6 +422,7 @@ try {
         Write-Event 'measurement-host-changed' @{ message = $_.Exception.Message }
         if ($null -eq $failure) { $failure = 'Measurement host files changed during execution.' }
     }
+    if ((Get-FileHash $terminalHost -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hashes.terminal) { $failure = 'Measurement Terminal image changed during sampling.' }
     # Failure-only backstop. Normal cleanup above is measured separately. Hold
     # and verify exact owned images; never kill by name, wildcard or PID alone.
     try { $null = Read-Snapshot 'experiment' 'final' 0 } catch {
@@ -448,7 +456,7 @@ try {
         logical_processors = [Environment]::ProcessorCount; powershell = $PSVersionTable.PSVersion.ToString(); binary_sha256 = $hashes
         warmup_seconds = $WarmupSeconds; sample_seconds = $SampleSeconds; target_interval_ms = 1000
         load = @{ lines_per_second = 100; line_bytes = 256; duration_ms = 25000; output_only_stdout = $true }
-        terminal = @{ width = 120; height = 32; history_limit = 2000; host = 'separate measurement-only psmux ConPTY'; interactive_windows_terminal = $false }
+        terminal = @{ width = 120; height = 32; history_limit = 2000; host = 'isolated official Terminal + attached measurement psmux ConPTY'; interactive_windows_terminal = $false }
         measurement_driver_host = $driverHost
         scenarios = $scenarioRecords; phases = $script:phases.ToArray(); cleanup = $script:cleanup.ToArray()
         limitations = @(

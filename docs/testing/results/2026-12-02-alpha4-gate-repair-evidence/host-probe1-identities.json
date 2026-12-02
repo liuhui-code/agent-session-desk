@@ -1,0 +1,23 @@
+[
+  {
+    "ProcessId": 1028,
+    "ParentProcessId": 7240,
+    "CreationDate": "2026-12-02T09:18:03.455137+00:00",
+    "ExecutablePath": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\gate-terminal\\host\\WindowsTerminal.exe",
+    "CommandLine": "\"D:\\a\\agent-session-desk\\agent-session-desk\\build\\gate-terminal\\host\\WindowsTerminal.exe\" --window new new-tab --profile {a81a7af0-f002-4a1e-982a-202611280002} --title \"ASD Workbench e9e3846cf09247bb82690f8485c71b6b\" --useApplicationTitle -- D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe -L asd-gate-e9e3846cf092 -f D:\\a\\agent-session-desk\\agent-session-desk\\build\\gate-probe\\runtime\\driver.conf new-session -s ui -x 120 -y 32 -- D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-windows-native.exe --backend D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe --runtime-dir D:\\a\\agent-session-desk\\agent-session-desk\\build\\gate-probe\\runtime\\backend --namespace asd-gate-e9e3846cf092 --inside-terminal --window-token e9e3846cf09247bb82690f8485c71b6b"
+  },
+  {
+    "ProcessId": 3828,
+    "ParentProcessId": 1028,
+    "CreationDate": "2026-12-02T09:18:03.709689+00:00",
+    "ExecutablePath": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe",
+    "CommandLine": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe -L asd-gate-e9e3846cf092 -f D:\\a\\agent-session-desk\\agent-session-desk\\build\\gate-probe\\runtime\\driver.conf new-session -s ui -x 120 -y 32 -- D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-windows-native.exe --backend D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe --runtime-dir D:\\a\\agent-session-desk\\agent-session-desk\\build\\gate-probe\\runtime\\backend --namespace asd-gate-e9e3846cf092 --inside-terminal --window-token e9e3846cf09247bb82690f8485c71b6b"
+  },
+  {
+    "ProcessId": 7088,
+    "ParentProcessId": 3828,
+    "CreationDate": "2026-12-02T09:18:03.744294+00:00",
+    "ExecutablePath": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe",
+    "CommandLine": "\"D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe\" server -s ui -L asd-gate-e9e3846cf092 -x 120 -y 32 -- D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-windows-native.exe --backend D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe --runtime-dir D:\\a\\agent-session-desk\\agent-session-desk\\build\\gate-probe\\runtime\\backend --namespace asd-gate-e9e3846cf092 --inside-terminal --window-token e9e3846cf09247bb82690f8485c71b6b"
+  }
+]

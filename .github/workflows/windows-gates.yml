@@ -6,7 +6,7 @@ permissions:
 jobs:
   probe:
     runs-on: windows-2025
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         shell: pwsh
@@ -18,14 +18,19 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Probe the real workspace in an isolated owned Terminal
+      - name: Verify repaired native contracts and full resource scenarios
         run: |
           go build -trimpath -buildvcs=true -o build/asd-windows-native.exe ./cmd/asd
           if ($LASTEXITCODE -ne 0) { throw 'Product build failed' }
           $psmux = ./tools/ci/install-psmux.ps1
-          $terminal = python -B tools/ci/prepare-resource-terminal.py build/gate-terminal
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned Terminal preparation failed' }
-          ./tools/ci/probe-resource-startup.ps1 -PsmuxBinary $psmux -TerminalBinary $terminal
+          go build -trimpath -buildvcs=true -o build/asd-fixture-windows-native.exe ./cmd/asd-fixture
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture build failed' }
+          ./tools/ci/test-windows-resource-ui.ps1
+          go test -race -count=1 -v -run 'Test(OpenHeld|ConcurrentOpen|SaveHeld|ConcurrentConnections|V11DeletionMigration)' ./internal/store
+          if ($LASTEXITCODE -ne 0) { throw 'Initialization contention regression failed' }
+          ./tools/ci/windows-resources.ps1 -PsmuxBinary $psmux -EvidenceDirectory build/gate-probe/resources
+          python -B tools/ci/summarize_resources.py build/gate-probe/resources
+          if ($LASTEXITCODE -ne 0) { throw 'Resource analysis failed' }
       - name: Preserve probe evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
