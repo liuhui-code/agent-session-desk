@@ -1,0 +1,14 @@
+test_changed_payload_is_rejected_before_execution (test_verify_portable.PortableManifestTests) ... FAIL
+
+======================================================================
+FAIL: test_changed_payload_is_rejected_before_execution (test_verify_portable.PortableManifestTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/liuhui/Documents/code/agent-session-desk/tools/release/test_verify_portable.py", line 19, in test_changed_payload_is_rejected_before_execution
+    verify_manifest(root)
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)

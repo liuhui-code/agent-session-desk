@@ -1,4 +1,8 @@
-# Windows 便携预发布（Alpha 3）
+# Windows 便携预发布（Alpha 4）
+
+Alpha 4 的 metadata 为 **v12**，Alpha 3 为 v11，UI 偏好仍为 v7，快捷键／启动／恢复等格式保持 v1。旧 Alpha 3 的 `update download/apply` 不支持跨状态格式升级，不能将两个版本的 exe 直接互换或用旧程序回退已经迁移的数据库。首次体验请完整解压到新目录，保留原安装和有效元数据备份；没有自动搬迁旧 data／后台会话。明确迁移旧数据前，须核对原 backend/runtime/namespace/state 作用域，并使用 `metadata backup/check/restore` 的显式流程；不要手改数据库版本、清库或覆盖项目／Agent 历史。
+
+此版新增审阅后删除本应用 Session、终端 Shift+Tab／通用逻辑键转发、Markdown 明确链接目标命中、流异常分型及 TUI 绘制／复制拖选减压。删除默认取消并显示对象／影响；原应用历史保留只读，不删项目文件或 Agent 自己的历史。Ctrl+C、Agent 退出后冻结与 Windows Terminal 宿主滚动条仍需现场验证，不能据本地／CI 结果宣称已现场修复。
 
 完整解压新 ZIP 到一个可写的新目录，双击 **Start.cmd**。包内已附独立 Windows Terminal 与固定终端后台，不需要 WSL、Go、PowerShell 7 或单独安装 psmux；本轮实际环境和限制以发行验证报告为准。不要覆盖正在使用的旧安装目录。
 

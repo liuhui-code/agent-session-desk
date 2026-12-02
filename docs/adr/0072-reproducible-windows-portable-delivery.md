@@ -25,3 +25,5 @@ ZIP 与独立 exe／asd-update.json／manifest／SHA256SUMS 共用同一程序�
 Context7 已核对 [Terminal portable settings 实现](https://github.com/microsoft/terminal/blob/v1.25.3131.0/src/cascadia/TerminalSettingsModel/FileUtils.cpp)、defaultProfile／new-tab profile；[官方外观设置](https://learn.microsoft.com/en-us/windows/terminal/customize-settings/appearance)规定 language。GitHub 官方固定 [Terminal 发行](https://github.com/microsoft/terminal/releases/tag/v1.25.3131.0)资产 digest 与实际下载哈希一致；许可原文保留在 third_party/windows-terminal/LICENSE。原创整体许可、完整依赖审计、全新无开发工具 Windows／其他版本、真实 Agent、完整资源与发布接受仍开放。
 
 2026-11-28 用户明确授权 push 与公开可用版本；本轮沿用既定打包／固定依赖合同，重建包含 ADR-0074/0075/0076 的 Alpha 2，替换原未公开草稿附件。构建、实机、公开下载和在线更新分别留证，见[正式发布报告](../testing/results/2026-11-28-alpha2-public-release.md)；不提升稳定版或完整兼容接受。
+
+2026-12-02 Alpha 4 准备：Windows 日常机离线，增加手动、完整 revision 绑定的 hosted Windows 候选构建，不连接日常机。实际 Windows exe 生成合同，固定 launcher 同源；旧 Alpha 3 runtime／许可／源码仅在摘要和实际模块集合匹配后复用。隔离 CLI fixture 验证 v11→v12、保留备份和旧版／仅程序跨格式拒绝，不代替桌面首开或有数据接受。workflow 只产 artifact，不创建 Release；现有 Verify／资源失败仍阻止本轮公开，不能通过新 workflow 绕过。版本、日志和实际结果见[准备记录](../testing/results/2026-12-02-alpha4-public-release.md)。

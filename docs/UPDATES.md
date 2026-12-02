@@ -1,6 +1,6 @@
 # 便携版更新与程序回退
 
-main 的[会话逻辑删除](SESSION_DELETION.md)将 metadata 升为 v12，当前公开 Alpha 3 为 v11。仅程序更新必须同格式，不能用上述旧包回退已迁移的数据库；应保留有效旧备份和原安装，关闭旧 UI 后再使用新构建。此切片尚未发布，不把修改 user_version 或清库当成迁移方式。
+Alpha 4 候选的[会话逻辑删除](SESSION_DELETION.md)将 metadata 升为 v12，Alpha 3 为 v11。仅程序更新必须同格式，Alpha 3 的更新器会拒绝 Alpha 4，不能用旧包回退已迁移的数据库；应保留有效旧备份和原安装，关闭旧 UI 后再按明确作用域使用新构建。不把修改 user_version、清库或解压新包当成自动迁移方式。公开状态以实际 Release 为准。
 
 [Alpha 3](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3)已公开，完整 ZIP 的 Start.cmd 默认 Anya。仅程序更新可获得角色功能，但不替换旧启动入口；正常退出 UI 后，原入口显式传入 `--pet --pet-style anya` 才按该角色启动。[本轮验证](testing/results/2026-11-29-alpha3-public-release.md)不关闭既有 Windows 公网下载超时 STAB-012。
 
@@ -73,4 +73,4 @@ intent 存在时不再 apply／rollback。repair 只核对旧／新入口完整�
 
 只允许 GitHub 的本仓库下载入口及明确的 GitHub 资产 CDN HTTPS 重定向，不附带账户、凭据或本地会话内容；超过三跳拒绝。规范 JSON 拒绝重复键、大小写别名、未知字段及不合法 typed 值。旧发布不会被补造更新声明，也不因本功能实现而获得完整 Windows／签名／许可／发布接受。
 
-main 的 v12 删除切片尚未发布，不能与 Alpha 3 的 v11 作仅程序互换；勿手改更新合同或数据库版本绕过校验。
+Alpha 4 的 v12 与 Alpha 3 的 v11 不能仅程序互换；勿手改更新合同或数据库版本绕过校验。恢复旧备份应另选显式目标并验证，不自动覆盖新数据；metadata 迁移不会恢复 Agent 对话历史，也不会自动接管不同 runtime 路径的存活后台。

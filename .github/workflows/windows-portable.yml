@@ -1,0 +1,110 @@
+name: Verify Windows portable release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Unoccupied Alpha release tag (does not publish)
+        required: true
+        type: string
+      expected_revision:
+        description: Exact pushed commit to build
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      ASD_RELEASE_TAG: ${{ inputs.tag }}
+      ASD_EXPECTED_REVISION: ${{ inputs.expected_revision }}
+      GOFLAGS: -mod=readonly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Check exact source and tag
+        run: |
+          if ($env:ASD_RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+-alpha\.\d+$') { throw 'Explicit Alpha tag required' }
+          $revision = (& git rev-parse HEAD).Trim()
+          if ($revision -cne $env:ASD_EXPECTED_REVISION) { throw 'Source moved; refusing a different revision' }
+          if (@(& git status --porcelain).Count -ne 0) { throw 'Clean checkout required' }
+          go mod verify
+          if ($LASTEXITCODE -ne 0) { throw 'Module verification failed' }
+          python -B -m unittest discover -s tools/release -p 'test_*.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Release tool tests failed' }
+      - name: Run existing native Windows gates
+        run: |
+          $psmux = ./tools/ci/install-psmux.ps1
+          ./tools/ci/windows.ps1 -PsmuxBinary $psmux -EvidenceDirectory build/portable-native
+      - name: Build clean product and fixed launcher
+        env:
+          CGO_ENABLED: '0'
+          GOOS: windows
+          GOARCH: amd64
+        run: |
+          New-Item -ItemType Directory -Force build/portable-input | Out-Null
+          go build -trimpath -buildvcs=true -o build/portable-input/asd-windows-amd64.exe ./cmd/asd
+          if ($LASTEXITCODE -ne 0) { throw 'Product build failed' }
+          go build -trimpath -buildvcs=true -o build/portable-input/asd-launch.exe ./cmd/asd-launch
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed' }
+          go version -m build/portable-input/asd-windows-amd64.exe | Set-Content -Encoding utf8 build/portable-input/build-info.txt
+          go version -m build/portable-input/asd-launch.exe | Set-Content -Encoding utf8 build/portable-input/launcher-build-info.txt
+          $version = (& ./build/portable-input/asd-windows-amd64.exe version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notlike "* $($env:ASD_RELEASE_TAG.Substring(1)) *" -or $version -match 'dirty') { throw 'Product version mismatch' }
+          & ./build/portable-input/asd-windows-amd64.exe update package --program ./build/portable-input/asd-windows-amd64.exe --tag $env:ASD_RELEASE_TAG --output ./build/portable-input/asd-update.json
+          if ($LASTEXITCODE -ne 0) { throw 'Native update contract generation failed' }
+      - name: Obtain unchanged verified distribution inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.0-alpha.3 --repo liuhui-code/agent-session-desk --pattern asd-windows-x64-0.1.0-alpha.3.zip --pattern psmux-source.zip --dir build/portable-input
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline download failed' }
+          $zip = 'build/portable-input/asd-windows-x64-0.1.0-alpha.3.zip'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'd783e051535eeb17c8bb1f8a97c8e51d519de553fece5c2739c94c111ee3d48d') { throw 'Alpha 3 baseline hash mismatch' }
+          if ((Get-FileHash build/portable-input/psmux-source.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne '536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767') { throw 'Source archive mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath build/portable-input/alpha3
+          Invoke-WebRequest -Uri 'https://github.com/microsoft/terminal/releases/download/v1.25.3131.0/Microsoft.WindowsTerminal_1.25.3131.0_x64.zip' -OutFile build/portable-input/terminal.zip
+          if ((Get-FileHash build/portable-input/terminal.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne '273d6f1502eca1b5bd95c43f5d4d7ec72cc503df340102f8659717e5bead3437') { throw 'Official Terminal archive mismatch' }
+      - name: Package and verify native CLI migration boundaries
+        run: |
+          python -B tools/release/package_windows.py --program build/portable-input/asd-windows-amd64.exe --launcher build/portable-input/asd-launch.exe --contract build/portable-input/asd-update.json --runtime build/portable-input/alpha3/terminal-runtime --licenses build/portable-input/alpha3/licenses --terminal-zip build/portable-input/terminal.zip --source-zip build/portable-input/psmux-source.zip --build-info build/portable-input/build-info.txt --launcher-build-info build/portable-input/launcher-build-info.txt --output build/portable-release
+          if ($LASTEXITCODE -ne 0) { throw 'Portable package validation failed' }
+          python -B tools/release/verify_portable.py --package build/portable-release/package --legacy build/portable-input/alpha3 --revision $env:ASD_EXPECTED_REVISION --tag $env:ASD_RELEASE_TAG --evidence build/portable-check
+          if ($LASTEXITCODE -ne 0) { throw 'Native portable CLI verification failed' }
+      - name: Upload six release candidate assets
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portable-${{ inputs.tag }}-${{ github.sha }}
+          path: |
+            build/portable-release/*.zip
+            build/portable-release/asd-windows-amd64.exe
+            build/portable-release/asd-update.json
+            build/portable-release/manifest.json
+            build/portable-release/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve native and packaging evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portable-evidence-${{ github.sha }}
+          path: |
+            build/portable-native/
+            build/portable-check/
+            build/portable-input/build-info.txt
+            build/portable-input/launcher-build-info.txt
+          if-no-files-found: warn
+          retention-days: 14

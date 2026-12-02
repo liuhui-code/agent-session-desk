@@ -8,6 +8,12 @@ import (
 	"testing"
 )
 
+func TestAlpha4BuildIdentity(t *testing.T) {
+	if Version != "0.1.0-alpha.4" || !strings.HasPrefix(Build(), Version) {
+		t.Fatalf("Alpha 4 release must identify its own version: %q", Build())
+	}
+}
+
 func TestCheck(t *testing.T) {
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`[{"tag_name":"v0.1.0","published_at":"2026-01-01T00:00:00Z"}]`))
