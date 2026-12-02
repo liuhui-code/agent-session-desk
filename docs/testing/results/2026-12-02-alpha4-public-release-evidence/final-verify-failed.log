@@ -1,0 +1,366 @@
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	﻿2026-12-02T08:27:35.1766955Z ##[group]Run ./tools/ci/test-windows-process-metrics.ps1 -EvidencePath build/ci-windows/process-metrics-graph-results.json
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1767854Z ^[[36;1m./tools/ci/test-windows-process-metrics.ps1 -EvidencePath build/ci-windows/process-metrics-graph-results.json^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1768478Z ^[[36;1m./tools/ci/test-windows-fixture-journal.ps1^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1768811Z ^[[36;1m./tools/ci/test-windows-resource-ui.ps1^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1769135Z ^[[36;1m./tools/ci/test-windows-resource-driver.ps1^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1769467Z ^[[36;1m$binary = ./tools/ci/install-psmux.ps1^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1769811Z ^[[36;1m./tools/ci/windows-resources.ps1 -PsmuxBinary $binary^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1832064Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1832435Z env:
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1832647Z   GOTOOLCHAIN: local
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.1832876Z ##[endgroup]
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8543299Z {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8543753Z   "schema_version": 1,
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8544342Z   "powershell": "7.6.10",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8545882Z   "host_platform": "Microsoft Windows 10.0.26100",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8546761Z   "helper_sha256": "8e58a9688d67905f0dc25660f573fd781caa2d2f6747ff9b52000fccd9bb07a5",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8548031Z   "fixture_sha256": "57566974b2805f8e4ffa0fb228102f881effd194a22b5b595593b4f7f7597f40",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8548610Z   "pure_graph_cases": 15,
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8548942Z   "path_key_cases": 54,
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8549337Z   "platform_guard_exercised": false,
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8549700Z   "passed": 69,
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8550511Z   "scope": "Pure synthetic process ownership and lexical Windows path equivalence; non-Windows guard where applicable. No Windows metrics executed.",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8551292Z   "cases": [
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8551575Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8552016Z       "name": "nearest_image_root_and_foreign_console_isolation",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8552494Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8552850Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8553153Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8553648Z       "name": "reused_parent_pid_created_after_child",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8554193Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8554535Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8554819Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8555271Z       "name": "absent_remembered_parent_cannot_own_new_child",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8555786Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8556095Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8556363Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8556731Z       "name": "exact_previous_child_survives_parent_exit",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8557159Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8557453Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8557705Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8558134Z       "name": "previous_pid_reuse_is_rejected",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8558528Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8558819Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8559060Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8559436Z       "name": "previous_image_change_is_rejected",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8559868Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8560188Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8560452Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8560842Z       "name": "explicit_identity_overrides_image_role",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8561295Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8561577Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8561834Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8562253Z       "name": "stale_explicit_root_does_not_override_current_image",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8562699Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8562988Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8563235Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8563603Z       "name": "same_image_explicit_direct_fixture_role",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8602601Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8603000Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8603224Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8603549Z       "name": "invalid_ancestry_cycle",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8603937Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8604223Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8604489Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8604842Z       "name": "same_timestamp_distinct_parent_child",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8607879Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8608177Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8608433Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8608895Z       "name": "previous_console_anchor_keeps_descendant_owner_role",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8609628Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8609844Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8610015Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8610253Z       "name": "empty_graph_keeps_array_shape",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8610543Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8610750Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8610927Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8611270Z       "name": "numeric_filetime_rejected",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8611576Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8611792Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8611978Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8612298Z       "name": "current_server_root_reclassifies_remembered_console",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8612641Z       "result": "pass"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8612860Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8613046Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8613306Z       "name": "observed_cim_extended_dos_conhost",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8613602Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8613848Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8614083Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8614469Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8614677Z       "name": "ordinary_dos_case_folding",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8614952Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8615189Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8615409Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8615590Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8615858Z       "name": "ordinary_forward_slash_compatibility",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8616155Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8616383Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8616613Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8616786Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8617057Z       "name": "extended_dos_unicode_and_internal_spaces",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8617383Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8617610Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8617826Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8618001Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8618253Z       "name": "extended_dos_dotfile_component",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8618538Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8618770Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8618990Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8619164Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8619425Z       "name": "extended_current_directory_segment",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8619716Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8619973Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8620191Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8620369Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8620628Z       "name": "extended_parent_directory_segment",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8620893Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8621130Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8621348Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8621527Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8621775Z       "name": "extended_empty_middle_component",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8622054Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8622289Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8622533Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8622717Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8622962Z       "name": "extended_empty_component_after_drive",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8623238Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8623464Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8623671Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8623853Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8624098Z       "name": "extended_trailing_empty_component",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8624400Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8624782Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8625012Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8625228Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8625488Z       "name": "extended_drive_only_empty_tail",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8625774Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8626022Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8626233Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8626425Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8626664Z       "name": "extended_file_trailing_dot",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8626926Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8627151Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8627987Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8628177Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8628431Z       "name": "extended_directory_trailing_dot",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8628748Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8628976Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8629238Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8629417Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8629822Z       "name": "extended_file_trailing_space",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8630108Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8630344Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8630560Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8630733Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8630978Z       "name": "extended_directory_trailing_space",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8631258Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8631509Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8631722Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8631896Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8632144Z       "name": "extended_forward_slash_at_drive",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8632415Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8632644Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8632859Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8633037Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8633288Z       "name": "extended_forward_slash_in_component",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8633684Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8633921Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8634161Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8634335Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8634568Z       "name": "extended_unc_not_mapped",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8634840Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8635037Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8635201Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8635329Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8635520Z       "name": "win32_device_prefix_not_mapped",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8635740Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8635918Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8636082Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8636205Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8636393Z       "name": "globalroot_device_not_mapped",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8636612Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8636793Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8636956Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8637083Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8637261Z       "name": "native_device_not_mapped",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8637474Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8637656Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8637818Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8637944Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8638143Z       "name": "nt_object_manager_prefix_not_mapped",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8638374Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8638550Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8638710Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8638836Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8639010Z       "name": "volume_guid_not_mapped",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8639219Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8639397Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8639557Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8639685Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8639885Z       "name": "extended_drive_relative_not_mapped",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8640123Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8640306Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8640466Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8640586Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8640831Z       "name": "ordinary_drive_relative_not_resolved",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8641085Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8641264Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8641429Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8641559Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8641772Z       "name": "ordinary_root_relative_not_resolved",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8642009Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8642201Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8642367Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8642495Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8642702Z       "name": "extended_nonletter_drive_not_mapped",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8642948Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8643138Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8643302Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8643428Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8643607Z       "name": "extended_ads_not_mapped",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8643909Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8644091Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8644267Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8644393Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8644613Z       "name": "extended_reserved_device_1",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8644938Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8645122Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8645289Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8645413Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8645593Z       "name": "extended_reserved_device_2",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8645808Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8645989Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8646152Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8646276Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8646455Z       "name": "extended_reserved_device_3",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8646664Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8646840Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8647007Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8647132Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8647316Z       "name": "extended_reserved_device_4",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8647532Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8647715Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8647875Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8648520Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8648697Z       "name": "extended_reserved_device_5",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8648910Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8649090Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8649252Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8649374Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8649549Z       "name": "extended_reserved_device_6",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8649921Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8650102Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8650263Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8650389Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8650562Z       "name": "extended_reserved_device_7",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8650769Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8650942Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8651102Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8651225Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8651400Z       "name": "extended_reserved_device_8",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8651612Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8651796Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8651960Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8652085Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8652265Z       "name": "extended_reserved_device_9",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8652472Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8652652Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8652815Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8652939Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8653133Z       "name": "extended_reserved_device_10",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8653351Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8653534Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8653695Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8653821Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8654006Z       "name": "extended_reserved_device_11",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8654228Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8654420Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8654586Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8654710Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8654899Z       "name": "extended_reserved_device_12",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8655113Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8655290Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8655457Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8655580Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8655761Z       "name": "extended_reserved_device_13",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8655981Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8656157Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8656319Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8656442Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8656621Z       "name": "extended_reserved_device_14",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8656828Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8656999Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8657155Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8657280Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8657457Z       "name": "extended_reserved_device_15",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8657670Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8657847Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8658096Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8658285Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8658616Z       "name": "extended_reserved_device_16",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8658887Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8659130Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8659365Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8659498Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8659708Z       "name": "extended_reserved_device_17",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8659966Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8660194Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8660409Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8660590Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8660829Z       "name": "extended_illegal_less_than",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8661120Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8661357Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8661578Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8661768Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8662045Z       "name": "extended_illegal_greater_than",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8662323Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8662558Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8662774Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8662962Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8663198Z       "name": "extended_illegal_quote",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8663470Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8663788Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8664004Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8664184Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8664407Z       "name": "extended_illegal_pipe",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8664708Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8665072Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8665296Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8665487Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8665729Z       "name": "extended_illegal_question",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8665996Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8666229Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8666442Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8666616Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8666846Z       "name": "extended_illegal_star",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8667115Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8667378Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8667596Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8667795Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8668020Z       "name": "extended_illegal_nul",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8668287Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8668529Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8668709Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8668884Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8669116Z       "name": "extended_illegal_tab",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8669375Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8669615Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8669965Z     },
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8670179Z     {
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8670426Z       "name": "extended_illegal_control_31",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8670700Z       "result": "pass",
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8670941Z       "category": "path_key"
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8671156Z     }
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8671341Z   ]
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.8671530Z }
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:35.9772488Z Journal sharing/partial record/UTF-8/corruption checks passed; native Windows sharing is exercised only on Windows.
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:36.0383763Z Resource UI stop routing and footer guards passed. Pure simulated driver only; no native counters or TUI executed.
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:36.0435625Z Resource UI ready contracts passed; fixture input acknowledgement is separately checked in native execution.
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:36.9989015Z Separate child processes confirmed default/inherited isolation and driver-only host selection. No ConPTY DLL was loaded by this test.
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:58.6974191Z Resource baseline failed: Normal Tab workspace did not become ready in its driver ConPTY.
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:59.0130246Z ^[[31;1mException: ^[[0mD:\a\agent-session-desk\agent-session-desk\tools\ci\windows-resources.ps1:466^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:59.0130833Z ^[[31;1m^[[0m^[[36;1mLine |^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:59.0131202Z ^[[31;1m^[[0m^[[36;1m^[[36;1m 466 | ^[[0m if ($null -ne $failure) { ^[[36;1mthrow $failure^[[0m }^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:59.0131755Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m     | ^[[31;1m                           ~~~~~~~~~~~~~~^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:59.0132636Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m^[[31;1m^[[31;1m^[[36;1m     | ^[[31;1mNormal Tab workspace did not become ready in its driver ConPTY.^[[0m
+Native contracts and resources (Windows Server 2025)	Measure short native Windows resource baseline	2026-12-02T08:27:59.0377351Z ##[error]Process completed with exit code 1.

@@ -1,5 +1,7 @@
 # Agent Session Desk
 
+Alpha 4 发布准备已推送；当前因 Windows 资源门禁和独立候选的并发 metadata 测试失败而受阻，尚未创建标签或 Release。公开可用版本仍为下方 Alpha 3；[门禁、日志与升级边界](docs/testing/results/2026-12-02-alpha4-public-release.md)分别记录，不以本地构建替代发布。
+
 main 新增[应用内会话删除](docs/SESSION_DELETION.md)，尚未发布：管理／历史列表 **Delete**，先预览对象与影响，默认取消；后台终端存在时明确“停止并删除”。保留项目文件、Agent 历史和本应用只读记录，重开不复活；metadata 升至 v12，不能和公开 Alpha 3 的 v11 仅程序互换。[实际验证与限制](docs/testing/results/2026-12-01-session-deletion.md)。
 
 main 另修复终端 Shift+Tab 的 BackTab 转发，尚未发布；Ctrl+C 差异继续定位，原生验证仍待完成。[验证与排查记录](docs/testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)。

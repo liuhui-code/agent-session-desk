@@ -1,0 +1,39 @@
+[
+  {
+    "Time": "2026-12-02T08:23:02.3858738Z",
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestConcurrentConnectionsKeepAllCommittedIdentities"
+  },
+  {
+    "Time": "2026-12-02T08:23:02.3858738Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestConcurrentConnectionsKeepAllCommittedIdentities",
+    "Output": "=== RUN   TestConcurrentConnectionsKeepAllCommittedIdentities\n",
+    "OutputType": "frame"
+  },
+  {
+    "Time": "2026-12-02T08:23:04.2414158Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestConcurrentConnectionsKeepAllCommittedIdentities",
+    "Output": "    concurrency_test.go:41: open metadata: database is locked (5) (SQLITE_BUSY)\n",
+    "OutputType": "error"
+  },
+  {
+    "Time": "2026-12-02T08:23:04.2420119Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestConcurrentConnectionsKeepAllCommittedIdentities",
+    "Output": "--- FAIL: TestConcurrentConnectionsKeepAllCommittedIdentities (1.86s)\n",
+    "OutputType": "frame"
+  },
+  {
+    "Time": "2026-12-02T08:23:04.2420119Z",
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestConcurrentConnectionsKeepAllCommittedIdentities",
+    "Elapsed": 1.86
+  }
+]

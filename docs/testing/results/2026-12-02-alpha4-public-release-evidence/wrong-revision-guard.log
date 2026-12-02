@@ -1,0 +1,22 @@
+portable	Check exact source and tag	﻿2026-12-02T08:20:15.8510064Z ##[group]Run if ($env:ASD_RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+-alpha\.\d+$') { throw 'Explicit Alpha tag required' }
+portable	Check exact source and tag	2026-12-02T08:20:15.8510599Z ^[[36;1mif ($env:ASD_RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+-alpha\.\d+$') { throw 'Explicit Alpha tag required' }^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:15.8511050Z ^[[36;1m$revision = (& git rev-parse HEAD).Trim()^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:15.8511374Z ^[[36;1mif ($revision -cne $env:ASD_EXPECTED_REVISION) { throw 'Source moved; refusing a different revision' }^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:15.8511737Z ^[[36;1mif (@(& git status --porcelain).Count -ne 0) { throw 'Clean checkout required' }^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:15.8511979Z ^[[36;1mgo mod verify^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:15.8512177Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Module verification failed' }^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:15.8512452Z ^[[36;1mpython -B -m unittest discover -s tools/release -p 'test_*.py' -v^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:15.8512712Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Release tool tests failed' }^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:15.9062062Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+portable	Check exact source and tag	2026-12-02T08:20:15.9062308Z env:
+portable	Check exact source and tag	2026-12-02T08:20:15.9062437Z   ASD_RELEASE_TAG: v0.1.0-alpha.4
+portable	Check exact source and tag	2026-12-02T08:20:15.9062631Z   ASD_EXPECTED_REVISION: f87ab138a041451db2adb12345678901234567890
+portable	Check exact source and tag	2026-12-02T08:20:15.9062832Z   GOFLAGS: -mod=readonly
+portable	Check exact source and tag	2026-12-02T08:20:15.9062965Z   GOTOOLCHAIN: local
+portable	Check exact source and tag	2026-12-02T08:20:15.9063086Z ##[endgroup]
+portable	Check exact source and tag	2026-12-02T08:20:16.3006427Z ^[[31;1mException: ^[[0mD:\a\_temp\62ec20fc-6b91-4f38-83b4-522286e26da3.ps1:4^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:16.3007002Z ^[[31;1m^[[0m^[[36;1mLine |^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:16.3007538Z ^[[31;1m^[[0m^[[36;1m^[[36;1m   4 | ^[[0m … TED_REVISION) { ^[[36;1mthrow 'Source moved; refusing a different revision'^[[0m }^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:16.3008295Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m     | ^[[31;1m                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:16.3008908Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m^[[31;1m^[[31;1m^[[36;1m     | ^[[31;1mSource moved; refusing a different revision^[[0m
+portable	Check exact source and tag	2026-12-02T08:20:16.3421550Z ##[error]Process completed with exit code 1.

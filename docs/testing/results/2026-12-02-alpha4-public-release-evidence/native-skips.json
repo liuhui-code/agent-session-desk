@@ -1,0 +1,562 @@
+[
+  {
+    "Time": "2026-12-02T08:21:09.052038Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/appearance",
+    "Test": "TestWindowsAppearanceIsolatedKeyNotificationsAndCleanup",
+    "Output": "    system_windows_test.go:20: opt-in isolated native registry test\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:09.052038Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/appearance",
+    "Test": "TestWindowsAppearanceIsolatedKeyNotificationsAndCleanup",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:09.4929342Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestRecoveryNativeFixtureProcess",
+    "Output": "    agent_recovery_windows_test.go:36: child only\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:09.4929342Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestRecoveryNativeFixtureProcess",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:09.4929342Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestWindowsNativeRecoveryCLI",
+    "Output": "    agent_recovery_windows_test.go:118: explicit isolated native recovery environment required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:09.4929342Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestWindowsNativeRecoveryCLI",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:09.4929342Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestWindowsNativeRecoveryUIBridge",
+    "Output": "    agent_recovery_windows_test.go:118: explicit isolated native recovery environment required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:09.4929342Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestWindowsNativeRecoveryUIBridge",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:09.9870835Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestWindowsPortableCLIUsesPackagedStateWithoutFlags",
+    "Output": "    portable_launch_windows_test.go:16: explicit isolated native product and bundle required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:09.9870835Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestWindowsPortableCLIUsesPackagedStateWithoutFlags",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:09.9880543Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestNativeUpdateCrashProcess",
+    "Output": "    portable_update_windows_test.go:66: child only\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:09.9880543Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestNativeUpdateCrashProcess",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:09.9880543Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestWindowsNativePortableUpdateRollbackAndKilledTransaction",
+    "Output": "    portable_update_windows_test.go:89: explicit isolated native update environment required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:09.9880543Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "Test": "TestWindowsNativePortableUpdateRollbackAndKilledTransaction",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:10.3974661Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsTerminalBundleInputHistoryAndReconnect",
+    "Output": "    bundle_flow_windows_test.go:26: requires a pinned bundle and explicit PowerShell 7 executable\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:10.3974661Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsTerminalBundleInputHistoryAndReconnect",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:10.3974661Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsTerminalBundleRejectsSystemHostedExistingRun",
+    "Output": "    bundle_windows_test.go:15: requires an explicitly prepared pinned terminal bundle\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:10.3974661Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsTerminalBundleRejectsSystemHostedExistingRun",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:10.6581288Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeMarkdownDirectory",
+    "Output": "    directory_windows_test.go:13: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:10.6581288Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeMarkdownDirectory",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:11.4105157Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/hotkey",
+    "Test": "TestNativeLifecycle",
+    "Output": "    hotkey_windows_test.go:14: explicit desktop\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:11.4105157Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/hotkey",
+    "Test": "TestNativeLifecycle",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:12.0079767Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/instance",
+    "Test": "TestInstanceInspectHelper",
+    "Output": "    inspect_helper_windows_test.go:17: test observer helper\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:12.0086185Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/instance",
+    "Test": "TestInstanceInspectHelper",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:12.1921655Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsNativeForegroundProbe",
+    "Output": "    foreground_windows_test.go:16: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:12.1921655Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsNativeForegroundProbe",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:12.1921655Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeLaunchLifecycle",
+    "Output": "    integration_windows_test.go:382: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:12.1921655Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeLaunchLifecycle",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:12.192678Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeIsolationAndRejectedLaunches",
+    "Output": "    integration_windows_test.go:458: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:12.192678Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeIsolationAndRejectedLaunches",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:12.192678Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeRapidExitRetainsScreen",
+    "Output": "    integration_windows_test.go:518: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:12.192678Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeRapidExitRetainsScreen",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:12.192678Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeMissingOriginalPaneNeverFallsBack",
+    "Output": "    integration_windows_test.go:540: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:12.192678Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeMissingOriginalPaneNeverFallsBack",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:12.192678Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeCLIProcessExitAndReconnect",
+    "Output": "    integration_windows_test.go:628: native Windows psmux integration is opt-in\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:12.192678Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeCLIProcessExitAndReconnect",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:13.1443881Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsNativeDiscoveryBeforeAndAfterPublication",
+    "Output": "    publication_windows_test.go:20: explicit pinned native bundle and fixture required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:13.1443881Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsNativeDiscoveryBeforeAndAfterPublication",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:13.5318926Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeAttentionSimulatedFaults/abrupt=false",
+    "Output": "    attention_simulated_windows_test.go:39: explicit private native bundle required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:13.5318926Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeAttentionSimulatedFaults/abrupt=false",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:13.5318926Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeAttentionSimulatedFaults/abrupt=true",
+    "Output": "    attention_simulated_windows_test.go:39: explicit private native bundle required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:13.5318926Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeAttentionSimulatedFaults/abrupt=true",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:14.064739Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/instance",
+    "Test": "TestInstanceProcessHelper",
+    "Output": "    recovery_windows_test.go:129: subprocess helper\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:14.064739Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/instance",
+    "Test": "TestInstanceProcessHelper",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:14.065203Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/pathsuggest",
+    "Test": "TestSymlinkParentTraversalUsesFilesystemMeaning",
+    "Output": "    boundaries_test.go:69: symlink privilege-dependent; Windows junction gate remains separate\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:14.065203Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/pathsuggest",
+    "Test": "TestSymlinkParentTraversalUsesFilesystemMeaning",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:14.1215509Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeRangeRead",
+    "Output": "    range_capture_windows_test.go:20: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:14.1215509Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeRangeRead",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:14.1215509Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsNativeSwitchLatencyProbe",
+    "Output": "    switch_latency_windows_test.go:18: explicit native fixture required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:14.1215509Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsNativeSwitchLatencyProbe",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:14.3682729Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeTerminalScreenInputResizeAndReconnect",
+    "Output": "    terminal_windows_test.go:19: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:14.3682729Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeTerminalScreenInputResizeAndReconnect",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:14.3682729Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeTerminalOrdinaryShellKeepsPromptAndDraft",
+    "Output": "    terminal_windows_test.go:94: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:14.3682729Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "Test": "TestWindowsPsmuxNativeTerminalOrdinaryShellKeepsPromptAndDraft",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:15.0658711Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/pet",
+    "Test": "TestWindowsIdleBlinkStillPaintsOpenAndClosedFrames",
+    "Output": "    blink_windows_test.go:18: explicit interactive desktop required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:15.0658711Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/pet",
+    "Test": "TestWindowsIdleBlinkStillPaintsOpenAndClosedFrames",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:15.715054Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/pet",
+    "Test": "TestWindowsLivePetExistingBlockingForm",
+    "Output": "    live_windows_test.go:57: explicit native bundle, fixture and CLI required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:15.715054Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/pet",
+    "Test": "TestWindowsLivePetExistingBlockingForm",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:16.0174751Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/pet",
+    "Test": "TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState",
+    "Output": "    style_interactive_windows_test.go:17: explicit interactive desktop required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:16.0174751Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/pet",
+    "Test": "TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:18.8661939Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeSimulatedAgentMessageContract",
+    "Output": "    messages_simulated_windows_test.go:29: explicit pinned bundle and fixture required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:18.8661939Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeSimulatedAgentMessageContract",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:20.5660296Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestWindowsAttentionCapacityFixtureHelper",
+    "Output": "    attention_fixture_windows_test.go:24: explicit private capacity fixture required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:20.5660296Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestWindowsAttentionCapacityFixtureHelper",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:20.6974421Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeActivityChangesAndSilence",
+    "Output": "    activity_windows_test.go:22: explicit native fixture required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:20.6974421Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeActivityChangesAndSilence",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:20.7186374Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeAttentionOriginalForm",
+    "Output": "    attention_windows_test.go:30: explicit pinned bundle, fixture and product required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:20.7186374Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeAttentionOriginalForm",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:20.8644153Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeDiagnosticsKeepOriginalClientAndExcludePrivateContent",
+    "Output": "    diagnostics_windows_test.go:24: explicit isolated native fixture required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:20.8644153Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeDiagnosticsKeepOriginalClientAndExcludePrivateContent",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:21.3121814Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeHeadlessMessagesWithoutUIAndWithoutResize",
+    "Output": "    messages_windows_test.go:26: explicit pinned bundle and shell required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:21.3121814Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeHeadlessMessagesWithoutUIAndWithoutResize",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:24.0084259Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeReplyTwoAgentProcesses",
+    "Output": "    replies_simulated_windows_test.go:192: explicit pinned bundle and newly built product required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:24.0084259Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeReplyTwoAgentProcesses",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:25.5969428Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeFiveSessionWarmCycle",
+    "Output": "    workspace_five_switch_windows_test.go:24: explicit isolated native fixture required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:25.5969428Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeFiveSessionWarmCycle",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:30.7507831Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeTaskClaimCompetitionAndCrash",
+    "Output": "    task_claims_simulated_windows_test.go:92: explicit pinned bundle, product and controlled CLI required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:30.7507831Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "Test": "TestWindowsNativeTaskClaimCompetitionAndCrash",
+    "Elapsed": 0
+  },
+  {
+    "Time": "2026-12-02T08:21:31.382035Z",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeWarmSessionSwitch",
+    "Output": "    workspace_switch_windows_test.go:22: explicit native fixture required\n"
+  },
+  {
+    "Time": "2026-12-02T08:21:31.382035Z",
+    "Action": "skip",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "Test": "TestWindowsNativeWarmSessionSwitch",
+    "Elapsed": 0
+  }
+]

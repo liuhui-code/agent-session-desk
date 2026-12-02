@@ -1,0 +1,65 @@
+{
+  "observed_utc": "2026-12-02T08:30:18.454487+00:00",
+  "authenticated": false,
+  "requests": [
+    {
+      "path": "commits/main",
+      "status": 200,
+      "body": {
+        "sha": "f87ab1364c20f2e752ea8807e8157039d408231d"
+      }
+    },
+    {
+      "path": "git/ref/tags/v0.1.0-alpha.4",
+      "status": 404,
+      "body": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/git/refs#get-a-reference",
+        "status": "404"
+      }
+    },
+    {
+      "path": "releases/tags/v0.1.0-alpha.4",
+      "status": 404,
+      "body": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name",
+        "status": "404"
+      }
+    },
+    {
+      "path": "releases?per_page=6",
+      "status": 200,
+      "body": [
+        {
+          "tag_name": "v0.1.0-alpha.3",
+          "draft": false,
+          "prerelease": true,
+          "published_at": "2026-11-29T04:21:34Z",
+          "html_url": "https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3"
+        },
+        {
+          "tag_name": "v0.1.0-alpha.2",
+          "draft": false,
+          "prerelease": true,
+          "published_at": "2026-11-28T15:47:18Z",
+          "html_url": "https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2"
+        },
+        {
+          "tag_name": "v0.1.0-alpha.1",
+          "draft": false,
+          "prerelease": true,
+          "published_at": "2026-11-25T02:58:24Z",
+          "html_url": "https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1"
+        },
+        {
+          "tag_name": "v0.0.0-m0-preview.1",
+          "draft": false,
+          "prerelease": true,
+          "published_at": "2026-11-21T14:28:58Z",
+          "html_url": "https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.0.0-m0-preview.1"
+        }
+      ]
+    }
+  ]
+}

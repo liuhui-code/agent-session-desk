@@ -10,4 +10,4 @@ Windows x64 实验性预发布候选，当前尚未公开。
 
 重要升级边界：本版 metadata v12，Alpha 3 为 v11；UI 偏好仍 v7，启动／快捷键／恢复格式仍 v1。旧 Alpha 3 的同格式程序更新会拒绝本版，不要直接互换 exe 或用旧程序打开已迁移数据库。完整包不自动搬迁旧 data／Run／Agent 对话；保留原安装和有效备份，在明确 backend/runtime/namespace/state 作用域后使用显式 metadata backup/check/restore。不要手改数据库版本或清库。
 
-验证状态和来源提交须在候选实际构建、门禁及发布核验后填写。Windows 日常测试机离线；不以交叉编译、模型或 hosted runner 的 CLI 测试替代 Windows Terminal 实体键鼠、真实 Agent、Start.cmd 工作台与长期资源验收。现有 STAB-011 资源门禁失败未关闭；未通过时不公开本轮 Release。未签名，整体发行接受仍开放。
+源码／版本准备提交：f87ab1364c20f2e752ea8807e8157039d408231d。最终 Verify 46840269977 的 Linux 与 Windows 原生阶段通过，资源阶段失败，整体 failure；独立 portable 候选 46840352325 在并发 store.Open 测试得到 SQLITE_BUSY，未进入构建／打包／真实旧版迁移验证，也没有公开附件。当前说明仅为待发布内容，Alpha 4 标签／Release 未创建。Windows 日常测试机离线；不以交叉编译、模型或 hosted runner 的 CLI 测试替代 Windows Terminal 实体键鼠、真实 Agent、Start.cmd 工作台与长期资源验收。现有 STAB-011 资源门禁失败未关闭；未通过时不公开本轮 Release。未签名，整体发行接受仍开放。

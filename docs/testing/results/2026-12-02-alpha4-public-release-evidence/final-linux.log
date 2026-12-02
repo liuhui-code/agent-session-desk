@@ -1,0 +1,330 @@
+﻿2026-12-02T08:19:51.3341870Z Current runner version: '2.338.2'
+2026-12-02T08:19:51.3359752Z ##[group]Runner Image Provisioner
+2026-12-02T08:19:51.3360445Z Hosted Compute Agent
+2026-12-02T08:19:51.3360857Z Version: 20261111.635
+2026-12-02T08:19:51.3361331Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T08:19:51.3361852Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T08:19:51.3362380Z Worker ID: {33493890-c4eb-42ae-8564-046c903e5e76}
+2026-12-02T08:19:51.3362914Z Region: us-east-1
+2026-12-02T08:19:51.3363300Z Cloud: AWS
+2026-12-02T08:19:51.3363703Z ##[endgroup]
+2026-12-02T08:19:51.3364720Z ##[group]Operating System
+2026-12-02T08:19:51.3365409Z Ubuntu
+2026-12-02T08:19:51.3365870Z 24.04.5
+2026-12-02T08:19:51.3366224Z LTS
+2026-12-02T08:19:51.3366573Z ##[endgroup]
+2026-12-02T08:19:51.3366977Z ##[group]Runner Image
+2026-12-02T08:19:51.3367405Z Image: ubuntu-24.04
+2026-12-02T08:19:51.3367812Z Version: 20261122.23.1
+2026-12-02T08:19:51.3368735Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-02T08:19:51.3369833Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-02T08:19:51.3370529Z ##[endgroup]
+2026-12-02T08:19:51.3371363Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T08:19:51.3373151Z Contents: read
+2026-12-02T08:19:51.3373766Z Metadata: read
+2026-12-02T08:19:51.3374152Z ##[endgroup]
+2026-12-02T08:19:51.3376001Z Secret source: Actions
+2026-12-02T08:19:51.3376741Z Cache mode: write
+2026-12-02T08:19:51.3377360Z Prepare workflow directory
+2026-12-02T08:19:51.3606604Z Prepare all required actions
+2026-12-02T08:19:51.3642436Z Getting action download info
+2026-12-02T08:19:51.6381103Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-02T08:19:53.2990654Z Download action repository 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5' (SHA:d8cbb8045d7f43706b9177cceb36c1f91a6644d5)
+2026-12-02T08:19:53.5532996Z Complete job name: Go checks (Linux)
+2026-12-02T08:19:53.6195448Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-02T08:19:53.6196512Z with:
+2026-12-02T08:19:53.6196943Z   persist-credentials: false
+2026-12-02T08:19:53.6197478Z   repository: liuhui-code/agent-session-desk
+2026-12-02T08:19:53.6200632Z   token: ***
+2026-12-02T08:19:53.6201067Z   ssh-strict: true
+2026-12-02T08:19:53.6201503Z   ssh-user: git
+2026-12-02T08:19:53.6202097Z   clean: true
+2026-12-02T08:19:53.6202537Z   sparse-checkout-cone-mode: true
+2026-12-02T08:19:53.6203030Z   fetch-depth: 1
+2026-12-02T08:19:53.6203446Z   fetch-tags: false
+2026-12-02T08:19:53.6203889Z   show-progress: true
+2026-12-02T08:19:53.6204386Z   lfs: false
+2026-12-02T08:19:53.6204799Z   submodules: false
+2026-12-02T08:19:53.6205474Z   set-safe-directory: true
+2026-12-02T08:19:53.6205959Z   allow-unsafe-pr-checkout: false
+2026-12-02T08:19:53.6206660Z ##[endgroup]
+2026-12-02T08:19:56.3805987Z Syncing repository: liuhui-code/agent-session-desk
+2026-12-02T08:19:56.3807641Z ##[group]Getting Git version info
+2026-12-02T08:19:56.3808142Z Working directory is '/home/runner/work/agent-session-desk/agent-session-desk'
+2026-12-02T08:19:56.3808823Z [command]/usr/bin/git version
+2026-12-02T08:19:56.7016733Z git version 2.56.1
+2026-12-02T08:19:56.7032742Z ##[endgroup]
+2026-12-02T08:19:56.7041469Z Temporarily overriding HOME='/home/runner/work/_temp/717f9173-2dfd-40f0-a3e7-988809a4d127' before making global git config changes
+2026-12-02T08:19:56.7042267Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T08:19:56.7045314Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/agent-session-desk/agent-session-desk
+2026-12-02T08:19:56.7461314Z Deleting the contents of '/home/runner/work/agent-session-desk/agent-session-desk'
+2026-12-02T08:19:56.7463345Z ##[group]Determining repository object format
+2026-12-02T08:19:56.7464268Z ##[endgroup]
+2026-12-02T08:19:56.7464677Z ##[group]Initializing the repository
+2026-12-02T08:19:56.7469808Z [command]/usr/bin/git init /home/runner/work/agent-session-desk/agent-session-desk
+2026-12-02T08:19:56.7616333Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T08:19:56.7616899Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T08:19:56.7617359Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T08:19:56.7617734Z hint: call:
+2026-12-02T08:19:56.7617948Z hint:
+2026-12-02T08:19:56.7618223Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T08:19:56.7618536Z hint:
+2026-12-02T08:19:56.7618886Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T08:19:56.7619318Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T08:19:56.7619650Z hint:
+2026-12-02T08:19:56.7619922Z hint: 	git branch -m <name>
+2026-12-02T08:19:56.7620182Z hint:
+2026-12-02T08:19:56.7620521Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T08:19:56.7628250Z Initialized empty Git repository in /home/runner/work/agent-session-desk/agent-session-desk/.git/
+2026-12-02T08:19:56.7641171Z [command]/usr/bin/git remote add origin https://github.com/liuhui-code/agent-session-desk
+2026-12-02T08:19:56.7681757Z ##[endgroup]
+2026-12-02T08:19:56.7682180Z ##[group]Disabling automatic garbage collection
+2026-12-02T08:19:56.7683735Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T08:19:56.7707146Z ##[endgroup]
+2026-12-02T08:19:56.7707740Z ##[group]Setting up auth
+2026-12-02T08:19:56.7708141Z Removing SSH command configuration
+2026-12-02T08:19:56.7711268Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T08:19:56.7740675Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T08:19:57.2103987Z Removing HTTP extra header
+2026-12-02T08:19:57.2110275Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T08:19:57.2136149Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T08:19:57.2284252Z Removing includeIf entries pointing to credentials config files
+2026-12-02T08:19:57.2289614Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T08:19:57.2320675Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T08:19:57.2484398Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T08:19:57.2503190Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/agent-session-desk/agent-session-desk/.git.path /home/runner/work/_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config
+2026-12-02T08:19:57.2526284Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/agent-session-desk/agent-session-desk/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config
+2026-12-02T08:19:57.2547875Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config
+2026-12-02T08:19:57.2569019Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config
+2026-12-02T08:19:57.2588213Z ##[endgroup]
+2026-12-02T08:19:57.2588674Z ##[group]Fetching the repository
+2026-12-02T08:19:57.2592963Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f87ab1364c20f2e752ea8807e8157039d408231d:refs/remotes/origin/main
+2026-12-02T08:19:58.9094347Z From https://github.com/liuhui-code/agent-session-desk
+2026-12-02T08:19:58.9095183Z  * [new ref]         f87ab1364c20f2e752ea8807e8157039d408231d -> origin/main
+2026-12-02T08:19:58.9110265Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-02T08:19:58.9139857Z   origin/main
+2026-12-02T08:19:58.9166286Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-02T08:19:58.9166813Z f87ab1364c20f2e752ea8807e8157039d408231d
+2026-12-02T08:19:58.9168073Z ##[endgroup]
+2026-12-02T08:19:58.9168597Z ##[group]Determining the checkout info
+2026-12-02T08:19:58.9169239Z ##[endgroup]
+2026-12-02T08:19:58.9171576Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T08:19:58.9234705Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T08:19:58.9256656Z ##[group]Checking out the ref
+2026-12-02T08:19:58.9259613Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-02T08:19:59.4152629Z Switched to a new branch 'main'
+2026-12-02T08:19:59.4160024Z branch 'main' set up to track 'origin/main'.
+2026-12-02T08:19:59.4178883Z ##[endgroup]
+2026-12-02T08:19:59.4223507Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T08:19:59.4246835Z f87ab1364c20f2e752ea8807e8157039d408231d
+2026-12-02T08:19:59.4259266Z ##[group]Removing auth
+2026-12-02T08:19:59.4259606Z Removing SSH command configuration
+2026-12-02T08:19:59.4266562Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T08:19:59.4284974Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T08:19:59.4461391Z Removing HTTP extra header
+2026-12-02T08:19:59.4463657Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T08:19:59.4486056Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T08:19:59.4649620Z Removing includeIf entries pointing to credentials config files
+2026-12-02T08:19:59.4656623Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T08:19:59.4687740Z includeif.gitdir:/home/runner/work/agent-session-desk/agent-session-desk/.git.path
+2026-12-02T08:19:59.4688585Z includeif.gitdir:/home/runner/work/agent-session-desk/agent-session-desk/.git/worktrees/*.path
+2026-12-02T08:19:59.4689267Z includeif.gitdir:/github/workspace/.git.path
+2026-12-02T08:19:59.4689709Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T08:19:59.4694209Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/agent-session-desk/agent-session-desk/.git.path
+2026-12-02T08:19:59.4713018Z /home/runner/work/_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config
+2026-12-02T08:19:59.4723919Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/agent-session-desk/agent-session-desk/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-bc59962e\-3cda\-437b\-a9b5\-4995dbcf0185\.config
+2026-12-02T08:19:59.4753196Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/agent-session-desk/agent-session-desk/.git/worktrees/*.path
+2026-12-02T08:19:59.4770546Z /home/runner/work/_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config
+2026-12-02T08:19:59.4776298Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/agent-session-desk/agent-session-desk/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-bc59962e\-3cda\-437b\-a9b5\-4995dbcf0185\.config
+2026-12-02T08:19:59.4801162Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-02T08:19:59.4819049Z /github/runner_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config
+2026-12-02T08:19:59.4826312Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-bc59962e\-3cda\-437b\-a9b5\-4995dbcf0185\.config
+2026-12-02T08:19:59.4846929Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T08:19:59.4863492Z /github/runner_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config
+2026-12-02T08:19:59.4868719Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-bc59962e\-3cda\-437b\-a9b5\-4995dbcf0185\.config
+2026-12-02T08:19:59.4891636Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T08:19:59.5048851Z Removing credentials config '/home/runner/work/_temp/git-credentials-bc59962e-3cda-437b-a9b5-4995dbcf0185.config'
+2026-12-02T08:19:59.5054459Z ##[endgroup]
+2026-12-02T08:19:59.5237976Z ##[group]Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+2026-12-02T08:19:59.5238319Z with:
+2026-12-02T08:19:59.5238547Z   go-version-file: go.mod
+2026-12-02T08:19:59.5238807Z   cache: true
+2026-12-02T08:19:59.5239026Z   check-latest: false
+2026-12-02T08:19:59.5240752Z   token: ***
+2026-12-02T08:19:59.5240959Z ##[endgroup]
+2026-12-02T08:19:59.6092770Z ##[group]Installed version
+2026-12-02T08:19:59.6093147Z Setup go version spec 1.27.4
+2026-12-02T08:19:59.6868222Z Found in cache @ /opt/hostedtoolcache/go/1.27.4/x64
+2026-12-02T08:19:59.6868798Z Added go to the path
+2026-12-02T08:19:59.6869137Z Successfully set up Go version 1.27.4
+2026-12-02T08:19:59.6869885Z ##[endgroup]
+2026-12-02T08:20:01.9043240Z [command]/opt/hostedtoolcache/go/1.27.4/x64/bin/go env GOMODCACHE
+2026-12-02T08:20:01.9072775Z [command]/opt/hostedtoolcache/go/1.27.4/x64/bin/go env GOCACHE
+2026-12-02T08:20:01.9092313Z /home/runner/go/pkg/mod
+2026-12-02T08:20:01.9113317Z /home/runner/.cache/go-build
+2026-12-02T08:20:01.9878664Z Cache hit for: setup-go-Linux-x64-ubuntu24-go-1.27.4-9ca7f63524437d7287f1f870d5c8783bc02e61d66f4e3f9476bae2efa1f28d49
+2026-12-02T08:20:02.9445327Z Received 205568795 of 205568795 (100.0%), 227.4 MBs/sec
+2026-12-02T08:20:02.9446236Z Cache Size: ~196 MB (205568795 B)
+2026-12-02T08:20:02.9473603Z [command]/usr/bin/tar -xf /home/runner/work/_temp/8cef0030-c4a9-4b0c-9d1e-710cff2a6ac6/cache.tzst -P -C /home/runner/work/agent-session-desk/agent-session-desk --use-compress-program unzstd
+2026-12-02T08:20:03.6878000Z Cache restored successfully
+2026-12-02T08:20:03.6941867Z Cache restored from key: setup-go-Linux-x64-ubuntu24-go-1.27.4-9ca7f63524437d7287f1f870d5c8783bc02e61d66f4e3f9476bae2efa1f28d49
+2026-12-02T08:20:03.6967757Z go version go1.27.4 linux/amd64
+2026-12-02T08:20:03.6968123Z 
+2026-12-02T08:20:03.6968557Z ##[group]go env
+2026-12-02T08:20:03.7070003Z AR='ar'
+2026-12-02T08:20:03.7070533Z CC='gcc'
+2026-12-02T08:20:03.7070841Z CGO_CFLAGS='-O2 -g'
+2026-12-02T08:20:03.7071167Z CGO_CPPFLAGS=''
+2026-12-02T08:20:03.7071466Z CGO_CXXFLAGS='-O2 -g'
+2026-12-02T08:20:03.7071764Z CGO_ENABLED='1'
+2026-12-02T08:20:03.7072020Z CGO_FFLAGS='-O2 -g'
+2026-12-02T08:20:03.7072276Z CGO_LDFLAGS='-O2 -g'
+2026-12-02T08:20:03.7072658Z CXX='g++'
+2026-12-02T08:20:03.7072956Z GCCGO='gccgo'
+2026-12-02T08:20:03.7073244Z GO111MODULE=''
+2026-12-02T08:20:03.7073505Z GOAMD64='v1'
+2026-12-02T08:20:03.7073766Z GOARCH='amd64'
+2026-12-02T08:20:03.7074072Z GOAUTH='netrc'
+2026-12-02T08:20:03.7074355Z GOBIN='/home/runner/go/bin'
+2026-12-02T08:20:03.7074730Z GOCACHE='/home/runner/.cache/go-build'
+2026-12-02T08:20:03.7075240Z GOCACHEPROG=''
+2026-12-02T08:20:03.7075533Z GODEBUG=''
+2026-12-02T08:20:03.7075851Z GOENV='/home/runner/.config/go/env'
+2026-12-02T08:20:03.7076151Z GOEXE=''
+2026-12-02T08:20:03.7076436Z GOEXPERIMENT=''
+2026-12-02T08:20:03.7076726Z GOFIPS140='off'
+2026-12-02T08:20:03.7076969Z GOFLAGS=''
+2026-12-02T08:20:03.7077794Z GOGCCFLAGS='-fPIC -m64 -pthread -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=/tmp/go-build3478424676=/tmp/go-build -gno-record-gcc-switches'
+2026-12-02T08:20:03.7078796Z GOHOSTARCH='amd64'
+2026-12-02T08:20:03.7079129Z GOHOSTOS='linux'
+2026-12-02T08:20:03.7079402Z GOINSECURE=''
+2026-12-02T08:20:03.7079761Z GOMOD='/home/runner/work/agent-session-desk/agent-session-desk/go.mod'
+2026-12-02T08:20:03.7080216Z GOMODCACHE='/home/runner/go/pkg/mod'
+2026-12-02T08:20:03.7080568Z GONOPROXY=''
+2026-12-02T08:20:03.7080809Z GONOSUMDB=''
+2026-12-02T08:20:03.7081032Z GOOS='linux'
+2026-12-02T08:20:03.7081277Z GOPACKAGESDRIVER=''
+2026-12-02T08:20:03.7081612Z GOPATH='/home/runner/go'
+2026-12-02T08:20:03.7081879Z GOPRIVATE=''
+2026-12-02T08:20:03.7082210Z GOPROXY='https://proxy.golang.org,direct'
+2026-12-02T08:20:03.7082600Z GOROOT='/opt/hostedtoolcache/go/1.27.4/x64'
+2026-12-02T08:20:03.7082993Z GOSUMDB='sum.golang.org'
+2026-12-02T08:20:03.7083291Z GOTELEMETRY='local'
+2026-12-02T08:20:03.7083611Z GOTELEMETRYDIR='/home/runner/.config/go/telemetry'
+2026-12-02T08:20:03.7084001Z GOTMPDIR=''
+2026-12-02T08:20:03.7084436Z GOTOOLCHAIN='local'
+2026-12-02T08:20:03.7084844Z GOTOOLDIR='/opt/hostedtoolcache/go/1.27.4/x64/pkg/tool/linux_amd64'
+2026-12-02T08:20:03.7085502Z GOVCS=''
+2026-12-02T08:20:03.7085776Z GOVERSION='go1.27.4'
+2026-12-02T08:20:03.7086112Z GOWORK=''
+2026-12-02T08:20:03.7086376Z PKG_CONFIG='pkg-config'
+2026-12-02T08:20:03.7086553Z 
+2026-12-02T08:20:03.7086975Z ##[endgroup]
+2026-12-02T08:20:03.7264631Z ##[group]Run go mod verify
+2026-12-02T08:20:03.7265316Z [36;1mgo mod verify[0m
+2026-12-02T08:20:03.7265607Z [36;1mgo test -count=1 -timeout=5m ./...[0m
+2026-12-02T08:20:03.7265966Z [36;1mgo test -race -count=1 -timeout=5m ./...[0m
+2026-12-02T08:20:03.7266312Z [36;1mgo vet ./...[0m
+2026-12-02T08:20:03.7266612Z [36;1mpython3 -B tools/test_catalog.py check --generated[0m
+2026-12-02T08:20:03.7266987Z [36;1mpython3 -B tools/ci/check_source_limits.py[0m
+2026-12-02T08:20:03.7267365Z [36;1mpython3 -B -m unittest discover -s tools/ci -p 'test_*.py' -v[0m
+2026-12-02T08:20:04.1906795Z shell: /usr/bin/bash -e {0}
+2026-12-02T08:20:04.1907134Z env:
+2026-12-02T08:20:04.1907611Z   GOTOOLCHAIN: local
+2026-12-02T08:20:04.1907890Z   GOFLAGS: -mod=readonly
+2026-12-02T08:20:04.1908143Z ##[endgroup]
+2026-12-02T08:20:04.9843913Z all modules verified
+2026-12-02T08:20:11.0235554Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd	[no test files]
+2026-12-02T08:20:11.1337145Z ok  	github.com/liuhui-code/agent-session-desk/cmd/asd-fixture	0.110s
+2026-12-02T08:20:11.1379392Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd-launch	[no test files]
+2026-12-02T08:20:11.1449812Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd-pet	[no test files]
+2026-12-02T08:20:11.1479038Z ok  	github.com/liuhui-code/agent-session-desk/internal/appearance	0.006s
+2026-12-02T08:20:12.4838058Z ok  	github.com/liuhui-code/agent-session-desk/internal/backend	1.358s
+2026-12-02T08:20:12.9025649Z ok  	github.com/liuhui-code/agent-session-desk/internal/cli	0.996s
+2026-12-02T08:20:12.9026554Z ok  	github.com/liuhui-code/agent-session-desk/internal/config	0.045s
+2026-12-02T08:20:12.9027329Z ok  	github.com/liuhui-code/agent-session-desk/internal/diagnostics	0.004s
+2026-12-02T08:20:12.9028207Z ok  	github.com/liuhui-code/agent-session-desk/internal/document	0.002s
+2026-12-02T08:20:12.9028919Z ?   	github.com/liuhui-code/agent-session-desk/internal/hotkey	[no test files]
+2026-12-02T08:20:12.9029640Z ok  	github.com/liuhui-code/agent-session-desk/internal/instance	0.003s
+2026-12-02T08:20:12.9030311Z ok  	github.com/liuhui-code/agent-session-desk/internal/keybindings	0.003s
+2026-12-02T08:20:12.9030977Z ok  	github.com/liuhui-code/agent-session-desk/internal/manager	0.592s
+2026-12-02T08:20:12.9031697Z ok  	github.com/liuhui-code/agent-session-desk/internal/pathsuggest	0.004s
+2026-12-02T08:20:13.9156368Z ok  	github.com/liuhui-code/agent-session-desk/internal/pet	1.809s
+2026-12-02T08:20:13.9177977Z ok  	github.com/liuhui-code/agent-session-desk/internal/recovery	0.003s
+2026-12-02T08:20:13.9193480Z ok  	github.com/liuhui-code/agent-session-desk/internal/release	0.008s
+2026-12-02T08:20:13.9229621Z ok  	github.com/liuhui-code/agent-session-desk/internal/session	0.004s
+2026-12-02T08:20:13.9230480Z ok  	github.com/liuhui-code/agent-session-desk/internal/snippets	0.014s
+2026-12-02T08:20:23.9062166Z ok  	github.com/liuhui-code/agent-session-desk/internal/store	10.037s
+2026-12-02T08:20:23.9062676Z ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	3.752s
+2026-12-02T08:20:23.9063264Z ok  	github.com/liuhui-code/agent-session-desk/internal/ui	7.460s
+2026-12-02T08:20:23.9063670Z ok  	github.com/liuhui-code/agent-session-desk/internal/updater	0.051s
+2026-12-02T08:20:27.7797504Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd	[no test files]
+2026-12-02T08:20:28.9056479Z ok  	github.com/liuhui-code/agent-session-desk/cmd/asd-fixture	1.126s
+2026-12-02T08:20:28.9057594Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd-launch	[no test files]
+2026-12-02T08:20:28.9058785Z ?   	github.com/liuhui-code/agent-session-desk/cmd/asd-pet	[no test files]
+2026-12-02T08:20:28.9205700Z ok  	github.com/liuhui-code/agent-session-desk/internal/appearance	1.008s
+2026-12-02T08:20:33.0164057Z ok  	github.com/liuhui-code/agent-session-desk/internal/backend	5.059s
+2026-12-02T08:20:36.6623849Z ok  	github.com/liuhui-code/agent-session-desk/internal/cli	7.433s
+2026-12-02T08:20:36.6647462Z ok  	github.com/liuhui-code/agent-session-desk/internal/config	1.252s
+2026-12-02T08:20:36.6667829Z ok  	github.com/liuhui-code/agent-session-desk/internal/diagnostics	1.024s
+2026-12-02T08:20:36.6686432Z ok  	github.com/liuhui-code/agent-session-desk/internal/document	1.011s
+2026-12-02T08:20:36.6687310Z ?   	github.com/liuhui-code/agent-session-desk/internal/hotkey	[no test files]
+2026-12-02T08:20:36.6688093Z ok  	github.com/liuhui-code/agent-session-desk/internal/instance	1.009s
+2026-12-02T08:20:36.6688818Z ok  	github.com/liuhui-code/agent-session-desk/internal/keybindings	1.010s
+2026-12-02T08:20:39.8487092Z ok  	github.com/liuhui-code/agent-session-desk/internal/manager	8.144s
+2026-12-02T08:20:39.8502949Z ok  	github.com/liuhui-code/agent-session-desk/internal/pathsuggest	1.011s
+2026-12-02T08:20:55.8846865Z ok  	github.com/liuhui-code/agent-session-desk/internal/pet	22.866s
+2026-12-02T08:20:55.8848054Z ok  	github.com/liuhui-code/agent-session-desk/internal/recovery	1.014s
+2026-12-02T08:20:55.8850653Z ok  	github.com/liuhui-code/agent-session-desk/internal/release	1.018s
+2026-12-02T08:20:55.8851676Z ok  	github.com/liuhui-code/agent-session-desk/internal/session	1.018s
+2026-12-02T08:20:55.8852430Z ok  	github.com/liuhui-code/agent-session-desk/internal/snippets	1.032s
+2026-12-02T08:21:30.9624355Z ok  	github.com/liuhui-code/agent-session-desk/internal/store	54.299s
+2026-12-02T08:21:30.9625455Z ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	5.158s
+2026-12-02T08:21:30.9625949Z ok  	github.com/liuhui-code/agent-session-desk/internal/ui	31.335s
+2026-12-02T08:21:30.9626409Z ok  	github.com/liuhui-code/agent-session-desk/internal/updater	1.145s
+2026-12-02T08:21:31.8561904Z {"cases": 339, "suites": 5, "spec_state": {"needs_decision": 122, "ready": 217}, "feature_design_coverage": 20, "requirement_design_coverage": 14, "product_tests_executed_by_this_tool": 0}
+2026-12-02T08:21:31.8563199Z Catalog validation only; no product or Windows tests were executed.
+2026-12-02T08:21:32.0444572Z Production source size: all files <= 500 lines
+2026-12-02T08:21:32.1333747Z test_limit_and_test_exemption (test_source_limits.SourceLimitsTest.test_limit_and_test_exemption) ... ok
+2026-12-02T08:21:32.1341032Z test_scripts_share_the_production_limit (test_source_limits.SourceLimitsTest.test_scripts_share_the_production_limit) ... ok
+2026-12-02T08:21:32.1398379Z test_cli_writes_only_derived_files_and_supports_empty_failed_run (test_summarize_resources.ResourceStatisticsTests.test_cli_writes_only_derived_files_and_supports_empty_failed_run) ... ok
+2026-12-02T08:21:32.1417135Z test_counter_reset_missing_counter_and_missing_sample_are_not_zero_cpu (test_summarize_resources.ResourceStatisticsTests.test_counter_reset_missing_counter_and_missing_sample_are_not_zero_cpu) ... ok
+2026-12-02T08:21:32.1420039Z test_cpu_partial_pairs_remain_visible_but_not_complete (test_summarize_resources.ResourceStatisticsTests.test_cpu_partial_pairs_remain_visible_but_not_complete) ... ok
+2026-12-02T08:21:32.1424913Z test_cpu_uses_per_process_actual_time_and_separate_phase_wall_time (test_summarize_resources.ResourceStatisticsTests.test_cpu_uses_per_process_actual_time_and_separate_phase_wall_time) ... ok
+2026-12-02T08:21:32.1426216Z test_duplicate_identity_or_wrong_phase_fails_before_double_counting (test_summarize_resources.ResourceStatisticsTests.test_duplicate_identity_or_wrong_phase_fails_before_double_counting) ... ok
+2026-12-02T08:21:32.1434927Z test_gap_scope_and_departure_observations_are_distinct (test_summarize_resources.ResourceStatisticsTests.test_gap_scope_and_departure_observations_are_distinct) ... ok
+2026-12-02T08:21:32.1442975Z test_imported_main_does_not_reconfigure_callers_stream (test_summarize_resources.ResourceStatisticsTests.test_imported_main_does_not_reconfigure_callers_stream) ... ok
+2026-12-02T08:21:32.1449012Z test_missing_metric_is_partial_not_a_zero_or_complete_total (test_summarize_resources.ResourceStatisticsTests.test_missing_metric_is_partial_not_a_zero_or_complete_total) ... ok
+2026-12-02T08:21:32.1454347Z test_only_registered_phase_samples_are_analyzed (test_summarize_resources.ResourceStatisticsTests.test_only_registered_phase_samples_are_analyzed) ... ok
+2026-12-02T08:21:32.1463248Z test_owner_groups_include_auxiliaries_and_exclude_driver_sampler (test_summarize_resources.ResourceStatisticsTests.test_owner_groups_include_auxiliaries_and_exclude_driver_sampler) ... ok
+2026-12-02T08:21:32.1464246Z test_percentiles_have_explicit_interpolation_and_keep_missing_values (test_summarize_resources.ResourceStatisticsTests.test_percentiles_have_explicit_interpolation_and_keep_missing_values) ... ok
+2026-12-02T08:21:32.1472949Z test_pid_reuse_or_changed_image_never_creates_a_cpu_delta (test_summarize_resources.ResourceStatisticsTests.test_pid_reuse_or_changed_image_never_creates_a_cpu_delta) ... ok
+2026-12-02T08:21:32.2556958Z test_standalone_cli_uses_utf8_even_with_strict_legacy_stdio (test_summarize_resources.ResourceStatisticsTests.test_standalone_cli_uses_utf8_even_with_strict_legacy_stdio) ... ok
+2026-12-02T08:21:32.2562261Z test_sum_each_snapshot_before_taking_peaks (test_summarize_resources.ResourceStatisticsTests.test_sum_each_snapshot_before_taking_peaks) ... ok
+2026-12-02T08:21:32.2562691Z 
+2026-12-02T08:21:32.2562871Z ----------------------------------------------------------------------
+2026-12-02T08:21:32.2563203Z Ran 16 tests in 0.124s
+2026-12-02T08:21:32.2563357Z 
+2026-12-02T08:21:32.2563464Z OK
+2026-12-02T08:21:32.2737782Z Post job cleanup.
+2026-12-02T08:21:32.3607815Z [command]/opt/hostedtoolcache/go/1.27.4/x64/bin/go env GOMODCACHE
+2026-12-02T08:21:32.3651278Z [command]/opt/hostedtoolcache/go/1.27.4/x64/bin/go env GOCACHE
+2026-12-02T08:21:32.3677348Z /home/runner/go/pkg/mod
+2026-12-02T08:21:32.3700003Z /home/runner/.cache/go-build
+2026-12-02T08:21:32.3702336Z Cache hit occurred on the primary key setup-go-Linux-x64-ubuntu24-go-1.27.4-9ca7f63524437d7287f1f870d5c8783bc02e61d66f4e3f9476bae2efa1f28d49, not saving cache.
+2026-12-02T08:21:32.3851289Z Post job cleanup.
+2026-12-02T08:21:32.4536813Z [command]/usr/bin/git version
+2026-12-02T08:21:32.4567071Z git version 2.56.1
+2026-12-02T08:21:32.4591956Z Temporarily overriding HOME='/home/runner/work/_temp/65d49410-619e-4ba6-9b5b-6ee8b6b50bbf' before making global git config changes
+2026-12-02T08:21:32.4593103Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T08:21:32.4594793Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/agent-session-desk/agent-session-desk
+2026-12-02T08:21:32.4620929Z Removing SSH command configuration
+2026-12-02T08:21:32.4625868Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T08:21:32.4651140Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T08:21:32.4835700Z Removing HTTP extra header
+2026-12-02T08:21:32.4838145Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T08:21:32.4861182Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T08:21:32.5042365Z Removing includeIf entries pointing to credentials config files
+2026-12-02T08:21:32.5047857Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T08:21:32.5072077Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T08:21:32.5359695Z Cleaning up orphan processes

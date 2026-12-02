@@ -23,3 +23,28 @@
 metadata 从 Alpha 3 v11 升至 v12，旧同格式程序更新拒绝跨格式升级；v12 不能由 Alpha 3 回读。完整包新目录不自动搬数据／Run／Agent 对话，明确作用域和旧备份后才能显式迁移。UI v7、其余配置 v1 与运行库哈希保持；[便携说明](../../WINDOWS_PORTABLE.md)和[更新边界](../../UPDATES.md)同步。
 
 Windows 日常测试机离线，本轮不连接；Ctrl+C、Agent 退出后现场冻结、Windows Terminal 最右侧滚动条及共同迟缓、实体 Ctrl+单击和删除等仍待实机验证。GitHub Windows Server CLI／原生合同检查不等于 Windows Terminal 实体桌面测试。
+
+## 最终候选提交与实际失败
+
+候选准备提交 `f87ab1364c20f2e752ea8807e8157039d408231d` 已普通快进推送并由匿名 API 独立确认。版本测试与工具回归、ADR／升级说明及 workflow 都在该干净提交，没有覆盖此前十个提交。
+
+| 检查 | 精确运行／结果 | 边界 |
+| --- | --- | --- |
+| 最终 Verify | [46840269977](https://github.com/liuhui-code/agent-session-desk/actions/runs/46840269977)，整体 failure | Linux job success；Windows 原生阶段 success，资源阶段 failure |
+| Windows 原生阶段 | [summary](2026-12-02-alpha4-public-release-evidence/final-native-summary.json)，所有 14 个记录命令 exit 0 | ordinary／race／vet／modules／catalog／source-size／实际构建／config／metadata／exit／官方 psmux 原生门禁；ordinary 840 顶层／2025 含子测试 pass，40 个环境／helper／权限相关 skip；后续独立 psmux 原生九顶层通过、零 skip。race 是非 JSON 输出，只报告命令成功，不编造逐项计数 |
+| Windows 资源阶段 | [summary](2026-12-02-alpha4-public-release-evidence/final-resource-summary.json)，同一工作区未就绪错误 | managed-0 的末屏为空，只有 1 个启动观察 snapshot，没有完成测量阶段，不当作资源通过或性能／RSS 数据 |
+| portable 候选 | [46840352325](https://github.com/liuhui-code/agent-session-desk/actions/runs/46840352325)，failure | 在 windows.ps1 ordinary unit 阶段停止；构建、打包、实际 Alpha 3 迁移 probe、六附件上传均未执行 |
+| 错误输入守卫 | [46840290513](https://github.com/liuhui-code/agent-session-desk/actions/runs/46840290513)，failure | 首次手动调度误填 expected_revision；严格源码守卫拒绝，没有构建。随后另发正确完整 SHA 的上轮候选，未修改守卫 |
+| 本地 Windows 交叉构建 | [build-info](2026-12-02-alpha4-public-release-evidence/cross-build-info.txt)／[摘要](2026-12-02-alpha4-public-release-evidence/cross-build.json) | f87ab13、clean、windows/amd64 PE；没有原生执行，不是可发布 portable 附件 |
+
+portable 失败明确落在 `internal/store/concurrency_test.go:41` 的 `TestConcurrentConnectionsKeepAllCommittedIdentities`，由 `store.Open` 返回 `open metadata: database is locked (5) (SQLITE_BUSY)`；[原测试事件](2026-12-02-alpha4-public-release-evidence/portable-unit-failure.json)和[失败阶段摘要](2026-12-02-alpha4-public-release-evidence/portable-native-summary.json)保留。它与同提交 Verify 的通过是两次独立执行，不合并为全绿，也不以一次成功消除另一次失败。
+
+源码确认 Open 的 `initialize` 取 BEGIN IMMEDIATE，沿既有 1000 ms busy_timeout；测试让四个 Open／建 schema／Save 并发，又要求四者全部无错误，可能超出 ADR-0009 的有界竞争合同。但本轮只有拒绝错误与源码条件，没有现场锁持续时间／持有者采样，不追认唯一调度根因、不直接改生产锁预算或放宽断言。登记 STAB-015；后续先用独立持锁连接和启动屏障分别验证 Open／Save 的有界拒绝、成功提交保留、失败事务无半份记录，再决定测试与合同如何对齐。没有自动重试用户任务，也没有为取包循环重跑失败 workflow。
+
+完整下载的 native artifact 保留在 `/private/tmp/asd-alpha4-20261202/`，[文件摘要索引](2026-12-02-alpha4-public-release-evidence/downloaded-evidence-index.json)可核对；仓库保存选定原始 summary／失败日志与[逐项计数](2026-12-02-alpha4-public-release-evidence/native-test-counts.json)。CI 原 artifact 的留存期不能当作永久保存承诺。
+
+## 发布状态与下一道门禁
+
+**本轮发布受阻，未创建 Alpha 4 tag／草稿／公开 Release，也没有六附件或公开下载 SHA256 可以报告。** 不将本地交叉构建充当 Windows 原生合同，不手填合同，不绕过 failed gate。08:30 UTC 的[匿名独立核对](2026-12-02-alpha4-public-release-evidence/anonymous-release-readback.json)确认 main=f87ab13，Alpha 4 标签与公开 Release 均 404，公开最新预发布仍是 Alpha 3；之后仅追加本报告等文档证据提交，不改变已测产品源。
+
+恢复公开发布须先解决并复验 STAB-011 的真实窗口／测量入口与当前 UI 就绪合同，以及 STAB-015 的并发打开失败；随后从选定最终干净提交运行现有全门禁和 portable workflow，执行真实旧／新程序的升级 fixture，取得六附件后再创建不可覆盖的 tag／prerelease，并做公开匿名下载摘要核验。Windows 实体日常验收仍单列，不冒充已完成。本轮没有连接 Windows 测试机、改默认设置、更新日常安装或启动日常会话。
