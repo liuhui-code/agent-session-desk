@@ -1,0 +1,992 @@
+{
+  "root": "/private/tmp/asd-alpha5-20261203/portable-evidence",
+  "source": "GitHub Actions artifact 15634499096",
+  "repository_text_normalization": "selected text is UTF-8 without BOM, LF and no trailing whitespace; these are original downloaded byte hashes",
+  "files": [
+    {
+      "path": "portable-check/alpha3-backup.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/alpha3-backup.stdout",
+      "bytes": 184,
+      "sha256": "bcb382824c72e96d1ed96db9b6d3bb05b911afda194e2cfb7dd7ffdafa35a9c4"
+    },
+    {
+      "path": "portable-check/alpha3-history.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/alpha3-history.stdout",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "portable-check/alpha3-list-empty.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/alpha3-list-empty.stdout",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "portable-check/alpha3-probe.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/alpha3-probe.stdout",
+      "bytes": 556,
+      "sha256": "2d49dddf13d02f4fe6a2fd6ec1ad9b732f65dc0a880c3f53139d3d84ed15d116"
+    },
+    {
+      "path": "portable-check/alpha3-rejects-new-program.stderr",
+      "bytes": 38,
+      "sha256": "300b55c9d80f905bcb9f734de48589d79af20830a8c0381ffd44fb7e66448bfd"
+    },
+    {
+      "path": "portable-check/alpha3-rejects-new-program.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/alpha3-rejects-v12.stderr",
+      "bytes": 76,
+      "sha256": "5ebdfb8341227ab8fd944a8a1cb2b0b715a2ce86fb93857e64d8569d5a66b4b0"
+    },
+    {
+      "path": "portable-check/alpha3-rejects-v12.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/alpha3-start-fixture.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/alpha3-start-fixture.stdout",
+      "bytes": 304,
+      "sha256": "6e3d05e74103ebca6f3b4fb62436394d3c7562709685b507256bac9876c25c04"
+    },
+    {
+      "path": "portable-check/alpha3-stop-fixture.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/alpha3-stop-fixture.stdout",
+      "bytes": 142,
+      "sha256": "f88048280fcd08d0bc4c3ed7af3a75aaec4a7e80250e73c74aca43fb79491d03"
+    },
+    {
+      "path": "portable-check/alpha4-history.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/alpha4-history.stdout",
+      "bytes": 509,
+      "sha256": "fdb43d81a74d85937f868889ddff0bcd048f442a1cc8c6880e8515438dab06dc"
+    },
+    {
+      "path": "portable-check/commands.json",
+      "bytes": 774,
+      "sha256": "db753db9874ea0e3f515533b5c78809cf736aa081a3b74d3346ec4fd5d4e11ca"
+    },
+    {
+      "path": "portable-check/launcher-version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/launcher-version.stdout",
+      "bytes": 41,
+      "sha256": "5f591fea23ee6b43015220e7fe650a17b3faa58002b97a3d4efb69563b1f9924"
+    },
+    {
+      "path": "portable-check/probe.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/probe.stdout",
+      "bytes": 556,
+      "sha256": "a43ec4c19717f066d9b93a3223be7ec15f36f2c24b4e4bef3b7d78ea2200e808"
+    },
+    {
+      "path": "portable-check/result.json",
+      "bytes": 483,
+      "sha256": "73037abdbe31f249805712bd2a91cf15f665f7e46ecb916900e15daedd483c82"
+    },
+    {
+      "path": "portable-check/version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-check/version.stdout",
+      "bytes": 41,
+      "sha256": "5f591fea23ee6b43015220e7fe650a17b3faa58002b97a3d4efb69563b1f9924"
+    },
+    {
+      "path": "portable-input/build-info.txt",
+      "bytes": 3057,
+      "sha256": "b0c9b620b2f4eff2f47528ebc28f1e47db851c978ceca04f9158f1eaf246f740"
+    },
+    {
+      "path": "portable-input/launcher-build-info.txt",
+      "bytes": 1042,
+      "sha256": "3449f48efa38902210fddc1574e04a6162e064def79362c0ca79f82989ef61b8"
+    },
+    {
+      "path": "portable-native/build-fixture.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/build-fixture.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/build-product.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/build-product.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/catalog.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/catalog.stdout",
+      "bytes": 259,
+      "sha256": "57b1d303eab4a4f967bed02a7267cd5824ac587b9503ff3e7c829312d273f551"
+    },
+    {
+      "path": "portable-native/config/agents.toml",
+      "bytes": 159,
+      "sha256": "9ba7cd6e1ec12163cc6decec63837d902172d390f9f368d2a348bf0eab60da96"
+    },
+    {
+      "path": "portable-native/config/commands.json",
+      "bytes": 5462,
+      "sha256": "8e703b82427a21e2761946167891ea54fbcd51a919a0af3bc9c644a414d1328c"
+    },
+    {
+      "path": "portable-native/config/override.jsonl",
+      "bytes": 198,
+      "sha256": "0a4c4ac512d65e25bc1e21870a745923242a72983a5a583be1e0430d5d39d33c"
+    },
+    {
+      "path": "portable-native/config/result.json",
+      "bytes": 2066,
+      "sha256": "2336710f307940121e08af47ac069c9a1986b5ed2bf4ca5f69f3496a1130d0c9"
+    },
+    {
+      "path": "portable-native/config/runtime/asd-config-native/instances/asd-config-native-4b43b7c7acfc4234",
+      "bytes": 16,
+      "sha256": "2eab1734e82de6d6121bf5c795ae25b03c22854d5cb38903c592a6e41e51613a"
+    },
+    {
+      "path": "portable-native/config/runtime/asd-config-native/last-launch.toml",
+      "bytes": 553,
+      "sha256": "dbadd2f4ab4302be604fd5c760c6467cc5f4366614e8639844f7bd24a7912b2c"
+    },
+    {
+      "path": "portable-native/config/runtime/asd-config-native/metadata.sqlite3",
+      "bytes": 172032,
+      "sha256": "7c4bdd62dc1b39d7dfc2b7c7cfbb2a64c3ee239a01f11c9a000e1f098021d45b"
+    },
+    {
+      "path": "portable-native/config/runtime/asd-config-native/next_session_id",
+      "bytes": 1,
+      "sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+      "path": "portable-native/config/runtime/asd-config-native/psmux-m0.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "portable-native/config/runtime/asd-config-native/recent-dirs-22b91264ec30ea796230566323e74d05f24b52351d843f1e0fdebdd4c3735ed4.toml",
+      "bytes": 212,
+      "sha256": "41da9b6476823183d3d54a240e16f799d3689002b69e5db4fb5006b38db6660b"
+    },
+    {
+      "path": "portable-native/config/runtime/asd-config-native/servers/6688",
+      "bytes": 23,
+      "sha256": "1ad9450a403e7950eb8c2943c45df91a7b0c81ce5b9495f79a1467afb1096332"
+    },
+    {
+      "path": "portable-native/config/stderr-0.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/config/stderr-1.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/config/stderr-2.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/config/stderr-3.txt",
+      "bytes": 45,
+      "sha256": "320d596afb9d3ebbb019f9b9f720cf4d36bf1f45f889f1b4701f65e68e566a4d"
+    },
+    {
+      "path": "portable-native/config/stderr-4.txt",
+      "bytes": 44,
+      "sha256": "23ae112b97859a3113661aaa6f1ec98c231ae479a5b50e47a0f15fe937bb6a64"
+    },
+    {
+      "path": "portable-native/config/stderr-5.txt",
+      "bytes": 64,
+      "sha256": "81b809e44d5c1428894eb1de07de34188712939b6528724fc35e7ecf41cd47d3"
+    },
+    {
+      "path": "portable-native/config/stderr-6.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/config/stderr-7.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/config/stderr-8.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/config/template.jsonl",
+      "bytes": 219,
+      "sha256": "1dab481d3a788f64cbc2ddd2e8dca7bb9a6e308a1478dc2e1754089483678ddf"
+    },
+    {
+      "path": "portable-native/exit/commands.json",
+      "bytes": 11652,
+      "sha256": "1a295174b190730c75a5587f1086673a614d43324f68fd7081ed1c601812a9a1"
+    },
+    {
+      "path": "portable-native/exit/exit-0.jsonl",
+      "bytes": 148,
+      "sha256": "4f1fed41c431d870037a54731255e2467ca6147eb0781e62b3039952bb2ce5fb"
+    },
+    {
+      "path": "portable-native/exit/exit-7.jsonl",
+      "bytes": 148,
+      "sha256": "f9e2d966a4814d42087aec0f05e4efbabc9276f55e8ebcb130c37090738d7042"
+    },
+    {
+      "path": "portable-native/exit/result.json",
+      "bytes": 1320,
+      "sha256": "babdd9c212199e32086493a1d5ace8565f9e0b639be592ab26a698cdff44da06"
+    },
+    {
+      "path": "portable-native/exit/runtime/asd-exit-native/instances/asd-exit-native-f3ad5021a6f8121f",
+      "bytes": 16,
+      "sha256": "cb6efcd0b7bfce6619782308ffdce273dac4185847bf2077592c487c7f25590b"
+    },
+    {
+      "path": "portable-native/exit/runtime/asd-exit-native/last-launch.toml",
+      "bytes": 907,
+      "sha256": "9423e6761e4e7e85b4194a4693a5e963682e496a94b1771d8c2ac9f1f65197cc"
+    },
+    {
+      "path": "portable-native/exit/runtime/asd-exit-native/metadata.sqlite3",
+      "bytes": 172032,
+      "sha256": "328e1ec250f115f60e111bc1376ac31458eabce9af3376aab9570d1dccdb8636"
+    },
+    {
+      "path": "portable-native/exit/runtime/asd-exit-native/next_session_id",
+      "bytes": 1,
+      "sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    },
+    {
+      "path": "portable-native/exit/runtime/asd-exit-native/psmux-m0.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "portable-native/exit/runtime/asd-exit-native/recent-dirs-91ef349d09fb3b81c6de5fbfe402c2635a5cb91c39e0d935c96f490163ff3bfd.toml",
+      "bytes": 83,
+      "sha256": "57d9e64377d820ade5f6c9e0b2d9b38c3c72d150505e2d55a3a57f3cb830d90d"
+    },
+    {
+      "path": "portable-native/exit/shell-child.jsonl",
+      "bytes": 146,
+      "sha256": "0470cc94dd6d35cc8e15f0650d68f17eccf7dacf841e9af4517e9f95eec80f34"
+    },
+    {
+      "path": "portable-native/exit/shell-process.json",
+      "bytes": 96,
+      "sha256": "4d5b5fa2cda051069aedd8f47b194dab21e5fff077f4b2fd1222c4f1564d16cb"
+    },
+    {
+      "path": "portable-native/exit/stderr-0.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-1.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-10.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-11.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-12.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-2.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-3.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-4.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-5.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-6.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-7.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-8.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/exit/stderr-9.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/go-version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/go-version.stdout",
+      "bytes": 34,
+      "sha256": "bd74e61f96314b4c2e72e63319395345bc2817752bbdd3fc177a9edb2eb2ba14"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/agents.toml",
+      "bytes": 159,
+      "sha256": "9ba7cd6e1ec12163cc6decec63837d902172d390f9f368d2a348bf0eab60da96"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/commands.json",
+      "bytes": 5558,
+      "sha256": "19df4ae46d191570475bc83ebbab1901617a0eff28790842f6e86ba37fe56d89"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/override.jsonl",
+      "bytes": 214,
+      "sha256": "6e06063be130a15b45d895ab0974faa2af2b5af91d01785680d5b9f072984d50"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/result.json",
+      "bytes": 2098,
+      "sha256": "86dc70744d60ef5b71d4fb827622d587134a4b6df18dab5db7c16e00ecb4c7e2"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/runtime/asd-config-native/instances/asd-config-native-4b43b7c7acfc4234",
+      "bytes": 16,
+      "sha256": "675e762948a0c6ed8244f06eefe65b14e3f45939dbe7b2394e7ce3816058899a"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/runtime/asd-config-native/last-launch.toml",
+      "bytes": 585,
+      "sha256": "862da82dfdda1fc831166d039a91e835edbed0981d7cf79c90111793c45bcb5e"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/runtime/asd-config-native/metadata.sqlite3",
+      "bytes": 172032,
+      "sha256": "0e7d0a1eba9220b9c17541a4261071c6201dc47458ffeaaf52a4e74e55363e45"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/runtime/asd-config-native/next_session_id",
+      "bytes": 1,
+      "sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/runtime/asd-config-native/psmux-m0.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/runtime/asd-config-native/recent-dirs-92b09f0f809dc84d753a41f0c8d5faa12c8f5ad95462f902a27471462bd810f5.toml",
+      "bytes": 244,
+      "sha256": "c9dc02b6c2a60024ea3155d1cb8076c97411a2f12053458428f44632e7ac8f3b"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/stderr-0.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/stderr-1.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/stderr-2.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/stderr-3.txt",
+      "bytes": 45,
+      "sha256": "320d596afb9d3ebbb019f9b9f720cf4d36bf1f45f889f1b4701f65e68e566a4d"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/stderr-4.txt",
+      "bytes": 44,
+      "sha256": "23ae112b97859a3113661aaa6f1ec98c231ae479a5b50e47a0f15fe937bb6a64"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/stderr-5.txt",
+      "bytes": 64,
+      "sha256": "81b809e44d5c1428894eb1de07de34188712939b6528724fc35e7ecf41cd47d3"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/stderr-6.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/stderr-7.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/stderr-8.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case/template.jsonl",
+      "bytes": 235,
+      "sha256": "004b643540bf12b47b2d1f5adf5fcb15d2ff397e60400ade681ef01a4e9723df"
+    },
+    {
+      "path": "portable-native/metadata/fixture-case.log",
+      "bytes": 82,
+      "sha256": "ac9c00f94fc91ce48deef309da078b5e4156a4e1fffde76a8fced0cf035d2ee1"
+    },
+    {
+      "path": "portable-native/metadata/history.json",
+      "bytes": 1129,
+      "sha256": "3ec200081dee116fb30c8450fd5f0027a63bba890300cdc1f6ae350635eaf3b8"
+    },
+    {
+      "path": "portable-native/metadata/history.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/metadata/limit.stderr",
+      "bytes": 44,
+      "sha256": "22212c7b6cb67ec5f4ec7c1eb3c6e8548947207fae93267a2e880066bfc31221"
+    },
+    {
+      "path": "portable-native/metadata/result.json",
+      "bytes": 563,
+      "sha256": "3a7af89c4089e53887c69dfce196769b6d37add364879291b6bb7c12f6395fb9"
+    },
+    {
+      "path": "portable-native/modules.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/modules.stdout",
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeCLIProcessExitAndReconnect/asd-native-460815a7911a/fixture-0.jsonl",
+      "bytes": 274,
+      "sha256": "dae7964ad9d50b191c75e05fc02bfae7a88998ed8ab6f4a8337acd7cab8637b8"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeIsolationAndRejectedLaunches/asd-native-5e41934507f1/fixture-0.jsonl",
+      "bytes": 249,
+      "sha256": "e94d29a43b78c997edfdc7a412c6c2a021b3dc5ed38c41829f7b5284abb759bb"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeIsolationAndRejectedLaunches/asd-native-5e41934507f1/fixture-1.jsonl",
+      "bytes": 289,
+      "sha256": "8b4e5af2a4fe94a1623e2225d9b2a2b18bc32dcb887f92cb4b426b5b985ffee0"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeIsolationAndRejectedLaunches/asd-native-7afdfb5cc89f/fixture-0.jsonl",
+      "bytes": 262,
+      "sha256": "dc3289635a749ddc9fbc6e20578ef467ad37a1f8183c0dd660af12635dad9c03"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeLaunchLifecycle/asd-native-c22bd4b0521d/fixture-0.jsonl",
+      "bytes": 438,
+      "sha256": "50ff5e498972944fb9db523d06c12398621dd35f251e869013cc981d16d3aecd"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeMarkdownDirectory/asd-native-e6f31e0ee620/fixture-0.jsonl",
+      "bytes": 254,
+      "sha256": "024fdae078060068f3c65ccda1a80483318b592062ffa16c6495253369792db7"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeMissingOriginalPaneNeverFallsBack/asd-native-147ac4042ab6/fixture-0.jsonl",
+      "bytes": 279,
+      "sha256": "22b0651d7d3c7d7ac2b0471d012a4e3e344fa61125eeefd1a904976011d0b9df"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeMissingOriginalPaneNeverFallsBack/asd-native-147ac4042ab6/fixture-1.jsonl",
+      "bytes": 331,
+      "sha256": "6b06fbd275c3e3f340b5f95e957ce9e413d806e150350fb1d189f203e4c2b48a"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeRangeRead/asd-native-4b392d9e8801/fixture-0.jsonl",
+      "bytes": 3361,
+      "sha256": "489eb11cddae0ef3f1cdaf029c519fd5186be3c7861bfd824fdc91147ea24f19"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeRangeRead/asd-native-4b392d9e8801/fixture-1.jsonl",
+      "bytes": 3361,
+      "sha256": "07f3becfeae3388633d0820541b6c5df0a4887dee19bd028a504c9af43ca99ec"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeRapidExitRetainsScreen/asd-native-bd21dfa7dc5c/fixture-0.jsonl",
+      "bytes": 291,
+      "sha256": "f978e1d697a4a3604c613ab0d6223f7a0e6197175dcbaf086a95a31b7f0764e0"
+    },
+    {
+      "path": "portable-native/native/TestWindowsPsmuxNativeTerminalScreenInputResizeAndReconnect/asd-native-dc3568cee62c/fixture-0.jsonl",
+      "bytes": 378,
+      "sha256": "bf1e13436484b14866b8605bc69cde33c5c8d8f205541a0f6ab275740b7fbbb9"
+    },
+    {
+      "path": "portable-native/native/range-observations.json",
+      "bytes": 3048,
+      "sha256": "06e4d860b312f804d5ee0ec0365f24fd2dcc8ab5170f1424ac8b050cda73adc4"
+    },
+    {
+      "path": "portable-native/native-config.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/native-config.stdout",
+      "bytes": 82,
+      "sha256": "ac9c00f94fc91ce48deef309da078b5e4156a4e1fffde76a8fced0cf035d2ee1"
+    },
+    {
+      "path": "portable-native/native-exit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/native-exit.stdout",
+      "bytes": 36,
+      "sha256": "33ab2c87de359395633009d181786a6c462dd2911b8f8d206af777648d047a30"
+    },
+    {
+      "path": "portable-native/native-metadata.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/native-metadata.stdout",
+      "bytes": 50,
+      "sha256": "a468e8b7fbdd43faa2abf4fd7a54589c7c77233d48c9d2cbd6397d1bdb1c1624"
+    },
+    {
+      "path": "portable-native/native.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/native.stdout",
+      "bytes": 20730,
+      "sha256": "8ada9980d6029670d76d99f46f3905dfbe6646bf13161a1d7c1e580e69bbee56"
+    },
+    {
+      "path": "portable-native/process-metrics-graph-results.json",
+      "bytes": 8345,
+      "sha256": "f793f24016903a69df3dabf659b47fea3d94e99b8afa6cb3bec119ddd9143c9d"
+    },
+    {
+      "path": "portable-native/psmux-version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/psmux-version.stdout",
+      "bytes": 44,
+      "sha256": "5e3bbba0226f294300f6c87b132f7e2403a8c731cb128573f35243de73e19d61"
+    },
+    {
+      "path": "portable-native/race.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/race.stdout",
+      "bytes": 1874,
+      "sha256": "47c73ec7ea9f1eb42d38567b1ef270eeed892dc73eb910bc4d4ba6c9dc01177e"
+    },
+    {
+      "path": "portable-native/resources/direct-1-fixture-0.jsonl",
+      "bytes": 758,
+      "sha256": "6906d72fc4ed2af666962ff881afabaac3515f5d531e4ed8f6938080a4339dfe"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-0.jsonl",
+      "bytes": 758,
+      "sha256": "cc2113a006fe8aa40bac398facd9dc44413acc33d7695327c45990cefb136dca"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-1.jsonl",
+      "bytes": 758,
+      "sha256": "49ac2b9ef470efe0c7ee3606ca785e4f5ec15c538239874d4e1907635e7d0682"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-2.jsonl",
+      "bytes": 758,
+      "sha256": "796e2b7e72a37b4759cbb2496ceea1708188aadd9c17ce4a420f46937bd4d1a4"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-3.jsonl",
+      "bytes": 758,
+      "sha256": "35f09963b3b4a557f99474e2b848a9c2ad9053899813f0d2bc4e2b77c51226dc"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-4.jsonl",
+      "bytes": 758,
+      "sha256": "717ff3e9f95ef79c56b91d5a3537fe1303ca62543a5d72b523fdf178681b0a73"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-5.jsonl",
+      "bytes": 756,
+      "sha256": "1a6731d441505390c3584ec9fc081f739269c0c44c802f765718f591336800d4"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-6.jsonl",
+      "bytes": 758,
+      "sha256": "296b70552194c622de5af8f0d87936e4cc9334e53b211259a40c5f070bd0c93a"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-7.jsonl",
+      "bytes": 758,
+      "sha256": "34cb8eec6b013ee401f05013d260d0c507eeb6af253c74cad36822f0d616b6e2"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-8.jsonl",
+      "bytes": 758,
+      "sha256": "40cbcd4080869fbcc2628eb51c134c483d4a21b1a81786240a092d9e0966052c"
+    },
+    {
+      "path": "portable-native/resources/direct-10-fixture-9.jsonl",
+      "bytes": 758,
+      "sha256": "41769558371df427048bbf5764482eb0589090d1642a556503609b72e065b35a"
+    },
+    {
+      "path": "portable-native/resources/direct-5-fixture-0.jsonl",
+      "bytes": 758,
+      "sha256": "5afcddaf526bbc4ddb01cf1c0fe02edb9ec0bc637b413a786459faee4446f0fb"
+    },
+    {
+      "path": "portable-native/resources/direct-5-fixture-1.jsonl",
+      "bytes": 758,
+      "sha256": "18c1f2628302d44df6f9786c441d24b5e7673d48f1afe57de5e3252a00f07a8c"
+    },
+    {
+      "path": "portable-native/resources/direct-5-fixture-2.jsonl",
+      "bytes": 758,
+      "sha256": "e9fba2014f0906566445ce9e9b3546482f3220e2dc7223d02eac5ba4a5b1521f"
+    },
+    {
+      "path": "portable-native/resources/direct-5-fixture-3.jsonl",
+      "bytes": 758,
+      "sha256": "4bf28d0aa4b367178d04552a99ea8a5eb7326e812df69d0085988bed64a71e3c"
+    },
+    {
+      "path": "portable-native/resources/direct-5-fixture-4.jsonl",
+      "bytes": 758,
+      "sha256": "f8f21ddc789234a02c14f255aac6b16c1ef27c44ccbea8e91dca7fbbd69c68df"
+    },
+    {
+      "path": "portable-native/resources/events.jsonl",
+      "bytes": 421041,
+      "sha256": "5ded7add6101790484ebf0bae6189631351d26014d60c9f82966556daeb1a2d9"
+    },
+    {
+      "path": "portable-native/resources/managed-0-backend.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "portable-native/resources/managed-0-driver.conf",
+      "bytes": 190,
+      "sha256": "2f46316f468aa545d26a66b134b15647b0ec0cd7235c0e0a33712482cb6f96b9"
+    },
+    {
+      "path": "portable-native/resources/managed-0-ui-1.txt",
+      "bytes": 1426,
+      "sha256": "fe7a9214d516738c3c2d170513a8c246ca9906a000b3c21cd37ee60364b44b03"
+    },
+    {
+      "path": "portable-native/resources/managed-0-ui-2.txt",
+      "bytes": 1426,
+      "sha256": "fe7a9214d516738c3c2d170513a8c246ca9906a000b3c21cd37ee60364b44b03"
+    },
+    {
+      "path": "portable-native/resources/managed-1-backend.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "portable-native/resources/managed-1-driver.conf",
+      "bytes": 190,
+      "sha256": "2f46316f468aa545d26a66b134b15647b0ec0cd7235c0e0a33712482cb6f96b9"
+    },
+    {
+      "path": "portable-native/resources/managed-1-fixture-0.jsonl",
+      "bytes": 790,
+      "sha256": "db22a892aebe9be59092fa854e4ad0325e559cbb07e92d3e35aedd8fb2064be0"
+    },
+    {
+      "path": "portable-native/resources/managed-1-ui-1.txt",
+      "bytes": 979,
+      "sha256": "25693e6f4c55fd86606c80ad14e267e514e2c12bb3d4d85fcd8dc0b7a778f804"
+    },
+    {
+      "path": "portable-native/resources/managed-1-ui-2.txt",
+      "bytes": 2469,
+      "sha256": "c69a5624ee65e59c0f3454bdeb7f4ae4be9e4c69ed0c4267bd7b02d9767b04c7"
+    },
+    {
+      "path": "portable-native/resources/managed-10-backend.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "portable-native/resources/managed-10-driver.conf",
+      "bytes": 190,
+      "sha256": "2f46316f468aa545d26a66b134b15647b0ec0cd7235c0e0a33712482cb6f96b9"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-0.jsonl",
+      "bytes": 1323,
+      "sha256": "5951cd5ec414b017691a8f90be40293f1b911ddddaf29ed5647c95cb06062fa1"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-1.jsonl",
+      "bytes": 697,
+      "sha256": "495caf763905f772a564bf6e9208871748b8a61cd0cf786fb9906526b060fa48"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-2.jsonl",
+      "bytes": 697,
+      "sha256": "c685ad3613cd7794a32f9ae89cbc6fd1dfad52868bad7d4953c87027e92d6827"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-3.jsonl",
+      "bytes": 697,
+      "sha256": "4983982d889accb448b6aa525bc289547b9756f85b4a60f08733dde0658428d8"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-4.jsonl",
+      "bytes": 697,
+      "sha256": "ab958e2364073bc7cf6d9d7038f43f1d0f520a74ab16adf04f14cc5543d9f871"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-5.jsonl",
+      "bytes": 697,
+      "sha256": "5436d4793f27a1f3ee94d7ee9e64005edeedd1d443c447942cc4855a20c147c9"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-6.jsonl",
+      "bytes": 697,
+      "sha256": "47976ee3840fc0e1a14c356e25ad5d8506d556314ad69acd84fca036b4cb7d2d"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-7.jsonl",
+      "bytes": 697,
+      "sha256": "8e97c4ab494ff268583160548324ff2df7564398d1b29b2bc27b46d1756fb799"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-8.jsonl",
+      "bytes": 697,
+      "sha256": "b471e64f3834f3013fdb5ebec5232400962c4cd4f35fd79e002ea06dc5d0ef59"
+    },
+    {
+      "path": "portable-native/resources/managed-10-fixture-9.jsonl",
+      "bytes": 697,
+      "sha256": "5d983f379674b6e372398d4159ddfe3b3fefdd6539d40634a892c30c74a6ffe8"
+    },
+    {
+      "path": "portable-native/resources/managed-10-ui-1.txt",
+      "bytes": 980,
+      "sha256": "21de3ca584b01c6108dda65e4a2df90a6ac65ef27e045b8203b4702c847ee47e"
+    },
+    {
+      "path": "portable-native/resources/managed-10-ui-2.txt",
+      "bytes": 2469,
+      "sha256": "a043a15a44c3e6955589cf39497fd0e6582c45a43b1b89d9f1a8301b34267f6b"
+    },
+    {
+      "path": "portable-native/resources/managed-5-backend.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "portable-native/resources/managed-5-driver.conf",
+      "bytes": 190,
+      "sha256": "2f46316f468aa545d26a66b134b15647b0ec0cd7235c0e0a33712482cb6f96b9"
+    },
+    {
+      "path": "portable-native/resources/managed-5-fixture-0.jsonl",
+      "bytes": 1326,
+      "sha256": "bca17e5a408d803d7a2c6ff9f8851a1754936fed5c4f9429bbe84fe251496b63"
+    },
+    {
+      "path": "portable-native/resources/managed-5-fixture-1.jsonl",
+      "bytes": 697,
+      "sha256": "f12f6cf255377d2c024edfca7237cf694a15655f4633ff5a6f626cd7a331d5e5"
+    },
+    {
+      "path": "portable-native/resources/managed-5-fixture-2.jsonl",
+      "bytes": 697,
+      "sha256": "99f803812a73f509d01ffddeafa6b46fe61de30f6dea6f5224e0771eab9da7ac"
+    },
+    {
+      "path": "portable-native/resources/managed-5-fixture-3.jsonl",
+      "bytes": 697,
+      "sha256": "931ef9517e2a10efcb0b260114907768b99672e27eb418bee102a02bde73616a"
+    },
+    {
+      "path": "portable-native/resources/managed-5-fixture-4.jsonl",
+      "bytes": 698,
+      "sha256": "42403fdcdaf22da8a8c3bd4273e7613763898e12050ea59bdd8616db82480ef9"
+    },
+    {
+      "path": "portable-native/resources/managed-5-ui-1.txt",
+      "bytes": 980,
+      "sha256": "bd106a0914b11710ab112d77d2fad7bd1b41ec85061484e912ed85e3aba4fc35"
+    },
+    {
+      "path": "portable-native/resources/managed-5-ui-2.txt",
+      "bytes": 2469,
+      "sha256": "31aeb4b85decfb725032359fd6b21b6e2636bf2397e2ad479537db51306cc3d2"
+    },
+    {
+      "path": "portable-native/resources/samples.jsonl",
+      "bytes": 8030037,
+      "sha256": "e2b83cb3ad8fe2592aa3959e863a8c6dd3ee67c138b9f8e981c92b162a7581de"
+    },
+    {
+      "path": "portable-native/resources/summary.analysis.json",
+      "bytes": 9203801,
+      "sha256": "1ffdea65320a4a83a27236d2e8eb574c46f2a50980fa297426fa817630c64d12"
+    },
+    {
+      "path": "portable-native/resources/summary.json",
+      "bytes": 21836,
+      "sha256": "8cf4793056b60653ebaa5435f81cad332e146d7ef185df7725141831102ab186"
+    },
+    {
+      "path": "portable-native/resources/summary.table.md",
+      "bytes": 117885,
+      "sha256": "a9b4b10ed27edca6cb59f9a82730e10882c9e575e2e32f465d0d286afea2db0d"
+    },
+    {
+      "path": "portable-native/source-after.json",
+      "bytes": 72856,
+      "sha256": "69b142356626ee50a30f4a08e35bc94beb09f7b70483d457ce26e10b42e58601"
+    },
+    {
+      "path": "portable-native/source-before.json",
+      "bytes": 72856,
+      "sha256": "69b142356626ee50a30f4a08e35bc94beb09f7b70483d457ce26e10b42e58601"
+    },
+    {
+      "path": "portable-native/source-size.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/source-size.stdout",
+      "bytes": 48,
+      "sha256": "f469dc45780cb4ddd425353f3d77b9083ff168aedb0d0e3a343407ce2a8f2592"
+    },
+    {
+      "path": "portable-native/summary.json",
+      "bytes": 6864,
+      "sha256": "05cedf5de855a7008374310848375aa42cc70fa7fa817cf19ff468ea49555f55"
+    },
+    {
+      "path": "portable-native/unit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/unit.stdout",
+      "bytes": 2233321,
+      "sha256": "41213790641d18630be0008c7aeda83fcc156480b0e82b3e47cf60ccdab8f7a3"
+    },
+    {
+      "path": "portable-native/vet.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-native/vet.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

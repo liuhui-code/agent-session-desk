@@ -1,0 +1,282 @@
+[
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/appearance",
+    "test": "TestWindowsAppearanceIsolatedKeyNotificationsAndCleanup",
+    "messages": [
+      "system_windows_test.go:20: opt-in isolated native registry test"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "test": "TestRecoveryNativeFixtureProcess",
+    "messages": [
+      "agent_recovery_windows_test.go:36: child only"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "test": "TestWindowsNativeRecoveryCLI",
+    "messages": [
+      "agent_recovery_windows_test.go:118: explicit isolated native recovery environment required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "test": "TestWindowsNativeRecoveryUIBridge",
+    "messages": [
+      "agent_recovery_windows_test.go:118: explicit isolated native recovery environment required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsTerminalBundleInputHistoryAndReconnect",
+    "messages": [
+      "bundle_flow_windows_test.go:26: requires a pinned bundle and explicit PowerShell 7 executable"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsTerminalBundleRejectsSystemHostedExistingRun",
+    "messages": [
+      "bundle_windows_test.go:15: requires an explicitly prepared pinned terminal bundle"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "test": "TestWindowsPortableCLIUsesPackagedStateWithoutFlags",
+    "messages": [
+      "portable_launch_windows_test.go:16: explicit isolated native product and bundle required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "test": "TestNativeUpdateCrashProcess",
+    "messages": [
+      "portable_update_windows_test.go:66: child only"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/cli",
+    "test": "TestWindowsNativePortableUpdateRollbackAndKilledTransaction",
+    "messages": [
+      "portable_update_windows_test.go:89: explicit isolated native update environment required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsPsmuxNativeMarkdownDirectory",
+    "messages": [
+      "directory_windows_test.go:13: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/hotkey",
+    "test": "TestNativeLifecycle",
+    "messages": [
+      "hotkey_windows_test.go:14: explicit desktop"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/instance",
+    "test": "TestInstanceInspectHelper",
+    "messages": [
+      "inspect_helper_windows_test.go:17: test observer helper"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsNativeForegroundProbe",
+    "messages": [
+      "foreground_windows_test.go:16: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsPsmuxNativeLaunchLifecycle",
+    "messages": [
+      "integration_windows_test.go:382: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsPsmuxNativeIsolationAndRejectedLaunches",
+    "messages": [
+      "integration_windows_test.go:458: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsPsmuxNativeRapidExitRetainsScreen",
+    "messages": [
+      "integration_windows_test.go:518: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsPsmuxNativeMissingOriginalPaneNeverFallsBack",
+    "messages": [
+      "integration_windows_test.go:540: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsPsmuxNativeCLIProcessExitAndReconnect",
+    "messages": [
+      "integration_windows_test.go:628: native Windows psmux integration is opt-in"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "test": "TestWindowsNativeAttentionSimulatedFaults/abrupt=false",
+    "messages": [
+      "attention_simulated_windows_test.go:39: explicit private native bundle required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "test": "TestWindowsNativeAttentionSimulatedFaults/abrupt=true",
+    "messages": [
+      "attention_simulated_windows_test.go:39: explicit private native bundle required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsNativeDiscoveryBeforeAndAfterPublication",
+    "messages": [
+      "publication_windows_test.go:20: explicit pinned native bundle and fixture required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/instance",
+    "test": "TestInstanceProcessHelper",
+    "messages": [
+      "recovery_windows_test.go:129: subprocess helper"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/pathsuggest",
+    "test": "TestSymlinkParentTraversalUsesFilesystemMeaning",
+    "messages": [
+      "boundaries_test.go:69: symlink privilege-dependent; Windows junction gate remains separate"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/pet",
+    "test": "TestWindowsIdleBlinkStillPaintsOpenAndClosedFrames",
+    "messages": [
+      "blink_windows_test.go:18: explicit interactive desktop required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsPsmuxNativeRangeRead",
+    "messages": [
+      "range_capture_windows_test.go:20: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsNativeSwitchLatencyProbe",
+    "messages": [
+      "switch_latency_windows_test.go:18: explicit native fixture required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsPsmuxNativeTerminalScreenInputResizeAndReconnect",
+    "messages": [
+      "terminal_windows_test.go:19: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+    "test": "TestWindowsPsmuxNativeTerminalOrdinaryShellKeepsPromptAndDraft",
+    "messages": [
+      "terminal_windows_test.go:94: native Windows psmux integration is opt-in: set ASD_PSMUX_TEST_BINARY and ASD_FIXTURE_TEST_BINARY"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "test": "TestWindowsNativeSimulatedAgentMessageContract",
+    "messages": [
+      "messages_simulated_windows_test.go:29: explicit pinned bundle and fixture required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "test": "TestWindowsNativeHeadlessMessagesWithoutUIAndWithoutResize",
+    "messages": [
+      "messages_windows_test.go:26: explicit pinned bundle and shell required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "test": "TestWindowsNativeReplyTwoAgentProcesses",
+    "messages": [
+      "replies_simulated_windows_test.go:192: explicit pinned bundle and newly built product required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/pet",
+    "test": "TestWindowsLivePetExistingBlockingForm",
+    "messages": [
+      "live_windows_test.go:57: explicit native bundle, fixture and CLI required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/pet",
+    "test": "TestWindowsPetCharacterCommandsKeepWindowAndLiveIdleState",
+    "messages": [
+      "style_interactive_windows_test.go:17: explicit interactive desktop required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "test": "TestWindowsAttentionCapacityFixtureHelper",
+    "messages": [
+      "attention_fixture_windows_test.go:24: explicit private capacity fixture required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/manager",
+    "test": "TestWindowsNativeTaskClaimCompetitionAndCrash",
+    "messages": [
+      "task_claims_simulated_windows_test.go:92: explicit pinned bundle, product and controlled CLI required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "test": "TestWindowsNativeActivityChangesAndSilence",
+    "messages": [
+      "activity_windows_test.go:22: explicit native fixture required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "test": "TestWindowsNativeAttentionOriginalForm",
+    "messages": [
+      "attention_windows_test.go:30: explicit pinned bundle, fixture and product required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "test": "TestWindowsNativeDiagnosticsKeepOriginalClientAndExcludePrivateContent",
+    "messages": [
+      "diagnostics_windows_test.go:24: explicit isolated native fixture required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "test": "TestWindowsNativeFiveSessionWarmCycle",
+    "messages": [
+      "workspace_five_switch_windows_test.go:24: explicit isolated native fixture required"
+    ]
+  },
+  {
+    "package": "github.com/liuhui-code/agent-session-desk/internal/ui",
+    "test": "TestWindowsNativeWarmSessionSwitch",
+    "messages": [
+      "workspace_switch_windows_test.go:22: explicit native fixture required"
+    ]
+  }
+]

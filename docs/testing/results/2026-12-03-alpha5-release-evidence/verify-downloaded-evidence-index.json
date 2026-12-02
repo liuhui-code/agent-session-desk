@@ -1,0 +1,852 @@
+{
+  "root": "/private/tmp/asd-alpha5-20261203/verify-evidence",
+  "source": "GitHub Actions artifact 15632809193",
+  "repository_text_normalization": "selected text is UTF-8 without BOM, LF and no trailing whitespace; these are original downloaded byte hashes",
+  "files": [
+    {
+      "path": "build-fixture.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build-fixture.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build-product.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build-product.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "catalog.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "catalog.stdout",
+      "bytes": 259,
+      "sha256": "57b1d303eab4a4f967bed02a7267cd5824ac587b9503ff3e7c829312d273f551"
+    },
+    {
+      "path": "config/agents.toml",
+      "bytes": 159,
+      "sha256": "9ba7cd6e1ec12163cc6decec63837d902172d390f9f368d2a348bf0eab60da96"
+    },
+    {
+      "path": "config/commands.json",
+      "bytes": 5429,
+      "sha256": "ef35d1784090fb75bd84552459f4f1787e126eb2c598e2f6170e39230b2ee7e8"
+    },
+    {
+      "path": "config/override.jsonl",
+      "bytes": 193,
+      "sha256": "d4318f2bc48ccba3b5e1af865e8c599656d441d3f8d8844c9e468451ecec575e"
+    },
+    {
+      "path": "config/result.json",
+      "bytes": 2056,
+      "sha256": "33605078b382746182038144b4de75f2cf16ede61758ff68ec4456f966061933"
+    },
+    {
+      "path": "config/runtime/asd-config-native/instances/asd-config-native-4b43b7c7acfc4234",
+      "bytes": 16,
+      "sha256": "a554075fd80978800567ad4183425ed5d3999eef0dbe5c98151846400a2188dc"
+    },
+    {
+      "path": "config/runtime/asd-config-native/last-launch.toml",
+      "bytes": 543,
+      "sha256": "e5f438b37471ca2135cd503671099864ddeec3d4c9bf0aa8eb72068cb88f3db4"
+    },
+    {
+      "path": "config/runtime/asd-config-native/metadata.sqlite3",
+      "bytes": 172032,
+      "sha256": "3db9e5f136f10a1484da7a7c5fe01153da5dfb31c86554d26e6ba6f8e906020b"
+    },
+    {
+      "path": "config/runtime/asd-config-native/next_session_id",
+      "bytes": 1,
+      "sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+      "path": "config/runtime/asd-config-native/psmux-m0.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "config/runtime/asd-config-native/recent-dirs-131561fc5e28dab1f796c634e5ce337d3c82956347c5f239b5a1ede604eaf1a5.toml",
+      "bytes": 202,
+      "sha256": "5eb3f55669f730cfd4bfecf8d7628f549a0cd5fcab48bd6ae6244eb34ddb695f"
+    },
+    {
+      "path": "config/runtime/asd-config-native/servers/5524",
+      "bytes": 23,
+      "sha256": "c44b8ab5df4f92c12e25cd782f7c3f41c1a55bfc43811557fae8445fb068b3f2"
+    },
+    {
+      "path": "config/stderr-0.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "config/stderr-1.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "config/stderr-2.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "config/stderr-3.txt",
+      "bytes": 45,
+      "sha256": "320d596afb9d3ebbb019f9b9f720cf4d36bf1f45f889f1b4701f65e68e566a4d"
+    },
+    {
+      "path": "config/stderr-4.txt",
+      "bytes": 44,
+      "sha256": "23ae112b97859a3113661aaa6f1ec98c231ae479a5b50e47a0f15fe937bb6a64"
+    },
+    {
+      "path": "config/stderr-5.txt",
+      "bytes": 64,
+      "sha256": "81b809e44d5c1428894eb1de07de34188712939b6528724fc35e7ecf41cd47d3"
+    },
+    {
+      "path": "config/stderr-6.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "config/stderr-7.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "config/stderr-8.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "config/template.jsonl",
+      "bytes": 214,
+      "sha256": "b49637df258f43bb528162eeee2ee153fd0d4e69e6c791b4d0a7df1de47adb73"
+    },
+    {
+      "path": "exit/commands.json",
+      "bytes": 11637,
+      "sha256": "0c65ced89fa0dd53577b00576c4505d9ef65fcb29d51c57fc13b4cc481ea912c"
+    },
+    {
+      "path": "exit/exit-0.jsonl",
+      "bytes": 148,
+      "sha256": "2481cc41cf238d449b66ea60db4241673509d6d92f286b63bd4ff8b32329f373"
+    },
+    {
+      "path": "exit/exit-7.jsonl",
+      "bytes": 148,
+      "sha256": "32d22c57cda09e393825815c37a922b4f607e28557be0fac2acb1df5b0cfe361"
+    },
+    {
+      "path": "exit/result.json",
+      "bytes": 1320,
+      "sha256": "c47ce4fcc9160dc4904f48a6e609e5864bf34020e04a0b8dd4934ee045313d84"
+    },
+    {
+      "path": "exit/runtime/asd-exit-native/instances/asd-exit-native-f3ad5021a6f8121f",
+      "bytes": 16,
+      "sha256": "695596dce02ef70c8a83d154b618d842434268743314bd4fbdb65a4a75bbc0b3"
+    },
+    {
+      "path": "exit/runtime/asd-exit-native/last-launch.toml",
+      "bytes": 897,
+      "sha256": "66a77c4f7b78ac25af9b70de3fd51f9e46d52866fbc38695094b59fda6fc2f01"
+    },
+    {
+      "path": "exit/runtime/asd-exit-native/metadata.sqlite3",
+      "bytes": 172032,
+      "sha256": "b51d533fb87b15bba1f82ecef0ffff451bbf6d6e2498a0fce04c776af08b4706"
+    },
+    {
+      "path": "exit/runtime/asd-exit-native/next_session_id",
+      "bytes": 1,
+      "sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    },
+    {
+      "path": "exit/runtime/asd-exit-native/psmux-m0.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "exit/runtime/asd-exit-native/recent-dirs-6c153a81197daccccc11f9bd1d98b7105c01e4ae5b18cff0b75089b0ed8a8f50.toml",
+      "bytes": 83,
+      "sha256": "57d9e64377d820ade5f6c9e0b2d9b38c3c72d150505e2d55a3a57f3cb830d90d"
+    },
+    {
+      "path": "exit/shell-child.jsonl",
+      "bytes": 146,
+      "sha256": "5872a63649a5d62dff98cc11a9f320ff54086ada850002fe4e88e97add87191e"
+    },
+    {
+      "path": "exit/shell-process.json",
+      "bytes": 96,
+      "sha256": "8510aba42b0517fdaba2baa66276446d8cf56a36bcbee4e4c726e0ed57b2e384"
+    },
+    {
+      "path": "exit/stderr-0.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-1.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-10.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-11.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-12.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-2.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-3.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-4.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-5.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-6.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-7.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-8.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "exit/stderr-9.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "go-version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "go-version.stdout",
+      "bytes": 34,
+      "sha256": "bd74e61f96314b4c2e72e63319395345bc2817752bbdd3fc177a9edb2eb2ba14"
+    },
+    {
+      "path": "metadata/fixture-case/agents.toml",
+      "bytes": 159,
+      "sha256": "9ba7cd6e1ec12163cc6decec63837d902172d390f9f368d2a348bf0eab60da96"
+    },
+    {
+      "path": "metadata/fixture-case/commands.json",
+      "bytes": 5528,
+      "sha256": "3d0f0f7d2701a22bcc3043990805d6cc6afc06270768f263a0079a420aca8124"
+    },
+    {
+      "path": "metadata/fixture-case/override.jsonl",
+      "bytes": 209,
+      "sha256": "9acc78ce8924f67667f9594542fdac2e03bec9ecf8e4cbd68122eeb3dd73e25f"
+    },
+    {
+      "path": "metadata/fixture-case/result.json",
+      "bytes": 2088,
+      "sha256": "62fcdd9285caa51b41f325178c6d2d396f94c1302c7e03a7c214dcd6396c08db"
+    },
+    {
+      "path": "metadata/fixture-case/runtime/asd-config-native/instances/asd-config-native-4b43b7c7acfc4234",
+      "bytes": 16,
+      "sha256": "20d8fc705b944e3ef0fc62efc2b0290e8cf05918b718b2219a6a5fb0a82b0ec0"
+    },
+    {
+      "path": "metadata/fixture-case/runtime/asd-config-native/last-launch.toml",
+      "bytes": 575,
+      "sha256": "fd682fc1758b92338842270c52b686819f6d63a686acf96d99b67bb8f1910556"
+    },
+    {
+      "path": "metadata/fixture-case/runtime/asd-config-native/metadata.sqlite3",
+      "bytes": 172032,
+      "sha256": "608bc52920c5ddd2c9de2d08fe6b94164ace8fe29b3e63ba319fa62e4107a6b2"
+    },
+    {
+      "path": "metadata/fixture-case/runtime/asd-config-native/next_session_id",
+      "bytes": 1,
+      "sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+      "path": "metadata/fixture-case/runtime/asd-config-native/psmux-m0.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "metadata/fixture-case/runtime/asd-config-native/recent-dirs-5e3696bd1d110994f90b37d6563c9c925013f81aea7dd6038ed14e01639220ff.toml",
+      "bytes": 234,
+      "sha256": "a23bfd283aa4f6adebd683774ca61dfc376287f59e640bffc21e2b3e786dc4e7"
+    },
+    {
+      "path": "metadata/fixture-case/stderr-0.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "metadata/fixture-case/stderr-1.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "metadata/fixture-case/stderr-2.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "metadata/fixture-case/stderr-3.txt",
+      "bytes": 45,
+      "sha256": "320d596afb9d3ebbb019f9b9f720cf4d36bf1f45f889f1b4701f65e68e566a4d"
+    },
+    {
+      "path": "metadata/fixture-case/stderr-4.txt",
+      "bytes": 44,
+      "sha256": "23ae112b97859a3113661aaa6f1ec98c231ae479a5b50e47a0f15fe937bb6a64"
+    },
+    {
+      "path": "metadata/fixture-case/stderr-5.txt",
+      "bytes": 64,
+      "sha256": "81b809e44d5c1428894eb1de07de34188712939b6528724fc35e7ecf41cd47d3"
+    },
+    {
+      "path": "metadata/fixture-case/stderr-6.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "metadata/fixture-case/stderr-7.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "metadata/fixture-case/stderr-8.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "metadata/fixture-case/template.jsonl",
+      "bytes": 230,
+      "sha256": "a56559bed63446c0c7d65baa0d774f64bd2d7a5c705f2dd27b7bb3a4cfd1e271"
+    },
+    {
+      "path": "metadata/fixture-case.log",
+      "bytes": 82,
+      "sha256": "ac9c00f94fc91ce48deef309da078b5e4156a4e1fffde76a8fced0cf035d2ee1"
+    },
+    {
+      "path": "metadata/history.json",
+      "bytes": 1128,
+      "sha256": "22d94ae5bca854c0309fd2131ca12717bd81880f0d9ae0f11283f6b7470bd35c"
+    },
+    {
+      "path": "metadata/history.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "metadata/limit.stderr",
+      "bytes": 44,
+      "sha256": "22212c7b6cb67ec5f4ec7c1eb3c6e8548947207fae93267a2e880066bfc31221"
+    },
+    {
+      "path": "metadata/result.json",
+      "bytes": 563,
+      "sha256": "1fcaad83d6d9981d966aaa000a20def0b2464b00007b78232c2d076197e4a173"
+    },
+    {
+      "path": "modules.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "modules.stdout",
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeCLIProcessExitAndReconnect/asd-native-51eabc749133/fixture-0.jsonl",
+      "bytes": 274,
+      "sha256": "b3fea7b68f7bd9c0d71c69013edc3da215832e24259e8adbee5f0278985f4a62"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeIsolationAndRejectedLaunches/asd-native-7ff619862a62/fixture-0.jsonl",
+      "bytes": 249,
+      "sha256": "4896ce85492dd384ec6cf8c6fbe90116a2c0ba815468510bb2a77414f61811a1"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeIsolationAndRejectedLaunches/asd-native-7ff619862a62/fixture-1.jsonl",
+      "bytes": 289,
+      "sha256": "e89cdd3fbd20de3d4074fb042515322643bd5c246144fdcdf7dcd12d5b30b066"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeIsolationAndRejectedLaunches/asd-native-a2db4c2e6a57/fixture-0.jsonl",
+      "bytes": 262,
+      "sha256": "3f8ca6dc9fec1c53bdc104bbede60a6a9966f6a0bcf23302b04fb388145eacd1"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeLaunchLifecycle/asd-native-dc853e2428f4/fixture-0.jsonl",
+      "bytes": 438,
+      "sha256": "e32808cf0df5e81a34f8460a90579d0682535535625f309756fa8b6461d926f3"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeMarkdownDirectory/asd-native-e56ffd3fbac9/fixture-0.jsonl",
+      "bytes": 254,
+      "sha256": "2522bb58e4803400ae963cf32f00e79ad336ba3b997f1850678f2d46e617e004"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeMissingOriginalPaneNeverFallsBack/asd-native-00fff013d131/fixture-0.jsonl",
+      "bytes": 279,
+      "sha256": "33bbdec1bd1c9b6ed22b3b264f054044fb3ee9d98cee3a8e06c0e1c0d136b9f7"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeMissingOriginalPaneNeverFallsBack/asd-native-00fff013d131/fixture-1.jsonl",
+      "bytes": 331,
+      "sha256": "7ae58645780a22d55a23a4dd57cb442760fc01f4d186fa41702330daa7305ceb"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeRangeRead/asd-native-374bd983bfc7/fixture-0.jsonl",
+      "bytes": 3361,
+      "sha256": "4214ff4d0e5ca65480aaf668a469711f4ede869bf0383f57278488e116809802"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeRangeRead/asd-native-374bd983bfc7/fixture-1.jsonl",
+      "bytes": 3361,
+      "sha256": "fab909e5de2557c22b24913dffb15db5adc0b06d83baecbdf04e264e1fe70c15"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeRapidExitRetainsScreen/asd-native-39787bdc8ded/fixture-0.jsonl",
+      "bytes": 290,
+      "sha256": "f65c9ffe3f5c80422a19e0530116b8c9df06181b148905ae3475ac0b99f722ee"
+    },
+    {
+      "path": "native/TestWindowsPsmuxNativeTerminalScreenInputResizeAndReconnect/asd-native-d1bbd76c2675/fixture-0.jsonl",
+      "bytes": 379,
+      "sha256": "d154f8588c668162ed7cb4ea182fe49aed256742ada5571bbd86c4d40d0b9156"
+    },
+    {
+      "path": "native/range-observations.json",
+      "bytes": 3048,
+      "sha256": "a4b1d8eeea4a9071502583047cac6422897fd8aec2d0f37c7d0501e9acd70b2c"
+    },
+    {
+      "path": "native-config.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-config.stdout",
+      "bytes": 82,
+      "sha256": "ac9c00f94fc91ce48deef309da078b5e4156a4e1fffde76a8fced0cf035d2ee1"
+    },
+    {
+      "path": "native-exit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-exit.stdout",
+      "bytes": 36,
+      "sha256": "33ab2c87de359395633009d181786a6c462dd2911b8f8d206af777648d047a30"
+    },
+    {
+      "path": "native-metadata.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-metadata.stdout",
+      "bytes": 50,
+      "sha256": "a468e8b7fbdd43faa2abf4fd7a54589c7c77233d48c9d2cbd6397d1bdb1c1624"
+    },
+    {
+      "path": "native.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native.stdout",
+      "bytes": 20751,
+      "sha256": "791a3cc830f2d91c2778360c07ed1d9baa45490ffe86f2ec31b8f67bd961f23f"
+    },
+    {
+      "path": "process-metrics-graph-results.json",
+      "bytes": 8345,
+      "sha256": "f793f24016903a69df3dabf659b47fea3d94e99b8afa6cb3bec119ddd9143c9d"
+    },
+    {
+      "path": "psmux-version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "psmux-version.stdout",
+      "bytes": 44,
+      "sha256": "5e3bbba0226f294300f6c87b132f7e2403a8c731cb128573f35243de73e19d61"
+    },
+    {
+      "path": "race.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "race.stdout",
+      "bytes": 1874,
+      "sha256": "d3566cad724083666aca6e38dbe37d4539c239a85f53013852a483f4dd102599"
+    },
+    {
+      "path": "resources/direct-1-fixture-0.jsonl",
+      "bytes": 758,
+      "sha256": "8fc2afdd6bb7ef61eb206d2824bee3f8050dae35a2aebd17a49120f66a9e22b8"
+    },
+    {
+      "path": "resources/direct-10-fixture-0.jsonl",
+      "bytes": 758,
+      "sha256": "e1d2fbd1ce2ac3887cf50fc9560e1e8e2a49d40fa736615e66f7dc53d79a75f6"
+    },
+    {
+      "path": "resources/direct-10-fixture-1.jsonl",
+      "bytes": 758,
+      "sha256": "4073a6b40c0014e202bd72263f08fdcf84973b23dac1937a7f8166c01bc72933"
+    },
+    {
+      "path": "resources/direct-10-fixture-2.jsonl",
+      "bytes": 758,
+      "sha256": "cf6e76e94cd2c9efda291747219e8ef01956286eda1f51b14d5ae0deb2ac2385"
+    },
+    {
+      "path": "resources/direct-10-fixture-3.jsonl",
+      "bytes": 757,
+      "sha256": "b57305f645ba1dc3adad5541a49f1ed278c5ef667bee7a5e148e3e402afeb896"
+    },
+    {
+      "path": "resources/direct-10-fixture-4.jsonl",
+      "bytes": 758,
+      "sha256": "81c2b438df6e1b800ef0fc723c021674fb33eac3b8745b834dce9864b8afcd02"
+    },
+    {
+      "path": "resources/direct-10-fixture-5.jsonl",
+      "bytes": 758,
+      "sha256": "b47443b9767a6339230f50d4e62881c01bd5facfda983ac3b1aacb696c09c576"
+    },
+    {
+      "path": "resources/direct-10-fixture-6.jsonl",
+      "bytes": 758,
+      "sha256": "a0c5e062da7d267094795b6c3dc3508a6078e05569eb69b90c23679b9ae8294a"
+    },
+    {
+      "path": "resources/direct-10-fixture-7.jsonl",
+      "bytes": 758,
+      "sha256": "1f3eeb1c5d77f263be2028fd33986689d89dafa611656ec121fb2d5bd036a4a6"
+    },
+    {
+      "path": "resources/direct-10-fixture-8.jsonl",
+      "bytes": 758,
+      "sha256": "4ed38351bd68ee56437b78c1c972657fe6ddb24ed9bc4145205b0073e9ca2fdd"
+    },
+    {
+      "path": "resources/direct-10-fixture-9.jsonl",
+      "bytes": 757,
+      "sha256": "14d8869f7c9ce69f4331e5ff1887c6aaf1e53b71628974cd43aef0f831b2b3f6"
+    },
+    {
+      "path": "resources/direct-5-fixture-0.jsonl",
+      "bytes": 758,
+      "sha256": "15da643c951dacb54559ced8dab6f392fae838812814fecc02f8851ae94be589"
+    },
+    {
+      "path": "resources/direct-5-fixture-1.jsonl",
+      "bytes": 756,
+      "sha256": "f92c3593271d555ed30d0c73a749d0c4373983e85b938d91f230b621738d72ee"
+    },
+    {
+      "path": "resources/direct-5-fixture-2.jsonl",
+      "bytes": 758,
+      "sha256": "33535c392710aded959ee19d2b1b63ce47eec1b67117c8dbb8adc78fc1a4cd85"
+    },
+    {
+      "path": "resources/direct-5-fixture-3.jsonl",
+      "bytes": 758,
+      "sha256": "b4dcbfbab1313ab2844ea0522e3c05a538fe95047df057ddb50519a44bace32c"
+    },
+    {
+      "path": "resources/direct-5-fixture-4.jsonl",
+      "bytes": 758,
+      "sha256": "37e7c832e8d69cd4235941f6ebe85395fa8bc4582c0bfd1ad5bd98a5c6882e42"
+    },
+    {
+      "path": "resources/events.jsonl",
+      "bytes": 427556,
+      "sha256": "a40fa12e297065635dae7507f6ca7f18c8a6a828de2b134f99041c368bc2c94d"
+    },
+    {
+      "path": "resources/managed-0-backend.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "resources/managed-0-driver.conf",
+      "bytes": 190,
+      "sha256": "2f46316f468aa545d26a66b134b15647b0ec0cd7235c0e0a33712482cb6f96b9"
+    },
+    {
+      "path": "resources/managed-0-ui-1.txt",
+      "bytes": 1426,
+      "sha256": "fe7a9214d516738c3c2d170513a8c246ca9906a000b3c21cd37ee60364b44b03"
+    },
+    {
+      "path": "resources/managed-0-ui-2.txt",
+      "bytes": 1426,
+      "sha256": "fe7a9214d516738c3c2d170513a8c246ca9906a000b3c21cd37ee60364b44b03"
+    },
+    {
+      "path": "resources/managed-1-backend.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "resources/managed-1-driver.conf",
+      "bytes": 190,
+      "sha256": "2f46316f468aa545d26a66b134b15647b0ec0cd7235c0e0a33712482cb6f96b9"
+    },
+    {
+      "path": "resources/managed-1-fixture-0.jsonl",
+      "bytes": 791,
+      "sha256": "2abdd04339584990ae0819da3a619415c3caa96c66c781a2e376663e9e7da254"
+    },
+    {
+      "path": "resources/managed-1-ui-1.txt",
+      "bytes": 980,
+      "sha256": "6b397795a5bd98de380b0098921d4099b34a878afd5edd05da31544803d5dfdf"
+    },
+    {
+      "path": "resources/managed-1-ui-2.txt",
+      "bytes": 2469,
+      "sha256": "48fb4ccdab433ac4e45e23ce6f888a202c5416fcaf892a8f66ee03ca5739d991"
+    },
+    {
+      "path": "resources/managed-10-backend.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "resources/managed-10-driver.conf",
+      "bytes": 190,
+      "sha256": "2f46316f468aa545d26a66b134b15647b0ec0cd7235c0e0a33712482cb6f96b9"
+    },
+    {
+      "path": "resources/managed-10-fixture-0.jsonl",
+      "bytes": 1326,
+      "sha256": "7b9d052c30c7b44ef7652ec4c2971872f5098061535cffce8c85a5aab21001fe"
+    },
+    {
+      "path": "resources/managed-10-fixture-1.jsonl",
+      "bytes": 697,
+      "sha256": "064b67294408b075ad750ba5240d2097c33da07658b286fda27c34c446b492b5"
+    },
+    {
+      "path": "resources/managed-10-fixture-2.jsonl",
+      "bytes": 697,
+      "sha256": "b19e8c0a167f64658eb1010d85cc2d96e4add09544206c71fe4d23b75835ac5d"
+    },
+    {
+      "path": "resources/managed-10-fixture-3.jsonl",
+      "bytes": 697,
+      "sha256": "e20f9de44333a295222e8cbe233bee22d2e5c761e88dd90c33c3e968754b2e6a"
+    },
+    {
+      "path": "resources/managed-10-fixture-4.jsonl",
+      "bytes": 697,
+      "sha256": "3f027093593c99066ee2c529f193b1be69d1a1ab007a0aec4523ae96d259662f"
+    },
+    {
+      "path": "resources/managed-10-fixture-5.jsonl",
+      "bytes": 697,
+      "sha256": "701e9274f6bccdd629d066b9a058edacf16792590fc4c5c5c5e598ed13f374a7"
+    },
+    {
+      "path": "resources/managed-10-fixture-6.jsonl",
+      "bytes": 697,
+      "sha256": "15165669acb6f9f0df6d7bad7e98d1f2631bc7d85bf2bbdb3ce1ff79d86746e5"
+    },
+    {
+      "path": "resources/managed-10-fixture-7.jsonl",
+      "bytes": 697,
+      "sha256": "cd998148c7bf26f820c034ec32515254424494e493ffeb5fcf78248c132d1c5f"
+    },
+    {
+      "path": "resources/managed-10-fixture-8.jsonl",
+      "bytes": 697,
+      "sha256": "fe58a339d1c8372574b0a656d830f6312137b8b8dfc52c375a6a711f38bd3b08"
+    },
+    {
+      "path": "resources/managed-10-fixture-9.jsonl",
+      "bytes": 697,
+      "sha256": "b591b8344e7a9d76558e0e4cae3d776313d590d0bfd21e776d62f21f96c7f305"
+    },
+    {
+      "path": "resources/managed-10-ui-1.txt",
+      "bytes": 980,
+      "sha256": "5426a05a15f48ee9cf1835031e4df94df31cf7aa095dad16fd5d290e0d706b9f"
+    },
+    {
+      "path": "resources/managed-10-ui-2.txt",
+      "bytes": 2469,
+      "sha256": "5d4d79367d3105d7282886527b2ff4327deb22c4cd417a2f9736cfa5b0f7d06a"
+    },
+    {
+      "path": "resources/managed-5-backend.conf",
+      "bytes": 163,
+      "sha256": "932de1bc6c9336f7e20ccd6fdcfad6bd9d453c6863174b8082a73a5eaf6e51ca"
+    },
+    {
+      "path": "resources/managed-5-driver.conf",
+      "bytes": 190,
+      "sha256": "2f46316f468aa545d26a66b134b15647b0ec0cd7235c0e0a33712482cb6f96b9"
+    },
+    {
+      "path": "resources/managed-5-fixture-0.jsonl",
+      "bytes": 1326,
+      "sha256": "3f2298061a3b195a20f9c5a5d1846d754092166b5da6f0046fbbc027552f8bbf"
+    },
+    {
+      "path": "resources/managed-5-fixture-1.jsonl",
+      "bytes": 697,
+      "sha256": "cf0c7e6d385340c76bdca2593facc86c99bb4fd56613b500454e9fbf914d1d98"
+    },
+    {
+      "path": "resources/managed-5-fixture-2.jsonl",
+      "bytes": 697,
+      "sha256": "527388e8d08e4185db4f55825eba126e4895963503214bcca530df8e84b49e5a"
+    },
+    {
+      "path": "resources/managed-5-fixture-3.jsonl",
+      "bytes": 697,
+      "sha256": "b655336302851c93d222d2289d4eb8cc4b9e812026dfb6e1fd6db62351d2e7dd"
+    },
+    {
+      "path": "resources/managed-5-fixture-4.jsonl",
+      "bytes": 697,
+      "sha256": "2f47474a6d69a40e6f75c5cec34f34758f59cbf86626e5712afe1507afd1428b"
+    },
+    {
+      "path": "resources/managed-5-ui-1.txt",
+      "bytes": 980,
+      "sha256": "7608b8fec243b0169c5844eaef4fc8c691cd5a6b47c40e45aca190046e9034e3"
+    },
+    {
+      "path": "resources/managed-5-ui-2.txt",
+      "bytes": 2469,
+      "sha256": "2f3f185c1dc3e269e7538c5d0a6286c5009c94ef421bbc210cc29b579b44ebec"
+    },
+    {
+      "path": "resources/samples.jsonl",
+      "bytes": 7822348,
+      "sha256": "354c8f63a1f3725dd218af340e9e88e04b9632a53a10344d62949001ecb1dd57"
+    },
+    {
+      "path": "resources/summary.analysis.json",
+      "bytes": 9197073,
+      "sha256": "8c90c46355e0bc77bf2361e2c321c2bb24bf041e58d42fa529bef3f518aa8941"
+    },
+    {
+      "path": "resources/summary.json",
+      "bytes": 21840,
+      "sha256": "eb2453be74c50becdf5fec1ada811169b1c6c0180163d8bf3357892a71f61968"
+    },
+    {
+      "path": "resources/summary.table.md",
+      "bytes": 117633,
+      "sha256": "c6f78d2d76149662228971f6d40c51d07a14aa7fb6ccbfe2914d818f23dd8b62"
+    },
+    {
+      "path": "source-after.json",
+      "bytes": 72856,
+      "sha256": "69b142356626ee50a30f4a08e35bc94beb09f7b70483d457ce26e10b42e58601"
+    },
+    {
+      "path": "source-before.json",
+      "bytes": 72856,
+      "sha256": "69b142356626ee50a30f4a08e35bc94beb09f7b70483d457ce26e10b42e58601"
+    },
+    {
+      "path": "source-size.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source-size.stdout",
+      "bytes": 48,
+      "sha256": "f469dc45780cb4ddd425353f3d77b9083ff168aedb0d0e3a343407ce2a8f2592"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 6848,
+      "sha256": "70f53324e195f91b66efd8d196fd94ad7262176b15d711a65dd14114901802bb"
+    },
+    {
+      "path": "unit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "unit.stdout",
+      "bytes": 2233528,
+      "sha256": "abb9b92fc9897a76e392d5c098e979ab862be4af5570cb241f423f8f92416f05"
+    },
+    {
+      "path": "vet.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "vet.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

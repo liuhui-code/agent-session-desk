@@ -1,26 +1,26 @@
 # Agent Session Desk
 
-正在准备 Windows x64 Alpha 5 候选；[本轮发布核验](docs/testing/results/2026-12-03-alpha5-release.md)与[发行说明](docs/testing/results/2026-12-03-alpha5-release-evidence/release-notes.md)单独记录，未通过门禁前不公开。
+Windows x64 [**v0.1.0-alpha.5 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.5)：Ctrl+V／Enter、行内 Markdown、主动表单提醒、两字段新建与 U 原地更新。完整 ZIP 默认 Anya，metadata 继续 v12。[发布核验](docs/testing/results/2026-12-03-alpha5-release.md) · [发行说明](docs/testing/results/2026-12-03-alpha5-release-evidence/release-notes.md)。
 
-main 另修复逻辑 Enter 的 associated text／键盘区映射，补 Windows 原始 Ctrl+V 的有界文本剪贴板粘贴，支持中文正文中的行内 Markdown 路径；均只完成[本地回归与交叉构建](docs/testing/results/2026-12-02-input-inline-regressions.md)，尚未部署或发布，真实 Agent／Windows 待验。
-
-
-main 新增**无需 Agent 主动上报的表单提醒**（未发布）：对当前已连接会话中光标附近稳定的 `Allow …? [y/N]` 等确认格式做有界推断，桌宠显示 WAIT?，待办标注“inferred; verify”。只导航、不代答、不保存正文；后台未打开 pane 与任意 Agent form 尚不保证识别。[支持边界／ADR](docs/adr/0086-bounded-inferred-terminal-forms.md) · [本地验证](docs/testing/results/2026-12-02-terminal-form-inference.md)。
+Alpha 5 修复逻辑 Enter 的 associated text／键盘区映射，补 Windows 原始 Ctrl+V 的有界文本剪贴板粘贴，支持中文正文中的行内 Markdown 路径；已有[本地回归与交叉构建](docs/testing/results/2026-12-02-input-inline-regressions.md)及本轮 CI 原生组件检查；真实 Agent／Windows 实体反馈仍待验。
 
 
-Windows x64 [**v0.1.0-alpha.4 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.4)。完整 ZIP 解压到新目录，Start.cmd 默认 Anya。会话删除、键盘转发、Markdown 点击、终端流诊断和 TUI 响应改进已包含；metadata v12 与旧 Alpha 3 v11 的仅程序更新不兼容。[发布核验](docs/testing/results/2026-12-02-alpha4-public-release.md) · [门禁修复与逐轮证据](docs/testing/results/2026-12-02-alpha4-gate-repair.md)。
+Alpha 5 新增**无需 Agent 主动上报的表单提醒**：对当前已连接会话中光标附近稳定的 `Allow …? [y/N]` 等确认格式做有界推断，桌宠显示 WAIT?，待办标注“inferred; verify”。只导航、不代答、不保存正文；后台未打开 pane 与任意 Agent form 尚不保证识别。[支持边界／ADR](docs/adr/0086-bounded-inferred-terminal-forms.md) · [本地验证](docs/testing/results/2026-12-02-terminal-form-inference.md)。
+
+
+历史 Windows x64 [**v0.1.0-alpha.4**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.4)。完整 ZIP 解压到新目录，Start.cmd 默认 Anya。会话删除、键盘转发、Markdown 点击、终端流诊断和 TUI 响应改进已包含；metadata v12 与旧 Alpha 3 v11 的仅程序更新不兼容。[发布核验](docs/testing/results/2026-12-02-alpha4-public-release.md) · [门禁修复与逐轮证据](docs/testing/results/2026-12-02-alpha4-gate-repair.md)。
 
 Alpha 4 包含[应用内会话删除](docs/SESSION_DELETION.md)：管理／历史列表 **Delete**，先预览对象与影响，默认取消；后台终端存在时明确“停止并删除”。保留项目文件、Agent 历史和本应用只读记录，重开不复活；metadata 升至 v12，不能和 Alpha 3 的 v11 仅程序互换。[实际验证与限制](docs/testing/results/2026-12-01-session-deletion.md)，Windows 实体操作仍待验。
 
-main 另修复终端 Shift+Tab 的 BackTab 转发，尚未发布；Ctrl+C 差异继续定位，原生验证仍待完成。[验证与排查记录](docs/testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)。
+Alpha 4 已包含终端 Shift+Tab 的 BackTab 转发，Alpha 5 继续保留。用户已确认 Ctrl+C 可用，本轮粘贴修复针对 Ctrl+V；真实 Agent 的完整按键矩阵仍待验。[验证与排查记录](docs/testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)。
 
-main 另接入有界逻辑键事件与统一后端操作选择，补齐 Ctrl+标点、Ctrl+Space，修正 Ctrl+Shift 字母／Alt+Shift 被误读为 S；保留绑定、焦点与普通 Ctrl+C 路径。尚未发布，Windows Agent 待验，见[兼容矩阵](docs/TERMINAL_KEYBOARD.md)。
+Alpha 5 接入有界逻辑键事件与统一后端操作选择，补齐 Ctrl+标点、Ctrl+Space，修正 Ctrl+Shift 字母／Alt+Shift 被误读为 S；保留绑定、焦点与普通 Ctrl+C 路径。Windows Agent 实体验证仍待完成，见[兼容矩阵](docs/TERMINAL_KEYBOARD.md)。
 
-main 另补充终端流的错误分类和完整帧检查，尚未发布；退出 Agent 后的现场断流原因仍待 Windows 对照。[排查与本地验证](docs/testing/results/2026-12-01-terminal-stream-after-agent.md)。
+Alpha 4 已包含终端流的错误分类和完整帧检查，Alpha 5 保留；退出 Agent 后的现场断流原因仍待 Windows 对照。[排查与本地验证](docs/testing/results/2026-12-01-terminal-stream-after-agent.md)。
 
-历史 [Alpha 3](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3) 保留。当前 Alpha 4 同样包含独立英文 Terminal、空工作区和固定启动入口；CLI／UI 共用包内数据目录。[使用说明](docs/WINDOWS_PORTABLE.md) · [配置与 Agent 接入](docs/CONFIGURATION.md) · [实际发布验证](docs/testing/results/2026-12-02-alpha4-public-release.md)。
+历史 [Alpha 3](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3) 保留。当前 Alpha 5 同样包含独立英文 Terminal、空工作区和固定启动入口；CLI／UI 共用包内数据目录。[使用说明](docs/WINDOWS_PORTABLE.md) · [配置与 Agent 接入](docs/CONFIGURATION.md) · [实际发布验证](docs/testing/results/2026-12-03-alpha5-release.md)。
 
-本版包含 F7 指令片段、Alt+1～9 编号切换、有界屏幕／历史范围读取及底栏提示精简。六个附件已匿名下载校验；Windows 10 定向原生与实际 Terminal 流程分别留证。未签名，STAB-009／010 和旧 CI 资源驱动 STAB-011 继续开放；本机 Windows 公网更新下载超时记为 STAB-012，体验使用完整 ZIP；不代表稳定版、真实 Agent 或完整资源接受。
+保留此前 Alpha 2／3 的 F7 指令片段、Alt+1～9 编号切换、有界屏幕／历史范围读取及底栏提示精简。历史 Windows 10 定向原生与实际 Terminal 流程分别留证，不追认为 Alpha 5 实体桌面验收；本轮 CI 与六附件核验见上方报告。未签名，STAB-009／010 和旧 CI 资源驱动 STAB-011 继续开放；本机 Windows 公网更新下载超时记为 STAB-012，体验使用完整 ZIP；不代表稳定版、真实 Agent 或完整资源接受。
 
 Alpha 2 新增 **F7 指令片段库**：搜索全局／当前目录的项目片段，预览后粘贴到原终端，不追加 Enter。配置只读、按需加载；本机 Windows 测试入口已更新，128 项库／20 次取消的[实机与内存补验](docs/testing/results/2026-11-28-snippets-windows-validation.md)已记录。多行在 shell 中仍可能执行，详见[使用与 Agent 配置说明](docs/SNIPPETS.md)。
 
@@ -28,7 +28,7 @@ Alpha 2 支持[有界屏幕／回滚范围读取](docs/AGENT_API.md#22-读取来
 
 其他 Agent 接手先看[配置与接入说明](docs/CONFIGURATION.md)和[功能与适配索引](docs/AGENT_ADAPTATION.md)，含配置位置、作用域、优先级、可复制示例与验证边界。
 
-main 新增管理 `U` 的[原地更新面板](docs/UPDATES.md#工作台内更新本地-main尚未发布)（未发布）：按需检查、校验下载、默认取消的重启确认，正常退出后切换入口并打开新 Terminal 窗口；保留后台 Run 和前版，无常驻更新进程。相同状态格式／终端库限制保留，Windows 实机待验。
+Alpha 5 新增管理 `U` 的[原地更新面板](docs/UPDATES.md#工作台内更新alpha-5)：按需检查、校验下载、默认取消的重启确认，正常退出后切换入口并打开新 Terminal 窗口；保留后台 Run 和前版，无常驻更新进程。相同状态格式／终端库限制保留，Windows 实机待验。
 
 Alpha 2 加入[可回退的便携更新](docs/UPDATES.md)：显式选择 tag、按需下载与双重 SHA256 校验，关闭工作台后备份并切换程序；回退保留当前数据。仅受管理 alpha.json 安装及相同状态格式／终端库，旧公开包缺更新合同会拒绝；没有后台自动更新。
 
@@ -54,7 +54,7 @@ Alpha 3 新增阿尼亚外观，Start.cmd 默认启用；也可右键 **Characte
 
 直接运行 CLI 时桌宠默认关闭；Alpha 3 的 Start.cmd 和本机日常快捷方式已启用。工作台退出一起关闭，隐藏或退出桌宠不解决事项、不停止会话。拖动可移动，右键或托盘可隐藏／恢复。原事项联动的[Windows 局部验证](docs/testing/results/2026-11-26-pet-blocking.md)和指定宿主的[桌面流程](docs/testing/results/2026-11-26-integrated-desktop.md)分别留证；决定见 [ADR-0051](docs/adr/0051-pet-existing-blocking-reminders.md)。
 
-Windows x64 当前体验包为上述 Alpha 4；[历史 Alpha 2](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)与 [Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留。完整解压到新目录使用，保留旧安装与数据；Alpha 3→4 不能使用仅程序跨格式更新。历史日常交付及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)，本次公开包验证单独记录。
+Windows x64 当前体验包为上述 Alpha 5；[历史 Alpha 2](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)与 [Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留。完整解压到新目录使用，保留旧安装与数据；Alpha 3→4／5 不能使用仅程序跨格式更新；Alpha 4／5 同格式更新边界见 UPDATES。历史日常交付及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)，本次公开包验证单独记录。
 
 Alpha 2 支持[打开外置 Markdown 文档](docs/EXTERNAL_MARKDOWN.md)：终端焦点下 `Ctrl+单击` 完整可见的本地 `.md`／`.markdown` 路径或基本 Markdown 链接，按 Windows 默认编辑器／阅读器打开。相对路径按原 pane 报告目录解析，推荐绝对路径；可显式加 `--document-app system-notepad`，保持默认关联；受控文档实际打开与原窗恢复见[桌面报告](docs/testing/results/2026-11-26-integrated-desktop.md)，其他阅读器与实体鼠标仍另验。
 
@@ -260,9 +260,9 @@ Tab 管理模式现可按 `/` 搜索当前会话，选择后接回原 Run；查�
 
 界面随终端报告的颜色能力使用来源的 TrueColor、256／16 色或无色显示；有限颜色模式不请求 RGB 默认色。能力改变不影响当前会话和输入，具体复验及真实终端限制见[颜色能力报告](docs/testing/results/2026-11-24-color-profiles.md)。
 
-本地 main 的新建已简化为 **名称＋可选命令**：管理 `n` 保留一键新建，`N` 只编辑这两项；命令留空使用默认启动配置，也可填 `codex`、`deveco`、`codeagent` 或单个可执行路径。不再选择 cmd／pwsh，不显示目录、JSON 参数或环境字段。外层仍使用 Windows Terminal，内部必要的 shell 由程序处理；高级参数继续通过配置文件／CLI 声明。
+Alpha 5 的新建已简化为 **名称＋可选命令**：管理 `n` 保留一键新建，`N` 只编辑这两项；命令留空使用默认启动配置，也可填 `codex`、`deveco`、`codeagent` 或单个可执行路径。不再选择 cmd／pwsh，不显示目录、JSON 参数或环境字段。外层仍使用 Windows Terminal，内部必要的 shell 由程序处理；高级参数继续通过配置文件／CLI 声明。
 
-默认名称为 `tab_1、tab_2…`，编号参考持久元数据；默认按首次记录时间从旧到新排列，改名不再让已知时间的会话换位置，用户显式手动排序保持。现有会话不批量改名。分组默认目录与目录建议保留；新建仅继承组上下文，界面不再提供目录选择。见 [ADR-0090](docs/adr/0090-simple-session-creation-and-chronological-defaults.md) 与[本地验证／Windows 待验](docs/testing/results/2026-12-02-simple-session.md)，尚未发布。
+默认名称为 `tab_1、tab_2…`，编号参考持久元数据；默认按首次记录时间从旧到新排列，改名不再让已知时间的会话换位置，用户显式手动排序保持。现有会话不批量改名。分组默认目录与目录建议保留；新建仅继承组上下文，界面不再提供目录选择。见 [ADR-0090](docs/adr/0090-simple-session-creation-and-chronological-defaults.md) 与[本地验证／Windows 实体待验](docs/testing/results/2026-12-02-simple-session.md)；本版已预发布，现场视觉／真实 Agent 仍待验证。
 
 后端处理归属已有 claim／renew／claim-status：原 Run 凭据之外，使用单独的私有领取文件授权处理和回复；新 reply 必须带 --claim-file。租约不确定时不自动接管，不改前端；接口与 v7→v8 接入调整见[参考](docs/AGENT_API.md)，实际范围见[领取验证](docs/testing/results/2026-11-26-task-claims.md)。
 

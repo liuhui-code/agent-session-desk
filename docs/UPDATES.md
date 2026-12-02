@@ -1,5 +1,7 @@
 # 便携版更新与程序回退
 
+[Alpha 5 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.5)，新增下述 U 更新面板。与 Alpha 4 的实际原生更新合同格式／终端库逐项相同，仍是按需同格式程序更新；[发布与六附件核验](testing/results/2026-12-03-alpha5-release.md)单列，Windows 实体公网更新／窗口交接仍待验。
+
 [Alpha 4 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.4)，其[会话逻辑删除](SESSION_DELETION.md)将 metadata 升为 v12，Alpha 3 为 v11。仅程序更新必须同格式，Alpha 3 的更新器会拒绝 Alpha 4，不能用旧包回退已迁移的数据库；应保留有效旧备份和原安装，关闭旧 UI 后再按明确作用域使用新构建。不把修改 user_version、清库或解压新包当成自动迁移方式。[原生迁移与附件核验](testing/results/2026-12-02-alpha4-public-release.md)已单独留证，不承诺活 Run 跨目录搬迁。
 
 [Alpha 3](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3)已公开，完整 ZIP 的 Start.cmd 默认 Anya。仅程序更新可获得角色功能，但不替换旧启动入口；正常退出 UI 后，原入口显式传入 `--pet --pet-style anya` 才按该角色启动。[本轮验证](testing/results/2026-11-29-alpha3-public-release.md)不关闭既有 Windows 公网下载超时 STAB-012。
@@ -10,11 +12,11 @@ Alpha 2 提供按需 update CLI；U 继续查询公开发布。没有后台检�
 
 ## 适用范围
 
-仅原生 Windows amd64、已有 alpha.json 的受管理便携目录和固定 terminal-runtime。首次换到支持 update probe 的程序仍走人工交付；历史 Alpha ZIP 不会因此自动具有更新能力。当前程序和候选都须为可识别的干净构建，并声明相同 SQLite 格式（公开 Alpha 3 为 v11，main 删除切片为 v12）、UI v7、launch／keybindings／recent-dirs／Agent recovery v1 以及三份终端运行库哈希。
+仅原生 Windows amd64、已有 alpha.json 的受管理便携目录和固定 terminal-runtime。首次换到支持 update probe 的程序仍走人工交付；历史 Alpha ZIP 不会因此自动具有更新能力。当前程序和候选都须为可识别的干净构建，并声明相同 SQLite 格式（公开 Alpha 3 为 v11，Alpha 4／5 为 v12）、UI v7、launch／keybindings／recent-dirs／Agent recovery v1 以及三份终端运行库哈希。
 
 本轮只更新程序 exe；涉及后端、外部资源、新依赖许可证集合或状态格式变化的发布，须完整打包并另行验证。更新只切换安装入口，保留数据库格式、启动模板、界面偏好与快捷键文件，保留 Run 与已接受输入，不把新进程启动当作恢复对话。SHA256 和 GitHub HTTPS 只提供本次传输／资产一致性，不等于代码签名或独立发行者认证。
 
-## 工作台内更新（本地 main，尚未发布）
+## 工作台内更新（Alpha 5）
 
 按 [ADR-0091](adr/0091-workbench-portable-update-and-restart.md)，管理焦点 `U` 打开 Updates 面板；终端焦点的 U 仍发送给原程序。`R` 按需查询公开发布和当前安装，`D` 下载面板中显示的确切 tag，`X` 丢弃已暂存下载。只支持本机受管理 Windows amd64 便携目录的当前干净构建及原包内作用域；独立 exe、自定义 backend/runtime/namespace/state、其他平台只查询，不切换错目录。
 
@@ -24,7 +26,7 @@ Alpha 2 提供按需 update CLI；U 继续查询公开发布。没有后台检�
 
 安装或重启失败不会自动重试、停止 Agent 或用备份覆盖当前数据。查看错误并使用下述 `update status`、`repair`、`rollback`；入口已切换而新窗口启动失败时，可先用原快捷方式启动一次。启动确认沿既有实例机制，不等于新 UI 健康、真实 Agent 或跨版本会话验收。
 
-首次获得本面板仍需安装含该功能的完整版本；旧 Alpha 4 不会凭空出现新入口。跨 schema／运行库更新仍拒绝，尤其 Alpha 3 v11 → Alpha 4 v12 不适用。完整包资源更换和跨格式自动迁移另行设计。当前仅完成[本地合成验证及交叉编译](testing/results/2026-12-03-workbench-update.md)，Windows Terminal 实机升级／失败恢复与 RSS 待验。
+首次获得本面板仍需安装含该功能的完整版本；Alpha 4 不会凭空出现新入口。跨 schema／运行库更新仍拒绝，尤其 Alpha 3 v11 → Alpha 4 v12 不适用。完整包资源更换和跨格式自动迁移另行设计。[本地合成验证及交叉编译](testing/results/2026-12-03-workbench-update.md)与 Alpha 5 CI 原生组件／资源门禁均已有证据；Windows Terminal 实机升级／失败恢复与 RSS 待验。
 
 ## 用户操作
 

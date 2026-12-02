@@ -1,0 +1,11 @@
+{
+  "revision": "a42d6ef47a1e03bbcbe5753c03bc4367193ac2e8",
+  "source_clean": true,
+  "platform": "windows/amd64",
+  "compiled_on": "darwin/amd64",
+  "executed_on_windows": false,
+  "size": 26846208,
+  "sha256": "51af7dac3733ad60bc977d50ab0337741091aeeda5f8300e586c550ee7907de5",
+  "raw_build_info_sha256": "f1f5f712521b4b6a7919210f210937d2c5e4e80595ac3910f1230d62efbcca2a",
+  "command": "GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=true -o /private/tmp/asd-alpha5-20261203/asd-cross.exe ./cmd/asd"
+}

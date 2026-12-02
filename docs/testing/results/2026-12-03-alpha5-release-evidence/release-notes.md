@@ -23,3 +23,5 @@ Alpha 3 的 metadata v11 → v12 仍不能通过仅程序更新；不要绕过�
 Windows Terminal 上真实 Agent 的 Ctrl+V／普通 Enter、行内 Ctrl+单击、表单提醒准确率、退出 Agent 后原 shell 继续交互、宿主最右侧滚动条、原地更新窗口交接／RSS，以及完整 IME／长稳兼容仍待实体验证。CI／交叉构建或模拟 HTTP 不替代这些结论。未签名；SHA256 不等于发行者签名。
 
 文档：docs/UPDATES.md、docs/CONFIGURATION.md、docs/TERMINAL_KEYBOARD.md、docs/ATTENTION.md；决策 ADR-0086～0091。后台终端输出、Agent 对话历史与工作状态继续分开判断。
+
+实际候选提交：`a42d6ef47a1e03bbcbe5753c03bc4367193ac2e8`。[Verify 46930147599](https://github.com/liuhui-code/agent-session-desk/actions/runs/46930147599) 与 [Windows portable 46930156665](https://github.com/liuhui-code/agent-session-desk/actions/runs/46930156665) 均 success；原生资源门禁 22 阶段、280 快照、七次正常清理。六资产和 298 项 ZIP 负载已离线核验，发布程序与资源门禁实际程序 SHA256 相同。Alpha 4／5 的原生更新合同兼容字段逐项相同；这不替代真实 Windows 公网更新／窗口交接验收。

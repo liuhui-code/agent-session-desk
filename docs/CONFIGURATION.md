@@ -1,6 +1,6 @@
 # 配置与 Agent 接入
 
-更新：2026-11-27，适用于当前 main 开发版。先核对 `asd version`、exe SHA256 与安装来源；公开 Alpha、旧测试 exe 和日常快捷方式可能使用不同版本、不同数据目录。接口命令的完整合同见 [Agent API](AGENT_API.md)，功能状态见 [适配索引](AGENT_ADAPTATION.md)。
+更新：2026-12-03，适用于 Alpha 5 及当前 main；不代表日常安装已更新。先核对 `asd version`、exe SHA256 与安装来源；公开 Alpha、旧测试 exe 和日常快捷方式可能使用不同版本、不同数据目录。接口命令的完整合同见 [Agent API](AGENT_API.md)，功能状态见 [适配索引](AGENT_ADAPTATION.md)。
 
 ## 原生 Windows Terminal 新标签
 
