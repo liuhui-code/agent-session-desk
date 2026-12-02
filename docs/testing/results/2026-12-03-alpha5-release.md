@@ -15,3 +15,5 @@ API 约定由 Context7 核对 [GitHub Releases](https://docs.github.com/en/rest/
 初次推送 `b8cbcf1` 的 Verify [46929248377](https://github.com/liuhui-code/agent-session-desk/actions/runs/46929248377)：Linux 全部检查 success；Windows 在 checkout failure。portable [46929253025](https://github.com/liuhui-code/agent-session-desk/actions/runs/46929253025) 同样尚未进入构建／测试。Git 2.56.1.windows.1 无法创建历史证据 recent-dirs 文件；在实际 runner 根 `D:\a\agent-session-desk\agent-session-desk\` 下总长 263 字符，明确报 Filename too long。
 
 按 ADR-0072 补充在两个 Windows job 的 checkout 前设置 Git core.longpaths=true，退出码非零仍立即失败；只改隔离 runner Git 配置，不删历史证据或放松产品门禁。保留 LF 归一化 [原日志](2026-12-03-alpha5-release-evidence/portable-attempt1-checkout.txt)与[首轮状态](2026-12-03-alpha5-release-evidence/verify-attempt1-jobs.json)。不能盲目重跑相同已知失败；新提交从完整现有门禁重新开始。
+
+包内 README 源为 docs/WINDOWS_PORTABLE.md，本轮同步为 Alpha 5、两字段新建、Ctrl+V／Enter／提醒边界及 U 更新操作，再选最终文档提交构建。此前 ca3e37b 的 checkout 已实际 success；其候选在发布前由此新提交取代，不将中止／旧字节结果算最终通过。

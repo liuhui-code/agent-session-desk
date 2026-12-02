@@ -1,12 +1,14 @@
-# Windows 便携预发布（Alpha 4）
+# Windows 便携预发布（Alpha 5）
 
-Alpha 4 的 metadata 为 **v12**，Alpha 3 为 v11，UI 偏好仍为 v7，快捷键／启动／恢复等格式保持 v1。旧 Alpha 3 的 `update download/apply` 不支持跨状态格式升级，不能将两个版本的 exe 直接互换或用旧程序回退已经迁移的数据库。首次体验请完整解压到新目录，保留原安装和有效元数据备份；没有自动搬迁旧 data／后台会话。明确迁移旧数据前，须核对原 backend/runtime/namespace/state 作用域，并使用 `metadata backup/check/restore` 的显式流程；不要手改数据库版本、清库或覆盖项目／Agent 历史。
+Alpha 5 与 Alpha 4 的 metadata 均为 **v12**，Alpha 3 为 v11，UI 偏好仍为 v7，快捷键／启动／恢复等格式保持 v1。旧 Alpha 3 的 `update download/apply` 不支持跨状态格式升级，不能将两个版本的 exe 直接互换或用旧程序回退已经迁移的数据库。首次体验请完整解压到新目录，保留原安装和有效元数据备份；没有自动搬迁旧 data／后台会话。明确迁移旧数据前，须核对原 backend/runtime/namespace/state 作用域，并使用 `metadata backup/check/restore` 的显式流程；不要手改数据库版本、清库或覆盖项目／Agent 历史。
 
-此版新增审阅后删除本应用 Session、终端 Shift+Tab／通用逻辑键转发、Markdown 明确链接目标命中、流异常分型及 TUI 绘制／复制拖选减压。删除默认取消并显示对象／影响；原应用历史保留只读，不删项目文件或 Agent 自己的历史。Ctrl+C、Agent 退出后冻结与 Windows Terminal 宿主滚动条仍需现场验证，不能据本地／CI 结果宣称已现场修复。
+此版补 Windows Ctrl+V 的有界粘贴、逻辑 Enter／通用键盘路由和正文中的行内 Markdown 点击；默认新建改为 tab_N 编号、名称＋可选命令，默认按首次记录时间排序并保留手动顺序。桌宠对已支持的当前 pane 稳定确认表单显示 WAIT? 推断提醒，只导航、不代答；观察鲜度与终端健康分开，不把一次短暂取屏失败直接当 LINK。不是任意 Agent 表单识别器。
+
+会话删除、Shift+Tab、明确链接目标、终端流分型与 TUI 减压等 Alpha 4 能力保留。Ctrl+C 沿用原路径；真实 Agent 的 Ctrl+V／Enter、行内点击、表单准确率、退出 Agent 后冻结及宿主滚动条仍需实体 Windows 对照，不据本地／CI 结果宣称已现场修复。
 
 完整解压新 ZIP 到一个可写的新目录，双击 **Start.cmd**。包内已附独立 Windows Terminal 与固定终端后台，不需要 WSL、Go、PowerShell 7 或单独安装 psmux；本轮实际环境和限制以发行验证报告为准。不要覆盖正在使用的旧安装目录。
 
-首次打开是英文空工作区，管理模式按 `n` 新建普通系统 PowerShell；之后新建沿用最近成功配置，`N` 显式填写自定义 Agent 的程序、参数、目录和环境。`Alt+J/K` 切换会话，`Alt+1～9` 按当前已打开视图的位置直达，`F6` 切换管理／终端焦点，`Ctrl+S` 显隐侧栏。宿主自带“＋”打开英文标题 `Terminal` 的普通 PowerShell，它不会登记为工作台 Session。
+首次打开是英文空工作区，管理模式按 `n` 新建普通系统 PowerShell；之后新建沿用最近成功配置，`N` 只编辑名称和一个可选命令，例如 codex、deveco、codeagent，留空使用默认终端配置；组默认目录隐式生效，高级 Args／Dir／Env 留在配置／CLI。默认新名为 tab_1、tab_2…，不批量改旧名称。`Alt+J/K` 切换会话，`Alt+1～9` 按当前已打开视图的位置直达，`F6` 切换管理／终端焦点，`Ctrl+S` 显隐侧栏。宿主自带“＋”打开英文标题 `Terminal` 的普通 PowerShell，它不会登记为工作台 Session。
 
 关闭工作台保留后台 Run；再次双击 Start.cmd 接回同一安装目录的会话。电脑重启或 Agent 已退出后，恢复会话配置与恢复 Agent 对话是不同操作；对话恢复需 Agent 声明和明确恢复操作。
 
@@ -44,7 +46,9 @@ CLI 支持读取其他会话的当前屏幕与有界回滚范围：
 
 ## 更新与回退
 
-本包支持显式同状态格式程序更新。先 `.\asd.cmd update status`，选择真实已发布且带更新合同的 tag 下载；历史 Alpha 1 缺少合同会被拒绝。下载后正常关闭使用该安装目录的工作台，再 apply。当前数据保持，回退仅换程序；完整操作见仓库 `docs/UPDATES.md`，运行 `asd.exe help` 查看入口。
+管理模式 `U` 打开 Updates：`R` 检查、`D` 下载、`Esc` 返回终端继续使用、`C` 取消、`X` 丢弃。已校验候选按 `Enter` 审阅，默认取消；`Space` 声明其他工作台已关闭，`Tab` 选重启升级，再确认。正常退出后备份并切换入口，打开新 Terminal 窗口，保留后台 Run；无常驻更新服务，跨格式／终端库更新仍拒绝。
+
+本包也保留显式同状态格式 update CLI。先 `.\asd.cmd update status`，选择真实已发布且带更新合同的 tag 下载；历史 Alpha 1 缺少合同会被拒绝。下载后正常关闭使用该安装目录的工作台，再 apply。当前数据保持，回退仅换程序；完整操作见仓库 `docs/UPDATES.md`，运行 `asd.exe help` 查看入口。
 
 新 ZIP 包和仅程序更新的范围不同：CLI 更新不会替换固定 launcher／Terminal／外观设置。新机器首次安装用完整 ZIP；从旧 Alpha 1 转换需在保留原目录与数据的前提下按单独迁移说明操作，不把解压新包当作旧会话自动迁移。运行中的安装目录不要移动；移动一个全新未使用目录已纳入验证，存活 backend 的 runtime 身份不能靠搬目录恢复。
 
