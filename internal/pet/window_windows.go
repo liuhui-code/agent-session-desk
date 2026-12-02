@@ -202,7 +202,7 @@ func petWindowProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 		if w.live != nil {
 			view := w.live.snapshot()
 			model := project(view.items, view.known)
-			if model.Kind != w.model.Kind || model.Count != w.model.Count {
+			if model.Kind != w.model.Kind || model.Count != w.model.Count || model.Inferred != w.model.Inferred {
 				w.model = model
 				w.changed()
 			}

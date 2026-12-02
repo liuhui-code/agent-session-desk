@@ -103,6 +103,7 @@ func project(items []session.AttentionItem, known bool) Model {
 			continue
 		}
 		m.Count++
+		m.Inferred = m.Inferred || item.Inferred
 		if !item.TerminalAvailable {
 			known = false
 		}

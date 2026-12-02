@@ -1,6 +1,9 @@
 package ui
 
-import tea "charm.land/bubbletea/v2"
+import (
+	tea "charm.land/bubbletea/v2"
+	"time"
+)
 
 // Management navigation waits for writes already accepted by this view. It
 // never retries an uncertain write or transfers it to another Run.
@@ -84,6 +87,7 @@ func (m *Model) refreshWorkspace() tea.Cmd {
 // Defer only optional polling; explicit metadata reconciliation after a user
 // action must still run while its terminal view reconnects.
 func (m *Model) pollWorkspace() tea.Cmd {
+	m.pollForms(time.Now())
 	if m.workspaceConnecting() {
 		return m.schedulePoll()
 	}

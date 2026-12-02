@@ -1,5 +1,8 @@
 # 原生 Agent 决策提醒
 
+开发版新增[有界终端表单推断](adr/0086-bounded-inferred-terminal-forms.md)，尚未发布：无需 Agent 上报，工作台从当前已连接 pane 的标准帧观察特定确认格式，显示 `Possible terminal form (inferred; verify)`，桌宠 WAIT?。仅内存、固定来源说明，不记录表单正文；CLI attention-list/status 仍只返回下述可信持久事项。推断不是 ready／审批／完成证据，不自动输入；首次在离屏出现的表单目前需打开该会话才能被观察。支持范围与[验证报告](testing/results/2026-12-02-terminal-form-inference.md)独立记录。
+
+
 更新日期：2026-11-27；[ADR-0049](adr/0049-native-agent-decision-attention.md)。这是开发版的合作式事件接口和 psmux Tab 工作区内提醒，实际范围见[验证报告](testing/results/2026-11-26-native-decision-attention.md)。当前没有真实 Agent 接入证据。
 
 Agent 终端里已有授权菜单、问题或选项时，由经过绑定的适配器上报事件。顶部已有留白出现 `! N need attention · Alt+N`，对应会话行显示 `!`。不会抢焦点或改变终端尺寸；点击汇总打开待办，按 `Alt+N` 回到原会话。看过仍为待处理，用户在原 Agent 界面操作；只有来源明确结束事件或已知 Run 退出才移除。所有新 UI 文字保持英文。

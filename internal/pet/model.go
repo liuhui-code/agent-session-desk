@@ -14,10 +14,11 @@ const (
 )
 
 type Model struct {
-	Kind  Kind
-	Count int
-	blink bool
-	demo  bool
+	Inferred bool
+	Kind     Kind
+	Count    int
+	blink    bool
+	demo     bool
 }
 
 func New(kind Kind, count int) (Model, error) {
@@ -37,6 +38,9 @@ func (m Model) Label() string {
 		return "LINK"
 	}
 	if m.Count > 0 {
+		if m.Inferred {
+			return "WAIT?"
+		}
 		return "WAIT"
 	}
 	return "FREE"

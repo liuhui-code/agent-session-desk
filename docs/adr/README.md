@@ -140,3 +140,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0084](0084-bounded-workspace-presentation-and-copy-motion.md) | 无变化工作区绘制复用、复制端点合并与取屏让步 | 已接受 | 单 View／原 FIFO 容量，保留边缘／程序轨迹与身份屏障；本地同条件 A/B 与原生待验分列 |
 
 | [0085](0085-release-gate-probes-and-initialization-contention.md) | 真实测量宿主与 Open／Save 竞争分界 | 已接受 | 不放松窗口身份、锁预算或原资源标准；最终同提交全门禁与 Alpha 4 附件核验通过，实体 Windows／长期范围保持开放 |
+
+| [0086](0086-bounded-inferred-terminal-forms.md) | 工作台主动观察有界终端表单、推断来源与可信事件分离 | 已接受／最小实现 | 当前 pane 采样、WAIT?、内存生命周期；本地证据与 Windows 待验分列 |

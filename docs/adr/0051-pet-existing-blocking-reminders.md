@@ -31,3 +31,5 @@ Windows 可能拒绝前台切换；无法确认归属时不做标题匹配、跨
 Windows API 依据：[SetPropW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setpropw)、[SetForegroundWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setforegroundwindow)。Context7 的 Bubble Tea 索引返回 beta.6，外部 Send 的生命周期另核对实际固定 2.1.2 源码；不升级依赖。
 
 2026-11-27 后续：[ADR-0055](0055-scoped-workbench-instance-and-owned-window.md)将正常入口的前台祖先捕获替换为专属 Terminal 窗口标识绑定，并让重复启动请求恢复已有窗口。上述历史执行证据仍只代表原构建，新的绑定／多窗口验证另记。
+
+2026-12-02 用户修正为外部 Agent 无需主动上报。后续 [ADR-0086](0086-bounded-inferred-terminal-forms.md) 替代本 ADR 的“不新增检测器”约束：工作台复用活动 pane 帧做有界推断，以 WAIT?／固定来源说明呈现；推断不进入可信事件库，不获得审批／自动投递权限。此前显式事项与 Windows 历史证据保持原义，新能力及离屏限制独立验收。

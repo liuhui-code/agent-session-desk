@@ -314,7 +314,7 @@
 | [TC-ATTN-003](generated/05-attention-notifications.md#tc-attn-003) | 已退出运行的异常检查事项保留并可人工标记已检查 | FL-020、FL-011、FL-013 | P0 | M2 | integration | 依据明确 |
 | [TC-ATTN-004](generated/05-attention-notifications.md#tc-attn-004) | 未知 CLI 的静默和低活动不会制造人工介入状态 | FL-020、FL-009 | P0 | M2 | integration | 依据明确 |
 | [TC-ATTN-005](generated/05-attention-notifications.md#tc-attn-005) | 普通输出和历史中的批准词语不冒充可信控制事件 | FL-020 | P0 | M2 | integration | 依据明确 |
-| [TC-ATTN-006](generated/05-attention-notifications.md#tc-attn-006) | 可选终端规则匹配只显示疑似需要处理 | FL-020、FL-009 | P1 | M2 | contract | 依据明确 |
+| [TC-ATTN-006](generated/05-attention-notifications.md#tc-attn-006) | 工作台有界终端表单规则只显示疑似需要处理 | FL-020、FL-009 | P1 | M2 | contract | 依据明确 |
 | [TC-ATTN-007](generated/05-attention-notifications.md#tc-attn-007) | 人工介入状态与存活执行及消息回执分别保持 | FL-020、FL-008、FL-009 | P0 | M2 | integration | 依据明确 |
 | [TC-ATTN-008](generated/05-attention-notifications.md#tc-attn-008) | 结果提醒与阻塞待处理分离且不从空闲推断完成 | FL-020、FL-014 | P1 | M2 | integration | 依据明确 |
 | [TC-ATTN-009](generated/05-attention-notifications.md#tc-attn-009) | 事件来源绑定与不匹配身份拒绝合同 | FL-020、FL-005、FL-010 | P0 | M2 | contract | 待决策 |

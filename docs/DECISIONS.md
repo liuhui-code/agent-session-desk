@@ -185,3 +185,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 ### 2026-12-02：STAB-014 有界绘制与复制移动
 
 按用户授权接受 [ADR-0084](adr/0084-bounded-workspace-presentation-and-copy-motion.md)：只复用无可见变化事件的当前画面，同手势严格内部复制端点可合并，保留边缘／程序轨迹／输入屏障，并以有限取屏让步控制连续绘制成本。固定 xterm.js／WezTerm 只参考处理原则，不复制实现或改宿主设置。本地 A/B、失败与复验见[报告](testing/results/2026-12-02-tui-latency-fix.md)；现场共同迟缓和 Windows 验收保持开放。
+
+2026-12-02：用户要求无 Agent 上报的主动提醒。按 [ADR-0086](adr/0086-bounded-inferred-terminal-forms.md) 复用活动 pane 的既有屏幕，在一秒轮询上确认窄格式表单，显示推断而不创建可信审批、持久正文或输入权限。离屏首现与真实 Agent 格式仍待验，补充 ADR-0051 的边界。

@@ -1,0 +1,5 @@
+=== RUN   TestFormScanBudget
+    budget_test.go:37: 160x50 1921 runs 1000 scans: p50=59.254µs p95=113.995µs p99=235.66µs max=502.557µs allocs=320 tracker32_inline_bytes=19712
+--- PASS: TestFormScanBudget (0.08s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/formwatch	0.977s

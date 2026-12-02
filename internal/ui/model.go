@@ -257,9 +257,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.groupOrderFailed = false
 		m.sessionOrderFailed = false
 		selected, hadSelection := m.selected()
+		m.sessions = msg.sessions
+		m.attention.forms.Reconcile(m.sessions)
 		m.acceptAttentionSnapshot(msg.attention)
 		m.publishAttention(true)
-		m.sessions = msg.sessions
 		m.groups = msg.groups
 		m.orderStamps = msg.orderStamps
 		m.groupsObserved++

@@ -1,0 +1,15 @@
+goos: darwin
+goarch: amd64
+pkg: github.com/liuhui-code/agent-session-desk/internal/formwatch
+cpu: Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+BenchmarkBoundedFormScan/[120_32]-12         	   49014	     24400 ns/op	   12080 B/op	     161 allocs/op
+BenchmarkBoundedFormScan/[120_32]-12         	   49219	     24526 ns/op	   12080 B/op	     161 allocs/op
+BenchmarkBoundedFormScan/[120_32]-12         	   49011	     24872 ns/op	   12080 B/op	     161 allocs/op
+BenchmarkBoundedFormScan/[160_50]-12         	   24472	     49936 ns/op	   28832 B/op	     299 allocs/op
+BenchmarkBoundedFormScan/[160_50]-12         	   24600	     50897 ns/op	   28832 B/op	     299 allocs/op
+BenchmarkBoundedFormScan/[160_50]-12         	   24260	     49881 ns/op	   28832 B/op	     299 allocs/op
+BenchmarkBoundedFormScan/[500_200]-12        	   14515	     83646 ns/op	   33528 B/op	     231 allocs/op
+BenchmarkBoundedFormScan/[500_200]-12        	   14059	     82705 ns/op	   33528 B/op	     231 allocs/op
+BenchmarkBoundedFormScan/[500_200]-12        	   14077	     86333 ns/op	   33528 B/op	     231 allocs/op
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/formwatch	16.245s

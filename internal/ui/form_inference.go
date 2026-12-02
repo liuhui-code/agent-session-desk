@@ -1,0 +1,80 @@
+package ui
+
+import (
+	"fmt"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/liuhui-code/agent-session-desk/internal/session"
+)
+
+// Only the validated current stream is observed. Preview text, warm snapshots
+// and history lack cursor/live-view evidence and are never detection inputs.
+// This runs on the existing one-second poll, never per frame/mouse/key event.
+func (m *Model) pollForms(now time.Time) {
+	w := m.workspace
+	if w != nil && w.conn != nil && !w.busy && w.err == nil && w.transition == workspaceIdle && !m.attaching && !m.closed && w.active >= 0 && w.active < len(w.tabs) {
+		source := w.streamSource
+		for _, live := range m.sessions {
+			if sameRun(live, source) && live.BackendID == source.BackendID && live.TerminalState == session.TerminalAvailable && live.PaneExit == nil {
+				m.attention.forms.Observe(live, w.screen, now)
+				break
+			}
+		}
+	}
+	m.rebuildAttention()
+	m.publishAttention(m.listErr == nil && !m.attaching)
+}
+
+func (m *Model) rebuildAttention() {
+	a := &m.attention
+	old := a.items
+	n := len(a.reported)
+	for _, explicit := range a.reported {
+		a.forms.Suppress(explicit.Source)
+	}
+	inferred := a.forms.Items(m.sessions)
+	capacity := min(session.MaxAttentionItems, n+len(inferred))
+	if cap(a.items) < capacity {
+		a.items = make([]session.AttentionItem, n, capacity)
+	} else {
+		a.items = a.items[:n]
+	}
+	copy(a.items, a.reported)
+	for _, item := range inferred {
+		suppressed := false
+		for _, explicit := range a.reported {
+			if sameRun(explicit.Source, item.Source) && explicit.Source.BackendID == item.Source.BackendID {
+				suppressed = true
+				break
+			}
+		}
+		if !suppressed && len(a.items) < session.MaxAttentionItems {
+			a.items = append(a.items, item)
+		}
+	}
+	if len(a.items) < len(old) {
+		clear(old[len(a.items):])
+	}
+}
+
+// Reuse navigation/input-drain and connect-time Session/Run/pane validation.
+// No inferred identity is submitted to the trusted store's OpenAttention.
+func (m *Model) openInferredAttention(intent session.AttentionItem) tea.Cmd {
+	var current session.AttentionItem
+	for _, item := range m.attention.items {
+		if item.Inferred && item.ID == intent.ID && item.Version == intent.Version && sameRun(item.Source, intent.Source) && item.Source.BackendID == intent.Source.BackendID && item.TerminalAvailable && item.ReminderDue(time.Now()) && m.listErr == nil {
+			current = item
+			m.attention.forms.View(item.ID, time.Now())
+			now := time.Now()
+			current.ViewedAt = &now
+			break
+		}
+	}
+	return func() tea.Msg {
+		if current.ID == "" {
+			return attentionOpened{err: fmt.Errorf("inferred form no longer observable")}
+		}
+		return attentionOpened{item: current}
+	}
+}

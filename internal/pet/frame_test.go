@@ -114,3 +114,16 @@ func TestUnknownPetHasNoBadgeAndKnownRequestsKeepTheirBadge(t *testing.T) {
 		})
 	}
 }
+
+func TestInferredCaptionFitsExistingTokensAtSupportedDPI(t *testing.T) {
+	for _, dpi := range []int{96, 144, 192} {
+		tokens := ui.PetDesignAtDPI(dpi)
+		m := Model{Kind: Question, Count: 1, Inferred: true}
+		if m.Label() != "WAIT?" || (len(m.Label())*6-1)*tokens.CaptionScale > tokens.CaptionWidth {
+			t.Fatalf("inferred caption overflow at %d", dpi)
+		}
+		if glyphs['?'] == ([7]string{}) {
+			t.Fatal("uncertainty glyph absent")
+		}
+	}
+}

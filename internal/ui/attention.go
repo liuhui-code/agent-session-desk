@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/liuhui-code/agent-session-desk/internal/formwatch"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 )
 
@@ -15,6 +16,8 @@ type attentionService interface {
 	OpenAttention(context.Context, string, int64) (session.AttentionItem, error)
 }
 type attentionState struct {
+	forms                formwatch.Tracker
+	reported             []session.AttentionItem
 	center, centerIntent *attentionCenter
 	items                []session.AttentionItem
 	last                 string
@@ -66,6 +69,9 @@ func (m *Model) nextAttention() tea.Cmd {
 func (m *Model) openAttention() tea.Cmd {
 	item := *m.attention.opening
 	m.workspace.transition = workspaceAttention
+	if item.Inferred {
+		return m.openInferredAttention(item)
+	}
 	ctx, service := m.ctx, m.service.(attentionService)
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
@@ -100,6 +106,11 @@ func (m *Model) attentionEvent(msg tea.Msg) (tea.Cmd, bool) {
 	for i := range m.attention.items {
 		if m.attention.items[i].ID == item.ID {
 			m.attention.items[i] = item
+			for j := range m.attention.reported {
+				if m.attention.reported[j].ID == item.ID {
+					m.attention.reported[j] = item
+				}
+			}
 		}
 	}
 	m.attention.last = item.ID

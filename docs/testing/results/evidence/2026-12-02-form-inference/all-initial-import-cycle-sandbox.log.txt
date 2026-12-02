@@ -1,0 +1,58 @@
+# github.com/liuhui-code/agent-session-desk/internal/ui
+package github.com/liuhui-code/agent-session-desk/internal/ui
+	imports github.com/liuhui-code/agent-session-desk/internal/pet from form_inference_transport_test.go
+	imports github.com/liuhui-code/agent-session-desk/internal/ui from frame.go: import cycle not allowed in test
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui [setup failed]
+?   	github.com/liuhui-code/agent-session-desk/cmd/asd	[no test files]
+ok  	github.com/liuhui-code/agent-session-desk/cmd/asd-fixture	0.913s
+?   	github.com/liuhui-code/agent-session-desk/cmd/asd-launch	[no test files]
+?   	github.com/liuhui-code/agent-session-desk/cmd/asd-pet	[no test files]
+ok  	github.com/liuhui-code/agent-session-desk/internal/appearance	(cached)
+--- FAIL: TestFailedTerminalHandshakeReturnsNilConnection (0.05s)
+    terminal_failure_test.go:22: listen tcp 127.0.0.1:0: bind: operation not permitted
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/backend	6.452s
+ok  	github.com/liuhui-code/agent-session-desk/internal/cli	7.318s
+ok  	github.com/liuhui-code/agent-session-desk/internal/config	2.139s
+ok  	github.com/liuhui-code/agent-session-desk/internal/diagnostics	(cached)
+ok  	github.com/liuhui-code/agent-session-desk/internal/document	2.335s
+ok  	github.com/liuhui-code/agent-session-desk/internal/formwatch	4.227s
+?   	github.com/liuhui-code/agent-session-desk/internal/hotkey	[no test files]
+ok  	github.com/liuhui-code/agent-session-desk/internal/instance	(cached)
+ok  	github.com/liuhui-code/agent-session-desk/internal/keybindings	3.053s
+ok  	github.com/liuhui-code/agent-session-desk/internal/manager	3.622s
+ok  	github.com/liuhui-code/agent-session-desk/internal/pathsuggest	3.646s
+ok  	github.com/liuhui-code/agent-session-desk/internal/pet	6.865s
+ok  	github.com/liuhui-code/agent-session-desk/internal/recovery	(cached)
+--- FAIL: TestCheck (0.00s)
+panic: httptest: failed to listen on a port: listen tcp6 [::1]:0: bind: operation not permitted [recovered, repanicked]
+
+goroutine 21 [running]:
+testing.tRunner.func1.2({0x3574608, 0x279c51398560})
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2125 +0x232
+testing.tRunner.func1()
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2128 +0x329
+panic({0x3574608?, 0x279c51398560?})
+	/private/tmp/asd-delete-keys-20261201/go/src/runtime/panic.go:859 +0x125
+net/http/httptest.newLocalListener()
+	/private/tmp/asd-delete-keys-20261201/go/src/net/http/httptest/server.go:226 +0xd9
+net/http/httptest.NewUnstartedServer(...)
+	/private/tmp/asd-delete-keys-20261201/go/src/net/http/httptest/server.go:284
+net/http/httptest.NewServer({0x35c7bf0, 0x35cc208})
+	/private/tmp/asd-delete-keys-20261201/go/src/net/http/httptest/server.go:267 +0x25
+github.com/liuhui-code/agent-session-desk/internal/release.TestCheck(0x279c513d66c8)
+	/Users/liuhui/Documents/code/agent-session-desk/internal/release/release_test.go:18 +0x45
+testing.tRunner(0x279c513d66c8, 0x35cc170)
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2195 +0xea
+created by testing.(*T).Run in goroutine 1
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2260 +0x4d4
+FAIL	github.com/liuhui-code/agent-session-desk/internal/release	6.441s
+ok  	github.com/liuhui-code/agent-session-desk/internal/session	(cached)
+ok  	github.com/liuhui-code/agent-session-desk/internal/snippets	7.072s
+ok  	github.com/liuhui-code/agent-session-desk/internal/store	33.963s
+--- FAIL: TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit (0.00s)
+    stream_tcp_test.go:21: listen tcp 127.0.0.1:0: bind: operation not permitted
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	9.949s
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	9.240s
+FAIL

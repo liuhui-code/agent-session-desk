@@ -51,6 +51,8 @@ func (e AttentionEvent) Fingerprint() (string, error) {
 }
 
 type AttentionItem struct {
+	// Inferred is an ephemeral presentation hint, never a trusted producer event.
+	Inferred bool `json:"inferred,omitempty"`
 	AttentionEvent
 	EventID           string     `json:"event_id"`
 	Source            Session    `json:"source"`
@@ -62,7 +64,7 @@ type AttentionItem struct {
 	TerminalAvailable bool       `json:"terminal_available"`
 }
 
-// ReminderDue controls presentation only; pending still blocks automated input.
+// ReminderDue controls presentation; only trusted stored pending blocks delivery.
 func (i AttentionItem) ReminderDue(now time.Time) bool {
 	return i.State == "pending" && (i.SnoozedUntil == nil || !i.SnoozedUntil.After(now))
 }

@@ -43,6 +43,7 @@ const (
 )
 
 type workspaceState struct {
+	streamSource                          session.Session
 	copyMotion                            *copyMotionSlot
 	snapshots                             []workspaceSnapshot
 	bindings                              keybindings.Map
@@ -187,6 +188,7 @@ func (m *Model) connectWorkspace() tea.Cmd {
 	m.pauseActivity()
 	w.ctx, w.cancel = context.WithCancel(m.ctx)
 	generation, ctx, service, target := w.generation, w.ctx, w.service, w.tabs[w.active].session
+	w.streamSource = target
 	return func() tea.Msg {
 		conn, err := service.OpenTerminal(ctx, target, g.width, g.height)
 		var screen terminal.Screen

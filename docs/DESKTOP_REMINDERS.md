@@ -1,5 +1,10 @@
 # 桌宠阻塞提醒
 
+开发版（未发布）已加入**无需 Agent 上报的确认表单推断**：当前已连接 pane 光标附近的完整 `Allow …? [y/N]` 等窄格式稳定出现后，显示 **WAIT?** 和疑问角标。待办里标 `Possible terminal form (inferred; verify)`，详情明确来自最后观察的屏幕；点击只打开原会话，不替用户选项。普通问号、可辨认的代码/引用示例与复制历史不触发。
+
+这不是任意 Agent 的通用 form 识别：目前仅覆盖[ADR-0086](adr/0086-bounded-inferred-terminal-forms.md)列明的格式及可见光标条件；后台未打开的 pane 无新检测，已经发现的提示切走后保留最后观察。确认消失/换 Run/结束才清除，推断 snooze 不跨 UI 重启。显式事项优先，查看不解决，混合来源时仍 WAIT?；原有可信事项单独显示 WAIT。真实 Agent 与 Windows 窗口仍待验，详见[本地报告](testing/results/2026-12-02-terminal-form-inference.md)。
+
+
 桌宠现在可显示[已有授权／选择提醒](ATTENTION.md)。使用新的 Windows 开发构建，在原工作台参数末尾加 `--pet`，例如：
 
 ```text

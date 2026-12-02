@@ -64,3 +64,40 @@ func TestLivePetClickOnlyRequestsExactNavigationAndDoesNotMutatePending(t *testi
 		t.Fatal("stale view must restore only the workbench, without authorizing item navigation")
 	}
 }
+
+func TestInferredFormPetProjectionAndCoalescedActivation(t *testing.T) {
+	var clicks []Activation
+	c := NewCompanion(func(a Activation) { clicks = append(clicks, a) })
+	item := liveItem("a", "question")
+	item.Inferred = true
+	wakes := 0
+	c.setWake(func() { wakes++ })
+	_ = c.snapshot()
+	for range 1000 {
+		c.Publish([]session.AttentionItem{item}, true)
+	}
+	if wakes != 2 {
+		t.Fatalf("unbounded wakes %d", wakes)
+	}
+	view := c.snapshot()
+	m := project(view.items, view.known)
+	if m.Label() != "WAIT?" || m.Kind != Question || m.Count != 1 {
+		t.Fatalf("inference not marked: %+v %q", m, m.Label())
+	}
+	c.Activate()
+	if len(clicks) != 1 || clicks[0].ID != item.ID {
+		t.Fatal("lost navigation identity")
+	}
+	if c.snapshot().items[0].State != "pending" {
+		t.Fatal("click resolved inference")
+	}
+	explicit := liveItem("b", "approval")
+	m = project([]session.AttentionItem{item, explicit}, true)
+	if m.Kind != Approval || m.Count != 2 || m.Label() != "WAIT?" {
+		t.Fatal("mixed priority/source ambiguity lost")
+	}
+	c.Publish(nil, true)
+	if m := project(c.snapshot().items, true); m.Label() != "FREE" {
+		t.Fatal("clear didn't reach pet")
+	}
+}

@@ -1,0 +1,11 @@
+# github.com/liuhui-code/agent-session-desk/internal/ui
+package github.com/liuhui-code/agent-session-desk/internal/ui
+	imports github.com/liuhui-code/agent-session-desk/internal/pet from form_inference_transport_test.go
+	imports github.com/liuhui-code/agent-session-desk/internal/ui from frame.go: import cycle not allowed in test
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui [setup failed]
+=== RUN   TestFormScanBudget
+    budget_test.go:37: 160x50 1921 runs 1000 scans: p50=45.355µs p95=68.122µs p99=201.429µs max=409.563µs allocs=299 tracker32_inline_bytes=19456
+--- PASS: TestFormScanBudget (0.06s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/formwatch	1.207s
+FAIL

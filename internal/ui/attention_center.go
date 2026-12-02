@@ -27,17 +27,10 @@ type attentionSnoozed struct {
 }
 
 func (m *Model) acceptAttentionSnapshot(items []session.AttentionItem) {
+	// Copy before replacing the merged slice; callers may pass its subslice.
 	n := min(len(items), session.MaxAttentionItems)
-	old := m.attention.items
-	if cap(m.attention.items) < n {
-		m.attention.items = make([]session.AttentionItem, n)
-	} else {
-		m.attention.items = m.attention.items[:n]
-	}
-	copy(m.attention.items, items[:n])
-	if n < len(old) {
-		clear(old[n:])
-	} // release removed strings after overlap-safe copy
+	m.attention.reported = append([]session.AttentionItem(nil), items[:n]...)
+	m.rebuildAttention()
 }
 
 func (m *Model) beginAttentionCenter() tea.Cmd {
@@ -78,6 +71,12 @@ func (m *Model) closeAttentionCenter() tea.Cmd {
 }
 func (m *Model) attentionCenterSnooze(item session.AttentionItem, duration time.Duration) tea.Cmd {
 	d := m.attention.center
+	if item.Inferred {
+		m.attention.forms.Snooze(item.ID, duration, time.Now())
+		m.rebuildAttention()
+		m.publishAttention(m.listErr == nil)
+		return nil
+	}
 	service, ok := m.service.(attentionSnoozeService)
 	if !ok {
 		d.err = "Reminder settings unavailable"
@@ -113,6 +112,11 @@ func (m *Model) attentionCenterEvent(msg tea.Msg) (tea.Cmd, bool) {
 			if old.ID == result.item.ID && old.Version == result.item.Version && old.State == "pending" && sameRun(old.Source, result.item.Source) && old.ReminderRevision <= result.item.ReminderRevision {
 				m.attention.items[i].SnoozedUntil = result.item.SnoozedUntil
 				m.attention.items[i].ReminderRevision = result.item.ReminderRevision
+				for j := range m.attention.reported {
+					if m.attention.reported[j].ID == result.item.ID {
+						m.attention.reported[j] = m.attention.items[i]
+					}
+				}
 			}
 		}
 		m.publishAttention(m.listErr == nil)

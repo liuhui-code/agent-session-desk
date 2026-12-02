@@ -1,5 +1,8 @@
 # Agent Session Desk
 
+main 新增**无需 Agent 主动上报的表单提醒**（未发布）：对当前已连接会话中光标附近稳定的 `Allow …? [y/N]` 等确认格式做有界推断，桌宠显示 WAIT?，待办标注“inferred; verify”。只导航、不代答、不保存正文；后台未打开 pane 与任意 Agent form 尚不保证识别。[支持边界／ADR](docs/adr/0086-bounded-inferred-terminal-forms.md) · [本地验证](docs/testing/results/2026-12-02-terminal-form-inference.md)。
+
+
 Windows x64 [**v0.1.0-alpha.4 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.4)。完整 ZIP 解压到新目录，Start.cmd 默认 Anya。会话删除、键盘转发、Markdown 点击、终端流诊断和 TUI 响应改进已包含；metadata v12 与旧 Alpha 3 v11 的仅程序更新不兼容。[发布核验](docs/testing/results/2026-12-02-alpha4-public-release.md) · [门禁修复与逐轮证据](docs/testing/results/2026-12-02-alpha4-gate-repair.md)。
 
 Alpha 4 包含[应用内会话删除](docs/SESSION_DELETION.md)：管理／历史列表 **Delete**，先预览对象与影响，默认取消；后台终端存在时明确“停止并删除”。保留项目文件、Agent 历史和本应用只读记录，重开不复活；metadata 升至 v12，不能和 Alpha 3 的 v11 仅程序互换。[实际验证与限制](docs/testing/results/2026-12-01-session-deletion.md)，Windows 实体操作仍待验。

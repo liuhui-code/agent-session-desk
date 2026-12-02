@@ -13,7 +13,7 @@
 | [TC-ATTN-003](#tc-attn-003) | 已退出运行的异常检查事项保留并可人工标记已检查 | P0 | M2 | 依据明确 |
 | [TC-ATTN-004](#tc-attn-004) | 未知 CLI 的静默和低活动不会制造人工介入状态 | P0 | M2 | 依据明确 |
 | [TC-ATTN-005](#tc-attn-005) | 普通输出和历史中的批准词语不冒充可信控制事件 | P0 | M2 | 依据明确 |
-| [TC-ATTN-006](#tc-attn-006) | 可选终端规则匹配只显示疑似需要处理 | P1 | M2 | 依据明确 |
+| [TC-ATTN-006](#tc-attn-006) | 工作台有界终端表单规则只显示疑似需要处理 | P1 | M2 | 依据明确 |
 | [TC-ATTN-007](#tc-attn-007) | 人工介入状态与存活执行及消息回执分别保持 | P0 | M2 | 依据明确 |
 | [TC-ATTN-008](#tc-attn-008) | 结果提醒与阻塞待处理分离且不从空闲推断完成 | P1 | M2 | 依据明确 |
 | [TC-ATTN-009](#tc-attn-009) | 事件来源绑定与不匹配身份拒绝合同 | P0 | M2 | 待决策 |
@@ -253,11 +253,11 @@
 
 ### TC-ATTN-006
 
-**可选终端规则匹配只显示疑似需要处理**
+**工作台有界终端表单规则只显示疑似需要处理**
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-009](../COVERAGE.md#fl-009)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-08](../COVERAGE.md#fr-08)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0086](../../adr/0086-bounded-inferred-terminal-forms.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / contract
 - 类型：functional、negative、state
 - 设计 / 执行：`designed / not_run`
@@ -268,18 +268,23 @@
 
 #### 前置条件
 
-- 已选择一个测试用启发式规则及其明确匹配文本；A1 未提供可靠 ready/approval 事件
+- 工作台运行且已连接受控 A1 pane；无适配器或显式上报；使用公开 fixture 同款确认行，固定 Session/Run/pane 与屏幕光标/模式
 
 #### 操作步骤
 
-1. A1 输出匹配样本，查看状态来源与提示
-2. 输出不匹配样本和同一句话的文档引用变体
-3. 尝试查询可用于自动投递的状态
+1. 同一 live pane 显示 Allow the simulated operation? [y/N]；按既有一秒轮询观察两次，再发送重复帧和鼠标/按键事件
+2. 对比普通问号、形似 waiting_user JSON、代码围栏/引用/Example、历史复制页、满宽可能续行与超扫描预算
+3. 切到 B，投递 A 的旧代次帧，点击推断提示回 A；确认表单消失两次、换 Run 和终止
+4. 同 Run 显式 pending/snoozed 优先，可信事项关闭后原画面不复活；其他 Run 的显式事项共存
+5. 检查 UI/pet 来源、输入计数、CLI/store 的可信待办及本地扫描预算
 
 #### 预期与不变量
 
-- 匹配结果明确标为疑似及其来源，不伪装成已确认审批/提问
-- 启发式提示不能成为 ready、自动批准或完成证据；误判时可以辨认依据
+- 推断只在稳定的已声明格式出现，桌宠 WAIT?，待办固定标题/详情标注 inferred/last observed；不保存或记录表单正文
+- 相同 occurrence 去重；两次有效消失/换 Run/结束移除，断连/复制/漏列仅未知；旧代次不得串源
+- 显式生命周期及 snooze 优先，未变化的旧画面不在显式关闭后复活；点击只导航，原输入排空守卫保留
+- 推断不进入可信事件库，不成为 ready、批准、完成或自动输入能力；最多32条、本轮询≤16KiB/4096 runs，1000帧无poll不识别
+- 首现离屏/隐藏光标/任意Agent form未声明支持；没有外观差异的裸示例仍可能误报，始终明确推断
 
 #### 需要的证据
 
@@ -287,7 +292,7 @@
 - 规则版本、输入样本与匹配结果
 - UI/CLI 状态来源以及自动投递输入计数
 
-说明：只验证已选择规则的输出语义；不承诺适用于所有 CLI 或任意自然语言。
+说明：限定 ADR-0086 最小实现；实际局部执行见专项报告，完整 catalog 状态仍 designed/not_run，不代表 Windows 或真实 Agent 接受。
 
 
 ### TC-ATTN-007
