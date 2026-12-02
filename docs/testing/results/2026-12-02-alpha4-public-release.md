@@ -41,7 +41,7 @@ portable 失败明确落在 `internal/store/concurrency_test.go:41` 的 `TestCon
 
 源码确认 Open 的 `initialize` 取 BEGIN IMMEDIATE，沿既有 1000 ms busy_timeout；测试让四个 Open／建 schema／Save 并发，又要求四者全部无错误，可能超出 ADR-0009 的有界竞争合同。但本轮只有拒绝错误与源码条件，没有现场锁持续时间／持有者采样，不追认唯一调度根因、不直接改生产锁预算或放宽断言。登记 STAB-015；后续先用独立持锁连接和启动屏障分别验证 Open／Save 的有界拒绝、成功提交保留、失败事务无半份记录，再决定测试与合同如何对齐。没有自动重试用户任务，也没有为取包循环重跑失败 workflow。
 
-完整下载的 native artifact 保留在 `/private/tmp/asd-alpha4-20261202/`，[文件摘要索引](2026-12-02-alpha4-public-release-evidence/downloaded-evidence-index.json)可核对；仓库保存选定原始 summary／失败日志与[逐项计数](2026-12-02-alpha4-public-release-evidence/native-test-counts.json)。CI 原 artifact 的留存期不能当作永久保存承诺。
+完整下载的 native artifact 保留在 `/private/tmp/asd-alpha4-20261202/`，[文件摘要索引](2026-12-02-alpha4-public-release-evidence/downloaded-evidence-index.json)可核对；仓库保存选定原始 summary／失败日志与[逐项计数](2026-12-02-alpha4-public-release-evidence/native-test-counts.json)。CI 原 artifact 的留存期不能当作永久保存承诺。证据 SHA256SUMS 对应仓库 LF 文本；原下载文件的字节摘要独立保存在索引中，不能混为同一字节文件。
 
 ## 发布状态与下一道门禁
 
