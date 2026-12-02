@@ -8,3 +8,5 @@
 - STAB-011：原空帧和旧中文标题／页脚识别保留为基线。诊断探针只在全新目录下载固定官方 Terminal ZIP，启动真实 attached psmux → 原 asd.exe，观察 pane_title／原生窗口交接和当前英文工作区。先验证启动环境和原窗口链，再改正式采样探针；不先删窗口守卫，也不把 CLI 成功当作工作区可用。
 
 关键决定见 [ADR-0085](../../adr/0085-release-gate-probes-and-initialization-contention.md)。实际运行、RED／GREEN、资源统计与发布结论在后续追加，诊断 workflow 不发布。
+
+第一轮真实宿主探针 run 46849374983：原产品已通过真实 Windows Terminal／活祖先链／token 绑定，随后明确报 `workbench title acknowledgement unavailable`。实际 attached client 与 server 父链都保留；pane_title 一直为主机名，未启动 TUI。固定 psmux 默认 `allow_set_title=false`，`propagate_osc_titles` 先检查该开关；因此原始 title 不会进入 pane_title，探针无法转发。下一轮仅在隔离测量 config 显式开启 allow-set-title，继续观察真实标题，不预先改 HWND 标题、不改产品守卫。

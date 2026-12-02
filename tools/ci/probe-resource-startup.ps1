@@ -16,7 +16,7 @@ $terminal = (Resolve-Path $TerminalBinary).Path
 $token = [Guid]::NewGuid().ToString('N')
 $namespace = 'asd-gate-' + $token.Substring(0, 12)
 $config = Join-Path $experiment 'driver.conf'
-"set -g status off`nset -g warm off`nset -g set-titles off`nset -g set-titles-string `"#{pane_title}`"`nset-window-option -g remain-on-exit on`n" | Set-Content -Encoding utf8 $config
+"set -g status off`nset -g warm off`nset -g allow-set-title on`nset -g set-titles off`nset -g set-titles-string `"#{pane_title}`"`nset-window-option -g remain-on-exit on`n" | Set-Content -Encoding utf8 $config
 $environment = Get-MuxEnvironment $experiment $config
 $records = [Collections.Generic.List[object]]::new()
 function Mux {
