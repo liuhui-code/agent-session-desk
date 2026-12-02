@@ -1,0 +1,89 @@
+package ui
+
+import (
+	tea "charm.land/bubbletea/v2"
+	"fmt"
+	"strconv"
+	"time"
+)
+
+func perfReadToken(s *perfSample) string {
+	if s.ReadToken != "" {
+		return s.ReadToken
+	}
+	return s.Tag
+}
+func perfMatches(msg tea.Msg, s *perfSample) bool {
+	switch v := msg.(type) {
+	case tea.KeyPressMsg:
+		return s.Kind == "" && v.Text == s.Tag
+	case tea.MouseMotionMsg:
+		return s.Kind == "drag" && v.X == s.EventX && v.Y == s.EventY
+	case tea.MouseWheelMsg:
+		return s.Kind == "wheel" && v.X == s.EventX && v.Y == s.EventY
+	}
+	return false
+}
+func perfLayout(p *perfPeer, m map[string]any) map[string]any {
+	p.Lock()
+	defer p.Unlock()
+	m["copy_mode"] = p.copyMode
+	m["scroll_offset"] = p.offset
+	if p.copyMode {
+		m["sel_start_row"] = 2
+		m["sel_start_col"] = 2
+		m["sel_end_row"] = p.selection[2]
+		m["sel_end_col"] = p.selection[3]
+	}
+	return m
+}
+func perfGestureCommand(p *perfPeer, f []string) bool {
+	if len(f) == 0 {
+		return false
+	}
+	x, y := -1, -1
+	kind := ""
+	switch f[0] {
+	case "copy-drag-begin":
+		if len(f) == 6 {
+			kind = "drag"
+			x, _ = strconv.Atoi(f[4])
+			y, _ = strconv.Atoi(f[5])
+		}
+	case "pane-mouse":
+		if len(f) == 6 && f[2] == "32" {
+			kind = "drag"
+			x, _ = strconv.Atoi(f[3])
+			y, _ = strconv.Atoi(f[4])
+		}
+	case "pane-scroll":
+		if len(f) == 5 {
+			kind = "wheel"
+			x, _ = strconv.Atoi(f[3])
+			y, _ = strconv.Atoi(f[4])
+		}
+	default:
+		return false
+	}
+	if kind == "" {
+		return true
+	}
+	tag := ""
+	p.trace.touch(func(s *perfSample) {
+		if s.Kind == kind && s.PaneX == x && s.PaneY == y && s.Peer.IsZero() {
+			s.Peer = time.Now()
+			tag = s.Tag
+		}
+	})
+	p.Lock()
+	p.copyMode = true
+	p.selection = [4]int{2, 2, max(2, min(p.h-1, y)), max(0, min(p.w-1, x))}
+	if kind == "wheel" {
+		p.offset = min(p.history, p.offset+3)
+	}
+	p.echo += tag
+	p.Unlock()
+	p.wakeFrame()
+	return true
+}
+func perfMotion(x, y int) string { return fmt.Sprintf("\x1b[<32;%d;%dM", x+1, y+1) }

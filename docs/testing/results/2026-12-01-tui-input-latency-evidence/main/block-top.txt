@@ -1,0 +1,27 @@
+File: ui.test
+Type: delay
+Time: 2026-12-01 22:14:28 CST
+Showing nodes accounting for 1189.13s, 99.93% of 1189.95s total
+Dropped 54 nodes (cum <= 5.95s)
+Showing top 20 nodes out of 46
+      flat  flat%   sum%        cum   cum%
+   797.58s 67.03% 67.03%    797.58s 67.03%  runtime.selectgo
+   165.49s 13.91% 80.93%    165.49s 13.91%  sync.(*WaitGroup).Wait
+   162.63s 13.67% 94.60%    162.63s 13.67%  runtime.chanrecv1
+    63.43s  5.33% 99.93%     63.43s  5.33%  runtime.chansend1
+         0     0% 99.93%     82.28s  6.91%  bufio.(*Reader).ReadSlice
+         0     0% 99.93%     82.28s  6.91%  bufio.(*Reader).ReadString
+         0     0% 99.93%     82.28s  6.91%  bufio.(*Reader).collectFragments
+         0     0% 99.93%     82.28s  6.91%  bufio.(*Reader).fill
+         0     0% 99.93%     45.80s  3.85%  bufio.(*Scanner).Scan
+         0     0% 99.93%      6.94s  0.58%  charm.land/bubbletea/v2.(*Program).Run
+         0     0% 99.93%     98.84s  8.31%  charm.land/bubbletea/v2.(*Program).Send (inline)
+         0     0% 99.93%      6.84s  0.57%  charm.land/bubbletea/v2.(*Program).eventLoop
+         0     0% 99.93%    165.49s 13.91%  charm.land/bubbletea/v2.(*Program).eventLoop.gowrap3
+         0     0% 99.93%    165.49s 13.91%  charm.land/bubbletea/v2.(*Program).execBatchMsg
+         0     0% 99.93%    180.14s 15.14%  charm.land/bubbletea/v2.(*Program).execBatchMsg.func2
+         0     0% 99.93%     82.41s  6.93%  charm.land/bubbletea/v2.(*Program).handleCommands.func1
+         0     0% 99.93%     91.31s  7.67%  charm.land/bubbletea/v2.(*Program).handleCommands.func1.1
+         0     0% 99.93%     82.62s  6.94%  charm.land/bubbletea/v2.(*Program).initInputReader.gowrap1
+         0     0% 99.93%     82.62s  6.94%  charm.land/bubbletea/v2.(*Program).readLoop
+         0     0% 99.93%     65.39s  5.50%  charm.land/bubbletea/v2.(*Program).startRenderer.func1

@@ -1,0 +1,28 @@
+[
+  {
+    "version": "main",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyHostDecoderComponent$",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0
+  },
+  {
+    "version": "alpha3",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyHostDecoderComponent$",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0
+  }
+]

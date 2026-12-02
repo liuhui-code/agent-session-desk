@@ -1,0 +1,41 @@
+import json,pathlib,math
+p=pathlib.Path('docs/testing/results/2026-12-01-tui-input-latency-evidence')
+def read(v,f): return [json.loads(x) for x in (p/v/f).read_text().splitlines() if x.strip()]
+def quant(a):
+ a=sorted(a)
+ return dict(n=len(a),**{k:a[min(len(a)-1,max(0,int(q*(len(a)-1))))] for k,q in [('p50_ms',.5),('p95_ms',.95),('p99_ms',.99),('max_ms',1)]}) if a else {}
+a={};summ={}
+for v in ['main','alpha3']:
+ a[v]={};summ[v]={}
+ for f in ['program','idle','gesture','lifecycle']:
+  summaries=read(v,f+'-summary.jsonl');samples=read(v,f+'-samples.jsonl')
+  a[v][f]={};summ[v][f]={}
+  for s in summaries:
+   name=s.get('case',s.get('phase'));summ[v][f][name]=s
+   rows=[x for x in samples if x.get('case',x.get('phase'))==name]
+   out={'summary':s,'fields':{}}
+   for k in sorted({k for x in rows for k in x if k.endswith('_ms')}):
+    vals=[x[k] for x in rows if isinstance(x.get(k),(float,int)) and x[k]>=0];out['fields'][k]=quant(vals)
+   if any(x.get('mouse_burst',x.get('burst',False)) for x in rows):
+    out['burst_exposed']={'n':sum(bool(x.get('mouse_burst',x.get('burst',False))) for x in rows)}
+    for exposed,label in [(True,'burst_exposed'),(False,'non_burst')]:
+     chosen=[x for x in rows if bool(x.get('mouse_burst',x.get('burst',False)))==exposed]
+     out.setdefault(label,{})['fields']={k:quant([x[k] for x in chosen if isinstance(x.get(k),(int,float)) and x[k]>=0]) for k in out['fields']}
+   if f=='gesture' and not s.get('initial_copy') and s.get('gesture')=='drag':
+    out['first_live_entry']=rows[:1];out['subsequent_reselection_samples']=len(rows[1:])
+   width=s.get('pane',[0])[0];requested=s.get('runs_requested',s.get('runs',1))
+   if width:out['actual_runs_per_base_row']=math.ceil(width/max(1,width//max(1,requested)))
+   if s.get('elapsed_ms'):out['frames_emitted_per_second_including_echo']=s['frames_emitted']*1000/s['elapsed_ms']
+   if s.get('elapsed_seconds'):out['frames_emitted_per_second_including_echo']=s['frames_written']/s['elapsed_seconds']
+   a[v][f][name]=out
+(p/'analysis.json').write_text(json.dumps({'note':'Families are separate: identical case names in program and lifecycle must never overwrite one another. Summary quantiles preserve the executed probe estimator; derived fields use the same floor((n-1)*q) order statistic as the original probe.', 'versions':a},ensure_ascii=False,indent=2)+'\n')
+report=pathlib.Path('docs/testing/results/2026-12-01-tui-input-latency.md');t=report.read_text()
+rows=[('120×32 shell 空闲','program','shell-idle'),('120×32 同画面合成 Agent 空闲','program','agent-idle-same-screen'),('160×50 样式空闲','program','agent-styled-idle'),('160×50 约 9 runs／行，60 fps 请求推送','program','agent-styled-60fps'),('160×50 逐格样式，60 fps 请求推送','program','agent-cell-60fps'),('240×70 约 9 runs／行 + 160 个移动突发','program','agent-wide-mouse-burst'),('240×70 逐格样式，**无持续推送** + 160 移动突发','idle','agent-cell-idle-mouse-burst'),('240×70 逐格样式，60 fps + 160 移动突发','program','agent-cell-mouse-burst'),('同上，移动按约 8 ms 间隔注入，末尾按键','program','agent-paced-cell-motion'),('应用重命名输入框（从 Agent 负载进入后）','program','app-form-after-agent')]
+def fmt(x):return '／'.join(f'{x[k]:.2f}' for k in ['p50_ms','p95_ms','max_ms'])
+for label,f,n in rows:
+ old=next(x for x in t.splitlines() if x.startswith('| '+label+' |'))
+ t=t.replace(old,f'| {label} | '+fmt(summ['main'][f][n]['feedback'])+' | '+fmt(summ['alpha3'][f][n]['feedback'])+' |')
+for label,name in [('shell 普通 wheel','shell-wheel'),('160×50 样式推送下 wheel','agent-output-wheel')]:
+ old=next(x for x in t.splitlines() if x.startswith('| '+label+' |'));bits=old.split('|');bits[2]=' '+fmt(summ['main']['gesture'][name]['feedback'])+' ';t=t.replace(old,'|'.join(bits))
+report.write_text(t)
+print('summaries and report tables regenerated without executing probes')

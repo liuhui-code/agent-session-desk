@@ -1,0 +1,146 @@
+[
+  {
+    "version": "main",
+    "label": "model",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyModelCost$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "240s"
+    ],
+    "exit_code": 0,
+    "start": "2026-12-01T22:12:50.678080",
+    "end": "2026-12-01T22:13:04.082415"
+  },
+  {
+    "version": "main",
+    "label": "program",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyProgram$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "240s"
+    ],
+    "exit_code": 0,
+    "start": "2026-12-01T22:13:04.083651",
+    "end": "2026-12-01T22:14:29.238262"
+  },
+  {
+    "version": "main",
+    "label": "gestures",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyGestures$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "240s"
+    ],
+    "exit_code": 0,
+    "start": "2026-12-01T22:14:29.239377",
+    "end": "2026-12-01T22:15:14.373157"
+  },
+  {
+    "version": "main",
+    "label": "decode",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyDecode$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "240s"
+    ],
+    "exit_code": 0,
+    "start": "2026-12-01T22:15:14.373982",
+    "end": "2026-12-01T22:15:18.119587"
+  },
+  {
+    "version": "alpha3",
+    "label": "model",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyModelCost$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "240s"
+    ],
+    "exit_code": 0,
+    "start": "2026-12-01T22:15:18.120760",
+    "end": "2026-12-01T22:15:30.578880"
+  },
+  {
+    "version": "alpha3",
+    "label": "program",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyProgram$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "240s"
+    ],
+    "exit_code": 0,
+    "start": "2026-12-01T22:15:30.579705",
+    "end": "2026-12-01T22:16:55.378575"
+  },
+  {
+    "version": "alpha3",
+    "label": "gestures",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyGestures$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "240s"
+    ],
+    "exit_code": 0,
+    "start": "2026-12-01T22:16:55.379588",
+    "end": "2026-12-01T22:17:41.216575"
+  },
+  {
+    "version": "alpha3",
+    "label": "decode",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyDecode$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "240s"
+    ],
+    "exit_code": 0,
+    "start": "2026-12-01T22:17:41.217448",
+    "end": "2026-12-01T22:17:44.749987"
+  }
+]

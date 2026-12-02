@@ -1,0 +1,20 @@
+=== RUN   TestDiagnosticLatencyGestures
+=== RUN   TestDiagnosticLatencyGestures/shell-live-drag
+=== RUN   TestDiagnosticLatencyGestures/agent-idle-live-drag
+=== RUN   TestDiagnosticLatencyGestures/agent-output-drag
+=== RUN   TestDiagnosticLatencyGestures/shell-history-selection
+=== RUN   TestDiagnosticLatencyGestures/agent-output-history-selection
+=== RUN   TestDiagnosticLatencyGestures/shell-wheel
+=== RUN   TestDiagnosticLatencyGestures/agent-output-wheel
+=== RUN   TestDiagnosticLatencyGestures/agent-dense-history-drag-burst
+--- PASS: TestDiagnosticLatencyGestures (42.85s)
+    --- PASS: TestDiagnosticLatencyGestures/shell-live-drag (1.08s)
+    --- PASS: TestDiagnosticLatencyGestures/agent-idle-live-drag (1.09s)
+    --- PASS: TestDiagnosticLatencyGestures/agent-output-drag (1.65s)
+    --- PASS: TestDiagnosticLatencyGestures/shell-history-selection (1.09s)
+    --- PASS: TestDiagnosticLatencyGestures/agent-output-history-selection (1.63s)
+    --- PASS: TestDiagnosticLatencyGestures/shell-wheel (0.59s)
+    --- PASS: TestDiagnosticLatencyGestures/agent-output-wheel (0.60s)
+    --- PASS: TestDiagnosticLatencyGestures/agent-dense-history-drag-burst (35.12s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	45.197s

@@ -1,0 +1,103 @@
+package ui
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+
+func perfWireFrame(w, h, runs int, legacy bool) []byte {
+	s := perfScreen(w, h, runs, 1)
+	layout := map[string]any{"type": "leaf", "id": 7, "active": true, "rows": h, "cols": w, "rows_v2": s.Rows, "copy_mode": legacy}
+	if legacy {
+		var rows [][]map[string]any
+		for range h {
+			var cells []map[string]any
+			for range w {
+				cells = append(cells, map[string]any{"text": "x", "fg": "rgb:128,90,180", "bg": "default", "bold": false, "italic": false, "underline": false, "inverse": false, "dim": false, "blink": false, "hidden": false, "strikethrough": false})
+			}
+			rows = append(rows, cells)
+		}
+		layout["content"] = rows
+	}
+	data, _ := json.Marshal(map[string]any{"session_name": "asd_perf", "layout": layout})
+	return append(data, '\n')
+}
+func TestDiagnosticLatencyDecode(t *testing.T) {
+	root := os.Getenv("ASD_LATENCY_OUT")
+	if root == "" {
+		t.Skip("isolated diagnostic")
+	}
+	out, e := os.Create(filepath.Join(root, "decode.jsonl"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer out.Close()
+	for _, size := range [][2]int{{93, 31}, {125, 49}, {191, 69}} {
+		for _, runs := range []int{8, size[0]} {
+			for _, legacy := range []bool{false, true} {
+				data := perfWireFrame(size[0], size[1], runs, legacy)
+				if len(data) >= terminal.MaxFrameBytes {
+					json.NewEncoder(out).Encode(map[string]any{"pane": size, "runs": runs, "legacy_copy_content": legacy, "frame_bytes": len(data), "above_frame_limit": true})
+					continue
+				}
+				a, b := net.Pipe()
+				ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+				req := make(chan chan time.Time)
+				done := make(chan struct{})
+				go func() {
+					defer close(done)
+					defer b.Close()
+					r := bufio.NewReader(b)
+					r.ReadString('\n')
+					fmt.Fprintln(b, "OK")
+					for range 4 {
+						r.ReadString('\n')
+					}
+					b.Write(data)
+					for ack := range req {
+						start := time.Now()
+						if _, err := b.Write(data); err != nil {
+							return
+						}
+						ack <- start
+					}
+				}()
+				c, err := terminal.OpenPSMux(ctx, a, terminal.PSMuxOptions{Key: "fixture", Session: "asd_perf", Pane: 7, Width: size[0], Height: size[1]})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err = c.Next(ctx); err != nil {
+					t.Fatal(err)
+				}
+				var samples []float64
+				var before, after runtime.MemStats
+				runtime.ReadMemStats(&before)
+				for range 60 {
+					ack := make(chan time.Time, 1)
+					req <- ack
+					if _, err = c.Next(ctx); err != nil {
+						t.Fatal(err)
+					}
+					start := <-ack
+					samples = append(samples, float64(time.Since(start).Nanoseconds())/1e6)
+				}
+				runtime.ReadMemStats(&after)
+				close(req)
+				c.Close()
+				cancel()
+				<-done
+				json.NewEncoder(out).Encode(map[string]any{"pane": size, "runs": runs, "legacy_copy_content": legacy, "frame_bytes": len(data), "wire_to_next": perfQuantiles(samples), "alloc_bytes_per_frame": (after.TotalAlloc - before.TotalAlloc) / 60, "mallocs_per_frame": (after.Mallocs - before.Mallocs) / 60, "scope": "net.Pipe write-start to actual adapter Next; decode validation/scheduling included, not Windows or UI feedback"})
+			}
+		}
+	}
+}

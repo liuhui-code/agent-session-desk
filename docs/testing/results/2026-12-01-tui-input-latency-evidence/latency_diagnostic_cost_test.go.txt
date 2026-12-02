@@ -1,0 +1,104 @@
+package ui
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+
+func perfScreen(w, h, runs, seed int) terminal.Screen {
+	s := terminal.Screen{Width: w, Height: h, Cursor: terminal.Cursor{X: 3, Y: h - 1, Visible: true}}
+	for y := 0; y < h; y++ {
+		row := terminal.Row{}
+		for x := 0; x < w; {
+			n := min(w-x, max(1, w/runs))
+			text := strings.Repeat(string(rune('a'+(y+seed)%26)), n)
+			r := terminal.Run{Text: text, Width: n}
+			if runs > 1 {
+				r.Foreground = fmt.Sprintf("rgb:%d,%d,%d", (x*13+seed)%255, (y*17+seed)%255, 180)
+				r.Flags = uint8((x + y) % 4)
+			}
+			row.Runs = append(row.Runs, r)
+			x += n
+		}
+		s.Rows = append(s.Rows, row)
+	}
+	return s
+}
+func perfQuantiles(v []float64) map[string]float64 {
+	v = append([]float64(nil), v...)
+	sort.Float64s(v)
+	return map[string]float64{"n": float64(len(v)), "p50_ms": v[(len(v)-1)/2], "p95_ms": v[(len(v)-1)*95/100], "p99_ms": v[(len(v)-1)*99/100], "max_ms": v[len(v)-1]}
+}
+
+func TestDiagnosticLatencyModelCost(t *testing.T) {
+	if os.Getenv("ASD_LATENCY_OUT") == "" {
+		t.Skip("isolated diagnostic only")
+	}
+	out, err := os.Create(os.Getenv("ASD_LATENCY_OUT") + "/model-cost.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	profile, err := os.Create(os.Getenv("ASD_LATENCY_OUT") + "/view-cpu.pprof")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer profile.Close()
+	if err = pprof.StartCPUProfile(profile); err != nil {
+		t.Fatal(err)
+	}
+	defer pprof.StopCPUProfile()
+	for _, size := range [][2]int{{120, 32}, {160, 50}, {240, 70}} {
+		for _, kind := range []string{"shell-idle", "agent-idle-same-screen", "agent-styled", "agent-cell-style"} {
+			svc := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }}}
+			h := newWorkspaceHarness(t, svc)
+			h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
+			h.send(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
+			h.until(func() bool { return h.m.workspace.pending == 0 })
+			g := h.m.workspaceGeometry()
+			runs := 1
+			if kind == "agent-styled" {
+				runs = 8
+			}
+			if kind == "agent-cell-style" {
+				runs = g.width
+			}
+			h.m.workspace.screen = perfScreen(g.width, g.height, runs, 0)
+			if strings.HasPrefix(kind, "agent") {
+				h.m.workspace.tabs[h.m.workspace.active].session.Command = "synthetic-agent"
+			}
+			var views, updates []float64
+			for range 8 {
+				h.m.View()
+			}
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for i := 0; i < 120; i++ {
+				begin := time.Now()
+				h.m.Update(tea.MouseMotionMsg{X: g.x + 2 + i%max(1, g.width-4), Y: g.y + 3, Button: tea.MouseNone})
+				updates = append(updates, float64(time.Since(begin).Nanoseconds())/1e6)
+				begin = time.Now()
+				h.m.View()
+				views = append(views, float64(time.Since(begin).Nanoseconds())/1e6)
+			}
+			runtime.ReadMemStats(&after)
+			result := map[string]any{"kind": kind, "window": size, "pane": [2]int{g.width, g.height}, "runs_per_row": runs, "update": perfQuantiles(updates), "view": perfQuantiles(views), "alloc_bytes_per_update_view": (after.TotalAlloc - before.TotalAlloc) / 120, "mallocs_per_update_view": (after.Mallocs - before.Mallocs) / 120, "gc_cycles": after.NumGC - before.NumGC, "scope": "Model cost only; no backend, renderer flush, PTY, or visible-feedback measurement"}
+			if err = json.NewEncoder(out).Encode(result); err != nil {
+				t.Fatal(err)
+			}
+			h.m.Close()
+		}
+	}
+}

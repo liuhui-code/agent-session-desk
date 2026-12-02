@@ -1,0 +1,17 @@
+package ui
+import (
+ "encoding/json"
+ "os"
+ "path/filepath"
+ "testing"
+ "time"
+ uv "github.com/charmbracelet/ultraviolet"
+)
+func TestDiagnosticLatencyHostDecoderComponent(t *testing.T){
+ root:=os.Getenv("ASD_LATENCY_OUT");if root==""{t.Skip("isolated diagnostic")};out,e:=os.Create(filepath.Join(root,"host-decoder.jsonl"));if e!=nil{t.Fatal(e)};defer out.Close()
+ for _,raw:=range []string{"\x1b[<35;80;20M","\x1b[<32;80;20M","\x1b[<64;80;20M","α"}{
+  var v []float64
+  for range 1000 {var d uv.EventDecoder;begin:=time.Now();n,event:=d.Decode([]byte(raw));v=append(v,float64(time.Since(begin).Nanoseconds())/1e6);if n!=len(raw)||event==nil{t.Fatal("not a complete synthetic event",n,event)}}
+  json.NewEncoder(out).Encode(map[string]any{"input":raw,"decode":perfQuantiles(v),"scope":"component cost only; excludes kernel/host input and blocked event dispatch"})
+ }
+}

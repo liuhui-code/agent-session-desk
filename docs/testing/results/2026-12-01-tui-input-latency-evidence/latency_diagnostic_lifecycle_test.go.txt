@@ -1,0 +1,45 @@
+package ui
+
+import (
+ "context"
+ "encoding/json"
+ "os"
+ "path/filepath"
+ "sync/atomic"
+ "testing"
+ "time"
+
+ tea "charm.land/bubbletea/v2"
+ "github.com/charmbracelet/colorprofile";"github.com/charmbracelet/x/ansi"
+ "github.com/liuhui-code/agent-session-desk/internal/session"
+)
+
+// A single logical Session/Run, view, and Go persistent connection remains
+// unchanged across frame-fixture phases. No real shell/Agent/ConPTY is spawned.
+func TestDiagnosticLatencySameSession(t *testing.T){
+ root:=os.Getenv("ASD_LATENCY_OUT");if root==""{t.Skip("isolated diagnostic")}
+ out,e:=os.Create(filepath.Join(root,"lifecycle-samples.jsonl"));if e!=nil{t.Fatal(e)};defer out.Close();summary,e:=os.Create(filepath.Join(root,"lifecycle-summary.jsonl"));if e!=nil{t.Fatal(e)};defer summary.Close()
+ trace:=&perfTrace{};svc:=&perfService{trace:trace,runs:1};svc.fakeService.list=func(context.Context)([]session.Session,error){return sampleSessions(),nil}
+ ctx,cancel:=context.WithCancel(context.Background());defer cancel();m:=&perfModel{m:New(ctx,svc),trace:trace,ready:make(chan workspaceGeometry,1)}
+ inR,inW,e:=os.Pipe();if e!=nil{t.Fatal(e)};defer inR.Close();defer inW.Close();sink:=&perfOutput{trace:trace}
+ p:=tea.NewProgram(m,tea.WithInput(&perfInput{Reader:inR,trace:trace}),tea.WithOutput(sink),tea.WithWindowSize(160,50),tea.WithEnvironment([]string{"TERM=xterm-256color"}),tea.WithColorProfile(colorprofile.TrueColor),tea.WithoutSignalHandler(),tea.WithFilter(func(_ tea.Model,msg tea.Msg)tea.Msg{trace.touch(func(s *perfSample){if s.Filter.IsZero()&&perfMatches(msg,s){s.Filter=time.Now()}});return msg}))
+ done:=make(chan error,1);go func(){_,e:=p.Run();done<-e}();defer func(){inW.Close();p.Kill();select{case <-done:case <-time.After(5*time.Second):t.Error("cleanup blocked")};m.m.Close()}()
+ var g workspaceGeometry;select{case g=<-m.ready:case <-time.After(5*time.Second):t.Fatal("not ready")}
+ svc.mu.Lock();peer:=svc.peer;svc.mu.Unlock();var origin any;var generation uint64;var runID string
+ perfControlDo(t,p,func(m *Model)tea.Cmd{origin=m.workspace.conn;generation=m.workspace.generation;runID=m.workspace.tabs[m.workspace.active].session.RunID;return nil})
+ var active atomic.Bool;stop:=make(chan struct{});defer close(stop)
+ go func(){tick:=time.NewTicker(time.Second/60);defer tick.Stop();for{select{case <-stop:return;case <-tick.C:if active.Load(){peer.Lock();peer.seed++;peer.Unlock();peer.wakeFrame()}}}}()
+ phases:=[]struct{name string;runs,rate,burst int}{{"shell-idle",1,0,0},{"synthetic-agent-idle-identical",1,0,0},{"synthetic-agent-styled-idle",8,0,0},{"synthetic-agent-continuous",8,60,0},{"synthetic-agent-output-burst",8,0,32},{"shell-return-idle",1,0,0}}
+ for phaseNo,phase:=range phases {
+  active.Store(false);peer.Lock();peer.runs=phase.runs;peer.seed++;peer.Unlock();peer.wakeFrame();active.Store(phase.rate>0);time.Sleep(100*time.Millisecond)
+  perfControlDo(t,p,func(m *Model)tea.Cmd{if m.workspace.conn!=origin||m.workspace.generation!=generation||m.workspace.tabs[m.workspace.active].session.RunID!=runID{t.Fatal("original identity changed")};return nil})
+  before:=peer.emitted.Load();start:=time.Now();var feedback,queue []float64
+  for i:=0;i<30;i++ {
+   if phase.burst>0 {for j:=0;j<phase.burst;j++{peer.Lock();peer.seed++;peer.Unlock();peer.wakeFrame()}}
+   if ansi.StringWidth(string(rune(0x100+phaseNo*32+i)))!=1{t.Fatal("marker must occupy one visible cell")};s:=&perfSample{Tag:string(rune(0x100+phaseNo*32+i)),Begin:time.Now(),Done:make(chan struct{})};trace.Lock();trace.active=s;trace.Unlock();if _,e=inW.WriteString(s.Tag);e!=nil{t.Fatal(e)}
+   select{case <-s.Done:case <-time.After(8*time.Second):t.Fatal("feedback timeout",phase.name)}
+   trace.Lock();record:=map[string]any{"phase":phase.name,"sample":i,"input_to_read_ms":sampleDur(s.Begin,s.Read),"read_to_filter_ms":sampleDur(s.Read,s.Filter),"update_ms":sampleDur(s.Update,s.Updated),"input_to_peer_ms":sampleDur(s.Begin,s.Peer),"input_to_view_ms":sampleDur(s.Begin,s.View),"input_to_sink_ms":sampleDur(s.Begin,s.Shown)};trace.active=nil;trace.Unlock();json.NewEncoder(out).Encode(record);feedback=append(feedback,record["input_to_sink_ms"].(float64));queue=append(queue,record["read_to_filter_ms"].(float64))
+  }
+  elapsed:=time.Since(start).Seconds();json.NewEncoder(summary).Encode(map[string]any{"phase":phase.name,"same_generation":generation,"same_run_id":runID,"pane":[2]int{g.width,g.height},"n":30,"runs_requested":phase.runs,"push_fps_requested":phase.rate,"burst_frames_requested_per_key":phase.burst,"frames_written":peer.emitted.Load()-before,"elapsed_seconds":elapsed,"feedback":perfQuantiles(feedback),"read_to_filter":perfQuantiles(queue),"scope":"same synthetic Session/Run/persistent connection; frame-fixture stages, no real CLI launch, Windows, or physical rendering"})
+ }
+}

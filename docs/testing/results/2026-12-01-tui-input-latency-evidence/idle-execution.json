@@ -1,0 +1,32 @@
+[
+  {
+    "version": "alpha3",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyIdleStress$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "90s"
+    ],
+    "exit_code": 0
+  },
+  {
+    "version": "main",
+    "argv": [
+      "go",
+      "test",
+      "./internal/ui",
+      "-run",
+      "^TestDiagnosticLatencyIdleStress$",
+      "-count=1",
+      "-v",
+      "-timeout",
+      "90s"
+    ],
+    "exit_code": 0
+  }
+]

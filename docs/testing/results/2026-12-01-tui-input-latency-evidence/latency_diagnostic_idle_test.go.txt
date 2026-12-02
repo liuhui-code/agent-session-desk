@@ -1,0 +1,168 @@
+package ui
+import ("context";"encoding/json";"fmt";"os";"path/filepath";"runtime";"runtime/pprof";"strings";"testing";"time";tea "charm.land/bubbletea/v2";"github.com/charmbracelet/colorprofile";"github.com/liuhui-code/agent-session-desk/internal/session")
+func TestDiagnosticLatencyIdleStress(t *testing.T) {
+	root := os.Getenv("ASD_LATENCY_OUT")
+	if root == "" {
+		t.Skip("isolated diagnostic")
+	}
+	out, e := os.Create(filepath.Join(root, "idle-samples.jsonl"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer out.Close()
+	summary, e := os.Create(filepath.Join(root, "idle-summary.jsonl"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer summary.Close()
+	runtime.SetBlockProfileRate(1)
+	runtime.SetMutexProfileFraction(1)
+	defer runtime.SetBlockProfileRate(0)
+	defer runtime.SetMutexProfileFraction(0)
+	cpu, e := os.Create(filepath.Join(root, "idle-cpu.pprof"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer cpu.Close()
+	if e = pprof.StartCPUProfile(cpu); e != nil {
+		t.Fatal(e)
+	}
+	defer pprof.StopCPUProfile()
+ cases := []struct{name string; width,height,runs,rate,motions int; form bool; slow time.Duration}{
+ {"agent-cell-idle-mouse-burst",240,70,500,0,160,false,0},
+ }
+	for _, tc := range cases {
+		if only := os.Getenv("ASD_LATENCY_CASE"); only != "" && tc.name != only {
+			continue
+		}
+		t.Run(tc.name, func(t *testing.T) {
+			trace := &perfTrace{}
+			svc := &perfService{trace: trace, runs: tc.runs, rate: tc.rate}
+			svc.fakeService.list = func(context.Context) ([]session.Session, error) {
+				v := sampleSessions()
+				if strings.HasPrefix(tc.name, "agent") || tc.form {
+					v[0].Command = "synthetic-agent"
+				}
+				return v, nil
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			m := &perfModel{m: New(ctx, svc), trace: trace, ready: make(chan workspaceGeometry, 1)}
+			inR, inW, e := os.Pipe()
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer inR.Close()
+			defer inW.Close()
+			sink := &perfOutput{trace: trace, delay: tc.slow}
+			p := tea.NewProgram(m, tea.WithInput(&perfInput{Reader: inR, trace: trace}), tea.WithOutput(sink), tea.WithWindowSize(tc.width, tc.height), tea.WithEnvironment([]string{"TERM=xterm-256color"}), tea.WithColorProfile(colorprofile.TrueColor), tea.WithoutSignalHandler(), tea.WithFilter(func(_ tea.Model, msg tea.Msg) tea.Msg {
+				trace.touch(func(s *perfSample) {
+					if s.Filter.IsZero() && perfMatches(msg, s) {
+						s.Filter = time.Now()
+					}
+				})
+				return msg
+			}))
+			done := make(chan error, 1)
+			go func() { _, e := p.Run(); done <- e }()
+			defer func() {
+				inW.Close()
+				p.Kill()
+				select {
+				case <-done:
+				case <-time.After(5 * time.Second):
+					t.Error("program cleanup blocked")
+				}
+				m.m.Close()
+			}()
+			var g workspaceGeometry
+			select {
+			case g = <-m.ready:
+			case <-time.After(5 * time.Second):
+				t.Fatal("workspace not ready")
+			}
+			time.Sleep(80 * time.Millisecond)
+			if tc.form {
+				perfControlDo(t, p, func(m *Model) tea.Cmd {
+					cmd := m.beginSessionRename()
+					if m.rename == nil {
+						t.Fatal("rename did not open")
+					}
+					m.rename.input.SetValue("")
+					return cmd
+				})
+			}
+			sink.enabled.Store(true)
+			caseStart := time.Now()
+			var feedback, queue, update, view []float64
+			for i := 0; i < 30; i++ {
+				tag := string(rune(0x3b1 + i))
+				s := &perfSample{Tag: tag, Begin: time.Now(), Done: make(chan struct{})}
+				trace.Lock()
+				trace.active = s
+				trace.Unlock()
+				var raw []byte
+				if tc.motions > 0 && i%10 == 0 {
+					for j := 0; j < tc.motions; j++ {
+						raw = fmt.Appendf(raw, "\x1b[<35;%d;%dM", g.x+3+j%max(1, g.width-5)+1, g.y+3+1)
+					}
+				}
+				pacedMS := float64(0)
+				if tc.name == "agent-paced-cell-motion" && len(raw) > 0 {
+					start := time.Now()
+					events := strings.SplitAfter(string(raw), "M")
+					for _, event := range events {
+						if event == "" {
+							continue
+						}
+						if _, e = inW.WriteString(event); e != nil {
+							t.Fatal(e)
+						}
+						time.Sleep(8 * time.Millisecond)
+					}
+					pacedMS = float64(time.Since(start).Nanoseconds()) / 1e6
+					raw = nil
+					trace.Lock()
+					s.Begin = time.Now()
+					trace.Unlock()
+				}
+				raw = append(raw, []byte(tag)...)
+				if _, e = inW.Write(raw); e != nil {
+					t.Fatal(e)
+				}
+				select {
+				case <-s.Done:
+				case <-time.After(12 * time.Second):
+					trace.Lock()
+					copy := *s
+					trace.Unlock()
+					t.Fatalf("feedback timeout kind=%s sample=%+v", tc.name, copy)
+				}
+				trace.Lock()
+				rec := map[string]any{"case": tc.name, "i": i, "tag": tag, "paced_motion_ms": pacedMS, "mouse_burst": tc.motions > 0 && i%10 == 0, "input_to_read_ms": sampleDur(s.Begin, s.Read), "read_to_filter_ms": sampleDur(s.Read, s.Filter), "filter_to_update_ms": sampleDur(s.Filter, s.Update), "update_ms": sampleDur(s.Update, s.Updated), "input_to_peer_ms": sampleDur(s.Begin, s.Peer), "input_to_eligible_view_ms": sampleDur(s.Begin, s.View), "input_to_sink_complete_ms": sampleDur(s.Begin, s.Shown)}
+				trace.active = nil
+				trace.Unlock()
+				json.NewEncoder(out).Encode(rec)
+				feedback = append(feedback, rec["input_to_sink_complete_ms"].(float64))
+				queue = append(queue, rec["read_to_filter_ms"].(float64))
+				update = append(update, rec["update_ms"].(float64))
+				view = append(view, rec["input_to_eligible_view_ms"].(float64))
+			}
+			svc.mu.Lock()
+			peer := svc.peer
+			svc.mu.Unlock()
+			trace.Lock()
+			values := map[string]any{"elapsed_ms": float64(time.Since(caseStart).Nanoseconds()) / 1e6, "frames_emitted": peer.emitted.Load(), "commands_read": peer.decodedCommands.Load(), "case": tc.name, "window": [2]int{tc.width, tc.height}, "pane": [2]int{g.width, g.height}, "runs_requested": tc.runs, "push_fps_requested": tc.rate, "mouse_burst_events": tc.motions, "history_in_mock": 0, "samples": 30, "feedback": perfQuantiles(feedback), "read_to_filter": perfQuantiles(queue), "key_update": perfQuantiles(update), "eligible_view": perfQuantiles(view), "all_view_cost": perfQuantiles(trace.views), "all_update_cost": perfQuantiles(trace.updates), "sink_write_cost": perfQuantiles(trace.writes), "model_frames": trace.frames, "model_keys": trace.keys, "scope": "real Tea input/Model/View/renderer and Go persistent adapter; synthetic peer; sink completion is not physical terminal feedback"}
+			trace.Unlock()
+			json.NewEncoder(summary).Encode(values)
+		})
+	}
+	for _, kind := range []string{"block", "mutex"} {
+		f, e := os.Create(filepath.Join(root, "idle-"+kind+".pprof"))
+		if e != nil {
+			t.Fatal(e)
+		}
+		pprof.Lookup(kind).WriteTo(f, 0)
+		f.Close()
+	}
+}

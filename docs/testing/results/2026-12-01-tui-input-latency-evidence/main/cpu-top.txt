@@ -1,0 +1,26 @@
+File: ui.test
+Type: cpu
+Time: 2026-12-01 22:13:06 CST
+Duration: 83.10s, Total samples = 141.20s (169.91%)
+Showing nodes accounting for 97.51s, 69.06% of 141.20s total
+Dropped 603 nodes (cum <= 0.71s)
+Showing top 18 nodes out of 172
+      flat  flat%   sum%        cum   cum%
+    28.62s 20.27% 20.27%     28.62s 20.27%  runtime.pthread_cond_signal
+    15.01s 10.63% 30.90%     15.01s 10.63%  runtime.pthread_cond_wait
+     8.45s  5.98% 36.88%      8.47s  6.00%  github.com/charmbracelet/x/ansi/parser.TransitionTable.Transition (inline)
+     8.34s  5.91% 42.79%      8.34s  5.91%  runtime.madvise
+     6.12s  4.33% 47.12%      6.12s  4.33%  runtime.procyieldAsm
+     5.56s  3.94% 51.06%      5.56s  3.94%  runtime.pthread_kill
+     5.31s  3.76% 54.82%     19.33s 13.69%  github.com/charmbracelet/x/ansi.stringWidth
+     3.35s  2.37% 57.20%      3.35s  2.37%  runtime.memmove
+     2.40s  1.70% 58.90%      7.52s  5.33%  encoding/json/v2.makeStructArshaler.func2
+     2.21s  1.57% 60.46%      2.21s  1.57%  runtime.usleep
+     1.84s  1.30% 61.76%      4.22s  2.99%  encoding/json/jsontext.(*decoderState).ReadValue
+     1.69s  1.20% 62.96%      3.48s  2.46%  github.com/clipperhouse/uax29/v2/graphemes.(*Iterator[go.shape.string]).First
+     1.65s  1.17% 64.13%      2.72s  1.93%  github.com/charmbracelet/x/ansi.(*Parser).performAction
+     1.61s  1.14% 65.27%      3.30s  2.34%  github.com/charmbracelet/x/ansi.wrap
+     1.46s  1.03% 66.30%     15.34s 10.86%  encoding/json/v2.makeStructArshaler.func3
+     1.39s  0.98% 67.29%      1.39s  0.98%  runtime.kevent
+     1.30s  0.92% 68.21%      1.42s  1.01%  github.com/clipperhouse/uax29/v2/graphemes.(*Iterator[go.shape.string]).Next
+     1.20s  0.85% 69.06%      6.32s  4.48%  github.com/charmbracelet/x/ansi.FirstGraphemeCluster[go.shape.string]

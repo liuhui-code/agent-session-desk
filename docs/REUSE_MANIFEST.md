@@ -184,3 +184,5 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 2026-12-01 ADR-0082：Go 逻辑键事件／操作选择为本项目独立适配，只参考上述 WezTerm 的职责边界，未移植其 Rust 编码器或新增依赖。`probe_control_handlers.py` 从同一固定 psmux MIT 归档原样提取命名分发 arms、Ctrl 映射和 DECCKM 函数；来源、片段 SHA／行号与完整许可见[实际报告](testing/results/2026-12-01-typed-terminal-keyboard.md)。宿主 wrapper／writer／mode 为 double，Windows cfg 分支未执行，不等同原生后端验证或接受更新。
 
 2026-12-01 Markdown 诊断：同一 Alpha 3 固定源归档的 vt100-psmux 解析库在临时目录原样编译，layout serializer／colour helper／类型原片段只进入文档诊断证据；MIT 许可与片段摘要随存。Windows 词法另提取 Go 1.27.4 的 BSD 纯路径函数，namespace／GOOS 适配明确标注，原 Go LICENSE 随存；不执行 Windows 文件系统或 API。没有迁入产品、后端更新或新运行依赖。来源与边界见[排查记录](testing/results/2026-12-01-markdown-click-diagnosis.md)。
+
+2026-12-01／02 性能诊断：同一固定 Alpha 3 MIT 归档的 vt100 parser 原 crate 与 rows serializer／colour helpers 仅用于独立 Rust 组件探针，历史循环为明确适配；原库／片段 SHA256 与完整许可证保存于[诊断证据](testing/results/2026-12-01-tui-input-latency-evidence/REPLAY.md)。Go 八份隔离测试为本项目诊断夹具，没有迁入产品。微软 Terminal v1.25.3131.0／commit f88b209f1e57e1d8ca35977260c3cddacccaeb31 的十源文件仅阅读并保存不可变链接／摘要；Bubble Tea v2.1.2 与固定 UV 源码同样只对照。没有新增运行依赖、复制微软源码到产品或采用新后端。

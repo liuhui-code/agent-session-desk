@@ -1,0 +1,46 @@
+import pathlib,json,hashlib,subprocess,datetime,re
+p=pathlib.Path('docs/testing/results/2026-12-01-tui-input-latency-evidence');results=[]
+def rec(name,**kw):results.append({'check':name,**kw})
+def read(f):return [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+count=0
+for v in ['main','alpha3']:
+ for family in ['program','idle','gesture','lifecycle']:
+  samples=read(p/v/(family+'-samples.jsonl'))
+  for s in read(p/v/(family+'-summary.jsonl')):
+   name=s.get('case',s.get('phase'));rows=[r for r in samples if r.get('case',r.get('phase'))==name]
+   vals=sorted(r.get('input_to_sink_complete_ms',r.get('input_to_sink_ms')) for r in rows);assert len(vals)==30,(v,family,name,len(vals))
+   for k,q in [('p50_ms',.5),('p95_ms',.95),('p99_ms',.99),('max_ms',1)]:assert abs(s['feedback'][k]-vals[int((len(vals)-1)*q)])<1e-8,(v,family,name,k)
+   count+=1
+rec('summary_feedback_matches_all_raw_samples',passed=True,conditions=count,samples=count*30,quantile='floor((n-1)*q)')
+executions=[]
+for n in ['execution.json','idle-execution.json','lifecycle-execution.json','host-decoder-execution.json']:executions+=json.loads((p/n).read_text())
+assert len(executions)==14 and all(x['exit_code']==0 for x in executions);rec('existing_go_execution_receipts',passed=True,count=len(executions),rerun=False)
+for s in json.loads((p/'snapshot-integrity.json').read_text()):
+ assert s['all_original_files_unchanged']
+ for r in s['extra_diagnostic_tests']:
+  f=p/(pathlib.Path(r['file']).name+'.txt');assert hashlib.sha256(f.read_bytes()).hexdigest()==r['sha256']
+rec('archived_diagnostic_sources_match_execution_manifest',passed=True,source_count=8,original_snapshot_check='recorded during original execution, not repeated on cleaned temporary snapshots')
+for n in ['sources.json','go-source-fetch.json']:
+ for r in json.loads((p/'host'/n).read_text()):
+  f=pathlib.Path('/private/tmp/asd-latency-20261201')/('wt' if n=='sources.json' else 'go-source')/pathlib.Path(r.get('path',r.get('file'))).name
+  assert hashlib.sha256(f.read_bytes()).hexdigest()==r['sha256']
+rec('downloaded_fixed_sources_match_archived_hashes',passed=True)
+assert len(json.loads((p/'host/sources.json').read_text()))==10
+assert json.loads((p/'host/tag-object.json').read_text())['object']['sha']=='f88b209f1e57e1d8ca35977260c3cddacccaeb31'
+rec('wt_fixed_tag_and_commit',passed=True,files=10)
+q=subprocess.check_output(['git','diff','--name-only','--','cmd','internal','go.mod','go.sum','tools']).decode();assert not q;rec('product_sources_dependencies_tools_unchanged',passed=True)
+for commit in ['58d0a78','e693066','5e91d28','5fb5f13','e7f1850','0f2d06b']:
+ subprocess.run(['git','merge-base','--is-ancestor',commit,'HEAD'],check=True)
+rec('prior_commits_remain_ancestors',passed=True)
+for argv in [['python3','-B','tools/ci/check_source_limits.py'],['python3','-B','tools/test_catalog.py','check','--generated'],['git','diff','--check']]:
+ q=subprocess.run(argv,capture_output=True,text=True);rec('command',argv=argv,exit_code=q.returncode,stdout=q.stdout,stderr=q.stderr);assert q.returncode==0
+# Check every relative Markdown target in the new reports and replay guide.
+files=[pathlib.Path('docs/testing/results/2026-12-01-tui-input-latency.md'),pathlib.Path('docs/testing/results/2026-12-02-tui-host-output-latency.md'),p/'REPLAY.md']
+links=0
+for f in files:
+ for target in re.findall(r'\]\(([^)]+)\)',f.read_text()):
+  if '://' in target or target.startswith('#'):continue
+  target=target.split('#',1)[0];assert (f.parent/target).exists(),(f,target);links+=1
+rec('new_relative_document_links',passed=True,links=links)
+(p/'checks.json').write_text(json.dumps({'checked_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'performance_measurements_repeated':False,'windows_contacted':False,'results':results},ensure_ascii=False,indent=2)+'\n')
+print('PASS: archived distributions, receipts, sources, ancestry, docs and source/catalog checks')

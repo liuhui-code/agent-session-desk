@@ -1,0 +1,483 @@
+package ui
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/colorprofile"
+	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+
+type perfSample struct {
+	Kind, ReadToken                                         string
+	EventX, EventY, PaneX, PaneY                            int
+	Tag                                                     string
+	Begin, Read, Filter, Update, Updated, Peer, View, Shown time.Time
+	Done                                                    chan struct{}
+}
+type perfTrace struct {
+	sync.Mutex
+	active         *perfSample
+	views, updates []float64
+	writes         []float64
+	frames, keys   int
+}
+
+func (p *perfTrace) touch(fn func(*perfSample)) {
+	p.Lock()
+	defer p.Unlock()
+	if p.active != nil {
+		fn(p.active)
+	}
+}
+
+type perfInput struct {
+	io.Reader
+	trace *perfTrace
+	tail  []byte
+}
+
+func (r *perfInput) Read(b []byte) (int, error) {
+	n, e := r.Reader.Read(b)
+	r.tail = append(r.tail, b[:n]...)
+	if len(r.tail) > 128 {
+		r.tail = r.tail[len(r.tail)-128:]
+	}
+	r.trace.touch(func(s *perfSample) {
+		if s.Read.IsZero() && bytes.Contains(r.tail, []byte(perfReadToken(s))) {
+			s.Read = time.Now()
+		}
+	})
+	return n, e
+}
+
+type perfOutput struct {
+	trace   *perfTrace
+	delay   time.Duration
+	enabled atomic.Bool
+}
+
+func (o *perfOutput) Write(b []byte) (int, error) {
+	begin := time.Now()
+	if o.enabled.Load() && o.delay > 0 {
+		time.Sleep(o.delay)
+	}
+	end := time.Now()
+	o.trace.Lock()
+	o.trace.writes = append(o.trace.writes, float64(end.Sub(begin).Nanoseconds())/1e6)
+	s := o.trace.active
+	if s != nil && !s.View.IsZero() && s.Shown.IsZero() && bytes.Contains(b, []byte(s.Tag)) {
+		s.Shown = end
+		close(s.Done)
+	}
+	o.trace.Unlock()
+	return len(b), nil
+}
+
+type perfPeer struct {
+	sync.Mutex
+	server           net.Conn
+	wake             chan struct{}
+	done             chan struct{}
+	w, h, runs, seed int
+	echo             string
+	rate             int
+	trace            *perfTrace
+	emitted          atomic.Int64
+	decodedCommands  atomic.Int64
+	rows, history    int
+	copyMode         bool
+	selection        [4]int
+	offset           int
+}
+
+func (p *perfPeer) wakeFrame() {
+	select {
+	case p.wake <- struct{}{}:
+	default:
+	}
+}
+func (p *perfPeer) frame() []byte {
+	p.Lock()
+	s := perfScreen(p.w, p.h, p.runs, p.seed)
+	if p.echo != "" {
+		n := min(len([]rune(p.echo)), p.w)
+		text := string([]rune(p.echo)[len([]rune(p.echo))-n:])
+		s.Rows[p.h-1] = terminal.Row{Runs: []terminal.Run{{Text: text + strings.Repeat(" ", p.w-n), Width: p.w}}}
+	}
+	p.Unlock()
+	data, _ := json.Marshal(map[string]any{"session_name": "asd_perf", "layout": perfLayout(p, map[string]any{"type": "leaf", "id": 7, "active": true, "cols": s.Width, "rows": s.Height, "cursor_row": s.Height - 1, "cursor_col": 0, "rows_v2": s.Rows})})
+	return append(data, '\n')
+}
+func (p *perfPeer) run() {
+	defer close(p.done)
+	defer p.server.Close()
+	r := bufio.NewReader(p.server)
+	if _, e := r.ReadString('\n'); e != nil {
+		return
+	}
+	fmt.Fprintln(p.server, "OK")
+	for range 4 {
+		if _, e := r.ReadString('\n'); e != nil {
+			return
+		}
+	}
+	if _, e := p.server.Write(p.frame()); e != nil {
+		return
+	}
+	p.emitted.Add(1)
+	go func() {
+		for {
+			select {
+			case <-p.done:
+				return
+			case <-p.wake:
+				if _, e := p.server.Write(p.frame()); e != nil {
+					return
+				}
+				p.emitted.Add(1)
+			}
+		}
+	}()
+	if p.rate > 0 {
+		go func() {
+			tick := time.NewTicker(time.Second / time.Duration(p.rate))
+			defer tick.Stop()
+			for {
+				select {
+				case <-p.done:
+					return
+				case <-tick.C:
+					p.Lock()
+					p.seed++
+					p.Unlock()
+					p.wakeFrame()
+				}
+			}
+		}()
+	}
+	for {
+		line, e := r.ReadString('\n')
+		if e != nil {
+			return
+		}
+		p.decodedCommands.Add(1)
+		fields := strings.Fields(line)
+		if perfGestureCommand(p, fields) {
+			continue
+		}
+		at := -1
+		for i, f := range fields {
+			if f == "-H" {
+				at = i
+				break
+			}
+		}
+		if at >= 0 {
+			var b []byte
+			for _, v := range fields[at+1:] {
+				h, e := hex.DecodeString(v)
+				if e == nil {
+					b = append(b, h...)
+				}
+			}
+			text := string(b)
+			p.trace.touch(func(s *perfSample) {
+				if strings.Contains(text, s.Tag) && s.Peer.IsZero() {
+					s.Peer = time.Now()
+				}
+			})
+			p.Lock()
+			p.echo += text
+			p.Unlock()
+			p.wakeFrame()
+		}
+	}
+}
+
+type perfService struct {
+	workspaceFixture
+	trace      *perfTrace
+	runs, rate int
+	peer       *perfPeer
+	mu         sync.Mutex
+}
+
+func (s *perfService) OpenTerminal(ctx context.Context, v session.Session, w, h int) (terminal.Connection, error) {
+	a, b := net.Pipe()
+	p := &perfPeer{server: b, w: w, h: h, runs: s.runs, rate: s.rate, trace: s.trace, wake: make(chan struct{}, 1), done: make(chan struct{}), history: 2000}
+	s.mu.Lock()
+	s.peer = p
+	s.mu.Unlock()
+	go p.run()
+	return terminal.OpenPSMux(ctx, a, terminal.PSMuxOptions{Key: "fixture", Session: "asd_perf", Pane: 7, Width: w, Height: h})
+}
+func (s *perfService) Rename(ctx context.Context, v session.Session, name string) (session.Session, error) {
+	v.Title = name
+	return v, nil
+}
+
+type perfControl struct {
+	fn   func(*Model) tea.Cmd
+	done chan struct{}
+}
+type perfModel struct {
+	m     *Model
+	trace *perfTrace
+	ready chan workspaceGeometry
+	once  sync.Once
+}
+
+func (m *perfModel) Init() tea.Cmd { return m.m.Init() }
+func (m *perfModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if c, ok := msg.(perfControl); ok {
+		cmd := c.fn(m.m)
+		close(c.done)
+		return m, cmd
+	}
+	begin := time.Now()
+	m.trace.touch(func(s *perfSample) {
+		if perfMatches(msg, s) && s.Update.IsZero() {
+			s.Update = begin
+		}
+	})
+	_, cmd := m.m.Update(msg)
+	end := time.Now()
+	m.trace.Lock()
+	m.trace.updates = append(m.trace.updates, float64(end.Sub(begin).Nanoseconds())/1e6)
+	if _, ok := msg.(workspaceFrame); ok {
+		m.trace.frames++
+	}
+	if _, ok := msg.(tea.KeyPressMsg); ok {
+		m.trace.keys++
+	}
+	if s := m.trace.active; s != nil && !s.Update.IsZero() && s.Updated.IsZero() {
+		s.Updated = end
+	}
+	m.trace.Unlock()
+	if m.m.workspace != nil && m.m.workspace.conn != nil && !m.m.workspace.busy {
+		m.once.Do(func() { m.ready <- m.m.workspaceGeometry() })
+	}
+	return m, cmd
+}
+func (m *perfModel) View() tea.View {
+	begin := time.Now()
+	v := m.m.View()
+	end := time.Now()
+	m.trace.Lock()
+	m.trace.views = append(m.trace.views, float64(end.Sub(begin).Nanoseconds())/1e6)
+	if s := m.trace.active; s != nil && !s.Updated.IsZero() && s.View.IsZero() && strings.Contains(v.Content, s.Tag) {
+		s.View = end
+	}
+	m.trace.Unlock()
+	return v
+}
+func perfControlDo(t *testing.T, p *tea.Program, fn func(*Model) tea.Cmd) {
+	t.Helper()
+	done := make(chan struct{})
+	p.Send(perfControl{fn, done})
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("control blocked")
+	}
+}
+func sampleDur(a, b time.Time) float64 {
+	if a.IsZero() || b.IsZero() {
+		return -1
+	}
+	return float64(b.Sub(a).Nanoseconds()) / 1e6
+}
+
+func TestDiagnosticLatencyProgram(t *testing.T) {
+	root := os.Getenv("ASD_LATENCY_OUT")
+	if root == "" {
+		t.Skip("isolated diagnostic")
+	}
+	out, e := os.Create(filepath.Join(root, "program-samples.jsonl"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer out.Close()
+	summary, e := os.Create(filepath.Join(root, "program-summary.jsonl"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer summary.Close()
+	runtime.SetBlockProfileRate(1)
+	runtime.SetMutexProfileFraction(1)
+	defer runtime.SetBlockProfileRate(0)
+	defer runtime.SetMutexProfileFraction(0)
+	cpu, e := os.Create(filepath.Join(root, "program-cpu.pprof"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer cpu.Close()
+	if e = pprof.StartCPUProfile(cpu); e != nil {
+		t.Fatal(e)
+	}
+	defer pprof.StopCPUProfile()
+	cases := []struct {
+		name                               string
+		width, height, runs, rate, motions int
+		form                               bool
+		slow                               time.Duration
+	}{
+		{"shell-idle", 120, 32, 1, 0, 0, false, 0}, {"agent-idle-same-screen", 120, 32, 1, 0, 0, false, 0},
+		{"agent-styled-idle", 160, 50, 8, 0, 0, false, 0}, {"agent-styled-60fps", 160, 50, 8, 60, 0, false, 0},
+		{"agent-cell-60fps", 160, 50, 500, 60, 0, false, 0}, {"agent-wide-mouse-burst", 240, 70, 8, 60, 160, false, 0}, {"agent-paced-cell-motion", 240, 70, 500, 60, 160, false, 0}, {"agent-cell-mouse-burst", 240, 70, 500, 60, 160, false, 0},
+		{"shell-mouse-burst", 120, 32, 1, 0, 160, false, 0}, {"agent-mouse-burst", 160, 50, 8, 60, 160, false, 0},
+		{"app-form-after-agent", 160, 50, 8, 60, 0, true, 0}, {"slow-sink-controlled", 120, 32, 1, 0, 0, false, 100 * time.Millisecond},
+	}
+	for _, tc := range cases {
+		if only := os.Getenv("ASD_LATENCY_CASE"); only != "" && tc.name != only {
+			continue
+		}
+		t.Run(tc.name, func(t *testing.T) {
+			trace := &perfTrace{}
+			svc := &perfService{trace: trace, runs: tc.runs, rate: tc.rate}
+			svc.fakeService.list = func(context.Context) ([]session.Session, error) {
+				v := sampleSessions()
+				if strings.HasPrefix(tc.name, "agent") || tc.form {
+					v[0].Command = "synthetic-agent"
+				}
+				return v, nil
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			m := &perfModel{m: New(ctx, svc), trace: trace, ready: make(chan workspaceGeometry, 1)}
+			inR, inW, e := os.Pipe()
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer inR.Close()
+			defer inW.Close()
+			sink := &perfOutput{trace: trace, delay: tc.slow}
+			p := tea.NewProgram(m, tea.WithInput(&perfInput{Reader: inR, trace: trace}), tea.WithOutput(sink), tea.WithWindowSize(tc.width, tc.height), tea.WithEnvironment([]string{"TERM=xterm-256color"}), tea.WithColorProfile(colorprofile.TrueColor), tea.WithoutSignalHandler(), tea.WithFilter(func(_ tea.Model, msg tea.Msg) tea.Msg {
+				trace.touch(func(s *perfSample) {
+					if s.Filter.IsZero() && perfMatches(msg, s) {
+						s.Filter = time.Now()
+					}
+				})
+				return msg
+			}))
+			done := make(chan error, 1)
+			go func() { _, e := p.Run(); done <- e }()
+			defer func() {
+				inW.Close()
+				p.Kill()
+				select {
+				case <-done:
+				case <-time.After(5 * time.Second):
+					t.Error("program cleanup blocked")
+				}
+				m.m.Close()
+			}()
+			var g workspaceGeometry
+			select {
+			case g = <-m.ready:
+			case <-time.After(5 * time.Second):
+				t.Fatal("workspace not ready")
+			}
+			time.Sleep(80 * time.Millisecond)
+			if tc.form {
+				perfControlDo(t, p, func(m *Model) tea.Cmd {
+					cmd := m.beginSessionRename()
+					if m.rename == nil {
+						t.Fatal("rename did not open")
+					}
+					m.rename.input.SetValue("")
+					return cmd
+				})
+			}
+			sink.enabled.Store(true)
+			caseStart := time.Now()
+			var feedback, queue, update, view []float64
+			for i := 0; i < 30; i++ {
+				tag := string(rune(0x3b1 + i))
+				s := &perfSample{Tag: tag, Begin: time.Now(), Done: make(chan struct{})}
+				trace.Lock()
+				trace.active = s
+				trace.Unlock()
+				var raw []byte
+				if tc.motions > 0 && i%10 == 0 {
+					for j := 0; j < tc.motions; j++ {
+						raw = fmt.Appendf(raw, "\x1b[<35;%d;%dM", g.x+3+j%max(1, g.width-5)+1, g.y+3+1)
+					}
+				}
+				pacedMS := float64(0)
+				if tc.name == "agent-paced-cell-motion" && len(raw) > 0 {
+					start := time.Now()
+					events := strings.SplitAfter(string(raw), "M")
+					for _, event := range events {
+						if event == "" {
+							continue
+						}
+						if _, e = inW.WriteString(event); e != nil {
+							t.Fatal(e)
+						}
+						time.Sleep(8 * time.Millisecond)
+					}
+					pacedMS = float64(time.Since(start).Nanoseconds()) / 1e6
+					raw = nil
+					trace.Lock()
+					s.Begin = time.Now()
+					trace.Unlock()
+				}
+				raw = append(raw, []byte(tag)...)
+				if _, e = inW.Write(raw); e != nil {
+					t.Fatal(e)
+				}
+				select {
+				case <-s.Done:
+				case <-time.After(12 * time.Second):
+					trace.Lock()
+					copy := *s
+					trace.Unlock()
+					t.Fatalf("feedback timeout kind=%s sample=%+v", tc.name, copy)
+				}
+				trace.Lock()
+				rec := map[string]any{"case": tc.name, "i": i, "tag": tag, "paced_motion_ms": pacedMS, "mouse_burst": tc.motions > 0 && i%10 == 0, "input_to_read_ms": sampleDur(s.Begin, s.Read), "read_to_filter_ms": sampleDur(s.Read, s.Filter), "filter_to_update_ms": sampleDur(s.Filter, s.Update), "update_ms": sampleDur(s.Update, s.Updated), "input_to_peer_ms": sampleDur(s.Begin, s.Peer), "input_to_eligible_view_ms": sampleDur(s.Begin, s.View), "input_to_sink_complete_ms": sampleDur(s.Begin, s.Shown)}
+				trace.active = nil
+				trace.Unlock()
+				json.NewEncoder(out).Encode(rec)
+				feedback = append(feedback, rec["input_to_sink_complete_ms"].(float64))
+				queue = append(queue, rec["read_to_filter_ms"].(float64))
+				update = append(update, rec["update_ms"].(float64))
+				view = append(view, rec["input_to_eligible_view_ms"].(float64))
+			}
+			svc.mu.Lock()
+			peer := svc.peer
+			svc.mu.Unlock()
+			trace.Lock()
+			values := map[string]any{"elapsed_ms": float64(time.Since(caseStart).Nanoseconds()) / 1e6, "frames_emitted": peer.emitted.Load(), "commands_read": peer.decodedCommands.Load(), "case": tc.name, "window": [2]int{tc.width, tc.height}, "pane": [2]int{g.width, g.height}, "runs_requested": tc.runs, "push_fps_requested": tc.rate, "mouse_burst_events": tc.motions, "history_in_mock": 0, "samples": 30, "feedback": perfQuantiles(feedback), "read_to_filter": perfQuantiles(queue), "key_update": perfQuantiles(update), "eligible_view": perfQuantiles(view), "all_view_cost": perfQuantiles(trace.views), "all_update_cost": perfQuantiles(trace.updates), "sink_write_cost": perfQuantiles(trace.writes), "model_frames": trace.frames, "model_keys": trace.keys, "scope": "real Tea input/Model/View/renderer and Go persistent adapter; synthetic peer; sink completion is not physical terminal feedback"}
+			trace.Unlock()
+			json.NewEncoder(summary).Encode(values)
+		})
+	}
+	for _, kind := range []string{"block", "mutex"} {
+		f, e := os.Create(filepath.Join(root, "program-"+kind+".pprof"))
+		if e != nil {
+			t.Fatal(e)
+		}
+		pprof.Lookup(kind).WriteTo(f, 0)
+		f.Close()
+	}
+}

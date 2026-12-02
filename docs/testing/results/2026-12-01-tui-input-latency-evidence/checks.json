@@ -1,0 +1,83 @@
+{
+  "checked_utc": "2026-12-02T06:33:58.410582+00:00",
+  "performance_measurements_repeated": false,
+  "windows_contacted": false,
+  "results": [
+    {
+      "check": "summary_feedback_matches_all_raw_samples",
+      "passed": true,
+      "conditions": 54,
+      "samples": 1620,
+      "quantile": "floor((n-1)*q)"
+    },
+    {
+      "check": "existing_go_execution_receipts",
+      "passed": true,
+      "count": 14,
+      "rerun": false
+    },
+    {
+      "check": "archived_diagnostic_sources_match_execution_manifest",
+      "passed": true,
+      "source_count": 8,
+      "original_snapshot_check": "recorded during original execution, not repeated on cleaned temporary snapshots"
+    },
+    {
+      "check": "downloaded_fixed_sources_match_archived_hashes",
+      "passed": true
+    },
+    {
+      "check": "wt_fixed_tag_and_commit",
+      "passed": true,
+      "files": 10
+    },
+    {
+      "check": "product_sources_dependencies_tools_unchanged",
+      "passed": true
+    },
+    {
+      "check": "prior_commits_remain_ancestors",
+      "passed": true
+    },
+    {
+      "check": "command",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/ci/check_source_limits.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Production source size: all files <= 500 lines\n",
+      "stderr": ""
+    },
+    {
+      "check": "command",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/test_catalog.py",
+        "check",
+        "--generated"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"cases\": 339, \"suites\": 5, \"spec_state\": {\"needs_decision\": 122, \"ready\": 217}, \"feature_design_coverage\": 20, \"requirement_design_coverage\": 14, \"product_tests_executed_by_this_tool\": 0}\nCatalog validation only; no product or Windows tests were executed.\n",
+      "stderr": ""
+    },
+    {
+      "check": "command",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "new_relative_document_links",
+      "passed": true,
+      "links": 31
+    }
+  ]
+}

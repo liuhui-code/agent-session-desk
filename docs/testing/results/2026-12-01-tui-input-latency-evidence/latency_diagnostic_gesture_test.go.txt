@@ -1,0 +1,186 @@
+package ui
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/colorprofile"
+	"github.com/liuhui-code/agent-session-desk/internal/session"
+)
+
+func TestDiagnosticLatencyGestures(t *testing.T) {
+	root := os.Getenv("ASD_LATENCY_OUT")
+	if root == "" {
+		t.Skip("isolated diagnostic")
+	}
+	out, e := os.Create(filepath.Join(root, "gesture-samples.jsonl"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer out.Close()
+	summary, e := os.Create(filepath.Join(root, "gesture-summary.jsonl"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer summary.Close()
+	cases := []struct {
+		name                             string
+		width, height, runs, rate, burst int
+		kind                             string
+		initialCopy                      bool
+	}{
+		{"shell-live-drag", 120, 32, 1, 0, 0, "drag", false},
+		{"agent-idle-live-drag", 120, 32, 1, 0, 0, "drag", false},
+		{"agent-output-drag", 160, 50, 8, 60, 0, "drag", false},
+		{"shell-history-selection", 120, 32, 1, 0, 0, "drag", true},
+		{"agent-output-history-selection", 160, 50, 8, 60, 0, "drag", true},
+		{"shell-wheel", 120, 32, 1, 0, 0, "wheel", false},
+		{"agent-output-wheel", 160, 50, 8, 60, 0, "wheel", false},
+		{"agent-dense-history-drag-burst", 240, 70, 500, 60, 80, "drag", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			trace := &perfTrace{}
+			svc := &perfService{trace: trace, runs: tc.runs, rate: tc.rate}
+			svc.fakeService.list = func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			m := &perfModel{m: New(ctx, svc), trace: trace, ready: make(chan workspaceGeometry, 1)}
+			inR, inW, e := os.Pipe()
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer inR.Close()
+			defer inW.Close()
+			sink := &perfOutput{trace: trace}
+			p := tea.NewProgram(m, tea.WithInput(&perfInput{Reader: inR, trace: trace}), tea.WithOutput(sink), tea.WithWindowSize(tc.width, tc.height), tea.WithEnvironment([]string{"TERM=xterm-256color"}), tea.WithColorProfile(colorprofile.TrueColor), tea.WithoutSignalHandler(), tea.WithFilter(func(_ tea.Model, msg tea.Msg) tea.Msg {
+				trace.touch(func(s *perfSample) {
+					if s.Filter.IsZero() && perfMatches(msg, s) {
+						s.Filter = time.Now()
+					}
+				})
+				return msg
+			}))
+			done := make(chan error, 1)
+			go func() { _, e := p.Run(); done <- e }()
+			defer func() {
+				inW.Close()
+				p.Kill()
+				select {
+				case <-done:
+				case <-time.After(5 * time.Second):
+					t.Error("program cleanup blocked")
+				}
+				m.m.Close()
+			}()
+			var g workspaceGeometry
+			select {
+			case g = <-m.ready:
+			case <-time.After(5 * time.Second):
+				t.Fatal("workspace not ready")
+			}
+			time.Sleep(80 * time.Millisecond)
+			if tc.initialCopy {
+				svc.mu.Lock()
+				peer := svc.peer
+				svc.mu.Unlock()
+				peer.Lock()
+				peer.copyMode = true
+				peer.selection = [4]int{2, 2, 2, 2}
+				peer.Unlock()
+				peer.wakeFrame()
+				observed := false
+				deadline := time.Now().Add(10 * time.Second)
+				for !observed && time.Now().Before(deadline) {
+					perfControlDo(t, p, func(m *Model) tea.Cmd { observed = m.workspace.screen.CopyMode; g = m.workspaceGeometry(); return nil })
+					if !observed {
+						time.Sleep(time.Millisecond)
+					}
+				}
+				if !observed {
+					t.Fatal("copy frame not observed")
+				}
+			}
+			var feedback, queue, peerDelay []float64
+			for i := 0; i < 30; i++ {
+				x, y := 10+i%max(1, g.width-20), 6
+				if tc.kind == "drag" {
+					if _, e = fmt.Fprintf(inW, "\x1b[<0;%d;%dM", g.x+3, g.y+3); e != nil {
+						t.Fatal(e)
+					}
+					ready := false
+					deadline := time.Now().Add(5 * time.Second)
+					for !ready && time.Now().Before(deadline) {
+						perfControlDo(t, p, func(m *Model) tea.Cmd { ready = m.workspace.copyPointer != nil; return nil })
+						if !ready {
+							time.Sleep(time.Millisecond)
+						}
+					}
+					if !ready {
+						var state string
+						perfControlDo(t, p, func(m *Model) tea.Cmd {
+							state = fmt.Sprintf("focused=%t copy=%t busy=%t err=%v pending=%d geometry=%+v captured=%+v", m.workspace.focused, m.workspace.screen.CopyMode, m.workspace.busy, m.workspace.err, m.workspace.pending, m.workspaceGeometry(), g)
+							return nil
+						})
+						t.Fatal("copy pointer not ready", state)
+					}
+					time.Sleep(5 * time.Millisecond)
+				}
+				token := perfMotion(g.x+x, g.y+y)
+				if tc.kind == "wheel" {
+					token = fmt.Sprintf("\x1b[<64;%d;%dM", g.x+x+1, g.y+y+1)
+				}
+				s := &perfSample{Kind: tc.kind, ReadToken: token, EventX: g.x + x, EventY: g.y + y, PaneX: x, PaneY: y, Tag: string(rune(0x3b1 + i)), Begin: time.Now(), Done: make(chan struct{})}
+				trace.Lock()
+				trace.active = s
+				trace.Unlock()
+				raw := ""
+				burst := tc.burst > 0 && i%10 == 0
+				if burst {
+					for j := 0; j < tc.burst; j++ {
+						raw += perfMotion(g.x+3+j%max(1, g.width-6), g.y+4)
+					}
+				}
+				raw += token
+				if _, e = inW.WriteString(raw); e != nil {
+					t.Fatal(e)
+				}
+				select {
+				case <-s.Done:
+				case <-time.After(15 * time.Second):
+					trace.Lock()
+					copy := *s
+					trace.Unlock()
+					t.Fatalf("gesture feedback timeout %+v", copy)
+				}
+				trace.Lock()
+				rec := map[string]any{"case": tc.name, "i": i, "burst": burst, "input_to_read_ms": sampleDur(s.Begin, s.Read), "read_to_filter_ms": sampleDur(s.Read, s.Filter), "update_ms": sampleDur(s.Update, s.Updated), "input_to_peer_ms": sampleDur(s.Begin, s.Peer), "input_to_view_ms": sampleDur(s.Begin, s.View), "input_to_sink_ms": sampleDur(s.Begin, s.Shown)}
+				trace.active = nil
+				trace.Unlock()
+				json.NewEncoder(out).Encode(rec)
+				feedback = append(feedback, rec["input_to_sink_ms"].(float64))
+				queue = append(queue, rec["read_to_filter_ms"].(float64))
+				peerDelay = append(peerDelay, rec["input_to_peer_ms"].(float64))
+				if tc.kind == "drag" {
+					fmt.Fprintf(inW, "\x1b[<0;%d;%dm", g.x+x+1, g.y+y+1)
+					time.Sleep(5 * time.Millisecond)
+				}
+			}
+			svc.mu.Lock()
+			emitted := svc.peer.emitted.Load()
+			svc.mu.Unlock()
+			trace.Lock()
+			record := map[string]any{"case": tc.name, "window": [2]int{tc.width, tc.height}, "pane": [2]int{g.width, g.height}, "requested_fps": tc.rate, "runs": tc.runs, "gesture": tc.kind, "initial_copy": tc.initialCopy, "samples": 30, "burst_every_tenth": tc.burst, "feedback": perfQuantiles(feedback), "read_to_filter": perfQuantiles(queue), "input_to_peer": perfQuantiles(peerDelay), "frames_emitted": emitted, "all_view": perfQuantiles(trace.views), "all_update": perfQuantiles(trace.updates), "scope": "real Go UI and transport; synthetic copy/scroll backend state; sink completion, not physical Windows feedback"}
+			trace.Unlock()
+			json.NewEncoder(summary).Encode(record)
+			_ = strings.Builder{}
+		})
+	}
+}

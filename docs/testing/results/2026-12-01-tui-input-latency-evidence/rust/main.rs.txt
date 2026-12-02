@@ -1,0 +1,177 @@
+// Exact psmux serializer excerpts, MIT; see psmux LICENSE. No daemon/PTY/ConPTY.
+use serde::{Serialize,Deserialize};
+mod util{pub fn color_to_name(c: vt100::Color) -> std::borrow::Cow<'static, str> {
+    use std::borrow::Cow;
+    match c {
+        vt100::Color::Default => Cow::Borrowed("default"),
+        vt100::Color::Idx(i) => {
+            // Static lookup table for all 256 indexed colors
+            static IDX_STRINGS: std::sync::LazyLock<[String; 256]> = std::sync::LazyLock::new(|| {
+                std::array::from_fn(|i| format!("idx:{}", i))
+            });
+            Cow::Borrowed(&IDX_STRINGS[i as usize])
+        }
+        vt100::Color::Rgb(r,g,b) => Cow::Owned(format!("rgb:{},{},{}", r,g,b)),
+    }
+}}
+mod layout{use serde::{Serialize,Deserialize};
+fn cell_underline(
+    cell: &vt100::Cell,
+    pal: Option<&vt100::ColourPalette>,
+) -> (u8, Option<String>) {
+    let ul = cell.underline_style().sgr_subparam();
+    let ulc = match pal_resolve(pal, cell.underline_color()) {
+        vt100::Color::Default => None,
+        c => Some(crate::util::color_to_name(c).into_owned()),
+    };
+    (ul, ulc)
+}
+fn pal_resolve(
+    pal: Option<&vt100::ColourPalette>,
+    c: vt100::Color,
+) -> vt100::Color {
+    match pal {
+        Some(p) => p.resolve(c),
+        None => c,
+    }
+}
+pub fn serialize_screen_rows(screen: &vt100::Screen, rows: u16, cols: u16) -> Vec<RowRunsJson> {
+    const FLAG_DIM: u8 = 1;
+    const FLAG_BOLD: u8 = 2;
+    const FLAG_ITALIC: u8 = 4;
+    const FLAG_UNDERLINE: u8 = 8;
+    const FLAG_INVERSE: u8 = 16;
+    const FLAG_BLINK: u8 = 32;
+    const FLAG_HIDDEN: u8 = 64;
+    const FLAG_STRIKETHROUGH: u8 = 128;
+
+    // Issue #685: taken once for the whole screen, not per cell.
+    let pal = screen.colour_palette();
+
+    let mut result: Vec<RowRunsJson> = Vec::with_capacity(rows as usize);
+    for r in 0..rows {
+        let mut runs: Vec<CellRunJson> = Vec::new();
+        let mut c: u16 = 0;
+        let mut prev_fg_raw: Option<vt100::Color> = None;
+        let mut prev_bg_raw: Option<vt100::Color> = None;
+        let mut prev_flags: u8 = 0;
+        let mut prev_link: Option<u32> = None;
+        while c < cols {
+            let (width, cell_fg_raw, cell_bg_raw, flags, cell_link) = if let Some(cell) = screen.cell(r, c) {
+                let t = cell.contents();
+                let t = if t.is_empty() { " " } else { t };
+                let cell_fg = pal_resolve(pal, cell.fgcolor());
+                let cell_bg = pal_resolve(pal, cell.bgcolor());
+                let cell_link = cell.hyperlink_id();
+                // The grid decides how many columns a cell spans, not a
+                // width measured over its text: a combined cell (#749)
+                // can hold a letter, ZWJ and an emoji in ONE column, as
+                // tmux stores it, and measuring the text would step over
+                // the cells that follow it.
+                let w: u16 = if cell.is_wide() { 2 } else { 1 };
+                let mut fl = 0u8;
+                if cell.dim() { fl |= FLAG_DIM; }
+                if cell.bold() { fl |= FLAG_BOLD; }
+                if cell.italic() { fl |= FLAG_ITALIC; }
+                if cell.underline() { fl |= FLAG_UNDERLINE; }
+                if cell.inverse() { fl |= FLAG_INVERSE; }
+                if cell.blink() { fl |= FLAG_BLINK; }
+                if cell.hidden() { fl |= FLAG_HIDDEN; }
+                if cell.strikethrough() { fl |= FLAG_STRIKETHROUGH; }
+                let (cell_ul, cell_ulc) = cell_underline(cell, pal);
+
+                // A hyperlink change must also break the run so the client can
+                // wrap exactly the linked text in OSC 8 (#361).
+                let merged = if let Some(last) = runs.last_mut() {
+                    if prev_fg_raw == Some(cell_fg) && prev_bg_raw == Some(cell_bg)
+                        && prev_flags == fl && prev_link == Some(cell_link)
+                        && last.ul == cell_ul && last.ulc == cell_ulc
+                    {
+                        last.text.push_str(t);
+                        last.width = last.width.saturating_add(w);
+                        true
+                    } else { false }
+                } else { false };
+                if !merged {
+                    let fg = crate::util::color_to_name(cell_fg);
+                    let bg = crate::util::color_to_name(cell_bg);
+                    let link = if cell_link != 0 {
+                        screen.hyperlink_uri(cell_link).map(|s| s.to_string())
+                    } else { None };
+                    runs.push(CellRunJson { text: t.to_string(), fg: fg.into_owned(), bg: bg.into_owned(), flags: fl, width: w, link, ul: cell_ul, ulc: cell_ulc });
+                }
+
+                (w, cell_fg, cell_bg, fl, cell_link)
+            } else {
+                let merged = if let Some(last) = runs.last_mut() {
+                    if prev_fg_raw == Some(vt100::Color::Default) && prev_bg_raw == Some(vt100::Color::Default)
+                        && prev_flags == 0 && prev_link == Some(0)
+                    {
+                        last.text.push(' ');
+                        last.width = last.width.saturating_add(1);
+                        true
+                    } else { false }
+                } else { false };
+                if !merged {
+                    runs.push(CellRunJson { text: " ".to_string(), fg: "default".to_string(), bg: "default".to_string(), flags: 0, width: 1, link: None, ul: 0, ulc: None });
+                }
+                (1u16, vt100::Color::Default, vt100::Color::Default, 0u8, 0u32)
+            };
+            prev_fg_raw = Some(cell_fg_raw);
+            prev_bg_raw = Some(cell_bg_raw);
+            prev_flags = flags;
+            prev_link = Some(cell_link);
+            c = c.saturating_add(width.max(1));
+        }
+        result.push(RowRunsJson { runs });
+    }
+    result
+}
+pub fn ul_is_plain(ul: &u8) -> bool {
+    *ul <= 1
+}
+#[derive(Serialize,Deserialize,Clone)]
+pub struct CellRunJson {
+    pub text: String,
+    pub fg: String,
+    pub bg: String,
+    pub flags: u8,
+    pub width: u16,
+    /// OSC 8 hyperlink URI for this run, if any (#361). Omitted from the JSON
+    /// when absent — links are rare, so the per-frame payload is unchanged for
+    /// normal output. The client re-emits OSC 8 around runs that carry it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link: Option<String>,
+    /// Extended underline style for this run as the SGR 4 subparameter:
+    /// 0 none, 1 single, 2 double, 3 curly, 4 dotted, 5 dashed (#589).
+    /// `flags & FLAG_UNDERLINE` still says "underlined at all", so an older
+    /// client that does not know this field keeps drawing a plain underline.
+    /// Omitted from the JSON when 0 or 1, which is every ordinary run.
+    #[serde(default, skip_serializing_if = "crate::layout::ul_is_plain")]
+    pub ul: u8,
+    /// SGR 58 underline colour name for this run, if one was set (#589).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ulc: Option<String>,
+}
+#[derive(Serialize,Deserialize,Clone)]
+pub struct RowRunsJson {
+    pub runs: Vec<CellRunJson>,
+}
+}
+fn q(v: &Vec<f64>) -> serde_json::Value {let mut s=v.clone();s.sort_by(|a,b|a.partial_cmp(b).unwrap());let n=s.len();serde_json::json!({"n":n,"p50_ms":s[(n-1)/2],"p95_ms":s[(n-1)*95/100],"p99_ms":s[(n-1)*99/100],"max_ms":s[n-1]})}
+fn ms(t:std::time::Instant)->f64{t.elapsed().as_secs_f64()*1000.0}
+fn main(){
+ for width in [93u16,125,191]{for history in [0usize,2000,5000]{
+  let height=49u16;let mut input=String::new();
+  for i in 0..history+height as usize+2 {for j in 0..8 {input.push_str(&format!("\x1b[38;2;{};{};180m",j*23,i%200));let cells=width as usize/8+if j<(width as usize)%8{1}else{0};input.push_str(&"x".repeat(cells));}input.push_str("\x1b[0m\r\n");}
+  let begin=std::time::Instant::now();let mut p=vt100::Parser::new(height,width,history);for chunk in input.as_bytes().chunks(65536){p.process(chunk);}let parse_ms=ms(begin);
+  let actual_history=p.screen().scrollback_filled();let mut clone_v=Vec::new();let mut scroll_v=Vec::new();let mut serialize_v=Vec::new();let mut read_all_v=Vec::new();let mut frame_bytes=0;
+  for _ in 0..30{
+   let begin=std::time::Instant::now();let mut copy=p.snapshot();clone_v.push(ms(begin));
+   let begin=std::time::Instant::now();copy.screen_mut().set_scrollback(actual_history.min(100));scroll_v.push(ms(begin));
+   let begin=std::time::Instant::now();let rows=layout::serialize_screen_rows(copy.screen(),height,width);let frame=serde_json::to_vec(&rows).unwrap();serialize_v.push(ms(begin));frame_bytes=frame.len();std::hint::black_box(frame);
+   let begin=std::time::Instant::now();let mut offset=actual_history;let mut count=0;loop{copy.screen_mut().set_scrollback(offset);for row in copy.screen().rows(0,width){count+=row.len();}let now=copy.screen().scrollback();if now==0{break};offset=now.saturating_sub(height as usize);}std::hint::black_box(count);read_all_v.push(ms(begin));
+  }
+  println!("{}",serde_json::json!({"pane":[width,height],"history_limit":history,"actual_history":actual_history,"input_bytes":input.len(),"parse_ms":parse_ms,"snapshot":q(&clone_v),"set_scrollback":q(&scroll_v),"rows_serializer_json":q(&serialize_v),"history_read_loop":q(&read_all_v),"rows_json_bytes":frame_bytes,"scope":"fixed vt100 parser and exact rows serializer; adapted history traversal loop, no server/ConPTY/UI"}));
+ }}
+}

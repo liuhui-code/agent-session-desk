@@ -1,0 +1,27 @@
+File: ui.test
+Type: delay
+Time: 2026-12-01 22:14:28 CST
+Showing nodes accounting for 1040.13ms, 99.76% of 1042.66ms total
+Dropped 246 nodes (cum <= 5.21ms)
+Showing top 20 nodes out of 30
+      flat  flat%   sum%        cum   cum%
+  810.57ms 77.74% 77.74%   810.57ms 77.74%  sync.(*Mutex).Unlock
+  229.55ms 22.02% 99.76%   229.55ms 22.02%  runtime.unlock (partial-inline)
+         0     0% 99.76%   100.71ms  9.66%  charm.land/bubbletea/v2.(*Program).Kill
+         0     0% 99.76%   100.71ms  9.66%  charm.land/bubbletea/v2.(*Program).shutdown
+         0     0% 99.76%   665.60ms 63.84%  charm.land/bubbletea/v2.(*Program).startRenderer.func1
+         0     0% 99.76%   665.60ms 63.84%  charm.land/bubbletea/v2.(*cursedRenderer).flush
+         0     0% 99.76%    44.70ms  4.29%  github.com/liuhui-code/agent-session-desk/internal/ui.(*perfPeer).frame
+         0     0% 99.76%    44.70ms  4.29%  github.com/liuhui-code/agent-session-desk/internal/ui.(*perfPeer).run.func1
+         0     0% 99.76%   100.75ms  9.66%  github.com/liuhui-code/agent-session-desk/internal/ui.TestDiagnosticLatencyProgram.func1
+         0     0% 99.76%   100.71ms  9.66%  github.com/liuhui-code/agent-session-desk/internal/ui.TestDiagnosticLatencyProgram.func1.4
+         0     0% 99.76%    71.53ms  6.86%  runtime.findRunnable
+         0     0% 99.76%   107.19ms 10.28%  runtime.forEachP (inline)
+         0     0% 99.76%   107.19ms 10.28%  runtime.forEachP.func1
+         0     0% 99.76%   107.19ms 10.28%  runtime.forEachPInternal
+         0     0% 99.76%   108.99ms 10.45%  runtime.gcBgMarkWorker
+         0     0% 99.76%   108.46ms 10.40%  runtime.gcMarkDone
+         0     0% 99.76%   101.72ms  9.76%  runtime.gcMarkTermination
+         0     0% 99.76%    82.71ms  7.93%  runtime.gopreempt_m
+         0     0% 99.76%    84.98ms  8.15%  runtime.goschedImpl
+         0     0% 99.76%    34.21ms  3.28%  runtime.mcall
