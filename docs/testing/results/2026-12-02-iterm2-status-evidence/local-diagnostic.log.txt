@@ -1,0 +1,21 @@
+=== RUN   TestActivityFailureStillExpiresAndPrunes
+--- PASS: TestActivityFailureStillExpiresAndPrunes (0.00s)
+=== RUN   TestAttentionStatusDiagnosticSingleFailedRefreshChangesKnownWithoutStreamFailure
+    attention_status_diagnostic_test.go:33: observer known: true -> false -> true; original terminal connection, source and active tab unchanged
+--- PASS: TestAttentionStatusDiagnosticSingleFailedRefreshChangesKnownWithoutStreamFailure (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	3.083s
+=== RUN   TestLivePetUsesExistingPendingAndViewedNeverClearsIt
+--- PASS: TestLivePetUsesExistingPendingAndViewedNeverClearsIt (0.00s)
+=== RUN   TestLivePetClickOnlyRequestsExactNavigationAndDoesNotMutatePending
+--- PASS: TestLivePetClickOnlyRequestsExactNavigationAndDoesNotMutatePending (0.00s)
+=== RUN   TestInferredFormPetProjectionAndCoalescedActivation
+--- PASS: TestInferredFormPetProjectionAndCoalescedActivation (0.00s)
+=== RUN   TestPetStatusDiagnosticLinkIsObservationNotAgentState
+    status_diagnostic_test.go:18: empty pending, known=true -> FREE
+    status_diagnostic_test.go:18: empty pending, known=false -> LINK
+    status_diagnostic_test.go:18: empty pending, known=true -> FREE
+    status_diagnostic_test.go:26: one unreachable pending overrides WAIT with LINK while preserving count=2
+--- PASS: TestPetStatusDiagnosticLinkIsObservationNotAgentState (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/pet	3.982s

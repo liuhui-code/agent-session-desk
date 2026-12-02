@@ -76,3 +76,5 @@ pending 阻止本产品对该 Run 的新 `deliver`／`send --deliver` 和新 `cl
 按 `Alt+A`、管理模式 `t` 或点击顶部汇总。`Tab` 切换 All／Due／Snoozed，方向键选中；`s`／`S` 稍后 10／30 分钟，`u` 恢复。`Enter` 重新核验原事项并打开原终端，`Esc` 返回。已查看、暂停、到期均不解决事项，也不发送答案。暂停仍阻止自动投递／新领取；改动后的提示清除旧暂停，相同内容只升版本则保留。
 
 复用最多 256 条，关闭时不新增常驻组件；到期通过现有轮询，退出 UI 后不承诺持续提醒。SQLite 升至 v10，旧程序拒读；详见 [ADR-0056](adr/0056-bounded-attention-center-and-snooze.md)。
+
+2026-12-02 [iTerm2 状态对照诊断](testing/results/2026-12-02-iterm2-status.md)：桌宠 FREE 是“无待提醒事项”，LINK 是“观察未知”，均不证明 Agent 空闲／工作。一次 Workspace 错误即切 LINK 的现状已用隔离模型复现，当前终端可以仍正常。后续分离连接／鲜度／任务语义的方案尚未实施；现有显式／推断权限边界不变。

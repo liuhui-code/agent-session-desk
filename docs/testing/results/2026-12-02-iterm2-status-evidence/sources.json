@@ -1,0 +1,226 @@
+{
+  "iterm2_commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+  "commit_date": "2026-12-01T22:01:45Z",
+  "branch_at_fetch": "master",
+  "release_validation": false,
+  "upstream": [
+    {
+      "path": "sources/ClaudeCode/ClaudeInteractivity.swift",
+      "bytes": 8876,
+      "sha256": "524b56ac72ecb8de9078da9b4727141e100607982ed929343896af25c035e760",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/ClaudeCode/ClaudeInteractivity.swift"
+    },
+    {
+      "path": "sources/ClaudeCode/ClaudeWatcher.swift",
+      "bytes": 9035,
+      "sha256": "23245f872ab2ab828f8f714bb4122f66f7875f1572a2e6a6a6bf8a7b9714f4e8",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/ClaudeCode/ClaudeWatcher.swift"
+    },
+    {
+      "path": "sources/ClaudeCode/ClaudeCodeStatusOverlay.swift",
+      "bytes": 3830,
+      "sha256": "c1cc0199eba9f8ab39cdf489da02f30a0939636d2f43567b33ff03ec9e6dc539",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/ClaudeCode/ClaudeCodeStatusOverlay.swift"
+    },
+    {
+      "path": "sources/ClaudeCode/PTYSession+ClaudeInteractivity.swift",
+      "bytes": 12042,
+      "sha256": "7ca7125ca0c771f6d5cc79c99571b6e1a0f616931900632a07959ef6dcc05e46",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/ClaudeCode/PTYSession+ClaudeInteractivity.swift"
+    },
+    {
+      "path": "Resources/shell_integration/iterm2_shell_integration.zsh",
+      "bytes": 34216,
+      "sha256": "6553ad29b1e1a131ae4c446291f5305592e6e2322bc71e9d61b848d2969e9d76",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/Resources/shell_integration/iterm2_shell_integration.zsh"
+    },
+    {
+      "path": "ClaudeCodeHookEvent.swift",
+      "bytes": 27608,
+      "sha256": "a79c65caab7e1e4a7ca9d1e33c41df794e9f6a1d82c5dbf3019c566b6ae6f499",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/ClaudeCodeHookEvent.swift"
+    },
+    {
+      "path": "COPYING",
+      "bytes": 222,
+      "sha256": "e8623589e5af3639c9725d7b3307c726c0e4428684d3c5a3c0f5fbdd98be8efd",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/COPYING"
+    },
+    {
+      "path": "sources/PTYSession.m",
+      "error": "HTTP Error 404: Not Found",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/PTYSession.m"
+    },
+    {
+      "path": "sources/VT100Screen.m",
+      "error": "HTTP Error 404: Not Found",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100Screen.m"
+    },
+    {
+      "path": "sources/VT100Terminal.m",
+      "error": "HTTP Error 404: Not Found",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100Terminal.m"
+    },
+    {
+      "path": "sources/PTYSession/PTYSession.m",
+      "bytes": 1317849,
+      "sha256": "8895e500524e1806319016b09883052f748232fbd0a62880cfec969e9ef8b02c",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/PTYSession/PTYSession.m"
+    },
+    {
+      "path": "sources/VT100Screen/VT100Screen.m",
+      "bytes": 108184,
+      "sha256": "3f0c9e72cf43bbcdb281839ee94bd4c8677e5c069add3a38a386190ba2b58b5a",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100Screen/VT100Screen.m"
+    },
+    {
+      "path": "sources/VT100Screen/VT100ScreenState.m",
+      "bytes": 79864,
+      "sha256": "6d6e69c94d30067276e67be1374e6a0bf708067755ef3c3ec95b97b5ba3aec40",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100Screen/VT100ScreenState.m"
+    },
+    {
+      "path": "sources/VT100/VT100Terminal.m",
+      "bytes": 277725,
+      "sha256": "fe1d876861515e99d119128d78a420df91be88703a35e94d86917af7681d2965",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100/VT100Terminal.m"
+    },
+    {
+      "path": "sources/Triggers/PTYTriggerEvaluator.m",
+      "bytes": 15942,
+      "sha256": "d629bc94bbcde6dc76d800b6ddc471cb759805c5b43a739b5149e57bb2e19dea",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/Triggers/PTYTriggerEvaluator.m"
+    },
+    {
+      "path": "sources/Triggers/iTermEventTriggerEvaluator.swift",
+      "bytes": 39831,
+      "sha256": "ddc99954e4a33810d54b3f57d910e8b813a89b76dbaaf8684144f13486e078ce",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/Triggers/iTermEventTriggerEvaluator.swift"
+    },
+    {
+      "path": "it2cli/Sources/it2core/AgentHook/AgentStatusBackend.swift",
+      "bytes": 22654,
+      "sha256": "279dc74a08e3699a73f98b49dd26021cd2ee70f4961d530c3c14698e4ebe956e",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/it2cli/Sources/it2core/AgentHook/AgentStatusBackend.swift"
+    },
+    {
+      "path": "it2cli/Sources/it2core/Commands/HandleAgentHookCommand.swift",
+      "bytes": 2678,
+      "sha256": "06f372bc6ee975c75245e463bd952fc1b30e6bfac78dcff991afc5ae5bec7150",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/it2cli/Sources/it2core/Commands/HandleAgentHookCommand.swift"
+    },
+    {
+      "path": "it2cli/Sources/it2core/AgentHook/AgentHookEvent.swift",
+      "bytes": 40026,
+      "sha256": "9b5a43ad8d99fcaf88cb2c0ca147e4170609a15bf81f65b1851c790ef2063b1c",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/it2cli/Sources/it2core/AgentHook/AgentHookEvent.swift"
+    },
+    {
+      "path": "sources/VT100/iTermProgramStatus.swift",
+      "bytes": 56909,
+      "sha256": "48e03a578a864065e37eaa34cc45d33520b400ff729cfa11d8b40990c4c376d8",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100/iTermProgramStatus.swift"
+    }
+  ],
+  "asd_versions": {
+    "827b42aa7bcbdb154acd9c690e22154444f99fd0": [
+      {
+        "path": "internal/pet/model.go",
+        "sha256": "faf6f53ba962973348da42b78512357743a606137d598a77a0ed695abe422d61"
+      },
+      {
+        "path": "internal/pet/live.go",
+        "sha256": "ff9489555558d837579062928f57bee76d012bf982d905a04be4c65179c11bd9"
+      },
+      {
+        "path": "internal/ui/attention_companion.go",
+        "sha256": "1b07c7991f7b96eb250033f7531c0453d4b174fe9c47fd74ecf1fd75725a8e6b"
+      },
+      {
+        "path": "internal/ui/model.go",
+        "sha256": "c3e3ad1b2b78f538a479f0e61110d75f2a462376dd303c9b373dd872dd5c166d"
+      },
+      {
+        "path": "internal/ui/activity.go",
+        "sha256": "7f8bcd6926b57191cddbdfb4f43fe46823ede93c9292d1ae415ce255147a11fb"
+      },
+      {
+        "path": "internal/ui/form_inference.go",
+        "sha256": null
+      },
+      {
+        "path": "internal/manager/groups.go",
+        "sha256": "2ec979424cbf86e1f314923e72ee6dd9487241f5621f9bfce97ceffde3c718ae"
+      },
+      {
+        "path": "internal/terminal/psmux_screen.go",
+        "sha256": "5220d7eb74a13352c7ac296d80a39fd8cc1df4f01cfaf34bd94dc2830b4bd1df"
+      },
+      {
+        "path": "internal/terminal/screen.go",
+        "sha256": "6c54e8b223b92e0ab65550a77cefd809b219c991e9b1fb93896a3cf7ec1b8b32"
+      }
+    ],
+    "8a6b301c58b5967f9cb429580ed7fd32602d167f": [
+      {
+        "path": "internal/pet/model.go",
+        "sha256": "a614193281e3f016f008d8dfef51f290dbb5206fb3b6c91c77a29f6c1e92d88c"
+      },
+      {
+        "path": "internal/pet/live.go",
+        "sha256": "8b8e6cd088e6292634042eb9fce4ed9942a53e76a84197c5098137b2c3a676bb"
+      },
+      {
+        "path": "internal/ui/attention_companion.go",
+        "sha256": "1b07c7991f7b96eb250033f7531c0453d4b174fe9c47fd74ecf1fd75725a8e6b"
+      },
+      {
+        "path": "internal/ui/model.go",
+        "sha256": "dcd2eeed0374660bfe46a098b1c9ea073932b68106e8ae136909cd91573ad3ef"
+      },
+      {
+        "path": "internal/ui/activity.go",
+        "sha256": "7f8bcd6926b57191cddbdfb4f43fe46823ede93c9292d1ae415ce255147a11fb"
+      },
+      {
+        "path": "internal/ui/form_inference.go",
+        "sha256": "80328926e34d6deeada0dda8d8c11a2c1e676fe726626fe728c431b00d51b15a"
+      },
+      {
+        "path": "internal/manager/groups.go",
+        "sha256": "2ec979424cbf86e1f314923e72ee6dd9487241f5621f9bfce97ceffde3c718ae"
+      },
+      {
+        "path": "internal/terminal/psmux_screen.go",
+        "sha256": "5220d7eb74a13352c7ac296d80a39fd8cc1df4f01cfaf34bd94dc2830b4bd1df"
+      },
+      {
+        "path": "internal/terminal/screen.go",
+        "sha256": "6c54e8b223b92e0ab65550a77cefd809b219c991e9b1fb93896a3cf7ec1b8b32"
+      }
+    ]
+  },
+  "psmux_fixed_source_members": [
+    {
+      "path": "crates/vt100-psmux/src/perform.rs",
+      "sha256": "3efb03b034a3628d3353d04d4b443be4d1db078a995c99f7b2e529a834143bad"
+    },
+    {
+      "path": "crates/vt100-psmux/src/screen.rs",
+      "sha256": "7e535554f4c535bb4d926060bca0d7bf7ef2dc591ca21ff366a1c576462b7696"
+    },
+    {
+      "path": "crates/vt100-psmux/src/callbacks.rs",
+      "sha256": "ccef56e3c719e0334407aea39d1821af10f9ff888afe2e9c9f833d99ff566bc8"
+    },
+    {
+      "path": "src/server/mod.rs",
+      "sha256": "ae4cc7ed52f54a05472ceb2deaf76b577dbe4833a28f20e8aafc365ab5c07b8e"
+    },
+    {
+      "path": "src/server/helpers.rs",
+      "sha256": "17e94434c79a1c847834188f07a93738ac36bf5a13be0b51dee0ecc09dff6a24"
+    }
+  ],
+  "license": "iTerm2 COPYING: GPLv2 or later; effective GPLv3 due to dependencies. No upstream product code copied."
+}
