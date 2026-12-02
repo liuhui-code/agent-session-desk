@@ -8,9 +8,9 @@ import (
 	"testing"
 )
 
-func TestAlpha4BuildIdentity(t *testing.T) {
-	if Version != "0.1.0-alpha.4" || !strings.HasPrefix(Build(), Version) {
-		t.Fatalf("Alpha 4 release must identify its own version: %q", Build())
+func TestAlpha5BuildIdentity(t *testing.T) {
+	if Version != "0.1.0-alpha.5" || !strings.HasPrefix(Build(), Version) {
+		t.Fatalf("Alpha 5 release must identify its own version: %q", Build())
 	}
 }
 

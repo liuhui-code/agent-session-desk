@@ -1,5 +1,7 @@
 # Agent Session Desk
 
+正在准备 Windows x64 Alpha 5 候选；[本轮发布核验](docs/testing/results/2026-12-03-alpha5-release.md)与[发行说明](docs/testing/results/2026-12-03-alpha5-release-evidence/release-notes.md)单独记录，未通过门禁前不公开。
+
 main 另修复逻辑 Enter 的 associated text／键盘区映射，补 Windows 原始 Ctrl+V 的有界文本剪贴板粘贴，支持中文正文中的行内 Markdown 路径；均只完成[本地回归与交叉构建](docs/testing/results/2026-12-02-input-inline-regressions.md)，尚未部署或发布，真实 Agent／Windows 待验。
 
 

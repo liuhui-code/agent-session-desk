@@ -718,3 +718,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-03 FL-001/003/012/018：按 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)将编辑新建改为名称＋可选单个命令，移除新建目录／参数／环境字段，保留配置／CLI 与原快建入口。默认 tab_N 编号参考同 scope 的原名／现名元数据，默认按首次记录时间升序，显式手动排序优先；不批量改旧名称，不以名字作地址。对旧创建界面测试按新决定替换，分组目录异步守卫保留；[实际回归与 Windows 待验](testing/results/2026-12-02-simple-session.md)分列，未发布，完整接受状态不提升。
 
 2026-12-03 FL-016/017/018：按 [ADR-0091](adr/0091-workbench-portable-update-and-restart.md)接入管理 U 更新面板、单下载 worker、候选审阅与默认取消的重启确认。仅当前受管理便携作用域，排空后退出 UI／释放数据库和实例，再绑定计划 apply，成功仅启动一次有限外层 WT；无常驻更新服务、跨格式放行或自动输入。备份／回退保持当前数据，失败明确 status/repair 路径；[本地回归及 Windows 待验](testing/results/2026-12-03-workbench-update.md)分别记录，未推送／发布，完整接受状态不提升。
+
+2026-12-03 Alpha 5 发布准备：将原本地七提交与版本标识提交按普通快进推送 main，再从精确 clean revision 执行原 Verify／Windows portable 全门禁。FL-001/003/012/016/017/018/020 的局部实现与 CI／实体 Windows 接受保持分离；[本次报告](testing/results/2026-12-03-alpha5-release.md)保存状态及六附件独立核验，未通过前不宣称公开或完整兼容。
