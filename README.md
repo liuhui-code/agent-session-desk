@@ -1,8 +1,8 @@
 # Agent Session Desk
 
-Alpha 4 发布准备已推送；当前因 Windows 资源门禁和独立候选的并发 metadata 测试失败而受阻，尚未创建标签或 Release。公开可用版本仍为下方 Alpha 3；[门禁、日志与升级边界](docs/testing/results/2026-12-02-alpha4-public-release.md)分别记录，不以本地构建替代发布。
+Windows x64 [**v0.1.0-alpha.4 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.4)。完整 ZIP 解压到新目录，Start.cmd 默认 Anya。会话删除、键盘转发、Markdown 点击、终端流诊断和 TUI 响应改进已包含；metadata v12 与旧 Alpha 3 v11 的仅程序更新不兼容。[发布核验](docs/testing/results/2026-12-02-alpha4-public-release.md) · [门禁修复与逐轮证据](docs/testing/results/2026-12-02-alpha4-gate-repair.md)。
 
-main 新增[应用内会话删除](docs/SESSION_DELETION.md)，尚未发布：管理／历史列表 **Delete**，先预览对象与影响，默认取消；后台终端存在时明确“停止并删除”。保留项目文件、Agent 历史和本应用只读记录，重开不复活；metadata 升至 v12，不能和公开 Alpha 3 的 v11 仅程序互换。[实际验证与限制](docs/testing/results/2026-12-01-session-deletion.md)。
+Alpha 4 包含[应用内会话删除](docs/SESSION_DELETION.md)：管理／历史列表 **Delete**，先预览对象与影响，默认取消；后台终端存在时明确“停止并删除”。保留项目文件、Agent 历史和本应用只读记录，重开不复活；metadata 升至 v12，不能和 Alpha 3 的 v11 仅程序互换。[实际验证与限制](docs/testing/results/2026-12-01-session-deletion.md)，Windows 实体操作仍待验。
 
 main 另修复终端 Shift+Tab 的 BackTab 转发，尚未发布；Ctrl+C 差异继续定位，原生验证仍待完成。[验证与排查记录](docs/testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)。
 
@@ -10,7 +10,7 @@ main 另接入有界逻辑键事件与统一后端操作选择，补齐 Ctrl+标
 
 main 另补充终端流的错误分类和完整帧检查，尚未发布；退出 Agent 后的现场断流原因仍待 Windows 对照。[排查与本地验证](docs/testing/results/2026-12-01-terminal-stream-after-agent.md)。
 
-Windows x64 [**v0.1.0-alpha.3 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3)：下载 ZIP，完整解压到新目录后双击 **Start.cmd**，默认显示 **Anya**。独立英文 Terminal、空工作区和固定启动入口已包含；CLI／UI 共用包内数据目录。[使用说明](docs/WINDOWS_PORTABLE.md) · [配置与 Agent 接入](docs/CONFIGURATION.md) · [实际发布验证](docs/testing/results/2026-11-29-alpha3-public-release.md)。
+历史 [Alpha 3](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3) 保留。当前 Alpha 4 同样包含独立英文 Terminal、空工作区和固定启动入口；CLI／UI 共用包内数据目录。[使用说明](docs/WINDOWS_PORTABLE.md) · [配置与 Agent 接入](docs/CONFIGURATION.md) · [实际发布验证](docs/testing/results/2026-12-02-alpha4-public-release.md)。
 
 本版包含 F7 指令片段、Alt+1～9 编号切换、有界屏幕／历史范围读取及底栏提示精简。六个附件已匿名下载校验；Windows 10 定向原生与实际 Terminal 流程分别留证。未签名，STAB-009／010 和旧 CI 资源驱动 STAB-011 继续开放；本机 Windows 公网更新下载超时记为 STAB-012，体验使用完整 ZIP；不代表稳定版、真实 Agent 或完整资源接受。
 
@@ -44,11 +44,11 @@ Alpha 3 新增阿尼亚外观，Start.cmd 默认启用；也可右键 **Characte
 
 直接运行 CLI 时桌宠默认关闭；Alpha 3 的 Start.cmd 和本机日常快捷方式已启用。工作台退出一起关闭，隐藏或退出桌宠不解决事项、不停止会话。拖动可移动，右键或托盘可隐藏／恢复。原事项联动的[Windows 局部验证](docs/testing/results/2026-11-26-pet-blocking.md)和指定宿主的[桌面流程](docs/testing/results/2026-11-26-integrated-desktop.md)分别留证；决定见 [ADR-0051](docs/adr/0051-pet-existing-blocking-reminders.md)。
 
-Windows x64 当前体验包为上述 Alpha 3；[历史 Alpha 2](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)与 [Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留。完整解压到新目录使用，保留旧安装与数据；仅程序更新不会替换旧 Start.cmd 的角色参数。历史日常交付及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)，本次公开包验证单独记录。
+Windows x64 当前体验包为上述 Alpha 4；[历史 Alpha 2](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)与 [Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留。完整解压到新目录使用，保留旧安装与数据；Alpha 3→4 不能使用仅程序跨格式更新。历史日常交付及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)，本次公开包验证单独记录。
 
 Alpha 2 支持[打开外置 Markdown 文档](docs/EXTERNAL_MARKDOWN.md)：终端焦点下 `Ctrl+单击` 完整可见的本地 `.md`／`.markdown` 路径或基本 Markdown 链接，按 Windows 默认编辑器／阅读器打开。相对路径按原 pane 报告目录解析，推荐绝对路径；可显式加 `--document-app system-notepad`，保持默认关联；受控文档实际打开与原窗恢复见[桌面报告](docs/testing/results/2026-11-26-integrated-desktop.md)，其他阅读器与实体鼠标仍另验。
 
-本地 main 已修复 OSC 8 隐藏的 Markdown 目标丢失及满宽边框误拒绝，按显示格识别完整单行引用，见[实现与验证](docs/testing/results/2026-12-01-markdown-click-fix.md)。尚未发布到 Alpha 3，Windows 实体 Ctrl+单击仍待验。
+Alpha 4 已包含 OSC 8 隐藏的 Markdown 目标保留及满宽边框误拒绝修复，按显示格识别完整单行引用，见[实现与验证](docs/testing/results/2026-12-01-markdown-click-fix.md)。Windows 实体 Ctrl+单击仍待验。
 
 桌宠最近更新（[ADR-0054](docs/adr/0054-pet-workbench-restore-and-blink-anchor.md)）：
 

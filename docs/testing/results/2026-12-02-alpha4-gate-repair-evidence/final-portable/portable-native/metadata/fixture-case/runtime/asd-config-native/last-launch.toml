@@ -1,0 +1,12 @@
+schema_version = 1
+
+[templates]
+  [templates.last]
+    name = "覆盖"
+    executable = "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe"
+    args = ["", "a b", "中文", "a\"b", "end\\"]
+    cwd = "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\metadata\\fixture-case"
+    [templates.last.env]
+      ASD_CONFIG_VALUE = "CLI value"
+      ASD_FIXTURE_ENV_KEYS = "ASD_CONFIG_VALUE"
+      ASD_FIXTURE_REPORT_PATH = "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\metadata\\fixture-case\\override.jsonl"

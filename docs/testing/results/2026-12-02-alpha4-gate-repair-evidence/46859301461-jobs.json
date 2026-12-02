@@ -1,0 +1,145 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 143384016365,
+      "run_id": 46859301461,
+      "workflow_name": "Verify Windows portable release candidate",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/liuhui-code/agent-session-desk/actions/runs/46859301461",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV1qnC88AAAAhYlp17Q",
+      "head_sha": "827b42aa7bcbdb154acd9c690e22154444f99fd0",
+      "url": "https://api.github.com/repos/liuhui-code/agent-session-desk/actions/jobs/143384016365",
+      "html_url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/46859301461/job/143384016365",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T10:15:31Z",
+      "started_at": "2026-12-02T10:15:34Z",
+      "completed_at": "2026-12-02T10:30:06Z",
+      "name": "portable",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T10:15:35Z",
+          "completed_at": "2026-12-02T10:15:36Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T10:15:36Z",
+          "completed_at": "2026-12-02T10:15:49Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T10:15:49Z",
+          "completed_at": "2026-12-02T10:16:08Z"
+        },
+        {
+          "name": "Check exact source and tag",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T10:16:08Z",
+          "completed_at": "2026-12-02T10:16:13Z"
+        },
+        {
+          "name": "Run existing native Windows gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T10:16:13Z",
+          "completed_at": "2026-12-02T10:21:57Z"
+        },
+        {
+          "name": "Run full short native resource gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T10:21:57Z",
+          "completed_at": "2026-12-02T10:29:42Z"
+        },
+        {
+          "name": "Build clean product and fixed launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T10:29:42Z",
+          "completed_at": "2026-12-02T10:29:45Z"
+        },
+        {
+          "name": "Obtain unchanged verified distribution inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T10:29:45Z",
+          "completed_at": "2026-12-02T10:29:50Z"
+        },
+        {
+          "name": "Package and verify native CLI migration boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T10:29:50Z",
+          "completed_at": "2026-12-02T10:29:57Z"
+        },
+        {
+          "name": "Upload six release candidate assets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T10:29:57Z",
+          "completed_at": "2026-12-02T10:30:01Z"
+        },
+        {
+          "name": "Preserve native and packaging evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T10:30:01Z",
+          "completed_at": "2026-12-02T10:30:02Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T10:30:02Z",
+          "completed_at": "2026-12-02T10:30:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T10:30:03Z",
+          "completed_at": "2026-12-02T10:30:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T10:30:05Z",
+          "completed_at": "2026-12-02T10:30:05Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/liuhui-code/agent-session-desk/check-runs/143384016365",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": 1000002408,
+      "runner_name": "GitHub Actions 1000002408",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

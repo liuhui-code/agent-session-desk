@@ -702,3 +702,5 @@ Alpha 2 公网更新补验保留失败：Windows 产品流在既有两分钟上�
 Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 Linux／Windows 原生阶段通过，资源阶段仍失败。独立 portable 46840352325 在并发 Open 得 SQLITE_BUSY，登记 STAB-015；未执行六附件打包和真实旧程序迁移 fixture。未创建 Alpha 4 tag／Release，匿名核对公开最新仍为 Alpha 3；[报告与原始证据](testing/results/2026-12-02-alpha4-public-release.md)明确两次独立结果与恢复发布所需门禁，全部既有产品提交保留。
 
 2026-12-02 用户恢复 Alpha 4 发布：按 ADR-0085 分离数据库初始化／提交竞争，并以真实隔离 Terminal＋attached psmux 诊断当前工作区启动。原门禁、owner 保护、资源采样和发布条件保持；[修复记录](testing/results/2026-12-02-alpha4-gate-repair.md)逐轮追加，不以探针存在或局部通过关闭 STAB-011／015。
+
+2026-12-02 Alpha 4 已公开：产品／launcher／tag 固定 827b42a；最终 Verify 46859295445 和 portable 46859301461 全部通过。原生资源七场景、22 阶段、280 快照、七正常清理零强制；原程序字节与发布 exe 一致。v11→v12 保留真实旧版受控 Session/Run 与 15 张旧表、备份及反向拒绝验证通过。六附件上传、回下载与匿名下载的大小／SHA256 一致，[发布核验](testing/results/2026-12-02-alpha4-public-release.md)记录精确范围。FL-003/004/011/012/013/015/016/017/018 的相应切片进入 Alpha 4；真实 Agent、Ctrl+C／退出冻结／宿主 scrollbar 现场结论、完整 Windows／长稳和整体接受状态不提升，339 项目录执行基线保持。

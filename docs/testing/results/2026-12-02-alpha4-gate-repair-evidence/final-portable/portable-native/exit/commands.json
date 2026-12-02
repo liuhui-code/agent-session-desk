@@ -1,0 +1,149 @@
+[
+  {
+    "args": [
+      "start",
+      "--name",
+      "exit-0",
+      "--env",
+      "ASD_FIXTURE_REPORT_PATH=D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\exit\\exit-0.jsonl",
+      "--env",
+      "ASD_FIXTURE_EXIT_AFTER_START=1",
+      "--env",
+      "ASD_FIXTURE_EXIT_CODE=0",
+      "--",
+      "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe",
+      "exit-marker-0"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "{\r\n  \"session_id\": \"57105c3182c2c8c4e6cc2132df79b925\",\r\n  \"run_id\": \"e3f2b910c94016e9884b4c5e7bbc8743\",\r\n  \"backend_id\": \"asd_57105c3182c2c8c4e6cc2132df79b925_e3f2b910c94016e9884b4c5e7bbc8743\",\r\n  \"title\": \"exit-0\",\r\n  \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n  \"terminal_state\": \"available\"\r\n}\r\n"
+  },
+  {
+    "args": [
+      "list",
+      "--json"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "[\r\n  {\r\n    \"session_id\": \"57105c3182c2c8c4e6cc2132df79b925\",\r\n    \"run_id\": \"e3f2b910c94016e9884b4c5e7bbc8743\",\r\n    \"backend_id\": \"asd_57105c3182c2c8c4e6cc2132df79b925_e3f2b910c94016e9884b4c5e7bbc8743\",\r\n    \"title\": \"exit-0\",\r\n    \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n    \"terminal_state\": \"exited\",\r\n    \"pane_exit\": {\r\n      \"pane_id\": \"%1\",\r\n      \"source\": \"psmux.pane_dead\",\r\n      \"observed_at\": \"2026-12-02T10:21:43.3652334Z\",\r\n      \"exit_code\": null\r\n    }\r\n  }\r\n]\r\n"
+  },
+  {
+    "args": [
+      "stop",
+      "57105c3182c2c8c4e6cc2132df79b925"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "{\r\n  \"session_id\": \"57105c3182c2c8c4e6cc2132df79b925\",\r\n  \"run_id\": \"e3f2b910c94016e9884b4c5e7bbc8743\",\r\n  \"result\": \"backend_session_stopped\"\r\n}\r\n"
+  },
+  {
+    "args": [
+      "history"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "[\r\n  {\r\n    \"session\": {\r\n      \"session_id\": \"57105c3182c2c8c4e6cc2132df79b925\",\r\n      \"run_id\": \"e3f2b910c94016e9884b4c5e7bbc8743\",\r\n      \"backend_id\": \"asd_57105c3182c2c8c4e6cc2132df79b925_e3f2b910c94016e9884b4c5e7bbc8743\",\r\n      \"title\": \"exit-0\",\r\n      \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n      \"terminal_state\": \"unknown\"\r\n    },\r\n    \"recorded_at\": \"2026-12-02T10:21:43.232647Z\",\r\n    \"stop_confirmed_at\": \"2026-12-02T10:21:43.7623471Z\",\r\n    \"pane_exit\": {\r\n      \"pane_id\": \"%1\",\r\n      \"source\": \"psmux.pane_dead\",\r\n      \"observed_at\": \"2026-12-02T10:21:43.3652334Z\",\r\n      \"exit_code\": null\r\n    }\r\n  }\r\n]\r\n"
+  },
+  {
+    "args": [
+      "start",
+      "--name",
+      "exit-7",
+      "--env",
+      "ASD_FIXTURE_REPORT_PATH=D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\exit\\exit-7.jsonl",
+      "--env",
+      "ASD_FIXTURE_EXIT_AFTER_START=1",
+      "--env",
+      "ASD_FIXTURE_EXIT_CODE=7",
+      "--",
+      "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe",
+      "exit-marker-7"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "{\r\n  \"session_id\": \"5fd49123a35cac56d26b78df3d4fabd8\",\r\n  \"run_id\": \"6dcbe997ff64d097dbd4cf84bbed7b54\",\r\n  \"backend_id\": \"asd_5fd49123a35cac56d26b78df3d4fabd8_6dcbe997ff64d097dbd4cf84bbed7b54\",\r\n  \"title\": \"exit-7\",\r\n  \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n  \"terminal_state\": \"available\"\r\n}\r\n"
+  },
+  {
+    "args": [
+      "list",
+      "--json"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "[\r\n  {\r\n    \"session_id\": \"5fd49123a35cac56d26b78df3d4fabd8\",\r\n    \"run_id\": \"6dcbe997ff64d097dbd4cf84bbed7b54\",\r\n    \"backend_id\": \"asd_5fd49123a35cac56d26b78df3d4fabd8_6dcbe997ff64d097dbd4cf84bbed7b54\",\r\n    \"title\": \"exit-7\",\r\n    \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n    \"terminal_state\": \"exited\",\r\n    \"pane_exit\": {\r\n      \"pane_id\": \"%1\",\r\n      \"source\": \"psmux.pane_dead\",\r\n      \"observed_at\": \"2026-12-02T10:21:44.1120843Z\",\r\n      \"exit_code\": null\r\n    }\r\n  }\r\n]\r\n"
+  },
+  {
+    "args": [
+      "stop",
+      "5fd49123a35cac56d26b78df3d4fabd8"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "{\r\n  \"session_id\": \"5fd49123a35cac56d26b78df3d4fabd8\",\r\n  \"run_id\": \"6dcbe997ff64d097dbd4cf84bbed7b54\",\r\n  \"result\": \"backend_session_stopped\"\r\n}\r\n"
+  },
+  {
+    "args": [
+      "history"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "[\r\n  {\r\n    \"session\": {\r\n      \"session_id\": \"5fd49123a35cac56d26b78df3d4fabd8\",\r\n      \"run_id\": \"6dcbe997ff64d097dbd4cf84bbed7b54\",\r\n      \"backend_id\": \"asd_5fd49123a35cac56d26b78df3d4fabd8_6dcbe997ff64d097dbd4cf84bbed7b54\",\r\n      \"title\": \"exit-7\",\r\n      \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n      \"terminal_state\": \"unknown\"\r\n    },\r\n    \"recorded_at\": \"2026-12-02T10:21:43.9810179Z\",\r\n    \"stop_confirmed_at\": \"2026-12-02T10:21:44.4659333Z\",\r\n    \"pane_exit\": {\r\n      \"pane_id\": \"%1\",\r\n      \"source\": \"psmux.pane_dead\",\r\n      \"observed_at\": \"2026-12-02T10:21:44.1120843Z\",\r\n      \"exit_code\": null\r\n    }\r\n  },\r\n  {\r\n    \"session\": {\r\n      \"session_id\": \"57105c3182c2c8c4e6cc2132df79b925\",\r\n      \"run_id\": \"e3f2b910c94016e9884b4c5e7bbc8743\",\r\n      \"backend_id\": \"asd_57105c3182c2c8c4e6cc2132df79b925_e3f2b910c94016e9884b4c5e7bbc8743\",\r\n      \"title\": \"exit-0\",\r\n      \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n      \"terminal_state\": \"unknown\"\r\n    },\r\n    \"recorded_at\": \"2026-12-02T10:21:43.232647Z\",\r\n    \"stop_confirmed_at\": \"2026-12-02T10:21:43.7623471Z\",\r\n    \"pane_exit\": {\r\n      \"pane_id\": \"%1\",\r\n      \"source\": \"psmux.pane_dead\",\r\n      \"observed_at\": \"2026-12-02T10:21:43.3652334Z\",\r\n      \"exit_code\": null\r\n    }\r\n  }\r\n]\r\n"
+  },
+  {
+    "args": [
+      "start",
+      "--name",
+      "shell-retained",
+      "--env",
+      "ASD_FIXTURE_REPORT_PATH=D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\exit\\shell-child.jsonl",
+      "--env",
+      "ASD_FIXTURE_EXIT_AFTER_START=1",
+      "--env",
+      "ASD_FIXTURE_EXIT_CODE=7",
+      "--",
+      "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "-NoLogo",
+      "-NoProfile",
+      "-Command",
+      "$p=Get-Process -Id $PID; @{pid=$PID;filetime=$p.StartTime.ToUniversalTime().ToFileTimeUtc();path=$p.Path}|ConvertTo-Json -Compress|Set-Content -Encoding utf8 'D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\exit\\shell-process.json'; & 'D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe' shell-child; Write-Output 'SHELL_RETAINED_AFTER_CHILD'; Start-Sleep -Seconds 300"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "{\r\n  \"session_id\": \"fff751d1e2870139805f15ce9747c69a\",\r\n  \"run_id\": \"e026360fd04ef7216ab6c579f124e667\",\r\n  \"backend_id\": \"asd_fff751d1e2870139805f15ce9747c69a_e026360fd04ef7216ab6c579f124e667\",\r\n  \"title\": \"shell-retained\",\r\n  \"command\": \"C:\\\\Program Files\\\\PowerShell\\\\7\\\\pwsh.exe\",\r\n  \"terminal_state\": \"available\"\r\n}\r\n"
+  },
+  {
+    "args": [
+      "list",
+      "--json"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "[\r\n  {\r\n    \"session_id\": \"fff751d1e2870139805f15ce9747c69a\",\r\n    \"run_id\": \"e026360fd04ef7216ab6c579f124e667\",\r\n    \"backend_id\": \"asd_fff751d1e2870139805f15ce9747c69a_e026360fd04ef7216ab6c579f124e667\",\r\n    \"title\": \"shell-retained\",\r\n    \"command\": \"C:\\\\Program Files\\\\PowerShell\\\\7\\\\pwsh.exe\",\r\n    \"terminal_state\": \"available\"\r\n  }\r\n]\r\n"
+  },
+  {
+    "args": [
+      "stop",
+      "fff751d1e2870139805f15ce9747c69a"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "{\r\n  \"session_id\": \"fff751d1e2870139805f15ce9747c69a\",\r\n  \"run_id\": \"e026360fd04ef7216ab6c579f124e667\",\r\n  \"result\": \"backend_session_stopped\"\r\n}\r\n"
+  },
+  {
+    "args": [
+      "history"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "[\r\n  {\r\n    \"session\": {\r\n      \"session_id\": \"fff751d1e2870139805f15ce9747c69a\",\r\n      \"run_id\": \"e026360fd04ef7216ab6c579f124e667\",\r\n      \"backend_id\": \"asd_fff751d1e2870139805f15ce9747c69a_e026360fd04ef7216ab6c579f124e667\",\r\n      \"title\": \"shell-retained\",\r\n      \"command\": \"C:\\\\Program Files\\\\PowerShell\\\\7\\\\pwsh.exe\",\r\n      \"terminal_state\": \"unknown\"\r\n    },\r\n    \"recorded_at\": \"2026-12-02T10:21:44.6778144Z\",\r\n    \"stop_confirmed_at\": \"2026-12-02T10:21:45.4952603Z\"\r\n  },\r\n  {\r\n    \"session\": {\r\n      \"session_id\": \"5fd49123a35cac56d26b78df3d4fabd8\",\r\n      \"run_id\": \"6dcbe997ff64d097dbd4cf84bbed7b54\",\r\n      \"backend_id\": \"asd_5fd49123a35cac56d26b78df3d4fabd8_6dcbe997ff64d097dbd4cf84bbed7b54\",\r\n      \"title\": \"exit-7\",\r\n      \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n      \"terminal_state\": \"unknown\"\r\n    },\r\n    \"recorded_at\": \"2026-12-02T10:21:43.9810179Z\",\r\n    \"stop_confirmed_at\": \"2026-12-02T10:21:44.4659333Z\",\r\n    \"pane_exit\": {\r\n      \"pane_id\": \"%1\",\r\n      \"source\": \"psmux.pane_dead\",\r\n      \"observed_at\": \"2026-12-02T10:21:44.1120843Z\",\r\n      \"exit_code\": null\r\n    }\r\n  },\r\n  {\r\n    \"session\": {\r\n      \"session_id\": \"57105c3182c2c8c4e6cc2132df79b925\",\r\n      \"run_id\": \"e3f2b910c94016e9884b4c5e7bbc8743\",\r\n      \"backend_id\": \"asd_57105c3182c2c8c4e6cc2132df79b925_e3f2b910c94016e9884b4c5e7bbc8743\",\r\n      \"title\": \"exit-0\",\r\n      \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n      \"terminal_state\": \"unknown\"\r\n    },\r\n    \"recorded_at\": \"2026-12-02T10:21:43.232647Z\",\r\n    \"stop_confirmed_at\": \"2026-12-02T10:21:43.7623471Z\",\r\n    \"pane_exit\": {\r\n      \"pane_id\": \"%1\",\r\n      \"source\": \"psmux.pane_dead\",\r\n      \"observed_at\": \"2026-12-02T10:21:43.3652334Z\",\r\n      \"exit_code\": null\r\n    }\r\n  }\r\n]\r\n"
+  },
+  {
+    "args": [
+      "list",
+      "--json"
+    ],
+    "code": 0,
+    "stderr": "",
+    "stdout": "[]\r\n"
+  }
+]

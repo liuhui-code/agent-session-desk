@@ -1,0 +1,16 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/psmux/psmux/20aa1d7254ee93f64dafa059ef89341d9767470a/src/types.rs",
+    "commit": "20aa1d7254ee93f64dafa059ef89341d9767470a",
+    "sha256": "0150ea5ba3c639c2d9f5c017c94ff3c19d245738fd13359c634a08ca8b219e86",
+    "line": 2809,
+    "excerpt": "            automatic_rename: true,\n            allow_rename: true,\n            allow_set_title: false,\n            monitor_activity: false,\n            visual_activity: false,\n            activity_action: \"other\".to_string(),\n            silence_action: \"other\".to_string(),\n            remain_on_exit: false,\n            destroy_unattached: false,\n            exit_empty: true,\n            aggressive_resize: false,\n            set_titles: false,\n            set_titles_string: String::new(),\n            update_environment: vec![\n                \"DISPLAY\".to_string(),\n                \"KRB5CCNAME\".to_string(),"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/psmux/psmux/20aa1d7254ee93f64dafa059ef89341d9767470a/src/server/helpers.rs",
+    "commit": "20aa1d7254ee93f64dafa059ef89341d9767470a",
+    "sha256": "17e94434c79a1c847834188f07a93738ac36bf5a13be0b51dee0ecc09dff6a24",
+    "line": 699,
+    "excerpt": "/// parser stores the title but we must explicitly copy it to pane.title.\n/// Returns true if any pane title changed (i.e. state is dirty).\npub(crate) fn propagate_osc_titles(app: &mut AppState) -> bool {\n    let allow_set_title = app.allow_set_title;\n    if !allow_set_title {\n        return false;\n    }\n    let mut dirty = false;\n    for win in app.windows.iter_mut() {\n        propagate_osc_titles_in_tree(&mut win.root, &mut dirty);\n    }\n    dirty\n}\n\n/// Read the active pane's most recent OSC 9;4 progress indicator state.\n/// Returns `Some((state, value))` when a progress sequence has been received,"
+  }
+]

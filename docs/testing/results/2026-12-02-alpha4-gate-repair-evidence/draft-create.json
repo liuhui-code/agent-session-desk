@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "gh",
+    "release",
+    "create",
+    "v0.1.0-alpha.4",
+    "/private/tmp/asd-alpha4-repair-20261202/assets/SHA256SUMS",
+    "/private/tmp/asd-alpha4-repair-20261202/assets/asd-update.json",
+    "/private/tmp/asd-alpha4-repair-20261202/assets/asd-windows-amd64.exe",
+    "/private/tmp/asd-alpha4-repair-20261202/assets/asd-windows-x64-0.1.0-alpha.4.zip",
+    "/private/tmp/asd-alpha4-repair-20261202/assets/manifest.json",
+    "/private/tmp/asd-alpha4-repair-20261202/assets/psmux-source.zip",
+    "--repo",
+    "liuhui-code/agent-session-desk",
+    "--verify-tag",
+    "--draft",
+    "--prerelease",
+    "--latest=false",
+    "--target",
+    "827b42aa7bcbdb154acd9c690e22154444f99fd0",
+    "--title",
+    "v0.1.0-alpha.4",
+    "--notes-file",
+    "/private/tmp/asd-alpha4-repair-20261202/release-notes.md"
+  ],
+  "exit_code": 0,
+  "stdout": "https://github.com/liuhui-code/agent-session-desk/releases/tag/untagged-a50e01edd551e79cf9e2\n",
+  "stderr": ""
+}

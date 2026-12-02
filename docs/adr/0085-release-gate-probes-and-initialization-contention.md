@@ -1,6 +1,6 @@
 # ADR-0085：发布门禁的真实宿主与数据库初始化竞争分界
 
-2026-12-02，验证中。延续 ADR-0009／0072；对应 STAB-011／015。
+2026-12-02，已接受。延续 ADR-0009／0072；对应 STAB-011／015。接受范围为本分界与已执行的 runner 门禁，不提升用户实体 Windows／真实 Agent 或长期资源接受。
 
 ## 已证实与决定
 
@@ -19,3 +19,7 @@ SQLite 官方 [结果码](https://www.sqlite.org/rescode.html)、[事务](https:
 正式实现细化：资源宿主被单列为 measurement_terminal／driver 观察开销；准备窗口观察器在启动产品前完成，不能占用产品三秒 title 应答预算。只有旧 helper 的固定归档（SHA256 `39507f07e3b5da8dec542384bbcd75a5ac546c9a6d05b090de8776b71c021b30`，与 f88ed46 字节相同）和真实当前空帧的对照才作为识别失配回归；最终可用性另外要求实际 fixture ACK、原 manager exit 0、nonce 清除和 HWND 关闭。
 
 排空细化：direct 对照的 stdout／stderr 同步管道采用每流一个 LongRunning reader，最多十进程二十 reader，避免占用控制续接所需的共享 .NET pool；没有输出缓存或额外夹具进程。受控 pool／阻塞 Stream 对照要求旧排空无法推进控制任务、新排空可推进且全部 reader join；实际七场景仍须原 >=2000 行与完整采样覆盖。其开销计入 sampler，不转嫁或遗漏为产品成本。
+
+发布验证器也必须显式关闭 Python SQLite 只读连接，不能以事务上下文退出代替 close 或靠 GC 清理 Windows fixture。真实 Alpha 3 创建并停止一份独立 shell Session/Run 后，备份 v11、迁移 v12 并逐表比对旧记录；不测试或承诺活 Run 跨安装迁移。旧验证器在原生 runner 确实报 WinError 32，显式 close 的 RED→GREEN 与最终清理成功均保留。
+
+最终 827b42a 的 Verify 46859295445 和 portable 46859301461 全部通过；实际资源门禁程序与发布 exe SHA256 相同，v11→v12 保留原 Session/Run 和全部 15 张旧表记录。版本、公开下载摘要及现场待验项见[发布核验](../testing/results/2026-12-02-alpha4-public-release.md)。

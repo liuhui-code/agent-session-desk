@@ -1,0 +1,585 @@
+{
+  "schema_version": 1,
+  "commit": "827b42aa7bcbdb154acd9c690e22154444f99fd0",
+  "completed_utc": "2026-12-02T10:29:41.2041290Z",
+  "result": "pass",
+  "failure": null,
+  "elapsed_ms": 448822.2033,
+  "sample_count": 280,
+  "windows_caption": "Microsoft Windows Server 2025 Datacenter",
+  "windows_version": "10.0.26100",
+  "image_os": "win25-vs2026",
+  "image_version": "20261123.321.1",
+  "total_visible_memory_kib": 16771836,
+  "whole_machine_counters_collected": false,
+  "logical_processors": 4,
+  "powershell": "7.6.10",
+  "binary_sha256": {
+    "product": "7bab1889675d393cdc05a45f604dd10213c4c638bec747612cb8f8139b7e3957",
+    "managed": "7b15575ec5c28b4596ca69ff98ce772dacc8d200abf672297b2278dd62d29fa1",
+    "backend": "bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca",
+    "driver": "bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca",
+    "direct": "7b15575ec5c28b4596ca69ff98ce772dacc8d200abf672297b2278dd62d29fa1",
+    "terminal": "337c583db0b4b53c726a851933e3d3df86c09e0d4812d14d68ad703e81293fc9"
+  },
+  "warmup_seconds": 3,
+  "sample_seconds": 12,
+  "target_interval_ms": 1000,
+  "load": {
+    "duration_ms": 25000,
+    "line_bytes": 256,
+    "lines_per_second": 100,
+    "output_only_stdout": true
+  },
+  "terminal": {
+    "host": "isolated official Terminal + attached measurement psmux ConPTY",
+    "height": 32,
+    "width": 120,
+    "history_limit": 2000,
+    "interactive_windows_terminal": false
+  },
+  "measurement_driver_host": {
+    "mode": "system",
+    "directory": null,
+    "files": [],
+    "version": null
+  },
+  "scenarios": [
+    {
+      "id": "managed-0",
+      "mode": "managed",
+      "count": 0,
+      "namespace": "asd-res-da833e4974aa",
+      "sessions": [],
+      "selected_session": null,
+      "fixture_reports": []
+    },
+    {
+      "id": "managed-1",
+      "mode": "managed",
+      "count": 1,
+      "namespace": "asd-res-a18eb122066d",
+      "sessions": [
+        {
+          "session_id": "0c5b90b1fa5246228b94890887157c1c",
+          "run_id": "9fcdcbd92bfe50052073c43837413bb6",
+          "backend_id": "asd_0c5b90b1fa5246228b94890887157c1c_9fcdcbd92bfe50052073c43837413bb6",
+          "title": "session-00",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        }
+      ],
+      "selected_session": "0c5b90b1fa5246228b94890887157c1c",
+      "fixture_reports": [
+        "managed-1-fixture-0.jsonl"
+      ]
+    },
+    {
+      "id": "managed-5",
+      "mode": "managed",
+      "count": 5,
+      "namespace": "asd-res-532a823b2bc6",
+      "sessions": [
+        {
+          "session_id": "245405e591c5bcb28288ec3c8805d09e",
+          "run_id": "ad7439361801979a55dff91b4a42dd45",
+          "backend_id": "asd_245405e591c5bcb28288ec3c8805d09e_ad7439361801979a55dff91b4a42dd45",
+          "title": "session-00",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "ae51695a1063de9aecf343dc10293238",
+          "run_id": "03175ee4d27818680fad461deb0c20a0",
+          "backend_id": "asd_ae51695a1063de9aecf343dc10293238_03175ee4d27818680fad461deb0c20a0",
+          "title": "session-01",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "b99883ce58bd0d015b769eff3fd6f90f",
+          "run_id": "978e6e48fa2316388323228d773c0a79",
+          "backend_id": "asd_b99883ce58bd0d015b769eff3fd6f90f_978e6e48fa2316388323228d773c0a79",
+          "title": "session-02",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "ec66ee0f2690a89a96f1f54c266c08bd",
+          "run_id": "bba5c467beb27e8d34a2b45120c1231d",
+          "backend_id": "asd_ec66ee0f2690a89a96f1f54c266c08bd_bba5c467beb27e8d34a2b45120c1231d",
+          "title": "session-03",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "51e1665ba1126359857632e1f57eda3e",
+          "run_id": "87c11f660820593e2bd68219b4914ecb",
+          "backend_id": "asd_51e1665ba1126359857632e1f57eda3e_87c11f660820593e2bd68219b4914ecb",
+          "title": "session-04",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        }
+      ],
+      "selected_session": "245405e591c5bcb28288ec3c8805d09e",
+      "fixture_reports": [
+        "managed-5-fixture-0.jsonl",
+        "managed-5-fixture-1.jsonl",
+        "managed-5-fixture-2.jsonl",
+        "managed-5-fixture-3.jsonl",
+        "managed-5-fixture-4.jsonl"
+      ]
+    },
+    {
+      "id": "managed-10",
+      "mode": "managed",
+      "count": 10,
+      "namespace": "asd-res-300d95c62015",
+      "sessions": [
+        {
+          "session_id": "1a1d19137a5cd4265829e83fb0189782",
+          "run_id": "522c4a1995204a2649c5620dbcbd786b",
+          "backend_id": "asd_1a1d19137a5cd4265829e83fb0189782_522c4a1995204a2649c5620dbcbd786b",
+          "title": "session-00",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "c8b2a1fd00809b0ae2148030d2f9b9d0",
+          "run_id": "9eeb7fa6d3320fde44c5e9f4d0e81d96",
+          "backend_id": "asd_c8b2a1fd00809b0ae2148030d2f9b9d0_9eeb7fa6d3320fde44c5e9f4d0e81d96",
+          "title": "session-01",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "9f89d48807594444948fc08a367d3eb9",
+          "run_id": "f27e16a3a661679426bdca56c1322176",
+          "backend_id": "asd_9f89d48807594444948fc08a367d3eb9_f27e16a3a661679426bdca56c1322176",
+          "title": "session-02",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "99944fc36b6b32d488aa091edfc6b466",
+          "run_id": "b17f7b3557f3daaa58ae9c18d2a0a604",
+          "backend_id": "asd_99944fc36b6b32d488aa091edfc6b466_b17f7b3557f3daaa58ae9c18d2a0a604",
+          "title": "session-03",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "fba2c1438705b956087607ab238e4322",
+          "run_id": "744b8c8a1f3d4caadd1e8868859a2eab",
+          "backend_id": "asd_fba2c1438705b956087607ab238e4322_744b8c8a1f3d4caadd1e8868859a2eab",
+          "title": "session-04",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "5ad1799dc91a66534609e0a90b44045e",
+          "run_id": "415259214db16ca990f704e0215640c3",
+          "backend_id": "asd_5ad1799dc91a66534609e0a90b44045e_415259214db16ca990f704e0215640c3",
+          "title": "session-05",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "5603d2c8524fcada29d435601fe232c6",
+          "run_id": "7f865f6d59085c2507420b43a9d2f193",
+          "backend_id": "asd_5603d2c8524fcada29d435601fe232c6_7f865f6d59085c2507420b43a9d2f193",
+          "title": "session-06",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "aa3f2fc6eda60c0b889d0c588df79cc9",
+          "run_id": "5263b2e94ea3932ad3f1a433be8e593e",
+          "backend_id": "asd_aa3f2fc6eda60c0b889d0c588df79cc9_5263b2e94ea3932ad3f1a433be8e593e",
+          "title": "session-07",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "2db181d5f992cbb1c4e5cc8eaa1ea569",
+          "run_id": "47e412a7ae345d70350d77f1379846f6",
+          "backend_id": "asd_2db181d5f992cbb1c4e5cc8eaa1ea569_47e412a7ae345d70350d77f1379846f6",
+          "title": "session-08",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        },
+        {
+          "session_id": "44fe9397f1ec10f728a51e33b6f2e7e2",
+          "run_id": "4e9114e1a1127ec00ce41f7d688443b8",
+          "backend_id": "asd_44fe9397f1ec10f728a51e33b6f2e7e2_4e9114e1a1127ec00ce41f7d688443b8",
+          "title": "session-09",
+          "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21\\bin\\managed\\asd-fixture.exe",
+          "terminal_state": "available"
+        }
+      ],
+      "selected_session": "1a1d19137a5cd4265829e83fb0189782",
+      "fixture_reports": [
+        "managed-10-fixture-0.jsonl",
+        "managed-10-fixture-1.jsonl",
+        "managed-10-fixture-2.jsonl",
+        "managed-10-fixture-3.jsonl",
+        "managed-10-fixture-4.jsonl",
+        "managed-10-fixture-5.jsonl",
+        "managed-10-fixture-6.jsonl",
+        "managed-10-fixture-7.jsonl",
+        "managed-10-fixture-8.jsonl",
+        "managed-10-fixture-9.jsonl"
+      ]
+    },
+    {
+      "id": "direct-1",
+      "mode": "direct",
+      "count": 1,
+      "namespace": "asd-res-b74d033f9649",
+      "sessions": [],
+      "selected_session": null,
+      "fixture_reports": [
+        "direct-1-fixture-0.jsonl"
+      ]
+    },
+    {
+      "id": "direct-5",
+      "mode": "direct",
+      "count": 5,
+      "namespace": "asd-res-9c433e96477c",
+      "sessions": [],
+      "selected_session": null,
+      "fixture_reports": [
+        "direct-5-fixture-0.jsonl",
+        "direct-5-fixture-1.jsonl",
+        "direct-5-fixture-2.jsonl",
+        "direct-5-fixture-3.jsonl",
+        "direct-5-fixture-4.jsonl"
+      ]
+    },
+    {
+      "id": "direct-10",
+      "mode": "direct",
+      "count": 10,
+      "namespace": "asd-res-38baba3bd983",
+      "sessions": [],
+      "selected_session": null,
+      "fixture_reports": [
+        "direct-10-fixture-0.jsonl",
+        "direct-10-fixture-1.jsonl",
+        "direct-10-fixture-2.jsonl",
+        "direct-10-fixture-3.jsonl",
+        "direct-10-fixture-4.jsonl",
+        "direct-10-fixture-5.jsonl",
+        "direct-10-fixture-6.jsonl",
+        "direct-10-fixture-7.jsonl",
+        "direct-10-fixture-8.jsonl",
+        "direct-10-fixture-9.jsonl"
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "scenario": "managed-0",
+      "phase": "idle",
+      "session_count": 0,
+      "first_sample": 1,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12029.787,
+      "expected_managers": 1,
+      "selected_session": null
+    },
+    {
+      "scenario": "managed-0",
+      "phase": "ui-closed",
+      "session_count": 0,
+      "first_sample": 13,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12079.5668,
+      "expected_managers": 0,
+      "selected_session": null
+    },
+    {
+      "scenario": "managed-1",
+      "phase": "idle",
+      "session_count": 1,
+      "first_sample": 28,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12031.6984,
+      "expected_managers": 1,
+      "selected_session": "0c5b90b1fa5246228b94890887157c1c"
+    },
+    {
+      "scenario": "managed-1",
+      "phase": "selected-output",
+      "session_count": 1,
+      "first_sample": 40,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12041.2362,
+      "expected_managers": 1,
+      "selected_session": "0c5b90b1fa5246228b94890887157c1c"
+    },
+    {
+      "scenario": "managed-1",
+      "phase": "recovery-idle",
+      "session_count": 1,
+      "first_sample": 52,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12032.1887,
+      "expected_managers": 1,
+      "selected_session": "0c5b90b1fa5246228b94890887157c1c"
+    },
+    {
+      "scenario": "managed-1",
+      "phase": "ui-closed",
+      "session_count": 1,
+      "first_sample": 64,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12135.3133,
+      "expected_managers": 0,
+      "selected_session": "0c5b90b1fa5246228b94890887157c1c"
+    },
+    {
+      "scenario": "managed-5",
+      "phase": "idle",
+      "session_count": 5,
+      "first_sample": 79,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12065.404,
+      "expected_managers": 1,
+      "selected_session": "245405e591c5bcb28288ec3c8805d09e"
+    },
+    {
+      "scenario": "managed-5",
+      "phase": "selected-output",
+      "session_count": 5,
+      "first_sample": 91,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12066.6835,
+      "expected_managers": 1,
+      "selected_session": "245405e591c5bcb28288ec3c8805d09e"
+    },
+    {
+      "scenario": "managed-5",
+      "phase": "all-output",
+      "session_count": 5,
+      "first_sample": 103,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12025.4231,
+      "expected_managers": 1,
+      "selected_session": "245405e591c5bcb28288ec3c8805d09e"
+    },
+    {
+      "scenario": "managed-5",
+      "phase": "recovery-idle",
+      "session_count": 5,
+      "first_sample": 115,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12060.4639,
+      "expected_managers": 1,
+      "selected_session": "245405e591c5bcb28288ec3c8805d09e"
+    },
+    {
+      "scenario": "managed-5",
+      "phase": "ui-closed",
+      "session_count": 5,
+      "first_sample": 127,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12113.3215,
+      "expected_managers": 0,
+      "selected_session": "245405e591c5bcb28288ec3c8805d09e"
+    },
+    {
+      "scenario": "managed-10",
+      "phase": "idle",
+      "session_count": 10,
+      "first_sample": 142,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12039.1412,
+      "expected_managers": 1,
+      "selected_session": "1a1d19137a5cd4265829e83fb0189782"
+    },
+    {
+      "scenario": "managed-10",
+      "phase": "selected-output",
+      "session_count": 10,
+      "first_sample": 154,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12048.4929,
+      "expected_managers": 1,
+      "selected_session": "1a1d19137a5cd4265829e83fb0189782"
+    },
+    {
+      "scenario": "managed-10",
+      "phase": "all-output",
+      "session_count": 10,
+      "first_sample": 166,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12050.3661,
+      "expected_managers": 1,
+      "selected_session": "1a1d19137a5cd4265829e83fb0189782"
+    },
+    {
+      "scenario": "managed-10",
+      "phase": "recovery-idle",
+      "session_count": 10,
+      "first_sample": 178,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12016.0974,
+      "expected_managers": 1,
+      "selected_session": "1a1d19137a5cd4265829e83fb0189782"
+    },
+    {
+      "scenario": "managed-10",
+      "phase": "ui-closed",
+      "session_count": 10,
+      "first_sample": 190,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12118.5814,
+      "expected_managers": 0,
+      "selected_session": "1a1d19137a5cd4265829e83fb0189782"
+    },
+    {
+      "scenario": "direct-1",
+      "phase": "idle",
+      "session_count": 1,
+      "first_sample": 204,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12103.2095,
+      "expected_managers": 0,
+      "selected_session": null
+    },
+    {
+      "scenario": "direct-1",
+      "phase": "all-output",
+      "session_count": 1,
+      "first_sample": 216,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12131.7523,
+      "expected_managers": 0,
+      "selected_session": null
+    },
+    {
+      "scenario": "direct-5",
+      "phase": "idle",
+      "session_count": 5,
+      "first_sample": 229,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12108.6315,
+      "expected_managers": 0,
+      "selected_session": null
+    },
+    {
+      "scenario": "direct-5",
+      "phase": "all-output",
+      "session_count": 5,
+      "first_sample": 241,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12118.6494,
+      "expected_managers": 0,
+      "selected_session": null
+    },
+    {
+      "scenario": "direct-10",
+      "phase": "idle",
+      "session_count": 10,
+      "first_sample": 254,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12058.5297,
+      "expected_managers": 0,
+      "selected_session": null
+    },
+    {
+      "scenario": "direct-10",
+      "phase": "all-output",
+      "session_count": 10,
+      "first_sample": 266,
+      "sample_count": 12,
+      "warmup_seconds": 3,
+      "elapsed_ms": 12087.7907,
+      "expected_managers": 0,
+      "selected_session": null
+    }
+  ],
+  "cleanup": [
+    {
+      "scenario": "managed-0",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 33.2966
+    },
+    {
+      "scenario": "managed-1",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 35.1076
+    },
+    {
+      "scenario": "managed-5",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 35.8151
+    },
+    {
+      "scenario": "managed-10",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 41.6784
+    },
+    {
+      "scenario": "direct-1",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 38.1648
+    },
+    {
+      "scenario": "direct-5",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 43.7166
+    },
+    {
+      "scenario": "direct-10",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 45.8721
+    }
+  ],
+  "limitations": [
+    "Short baseline only: no performance budget, long-soak, leak-free, real-agent or Windows desktop acceptance.",
+    "One-second live-process snapshots miss short-lived clients; observed CPU is a lower bound, not complete process-lifetime CPU.",
+    "Working-set sums may double-count shared pages; private bytes are private committed memory, not physical residency.",
+    "Driver/sampler resources are separate; shared WMI-provider overhead and driver interference cannot be subtracted away.",
+    "Direct fixtures write to drained pipes; their output path is not equivalent to a terminal/ConPTY baseline.",
+    "An unobserved or unassignable console helper is a coverage gap, not proof of zero auxiliary processes.",
+    "Retained handles protect owned-image cleanup from PID reuse; exited handles are released at the next observation. This scaffolding can affect kernel/sampler cost."
+  ]
+}

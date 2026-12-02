@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-02T10:21:42.5452685Z",
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "product_sha256": "7bab1889675d393cdc05a45f604dd10213c4c638bec747612cb8f8139b7e3957",
+  "checks": [
+    {
+      "count": 2,
+      "result": "passed",
+      "name": "reopen/offline-history/confirmed-stop"
+    },
+    {
+      "name": "namespace-isolation",
+      "result": "passed"
+    },
+    {
+      "name": "history-limit",
+      "result": "passed"
+    },
+    {
+      "name": "live-list-empty",
+      "result": "passed"
+    }
+  ],
+  "failure": null
+}

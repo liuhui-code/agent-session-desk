@@ -1,6 +1,6 @@
 # 便携版更新与程序回退
 
-Alpha 4 候选的[会话逻辑删除](SESSION_DELETION.md)将 metadata 升为 v12，Alpha 3 为 v11。仅程序更新必须同格式，Alpha 3 的更新器会拒绝 Alpha 4，不能用旧包回退已迁移的数据库；应保留有效旧备份和原安装，关闭旧 UI 后再按明确作用域使用新构建。不把修改 user_version、清库或解压新包当成自动迁移方式。公开状态以实际 Release 为准。
+[Alpha 4 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.4)，其[会话逻辑删除](SESSION_DELETION.md)将 metadata 升为 v12，Alpha 3 为 v11。仅程序更新必须同格式，Alpha 3 的更新器会拒绝 Alpha 4，不能用旧包回退已迁移的数据库；应保留有效旧备份和原安装，关闭旧 UI 后再按明确作用域使用新构建。不把修改 user_version、清库或解压新包当成自动迁移方式。[原生迁移与附件核验](testing/results/2026-12-02-alpha4-public-release.md)已单独留证，不承诺活 Run 跨目录搬迁。
 
 [Alpha 3](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.3)已公开，完整 ZIP 的 Start.cmd 默认 Anya。仅程序更新可获得角色功能，但不替换旧启动入口；正常退出 UI 后，原入口显式传入 `--pet --pet-style anya` 才按该角色启动。[本轮验证](testing/results/2026-11-29-alpha3-public-release.md)不关闭既有 Windows 公网下载超时 STAB-012。
 

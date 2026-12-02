@@ -1,0 +1,106 @@
+[
+  {
+    "args": [
+      "--config",
+      "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\config\\agents.toml",
+      "start",
+      "--template",
+      "dev"
+    ],
+    "code": 0,
+    "stdout": "{\r\n  \"session_id\": \"174ad7c09a02f39c158d5b6c41466264\",\r\n  \"run_id\": \"822694873e15fde522ff2f398ba3281f\",\r\n  \"backend_id\": \"asd_174ad7c09a02f39c158d5b6c41466264_822694873e15fde522ff2f398ba3281f\",\r\n  \"title\": \"模板\",\r\n  \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n  \"terminal_state\": \"available\"\r\n}\r\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "--config",
+      "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\config\\agents.toml",
+      "start",
+      "--template",
+      "dev",
+      "--cwd",
+      "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\config",
+      "--name",
+      "覆盖",
+      "--env",
+      "ASD_CONFIG_VALUE=CLI value"
+    ],
+    "code": 0,
+    "stdout": "{\r\n  \"session_id\": \"0ad10ecc6325e439ccfe13c616c7baab\",\r\n  \"run_id\": \"2a902b8de5613864a9cd12a3c86c1606\",\r\n  \"backend_id\": \"asd_0ad10ecc6325e439ccfe13c616c7baab_2a902b8de5613864a9cd12a3c86c1606\",\r\n  \"title\": \"覆盖\",\r\n  \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n  \"terminal_state\": \"available\"\r\n}\r\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "list",
+      "--json"
+    ],
+    "code": 0,
+    "stdout": "[\r\n  {\r\n    \"session_id\": \"174ad7c09a02f39c158d5b6c41466264\",\r\n    \"run_id\": \"822694873e15fde522ff2f398ba3281f\",\r\n    \"backend_id\": \"asd_174ad7c09a02f39c158d5b6c41466264_822694873e15fde522ff2f398ba3281f\",\r\n    \"title\": \"模板\",\r\n    \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n    \"terminal_state\": \"available\"\r\n  },\r\n  {\r\n    \"session_id\": \"0ad10ecc6325e439ccfe13c616c7baab\",\r\n    \"run_id\": \"2a902b8de5613864a9cd12a3c86c1606\",\r\n    \"backend_id\": \"asd_0ad10ecc6325e439ccfe13c616c7baab_2a902b8de5613864a9cd12a3c86c1606\",\r\n    \"title\": \"覆盖\",\r\n    \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n    \"terminal_state\": \"available\"\r\n  }\r\n]\r\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "--config",
+      "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\config\\agents.toml",
+      "start",
+      "--template",
+      "dev"
+    ],
+    "code": 1,
+    "stdout": "",
+    "stderr": "asd: configuration schema_version must be 1\r\n"
+  },
+  {
+    "args": [
+      "--config",
+      "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\config\\agents.toml",
+      "start",
+      "--template",
+      "dev"
+    ],
+    "code": 1,
+    "stdout": "",
+    "stderr": "asd: configuration contains unknown fields\r\n"
+  },
+  {
+    "args": [
+      "--config",
+      "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\config\\agents.toml",
+      "start",
+      "--template",
+      "dev",
+      "--",
+      "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe"
+    ],
+    "code": 1,
+    "stdout": "",
+    "stderr": "asd: --template cannot be combined with an explicit executable\r\n"
+  },
+  {
+    "args": [
+      "list",
+      "--json"
+    ],
+    "code": 0,
+    "stdout": "[\r\n  {\r\n    \"session_id\": \"174ad7c09a02f39c158d5b6c41466264\",\r\n    \"run_id\": \"822694873e15fde522ff2f398ba3281f\",\r\n    \"backend_id\": \"asd_174ad7c09a02f39c158d5b6c41466264_822694873e15fde522ff2f398ba3281f\",\r\n    \"title\": \"模板\",\r\n    \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n    \"terminal_state\": \"available\"\r\n  },\r\n  {\r\n    \"session_id\": \"0ad10ecc6325e439ccfe13c616c7baab\",\r\n    \"run_id\": \"2a902b8de5613864a9cd12a3c86c1606\",\r\n    \"backend_id\": \"asd_0ad10ecc6325e439ccfe13c616c7baab_2a902b8de5613864a9cd12a3c86c1606\",\r\n    \"title\": \"覆盖\",\r\n    \"command\": \"D:\\\\a\\\\agent-session-desk\\\\agent-session-desk\\\\build\\\\asd-fixture-windows-native.exe\",\r\n    \"terminal_state\": \"available\"\r\n  }\r\n]\r\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "stop",
+      "174ad7c09a02f39c158d5b6c41466264"
+    ],
+    "code": 0,
+    "stdout": "{\r\n  \"session_id\": \"174ad7c09a02f39c158d5b6c41466264\",\r\n  \"run_id\": \"822694873e15fde522ff2f398ba3281f\",\r\n  \"result\": \"backend_session_stopped\"\r\n}\r\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "stop",
+      "0ad10ecc6325e439ccfe13c616c7baab"
+    ],
+    "code": 0,
+    "stdout": "{\r\n  \"session_id\": \"0ad10ecc6325e439ccfe13c616c7baab\",\r\n  \"run_id\": \"2a902b8de5613864a9cd12a3c86c1606\",\r\n  \"result\": \"backend_session_stopped\"\r\n}\r\n",
+    "stderr": ""
+  }
+]

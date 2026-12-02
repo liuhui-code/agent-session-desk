@@ -1,0 +1,47 @@
+portable	Package and verify native CLI migration boundaries	﻿2026-12-02T10:14:55.6075138Z ##[group]Run python -B tools/release/package_windows.py --program build/portable-input/asd-windows-amd64.exe --launcher build/portable-input/asd-launch.exe --contract build/portable-input/asd-update.json --runtime build/portable-input/alpha3/terminal-runtime --licenses build/portable-input/alpha3/licenses --terminal-zip build/portable-input/terminal.zip --source-zip build/portable-input/psmux-source.zip --build-info build/portable-input/build-info.txt --launcher-build-info build/portable-input/launcher-build-info.txt --output build/portable-release
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6078896Z ^[[36;1mpython -B tools/release/package_windows.py --program build/portable-input/asd-windows-amd64.exe --launcher build/portable-input/asd-launch.exe --contract build/portable-input/asd-update.json --runtime build/portable-input/alpha3/terminal-runtime --licenses build/portable-input/alpha3/licenses --terminal-zip build/portable-input/terminal.zip --source-zip build/portable-input/psmux-source.zip --build-info build/portable-input/build-info.txt --launcher-build-info build/portable-input/launcher-build-info.txt --output build/portable-release^[[0m
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6081359Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Portable package validation failed' }^[[0m
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6082265Z ^[[36;1mpython -B tools/release/verify_portable.py --package build/portable-release/package --legacy build/portable-input/alpha3 --revision $env:ASD_EXPECTED_REVISION --tag $env:ASD_RELEASE_TAG --evidence build/portable-check^[[0m
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6083104Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Native portable CLI verification failed' }^[[0m
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6142183Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6142546Z env:
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6142774Z   ASD_RELEASE_TAG: v0.1.0-alpha.4
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6143095Z   ASD_EXPECTED_REVISION: d1f48a12c9d47de270b05a18eeffa58646330a22
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6143457Z   GOFLAGS: -mod=readonly
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6143703Z   GOTOOLCHAIN: local
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:14:55.6143937Z ##[endgroup]
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:00.1316221Z {"files": 299, "zip_bytes": 35903061, "zip_sha256": "5d34aebcb48f341416259c65c3e32125567dccbd51ed33fc681a97d4774d2280"}
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7538933Z Traceback (most recent call last):
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7539546Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\shutil.py", line 633, in _rmtree_unsafe
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7588079Z     os.unlink(fullname)
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7593411Z PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\asd-release-state-gc8qmkgv\\fixture data\\metadata.sqlite3'
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7594542Z 
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7594731Z During handling of the above exception, another exception occurred:
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7595054Z 
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7595249Z Traceback (most recent call last):
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7596487Z   File "D:\a\agent-session-desk\agent-session-desk\tools\release\verify_portable.py", line 146, in <module>
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7597555Z     result = verify_native(args)
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7598015Z              ^^^^^^^^^^^^^^^^^^^
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7598823Z   File "D:\a\agent-session-desk\agent-session-desk\tools\release\verify_portable.py", line 90, in verify_native
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7599692Z     with tempfile.TemporaryDirectory(prefix="asd-release-state-") as scratch:
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7600185Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7600676Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\tempfile.py", line 950, in __exit__
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7678597Z     self.cleanup()
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7679402Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\tempfile.py", line 954, in cleanup
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7681686Z     self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7682493Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\tempfile.py", line 934, in _rmtree
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7684501Z     _shutil.rmtree(name, onexc=onexc)
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7687522Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\shutil.py", line 781, in rmtree
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7689855Z     return _rmtree_unsafe(path, onexc)
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7690590Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7691351Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\shutil.py", line 635, in _rmtree_unsafe
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7692797Z     onexc(os.unlink, fullname, err)
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7693709Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\tempfile.py", line 909, in onexc
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7695490Z     _os.unlink(path)
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.7696367Z PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\asd-release-state-gc8qmkgv\\fixture data\\metadata.sqlite3'
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.9212059Z ^[[31;1mException: ^[[0mD:\a\_temp\6f194cb4-782e-49dd-9f74-2c9fa126cda9.ps1:5^[[0m
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.9212706Z ^[[31;1m^[[0m^[[36;1mLine |^[[0m
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.9213318Z ^[[31;1m^[[0m^[[36;1m^[[36;1m   5 | ^[[0m … STEXITCODE -ne 0) { ^[[36;1mthrow 'Native portable CLI verification failed'^[[0m }^[[0m
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.9214024Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m     | ^[[31;1m                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^[[0m
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.9214628Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m^[[31;1m^[[31;1m^[[36;1m     | ^[[31;1mNative portable CLI verification failed^[[0m
+portable	Package and verify native CLI migration boundaries	2026-12-02T10:15:01.9654232Z ##[error]Process completed with exit code 1.

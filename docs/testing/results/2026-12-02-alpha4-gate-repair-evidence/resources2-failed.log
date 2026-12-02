@@ -1,0 +1,80 @@
+probe	Verify repaired native contracts and full resource scenarios	﻿2026-12-02T09:34:58.9117650Z ##[group]Run go build -trimpath -buildvcs=true -o build/asd-windows-native.exe ./cmd/asd
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9118240Z ^[[36;1mgo build -trimpath -buildvcs=true -o build/asd-windows-native.exe ./cmd/asd^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9118597Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Product build failed' }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9119161Z ^[[36;1m$psmux = ./tools/ci/install-psmux.ps1^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9119505Z ^[[36;1mgo build -trimpath -buildvcs=true -o build/asd-fixture-windows-native.exe ./cmd/asd-fixture^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9119877Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Fixture build failed' }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9120124Z ^[[36;1m./tools/ci/test-windows-resource-ui.ps1^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9120538Z ^[[36;1mgo test -race -count=1 -v -run 'Test(OpenHeld|ConcurrentOpen|SaveHeld|ConcurrentConnections|V11DeletionMigration)' ./internal/store^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9121011Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Initialization contention regression failed' }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9121438Z ^[[36;1m./tools/ci/windows-resources.ps1 -PsmuxBinary $psmux -EvidenceDirectory build/gate-probe/resources^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9121889Z ^[[36;1mpython -B tools/ci/summarize_resources.py build/gate-probe/resources^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9122198Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Resource analysis failed' }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9702161Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9702499Z env:
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9702719Z   GOTOOLCHAIN: local
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:34:58.9702889Z ##[endgroup]
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:13.1434346Z Resource UI routing/ready guards passed. Unit substitutes only; original HWND and fixture ACK are independently required by native resource execution.
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:48.3118750Z === RUN   TestConcurrentConnectionsKeepAllCommittedIdentities
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:48.6329690Z --- PASS: TestConcurrentConnectionsKeepAllCommittedIdentities (0.32s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:48.6333664Z === RUN   TestOpenHeldWriterPreservesSchemaAndRecovers
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:48.6335221Z === RUN   TestOpenHeldWriterPreservesSchemaAndRecovers/v0
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:49.6523429Z     open_contention_test.go:53: schema=0 stage=Open/init elapsed=1.0161842s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:49.7773345Z === RUN   TestOpenHeldWriterPreservesSchemaAndRecovers/v11
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:50.9594251Z     open_contention_test.go:53: schema=11 stage=Open/init elapsed=1.0188198s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:51.1581225Z === RUN   TestOpenHeldWriterPreservesSchemaAndRecovers/v12
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:52.2991490Z     open_contention_test.go:53: schema=12 stage=Open/init elapsed=1.0214455s error=*fmt.wrapError open metadata: database is locked (5) (SQLITE_BUSY)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:52.4659615Z --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers (3.83s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:52.4660161Z     --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers/v0 (1.14s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:52.4660535Z     --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers/v11 (1.38s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:52.4660928Z     --- PASS: TestOpenHeldWriterPreservesSchemaAndRecovers/v12 (1.31s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:52.4661284Z === RUN   TestConcurrentOpenSeparatesBoundedRefusalFromCommittedData
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:52.6961144Z     open_contention_test.go:142: concurrent Open successes=4 bounded_refusals=0
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:52.6976006Z --- PASS: TestConcurrentOpenSeparatesBoundedRefusalFromCommittedData (0.23s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:52.6977146Z === RUN   TestSaveHeldWriterLeavesNoPartialRecord
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:53.8578835Z --- PASS: TestSaveHeldWriterLeavesNoPartialRecord (1.16s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:53.8586713Z === RUN   TestV11DeletionMigrationAndSnapshotKeepTombstones
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:54.2912223Z --- PASS: TestV11DeletionMigrationAndSnapshotKeepTombstones (0.43s)
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:54.2915117Z PASS
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:35:55.3059389Z ok  	github.com/liuhui-code/agent-session-desk/internal/store	7.029s
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:36:04.0665909Z Resource baseline: managed-0 / idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:36:19.5275520Z Resource baseline: managed-0 / ui-closed
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:36:36.8833369Z Resource baseline: managed-1 / idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:36:51.9662977Z Resource baseline: managed-1 / selected-output
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:37:17.0753615Z Resource baseline: managed-1 / recovery-idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:37:32.9117393Z Resource baseline: managed-1 / ui-closed
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:37:52.0477667Z Resource baseline: managed-5 / idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:38:07.1102484Z Resource baseline: managed-5 / selected-output
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:38:32.5097118Z Resource baseline: managed-5 / all-output
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:38:57.5694933Z Resource baseline: managed-5 / recovery-idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:39:14.2338146Z Resource baseline: managed-5 / ui-closed
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:39:37.9569290Z Resource baseline: managed-10 / idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:39:53.0219863Z Resource baseline: managed-10 / selected-output
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:40:19.1036199Z Resource baseline: managed-10 / all-output
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:40:44.2868638Z Resource baseline: managed-10 / recovery-idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:41:01.9136900Z Resource baseline: managed-10 / ui-closed
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:41:25.5538258Z Resource baseline: direct-1 / idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:41:40.6676850Z Resource baseline: direct-1 / all-output
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:05.7629269Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:05.7629843Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:06.3201777Z Resource baseline: direct-5 / idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:21.9317169Z Resource baseline: direct-5 / all-output
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9815107Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9815788Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9816229Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9816618Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9816990Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9817366Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9818036Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9818389Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9818829Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:46.9819171Z System.Threading.Tasks.VoidTaskResult
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:42:48.0748375Z Resource baseline: direct-10 / idle
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:43:04.2381673Z Resource baseline: direct-10 / all-output
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:43:28.3299824Z Resource baseline failed: Output generator did not complete its bounded declared workload.
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:43:28.5518946Z ^[[31;1mException: ^[[0mD:\a\agent-session-desk\agent-session-desk\tools\ci\windows-resources.ps1:475^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:43:28.5520256Z ^[[31;1m^[[0m^[[36;1mLine |^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:43:28.5520657Z ^[[31;1m^[[0m^[[36;1m^[[36;1m 475 | ^[[0m if ($null -ne $failure) { ^[[36;1mthrow $failure^[[0m }^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:43:28.5521295Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m     | ^[[31;1m                           ~~~~~~~~~~~~~~^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:43:28.5522310Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m^[[31;1m^[[31;1m^[[36;1m     | ^[[31;1mOutput generator did not complete its bounded declared workload.^[[0m
+probe	Verify repaired native contracts and full resource scenarios	2026-12-02T09:43:28.5915477Z ##[error]Process completed with exit code 1.

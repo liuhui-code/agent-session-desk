@@ -1,0 +1,71 @@
+{
+  "utc": "2026-12-02T10:21:40.1216376Z",
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "product_sha256": "7bab1889675d393cdc05a45f604dd10213c4c638bec747612cb8f8139b7e3957",
+  "fixture_sha256": "7b15575ec5c28b4596ca69ff98ce772dacc8d200abf672297b2278dd62d29fa1",
+  "psmux_sha256": "bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca",
+  "observations": [
+    {
+      "scenario": "template",
+      "session_id": "174ad7c09a02f39c158d5b6c41466264",
+      "run_id": "822694873e15fde522ff2f398ba3281f",
+      "title": "模板",
+      "fixture": {
+        "event": "started",
+        "pid": 8856,
+        "args": [
+          "",
+          "a b",
+          "中文",
+          "a\"b",
+          "end\\"
+        ],
+        "cwd": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\config\\project 中文",
+        "env": {
+          "ASD_CONFIG_VALUE": "template value"
+        }
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "override",
+      "session_id": "0ad10ecc6325e439ccfe13c616c7baab",
+      "run_id": "2a902b8de5613864a9cd12a3c86c1606",
+      "title": "覆盖",
+      "fixture": {
+        "event": "started",
+        "pid": 4040,
+        "args": [
+          "",
+          "a b",
+          "中文",
+          "a\"b",
+          "end\\"
+        ],
+        "cwd": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\config",
+        "env": {
+          "ASD_CONFIG_VALUE": "CLI value"
+        }
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "rejections",
+      "count": 3,
+      "result": "passed"
+    }
+  ],
+  "identities": [
+    {
+      "pid": 8856,
+      "start_filetime": 134406804986234352,
+      "path": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe"
+    },
+    {
+      "pid": 4040,
+      "start_filetime": 134406804988496693,
+      "path": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe"
+    }
+  ],
+  "failure": null
+}

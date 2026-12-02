@@ -1,5 +1,7 @@
 # Alpha 4 发布准备与门禁记录
 
+**后续结果：Alpha 4 已于 2026-12-02 10:44:11 UTC 公开为 prerelease。** [Release](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.4) 固定产品／launcher 提交 `827b42aa7bcbdb154acd9c690e22154444f99fd0`，tag 注释对象 `95ff2ac449da676c321543a7bf258449ee852ad9`。两项阻断及后续测量器／打包验证器问题均继续修复，最终两个全门禁流程通过，六附件匿名下载大小／SHA256 全部一致；详见文末和[逐轮修复](2026-12-02-alpha4-gate-repair.md)。下文保留首轮失败当时的状态，不代表当前仍受阻。
+
 2026-12-02。用户授权普通快进推送 main 并发布下一份 Alpha prerelease；不移动旧标签／覆盖旧 Release，不改 Windows 日常安装或启动会话。初始干净 HEAD 为 `73f3255e73827b74b5cd6edbb16c12e7a0948d56`，远端 main 为 `dc34a909476e76d284baf2be177b34cb851055ac`，恰好十个提交，已核实祖先关系。公开最新预发布为 Alpha 3，检查时 Alpha 4 标签／Release 均不存在。
 
 ## 推送与检查
@@ -48,3 +50,15 @@ portable 失败明确落在 `internal/store/concurrency_test.go:41` 的 `TestCon
 **本轮发布受阻，未创建 Alpha 4 tag／草稿／公开 Release，也没有六附件或公开下载 SHA256 可以报告。** 不将本地交叉构建充当 Windows 原生合同，不手填合同，不绕过 failed gate。08:30 UTC 的[匿名独立核对](2026-12-02-alpha4-public-release-evidence/anonymous-release-readback.json)确认 main=f87ab13，Alpha 4 标签与公开 Release 均 404，公开最新预发布仍是 Alpha 3；之后仅追加本报告等文档证据提交，不改变已测产品源。
 
 恢复公开发布须先解决并复验 STAB-011 的真实窗口／测量入口与当前 UI 就绪合同，以及 STAB-015 的并发打开失败；随后从选定最终干净提交运行现有全门禁和 portable workflow，执行真实旧／新程序的升级 fixture，取得六附件后再创建不可覆盖的 tag／prerelease，并做公开匿名下载摘要核验。Windows 实体日常验收仍单列，不冒充已完成。本轮没有连接 Windows 测试机、改默认设置、更新日常安装或启动日常会话。
+
+## 后续完成：最终发布与独立核验
+
+最终源提交 827b42a 的 [Verify 46859295445](https://github.com/liuhui-code/agent-session-desk/actions/runs/46859295445) 和 [portable 46859301461](https://github.com/liuhui-code/agent-session-desk/actions/runs/46859301461) 均 success。原生 ordinary 为 843 顶层／2031 含子测试 pass、40 个环境／helper 等 skip；原生 psmux 单独九顶层／15 含子测试 pass、零 skip。race／vet／模块、原 config／metadata／killed-writer／exit 门禁通过。七场景资源 22 阶段、280 快照、七项正常清理、零强制清理；原 120×32、100 行/秒×256 字节×25 秒、3 秒预热／12 秒采样及 >=2000 行等标准未降低。统计仍保留覆盖缺口，不能当长期预算或完整生命周期 CPU。
+
+Go 1.27.4 原生构建，实际程序生成合同，product 与 launcher 同一 clean revision；初始 ZIP 299 文件、298 负载摘要、runtime／许可集合均验证。发布 exe SHA256 `7bab1889675d393cdc05a45f604dd10213c4c638bec747612cb8f8139b7e3957` 与资源门禁实际执行的程序一致。本地交叉构建单独成功，其字节不同，不用它冒充原生发布物或 Windows 执行证据。
+
+真实 Alpha 3 在全新临时作用域创建并明确停止一份普通 shell Session/Run，保留 v11 备份，然后最终程序迁移 v12；全部 15 张旧表记录相同。旧版拒读 v12 并保留文件，旧 updater 明确返回 unsupported update state formats，UI／快捷键 fixture 字节不变，临时目录清理成功。只证明受控 CLI／元数据和配置未重写，不证明用户 UI 偏好全部装载、真实 Agent 恢复或活 Run 跨安装迁移。
+
+标签确认未占用后仅新建／普通推送，未 force 或移动旧标签；新草稿 ID 466151103 的六附件服务端 digest 与回下载字节均一致后才公开。草稿按 tag 的 REST 查询返回 404，改以已认证列表定位并按本轮精确 ID 核验后公开，没有重复创建。公开后另用无认证 Python HTTP 请求确认 main/tag 指向、draft=false、prerelease=true，并独立下载全部六附件，大小和 SHA256 都匹配。原始[公开核验](2026-12-02-alpha4-gate-repair-evidence/public-verification.json)、[六附件清单](2026-12-02-alpha4-gate-repair-evidence/assets.md)、[发行说明](2026-12-02-alpha4-gate-repair-evidence/release-notes.md)及[原生结果](2026-12-02-alpha4-gate-repair-evidence/final-portable/portable-check/result.json)永久记录。原始下载字节和仓库 LF 文本的摘要分别记账；受控二进制测试库留在本机隔离证据目录并记录摘要。
+
+本记录之后只补文档／证据提交到 main；发布 tag 固定上述源提交，产品／工具／工作流源不变。Windows 日常机全程未连接或更新。Ctrl+C、Agent 退出后现场冻结、宿主滚动条与共同迟缓、实体 Markdown 点击／删除／IME、真实 Agent、长稳和完整兼容接受仍未宣称完成。

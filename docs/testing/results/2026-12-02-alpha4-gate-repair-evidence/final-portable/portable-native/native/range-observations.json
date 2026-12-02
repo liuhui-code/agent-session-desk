@@ -1,0 +1,74 @@
+{
+  "originals": [
+    {
+      "session_id": "32beeb201509bbf4a3bebf41f9d25972",
+      "run_id": "30229d159970bae2a25676577509b2e4",
+      "backend_id": "asd_32beeb201509bbf4a3bebf41f9d25972_30229d159970bae2a25676577509b2e4",
+      "title": "RANGE_A",
+      "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe",
+      "terminal_state": "available"
+    },
+    {
+      "session_id": "79c7ddea056c1fb1dbd33d0bd674503d",
+      "run_id": "c909a1acb3f9006afde4f2076d7e94d8",
+      "backend_id": "asd_79c7ddea056c1fb1dbd33d0bd674503d_c909a1acb3f9006afde4f2076d7e94d8",
+      "title": "RANGE_B",
+      "command": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe",
+      "terminal_state": "available"
+    }
+  ],
+  "History": {
+    "text": "{\"event\":\"input\",\"text\":\"RANGE_A_059\"}\nRANGE_A_060\n{\"event\":\"input\",\"text\":\"RANGE_A_060\"}\nRANGE_A_061\n{\"event\":\"input\",\"text\":\"RANGE_A_061\"}\nRANGE_A_062\n{\"event\":\"input\",\"text\":\"RANGE_A_062\"}\nRANGE_A_063\n{\"event\":\"input\",\"text\":\"RANGE_A_063\"}\nRANGE_A_064\n",
+    "truncated": false
+  },
+  "Visible": {
+    "text": "{\"event\":\"input\",\"text\":\"RANGE_A_064\"}\nRANGE_A_065\n{\"event\":\"input\",\"text\":\"RANGE_A_065\"}\nRANGE_A_066\n",
+    "truncated": false
+  },
+  "Crossed": {
+    "text": "{\"event\":\"input\",\"text\":\"RANGE_A_063\"}\nRANGE_A_064\n{\"event\":\"input\",\"text\":\"RANGE_A_064\"}\nRANGE_A_065\n",
+    "truncated": false
+  },
+  "reads": [
+    {
+      "record_id": "7e3d5a8219d678898ae1e3124d051774",
+      "session_id": "32beeb201509bbf4a3bebf41f9d25972",
+      "run_id": "30229d159970bae2a25676577509b2e4",
+      "backend_id": "asd_32beeb201509bbf4a3bebf41f9d25972_30229d159970bae2a25676577509b2e4",
+      "sequence": 1,
+      "recorded_at": "2026-12-02T10:21:53.5724922Z",
+      "text": "{\"event\":\"input\",\"text\":\"RANGE_A_063\"}\nRANGE_A_064\n{\"event\":\"input\",\"text\":\"RANGE_A_064\"}\nRANGE_A_065\n",
+      "truncated": false,
+      "source": "screen_snapshot",
+      "complete": false,
+      "start_line": 1,
+      "end_line": 5,
+      "requested_range": {
+        "start_line": -2,
+        "end_line": 1
+      }
+    },
+    {
+      "record_id": "f39200b10b77ebc5de4c1c0c197b4d48",
+      "session_id": "32beeb201509bbf4a3bebf41f9d25972",
+      "run_id": "30229d159970bae2a25676577509b2e4",
+      "backend_id": "asd_32beeb201509bbf4a3bebf41f9d25972_30229d159970bae2a25676577509b2e4",
+      "sequence": 2,
+      "recorded_at": "2026-12-02T10:21:53.8433296Z",
+      "text": "{\"event\":\"input\",\"text\":\"RANGE_A_063\"}\nRANGE_A_064\n{\"event\":\"input\",\"text\":\"RANGE_A_064\"}\nRANGE_A_065\n",
+      "truncated": false,
+      "source": "screen_snapshot",
+      "complete": false,
+      "start_line": 1,
+      "end_line": 5,
+      "requested_range": {
+        "start_line": -2,
+        "end_line": 1
+      }
+    }
+  ],
+  "input_counts": [
+    80,
+    80
+  ]
+}

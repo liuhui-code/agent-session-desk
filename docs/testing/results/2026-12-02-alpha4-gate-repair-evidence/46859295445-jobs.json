@@ -1,0 +1,197 @@
+{
+  "total_count": 2,
+  "jobs": [
+    {
+      "id": 143383985933,
+      "run_id": 46859295445,
+      "workflow_name": "Verify",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/liuhui-code/agent-session-desk/actions/runs/46859295445",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV1qnC88AAAAhYln_DQ",
+      "head_sha": "827b42aa7bcbdb154acd9c690e22154444f99fd0",
+      "url": "https://api.github.com/repos/liuhui-code/agent-session-desk/actions/jobs/143383985933",
+      "html_url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/46859295445/job/143383985933",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T10:15:28Z",
+      "started_at": "2026-12-02T10:15:31Z",
+      "completed_at": "2026-12-02T10:17:22Z",
+      "name": "Go checks (Linux)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T10:15:31Z",
+          "completed_at": "2026-12-02T10:15:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T10:15:33Z",
+          "completed_at": "2026-12-02T10:15:39Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T10:15:39Z",
+          "completed_at": "2026-12-02T10:15:44Z"
+        },
+        {
+          "name": "Verify source and tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T10:15:44Z",
+          "completed_at": "2026-12-02T10:17:20Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T10:17:20Z",
+          "completed_at": "2026-12-02T10:17:20Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T10:17:20Z",
+          "completed_at": "2026-12-02T10:17:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T10:17:21Z",
+          "completed_at": "2026-12-02T10:17:21Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/liuhui-code/agent-session-desk/check-runs/143383985933",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000002406,
+      "runner_name": "GitHub Actions 1000002406",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143383987203,
+      "run_id": 46859295445,
+      "workflow_name": "Verify",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/liuhui-code/agent-session-desk/actions/runs/46859295445",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV1qnC88AAAAhYloEAw",
+      "head_sha": "827b42aa7bcbdb154acd9c690e22154444f99fd0",
+      "url": "https://api.github.com/repos/liuhui-code/agent-session-desk/actions/jobs/143383987203",
+      "html_url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/46859295445/job/143383987203",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T10:15:29Z",
+      "started_at": "2026-12-02T10:15:30Z",
+      "completed_at": "2026-12-02T10:31:09Z",
+      "name": "Native contracts and resources (Windows Server 2025)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T10:15:31Z",
+          "completed_at": "2026-12-02T10:15:32Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T10:15:32Z",
+          "completed_at": "2026-12-02T10:15:45Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T10:15:45Z",
+          "completed_at": "2026-12-02T10:16:06Z"
+        },
+        {
+          "name": "Run native Windows checks with pinned psmux",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T10:16:06Z",
+          "completed_at": "2026-12-02T10:23:24Z"
+        },
+        {
+          "name": "Measure short native Windows resource baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T10:23:24Z",
+          "completed_at": "2026-12-02T10:31:03Z"
+        },
+        {
+          "name": "Summarize resource observations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T10:31:03Z",
+          "completed_at": "2026-12-02T10:31:04Z"
+        },
+        {
+          "name": "Upload actual verification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T10:31:04Z",
+          "completed_at": "2026-12-02T10:31:05Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-02T10:31:05Z",
+          "completed_at": "2026-12-02T10:31:06Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-02T10:31:06Z",
+          "completed_at": "2026-12-02T10:31:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-02T10:31:08Z",
+          "completed_at": "2026-12-02T10:31:08Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/liuhui-code/agent-session-desk/check-runs/143383987203",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": 1000002407,
+      "runner_name": "GitHub Actions 1000002407",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

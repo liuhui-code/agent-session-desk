@@ -1,0 +1,43 @@
+{
+  "utc": "2026-12-02T10:21:45.6425284Z",
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "product_sha256": "7bab1889675d393cdc05a45f604dd10213c4c638bec747612cb8f8139b7e3957",
+  "psmux_sha256": "bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca",
+  "checks": [
+    {
+      "session_id": "57105c3182c2c8c4e6cc2132df79b925",
+      "scenario": "exit-0",
+      "run_id": "e3f2b910c94016e9884b4c5e7bbc8743",
+      "observation": {
+        "pane_id": "%1",
+        "source": "psmux.pane_dead",
+        "observed_at": "2026-12-02T10:21:43.3652334Z",
+        "exit_code": null
+      },
+      "fixture_exit": 0,
+      "result": "passed"
+    },
+    {
+      "session_id": "5fd49123a35cac56d26b78df3d4fabd8",
+      "scenario": "exit-7",
+      "run_id": "6dcbe997ff64d097dbd4cf84bbed7b54",
+      "observation": {
+        "pane_id": "%1",
+        "source": "psmux.pane_dead",
+        "observed_at": "2026-12-02T10:21:44.1120843Z",
+        "exit_code": null
+      },
+      "fixture_exit": 7,
+      "result": "passed"
+    },
+    {
+      "fixture_exit": 7,
+      "result": "passed",
+      "session_id": "fff751d1e2870139805f15ce9747c69a",
+      "run_id": "e026360fd04ef7216ab6c579f124e667",
+      "scenario": "shell-retained"
+    }
+  ],
+  "remaining_owned": 0,
+  "failure": null
+}

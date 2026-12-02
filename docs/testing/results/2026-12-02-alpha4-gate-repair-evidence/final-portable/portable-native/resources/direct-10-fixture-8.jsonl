@@ -1,0 +1,7 @@
+{"event":"started","pid":7384,"args":[],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\build\\resource-runtime-5489e5a4b33044c3988041988bb94c21","env":{}}
+{"event":"input","text":"load 100 256 25000"}
+{"event":"load-start","load_id":1,"line_bytes":256,"lines_per_second":100,"duration_ms":25000,"lines_written":0,"bytes_written":0,"status":"running","started_utc":"2026-12-02T10:29:15.9726694Z"}
+{"event":"load-finished","load_id":1,"line_bytes":256,"lines_per_second":100,"duration_ms":25000,"lines_written":2500,"bytes_written":640000,"status":"completed","started_utc":"2026-12-02T10:29:15.9726694Z","finished_utc":"2026-12-02T10:29:40.9724603Z"}
+{"event":"input","text":"after-load-1"}
+{"event":"input","text":"exit"}
+{"event":"exiting","code":0}

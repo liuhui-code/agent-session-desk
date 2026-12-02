@@ -1,0 +1,93 @@
+[
+  {
+    "argv": [
+      "gh",
+      "api",
+      "repos/liuhui-code/agent-session-desk/commits/main",
+      "--jq",
+      ".sha"
+    ],
+    "exit_code": 0,
+    "stdout": "827b42aa7bcbdb154acd9c690e22154444f99fd0\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "gh",
+      "api",
+      "repos/liuhui-code/agent-session-desk/releases/tags/v0.1.0-alpha.4"
+    ],
+    "exit_code": 1,
+    "stdout": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name\",\"status\":\"404\"}",
+    "stderr": "gh: Not Found (HTTP 404)\n"
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "http.version=HTTP/1.1",
+      "ls-remote",
+      "--tags",
+      "origin",
+      "refs/tags/v0.1.0-alpha.4",
+      "refs/tags/v0.1.0-alpha.4^{}"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "show-ref",
+      "--verify",
+      "--quiet",
+      "refs/tags/v0.1.0-alpha.4"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "tag",
+      "-a",
+      "v0.1.0-alpha.4",
+      "827b42aa7bcbdb154acd9c690e22154444f99fd0",
+      "-m",
+      "Alpha 4 Windows portable prerelease"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "http.version=HTTP/1.1",
+      "push",
+      "origin",
+      "refs/tags/v0.1.0-alpha.4"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "To https://github.com/liuhui-code/agent-session-desk.git\n * [new tag]         v0.1.0-alpha.4 -> v0.1.0-alpha.4\n"
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "http.version=HTTP/1.1",
+      "ls-remote",
+      "--tags",
+      "origin",
+      "refs/tags/v0.1.0-alpha.4",
+      "refs/tags/v0.1.0-alpha.4^{}"
+    ],
+    "exit_code": 0,
+    "stdout": "95ff2ac449da676c321543a7bf258449ee852ad9\trefs/tags/v0.1.0-alpha.4\n827b42aa7bcbdb154acd9c690e22154444f99fd0\trefs/tags/v0.1.0-alpha.4^{}\n",
+    "stderr": ""
+  }
+]

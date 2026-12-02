@@ -1,0 +1,12 @@
+schema_version = 1
+
+[templates]
+  [templates.last]
+    name = "shell-retained"
+    executable = "C:\\Program Files\\PowerShell\\7\\pwsh.exe"
+    args = ["-NoLogo", "-NoProfile", "-Command", "$p=Get-Process -Id $PID; @{pid=$PID;filetime=$p.StartTime.ToUniversalTime().ToFileTimeUtc();path=$p.Path}|ConvertTo-Json -Compress|Set-Content -Encoding utf8 'D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\exit\\shell-process.json'; & 'D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe' shell-child; Write-Output 'SHELL_RETAINED_AFTER_CHILD'; Start-Sleep -Seconds 300"]
+    cwd = "D:\\a\\agent-session-desk\\agent-session-desk"
+    [templates.last.env]
+      ASD_FIXTURE_EXIT_AFTER_START = "1"
+      ASD_FIXTURE_EXIT_CODE = "7"
+      ASD_FIXTURE_REPORT_PATH = "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\exit\\shell-child.jsonl"
