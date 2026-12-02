@@ -60,6 +60,7 @@ $terminalHost = [string]$terminalHost
 $imageRoles[$terminalHost] = 'measurement_terminal'
 $hashes['terminal'] = (Get-FileHash $terminalHost -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($hashes.terminal -cne '337c583db0b4b53c726a851933e3d3df86c09e0d4812d14d68ad703e81293fc9') { throw 'Measurement Terminal image mismatch.' }
+Initialize-AsdResourceWindowObserver
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $script:sampleIndex = 0
 $script:previousOwned = @()

@@ -38,7 +38,7 @@ function Find-AsdResourceWindow {
     $process = Get-Process -Id ([AsdResourceWindow]::PID($hwnd))
     try {
         if ($process.HasExited -or $process.Path -cne $ExpectedImage -or [AsdResourceWindow]::Bindings($hwnd) -ne 1) {
-            throw 'Measurement window lacks the original product owner binding.'
+            throw "Measurement window identity mismatch: alive=$(-not $process.HasExited) image=$($process.Path) expected=$ExpectedImage bindings=$([AsdResourceWindow]::Bindings($hwnd)) caption=$([AsdResourceWindow]::Caption($hwnd))"
         }
         $identity = [ordered]@{ hwnd = $hwnd.ToInt64().ToString(); process_id = $process.Id; creation_filetime = $process.StartTime.ToUniversalTime().ToFileTimeUtc().ToString(); executable_path = $process.Path }
         return [pscustomobject]@{ hwnd = $hwnd; process = $process; identity = $identity }
