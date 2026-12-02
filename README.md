@@ -1,5 +1,8 @@
 # Agent Session Desk
 
+main 另修复逻辑 Enter 的 associated text／键盘区映射，补 Windows 原始 Ctrl+V 的有界文本剪贴板粘贴，支持中文正文中的行内 Markdown 路径；均只完成[本地回归与交叉构建](docs/testing/results/2026-12-02-input-inline-regressions.md)，尚未部署或发布，真实 Agent／Windows 待验。
+
+
 main 新增**无需 Agent 主动上报的表单提醒**（未发布）：对当前已连接会话中光标附近稳定的 `Allow …? [y/N]` 等确认格式做有界推断，桌宠显示 WAIT?，待办标注“inferred; verify”。只导航、不代答、不保存正文；后台未打开 pane 与任意 Agent form 尚不保证识别。[支持边界／ADR](docs/adr/0086-bounded-inferred-terminal-forms.md) · [本地验证](docs/testing/results/2026-12-02-terminal-form-inference.md)。
 
 

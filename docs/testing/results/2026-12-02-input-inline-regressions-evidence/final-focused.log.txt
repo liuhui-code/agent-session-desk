@@ -1,0 +1,182 @@
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/已完成实现/测试；文档：C:\work\plan.md，请查看。
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/说明：docs/plan.md，后续再讨论。
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/See_[one](docs/one.md),_then_docs/two.md_now
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Example_[broken](docs/(old)plan.md),_then_docs/two.md_now
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Example_[broken](docs/(old)plan.md)
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work_space\plan.md
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work\draft，plan.md
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work_folder：plan.md
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Before_[notes](docs/plan.md)_after
+--- PASS: TestInlineProseReferencesHaveLocalBoundaries (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/已完成实现/测试；文档：C:\work\plan.md，请查看。 (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/说明：docs/plan.md，后续再讨论。 (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/See_[one](docs/one.md),_then_docs/two.md_now (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/Example_[broken](docs/(old)plan.md),_then_docs/two.md_now (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/Example_[broken](docs/(old)plan.md) (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work_space\plan.md (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work\draft，plan.md (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work_folder：plan.md (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/Before_[notes](docs/plan.md)_after (0.00s)
+=== RUN   TestMarkdownLinkAtTerminalCell
+=== RUN   TestMarkdownLinkAtTerminalCell/See_docs/plan.md_now
+=== RUN   TestMarkdownLinkAtTerminalCell/中文_`docs/设计.md`_已写好
+=== RUN   TestMarkdownLinkAtTerminalCell/Open_"C:\work_space\计划.md"_today
+=== RUN   TestMarkdownLinkAtTerminalCell/[设计文档](docs/设计.md)
+=== RUN   TestMarkdownLinkAtTerminalCell/[notes](<C:/work_space/notes.md>)
+=== RUN   TestMarkdownLinkAtTerminalCell/see_docs/test.md:12:3,_done
+=== RUN   TestMarkdownLinkAtTerminalCell/file:///C:/work%20space/notes.md#intro
+=== RUN   TestMarkdownLinkAtTerminalCell/not_document.txt_or_script.md.exe
+=== RUN   TestMarkdownLinkAtTerminalCell/中文_👩\u200d💻_`a.md`
+=== RUN   TestMarkdownLinkAtTerminalCell/See_C:\work_space\plan.md
+=== RUN   TestMarkdownLinkAtTerminalCell/[notes](docs/(old)plan.md)
+--- PASS: TestMarkdownLinkAtTerminalCell (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/See_docs/plan.md_now (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/中文_`docs/设计.md`_已写好 (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/Open_"C:\work_space\计划.md"_today (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/[设计文档](docs/设计.md) (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/[notes](<C:/work_space/notes.md>) (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/see_docs/test.md:12:3,_done (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/file:///C:/work%20space/notes.md#intro (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/not_document.txt_or_script.md.exe (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/中文_👩\u200d💻_`a.md` (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/See_C:\work_space\plan.md (0.00s)
+    --- PASS: TestMarkdownLinkAtTerminalCell/[notes](docs/(old)plan.md) (0.00s)
+=== RUN   TestMarkdownResolveLocalExistingFileOnly
+--- PASS: TestMarkdownResolveLocalExistingFileOnly (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/document	0.669s
+=== RUN   TestRawCtrlVUsesOneOrderedPasteBeforeEnter
+--- PASS: TestRawCtrlVUsesOneOrderedPasteBeforeEnter (0.00s)
+=== RUN   TestHostPasteDoesNotReadClipboardAndPreservesOnePayload
+--- PASS: TestHostPasteDoesNotReadClipboardAndPreservesOnePayload (0.00s)
+=== RUN   TestClipboardFailureIsLocalAndWriterKeepsFollowingInput
+--- PASS: TestClipboardFailureIsLocalAndWriterKeepsFollowingInput (0.00s)
+=== RUN   TestClipboardReadRespectsFocusRepeatAndBinding
+--- PASS: TestClipboardReadRespectsFocusRepeatAndBinding (0.00s)
+=== RUN   TestClipboardReadCancelledWithOriginalRunNeverPastesToNewRun
+--- PASS: TestClipboardReadCancelledWithOriginalRunNeverPastesToNewRun (0.00s)
+=== RUN   TestFailedClipboardReadStillDrainsPendingSessionSwitch
+--- PASS: TestFailedClipboardReadStillDrainsPendingSessionSwitch (0.00s)
+=== RUN   TestEnterHostShapesUseLogicalKeyOnce
+--- PASS: TestEnterHostShapesUseLogicalKeyOnce (0.00s)
+=== RUN   TestPureModifierDoesNotPoisonFollowingEnterStatus
+--- PASS: TestPureModifierDoesNotPoisonFollowingEnterStatus (0.00s)
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/alone
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/prose
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/markdown
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/quoted
+--- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce (0.06s)
+    --- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/alone (0.02s)
+    --- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/prose (0.02s)
+    --- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/markdown (0.02s)
+    --- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/quoted (0.02s)
+=== RUN   TestHostBracketedPasteDecoderToOriginalWireBeforeEnter
+--- PASS: TestHostBracketedPasteDecoderToOriginalWireBeforeEnter (0.00s)
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/interior_after_full_previous
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/quoted_left_after_full_previous
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/Markdown_after_full_previous
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/bare_continuation_unknown
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/bare_right_edge_unknown
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/quoted_right_edge_complete
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/Markdown_right_edge_complete
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/missing_quote_at_right
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/missing_closing_quote_inside_row
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/missing_opening_quote_inside_row
+=== RUN   TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/token_suffix_not_separate
+--- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/interior_after_full_previous (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/quoted_left_after_full_previous (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/Markdown_after_full_previous (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/bare_continuation_unknown (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/bare_right_edge_unknown (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/quoted_right_edge_complete (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/Markdown_right_edge_complete (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/missing_quote_at_right (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/missing_closing_quote_inside_row (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/missing_opening_quote_inside_row (0.00s)
+    --- PASS: TestMarkdownSingleRowBoundariesWithoutInventingWrapMetadata/token_suffix_not_separate (0.00s)
+=== RUN   TestMarkdownDisplayedUnicodeCellsAndRunBoundaries
+=== RUN   TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/H
+=== RUN   TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/M
+=== RUN   TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/N
+=== RUN   TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/O
+=== RUN   TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/P
+=== RUN   TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/S
+--- PASS: TestMarkdownDisplayedUnicodeCellsAndRunBoundaries (0.00s)
+    --- PASS: TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/H (0.00s)
+    --- PASS: TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/M (0.00s)
+    --- PASS: TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/N (0.00s)
+    --- PASS: TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/O (0.00s)
+    --- PASS: TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/P (0.00s)
+    --- PASS: TestMarkdownDisplayedUnicodeCellsAndRunBoundaries/S (0.00s)
+=== RUN   TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap
+=== RUN   TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap/osc8-pathB
+=== RUN   TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap/prefix-zwjE
+=== RUN   TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap/prefix-zwjC
+=== RUN   TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap/full-previous-hard-newlineI
+--- PASS: TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap (0.00s)
+    --- PASS: TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap/osc8-pathB (0.00s)
+    --- PASS: TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap/prefix-zwjE (0.00s)
+    --- PASS: TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap/prefix-zwjC (0.00s)
+    --- PASS: TestMarkdownFixedFramesRespectRenderedCellsAndUnknownPreviousWrap/full-previous-hard-newlineI (0.00s)
+=== RUN   TestMarkdownExplicitWideCellChoosesOriginalTarget
+=== RUN   TestMarkdownExplicitWideCellChoosesOriginalTarget/0
+=== RUN   TestMarkdownExplicitWideCellChoosesOriginalTarget/1
+=== RUN   TestMarkdownExplicitWideCellChoosesOriginalTarget/2
+=== RUN   TestMarkdownExplicitWideCellChoosesOriginalTarget/3
+--- PASS: TestMarkdownExplicitWideCellChoosesOriginalTarget (0.00s)
+    --- PASS: TestMarkdownExplicitWideCellChoosesOriginalTarget/0 (0.00s)
+    --- PASS: TestMarkdownExplicitWideCellChoosesOriginalTarget/1 (0.00s)
+    --- PASS: TestMarkdownExplicitWideCellChoosesOriginalTarget/2 (0.00s)
+    --- PASS: TestMarkdownExplicitWideCellChoosesOriginalTarget/3 (0.00s)
+=== RUN   TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries
+=== RUN   TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/program_mouse
+=== RUN   TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/copy_browsing
+=== RUN   TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/management
+=== RUN   TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/copy_search
+=== RUN   TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/hidden
+=== RUN   TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/plain_click
+=== RUN   TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/Ctrl_Alt
+=== RUN   TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/active_gesture
+--- PASS: TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries (0.00s)
+    --- PASS: TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/program_mouse (0.00s)
+    --- PASS: TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/copy_browsing (0.00s)
+    --- PASS: TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/management (0.00s)
+    --- PASS: TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/copy_search (0.00s)
+    --- PASS: TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/hidden (0.00s)
+    --- PASS: TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/plain_click (0.00s)
+    --- PASS: TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/Ctrl_Alt (0.00s)
+    --- PASS: TestMarkdownExplicitLinkPreservesInputAndFocusBoundaries/active_gesture (0.00s)
+=== RUN   TestMarkdownOnePendingOpenDoesNotSendOrDuplicateInput
+--- PASS: TestMarkdownOnePendingOpenDoesNotSendOrDuplicateInput (0.00s)
+=== RUN   TestMarkdownFullWidthBorderOpensCompleteInteriorPath
+--- PASS: TestMarkdownFullWidthBorderOpensCompleteInteriorPath (0.00s)
+=== RUN   TestMarkdownOSC8FrameOpensTargetNotLabel
+--- PASS: TestMarkdownOSC8FrameOpensTargetNotLabel (0.00s)
+=== RUN   TestMarkdownSnapshotOwnsAndChargesLinkMetadata
+--- PASS: TestMarkdownSnapshotOwnsAndChargesLinkMetadata (0.00s)
+=== RUN   TestMarkdownCopyProjectionRejectsUnrepresentableNativeRunWidths
+--- PASS: TestMarkdownCopyProjectionRejectsUnrepresentableNativeRunWidths (0.00s)
+=== RUN   TestMarkdownLateResolutionDoesNotOpenAfterCopyPageChanges
+--- PASS: TestMarkdownLateResolutionDoesNotOpenAfterCopyPageChanges (0.00s)
+=== RUN   TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename
+=== RUN   TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename/#00
+=== RUN   TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename/https://example.invalid/plan.md
+=== RUN   TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename/file://server/share/plan.md
+=== RUN   TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename/file:///synthetic/program.exe
+--- PASS: TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename (0.00s)
+    --- PASS: TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename/#00 (0.00s)
+    --- PASS: TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename/https://example.invalid/plan.md (0.00s)
+    --- PASS: TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename/file://server/share/plan.md (0.00s)
+    --- PASS: TestMarkdownExplicitInvalidTargetNeverFallsBackToVisibleFilename/file:///synthetic/program.exe (0.00s)
+=== RUN   TestMarkdownCtrlClickOpensOriginalFileWithoutTerminalInput
+--- PASS: TestMarkdownCtrlClickOpensOriginalFileWithoutTerminalInput (0.00s)
+=== RUN   TestMarkdownLateResolutionDoesNotOpenAfterSessionSwitch
+--- PASS: TestMarkdownLateResolutionDoesNotOpenAfterSessionSwitch (0.00s)
+=== RUN   TestClipboardOldCompletionCannotReleaseANewerRequestInSameView
+--- PASS: TestClipboardOldCompletionCannotReleaseANewerRequestInSameView (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	0.886s

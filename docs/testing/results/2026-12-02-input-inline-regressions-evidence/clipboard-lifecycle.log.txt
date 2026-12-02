@@ -1,0 +1,22 @@
+=== RUN   TestRawCtrlVUsesOneOrderedPasteBeforeEnter
+--- PASS: TestRawCtrlVUsesOneOrderedPasteBeforeEnter (0.00s)
+=== RUN   TestHostPasteDoesNotReadClipboardAndPreservesOnePayload
+--- PASS: TestHostPasteDoesNotReadClipboardAndPreservesOnePayload (0.00s)
+=== RUN   TestClipboardFailureIsLocalAndWriterKeepsFollowingInput
+--- PASS: TestClipboardFailureIsLocalAndWriterKeepsFollowingInput (0.00s)
+=== RUN   TestClipboardReadRespectsFocusRepeatAndBinding
+--- PASS: TestClipboardReadRespectsFocusRepeatAndBinding (0.00s)
+=== RUN   TestClipboardReadCancelledWithOriginalRunNeverPastesToNewRun
+--- PASS: TestClipboardReadCancelledWithOriginalRunNeverPastesToNewRun (0.00s)
+=== RUN   TestEnterHostShapesUseLogicalKeyOnce
+--- PASS: TestEnterHostShapesUseLogicalKeyOnce (0.00s)
+=== RUN   TestPureModifierDoesNotPoisonFollowingEnterStatus
+--- PASS: TestPureModifierDoesNotPoisonFollowingEnterStatus (0.00s)
+=== RUN   TestClipboardOldCompletionCannotReleaseANewerRequestInSameView
+--- PASS: TestClipboardOldCompletionCannotReleaseANewerRequestInSameView (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	2.419s
+=== RUN   TestBoundedUnicodeClipboardDecode
+--- PASS: TestBoundedUnicodeClipboardDecode (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/hostclipboard	1.614s

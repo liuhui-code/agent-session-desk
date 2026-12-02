@@ -142,3 +142,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0085](0085-release-gate-probes-and-initialization-contention.md) | 真实测量宿主与 Open／Save 竞争分界 | 已接受 | 不放松窗口身份、锁预算或原资源标准；最终同提交全门禁与 Alpha 4 附件核验通过，实体 Windows／长期范围保持开放 |
 
 | [0086](0086-bounded-inferred-terminal-forms.md) | 工作台主动观察有界终端表单、推断来源与可信事件分离 | 已接受／最小实现 | 当前 pane 采样、WAIT?、内存生命周期；本地证据与 Windows 待验分列 |
+
+| [0087](0087-host-paste-logical-controls-and-inline-documents.md) | Windows 粘贴的有序读取、逻辑控制键与局部行内文档 | 已接受／本地实现 | 独立宿主/后端粘贴、单次编码与同 Run；Windows/真实 Agent 待验 |

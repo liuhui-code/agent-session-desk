@@ -49,7 +49,7 @@ func (s *keyboardWireService) OpenTerminal(ctx context.Context, v session.Sessio
 			if err != nil {
 				return
 			}
-			if strings.HasPrefix(line, "send-keys ") || strings.HasPrefix(line, "send-key ") {
+			if strings.HasPrefix(line, "send-keys ") || strings.HasPrefix(line, "send-key ") || strings.HasPrefix(line, "send-paste ") {
 				select {
 				case s.lines <- line:
 				case <-ctx.Done():

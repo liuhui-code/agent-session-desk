@@ -322,8 +322,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if w.pending > 0 {
 			w.pending--
 		}
-		if msg.err != nil {
-			m.failWorkspace(msg.err)
+		if msg.err != nil && m.failWorkspaceInput(msg.err) {
 			return nil, true
 		}
 		if w.pending == 0 && w.transition >= workspaceHistory {

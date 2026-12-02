@@ -1,0 +1,14 @@
+=== RUN   TestHostEnterAndPasteDecoderCharacterization
+    input_regression_diagnostic_test.go:21: hex=0d code=13 base=0 mod=0 text="" logical="Enter" plan={Text: Name:Enter SingleKey:false} err=<nil>
+    input_regression_diagnostic_test.go:21: hex=0a code=106 base=0 mod=4 text="" logical="j" plan={Text: Name:C-j SingleKey:false} err=<nil>
+    input_regression_diagnostic_test.go:21: hex=1b5b31333b32383b31333b313b303b315f code=13 base=13 mod=0 text="" logical="Enter" plan={Text: Name:Enter SingleKey:false} err=<nil>
+    input_regression_diagnostic_test.go:21: hex=1b5b31333b32383b31333b313b3235363b315f code=13 base=13 mod=0 text="" logical="Enter" plan={Text: Name:Enter SingleKey:false} err=<nil>
+    input_regression_diagnostic_test.go:21: hex=1b5b31333b32383b31333b313b3132383b315f code=13 base=13 mod=64 text="" logical="Enter" plan={Text: Name:Enter SingleKey:false} err=<nil>
+    input_regression_diagnostic_test.go:21: hex=1b5b353734313475 code=1114126 base=0 mod=0 text="" logical="" plan={Text: Name: SingleKey:false} err=key combination unsupported; not sent
+    input_regression_diagnostic_test.go:21: hex=1b5b31333b313b313375 code=13 base=0 mod=0 text="\r" logical="Enter" plan={Text: Name: SingleKey:false} err=key combination unsupported; not sent
+    input_regression_diagnostic_test.go:21: hex=1b5b31333b313a323b313375 code=13 base=0 mod=0 text="\r" logical="Enter" plan={Text: Name: SingleKey:false} err=key combination unsupported; not sent
+    input_regression_diagnostic_test.go:21: hex=1b5b31373b32393b303b313b383b315f code=1114240 base=1114240 mod=4 text="" logical="" plan={Text: Name: SingleKey:false} err=key combination unsupported; not sent
+    input_regression_diagnostic_test.go:21: hex=1b5b38363b34373b32323b313b383b315f code=118 base=118 mod=4 text="" logical="v" plan={Text: Name:C-v SingleKey:false} err=<nil>
+--- PASS: TestHostEnterAndPasteDecoderCharacterization (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	1.100s

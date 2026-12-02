@@ -1,0 +1,20 @@
+warning: type `PasteRoute` is more private than the item `choose_paste_route`
+  --> /private/tmp/asd-paste-probe-final-20261202/probe.rs:9:1
+   |
+ 9 | / pub fn choose_paste_route(
+10 | |     bracket: bool,
+11 | |     build: Option<u32>,
+12 | |     child_reads_vt_bytes: bool,
+13 | |     forced: Option<bool>,
+14 | |     supplied_host: bool,
+15 | | ) -> PasteRoute {
+   | |_______________^ function `choose_paste_route` is reachable at visibility `pub`
+   |
+note: but type `PasteRoute` is only usable at visibility `pub(crate)`
+  --> /private/tmp/asd-paste-probe-final-20261202/probe.rs:7:31
+   |
+ 7 | #[derive(Debug,PartialEq,Eq)] enum PasteRoute { Pipe, Inject }
+   |                               ^^^^^^^^^^^^^^^
+   = note: `#[warn(private_interfaces)]` on by default
+
+warning: 1 warning emitted

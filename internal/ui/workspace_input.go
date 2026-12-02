@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	tea "charm.land/bubbletea/v2"
@@ -11,6 +12,7 @@ import (
 const workspaceInputCapacity = 64 // defensive input bound, not an agent queue
 
 type workspaceInput struct {
+	clipboard        func(context.Context) (string, error)
 	motion           *copyMotionSlot
 	kind, text       string
 	key              terminal.KeyEvent
@@ -40,7 +42,7 @@ func (m *Model) queueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 		m.status = "Terminal input exceeds byte limit; not sent"
 		return nil, false
 	}
-	if (w.busy || w.transition == workspaceSwitch) && (action.kind == "text" || action.kind == "key" || action.kind == "key-event" || action.kind == "paste") {
+	if (w.busy || w.transition == workspaceSwitch) && terminalInputKind(action.kind) {
 		if len(w.buffered) >= workspaceInputCapacity {
 			m.status = "Connecting input buffer full; input not sent"
 			return nil, false
@@ -60,6 +62,9 @@ func (m *Model) queueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 	}
 	select {
 	case w.inputs <- action:
+		if terminalInputKind(action.kind) && (m.status == errClipboardPaste.Error() || m.status == "Key combination unsupported; not sent") {
+			m.status = ""
+		}
 		w.pending++
 	default:
 		m.status = "Terminal input queue full; input not sent"
@@ -99,6 +104,8 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 					err = conn.SendKeyEvent(ctx, action.key)
 				case "paste":
 					err = conn.Paste(ctx, action.text)
+				case "clipboard-paste":
+					err = writeClipboardPaste(ctx, conn, action.clipboard)
 				case "resize":
 					err = conn.Resize(ctx, action.width, action.height)
 				case "refresh":
@@ -135,7 +142,7 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 					err = fmt.Errorf("Unknown terminal input type")
 				}
 				action.reply <- err
-				if err != nil {
+				if err != nil && !errors.Is(err, errClipboardPaste) {
 					return
 				}
 			}
@@ -144,6 +151,15 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 }
 
 func (m *Model) workspaceTerminalKey(msg tea.KeyPressMsg) tea.Cmd {
+	if pureModifier(msg) {
+		return nil
+	}
+	if clipboardShortcut(msg) && m.readClipboard != nil {
+		if msg.IsRepeat {
+			return nil
+		}
+		return m.workspaceWrite(workspaceInput{kind: "clipboard-paste", clipboard: m.readClipboard})
+	}
 	if len(msg.Text) > terminal.MaxInputBytes {
 		m.status = "Terminal input exceeds byte limit; not sent"
 		return nil
@@ -154,4 +170,12 @@ func (m *Model) workspaceTerminalKey(msg tea.KeyPressMsg) tea.Cmd {
 		return nil
 	}
 	return m.workspaceWrite(workspaceInput{kind: "key-event", key: event})
+}
+
+func terminalInputKind(kind string) bool {
+	switch kind {
+	case "text", "key", "key-event", "paste", "clipboard-paste":
+		return true
+	}
+	return false
 }

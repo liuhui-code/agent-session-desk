@@ -1,5 +1,8 @@
 # 终端键盘合同与兼容矩阵
 
+2026-12-02 main 未发布补充（[ADR-0087](adr/0087-host-paste-logical-controls-and-inline-documents.md)）：已知逻辑控制键的规范 associated C0 text 不再作为普通正文拒绝，keypad Enter 可降为 Enter；独立修饰键不发错误提示。Windows 收到原始 Ctrl+V 时只读有界文本剪贴板，经原 FIFO 粘贴；宿主 PasteMsg 不再读剪贴板、不重复、不追加 Enter。普通 CR 与合成 Win32 Enter 原本已通过，不能据此断言用户现场高概率失败的实际事件形态。详细[验证与边界](testing/results/2026-12-02-input-inline-regressions.md)。
+
+
 2026-12-01 开发代码，尚未发布。决定见 [ADR-0082](adr/0082-typed-terminal-keyboard-routing.md)，实现／测试及具体待验见[实际报告](testing/results/2026-12-01-typed-terminal-keyboard.md)。普通 Ctrl+C 在用户 Windows Agent 中失效的根因仍未确认。
 
 ## 输入与消费者

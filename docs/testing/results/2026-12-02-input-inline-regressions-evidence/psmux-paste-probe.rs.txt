@@ -1,0 +1,111 @@
+// Selected psmux functions Copyright (c) 2025 Godwin Sam Josh. MIT; see third_party/psmux/LICENSE.
+// Extracted psmux functions: MIT; third_party/psmux/LICENSE.
+#![allow(dead_code)]
+
+const PASTE_SLICE: usize = 64*1024;
+const PASTE_PIPE_BRACKET_MIN_BUILD: u32 = 22523;
+
+#[derive(Debug,PartialEq,Eq)] enum PasteRoute { Pipe, Inject }
+
+pub fn choose_paste_route(
+    bracket: bool,
+    build: Option<u32>,
+    child_reads_vt_bytes: bool,
+    forced: Option<bool>,
+    supplied_host: bool,
+) -> PasteRoute {
+    if !bracket {
+        return PasteRoute::Pipe;
+    }
+    if forced == Some(false) {
+        return PasteRoute::Pipe;
+    }
+    if !child_reads_vt_bytes {
+        return PasteRoute::Pipe;
+    }
+    if forced == Some(true) {
+        return PasteRoute::Inject;
+    }
+    if supplied_host {
+        return PasteRoute::Pipe;
+    }
+    match build {
+        Some(b) if b < PASTE_PIPE_BRACKET_MIN_BUILD => PasteRoute::Inject,
+        _ => PasteRoute::Pipe,
+    }
+}
+fn write_paste_parts(writer: &mut dyn std::io::Write, open: &[u8], text: &[u8], close: &[u8], normalize: bool) -> bool {
+    // Append to the slice, handing each full slice to the writer.  False once
+    // a write fails, which means the pane writer thread is gone (the pane is
+    // closing) and the rest of the paste has nowhere to go.
+    fn push(writer: &mut dyn std::io::Write, slice: &mut Vec<u8>, mut bytes: &[u8]) -> bool {
+        while !bytes.is_empty() {
+            let take = (PASTE_SLICE - slice.len()).min(bytes.len());
+            slice.extend_from_slice(&bytes[..take]);
+            bytes = &bytes[take..];
+            if slice.len() >= PASTE_SLICE {
+                let ok = writer.write_all(slice).is_ok();
+                slice.clear();
+                if !ok { return false; }
+            }
+        }
+        true
+    }
+    let mut slice: Vec<u8> = Vec::with_capacity(PASTE_SLICE.min(open.len() + text.len() + close.len()));
+    if !push(writer, &mut slice, open) { return false; }
+    if !normalize {
+        if !push(writer, &mut slice, text) { return false; }
+    } else {
+        // Normalize line endings to CR for ConPTY.  Clipboard text may arrive
+        // with LF (\n) or CRLF (\r\n), but ConPTY's input parser expects CR
+        // (\r) for Enter.  Bare LF is misinterpreted by PSReadLine, causing
+        // multi-line pastes to appear in reverse order.  Runs over the whole
+        // input, so a CRLF pair is one line break wherever the slices fall.
+        let mut i = 0;
+        let mut run = 0; // start of the current run of bytes copied as is
+        while i < text.len() {
+            let b = text[i];
+            if b == b'\n' || (b == b'\r' && text.get(i + 1) == Some(&b'\n')) {
+                if !push(writer, &mut slice, &text[run..i]) || !push(writer, &mut slice, b"\r") { return false; }
+                i += if b == b'\r' { 2 } else { 1 };
+                run = i;
+            } else {
+                i += 1;
+            }
+        }
+        if !push(writer, &mut slice, &text[run..]) { return false; }
+    }
+    if !push(writer, &mut slice, close) { return false; }
+    if !slice.is_empty() && writer.write_all(&slice).is_err() {
+        return false;
+    }
+    let _ = writer.flush();
+    true
+}
+
+#[test] fn paste_mode_and_normalization() {
+ for bracket in [false,true] { for normalize in [false,true] {
+  let mut out = Vec::new();
+  let (open,close):(&[u8],&[u8]) = if bracket {(b"\x1b[200~",b"\x1b[201~")} else {(b"",b"")};
+  let input="中文\r\nline\nnext\tend".as_bytes();
+  assert!(write_paste_parts(&mut out,open,input,close,normalize));
+  let mut want=open.to_vec();
+  want.extend_from_slice(if normalize {"中文\rline\rnext\tend".as_bytes()} else {input});
+  want.extend_from_slice(close);
+  assert_eq!(out,want); // Exactly one bracket pair, no appended Enter.
+ }}
+}
+#[test] fn paste_routes() {
+ for bracket in [false,true] { for build in [None,Some(19045),Some(26100)] {
+ for vt in [false,true] {for forced in [None,Some(false),Some(true)] {for supplied in [false,true] {
+  let got=choose_paste_route(bracket,build,vt,forced,supplied);
+  let inject=bracket&&vt&&forced!=Some(false)&&(forced==Some(true)||(!supplied&&build==Some(19045)));
+  assert_eq!(got,if inject {PasteRoute::Inject} else {PasteRoute::Pipe});
+ }}}}}
+}
+#[test] fn large_crlf_crosses_slice_without_duplicate_or_missing_bytes() {
+ let input="x".repeat(PASTE_SLICE-1)+"\r\n中文";
+ let mut out=Vec::new();
+ assert!(write_paste_parts(&mut out,b"\x1b[200~",input.as_bytes(),b"\x1b[201~",true));
+ assert_eq!(out,[b"\x1b[200~".as_slice(),"x".repeat(PASTE_SLICE-1).as_bytes(),"\r中文".as_bytes(),b"\x1b[201~".as_slice()].concat());
+}

@@ -1,0 +1,8 @@
+--- FAIL: TestInlineProseReferencesHaveLocalBoundaries (0.00s)
+    --- FAIL: TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work\draft，plan.md (0.00s)
+        inline_regression_test.go:23: got "plan.md"/true want ""
+    --- FAIL: TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work_folder：plan.md (0.00s)
+        inline_regression_test.go:23: got "plan.md"/true want ""
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/document	1.594s
+FAIL

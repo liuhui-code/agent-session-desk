@@ -30,7 +30,7 @@ func workspaceKeyEvent(key tea.Key) terminal.KeyEvent {
 		e.Mod |= terminal.KeyOtherModifier
 	}
 	names := map[rune]string{
-		tea.KeyEnter: "Enter", tea.KeyTab: "Tab", tea.KeySpace: "Space", tea.KeyBackspace: "BSpace", tea.KeyEscape: "Escape",
+		tea.KeyEnter: "Enter", tea.KeyKpEnter: "Enter", tea.KeyTab: "Tab", tea.KeySpace: "Space", tea.KeyBackspace: "BSpace", tea.KeyEscape: "Escape",
 		tea.KeyLeft: "Left", tea.KeyRight: "Right", tea.KeyUp: "Up", tea.KeyDown: "Down",
 		tea.KeyHome: "Home", tea.KeyEnd: "End", tea.KeyPgUp: "PPage", tea.KeyPgDown: "NPage",
 		tea.KeyDelete: "DC", tea.KeyInsert: "IC",

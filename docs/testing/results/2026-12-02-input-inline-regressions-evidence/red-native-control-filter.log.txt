@@ -1,0 +1,5 @@
+--- FAIL: TestNativeClipboardUsesHostControlFiltering (0.00s)
+    text_test.go:28: unsafe clipboard control or newline changed: "a\x03\x1bb\x7f\u0085\t\r\nc" <nil>
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/hostclipboard	1.188s
+FAIL

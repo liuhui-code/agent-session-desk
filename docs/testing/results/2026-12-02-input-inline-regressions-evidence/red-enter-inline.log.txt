@@ -1,0 +1,33 @@
+=== RUN   TestEnterHostShapesUseLogicalKeyOnce
+    enter_regression_test.go:19: host 1b5b31333b313b313375: Key combination unsupported; not sent
+--- FAIL: TestEnterHostShapesUseLogicalKeyOnce (0.00s)
+=== RUN   TestPureModifierDoesNotPoisonFollowingEnterStatus
+    enter_regression_test.go:37: modifier reported as rejected combination
+--- FAIL: TestPureModifierDoesNotPoisonFollowingEnterStatus (0.00s)
+=== RUN   TestNamedSpecialAssociatedTextCannotInjectPayload
+--- PASS: TestNamedSpecialAssociatedTextCannotInjectPayload (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	3.269s
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/已完成实现/测试；文档：C:\work\plan.md，请查看。
+    inline_regression_test.go:21: got ""/false want "C:\\work\\plan.md"
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/说明：docs/plan.md，后续再讨论。
+    inline_regression_test.go:21: got ""/false want "docs/plan.md"
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/See_[one](docs/one.md),_then_docs/two.md_now
+    inline_regression_test.go:21: got ""/false want "docs/two.md"
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Example_[broken](docs/(old)plan.md),_then_docs/two.md_now
+    inline_regression_test.go:21: got ""/false want "docs/two.md"
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Example_[broken](docs/(old)plan.md)
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work_space\plan.md
+=== RUN   TestInlineProseReferencesHaveLocalBoundaries/Before_[notes](docs/plan.md)_after
+--- FAIL: TestInlineProseReferencesHaveLocalBoundaries (0.00s)
+    --- FAIL: TestInlineProseReferencesHaveLocalBoundaries/已完成实现/测试；文档：C:\work\plan.md，请查看。 (0.00s)
+    --- FAIL: TestInlineProseReferencesHaveLocalBoundaries/说明：docs/plan.md，后续再讨论。 (0.00s)
+    --- FAIL: TestInlineProseReferencesHaveLocalBoundaries/See_[one](docs/one.md),_then_docs/two.md_now (0.00s)
+    --- FAIL: TestInlineProseReferencesHaveLocalBoundaries/Example_[broken](docs/(old)plan.md),_then_docs/two.md_now (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/Example_[broken](docs/(old)plan.md) (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/Open_C:\work_space\plan.md (0.00s)
+    --- PASS: TestInlineProseReferencesHaveLocalBoundaries/Before_[notes](docs/plan.md)_after (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/document	1.757s
+FAIL

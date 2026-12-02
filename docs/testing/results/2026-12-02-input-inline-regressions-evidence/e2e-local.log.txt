@@ -1,0 +1,14 @@
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/alone
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/prose
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/markdown
+=== RUN   TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/quoted
+--- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce (0.06s)
+    --- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/alone (0.02s)
+    --- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/prose (0.02s)
+    --- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/markdown (0.01s)
+    --- PASS: TestRealCLIOutputInlineAndStandaloneResolveAndOpenOnce/quoted (0.02s)
+=== RUN   TestHostBracketedPasteDecoderToOriginalWireBeforeEnter
+--- PASS: TestHostBracketedPasteDecoderToOriginalWireBeforeEnter (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	0.840s

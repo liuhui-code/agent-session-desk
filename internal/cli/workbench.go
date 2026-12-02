@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"github.com/liuhui-code/agent-session-desk/internal/diagnostics"
+	"github.com/liuhui-code/agent-session-desk/internal/hostclipboard"
 	"github.com/liuhui-code/agent-session-desk/internal/hotkey"
 	"github.com/liuhui-code/agent-session-desk/internal/keybindings"
 	"github.com/liuhui-code/agent-session-desk/internal/release"
@@ -36,6 +37,7 @@ func runWorkbench(ctx context.Context, service *manager.Manager, info backend.In
 	}
 	settings = withRecoveryControls(settings, service, options, stateDir)
 	settings.Keybindings = keys
+	settings.ReadClipboard = hostclipboard.Reader()
 	settings.AttentionFocus = focus
 	settings.OpenDocument = document.Open
 	if documentApp == "system-notepad" {

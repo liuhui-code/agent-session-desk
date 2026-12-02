@@ -60,16 +60,21 @@ func referenceAt(text string, hit func(int, int) bool) (Reference, bool) {
 			return Reference{ref, m[0], m[1], true}, markdownReference.MatchString(ref)
 		}
 	}
-	// Complex Markdown or an unquoted path containing spaces is ambiguous.
-	// Refuse to reinterpret a suffix as a different relative filename.
-	if strings.Contains(text, "](") {
-		return Reference{}, false
-	}
+	// Protect local Markdown syntax and unquoted paths containing spaces.
+	// An unrelated link elsewhere must not invalidate this independent target.
+	protected := protectedSyntax(text)
 	uncertainPrefix := false
-	boundary := func(r rune) bool { return unicode.IsSpace(r) || strings.ContainsRune("`\"'()[]{}<>", r) }
+	boundary := func(r rune) bool {
+		return unicode.IsSpace(r) || proseSeparator(r) || strings.ContainsRune("`\"'()[]{}<>", r)
+	}
 	for offset := 0; offset < len(text); {
 		r, size := utf8.DecodeRuneInString(text[offset:])
 		if boundary(r) {
+			// Only an explicit clause separator can end an ambiguous path prefix.
+			// Commas/colons inside a path must not turn its suffix into another file.
+			if proseSeparator(r) && (!uncertainPrefix || r == '；') {
+				uncertainPrefix = false
+			}
 			offset += size
 			continue
 		}
@@ -82,6 +87,16 @@ func referenceAt(text string, hit func(int, int) bool) (Reference, bool) {
 			offset += size
 		}
 		end := offset
+		covered := false
+		for _, masked := range protected[start:end] {
+			if masked {
+				covered = true
+				break
+			}
+		}
+		if covered {
+			continue
+		}
 		ref := strings.TrimRight(text[start:end], ",;.!?")
 		end = start + len(ref)
 		isLink := markdownReference.MatchString(ref)
@@ -94,6 +109,9 @@ func referenceAt(text string, hit func(int, int) bool) (Reference, bool) {
 		if !isLink && strings.ContainsAny(ref, `/\`) {
 			uncertainPrefix = true
 		}
+		if end < offset {
+			uncertainPrefix = false
+		} // Completed prose sentence/token.
 	}
 	return Reference{}, false
 }

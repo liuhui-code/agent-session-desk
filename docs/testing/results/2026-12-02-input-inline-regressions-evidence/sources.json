@@ -1,0 +1,121 @@
+{
+  "baselines": {
+    "827b42a": {
+      "internal/terminal/keyboard.go": "4f536ed027fe8eac4560124f9c88f6e9c622528719701c28b82b2a6af0c9e48b",
+      "internal/ui/workspace_input.go": "5f5eec11bb3fff8235d557c5b2453c2cbcff9d33294bf421c663f4f24ddb722b",
+      "internal/ui/workspace_keyboard.go": "337fcd8133e4690dc65132013a2c429d142937a4b7ef5a01e4eb7387a9433fb0",
+      "internal/document/links.go": "d8956fea5c92533acb45500bc31c713daf2e87250a5b65cdd74593db7a9901a5",
+      "internal/ui/workspace_document.go": "ff0a52eac372fd772537c9f5c913b482421b837b2d5c9107b9ecffb9f71d7eca",
+      "internal/ui/workspace_document_reference.go": "e5cd2add194b0d535384e642d8ca671201685444bdcd190188de203ac41afb2a",
+      "tools/release/terminal_profile.py": "2608ddef60d6af66c073a378960fa2c30f3422f7451887bf5aafc9e92ab3908f"
+    },
+    "6bf3fc3": {
+      "internal/terminal/keyboard.go": "4f536ed027fe8eac4560124f9c88f6e9c622528719701c28b82b2a6af0c9e48b",
+      "internal/ui/workspace_input.go": "5f5eec11bb3fff8235d557c5b2453c2cbcff9d33294bf421c663f4f24ddb722b",
+      "internal/ui/workspace_keyboard.go": "337fcd8133e4690dc65132013a2c429d142937a4b7ef5a01e4eb7387a9433fb0",
+      "internal/document/links.go": "d8956fea5c92533acb45500bc31c713daf2e87250a5b65cdd74593db7a9901a5",
+      "internal/ui/workspace_document.go": "ff0a52eac372fd772537c9f5c913b482421b837b2d5c9107b9ecffb9f71d7eca",
+      "internal/ui/workspace_document_reference.go": "e5cd2add194b0d535384e642d8ca671201685444bdcd190188de203ac41afb2a",
+      "tools/release/terminal_profile.py": "2608ddef60d6af66c073a378960fa2c30f3422f7451887bf5aafc9e92ab3908f"
+    }
+  },
+  "implementation": {
+    "internal/cli/workbench.go": {
+      "sha256": "8ce7332e6a44c4903520d522ce5e86267e61114b9109994190c6aeb01c65ccfe",
+      "lines": 99
+    },
+    "internal/document/inline_regression_test.go": {
+      "sha256": "ee3709e9349cfbedb6a1a4e9ac3536de8b8a774c3791624027f672f44cb0e9f1",
+      "lines": 27
+    },
+    "internal/document/links.go": {
+      "sha256": "bc3974142b4953ef4683c07bc342cf741ca7af3800fbed039fff6809991c8306",
+      "lines": 117
+    },
+    "internal/document/syntax.go": {
+      "sha256": "2c30fe2b57c8ad335ea9de781b0e151c162ea3ad454c90ec548162161f2a7a94",
+      "lines": 55
+    },
+    "internal/hostclipboard/read_other.go": {
+      "sha256": "2129f1599a97e27dc691d6fe52415b4c2d76fcb3174f1219829ec9bf7909e91c",
+      "lines": 8
+    },
+    "internal/hostclipboard/read_windows.go": {
+      "sha256": "123aeb5bb8fb3cfb1395494eb4794f509d3501ecb6506826a49016e559415c4d",
+      "lines": 69
+    },
+    "internal/hostclipboard/text.go": {
+      "sha256": "d64526ce67fa38ad7fa5f564c1c94f908e754d6bb4d7867bb70b7ca0d3318585",
+      "lines": 52
+    },
+    "internal/hostclipboard/text_test.go": {
+      "sha256": "024419317301b1774d397997f55cff8df900df0d5e53131a70cf7c2bf7566000",
+      "lines": 30
+    },
+    "internal/terminal/key_text.go": {
+      "sha256": "9c146dfa9ae9d05cc23fbd4acf2a4ad931c7c2cc5208f7c9a8ce1b3ebc6ba7b1",
+      "lines": 17
+    },
+    "internal/terminal/keyboard.go": {
+      "sha256": "aa061dd3bf73c858d3ed9f40c3df69afa6a4b8069c642c1861a439892c3b38f3",
+      "lines": 170
+    },
+    "internal/ui/clipboard_paste_regression_test.go": {
+      "sha256": "6198a77fed580a0b22d5fe2316e677675806e6b69c3bc44817dac5d5dec824a4",
+      "lines": 130
+    },
+    "internal/ui/enter_regression_test.go": {
+      "sha256": "2d092e33293050015946dfc722f12901b1a644534cd5be516ec419c93c12f865",
+      "lines": 49
+    },
+    "internal/ui/inline_document_process_test.go": {
+      "sha256": "d797286995e4926b2b509e604ac800befeada54ff1479ddc0d886f8c7d945685",
+      "lines": 137
+    },
+    "internal/ui/input_regression_diagnostic_test.go": {
+      "sha256": "13facc68b92067c020f2a791fcc8629d2713956a695b2bd5c9caafef2af15cd1",
+      "lines": 23
+    },
+    "internal/ui/model.go": {
+      "sha256": "dcd2eeed0374660bfe46a098b1c9ea073932b68106e8ae136909cd91573ad3ef",
+      "lines": 487
+    },
+    "internal/ui/paste_wire_regression_test.go": {
+      "sha256": "12b5a9a48736365b52b73c71b7759a5be60fa5d8aac0a22db10c5c3342f1e483",
+      "lines": 66
+    },
+    "internal/ui/sidebar_settings.go": {
+      "sha256": "1aad0234c018ff84e2b21429c4b4a42df500a7f9e613c3fd30a2bdf69015a15c",
+      "lines": 219
+    },
+    "internal/ui/workspace.go": {
+      "sha256": "9a62bca7b553f0a7543174d6e0d0746e131c9b54f8761f8ba5d8cf7a345bcc3d",
+      "lines": 496
+    },
+    "internal/ui/workspace_backtab_test.go": {
+      "sha256": "58b1cc7835aef5a55615ff638f3a8e69061e9d9e642e5071539a8cef088459ac",
+      "lines": 132
+    },
+    "internal/ui/workspace_clipboard_paste.go": {
+      "sha256": "a325f299d20c6975e224c17eb8060990a3f31fd41deb554e65970da7007ad347",
+      "lines": 56
+    },
+    "internal/ui/workspace_input.go": {
+      "sha256": "2f7a951edab6aa85ba1edc1bd920964c927a9060500bb425ff158d9396212dc1",
+      "lines": 181
+    },
+    "internal/ui/workspace_keyboard.go": {
+      "sha256": "df1e66d79a3f611ec3587a563f2ee3d7b64dcee73b1066b6b892131e821b0900",
+      "lines": 46
+    },
+    "tools/experiments/keyboard-routing/probe_paste.py": {
+      "sha256": "ab33d5542a6cdfaeb8dd9c992262b7472395106f19d3a7f71417d855f96ee966",
+      "lines": 70
+    }
+  },
+  "upstream": {
+    "wezterm_commit": "5046fc225992db6ba2ef8812743fadfdfe4b184a",
+    "wt_commit": "f88b209f1e57e1d8ca35977260c3cddacccaeb31",
+    "psmux_input_sha256": "34590d90d373831716a9b6d37b8f04dc25587f022f5fd2823ec8948b53602ecd"
+  }
+}

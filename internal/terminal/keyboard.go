@@ -64,6 +64,14 @@ func EncodeKey(e KeyEvent) (KeyEncoding, error) {
 	if mods & ^(KeyShift|KeyAlt|KeyCtrl) != 0 {
 		return KeyEncoding{}, ErrUnsupportedKey
 	}
+	if e.Text != "" {
+		if special, valid := controlKeyText(e.Key, e.Text); special {
+			if !valid {
+				return KeyEncoding{}, ErrUnsupportedKey
+			}
+			e.Text = "" // Keep the original KeyEvent intact; only this encoding copy changes.
+		}
+	}
 	if e.Text != "" && mods&(KeyCtrl|KeyAlt) == 0 {
 		for _, r := range e.Text {
 			if unicode.IsControl(r) {

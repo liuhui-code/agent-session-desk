@@ -1,0 +1,6 @@
+=== RUN   TestRawCtrlVUsesOneOrderedPasteBeforeEnter
+    clipboard_paste_regression_test.go:34: reads=0 writes=["key:C-v" "key:Enter"]
+--- FAIL: TestRawCtrlVUsesOneOrderedPasteBeforeEnter (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.825s
+FAIL

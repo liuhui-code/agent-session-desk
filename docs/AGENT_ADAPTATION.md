@@ -20,6 +20,7 @@
 | 最近会话 | Alt+P | `internal/ui/recent.go` | 最多16个成功连接视图；跳过已关视图；不改变行序 |
 | 项目工作区 | 管理 W；workspace NAME | [用法](WORKSPACES.md)；`config/workspace.go` | W为default；最多8模板，串行开新Run；重复执行会再开 |
 | 跨会话范围读取 | read --start-line S --end-line E SESSION_ID | [CLI 合同](AGENT_API.md#22-读取来源read)；[ADR-0076](adr/0076-bounded-screen-range-read.md) | 双端包含、屏幕顶部为零、负数历史；最多 2000 行／64 KiB，非增量游标 |
+| Windows 粘贴输入 | 宿主 PasteMsg；原始 Ctrl+V 回退 | `hostclipboard`、`ui/workspace_clipboard_paste.go`；[ADR-0087](adr/0087-host-paste-logical-controls-and-inline-documents.md) | 只读 CF_UNICODETEXT ≤64KiB；原 FIFO、取消不串 Run、不追加 Enter；native 读取待 Windows 验证 |
 | 外置 Markdown | Ctrl+单击路径 | [说明](EXTERNAL_MARKDOWN.md) | 外部编辑器；不修改默认关联 |
 
 普通／race／cross-build 与实际 Windows执行必须分开。导航三个功能的当前局限见[报告](testing/results/2026-11-27-navigation.md)；活动标识见[报告](testing/results/2026-11-27-activity.md)。不要把交叉编译记为真机通过。

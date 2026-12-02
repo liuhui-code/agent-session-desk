@@ -1,5 +1,8 @@
 # 打开外置 Markdown 文档
 
+2026-12-02 开发版未发布补充：支持 `说明：docs/plan.md，请查看。` 等带正文/中文句读的裸引用；同一行已有 Markdown 标记不再禁掉另一独立路径。含空格或会与正文混淆的句读文件名请用 ASCII 引号或 `[标题](路径)`。不支持的复杂 Markdown 内部片段仍不能当作另一个文件打开；原 OSC 8 优先级、焦点、白名单、同 Session/Run 与编辑器策略不变。[回归报告](testing/results/2026-12-02-input-inline-regressions.md)。
+
+
 Windows 开发工作台中，先将焦点放到内容区，再按住 Ctrl 单击 Agent／CLI 输出中的完整文件路径或 Markdown 链接。系统会用 .md／.markdown 的默认编辑器或阅读器打开文件，终端不接收这次点击对应的输入。
 
 支持以下单行输出：

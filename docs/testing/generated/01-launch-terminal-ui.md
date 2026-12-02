@@ -1169,7 +1169,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)、[FL-018](../COVERAGE.md#fl-018)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0019](../../adr/0019-explicit-windows-terminal-bundle.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0019](../../adr/0019-explicit-windows-terminal-bundle.md)、[ADR-0087](../../adr/0087-host-paste-logical-controls-and-inline-documents.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：compatibility、boundary
 - 设计 / 执行：`designed / not_run`
@@ -1189,6 +1189,7 @@
 2. 按定义的提交边界比较实际文本码点、字符顺序和回显。
 3. 分别使用终端字面输入与粘贴向独立 Console.ReadLine／原始键读取器发送 ALT输入α；在普通主屏和受控 alternate screen 比较 UTF-16 码元，同时记录实际宿主、输入模式和代码页，不把回显相似当作收件正确。
 4. 显式 bundle 分别验证正确文件与错误哈希／目录；核对实际 server PID／FILETIME／EXE、已加载 DLL 和 OpenConsole 子进程。分别执行同权限桌面与 SSH／桌面不同权限上下文，不因诊断探针通过而提升产品路径。
+5. 对照 CR、合成 VK_RETURN、带 associated C0 text 的 Enter 与 keypad Enter；对单独修饰键、repeat/keyup、Ctrl+J 与管理焦点作控制组
 
 #### 预期与不变量
 
@@ -1196,6 +1197,7 @@
 - 管理器预览中的宽度截断不改变真实 agent 收到的输入。
 - 末字 α 必须为码元 945，不能被 NUL、替换字符或其他字符取代；改代码页或只验证 PSReadLine 不代替目标读取方式的验收。
 - 已有系统宿主 Run 或实际宿主无法核验时拒绝交互，保留原 Run，不自动重启、提权或重放输入；新建核验失败只清理新生成的精确 Session。
+- 已知逻辑 Enter 只编码一次；规范 associated C0 text 不成为普通正文/拒绝，独立修饰键不污染错误提示；普通 CR 与 Ctrl+J 语义不混淆。Windows 实际按键形态与目标接受另验。
 
 #### 需要的证据
 
@@ -1255,7 +1257,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0087](../../adr/0087-host-paste-logical-controls-and-inline-documents.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：boundary、compatibility
 - 设计 / 执行：`designed / not_run`
@@ -1274,11 +1276,13 @@
 
 1. 在支持 bracketed paste 的测试目标中粘贴含中文、空行和尾部换行的多行正文。
 2. 先检查未提交输入，再用已定义的显式提交动作提交。
+3. 分别用宿主 bracketed PasteMsg 与 Windows 原始 Ctrl+V 文本读取；立即 Enter、切会话、取消/读取失败/超限、重复/keyup 与管理/自定义绑定作控制组
 
 #### 预期与不变量
 
 - 正文作为粘贴内容到达，不因管理器处理换行而拆成多条意外执行；包装序列不成为正文。
 - 粘贴与提交有可区分证据，目标最终文本符合固定输入合同。
+- 一条输入事件只产生一次 paste，不重读宿主 payload；读取在原 FIFO，Enter 不抢先，迟到剪贴板不投新 Run。读取失败为本地未发送，保留原连接且继续完成排空；运输不确定不得重发。
 
 #### 需要的证据
 
