@@ -57,3 +57,7 @@ go test ./internal/terminal/wirev2 -run '^$' \
 ```
 
 pipe peer只读写合成stdin/stdout，不使用socket、用户文件、终端、剪贴板。默认Go测试未提供路径时明确skip跨语言子项，不能因此声称已互通。本机实际结果另见[实施报告](testing/results/2026-12-03-terminal-transport-implementation.md)。
+
+## 兼容writer局部预算
+
+[A2候选](testing/results/2026-12-04-terminal-writer-budgets.md)仍不宣告v2。legacy／compact资源不足使用完整`ASD-VIEW-ERROR resource-limit`，有限producer等待／producer结束分别为`reply-timeout`／`reply-ended`；Go只接受固定记录，不传播任意后缀。one-shot使用native ERROR并终止剩余链，CONTROL沿原error sentinel。4视图／4查询、64capture、32MiB回复保留池只是兼容回复子系统；全池和v2控制256KiB额度不能由此推导为通过。

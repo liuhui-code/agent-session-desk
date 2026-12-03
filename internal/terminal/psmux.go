@@ -68,7 +68,13 @@ func OpenPSMux(ctx context.Context, conn net.Conn, opts PSMuxOptions) (*PSMux, e
 		if _, err := fmt.Fprintln(conn, "PERSISTENT ASD-VIEW-1"); err != nil {
 			return nil, errors.New("terminal view negotiation write failed")
 		}
-		if !c.scanner.Scan() || c.scanner.Text() != compactAck {
+		if !c.scanner.Scan() {
+			return nil, errors.New("terminal compact view acknowledgement failed")
+		}
+		if c.scanner.Text() == "ASD-VIEW-ERROR resource-limit" {
+			return nil, c.annotate(producerViewError(c.scanner.Bytes()))
+		}
+		if c.scanner.Text() != compactAck {
 			return nil, errors.New("terminal compact view acknowledgement failed")
 		}
 	} else if _, err := fmt.Fprintln(conn, "PERSISTENT"); err != nil {

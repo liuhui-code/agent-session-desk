@@ -84,6 +84,14 @@ func probeCompactView(ctx context.Context, conn net.Conn, key string) (bool, err
 // The producer rejects before writing an oversized compact snapshot. Only this
 // fixed complete record is accepted; arbitrary server text never enters errors.
 func producerViewError(line []byte) error {
+	switch string(line) {
+	case "ASD-VIEW-ERROR resource-limit":
+		return errors.New("terminal backend resource budget exhausted; Run state is unknown")
+	case "ASD-VIEW-ERROR reply-timeout":
+		return errors.New("terminal reply wait expired; Run state is unknown")
+	case "ASD-VIEW-ERROR reply-ended":
+		return errors.New("terminal reply producer ended; Run state is unknown")
+	}
 	fields := strings.Fields(string(line))
 	if len(fields) != 4 || fields[0] != "ASD-VIEW-ERROR" || fields[1] != "frame-limit" || fields[3] != "2097152" {
 		return errors.New("invalid terminal view error record")

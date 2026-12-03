@@ -209,3 +209,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-03 用户授权确定完整传输方案：[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)接受后端唯一VT/history权威、协商v2的单连接有界逻辑通道、独立可靠事件、行delta＋checkpoint、消费credit、分阶段期限和transport/画面/metadata/Agent状态分层。先做兼容成本与诊断、再v2稳定基础和行delta，Windows全包／长时闲置／资源门禁独立；不是已经实施或现场timeout修复。旧runtime、updater与删除撤销保护保持，不部署／推送／发布。
 
 2026-12-04 用户“完成目标吧”后继续实施：[阶段记录](testing/results/2026-12-03-terminal-transport-implementation.md)已有A1本地PTY优化、仅真实流失败用LINK的投影、Go/Rust信封基础互通及异常清理回归；完整writer预算／v2连接／事件／credit／delta／Windows门禁仍待推进。没有将部分候选替代完整目标或把原生缺口记为通过。
+
+2026-12-04 ADR-0097 A2继续：[回复子系统证据](testing/results/2026-12-04-terminal-writer-budgets.md)固定32MiB保留回复池／4client份额、64capture租约与每批8条／2ms调度；静默不走producer超时，native一次性资源拒绝终止原命令链。只实现局部计费，不宣称全局额外内存预算或Windows故障闭合；完整目标继续。

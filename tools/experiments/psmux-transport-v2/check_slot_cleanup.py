@@ -55,11 +55,11 @@ def main():
     (output / "Cargo.toml").write_text(manifest)
     (output / "src").mkdir()
     modules = ''.join('#[path=' + json.dumps(str(root / "src" / name)) + ']\nmod ' + name[:-3] + ';\n'
-                      for name in ("compact_view.rs", "view_work.rs"))
+                      for name in ("compact_view.rs", "view_work.rs", "reply_flow.rs", "reply_payload.rs"))
     (output / "src/lib.rs").write_text('#![allow(dead_code)]\nuse std::sync::mpsc;\n' + modules + extracted + TEST)
     record = {"extracted_functions_sha256": hashlib.sha256(extracted.encode()).hexdigest(),
               "source_sha256": {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
-                                for name in ("src/types.rs", "src/compact_view.rs", "src/view_work.rs")},
+                                for name in ("src/types.rs", "src/compact_view.rs", "src/view_work.rs", "src/reply_flow.rs", "src/reply_payload.rs")},
               "raw_terminal_data": False, "native_windows_executed": False}
     (output / "sources.json").write_text(json.dumps(record, indent=2) + "\n")
     run = subprocess.run(["cargo", "test", "--offline", "--manifest-path", str(output / "Cargo.toml"),

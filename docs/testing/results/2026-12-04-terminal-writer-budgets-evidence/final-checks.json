@@ -1,0 +1,31 @@
+{
+  "go-all.jsonl": {
+    "pass_tests_including_subtests": 2285,
+    "skip_tests": 25,
+    "failed_events": 0,
+    "terminal_action": "pass"
+  },
+  "go-race-with-native.jsonl": {
+    "pass_tests_including_subtests": 2308,
+    "skip_tests": 2,
+    "failed_events": 0,
+    "terminal_action": "pass"
+  },
+  "go-final-all.jsonl": {
+    "pass_tests_including_subtests": 2285,
+    "skip_tests": 26,
+    "failed_events": 0,
+    "terminal_action": "pass"
+  },
+  "native-final-race.jsonl": {
+    "pass_tests_including_subtests": 10,
+    "skip_tests": 0,
+    "failed_events": 0,
+    "terminal_action": "pass"
+  },
+  "coverage_notes": [
+    "Full race predates new chain case; final native targeted race includes chain",
+    "Full ordinary Go without optional Rust/backend environment skips those tests; actual native/pipe covered separately",
+    "No native Windows or entire new runtime bundle/profile"
+  ]
+}

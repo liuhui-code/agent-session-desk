@@ -1,11 +1,11 @@
 # ADR-0097 传输实施记录
 
-起点 `a7654f4`，目标保持 [ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md) 全部阶段。当前完成 A1 候选及下一阶段协议基础的局部验证；**A2 writer 预算、v2 连接／事件／credit／健康、行 delta、Windows 门禁尚未完成**。不是完整目标验收，不推送／发布，不操作用户安装或会话。
+起点 `a7654f4`，目标保持 [ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md) 全部阶段。当前完成 A1 候选及下一阶段协议基础的局部验证；**A2整体预算、v2连接／事件／credit／健康、行delta、Windows门禁尚未完成**。不是完整目标验收，不推送／发布，不操作用户安装或会话。
 
 | ADR门禁 | 当前实际状态 | 下一项可验证工作 |
 | --- | --- | --- |
 | A1 可见工作 | 本地实际PTY／短模块／异常slot清理已通过；首次提交a5adb58，后补prune另有源manifest | 最终候选构建摘要及语义保持归档 |
-| A2 兼容writer预算 | 未完成；不能把最新push槽当有界reply池 | 实际response／legacy admission、字节池和公平调度，保护不可替换请求 |
+| A2 兼容writer预算 | [回复子系统局部实现](2026-12-04-terminal-writer-budgets.md)：4视图／4查询、64capture、32MiB回复池、FIFO与公平批次；全池未闭合 | producer／共享push／缓存／directive等统一计费，实际峰值和慢client隔离 |
 | B 信封／组装 | Go/Rust实际pipe通过；尚未连端点 | JSON结构／容量预检、schema/golden与运行时进展／总期限 |
 | B 协商／绑定／输入 | 未完成；当前仍只广播compact-v1 | 首帧前能力确认、backend/pane/binding epoch、实际单次native输入与回执分级 |
 | B 可靠事件／credit | 未完成；v1副作用混装缺口仍在 | 独立事件FIFO、源/投递seq、接管与消费credit、队列满及慢client |

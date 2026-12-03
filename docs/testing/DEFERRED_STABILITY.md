@@ -58,3 +58,5 @@ STAB-001～005 保持部分验证状态：40 次 A/B 快捷键切换、分组、
 2026-12-03 STAB-014/018/020 设计补记：[ADR-0097](../adr/0097-bounded-terminal-transport-and-independent-health.md)已确定分阶段完整方案及预算、期限、恢复、兼容与Windows验收，尚未实施；[设计核查](results/2026-12-03-terminal-transport-design.md)仅检查文档／状态合同。三项仍开放，不用接受设计代替修复或现场证据；updater与删除修复保持。
 
 2026-12-04 实施补记：ADR-0097 A1 冻结copy消除重复行构建／推送已有本地实际PTY对照；健康投影将metadata无基线／过期改SYNC，真实流失败仍LINK。见[阶段证据](results/2026-12-03-terminal-transport-implementation.md)。writer预算、v2可靠通道／credit／行delta、Windows长时闲置仍未完成；三项不关闭，不把显示分类改正写成现场freeze已修。
+
+2026-12-04 A2局部补记：兼容writer的准入／回复count及capacity预算、非阻塞FIFO／有限批次和native拒绝传播已有[本地证据](results/2026-12-04-terminal-writer-budgets.md)。不是完整发送池、v2事件可靠性或Windows现场timeout修复；STAB-014/018/020保持开放。

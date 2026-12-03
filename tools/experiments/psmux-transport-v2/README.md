@@ -2,7 +2,7 @@
 
 本目录为 ASD 独立实现，MIT；固定 psmux 源及许可证沿 [compact-v1](../psmux-compact-view/README.md)。不复制 iTerm2 源码，不修改依赖或用户正在使用的 runtime。
 
-**当前阶段 A1 已实现**：按实际 parser 身份／保守修订号／尺寸缓存 rows_v2；复制冻结不受背后 live 输出修订影响；非可见通知排空不使格数据失效；compact 接收者按完整可见投影抑制重复推送。旧 legacy 表示、完整错误及 clipboard 不参与重复抑制。仍有 metadata／layout 字符串工作，可靠事件、writer 预算、v2 协商与行增量尚未接入，不能因目录名称宣告新协议可用。
+**当前阶段 A1 已实现**：按实际 parser 身份／保守修订号／尺寸缓存 rows_v2；复制冻结不受背后 live 输出修订影响；非可见通知排空不使格数据失效；compact 接收者按完整可见投影抑制重复推送。旧 legacy 表示、完整错误及 clipboard 不参与重复抑制。仍有 metadata／layout 字符串工作，A2回复子系统已有准入／计费／有限writer批次，完整全池、可靠事件、v2协商与行增量尚未接入，不能因目录名称宣告新协议可用。
 
 准备全新目录：
 
@@ -58,3 +58,18 @@ python3 -B tools/experiments/psmux-transport-v2/check_slot_cleanup.py \
 ## v2 codec 基础（未接入端点）
 
 本目录 `wire_record.rs`／`wire_message.rs` 是独立的24B信封／有界分片模块；`wire_tests.rs` 可直接rustc测试，`wire_probe.rs`为Go互通的合成pipe peer。它们暂不由prepare复制／注册到A1 backend，不构成v2协商、可靠事件或delta已实现；集中合同及复测命令见[TERMINAL_TRANSPORT](../../../docs/TERMINAL_TRANSPORT.md)。只有连接层全部门禁通过才应公布能力。
+
+## A2 回复子系统（全局预算未闭合）
+
+实际runtime补丁注册`reply_flow`／`reply_payload`／`reply_line`：混合新旧4视图、4未结束短查询，每client 64 capture；回复按String.capacity加对象计费，保留池32MiB／每client 8MiB；写出结束前不归还。writer不阻塞等待producer，每批最多8条／约2ms后检查push；阻塞OS write仍可超过该调度预算。旧表示／LF保持，失败不截断。native one-shot失败停止剩余链，CONTROL沿原error sentinel，CLI dump-state拒绝非零退出。
+
+```sh
+rustc --edition 2021 --test tools/experiments/psmux-transport-v2/reply_tests.rs -o /isolated/reply-tests
+/isolated/reply-tests
+ASD_WRITER_BACKEND=/isolated/cargo-target/debug/psmux \
+  go test -race ./internal/terminal -run '^TestWriterBackend' -count=1 -v
+```
+
+`ASD-REPLY-WORK ; display-message -p ASD-REPLY-UNSUPPORTED`只给认证后的有界结构计数。producer构建、共享push、cache、directive、旧CONTROL临时副本还未统一计费；不能称全传输池32MiB或RSS门禁通过。v2模块尚未注册。具体RED／GREEN和错误探针前提见[A2报告](../../../docs/testing/results/2026-12-04-terminal-writer-budgets.md)。
+
+`candidate.patch`保留固定上游删除／context字节（含原有行末空格）；窄`.gitattributes`规则只排除此patch数据的blank-at-eol误报，`prepare.py`独立拒绝每条新增源行的尾随空白，再检查补丁、依赖和短模块。不得用此规则豁免新增产品源。

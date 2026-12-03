@@ -1,13 +1,27 @@
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,10 @@
 
  mod types;
  mod compact_view;
 +mod view_work;
++mod reply_flow;
++mod reply_payload;
++mod reply_line;
  mod platform;
  mod cli;
  mod session;
+@@ -5414,6 +5418,10 @@
+             // dump-state - print the server's live state JSON (debug / testing aid)
+             "dump-state" | "dump" => {
+                 let resp = send_control_with_response("dump-state\n".to_string())?;
++                if resp.trim_start().starts_with("ERROR") {
++                    eprintln!("psmux: {}", resp.trim());
++                    std::process::exit(1);
++                }
+                 print!("{}", resp);
+                 return Ok(());
+             }
 --- a/src/layout.rs
 +++ b/src/layout.rs
 @@ -411,7 +411,7 @@
@@ -95,6 +109,15 @@
                      out.push_str(",\"title\":\"");
 --- a/src/types.rs
 +++ b/src/types.rs
+@@ -3171,7 +3171,7 @@
+     ClientAttach(u64, Option<u32>),
+     ClientDetach(u64),
+     DumpLayout(mpsc::Sender<String>),
+-    DumpState(mpsc::Sender<String>, bool, u64),  // (resp, allow_nc, client_id)
++    DumpState(crate::reply_payload::Sender, bool, u64),  // (resp, allow_nc, client_id)
+     SendText(String),
+     SendKey(String),
+     SendPaste(String),
 @@ -4313,9 +4313,7 @@
              }
          });
@@ -106,7 +129,22 @@
      remove_directive_channel(client_id);
  }
 
-@@ -4379,6 +4377,7 @@
+@@ -4360,13 +4358,7 @@
+ /// writer putting the frame on the socket (`t`): 3.20ms median before (n=3,
+ /// because before this change almost nothing took the push path at all),
+ /// 0.068ms median after (n=49).
+-pub enum WriterWake {
+-    /// A command response is coming; the receiver carries its text.
+-    Resp(mpsc::Receiver<String>),
+-    /// A frame was pushed into this client's slot. Carries nothing, because
+-    /// the slot always holds the newest snapshot and the writer reads it.
+-    Frame,
+-}
++pub use crate::reply_flow::Wake as WriterWake;
+
+ static FRAME_PUSH_SLOTS: std::sync::Mutex<Vec<(u64, FrameSlot, mpsc::Sender<WriterWake>)>> =
+     std::sync::Mutex::new(Vec::new());
+@@ -4379,6 +4371,7 @@
      let slot: FrameSlot = std::sync::Arc::new(std::sync::Mutex::new(None));
      if let Ok(mut v) = FRAME_PUSH_SLOTS.lock() {
          v.push((client_id, slot.clone(), poke));
@@ -114,7 +152,7 @@
      }
      slot
  }
-@@ -4391,7 +4390,7 @@
+@@ -4391,7 +4384,7 @@
  pub fn push_frame(frames: &crate::compact_view::Frames) {
      if let Ok(mut slots) = FRAME_PUSH_SLOTS.lock() {
          slots.retain(|(cid, slot, poke)| {
@@ -123,7 +161,7 @@
              let Some(frame) = frames.for_client(crate::compact_view::is_compact(*cid)) else { return true; };
              match slot.lock() {
                  Ok(mut s) => {
-@@ -4408,7 +4407,10 @@
+@@ -4408,7 +4401,10 @@
                      }
                      true
                  }
@@ -135,7 +173,7 @@
              }
          });
      }
-@@ -4423,9 +4425,12 @@
+@@ -4423,9 +4419,12 @@
  /// on exit so the server stops pushing to dead slots and has_frame_receivers()
  /// returns false when no live clients remain.
  pub fn deregister_frame_channel(client_id: u64) {
@@ -213,10 +251,50 @@
      fn compact(metadata: &str) -> Arc<str> {
 --- a/src/server/connection.rs
 +++ b/src/server/connection.rs
-@@ -1247,6 +1247,11 @@
+@@ -137,6 +137,9 @@
+ }
+
+ impl Write for ReplyStream {
++    fn write_vectored(&mut self, buffers: &[io::IoSlice<'_>]) -> io::Result<usize> {
++        self.0.write_vectored(buffers)
++    }
+     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+         self.0.write(buf)
+     }
+@@ -1180,6 +1183,7 @@
+ let client_id = crate::types::next_client_id();
+ // Enable TCP_NODELAY for low-latency responses
+ let _ = stream.set_nodelay(true);
++let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
+ // Clone stream for writing, original goes into BufReader for reading
+ let mut write_stream = match stream.try_clone() {
+     Ok(s) => ReplyStream::new(s),
+@@ -1237,6 +1241,8 @@
+ // Check for PERSISTENT flag and optional TARGET line
+ let mut persistent = false;
+ let mut resp_tx_opt: Option<mpsc::Sender<crate::types::WriterWake>> = None;
++let reply_gate = crate::reply_flow::Gate::new(crate::reply_flow::MAX_PENDING);
++let reply_pool = crate::reply_payload::Allowance::new();
+ let mut global_target_win: Option<usize> = None;
+ let mut global_target_win_is_id = false;
+ let mut global_target_win_name: Option<String> = None;
+@@ -1247,6 +1253,24 @@
      return;
  }
 
++let is_subscription = matches!(line.trim(), "PERSISTENT" | "PERSISTENT ASD-VIEW-1" | "CONTROL" | "CONTROL_NOECHO");
++let _query_permit = if !is_subscription {
++    match crate::reply_flow::query() {
++        Some(permit) => Some(permit),
++        None => { let _ = crate::reply_line::line(&mut write_stream, "ERROR: terminal resource limit"); return; }
++    }
++} else { None };
++
++if line.trim() == "ASD-REPLY-WORK ; display-message -p ASD-REPLY-UNSUPPORTED" {
++    let _ = writeln!(write_stream, "{}", crate::reply_flow::stats());
++    let _ = write_stream.flush();
++    return;
++}
 +if line.trim() == "ASD-VIEW-WORK ; display-message -p ASD-WORK-UNSUPPORTED" {
 +    let _ = writeln!(write_stream, "{}", crate::view_work::stats());
 +    let _ = write_stream.flush();
@@ -225,6 +303,254 @@
  // Read-only capability query has no frame slot, attach, resize or terminal input.
  if line.trim() == "ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED" {
      let _ = writeln!(write_stream, "{}", crate::compact_view::CAPABILITIES);
+@@ -1254,13 +1278,23 @@
+     return;
+ }
+ let compact_view = line.trim() == "PERSISTENT ASD-VIEW-1";
++let view_permit = if line.trim() == "PERSISTENT" || compact_view {
++    match crate::reply_flow::view() {
++        Some(permit) => Some(permit),
++        None => {
++            let _ = writeln!(write_stream, "{}", crate::reply_flow::RESOURCE_ERROR);
++            let _ = write_stream.flush();
++            return;
++        }
++    }
++} else { None };
+ // Confirm representation before a writer or pushed frame can exist.
+ if compact_view {
+     if writeln!(write_stream, "{}", crate::compact_view::ACK).is_err() { return; }
+     if write_stream.flush().is_err() { return; }
+ }
+ // Check if client requests persistent connection mode
+-if line.trim() == "PERSISTENT" || compact_view {
++if let Some(view_permit) = view_permit {
+     persistent = true;
+     // Enable TCP_NODELAY for low-latency persistent connections
+     let _ = r.get_ref().set_nodelay(true);
+@@ -1277,7 +1311,10 @@
+     // waiting for dump-state responses.  The read loop sends oneshot
+     // receivers here; the writer thread waits for each response and
+     // writes it to TCP in order.
+-    let mut ws_bg = write_stream.try_clone().unwrap();
++    let mut ws_bg = match write_stream.try_clone() {
++        Ok(stream) => stream,
++        Err(_) => { crate::types::deregister_persistent_stream(client_id); return; }
++    };
+     clear_inherit(&ws_bg);
+     // Prevent the writer from blocking indefinitely when the client's TCP
+     // receive buffer fills up (e.g. during a slow render). Without a write
+@@ -1308,11 +1345,21 @@
+     // reconnects, which is far better than hanging with no shutdown signal.
+     let ws_shutdown = match write_stream.socket().try_clone() {
+         Ok(s) => s,
+-        Err(_) => return,
++        Err(_) => {
++            crate::types::deregister_frame_channel(client_id);
++            crate::types::remove_directive_channel(client_id);
++            crate::types::deregister_persistent_stream(client_id);
++            return;
++        }
+     };
+     clear_inherit(&ws_shutdown);
+     let tx_writer = tx.clone();
++    let reply_gate_writer = std::sync::Arc::clone(&reply_gate);
++    let reply_pool_writer = reply_pool.clone();
+     std::thread::spawn(move || {
++        // Declared before Guard: close/reap the original view before releasing
++        // its admission permit, including writer errors and early returns.
++        let _view_permit = view_permit;
+         // Deregister the frame channel and shut down the TCP connection when
+         // this thread exits for any reason (write timeout, resp_rx disconnect,
+         // etc.). The shutdown causes the client's reader thread to see EOF,
+@@ -1338,17 +1385,22 @@
+         }
+         let _guard = Guard { client_id, shutdown: ws_shutdown, tx: tx_writer };
+         let _view_registration = view_registration;
++        let mut pending = crate::reply_flow::WriterQueue::new();
+
+         loop {
++            if reply_gate_writer.failed() || reply_pool_writer.failed() {
++                let _ = crate::reply_line::line(&mut ws_bg, crate::reply_flow::RESOURCE_ERROR);
++                return;
++            }
+             // Each iteration drains all three sources in priority order
+             // (directives, command responses, frame slot). The frame slot
+             // is always checked, so command-response activity cannot
+             // starve frame delivery.
+
+             // 0. Drain queued directives (non-blocking).
+-            while let Ok(directive) = directive_rx.try_recv() {
+-                if write!(ws_bg, "{}\n", directive).is_err() { return; }
+-                if ws_bg.flush().is_err() { return; }
++            for _ in 0..crate::reply_flow::MAX_BATCH {
++                let Ok(directive) = directive_rx.try_recv() else { break; };
++                if crate::reply_line::line(&mut ws_bg, &directive).is_err() { return; }
+             }
+             // 1. Drain pending command responses.
+             //
+@@ -1360,45 +1412,35 @@
+             // dump-state RESPONSE through the arm above rather than through the
+             // slot. 5ms stays: 1ms would cost five times the wakeups per
+             // attached client to buy noise.
+-            match resp_rx.recv_timeout(Duration::from_millis(5)) {
+-                // A pushed frame woke us; fall through to the slot check.
+-                Ok(crate::types::WriterWake::Frame) => {}
+-                Ok(crate::types::WriterWake::Resp(rrx)) => {
+-                    // Use a timeout matching the TCP write timeout (5 s) so the
+-                    // writer thread cannot block indefinitely if the command
+-                    // handler is slow or panics without sending a response.
+-                    // A timeout (or disconnected sender) is treated as fatal:
+-                    // break so Guard::drop fires, the client receives EOF, and
+-                    // reconnects cleanly rather than stalling on a silent drop.
+-                    match rrx.recv_timeout(Duration::from_secs(5)) {
+-                        Ok(text) => {
+-                            if write!(ws_bg, "{}\n", text).is_err() { return; }
+-                            if ws_bg.flush().is_err() { return; }
+-                        }
+-                        Err(_) => return,
++            let first_wake = match resp_rx.recv_timeout(Duration::from_millis(5)) {
++                Ok(wake) => Some(wake),
++                Err(mpsc::RecvTimeoutError::Disconnected) => return,
++                Err(mpsc::RecvTimeoutError::Timeout) => None,
++            };
++            // At most 64 pending requests + 64 readiness wakes + one latest
++            // frame wake. Draining is finite even under continuous producers.
++            for wake in first_wake.into_iter().chain(resp_rx.try_iter()).take(crate::reply_flow::MAX_PENDING * 2 + 1) {
++                if let crate::types::WriterWake::Resp(reply) = wake {
++                    if pending.push(reply).is_err() {
++                        let _ = crate::reply_line::line(&mut ws_bg, crate::reply_flow::RESOURCE_ERROR);
++                        return;
+                     }
+-                    while let Ok(next) = resp_rx.try_recv() {
+-                        let rrx = match next {
+-                            crate::types::WriterWake::Frame => continue,
+-                            crate::types::WriterWake::Resp(r) => r,
+-                        };
+-                        match rrx.recv_timeout(Duration::from_secs(5)) {
+-                            Ok(text) => {
+-                                if write!(ws_bg, "{}\n", text).is_err() { return; }
+-                                if ws_bg.flush().is_err() { return; }
+-                            }
+-                            Err(_) => return,
+-                        }
+-                    }
+-                }
+-                Err(mpsc::RecvTimeoutError::Disconnected) => return,
+-                Err(mpsc::RecvTimeoutError::Timeout) => {}
++                }
++            }
++            let mut batch = crate::reply_flow::Batch::new();
++            while batch.next() {
++                let delivery = match pending.ready() {
++                    Ok(Some(delivery)) => delivery,
++                    Ok(None) => break, // A producer wait must not hold up pushed views.
++                    Err(error) => { let _ = crate::reply_line::line(&mut ws_bg, error.record()); return; }
++                };
++                if crate::reply_line::line(&mut ws_bg, &delivery.reply).is_err() { return; }
++                if delivery.reply.failed() { return; }
+             }
+             // 2. Take the latest pushed frame from the slot.
+             let frame = frame_slot.lock().ok().and_then(|mut slot| slot.take());
+             if let Some(text) = frame {
+-                if write!(ws_bg, "{}\n", text).is_err() { return; }
+-                if ws_bg.flush().is_err() { return; }
++                if crate::reply_line::line(&mut ws_bg, &text).is_err() { return; }
+                 crate::pty_trace::mark_plain("t", text.len());
+             }
+         }
+@@ -2468,17 +2510,44 @@
+         if !persistent && pending_chain.is_empty() { break; }
+     }
+     "dump-state" | "dump" => {
+-        let (rtx, rrx) = mpsc::channel::<String>();
++        // Admit before asking the main loop to produce a reply. No terminal
++        // input is retried or rerouted when this consumer exhausts its budget.
++        let permit = if persistent {
++            match crate::reply_flow::request(&reply_gate) {
++                Some(permit) => Some(permit),
++                None => {
++                    // Only the writer may append the complete error record;
++                    // do not interleave a reader-side write with a frame.
++                    if let Some(ref wake) = resp_tx_opt { let _ = wake.send(crate::types::WriterWake::Frame); }
++                    return;
++                }
++            }
++        } else { None };
++        let (rtx, rrx) = crate::reply_payload::channel(reply_pool.clone(), resp_tx_opt.clone());
+         let _ = tx.send(CtrlReq::DumpState(rtx, persistent, client_id));
+         if let Some(ref rtx_bg) = resp_tx_opt {
+             // Persistent mode: hand off to writer thread (non-blocking).
+             // This lets the read loop keep processing keys immediately.
+-            let _ = rtx_bg.send(crate::types::WriterWake::Resp(rrx));
++            if let Some(permit) = permit {
++                let pending = crate::reply_flow::Pending::new(rrx, permit);
++                let _ = rtx_bg.send(crate::types::WriterWake::Resp(pending));
++            }
+         } else {
+             // One-shot mode: block and respond inline
+-            if let Ok(text) = rrx.recv() { 
+-                let _ = write!(write_stream, "{}\n", text); 
+-                let _ = write_stream.flush();
++            match rrx.recv_timeout(Duration::from_secs(5)) {
++                Ok(text) if text.failed() => {
++                    let _ = crate::reply_line::line(&mut write_stream, "ERROR: terminal resource limit");
++                    return;
++                }
++                Ok(text) => { if crate::reply_line::line(&mut write_stream, &text).is_err() { return; } }
++                Err(mpsc::RecvTimeoutError::Timeout) => {
++                    let _ = crate::reply_line::line(&mut write_stream, "ERROR: terminal reply wait expired");
++                    return;
++                }
++                Err(mpsc::RecvTimeoutError::Disconnected) => {
++                    let _ = crate::reply_line::line(&mut write_stream, "ERROR: terminal reply producer ended");
++                    return;
++                }
+             }
+             if !persistent && pending_chain.is_empty() { break; }
+         }
+@@ -6701,10 +6770,18 @@
+             true
+         }
+         "dump-state" | "dump" => {
+-            let (rtx, rrx) = mpsc::channel::<String>();
++            let Some(_query_permit) = crate::reply_flow::query() else {
++                let _ = resp_tx.send("\u{0001}ERR\u{0001}terminal resource limit".to_string());
++                return true;
++            };
++            let (rtx, rrx) = crate::reply_payload::channel(crate::reply_payload::Allowance::new(), None);
+             let _ = tx.send(CtrlReq::DumpState(rtx, false, client_id));
+             if let Ok(text) = rrx.recv_timeout(Duration::from_secs(5)) {
+-                let _ = resp_tx.send(text);
++                if text.failed() {
++                    let _ = resp_tx.send("\u{0001}ERR\u{0001}terminal resource limit".to_string());
++                } else {
++                    let _ = resp_tx.send(text.to_string());
++                }
+             }
+             true
+         }
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -3616,6 +3616,9 @@
+                     let _ = resp.send(json);
+                 }
+                 CtrlReq::DumpState(resp, allow_nc, dump_client_id) => {
++                    // A disconnected view cannot keep pure capture requests
++                    // building snapshots or draining one-shot notifications.
++                    if resp.closed() { continue; }
+                     // ── Activity / bell / silence detection ──
+                     let alert_hooks = helpers::check_window_activity(&mut app);
+                     for event in &alert_hooks {
+@@ -3968,7 +3971,7 @@
+                     let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view);
+                     crate::types::push_frame(&frames);
+                     if let Some(frame) = frames.for_client(allow_nc && crate::compact_view::is_compact(dump_client_id)) {
+-                        let sent = resp.send(frame.to_string()).is_ok();
++                        let sent = resp.send(frame.to_string()).unwrap_or(false);
+                         if sent && frame.starts_with('{') { crate::compact_view::first_frame_ready(dump_client_id); }
+                     }
+                     dump_state_seen_full.insert(dump_client_id);
 --- a/src/server/helpers.rs
 +++ b/src/server/helpers.rs
 @@ -790,7 +790,7 @@

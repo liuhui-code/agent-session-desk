@@ -15,7 +15,7 @@ func (c *PSMux) readScreen() (Screen, error) {
 		if string(line) == "NC" || len(line) == 0 {
 			continue
 		}
-		if c.options.compact && bytes.HasPrefix(line, []byte("ASD-VIEW-ERROR")) {
+		if bytes.HasPrefix(line, []byte("ASD-VIEW-ERROR")) {
 			return Screen{}, producerViewError(line)
 		}
 		var frame struct {

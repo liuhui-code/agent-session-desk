@@ -10,6 +10,12 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "reply_flow.rs": "src/reply_flow.rs",
+    "reply_flow_tests.rs": "src/reply_flow_tests.rs",
+    "reply_payload.rs": "src/reply_payload.rs",
+    "reply_payload_tests.rs": "src/reply_payload_tests.rs",
+    "reply_line.rs": "src/reply_line.rs",
+    "reply_line_tests.rs": "src/reply_line_tests.rs",
     "view_work.rs": "src/view_work.rs",
     "view_work_tests.rs": "src/view_work_tests.rs",
     "view_revision_tests.rs": "crates/vt100-psmux/tests/asd_view_revision.rs",
@@ -20,6 +26,13 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def check_added_whitespace(patch):
+    for line in patch.read_text().splitlines():
+        if line.startswith("+") and not line.startswith("+++"):
+            if line[1:] != line[1:].rstrip():
+                raise ValueError("Added source line has trailing whitespace")
+
+
 def prepare(archive, destination):
     baseline = HERE.parent / "psmux-compact-view" / "prepare.py"
     spec = importlib.util.spec_from_file_location("asd_fixed_compact", baseline)
@@ -28,6 +41,7 @@ def prepare(archive, destination):
     root = module.prepare(archive, destination)
     compact = json.loads((destination / "source-manifest.json").read_text())
     patch = HERE / "candidate.patch"
+    check_added_whitespace(patch)
     for extra in [["--check"], []]:
         subprocess.run(["git", "apply", *extra, str(patch)], cwd=root,
                        check=True, capture_output=True)
@@ -41,7 +55,7 @@ def prepare(archive, destination):
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
-        "phase": "ADR-0097-A; v2 is not advertised or implemented by this backend yet",
+        "phase": "ADR-0097-A1/A2 reply candidate; v2 endpoint not advertised or implemented",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),
