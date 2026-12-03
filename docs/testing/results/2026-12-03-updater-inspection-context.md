@@ -59,4 +59,8 @@ Installation not ready: context deadline exceeded · use update status / repair
 
 用户已发布 Alpha 5／6 不会因本地改动自动改变。没有安装损坏证据时，不建议因这句 deadline 执行 repair；本轮也没有对用户安装运行任何操作。后续最小现场信息为源版本／commit、触发 U／R／D、从触发到报错的耗时；新构建可进一步提供脱敏的两步诊断，不需签名 URL、代理配置或文件内容。Windows 实机的真实 slow／stall／C 取消、LockFileEx／杀毒延迟、正常候选审阅及窗口交接仍待验证。
 
-Windows 交叉构建回执在下节追加；交叉编译不计为原生执行或现场通过。本轮不推送、不发布、不替用户升级。
+## 最终提交与 Windows 构建
+
+实现固定本地提交 **`704d77c36d6d114eda3542e212729b1d97414233`**；保留 b4b2403／5ae9e3b／436ea22 祖先。本节仅追加文档／构建回执，implementation-source.json 的源／测试指纹复核无变化，原证据在 Git 中的 SHA256 与清单一致。
+
+从该干净提交完成 Windows amd64、CGO=0 程序及 updater／UI／CLI 三个测试 exe 交叉编译；go version -m 确认为精确 revision、vcs.modified=false，见 [windows-build.json](2026-12-03-updater-inspection-context-evidence/windows-build.json) 和 build-info。产物只留自有 `/private/tmp/asd-inspect-fix-20261203/windows/`，没有执行／上传／部署。交叉编译不计为原生执行或现场通过。本轮不推送、不发布、不替用户升级。
