@@ -1,0 +1,49 @@
+{
+  "timestamp_utc": "2026-12-03T06:16:56.831981+00:00",
+  "profile": "curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.68.1",
+  "note": "same public canonical URLs and Accept; curl default UA, ordinary curl TLS/proxy path; not Windows browser",
+  "results": [
+    {
+      "stage": "metadata",
+      "exit_code": 0,
+      "retry": 0,
+      "timeout_seconds": 5,
+      "stderr_present": false,
+      "authenticated": false,
+      "bytes_saved": 17702,
+      "status": 200,
+      "redirects": 0,
+      "received_bytes": 17702.0,
+      "elapsed_seconds": 1.389372,
+      "sha256": "632398cad4a70246f3157aba51c491c23a09f114d6c4008614175a83066fbc4c"
+    },
+    {
+      "stage": "manifest",
+      "exit_code": 0,
+      "retry": 0,
+      "timeout_seconds": 120,
+      "stderr_present": false,
+      "authenticated": false,
+      "bytes_saved": 702,
+      "status": 200,
+      "redirects": 1,
+      "received_bytes": 702.0,
+      "elapsed_seconds": 1.637918,
+      "sha256": "6ec1dc08d9489940a042de2e22d5dafd98be9c557bdece993748f5b183b48df6"
+    },
+    {
+      "stage": "program",
+      "exit_code": 28,
+      "retry": 0,
+      "timeout_seconds": 120,
+      "stderr_present": true,
+      "authenticated": false,
+      "bytes_saved": 8581440,
+      "status": 200,
+      "redirects": 1,
+      "received_bytes": 8581440.0,
+      "elapsed_seconds": 120.118167,
+      "sha256": "f8c507e8367a54c9418a3a0d9df61985f4d95b8639059d178aa017a021982e0c"
+    }
+  ]
+}

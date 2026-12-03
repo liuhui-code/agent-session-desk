@@ -730,3 +730,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-03 Alpha 6 发布准备：以 c695f8f 保留 ADR-0092 命令启动与 ADR-0093 Codex 选择器／有界后台观察提交，通过正常 main 合入及现有全门禁发布；版本 RED→GREEN，并补原生受控 live-grid 出现／清除探针。[发布记录](testing/results/2026-12-03-alpha6-release.md)将分别记录 Windows CI、本机真实 Codex 帧与实体 Windows 待验，未通过前不宣称公开，不触碰日常安装。
 
 2026-12-03 Alpha 6 已公开：tag／产品固定 7b5d4fd，Verify 47041273372、portable 47041280349、命令专项 47041274531 全 success。两套 Windows ordinary 各 938／2158 pass、54 skip，独立原生各 10／16 零 skip，专项 12／27 零 skip；各七场景／22 阶段／280 快照与七次正常清理保持原缺口。六附件服务端、草稿回下载及公开匿名下载大小／摘要全一致，原生产品等于资源实测字节；同格式 Alpha 4／5 更新合同不变。受控 PowerShell 编码失败与恢复完整保留，见[最终报告](testing/results/2026-12-03-alpha6-release.md)。FL-001/003/012/016/017/018/020 的这两个修复切片进入预发布，不升级实体 Windows／任意表单／真实 npm Agent 或完整接受，未部署用户安装。
+
+2026-12-03 FL-016/017/018 只做更新 502 定位：固定 Alpha 5/main 原传输代码相同，三阶段共享错误且无 HTTP 502 重试；隔离 502／CONNECT／200 后 EOF/超时安全回归通过。本机真实 Go/curl 公网元数据与清单正常、exe 两分钟未完成，不把诊断探针 pass 当下载成功，也未复现现场 502。见[报告](testing/results/2026-12-03-update-502.md)与 ADR-0070 补记，STAB-016 新登记、STAB-012 保持；产品／代理／TLS／用户安装不改，无推送／发布，接受状态不提升。

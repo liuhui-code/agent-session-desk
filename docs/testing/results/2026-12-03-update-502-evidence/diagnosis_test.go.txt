@@ -1,0 +1,221 @@
+package updater
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestDiagnosis502AtEveryDownloadPhase(t *testing.T) {
+	for _, phase := range []string{"metadata", "manifest", "program", "cdn"} {
+		t.Run(phase, func(t *testing.T) {
+			e, c, _ := setup(t)
+			c.Tag = "v0.1.0-alpha.6"
+			oldAlpha, _ := os.ReadFile(filepath.Join(e.Root, "alpha.json"))
+			var doc map[string]any
+			if err := json.Unmarshal(oldAlpha, &doc); err != nil {
+				t.Fatal(err)
+			}
+			previous := []byte("previous version")
+			if err := os.WriteFile(filepath.Join(e.Root, "previous.exe"), previous, 0600); err != nil {
+				t.Fatal(err)
+			}
+			doc["asd_update"] = State{Protocol: 1, Previous: Record{Entry: "previous.exe", SHA256: sum(previous), Revision: strings.Repeat("a", 40), Compatibility: c.Compatibility}, Owned: map[string]string{}, Tag: "v0.1.0-alpha.4"}
+			raw, _ := json.Marshal(doc)
+			if err := os.WriteFile(filepath.Join(e.Root, "alpha.json"), raw, 0600); err != nil {
+				t.Fatal(err)
+			}
+			snapshot := func() map[string]string {
+				out := map[string]string{}
+				err := filepath.WalkDir(e.Root, func(p string, d os.DirEntry, err error) error {
+					if err != nil {
+						return err
+					}
+					if !d.IsDir() {
+						b, err := os.ReadFile(p)
+						if err != nil {
+							return err
+						}
+						rel, _ := filepath.Rel(e.Root, p)
+						if rel != filepath.Join(work, "lock") {
+							out[rel] = sum(b)
+						}
+					}
+					return nil
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				return out
+			}
+			before := snapshot()
+			e.Offline = func(context.Context, func() error) error {
+				t.Fatal("offline/install entered during download")
+				return nil
+			}
+			e.Probe = func(context.Context, string) (Probe, error) { t.Fatal("program executed"); return Probe{}, nil }
+			e.Backup = func(context.Context, string, string) error { t.Fatal("backup started"); return nil }
+			contract, _ := json.Marshal(c)
+			a := func(name string, b []byte) map[string]any {
+				return map[string]any{"name": name, "size": len(b), "state": "uploaded", "digest": "sha256:" + sum(b), "browser_download_url": repoURL + c.Tag + "/" + name}
+			}
+			metadata, _ := json.Marshal(map[string]any{"tag_name": c.Tag, "assets": []any{a("asd-update.json", contract), a(c.Product, []byte("new"))}})
+			attempt := 1
+			var requests []string
+			client := Client{HTTP: &http.Client{Transport: transportFunc(func(r *http.Request) (*http.Response, error) {
+				kind, body := "metadata", string(metadata)
+				if r.URL.Host == "release-assets.githubusercontent.com" {
+					kind, body = "cdn", "new"
+				} else if strings.HasSuffix(r.URL.Path, "asd-update.json") {
+					kind, body = "manifest", string(contract)
+				} else if strings.HasSuffix(r.URL.Path, ".exe") {
+					kind, body = "program", "new"
+				}
+				requests = append(requests, kind)
+				status := 200
+				headers := make(http.Header)
+				if phase == "cdn" && kind == "program" {
+					status = 302
+					headers.Set("Location", "https://release-assets.githubusercontent.com/controlled?secret=not-for-logs")
+				}
+				if attempt == 1 && kind == phase {
+					status, body = 502, "controlled gateway failure"
+				}
+				if r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
+					t.Fatal("credentials attached")
+				}
+				if strings.Contains(r.URL.RawQuery, "secret") && kind != "cdn" {
+					t.Fatal("query escaped redirect")
+				}
+				return &http.Response{StatusCode: status, Header: headers, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+			})}}
+			err := e.Download(context.Background(), c.Tag, client)
+			if err == nil || err.Error() != "release download HTTP 502" {
+				t.Fatalf("wrong public error: %v", err)
+			}
+			first := append([]string(nil), requests...)
+			expected := map[string][]string{"metadata": {"metadata"}, "manifest": {"metadata", "manifest"}, "program": {"metadata", "manifest", "program"}, "cdn": {"metadata", "manifest", "program", "cdn"}}[phase]
+			if !reflect.DeepEqual(first, expected) {
+				t.Fatal("unexpected retry/order", first)
+			}
+			if !reflect.DeepEqual(before, snapshot()) {
+				t.Fatal("502 changed install, previous, metadata or update files")
+			}
+			s, err := e.Status(context.Background())
+			if err != nil || s.Current != "old.exe" || s.Previous != "previous.exe" || s.Pending || s.RepairRequired {
+				t.Fatal(s, err)
+			}
+			attempt = 2
+			if err := e.Download(context.Background(), c.Tag, client); err != nil {
+				t.Fatal("explicit retry failed", err)
+			}
+			s, err = e.Status(context.Background())
+			if err != nil || s.Current != "old.exe" || s.Previous != "previous.exe" || !s.Pending || s.RepairRequired {
+				t.Fatal("retry installed instead of staging", s, err)
+			}
+			for rel, h := range before {
+				b, err := os.ReadFile(filepath.Join(e.Root, rel))
+				if err != nil || sum(b) != h {
+					t.Fatal("existing file changed", rel)
+				}
+			}
+			if err := e.Discard(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(before, snapshot()) {
+				t.Fatal("discard did not restore isolated staged state")
+			}
+			t.Logf("phase=%s error=HTTP502 requests=%v retries=0; install/previous/data unchanged; explicit retry stages only; discard safe", phase, first)
+		})
+	}
+}
+
+func TestDiagnosisProxyCONNECT502IsNotHTTP502Message(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if r.Method != "CONNECT" {
+			t.Errorf("not CONNECT: %s", r.Method)
+		}
+		w.WriteHeader(502)
+	}))
+	defer srv.Close()
+	proxy, _ := url.Parse(srv.URL)
+	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.Proxy = http.ProxyURL(proxy)
+	defer tr.CloseIdleConnections()
+	client := Client{HTTP: &http.Client{Transport: tr}}
+	_, err := client.get(context.Background(), apiURL+"v0.1.0-alpha.6", false)
+	if err == nil || err.Error() != "release download unavailable" || calls != 1 {
+		t.Fatal(err, calls)
+	}
+	t.Log("actual loopback proxy CONNECT 502 -> release download unavailable, not release download HTTP 502")
+}
+
+func TestDiagnosisClientPolicy(t *testing.T) {
+	c := Client{}.client(true)
+	if c.Timeout.String() != "2m0s" || c.Jar != nil {
+		t.Fatal(c.Timeout)
+	}
+	tr := c.Transport.(*http.Transport)
+	if tr.Proxy == nil || !tr.DisableCompression {
+		t.Fatal("default transport policy changed")
+	}
+	_ = bytes.NewReader(nil)
+	t.Log("default HTTP client: environment proxy; no jar; compression disabled; 2m per request; explicit 502 retry absent")
+}
+
+// Body-read failure is a different branch from an HTTP 502 response.
+func TestDiagnosis200BodyReadFailureCleansOwnTemporaryFile(t *testing.T) {
+	for _, failure := range []error{io.ErrUnexpectedEOF, context.DeadlineExceeded} {
+		t.Run(failure.Error(), func(t *testing.T) {
+			e, c, _ := setup(t)
+			before, _ := os.ReadFile(filepath.Join(e.Root, "alpha.json"))
+			contract, _ := json.Marshal(c)
+			asset := func(name string, b []byte) map[string]any {
+				return map[string]any{"name": name, "size": len(b), "state": "uploaded", "digest": "sha256:" + sum(b), "browser_download_url": repoURL + c.Tag + "/" + name}
+			}
+			metadata, _ := json.Marshal(map[string]any{"tag_name": c.Tag, "assets": []any{asset("asd-update.json", contract), asset(c.Product, []byte("new"))}})
+			client := Client{HTTP: &http.Client{Transport: transportFunc(func(r *http.Request) (*http.Response, error) {
+				var body io.Reader = strings.NewReader(string(metadata))
+				if strings.HasSuffix(r.URL.Path, "asd-update.json") {
+					body = strings.NewReader(string(contract))
+				} else if strings.HasSuffix(r.URL.Path, ".exe") {
+					body = io.MultiReader(strings.NewReader("n"), diagnosisErrorReader{failure})
+				}
+				return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(body), Request: r}, nil
+			})}}
+			err := e.Download(context.Background(), c.Tag, client)
+			if err == nil || strings.Contains(err.Error(), "HTTP 502") {
+				t.Fatal("wrong failure classification", err)
+			}
+			after, _ := os.ReadFile(filepath.Join(e.Root, "alpha.json"))
+			if !bytes.Equal(before, after) {
+				t.Fatal("entry changed")
+			}
+			for _, name := range []string{"product.tmp", "candidate.exe", "pending.json", "intent.json"} {
+				if _, err := os.Stat(filepath.Join(e.Root, work, name)); !os.IsNotExist(err) {
+					t.Fatal("failure leftover", name, err)
+				}
+			}
+			s, err := e.Status(context.Background())
+			if err != nil || s.Pending || s.RepairRequired || s.Current != "old.exe" {
+				t.Fatal(s, err)
+			}
+			t.Log("200 then body failure: own temporary file removed; no pending/intent; entry unchanged")
+		})
+	}
+}
+
+type diagnosisErrorReader struct{ err error }
+
+func (r diagnosisErrorReader) Read([]byte) (int, error) { return 0, r.err }

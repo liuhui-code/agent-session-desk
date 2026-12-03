@@ -1,0 +1,108 @@
+package updater
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"testing"
+	"time"
+)
+
+func TestDiagnosisPublicAlpha6(t *testing.T) {
+	if os.Getenv("ASD_502_PUBLIC") != "1" {
+		t.Skip("explicit public read probe")
+	}
+	base := http.DefaultTransport.(*http.Transport).Clone()
+	base.DisableCompression = true
+	defer base.CloseIdleConnections()
+	var events []map[string]any
+	transport := transportFunc(func(r *http.Request) (*http.Response, error) {
+		start := time.Now()
+		proxy, _ := base.Proxy(r)
+		e := map[string]any{"host": r.URL.Hostname(), "user_agent": r.Header.Get("User-Agent"), "accept": r.Header.Get("Accept"), "proxy_selected": proxy != nil, "authorization": r.Header.Get("Authorization") != "", "cookie": r.Header.Get("Cookie") != ""}
+		if r.URL.Hostname() == "github.com" || r.URL.Hostname() == "api.github.com" {
+			e["path"] = r.URL.Path
+		} else {
+			e["path_redacted"] = true
+		}
+		res, err := base.RoundTrip(r)
+		e["headers_ms"] = time.Since(start).Milliseconds()
+		if res != nil {
+			e["status"] = res.StatusCode
+			e["server"] = res.Header.Get("Server")
+			e["via_present"] = res.Header.Get("Via") != ""
+			e["github_request_id"] = res.Header.Get("X-GitHub-Request-Id")
+			e["retry_after_present"] = res.Header.Get("Retry-After") != ""
+			if loc := res.Header.Get("Location"); loc != "" {
+				u, _ := url.Parse(loc)
+				if u != nil {
+					e["redirect_host"] = u.Hostname()
+				}
+			}
+		}
+		if err != nil {
+			e["network_error_type"] = fmt.Sprintf("%T", err)
+		}
+		events = append(events, e)
+		return res, err
+	})
+	client := Client{HTTP: &http.Client{Timeout: 2 * time.Minute, Transport: transport}}
+	ctx, cancel := context.WithTimeout(context.Background(), 150*time.Second)
+	defer cancel()
+	var results []map[string]any
+	read := func(stage, address string, binary bool, limit int64) {
+		start := time.Now()
+		begin := len(events)
+		r, err := client.get(ctx, address, binary)
+		row := map[string]any{"stage": stage}
+		if err != nil {
+			row["error"] = err.Error()
+		} else {
+			h := sha256.New()
+			n, e := io.Copy(h, io.LimitReader(r, limit+1))
+			r.Close()
+			row["bytes"] = n
+			row["sha256"] = hex.EncodeToString(h.Sum(nil))
+			row["within_bound"] = n <= limit
+			if e != nil {
+				row["body_error_type"] = fmt.Sprintf("%T", e)
+			}
+		}
+		row["elapsed_ms"] = time.Since(start).Milliseconds()
+		row["requests"] = append([]map[string]any(nil), events[begin:]...)
+		results = append(results, row)
+	}
+	short, stop := context.WithTimeout(ctx, 5*time.Second)
+	start := time.Now()
+	manifest, program, err := client.assets(short, "v0.1.0-alpha.6")
+	stop()
+	row := map[string]any{"stage": "metadata", "elapsed_ms": time.Since(start).Milliseconds(), "requests": append([]map[string]any(nil), events...)}
+	if err != nil {
+		row["error"] = err.Error()
+	} else {
+		row["validated_assets"] = true
+	}
+	results = append(results, row)
+	// Independently probe fixed canonical URLs even if a transient metadata fetch fails.
+	if manifest.URL == "" {
+		manifest.URL = repoURL + "v0.1.0-alpha.6/asd-update.json"
+	}
+	if program.URL == "" {
+		program.URL = repoURL + "v0.1.0-alpha.6/asd-windows-amd64.exe"
+	}
+	read("manifest", manifest.URL, true, MaxManifestBytes)
+	read("program", program.URL, true, MaxProductBytes)
+	raw, _ := json.MarshalIndent(map[string]any{"profile": "actual Alpha 5 Client/get with logging-only Transport wrapper", "timestamp_utc": time.Now().UTC().Format(time.RFC3339), "authenticated": false, "results": results}, "", "  ")
+	if err := os.WriteFile(os.Getenv("ASD_502_RECEIPT"), append(raw, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range results {
+		t.Logf("stage=%s elapsed_ms=%v error=%v bytes=%v", r["stage"], r["elapsed_ms"], r["error"], r["bytes"])
+	}
+}

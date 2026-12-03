@@ -1,0 +1,16 @@
+import concurrent.futures,datetime,hashlib,json,pathlib,subprocess
+root=pathlib.Path('/private/tmp/asd-502-20261203')
+base='https://github.com/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/'
+cases=[('metadata','https://api.github.com/repos/liuhui-code/agent-session-desk/releases/tags/v0.1.0-alpha.6','application/vnd.github+json',5,262144),('manifest',base+'asd-update.json','application/octet-stream',120,32768),('program',base+'asd-windows-amd64.exe','application/octet-stream',120,67108864)]
+def run(case):
+ stage,url,accept,timeout,bound=case;dest=root/('curl-'+stage+'.body')
+ args=['curl','--silent','--show-error','--location','--max-redirs','3','--proto','=https','--proto-redir','=https','--retry','0','--connect-timeout','10','--max-time',str(timeout),'--max-filesize',str(bound),'-H','Accept: '+accept,'--output',str(dest),'--write-out','%{http_code} %{num_redirects} %{size_download} %{time_total}',url]
+ p=subprocess.run(args,capture_output=True,text=True,timeout=timeout+10)
+ parts=p.stdout.split();out={'stage':stage,'exit_code':p.returncode,'retry':0,'timeout_seconds':timeout,'stderr_present':bool(p.stderr),'authenticated':False,'bytes_saved':dest.stat().st_size if dest.exists() else 0}
+ if len(parts)==4:out.update(status=int(parts[0]),redirects=int(parts[1]),received_bytes=float(parts[2]),elapsed_seconds=float(parts[3]))
+ if dest.exists() and dest.stat().st_size<=bound:out['sha256']=hashlib.sha256(dest.read_bytes()).hexdigest()
+ return out
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(run,cases))
+version=subprocess.check_output(['curl','--version'],text=True).splitlines()[0]
+out={'timestamp_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'profile':version,'note':'same public canonical URLs and Accept; curl default UA, ordinary curl TLS/proxy path; not Windows browser','results':results}
+(root/'curl-control.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

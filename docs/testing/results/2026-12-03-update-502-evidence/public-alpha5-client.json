@@ -1,0 +1,110 @@
+{
+  "authenticated": false,
+  "profile": "actual Alpha 5 Client/get with logging-only Transport wrapper",
+  "results": [
+    {
+      "elapsed_ms": 2079,
+      "requests": [
+        {
+          "accept": "application/vnd.github+json",
+          "authorization": false,
+          "cookie": false,
+          "github_request_id": "58D2:8EEDE:3F9503:636586:6B11087D",
+          "headers_ms": 1672,
+          "host": "api.github.com",
+          "path": "/repos/liuhui-code/agent-session-desk/releases/tags/v0.1.0-alpha.6",
+          "proxy_selected": false,
+          "retry_after_present": false,
+          "server": "github.com",
+          "status": 200,
+          "user_agent": "agent-session-desk",
+          "via_present": false
+        }
+      ],
+      "stage": "metadata",
+      "validated_assets": true
+    },
+    {
+      "bytes": 702,
+      "elapsed_ms": 3051,
+      "requests": [
+        {
+          "accept": "application/octet-stream",
+          "authorization": false,
+          "cookie": false,
+          "github_request_id": "8052:1535B0:321271:5247E5:6B11087F",
+          "headers_ms": 1546,
+          "host": "github.com",
+          "path": "/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/asd-update.json",
+          "proxy_selected": false,
+          "redirect_host": "release-assets.githubusercontent.com",
+          "retry_after_present": false,
+          "server": "github.com",
+          "status": 302,
+          "user_agent": "agent-session-desk",
+          "via_present": false
+        },
+        {
+          "accept": "application/octet-stream",
+          "authorization": false,
+          "cookie": false,
+          "github_request_id": "",
+          "headers_ms": 1505,
+          "host": "release-assets.githubusercontent.com",
+          "path_redacted": true,
+          "proxy_selected": false,
+          "retry_after_present": false,
+          "server": "Windows-Azure-Blob/1.0 Microsoft-HTTPAPI/2.0",
+          "status": 200,
+          "user_agent": "agent-session-desk",
+          "via_present": true
+        }
+      ],
+      "sha256": "6ec1dc08d9489940a042de2e22d5dafd98be9c557bdece993748f5b183b48df6",
+      "stage": "manifest",
+      "within_bound": true
+    },
+    {
+      "body_error_type": "*http.timeoutError",
+      "bytes": 7598400,
+      "elapsed_ms": 120000,
+      "requests": [
+        {
+          "accept": "application/octet-stream",
+          "authorization": false,
+          "cookie": false,
+          "github_request_id": "8052:1535B0:321444:524AAB:6B110880",
+          "headers_ms": 488,
+          "host": "github.com",
+          "path": "/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/asd-windows-amd64.exe",
+          "proxy_selected": false,
+          "redirect_host": "release-assets.githubusercontent.com",
+          "retry_after_present": false,
+          "server": "github.com",
+          "status": 302,
+          "user_agent": "agent-session-desk",
+          "via_present": false
+        },
+        {
+          "accept": "application/octet-stream",
+          "authorization": false,
+          "cookie": false,
+          "github_request_id": "",
+          "headers_ms": 250,
+          "host": "release-assets.githubusercontent.com",
+          "path_redacted": true,
+          "proxy_selected": false,
+          "retry_after_present": false,
+          "server": "Windows-Azure-Blob/1.0 Microsoft-HTTPAPI/2.0",
+          "status": 200,
+          "user_agent": "agent-session-desk",
+          "via_present": true
+        }
+      ],
+      "sha256": "8dbb2aaf97c9a5b774e715f70cadbbccdd913cb52005b99b458d99ca7cbe0847",
+      "stage": "program",
+      "within_bound": true
+    }
+  ],
+  "timestamp_utc": "2026-12-03T06:15:21Z"
+}

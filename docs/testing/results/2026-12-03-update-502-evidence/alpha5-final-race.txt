@@ -1,0 +1,30 @@
+=== RUN   TestDiagnosis502AtEveryDownloadPhase
+=== RUN   TestDiagnosis502AtEveryDownloadPhase/metadata
+    diagnosis_test.go:137: phase=metadata error=HTTP502 requests=[metadata] retries=0; install/previous/data unchanged; explicit retry stages only; discard safe
+=== RUN   TestDiagnosis502AtEveryDownloadPhase/manifest
+    diagnosis_test.go:137: phase=manifest error=HTTP502 requests=[metadata manifest] retries=0; install/previous/data unchanged; explicit retry stages only; discard safe
+=== RUN   TestDiagnosis502AtEveryDownloadPhase/program
+    diagnosis_test.go:137: phase=program error=HTTP502 requests=[metadata manifest program] retries=0; install/previous/data unchanged; explicit retry stages only; discard safe
+=== RUN   TestDiagnosis502AtEveryDownloadPhase/cdn
+    diagnosis_test.go:137: phase=cdn error=HTTP502 requests=[metadata manifest program cdn] retries=0; install/previous/data unchanged; explicit retry stages only; discard safe
+--- PASS: TestDiagnosis502AtEveryDownloadPhase (0.25s)
+    --- PASS: TestDiagnosis502AtEveryDownloadPhase/metadata (0.06s)
+    --- PASS: TestDiagnosis502AtEveryDownloadPhase/manifest (0.06s)
+    --- PASS: TestDiagnosis502AtEveryDownloadPhase/program (0.06s)
+    --- PASS: TestDiagnosis502AtEveryDownloadPhase/cdn (0.06s)
+=== RUN   TestDiagnosisProxyCONNECT502IsNotHTTP502Message
+    diagnosis_test.go:161: actual loopback proxy CONNECT 502 -> release download unavailable, not release download HTTP 502
+--- PASS: TestDiagnosisProxyCONNECT502IsNotHTTP502Message (0.00s)
+=== RUN   TestDiagnosisClientPolicy
+    diagnosis_test.go:174: default HTTP client: environment proxy; no jar; compression disabled; 2m per request; explicit 502 retry absent
+--- PASS: TestDiagnosisClientPolicy (0.00s)
+=== RUN   TestDiagnosis200BodyReadFailureCleansOwnTemporaryFile
+=== RUN   TestDiagnosis200BodyReadFailureCleansOwnTemporaryFile/unexpected_EOF
+    diagnosis_test.go:214: 200 then body failure: own temporary file removed; no pending/intent; entry unchanged
+=== RUN   TestDiagnosis200BodyReadFailureCleansOwnTemporaryFile/context_deadline_exceeded
+    diagnosis_test.go:214: 200 then body failure: own temporary file removed; no pending/intent; entry unchanged
+--- PASS: TestDiagnosis200BodyReadFailureCleansOwnTemporaryFile (0.06s)
+    --- PASS: TestDiagnosis200BodyReadFailureCleansOwnTemporaryFile/unexpected_EOF (0.03s)
+    --- PASS: TestDiagnosis200BodyReadFailureCleansOwnTemporaryFile/context_deadline_exceeded (0.03s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	2.484s

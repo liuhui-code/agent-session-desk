@@ -1,0 +1,93 @@
+{
+  "release_id": 467303546,
+  "tag": "v0.1.0-alpha.6",
+  "release_public": true,
+  "published_at": "2026-12-03T05:45:01Z",
+  "assets": [
+    {
+      "id": 825726956,
+      "name": "asd-update.json",
+      "size": 702,
+      "state": "uploaded",
+      "digest": "sha256:6ec1dc08d9489940a042de2e22d5dafd98be9c557bdece993748f5b183b48df6",
+      "browser_download_url": "https://github.com/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/asd-update.json"
+    },
+    {
+      "id": 825726970,
+      "name": "asd-windows-amd64.exe",
+      "size": 26894336,
+      "state": "uploaded",
+      "digest": "sha256:a7f5cdc31d79e520d4ff9f9d2447d5f56969e64580f289cd8f7f6a37be3d4941",
+      "browser_download_url": "https://github.com/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/asd-windows-amd64.exe"
+    },
+    {
+      "id": 825726968,
+      "name": "asd-windows-x64-0.1.0-alpha.6.zip",
+      "size": 35989092,
+      "state": "uploaded",
+      "digest": "sha256:ba23495ecc97ea7710f6f2bbc40ad472e0b61a0c772c66d23f03f5542f274b0a",
+      "browser_download_url": "https://github.com/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/asd-windows-x64-0.1.0-alpha.6.zip"
+    },
+    {
+      "id": 825726953,
+      "name": "manifest.json",
+      "size": 38082,
+      "state": "uploaded",
+      "digest": "sha256:eb9bc9621cda54c76935cdce1fe3a0ea5204206ed6e00315bfafe28331e50a5f",
+      "browser_download_url": "https://github.com/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/manifest.json"
+    },
+    {
+      "id": 825727053,
+      "name": "psmux-source.zip",
+      "size": 1389299,
+      "state": "uploaded",
+      "digest": "sha256:536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+      "browser_download_url": "https://github.com/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/psmux-source.zip"
+    },
+    {
+      "id": 825726944,
+      "name": "SHA256SUMS",
+      "size": 438,
+      "state": "uploaded",
+      "digest": "sha256:47e876cc1094df7f8ee3b110b0a02153324a006db18df149dc2e1938533d7cd5",
+      "browser_download_url": "https://github.com/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/SHA256SUMS"
+    }
+  ],
+  "go": [
+    {
+      "stage": "metadata",
+      "complete": true
+    },
+    {
+      "stage": "manifest",
+      "complete": true,
+      "expected_bytes": 702,
+      "received_bytes": 702
+    },
+    {
+      "stage": "program",
+      "complete": false,
+      "expected_bytes": 26894336,
+      "received_bytes": 7598400
+    }
+  ],
+  "curl": [
+    {
+      "stage": "metadata",
+      "complete": true
+    },
+    {
+      "stage": "manifest",
+      "complete": true,
+      "expected_bytes": 702,
+      "received_bytes": 702
+    },
+    {
+      "stage": "program",
+      "complete": false,
+      "expected_bytes": 26894336,
+      "received_bytes": 8581440
+    }
+  ],
+  "claim": "No observed 502; two different client stacks time out during full product body; incomplete hashes are not release hashes"
+}

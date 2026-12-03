@@ -21,3 +21,5 @@
 按 TDD 逐条保存损坏下载不发布、兼容性拒绝、备份失败保留原入口、正常切换／回退、并发拒绝和中断修复的 RED／GREEN。Windows 原生验证与模型、交叉构建分别记账，不碰日常 Run。实现及本机／Windows 原生局部结果见[专项报告](../testing/results/2026-11-28-portable-update.md)。架构接受、模型和有界原生通过均不构成整体发布接受。
 
 接口依据：Context7 的 [GitHub Release assets](https://docs.github.com/en/rest/releases/assets) 描述 digest／size 和 200／302 下载。执行仍以具体原生文件／互斥测试为准；未引入更新框架或新依赖。
+
+2026-12-03 诊断补记：用户报告 Alpha 6 相关更新 `release download HTTP 502`，源版未核实。固定 Alpha 5/main 三请求共用错误、没有 502 重试的诊断缺口已确认；四阶段合成及真实回环 CONNECT 代理、失败状态安全与显式重试见[报告](../testing/results/2026-12-03-update-502.md)。本机公网 Go/curl 均未复现 502，仅遇 exe 正文两分钟超时，不能作为现场唯一根因。阶段脱敏诊断、既有总期限内安全 GET 有界退避及正文恢复策略仍是后续建议，本轮未接受新传输设计、改产品或发布；保持本 ADR 的同格式／摘要／受管理入口安全约束。

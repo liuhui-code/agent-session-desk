@@ -1,0 +1,7 @@
+=== RUN   TestDiagnosisPublicAlpha6
+    public_probe_test.go:106: stage=metadata elapsed_ms=2079 error=<nil> bytes=<nil>
+    public_probe_test.go:106: stage=manifest elapsed_ms=3051 error=<nil> bytes=702
+    public_probe_test.go:106: stage=program elapsed_ms=120000 error=<nil> bytes=7598400
+--- PASS: TestDiagnosisPublicAlpha6 (125.13s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	126.533s
