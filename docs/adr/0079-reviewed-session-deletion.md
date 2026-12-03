@@ -13,3 +13,5 @@
 SQL 删除印记包括最新投影和所有 Run 身份；恢复预留先检查 tombstone，并与删除事务互斥。未决 launch_unknown 阻止删除，避免新进程创建期间隐藏会话。外部后端修改与 SQLite 不组成分布式原子事务；不能承诺阻止任意外部 respawn。重启/重开按 tombstone 过滤，历史保留不授权再次恢复。
 
 v1–v11 事务迁移至 v12，离线 check/backup/restore 校验新表与引用，旧程序拒读；更新合同声明 metadata=12，拒绝与 Alpha 3 的 v11 仅程序互换。样式复用既有确认 design tokens，产品文件继续不超过 500 物理行。TDD、原生与故障范围另存实际报告；接受设计不代表 Windows/真实 Agent 已验收。
+
+2026-12-03 实施补记：[ADR-0096](0096-deletion-revokes-workbench-references.md)细化明确删除向已打开工作区的撤销传播、缓存／提醒清理及迟到回执屏障；原停止／逻辑删除／历史保留和 v12 合同不变。

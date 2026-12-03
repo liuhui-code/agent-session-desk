@@ -82,3 +82,5 @@ open_project = "W"
 ## 更新适配
 
 管理 `U` 的原地更新见 [ADR-0091](adr/0091-workbench-portable-update-and-restart.md) 与 [UPDATES](UPDATES.md)。`ui.Options.Updates` 是宿主注入的按需查询／审阅／下载／丢弃能力；`Model.UpdateRequest()` 仅在明确确认并完成 UI 关闭后返回审阅标识，不能从按钮回调直接 apply。CLI 外层必须等 `run()` 的数据库／实例 defer 完成后才调用 `ApplyReviewed`，计划变化拒绝。新程序只走一次有限外层 WT 启动，丢弃内部窗口 token，保留用户参数；不在后台重试／广播信号／恢复数据库／复用终端输入。更新 protocol 与状态格式均不变，跨格式、真实 Windows 升级仍单独验收。
+
+2026-12-03 删除撤销跟进：工作台服务可选 `DeletedSessions(ctx, ids)` 只读返回当前 scope 中调用方持有 ID 的明确 tombstone；生产 Manager 已实现，SQL 按 128 参数分批，不读全部删除历史。该状态在既有刷新命令内返回，不是新增 Agent 上报协议。UI 成功回执／明确撤销都清理活动引用；旧服务未提供此观察能力时不能靠列表缺席猜删除。Manager 的 OpenTerminal/Attach 在到达后端前拒绝已删 ID；历史／输出／消息审计记录不因此获得交互或恢复授权。见 [ADR-0096](adr/0096-deletion-revokes-workbench-references.md)及[验证](testing/results/2026-12-03-session-deletion-lifecycle.md)。

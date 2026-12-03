@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/liuhui-code/agent-session-desk/internal/session"
@@ -122,6 +123,76 @@ func (s *Store) DeleteSession(ctx context.Context, expected session.Deletion) er
 	}
 	if err = tx.Commit(); err != nil {
 		return fmt.Errorf("deletion commit unconfirmed; refresh before another review: %w", err)
+	}
+	return nil
+}
+
+// DeletedSessions checks only caller-held identities, not the complete deletion
+// history. One read snapshot, bounded SQL batches, no terminal/filesystem work.
+func (s *Store) DeletedSessions(ctx context.Context, ids []string) ([]string, error) {
+	unique := make([]string, 0, len(ids))
+	seen := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		if !session.ValidID(id) {
+			return nil, fmt.Errorf("full Session ID required")
+		}
+		if !seen[id] {
+			seen[id] = true
+			unique = append(unique, id)
+		}
+	}
+	if len(unique) == 0 {
+		return nil, nil
+	}
+	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	var out []string
+	for len(unique) > 0 {
+		n := min(128, len(unique))
+		args := []any{s.scope}
+		marks := make([]string, n)
+		for i, id := range unique[:n] {
+			args = append(args, id)
+			marks[i] = "?"
+		}
+		rows, e := tx.QueryContext(ctx, `SELECT session_id FROM session_deletions WHERE scope=? AND session_id IN (`+strings.Join(marks, ",")+`)`, args...)
+		if e != nil {
+			return nil, e
+		}
+		for rows.Next() {
+			var id string
+			if e = rows.Scan(&id); e != nil {
+				rows.Close()
+				return nil, e
+			}
+			out = append(out, id)
+		}
+		e = rows.Err()
+		rows.Close()
+		if e != nil {
+			return nil, e
+		}
+		unique = unique[n:]
+	}
+	if err = tx.Commit(); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (s *Store) CheckSessionNotDeleted(ctx context.Context, id string) error {
+	if !session.ValidID(id) {
+		return fmt.Errorf("full Session ID required")
+	}
+	deleted, err := s.isDeleted(ctx, s.db, id)
+	if err != nil {
+		return err
+	}
+	if deleted {
+		return ErrSessionDeleted
 	}
 	return nil
 }

@@ -134,6 +134,16 @@ func (m *Model) activityEvent(msg tea.Msg) (tea.Cmd, bool) {
 		next := make(map[string]activityEntry, len(x.samples))
 		now := time.Now()
 		for _, v := range x.samples {
+			current := false
+			for _, s := range m.sessions {
+				if activityKey(s) == v.key {
+					current = true
+					break
+				}
+			}
+			if !current {
+				continue
+			}
 			e, known := m.activity.entries[v.key]
 			invalid, sampled := m.activity.invalidated[v.key]
 			if !v.ok || (x.epoch != m.activity.epoch && (!sampled || invalid)) {

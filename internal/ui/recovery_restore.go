@@ -75,12 +75,13 @@ func (m *Model) submitRecovery(d *recoveryCenter) tea.Cmd {
 	d.busy = true
 	d.submitted = true
 	d.message = "Starting one recovery attempt; no automatic retry"
+	epoch := m.deletionEpoch
 	review, restore, ctx := d.review, m.recoveryUI.restore, m.ctx
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(ctx, 65*time.Second)
 		defer cancel()
 		outcome, err := restore(ctx, review)
-		return recoveryLaunched{d, outcome, err}
+		return recoveryLaunched{center: d, outcome: outcome, err: err, epoch: epoch}
 	}
 }
 func (m *Model) recoveryLaunchResult(result recoveryLaunched) tea.Cmd {
@@ -89,6 +90,11 @@ func (m *Model) recoveryLaunchResult(result recoveryLaunched) tea.Cmd {
 		return nil
 	}
 	d.busy = false
+	if !m.deletionReceiptCurrent(result.epoch, result.outcome.Session) {
+		d.confirm = false
+		d.message = "Session state changed; close and refresh to inspect the recorded recovery outcome. No retry or attach sent"
+		return m.loadSessions()
+	}
 	d.confirm = false
 	d.ended = false
 	a, target := result.outcome.Attempt, result.outcome.Session

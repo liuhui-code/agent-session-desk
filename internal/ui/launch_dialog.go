@@ -34,6 +34,7 @@ type launchDialog struct {
 	err             error
 }
 type launchResult struct {
+	epoch       uint64
 	dialog      *launchDialog
 	session     session.Session
 	dir         string
@@ -86,6 +87,11 @@ func (m *Model) launchEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		d := m.launch
 		d.busy = false
+		if !m.deletionReceiptCurrent(result.epoch, result.session) {
+			m.launch = nil
+			m.status = "Session state changed; refresh before opening a created terminal. No retry sent"
+			return m.loadSessions(), true
+		}
 		d.err = result.err
 		if result.err != nil {
 			d.uncertain = result.session.ID != ""
@@ -210,19 +216,20 @@ func (m *Model) submitLaunchDialog() tea.Cmd {
 	}
 	d.busy = true
 	d.err = nil
+	epoch := m.deletionEpoch
 	service, ctx, save, load := m.service.(launchService), m.ctx, m.rememberLaunch, m.loadDefaultLaunch
 	return func() tea.Msg {
 		l, err := simpleLaunch(ctx, load, d.seed, d.groupID, d.dir, name, command)
 		if err != nil {
 			var inputErr *session.CommandInputError
 			if errors.As(err, &inputErr) {
-				return launchResult{dialog: d, err: inputErr}
+				return launchResult{dialog: d, epoch: epoch, err: inputErr}
 			}
-			return launchResult{dialog: d, err: fmt.Errorf("Launch settings unavailable; check default configuration or command")}
+			return launchResult{dialog: d, epoch: epoch, err: fmt.Errorf("Launch settings unavailable; check default configuration or command")}
 		}
 		l.Dir, err = pathsuggest.ExpandHome(l.Dir)
 		if err != nil {
-			return launchResult{dialog: d, err: err}
+			return launchResult{dialog: d, epoch: epoch, err: err}
 		}
 		s, err := service.Start(ctx, l)
 		if err != nil && len(l.Env) > 0 {
@@ -234,7 +241,7 @@ func (m *Model) submitLaunchDialog() tea.Cmd {
 		}
 		l.Dir = dir
 		rememberErr := rememberSuccessfulLaunch(ctx, save, l, s, err)
-		return launchResult{dialog: d, session: s, dir: dir, err: err, rememberErr: rememberErr}
+		return launchResult{dialog: d, epoch: epoch, session: s, dir: dir, err: err, rememberErr: rememberErr}
 	}
 }
 

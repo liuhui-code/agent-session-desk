@@ -8,12 +8,10 @@ package ui
 import (
 	"context"
 	"fmt"
-	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
-	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
 type sessionDeletionService interface {
@@ -175,46 +173,4 @@ func (m *Model) submitSessionDeletion() tea.Cmd {
 		return sessionDeletionResult{d, service.DeleteSession(ctx, review)}
 	}
 }
-func (m *Model) forgetDeletedSession(id string) {
-	m.attention.forms.ForgetSession(id)
-	m.rebuildAttention()
-	m.publishAttention()
-	w := m.workspace
-	active := uint64(0)
-	if len(w.tabs) > 0 {
-		active = w.tabs[w.active].viewID
-	}
-	w.disconnect()
-	tabs := w.tabs[:0]
-	for _, tab := range w.tabs {
-		if tab.session.ID != id {
-			tabs = append(tabs, tab)
-		}
-	}
-	w.tabs = tabs
-	w.active = min(w.active, max(0, len(tabs)-1))
-	for i, tab := range tabs {
-		if tab.viewID == active {
-			w.active = i
-		}
-	}
-	rows := m.sessions[:0]
-	for _, v := range m.sessions {
-		if v.ID != id {
-			rows = append(rows, v)
-		}
-	}
-	m.sessions = rows
-	m.cursor = min(m.cursor, max(0, len(rows)-1))
-	w.screen = terminal.Screen{}
-	w.err = nil
-	w.buffered = nil
-	w.listClick = workspaceListClick{}
-	snapshots := w.snapshots[:0]
-	for _, v := range w.snapshots {
-		if !strings.HasPrefix(v.key, id+":") {
-			snapshots = append(snapshots, v)
-		}
-	}
-	w.snapshots = snapshots
-}
+func (m *Model) forgetDeletedSession(id string) { m.forgetDeletedSessions([]string{id}) }

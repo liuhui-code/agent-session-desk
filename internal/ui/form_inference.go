@@ -61,6 +61,7 @@ func (m *Model) rebuildAttention() {
 // Reuse navigation/input-drain and connect-time Session/Run/pane validation.
 // No inferred identity is submitted to the trusted store's OpenAttention.
 func (m *Model) openInferredAttention(intent session.AttentionItem) tea.Cmd {
+	request := m.attention.opening
 	var current session.AttentionItem
 	now := time.Now()
 	observation := m.attentionSnapshotAt(now)
@@ -75,8 +76,8 @@ func (m *Model) openInferredAttention(intent session.AttentionItem) tea.Cmd {
 	}
 	return func() tea.Msg {
 		if current.ID == "" {
-			return attentionOpened{err: fmt.Errorf("inferred form no longer observable")}
+			return attentionOpened{err: fmt.Errorf("inferred form no longer observable"), request: request}
 		}
-		return attentionOpened{item: current}
+		return attentionOpened{item: current, request: request}
 	}
 }

@@ -1,6 +1,6 @@
 # 删除本应用中的会话
 
-main 新增，尚未发布；当前公开 Alpha 3 不含此功能。[ADR-0079](adr/0079-reviewed-session-deletion.md)与[实际验证](testing/results/2026-12-01-session-deletion.md)分别说明语义和范围。
+本文说明会话删除合同。2026-12-03 的全链路修复仍为本地成果，未推送／发布；不能据此认为用户当前发布包已包含该修复。[ADR-0079](adr/0079-reviewed-session-deletion.md)与[实际验证](testing/results/2026-12-01-session-deletion.md)分别说明语义和范围。
 
 在管理模式选中会话后按 **Delete**；已停止而不在侧栏的会话，可在 **h 历史列表**选中任一该会话记录后按 Delete。删除的是整个逻辑 Session，不是那条历史 Run。原 **d** 仍仅停止，**x** 仍只关闭视图。终端焦点下的 Delete 继续传给原程序。
 
@@ -26,3 +26,5 @@ delete_session = "delete"
 可换为 `ctrl+d`，空字符串禁用；对管理模式和历史删除入口一致生效。原 `management.delete` 仍是既有 d 的停止／删除组动作，不改旧配置语义。直接执行 Agent 的快捷键由终端焦点处理。
 
 metadata.sqlite3 事务迁移至 **v12**，新增作用域内删除标记；界面配置仍 v7。旧 v11 程序拒读新数据库，更新合同也拒绝 v11/v12 仅程序切换。使用新开发构建前正常关闭旧 UI 并保留有效元数据备份；不要通过改 user_version 或删库降级。原备份保留其原 schema。新记录按持久标记过滤，重开和迟到发现不会复活；这是逻辑删除，不是数据安全擦除，归档策略仍另行待办。
+
+2026-12-03 跟进：[ADR-0096](adr/0096-deletion-revokes-workbench-references.md)让已打开工作台在正常刷新中核对其持有 Session 的明确删除标记；不能把普通列表缺席直接当删除。成功回执或刷新确认后，清理目标所有 Tab／最近访问／画面缓存／活动标识及待办／桌宠发布。Alt+J/K、数字、Alt+P 和 Alt+N 不再保有该目标，旧创建／恢复／提醒回执不能重新加入它；其他会话的连接和已接受输入保持。恢复列表过滤 Deleted，应用历史仍只读保留。实际本地回归、Windows 交叉编译和原生待验项见[专项报告](testing/results/2026-12-03-session-deletion-lifecycle.md)。

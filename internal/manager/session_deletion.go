@@ -68,3 +68,8 @@ func (m *Manager) DeleteSession(ctx context.Context, expected session.Deletion) 
 	}
 	return nil
 }
+
+// DeletedSessions supplies explicit scoped revocation to an already-open UI.
+func (m *Manager) DeletedSessions(ctx context.Context, ids []string) ([]string, error) {
+	return m.metadata.DeletedSessions(ctx, ids)
+}

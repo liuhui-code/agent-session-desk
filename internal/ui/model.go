@@ -26,6 +26,7 @@ type Service interface {
 }
 
 type sessionsMsg struct {
+	deleted       []string
 	lastTabNumber uint64
 	observedAt    time.Time
 	attention     []session.AttentionItem
@@ -54,6 +55,7 @@ type attachDoneMsg struct{ err error }
 // Model implements the stable Bubble Tea v2 API. Mutable UI state is touched
 // only by Init/Update; asynchronous commands return values, never mutate it.
 type Model struct {
+	deletionEpoch                    uint64
 	lastTabNumber                    uint64
 	loadDefaultLaunch                func(context.Context) (session.Launch, error)
 	readClipboard                    func(context.Context) (string, error)
@@ -262,6 +264,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.invalidatePreview()
 			return m, nil
 		}
+		m.forgetDeletedSessions(msg.deleted)
+		msg.sessions = withoutDeletedRows(msg.sessions, msg.deleted)
+		msg.attention = withoutDeletedAttention(msg.attention, msg.deleted)
 		m.groupOrderFailed = false
 		m.sessionOrderFailed = false
 		selected, hadSelection := m.selected()
@@ -427,14 +432,10 @@ func (m *Model) loadSessions() tea.Cmd {
 	ctx, cancel := context.WithTimeout(m.ctx, 5*time.Second)
 	m.listCancel = cancel
 	generation := m.listGeneration
+	references := m.deletionReferences()
 	return func() tea.Msg {
 		defer cancel()
-		if service, ok := m.service.(groupService); ok {
-			view, err := service.Workspace(ctx)
-			return sessionsMsg{observedAt: time.Now(), generation: generation, lastTabNumber: view.LastTabNumber, attention: view.Attention, sessions: view.Sessions, groups: view.Groups, orderStamps: view.OrderStamps, err: err}
-		}
-		sessions, err := m.service.List(ctx)
-		return sessionsMsg{observedAt: time.Now(), generation: generation, sessions: sessions, err: err}
+		return readSessions(ctx, m.service, generation, references)
 	}
 }
 

@@ -25,17 +25,20 @@ type recoveryCenter struct {
 	cancel                                                 context.CancelFunc
 }
 type recoveryHistoryLoaded struct {
+	epoch  uint64
 	center *recoveryCenter
 	rows   []session.HistoryRecord
 	err    error
 }
 type recoveryReviewed struct {
+	epoch  uint64
 	center *recoveryCenter
 	source session.Session
 	review recovery.Review
 	err    error
 }
 type recoveryLaunched struct {
+	epoch   uint64
 	center  *recoveryCenter
 	outcome recovery.Outcome
 	err     error
@@ -65,9 +68,10 @@ func (m *Model) loadRecoveryHistory(d *recoveryCenter) tea.Cmd {
 	ctx, cancel := context.WithTimeout(m.ctx, 5*time.Second)
 	d.cancel = cancel
 	service := m.service
+	epoch := m.deletionEpoch
 	return func() tea.Msg {
 		rows, err := service.History(ctx, historyLimit)
-		return recoveryHistoryLoaded{d, rows, err}
+		return recoveryHistoryLoaded{center: d, rows: rows, err: err, epoch: epoch}
 	}
 }
 func (m *Model) inspectRecovery(d *recoveryCenter) tea.Cmd {
@@ -80,7 +84,11 @@ func (m *Model) inspectRecovery(d *recoveryCenter) tea.Cmd {
 	ctx, cancel := context.WithTimeout(m.ctx, 5*time.Second)
 	d.cancel = cancel
 	review := m.recoveryUI.review
-	return func() tea.Msg { r, err := review(ctx, source); return recoveryReviewed{d, source, r, err} }
+	epoch := m.deletionEpoch
+	return func() tea.Msg {
+		r, err := review(ctx, source)
+		return recoveryReviewed{center: d, source: source, review: r, err: err, epoch: epoch}
+	}
 }
 func (m *Model) closeRecoveryCenter() tea.Cmd {
 	d := m.recoveryUI.center
@@ -112,6 +120,11 @@ func (m *Model) recoveryEvent(msg tea.Msg) (tea.Cmd, bool) {
 			d.cancel()
 			d.cancel = nil
 		}
+		if result.epoch != m.deletionEpoch {
+			d.detail = false
+			d.review = recovery.Review{}
+			return m.loadRecoveryHistory(d), true
+		}
 		if result.err != nil {
 			d.message = "Metadata unavailable · " + diagnostics.Cause(result.err)
 			return nil, true
@@ -119,6 +132,9 @@ func (m *Model) recoveryEvent(msg tea.Msg) (tea.Cmd, bool) {
 		d.rows = nil
 		seen := map[string]bool{}
 		for _, row := range result.rows[:min(len(result.rows), historyLimit)] {
+			if row.Deleted {
+				continue
+			}
 			if !seen[row.Session.ID] {
 				seen[row.Session.ID] = true
 				d.rows = append(d.rows, row.Session)
@@ -135,6 +151,11 @@ func (m *Model) recoveryEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if d.cancel != nil {
 			d.cancel()
 			d.cancel = nil
+		}
+		if result.epoch != m.deletionEpoch {
+			d.detail = false
+			d.review = recovery.Review{}
+			return m.loadRecoveryHistory(d), true
 		}
 		if result.err != nil {
 			d.message = "Recovery review unavailable · " + diagnostics.Cause(result.err)

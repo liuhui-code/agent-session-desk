@@ -27,8 +27,9 @@ type attentionState struct {
 	busy                 bool
 }
 type attentionOpened struct {
-	item session.AttentionItem
-	err  error
+	request *session.AttentionItem
+	item    session.AttentionItem
+	err     error
 }
 
 func (m *Model) nextAttention() tea.Cmd {
@@ -70,7 +71,8 @@ func (m *Model) nextAttention() tea.Cmd {
 }
 
 func (m *Model) openAttention() tea.Cmd {
-	item := *m.attention.opening
+	request := m.attention.opening
+	item := *request
 	m.workspace.transition = workspaceAttention
 	if item.Inferred {
 		return m.openInferredAttention(item)
@@ -80,7 +82,7 @@ func (m *Model) openAttention() tea.Cmd {
 		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
 		item, err := service.OpenAttention(ctx, item.ID, item.Version)
-		return attentionOpened{item, err}
+		return attentionOpened{item: item, err: err, request: request}
 	}
 }
 
@@ -93,7 +95,7 @@ func (m *Model) attentionEvent(msg tea.Msg) (tea.Cmd, bool) {
 	if !ok {
 		return nil, false
 	}
-	if !m.attention.busy {
+	if !m.attention.busy || result.request != m.attention.opening {
 		return nil, true
 	}
 	intent := m.attention.opening

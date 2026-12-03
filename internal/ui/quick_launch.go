@@ -10,6 +10,7 @@ import (
 
 type quickLaunchState struct{ quitting bool }
 type quickLaunchResult struct {
+	epoch            uint64
 	request          *quickLaunchState
 	session          session.Session
 	dir              string
@@ -36,12 +37,13 @@ func (m *Model) startQuickLaunch() tea.Cmd {
 	}
 	request := &quickLaunchState{}
 	m.quickCreate = request
+	epoch := m.deletionEpoch
 	load, save, ctx := m.loadQuickLaunch, m.rememberLaunch, m.ctx
 	group := m.launchGroup.ID
 	m.launchGroup = session.Group{}
 	m.status = "Creating terminal…"
 	return func() tea.Msg {
-		result := quickLaunchResult{request: request}
+		result := quickLaunchResult{request: request, epoch: epoch}
 		if result.err = ctx.Err(); result.err != nil {
 			return result
 		}
@@ -76,6 +78,14 @@ func (m *Model) quickLaunchEvent(msg tea.Msg) (tea.Cmd, bool) {
 	}
 	quitting := m.quickCreate.quitting
 	m.quickCreate = nil
+	if !m.deletionReceiptCurrent(result.epoch, result.session) {
+		m.status = "Session state changed; creation receipt retained only as an observation. Refresh before opening"
+		if quitting {
+			m.workspace.focused = false
+			return m.workspaceKey(tea.KeyPressMsg{Code: 'q', Text: "q"}), true
+		}
+		return m.loadSessions(), true
+	}
 	var next tea.Cmd
 	if result.err != nil {
 		m.quickUncertain = result.session.ID != ""
