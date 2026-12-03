@@ -21,3 +21,11 @@
 实际检查：`git diff --check`通过；两份方案文档的21个相对链接均存在；`check_source_limits.py`通过；`test_catalog.py check --generated`通过（339条设计用例，执行产品测试0条）。
 
 完整v2端点／事件／credit、行delta和Windows完整包／实体交互／8小时资源验收仍未完成。Windows普通默认shell纯闲置故障没有现场根因闭环，本轮未宣称修复。
+
+## 当前源码后的设计冻结复核
+
+以干净的 `d33766f` 再核对实际实施矩阵与协议合同。ADR新增第2.2节，将安全性、活性、容量、兼容性、诊断五项并列为交付条件；明确控制pong、native写入、画面应用与TUI写出不可互相代证。线上2MiB与typed保留8MiB分开验收，当前JSON粗报价的密集模型误拒风险须在阶段B校准，不抬限或把粗报价冒充真实容量。
+
+再次打开xterm.js官方flowcontrol及ADR固定WezTerm sessionhandler成功；固定tmux control.c的web读取仍失败，沿既有归档证据，不追加上游运行结论。没有新建协议分支或复制上游代码。本次仅完善设计文档；不运行产品测试、不连接Windows、不推送／发布，已有产品与updater／删除提交保持。
+
+本次文档检查：四份改动文档的881个相对链接均存在，source limits与catalog `check --generated`通过（339设计用例，产品测试执行0条）；`git diff --check`通过。历史产品／原生结果不计为本次执行。

@@ -770,3 +770,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：[PERSISTENT终止协调](testing/results/2026-12-04-terminal-outcome-arbitration.md)补齐首个reply真实2,297,253B超限后未EOF的RED；新候选将reply／push／writer拒绝共享首因，先锁存再唤醒、单次完整发送后关闭原client，原shell和新输入保持。45内存合同及实际backend回归独立记证据；全池、v2端点／事件／delta与Windows门禁未完成，339目录状态不提升。
 
 2026-12-04 FL-007/015/018：[v2 JSON结构预检候选](testing/results/2026-12-04-terminal-json-preflight.md)补借用扫描、16深度／固定字段span、集合及Row/Run白名单、报价与错误封闭。44模型经实际Rust stdio对照，独立Unicode计费golden／零分配及失败回收单列；完整schema、typed容量／密集校准、端点／事件／delta和Windows仍未完成，不提升339设计目录执行状态。
+
+2026-12-04 FL-007/015/018：[ADR-0097设计冻结复核](testing/results/2026-12-04-terminal-transport-design-review.md)明确五项完整交付判据及容量校准／Windows独立验收要求；仅文档完善，不变更功能实现、发布状态或339设计目录执行状态。
