@@ -1,0 +1,22 @@
+=== RUN   TestLiveFormCaptureReadsOnlyOriginalVisibleGrid
+--- PASS: TestLiveFormCaptureReadsOnlyOriginalVisibleGrid (0.09s)
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/oversize
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/rows
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/short-grid
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/stale-run
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/removed
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/changed-geometry
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/bad-geometry
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/backend-error
+--- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence (0.67s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/oversize (0.09s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/rows (0.09s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/short-grid (0.09s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/stale-run (0.06s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/removed (0.09s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/changed-geometry (0.09s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/bad-geometry (0.07s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/backend-error (0.08s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/backend	1.936s

@@ -1,0 +1,68 @@
+=== RUN   TestFormScanBudget
+    budget_test.go:37: 160x50 1921 runs 1000 scans: p50=86.702µs p95=164.686µs p99=425.061µs max=626.025µs allocs=418 tracker32_inline_bytes=21248
+--- PASS: TestFormScanBudget (0.12s)
+=== RUN   TestRealCodexQuestionDeduplicatesSelectionAndClearsAfterCancel
+    codex_test.go:64: real canceled form remained pending
+--- FAIL: TestRealCodexQuestionDeduplicatesSelectionAndClearsAfterCancel (0.00s)
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries
+    codex_test.go:71: ordinary real Codex screen became a form idle false false
+--- FAIL: TestRealCodexFormFalsePositiveAndObservationBoundaries (0.00s)
+=== RUN   TestRealCodexApprovalBecomesStableInferredItem
+--- PASS: TestRealCodexApprovalBecomesStableInferredItem (0.00s)
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/public_fixture
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/unicode_question
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/continue
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/proceed
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/ordinary_question
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/ordinary_output
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/protocol_text_isn't_event
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/quote
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/indented_quote
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/example_heading
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/code_fence
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/closed_code_fence
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/old_output
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/editing_answer_unknown
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/previous_full_row
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/truncated_marker
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/not_input_edge
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/full_width
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/hidden_cells
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/output_below_cursor
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/budget
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/copy_history
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/scroll_offset
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/hidden_cursor
+--- PASS: TestRecognizableLiveConfirmationAndFalsePositives (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/public_fixture (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/unicode_question (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/continue (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/proceed (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/ordinary_question (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/ordinary_output (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/protocol_text_isn't_event (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/quote (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/indented_quote (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/example_heading (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/code_fence (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/closed_code_fence (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/old_output (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/editing_answer_unknown (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/previous_full_row (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/truncated_marker (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/not_input_edge (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/full_width (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/hidden_cells (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/output_below_cursor (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/budget (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/copy_history (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/scroll_offset (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/hidden_cursor (0.00s)
+=== RUN   TestInferredIdentityStableClearAndNoPromptRetention
+--- PASS: TestInferredIdentityStableClearAndNoPromptRetention (0.00s)
+=== RUN   TestRunIsolationUncertaintyAndCapacity
+--- PASS: TestRunIsolationUncertaintyAndCapacity (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/formwatch	0.760s
+FAIL

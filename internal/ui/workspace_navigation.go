@@ -93,5 +93,7 @@ func (m *Model) pollWorkspace() tea.Cmd {
 	if m.workspaceConnecting() {
 		return m.schedulePoll()
 	}
-	return tea.Batch(m.refreshWorkspace(), m.sampleActivity(), m.loadSessions(), m.loadPreview(), m.schedulePoll())
+	// Snapshot eligibility before the automatic refresh enqueues its own write.
+	forms := m.sampleForms()
+	return tea.Batch(m.refreshWorkspace(), m.sampleActivity(), forms, m.loadSessions(), m.loadPreview(), m.schedulePoll())
 }

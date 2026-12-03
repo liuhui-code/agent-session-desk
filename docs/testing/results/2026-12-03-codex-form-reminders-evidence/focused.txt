@@ -1,0 +1,101 @@
+=== RUN   TestFormScanBudget
+    budget_test.go:37: 160x50 1921 runs 1000 scans: p50=110.743µs p95=219.574µs p99=395.58µs max=741.554µs allocs=418 tracker32_inline_bytes=21248
+--- PASS: TestFormScanBudget (0.14s)
+=== RUN   TestRealCodexQuestionDeduplicatesSelectionAndClearsAfterCancel
+--- PASS: TestRealCodexQuestionDeduplicatesSelectionAndClearsAfterCancel (0.00s)
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/quoted
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/fenced
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/example
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/later_output
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/indented
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/no_selection
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/copy
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/scroll
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/partial
+--- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/quoted (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/fenced (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/example (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/later_output (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/indented (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/no_selection (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/copy (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/scroll (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/partial (0.00s)
+=== RUN   TestRealCodexApprovalBecomesStableInferredItem
+--- PASS: TestRealCodexApprovalBecomesStableInferredItem (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/formwatch	1.931s
+=== RUN   TestLiveFormCaptureReadsOnlyOriginalVisibleGrid
+--- PASS: TestLiveFormCaptureReadsOnlyOriginalVisibleGrid (0.10s)
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/oversize
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/rows
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/stale-run
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/removed
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/changed-geometry
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/bad-geometry
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/backend-error
+--- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence (0.62s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/oversize (0.10s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/rows (0.10s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/stale-run (0.06s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/removed (0.10s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/changed-geometry (0.11s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/bad-geometry (0.08s)
+    --- PASS: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/backend-error (0.08s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/backend	3.056s
+=== RUN   TestPassiveFormWorkerHasBoundedFairReadsAndInputPriority
+--- PASS: TestPassiveFormWorkerHasBoundedFairReadsAndInputPriority (0.00s)
+=== RUN   TestPassiveFormReceiptRejectsOldViewRunDuplicateAndExpired
+--- PASS: TestPassiveFormReceiptRejectsOldViewRunDuplicateAndExpired (0.00s)
+=== RUN   TestUnopenedBackgroundCodexFormIsObservedWithoutSwitchingOrInput
+--- PASS: TestUnopenedBackgroundCodexFormIsObservedWithoutSwitchingOrInput (4.01s)
+=== RUN   TestInferredFormsCoexistPrioritizeExplicitAndNeverReachTrustedOpen
+--- PASS: TestInferredFormsCoexistPrioritizeExplicitAndNeverReachTrustedOpen (0.00s)
+=== RUN   TestInferredFormsSwitchOldGenerationAndConfirmedDisappearance
+--- PASS: TestInferredFormsSwitchOldGenerationAndConfirmedDisappearance (0.00s)
+=== RUN   TestInferredFormsUnknownDoesNotResolveAndRunChangeInvalidates
+--- PASS: TestInferredFormsUnknownDoesNotResolveAndRunChangeInvalidates (0.00s)
+=== RUN   TestInferredFormsLocalSnoozeSurvivesWorkspaceSnapshots
+--- PASS: TestInferredFormsLocalSnoozeSurvivesWorkspaceSnapshots (0.00s)
+=== RUN   TestFormDetectorNeverRunsOnFrameBurstOrCachedScreen
+--- PASS: TestFormDetectorNeverRunsOnFrameBurstOrCachedScreen (0.00s)
+=== RUN   TestExplicitLifecycleDoesNotResurrectUnchangedInferredForm
+--- PASS: TestExplicitLifecycleDoesNotResurrectUnchangedInferredForm (0.00s)
+=== RUN   TestFormInferenceBindsOriginalStreamNotRetargetedListLabel
+--- PASS: TestFormInferenceBindsOriginalStreamNotRetargetedListLabel (0.00s)
+=== RUN   TestConfirmedSessionDeletionForgetsLocalForm
+--- PASS: TestConfirmedSessionDeletionForgetsLocalForm (0.00s)
+=== RUN   TestUnreportedNativeFormPublishesInferredReminder
+--- PASS: TestUnreportedNativeFormPublishesInferredReminder (1.05s)
+=== RUN   TestUnreportedFormPSMuxDecoderToWorkbenchObserver
+--- PASS: TestUnreportedFormPSMuxDecoderToWorkbenchObserver (0.00s)
+=== RUN   TestEmptyChineseFormPlaceholdersNeverEmitNULAndKeepTheirRealCursor
+=== RUN   TestEmptyChineseFormPlaceholdersNeverEmitNULAndKeepTheirRealCursor/group
+=== RUN   TestEmptyChineseFormPlaceholdersNeverEmitNULAndKeepTheirRealCursor/launch
+=== RUN   TestEmptyChineseFormPlaceholdersNeverEmitNULAndKeepTheirRealCursor/search
+--- PASS: TestEmptyChineseFormPlaceholdersNeverEmitNULAndKeepTheirRealCursor (0.02s)
+    --- PASS: TestEmptyChineseFormPlaceholdersNeverEmitNULAndKeepTheirRealCursor/group (0.01s)
+    --- PASS: TestEmptyChineseFormPlaceholdersNeverEmitNULAndKeepTheirRealCursor/launch (0.01s)
+    --- PASS: TestEmptyChineseFormPlaceholdersNeverEmitNULAndKeepTheirRealCursor/search (0.01s)
+=== RUN   TestCreationFormPassesDirectArgumentsToLaunchService
+--- PASS: TestCreationFormPassesDirectArgumentsToLaunchService (0.00s)
+=== RUN   TestQuickNewStartsWithoutFormAndRecordsSuccessfulConfiguration
+--- PASS: TestQuickNewStartsWithoutFormAndRecordsSuccessfulConfiguration (0.01s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	6.709s
+=== RUN   TestUnreportedLiveFormActualPollToCompanionAndClear
+--- PASS: TestUnreportedLiveFormActualPollToCompanionAndClear (4.01s)
+=== RUN   TestRecordedRealCodexFramesReachPetAndClearWithoutAnyAnswer
+=== RUN   TestRecordedRealCodexFramesReachPetAndClearWithoutAnyAnswer/approval
+=== RUN   TestRecordedRealCodexFramesReachPetAndClearWithoutAnyAnswer/question
+--- PASS: TestRecordedRealCodexFramesReachPetAndClearWithoutAnyAnswer (8.01s)
+    --- PASS: TestRecordedRealCodexFramesReachPetAndClearWithoutAnyAnswer/approval (4.01s)
+    --- PASS: TestRecordedRealCodexFramesReachPetAndClearWithoutAnyAnswer/question (4.01s)
+=== RUN   TestInferredFormPetProjectionAndCoalescedActivation
+--- PASS: TestInferredFormPetProjectionAndCoalescedActivation (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/pet	14.444s

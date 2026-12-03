@@ -1,9 +1,11 @@
 # 原生 Agent 决策提醒
 
-开发版新增[有界终端表单推断](adr/0086-bounded-inferred-terminal-forms.md)，尚未发布：无需 Agent 上报，工作台从当前已连接 pane 的标准帧观察特定确认格式，显示 `Possible terminal form (inferred; verify)`，桌宠 WAIT?。仅内存、固定来源说明，不记录表单正文；CLI attention-list/status 仍只返回下述可信持久事项。推断不是 ready／审批／完成证据，不自动输入；首次在离屏出现的表单目前需打开该会话才能被观察。支持范围与[验证报告](testing/results/2026-12-02-terminal-form-inference.md)独立记录。
+Alpha 5 已含[有界终端表单推断](adr/0086-bounded-inferred-terminal-forms.md)：无需 Agent 上报，从活动 pane 的标准帧观察窄格式 inline 确认，显示 `Possible terminal form (inferred; verify)`／WAIT?。仅内存、不记录表单正文；CLI attention-list/status 仍只返回可信持久事项。推断不是 ready／审批／完成证据，不自动输入。Alpha 5 原包不覆盖真实 Codex 编号表单或后台首次出现；原[验证报告](testing/results/2026-12-02-terminal-form-inference.md)范围保持。
+
+后续未发布修复 [ADR-0093](adr/0093-observed-codex-selectors-and-background-forms.md)支持已验证的 Codex 授权／Plan 编号选择器，隐藏光标不再直接否定它；普通 composer 下方状态栏允许回答后双观察清除。每个既有 poll 最多读两个其他 psmux pane，单 worker／两秒总预算、16KiB 完整 live-grid；不读历史、不 attach／resize、不取 clipboard／bell，不写快照。后台没有光标元数据时仍不猜 inline `[y/N]` 输入边缘。切换、旧 Run、尺寸变化、截断、失败或过期回执受原身份／稳定性守卫；显式事项优先。工作台未运行、未识别格式和采样间瞬时表单不保证检测，静默也不判卡死或等待。真实 Codex、重放／宠物链与 Windows 待验分列于[本轮报告](testing/results/2026-12-03-codex-form-reminders.md)。
 
 
-更新日期：2026-11-27；[ADR-0049](adr/0049-native-agent-decision-attention.md)。这是开发版的合作式事件接口和 psmux Tab 工作区内提醒，实际范围见[验证报告](testing/results/2026-11-26-native-decision-attention.md)。当前没有真实 Agent 接入证据。
+以下合作式接口原更新于 2026-11-27；[ADR-0049](adr/0049-native-agent-decision-attention.md)。实际范围见[原报告](testing/results/2026-11-26-native-decision-attention.md)，仍未完成品牌 Agent 合作式接入验收；上面的真实 CLI 画面探针不是线上模型或全品牌兼容结论。
 
 Agent 终端里已有授权菜单、问题或选项时，由经过绑定的适配器上报事件。顶部已有留白出现 `! N need attention · Alt+N`，对应会话行显示 `!`。不会抢焦点或改变终端尺寸；点击汇总打开待办，按 `Alt+N` 回到原会话。看过仍为待处理，用户在原 Agent 界面操作；只有来源明确结束事件或已知 Run 退出才移除。所有新 UI 文字保持英文。
 

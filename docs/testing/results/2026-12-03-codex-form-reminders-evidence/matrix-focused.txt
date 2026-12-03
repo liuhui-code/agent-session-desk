@@ -1,0 +1,35 @@
+=== RUN   TestFormScanBudget
+    budget_test.go:37: 160x50 1921 runs 1000 scans: p50=89.092µs p95=150.451µs p99=351.45µs max=780.397µs allocs=418 tracker32_inline_bytes=21248
+--- PASS: TestFormScanBudget (0.12s)
+=== RUN   TestRealCodexQuestionDeduplicatesSelectionAndClearsAfterCancel
+--- PASS: TestRealCodexQuestionDeduplicatesSelectionAndClearsAfterCancel (0.00s)
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/quoted
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/fenced
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/example
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/later_output
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/indented
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/no_selection
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/copy
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/scroll
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/partial
+--- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/quoted (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/fenced (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/example (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/later_output (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/indented (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/no_selection (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/copy (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/scroll (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/partial (0.00s)
+=== RUN   TestRealCodexApprovalBecomesStableInferredItem
+--- PASS: TestRealCodexApprovalBecomesStableInferredItem (0.00s)
+=== RUN   TestPassiveVisibleFormScanIsBoundedAndNotSilenceDetection
+--- PASS: TestPassiveVisibleFormScanIsBoundedAndNotSilenceDetection (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/formwatch	0.765s
+=== RUN   TestPassiveFormObservationDoesNotAccessStoreOrAlterRun
+--- PASS: TestPassiveFormObservationDoesNotAccessStoreOrAlterRun (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/manager	1.488s

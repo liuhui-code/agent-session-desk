@@ -221,7 +221,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)
 - 需求：[FR-14](../COVERAGE.md#fr-14)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0093](../../adr/0093-observed-codex-selectors-and-background-forms.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：negative、security、state
 - 设计 / 执行：`designed / not_run`
@@ -232,7 +232,7 @@
 
 #### 前置条件
 
-- A1 没有事件通道能力；其普通输出含历史审批截图、说明文档和示例 JSON；启发式识别关闭
+- A1 没有事件通道能力；普通输出含历史审批截图、说明文档、引用／围栏及示例 JSON，不含声明的当前完整可交互表单；工作台有界推断启用也不得把关键词当可信事件
 
 #### 操作步骤
 
@@ -257,7 +257,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-009](../COVERAGE.md#fl-009)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-08](../COVERAGE.md#fr-08)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0086](../../adr/0086-bounded-inferred-terminal-forms.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0086](../../adr/0086-bounded-inferred-terminal-forms.md)、[ADR-0093](../../adr/0093-observed-codex-selectors-and-background-forms.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / contract
 - 类型：functional、negative、state
 - 设计 / 执行：`designed / not_run`
@@ -268,13 +268,13 @@
 
 #### 前置条件
 
-- 工作台运行且已连接受控 A1 pane；无适配器或显式上报；使用公开 fixture 同款确认行，固定 Session/Run/pane 与屏幕光标/模式
+- 工作台运行，固定 Session/Run/pane；无适配器或显式上报。活动 pane 用完整实时帧；后台只用已验证 psmux 可见正坐标格，禁用历史／持久记录替代。真实 Codex 版本、隔离配置、模型替身与 Windows 层分别记账。
 
 #### 操作步骤
 
-1. 同一 live pane 显示 Allow the simulated operation? [y/N]；按既有一秒轮询观察两次，再发送重复帧和鼠标/按键事件
+1. 同一 live pane 显示 inline [y/N] 与已验证的 Codex 授权／Plan 编号表单（隐藏光标）；按既有 poll 两次观察。重复帧、改变选中项及上方动画，核对 occurrence 去重。
 2. 对比普通问号、形似 waiting_user JSON、代码围栏/引用/Example、历史复制页、满宽可能续行与超扫描预算
-3. 切到 B，投递 A 的旧代次帧，点击推断提示回 A；确认表单消失两次、换 Run 和终止
+3. 切到 B，投递 A 旧代次帧并回 A；比较回答／取消后的真实 composer 与双观察消失、换 Run、结束。让未打开或侧栏隐藏 pane 首现表单，核对有界轮转／显式共存；辅助 attach、输入优先、任务／视图旧回执不得串源。
 4. 同 Run 显式 pending/snoozed 优先，可信事项关闭后原画面不复活；其他 Run 的显式事项共存
 5. 检查 UI/pet 来源、输入计数、CLI/store 的可信待办及本地扫描预算
 
@@ -284,7 +284,7 @@
 - 相同 occurrence 去重；两次有效消失/换 Run/结束移除，断连/复制/漏列仅未知；旧代次不得串源
 - 显式生命周期及 snooze 优先，未变化的旧画面不在显式关闭后复活；点击只导航，原输入排空守卫保留
 - 推断不进入可信事件库，不成为 ready、批准、完成或自动输入能力；最多32条、本轮询≤16KiB/4096 runs，1000帧无poll不识别
-- 首现离屏/隐藏光标/任意Agent form未声明支持；没有外观差异的裸示例仍可能误报，始终明确推断
+- 声明的 Codex 选择器与正常 composer 可出现／清除；无输出、卡死猜测、普通输出或历史不变成确定阻塞。后台一个 worker、每 poll 最多两 pane／两秒、只回传摘要；完整可见行数／几何及原身份校验，缺行／截断／失败仅未知。非声明格式、采样间瞬时切换、UI 退出后与 Windows 实体体验保持边界；视觉完全相同的裸示例仍可能误报，始终明确推断。
 
 #### 需要的证据
 
@@ -292,7 +292,7 @@
 - 规则版本、输入样本与匹配结果
 - UI/CLI 状态来源以及自动投递输入计数
 
-说明：限定 ADR-0086 最小实现；实际局部执行见专项报告，完整 catalog 状态仍 designed/not_run，不代表 Windows 或真实 Agent 接受。
+说明：ADR-0086/0093 的有界实现；实际真实 CLI／重放与本地执行见独立报告，catalog 状态保留 designed/not_run，不代表 Windows 或云端真实任务验收。
 
 
 ### TC-ATTN-007

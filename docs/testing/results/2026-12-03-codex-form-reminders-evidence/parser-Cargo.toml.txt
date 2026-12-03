@@ -1,0 +1,7 @@
+[package]
+name="asd-codex-form-frame"
+version="0.0.0"
+edition="2021"
+[dependencies]
+vt100={package="vt100-psmux",path="/private/tmp/asd-md-diagnosis-20261201/rust-vt100"}
+serde_json="=1.0.151"

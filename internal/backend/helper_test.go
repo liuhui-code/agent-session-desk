@@ -21,12 +21,13 @@ func TestMain(m *testing.M) {
 }
 
 type fakeState struct {
-	Name     string
-	Metadata string
-	Dead     string
-	Active   string
-	Missing  bool
-	OmitList bool
+	FormGeometry string
+	Name         string
+	Metadata     string
+	Dead         string
+	Active       string
+	Missing      bool
+	OmitList     bool
 }
 
 func fakeBackend(args []string) int {
@@ -112,7 +113,16 @@ func fakeBackend(args []string) int {
 		if state.Missing || route != "" || flag("-t") != state.Name+":.%7" {
 			return 94
 		}
-		if args[len(args)-1] == "#{pane_current_path}" {
+		if args[len(args)-1] == "#{pane_id}|#{pane_dead}|#{pane_width}|#{pane_height}" {
+			g := state.FormGeometry
+			if g == "" {
+				g = os.Getenv("ASD_TEST_FORM_GEOMETRY")
+			}
+			if g == "" {
+				g = "%7|" + state.Dead + "|120|32"
+			}
+			fmt.Println(g)
+		} else if args[len(args)-1] == "#{pane_current_path}" {
 			fmt.Println(os.Getenv("ASD_TEST_PANE_DIRECTORY"))
 		} else if args[len(args)-1] == "#{pane_id}|#{pane_dead}" || args[len(args)-1] == "#{pane_id}|#{pane_dead}|#{pane_current_command}" {
 			if raw := os.Getenv("ASD_TEST_PANE_TUPLE"); raw != "" {
@@ -143,6 +153,10 @@ func fakeBackend(args []string) int {
 		}
 		if metadata := os.Getenv("ASD_TEST_METADATA_AFTER_CAPTURE"); metadata != "" {
 			state.Metadata = metadata
+			save()
+		}
+		if g := os.Getenv("ASD_TEST_FORM_GEOMETRY_AFTER_CAPTURE"); g != "" {
+			state.FormGeometry = g
 			save()
 		}
 	case "kill-session":

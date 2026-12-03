@@ -1,0 +1,9 @@
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence
+=== RUN   TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/short-grid
+    form_observation_test.go:85: unverified observation escaped {fixture output
+         false} <nil>
+--- FAIL: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence (0.09s)
+    --- FAIL: TestLiveFormCaptureRejectsIncompleteAndChangedEvidence/short-grid (0.09s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/backend	0.740s
+FAIL

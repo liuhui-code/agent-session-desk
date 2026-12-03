@@ -1,0 +1,83 @@
+=== RUN   TestFormScanBudget
+    budget_test.go:37: 160x50 1921 runs 1000 scans: p50=102.935µs p95=173.239µs p99=381.311µs max=610.001µs allocs=418 tracker32_inline_bytes=21248
+--- PASS: TestFormScanBudget (0.12s)
+=== RUN   TestRealCodexQuestionDeduplicatesSelectionAndClearsAfterCancel
+--- PASS: TestRealCodexQuestionDeduplicatesSelectionAndClearsAfterCancel (0.00s)
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/quoted
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/fenced
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/example
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/later_output
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/indented
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/no_selection
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/copy
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/scroll
+=== RUN   TestRealCodexFormFalsePositiveAndObservationBoundaries/partial
+--- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/quoted (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/fenced (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/example (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/later_output (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/indented (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/no_selection (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/copy (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/scroll (0.00s)
+    --- PASS: TestRealCodexFormFalsePositiveAndObservationBoundaries/partial (0.00s)
+=== RUN   TestRealCodexApprovalBecomesStableInferredItem
+--- PASS: TestRealCodexApprovalBecomesStableInferredItem (0.00s)
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/public_fixture
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/unicode_question
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/continue
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/proceed
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/ordinary_question
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/ordinary_output
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/protocol_text_isn't_event
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/quote
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/indented_quote
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/example_heading
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/code_fence
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/closed_code_fence
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/old_output
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/editing_answer_unknown
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/previous_full_row
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/truncated_marker
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/not_input_edge
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/full_width
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/hidden_cells
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/output_below_cursor
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/budget
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/copy_history
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/scroll_offset
+=== RUN   TestRecognizableLiveConfirmationAndFalsePositives/hidden_cursor
+--- PASS: TestRecognizableLiveConfirmationAndFalsePositives (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/public_fixture (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/unicode_question (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/continue (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/proceed (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/ordinary_question (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/ordinary_output (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/protocol_text_isn't_event (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/quote (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/indented_quote (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/example_heading (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/code_fence (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/closed_code_fence (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/old_output (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/editing_answer_unknown (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/previous_full_row (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/truncated_marker (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/not_input_edge (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/full_width (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/hidden_cells (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/output_below_cursor (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/budget (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/copy_history (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/scroll_offset (0.00s)
+    --- PASS: TestRecognizableLiveConfirmationAndFalsePositives/hidden_cursor (0.00s)
+=== RUN   TestInferredIdentityStableClearAndNoPromptRetention
+--- PASS: TestInferredIdentityStableClearAndNoPromptRetention (0.00s)
+=== RUN   TestRunIsolationUncertaintyAndCapacity
+--- PASS: TestRunIsolationUncertaintyAndCapacity (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/formwatch	0.830s

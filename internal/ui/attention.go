@@ -16,6 +16,7 @@ type attentionService interface {
 	OpenAttention(context.Context, string, int64) (session.AttentionItem, error)
 }
 type attentionState struct {
+	sampling             formSampling
 	observedAt           time.Time
 	forms                formwatch.Tracker
 	reported             []session.AttentionItem
@@ -84,6 +85,10 @@ func (m *Model) openAttention() tea.Cmd {
 }
 
 func (m *Model) attentionEvent(msg tea.Msg) (tea.Cmd, bool) {
+	if r, ok := msg.(formReceipt); ok {
+		m.acceptFormReceipt(r)
+		return nil, true
+	}
 	result, ok := msg.(attentionOpened)
 	if !ok {
 		return nil, false

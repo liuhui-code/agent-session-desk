@@ -1,0 +1,42 @@
+{
+  "real-probe.txt": {
+    "observation": {
+      "requests": 2,
+      "approval_seen": true,
+      "cancelled_controlled_fixture": true,
+      "bytes": 12844,
+      "returncode": null
+    },
+    "cleanup": "owned Codex ended -15"
+  },
+  "question-probe.txt": {
+    "observation": {
+      "requests": 2,
+      "approval_seen": true,
+      "cancelled_controlled_fixture": true,
+      "bytes": 9922,
+      "returncode": null
+    },
+    "cleanup": "owned Codex ended -15"
+  },
+  "question-answer-probe.txt": {
+    "observation": {
+      "requests": 3,
+      "approval_seen": true,
+      "answered_controlled_fixture": true,
+      "bytes": 9929,
+      "returncode": null
+    },
+    "cleanup": "owned Codex ended -15"
+  },
+  "harness_failures": {
+    "source": "summary from tool observations; initial full stdout not retained",
+    "startup": "failed to invoke ps for pid-managed app server: Operation not permitted; retry used isolated --no-daemon",
+    "configuration": "approval_policy = \"untrusted\" is no longer supported; retry used on-request",
+    "input": "text and CR in one burst remained in composer; bracketed paste then delayed Enter submitted",
+    "first_failed_pid_audit": {
+      "pid": 73288,
+      "ps_present": false
+    }
+  }
+}

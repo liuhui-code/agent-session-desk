@@ -11,14 +11,14 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
-const MaxScanBytes = 16 * 1024
+const MaxScanBytes = terminal.MaxFormScanBytes
 const maxScanRuns = 4096
 
 // detect returns only a digest. No prompt text escapes this bounded scan.
 // known=false means browsing, incomplete/ambiguous observation or scan budget;
 // it must never be interpreted as a confirmed disappearance.
 func detect(s terminal.Screen) (digest [32]byte, found, known bool) {
-	if s.CopyMode || s.ScrollbackOffset != 0 || s.CopyPrompt != nil || !s.Cursor.Visible ||
+	if s.CopyMode || s.ScrollbackOffset != 0 || s.CopyPrompt != nil ||
 		s.Width < 1 || s.Width > terminal.MaxWidth || s.Height < 1 || s.Height > terminal.MaxHeight ||
 		s.Cursor.Y < 0 || s.Cursor.Y >= s.Height || s.Cursor.X < 0 || s.Cursor.X >= s.Width || len(s.Rows) > s.Height {
 		return digest, false, false
@@ -41,6 +41,28 @@ func detect(s terminal.Screen) (digest [32]byte, found, known bool) {
 			b.WriteString(r.Text)
 		}
 		lines[y] = strings.TrimRight(b.String(), " ")
+	}
+	if d, found, known := codexPicker(lines[:s.Height]); found || !known {
+		return d, found, known
+	}
+	if !s.Cursor.Visible {
+		// A hidden cursor is normal in a selector and during work. It cannot
+		// validate legacy inline input, but an absent selector may clear a hint.
+		for _, line := range lines[:s.Height] {
+			if confirmation(line) {
+				return digest, false, false
+			}
+		}
+		return digest, false, true
+	}
+	// Codex's normal composer has status/help rows below the cursor. Those
+	// rows are not an incomplete legacy prompt, and must allow modal clearing.
+	if s.Cursor.X >= 2 && strings.TrimSpace(lines[s.Cursor.Y]) == "› Ask Codex to do anything" {
+		for _, line := range lines[s.Cursor.Y+1 : s.Height] {
+			if strings.Contains(line, "for agents · ? for shortcuts") {
+				return digest, false, true
+			}
+		}
 	}
 	y := s.Cursor.Y
 	for _, line := range lines[y+1 : s.Height] {

@@ -4,11 +4,12 @@ package terminal
 
 // These are defensive transport limits, not accepted resource budgets.
 const (
-	MaxWidth      = 500
-	MaxHeight     = 200
-	MaxFrameBytes = 2 * 1024 * 1024
-	MaxLinkBytes  = 4096
-	MaxLinksBytes = 64 * 1024
+	MaxWidth         = 500
+	MaxHeight        = 200
+	MaxFrameBytes    = 2 * 1024 * 1024
+	MaxLinkBytes     = 4096
+	MaxLinksBytes    = 64 * 1024
+	MaxFormScanBytes = 16 * 1024
 )
 
 type Screen struct {

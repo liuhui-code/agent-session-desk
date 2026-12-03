@@ -3,8 +3,10 @@ package pet
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"fmt"
 	"net"
+	"os"
 	"os/exec"
 	"sync/atomic"
 	"testing"
@@ -17,9 +19,10 @@ import (
 )
 
 type formStreamService struct {
-	source session.Session
-	screen chan bool
-	writes atomic.Int32
+	waitingFrame, clearedFrame []byte
+	source                     session.Session
+	screen                     chan bool
+	writes                     atomic.Int32
 }
 
 func (s *formStreamService) List(context.Context) ([]session.Session, error) {
@@ -48,6 +51,14 @@ func (s *formStreamService) OpenTerminal(ctx context.Context, target session.Ses
 			_, _ = r.ReadString('\n')
 		}
 		send := func(wait bool) error {
+			if len(s.waitingFrame) > 0 {
+				frame := s.clearedFrame
+				if wait {
+					frame = s.waitingFrame
+				}
+				_, err := fmt.Fprintf(server, "%s\n", frame)
+				return err
+			}
 			rows := "[]"
 			cursor := 0
 			if wait {
@@ -88,9 +99,38 @@ func (s *formStreamService) OpenTerminal(ctx context.Context, target session.Ses
 }
 
 func TestUnreportedLiveFormActualPollToCompanionAndClear(t *testing.T) {
+	testFormPollToCompanion(t, "", "")
+}
+
+func TestRecordedRealCodexFramesReachPetAndClearWithoutAnyAnswer(t *testing.T) {
+	for _, kind := range []struct{ form, cleared string }{{"approval", "after"}, {"question", "question-answered"}} {
+		t.Run(kind.form, func(t *testing.T) { testFormPollToCompanion(t, kind.form, kind.cleared) })
+	}
+}
+
+func testFormPollToCompanion(t *testing.T, form, cleared string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	svc := &formStreamService{source: session.Session{ID: "11111111111111111111111111111111", RunID: "22222222222222222222222222222222", BackendID: "synthetic-form", TerminalState: session.TerminalAvailable}, screen: make(chan bool, 1)}
+	if form != "" {
+		load := func(name string) []byte {
+			b, err := os.ReadFile("../formwatch/testdata/codex-0.173.0-" + name + ".json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var frame map[string]json.RawMessage
+			if err = json.Unmarshal(b, &frame); err != nil {
+				t.Fatal(err)
+			}
+			frame["session_name"], _ = json.Marshal(svc.source.BackendID)
+			b, err = json.Marshal(frame)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return b
+		}
+		svc.waitingFrame, svc.clearedFrame = load(form), load(cleared)
+	}
 	c := NewCompanion(nil)
 	m := ui.NewWithOptions(ctx, svc, ui.Options{AttentionObserver: c.Publish})
 	defer m.Close()

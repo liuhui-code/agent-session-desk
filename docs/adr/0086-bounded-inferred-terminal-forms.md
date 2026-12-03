@@ -4,6 +4,8 @@
 - 状态：已接受／最小实现；真实 Agent 与 Windows 桌面待验
 - 关联：FR-14、FL-020、TC-ATTN-005/006；补充 ADR-0006/0049，替代 ADR-0051 的“不新增检测器”限制
 
+后续 [ADR-0093](0093-observed-codex-selectors-and-background-forms.md)针对真实 Codex 选择表单补充隐藏光标、composer 清除及有界后台 live-grid 采样；替代本文首版仅活动 pane／仅 inline `[y/N]` 的范围。以下历史测试仍按原范围解释，不改成已通过真实 Codex／Windows 的证据。
+
 ## 决策与证据
 
 用户明确外部 Agent 不会主动上报，要求工作台自己观察。Alpha 4 `827b42a` 与改动前 main `4aded99` 的产品代码相同；现有 `rows_v2` 提供经 Session/pane 校验的可见格、光标、复制/滚动及终端模式，不提供可靠的 waiting_user、表单 ID、审批生命周期或 Agent hook。活动蓝点、程序名、问号与 OSC 链接均不是该结构化信号。旧 Windows 模拟表单成功来自 fixture 另行执行 `attention-event`，不是画面检测。

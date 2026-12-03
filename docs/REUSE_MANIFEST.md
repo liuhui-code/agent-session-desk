@@ -1,5 +1,7 @@
 # M0 源码复用清单
 
+2026-12-03 ADR-0093：仅研究 iTerm2 固定 `c9b64756bb9968d2e6404961153e9f26634c8c70` 的通知／活动／触发器／Agent hooks（COPYING 指明实际 GPL v3），以及 Codex `rust-v0.173.0`／`fcff6f6317b59220fa4a928b10c8f75cc706960d` 的表单／通知源码（Apache-2.0）。未复制其产品源码、添加依赖或修改用户 hook。Go 签名独立实现；夹具来自真实 CLI 的无凭据受控运行，原输入／路径被置空。固定 psmux MIT parser 仅在本地 probe 复用，12 个源成员及 capture/live_parser 相关文件与已公开 source ZIP 匹配。版本、许可、成员 SHA256 与执行边界见[报告及来源](testing/results/2026-12-03-codex-form-reminders.md)。
+
 2026-12-01 ADR-0083：只阅读固定 WezTerm `b65608c35ff43c8cc746945b48f1f6d96472e116` 的 OSC 8 recipe／open-uri 文档与 VS Code 1.106.3 `bf9252a2fb45be6893dd8870c0bf37e2e1766d61` 的链接 adapter／local detector，借鉴目标、识别、格范围与打开职责分离。本地 Go 适配独立实现，未复制 Lua／TypeScript 产品源码、增加依赖或修改 psmux。两仓库 MIT，来源／SHA256／完整许可见[证据](testing/results/2026-12-01-markdown-click-fix-evidence/upstream.json)，实现与边界见[报告](testing/results/2026-12-01-markdown-click-fix.md)。
 
 日期：2026-11-21。范围：首批选择性迁入，**不是完整 fork，也不是 M0 全部验收完成**。

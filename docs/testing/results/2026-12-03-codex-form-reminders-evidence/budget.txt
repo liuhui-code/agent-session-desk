@@ -1,0 +1,11 @@
+=== RUN   TestFormScanBudget
+    budget_test.go:37: 160x50 1921 runs 1000 scans: p50=54.344µs p95=98.205µs p99=308.775µs max=719.822µs allocs=320 tracker32_inline_bytes=21248
+--- PASS: TestFormScanBudget (0.07s)
+=== RUN   TestFormScanBudget
+    budget_test.go:37: 160x50 1921 runs 1000 scans: p50=54.667µs p95=77.479µs p99=202.976µs max=398.646µs allocs=320 tracker32_inline_bytes=21248
+--- PASS: TestFormScanBudget (0.07s)
+=== RUN   TestFormScanBudget
+    budget_test.go:37: 160x50 1921 runs 1000 scans: p50=55.269µs p95=68.693µs p99=171.066µs max=288.019µs allocs=320 tracker32_inline_bytes=21248
+--- PASS: TestFormScanBudget (0.07s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/formwatch	0.839s

@@ -33,3 +33,5 @@ Windows API 依据：[SetPropW](https://learn.microsoft.com/en-us/windows/win32/
 2026-11-27 后续：[ADR-0055](0055-scoped-workbench-instance-and-owned-window.md)将正常入口的前台祖先捕获替换为专属 Terminal 窗口标识绑定，并让重复启动请求恢复已有窗口。上述历史执行证据仍只代表原构建，新的绑定／多窗口验证另记。
 
 2026-12-02 用户修正为外部 Agent 无需主动上报。后续 [ADR-0086](0086-bounded-inferred-terminal-forms.md) 替代本 ADR 的“不新增检测器”约束：工作台复用活动 pane 帧做有界推断，以 WAIT?／固定来源说明呈现；推断不进入可信事件库，不获得审批／自动投递权限。此前显式事项与 Windows 历史证据保持原义，新能力及离屏限制独立验收。
+
+2026-12-03 [ADR-0093](0093-observed-codex-selectors-and-background-forms.md)补齐真实 Codex 编号选择表单、隐藏光标及正常 composer 清除，并为 psmux 增加有界后台 live-grid 观察。Alpha 5 已包含 6bf3fc3 的旧窄格式链路，仍会漏掉这些真实选择器；新行为尚未发布。iTerm2 的程序通知、shell 标记、规则与 Agent hooks 分开核查，不把静默当阻塞；宠物继续仅消费推断／显式 AttentionItem，不代答。

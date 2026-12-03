@@ -1,0 +1,57 @@
+{
+  "codex_version": "0.173.0",
+  "codex_commit": "fcff6f6317b59220fa4a928b10c8f75cc706960d",
+  "codex_binary_sha256": "e520b31380cd74fbe0b1cc5d353955fd5b42de274963833dbd9fccea7cdd2c1e",
+  "parser_members": [
+    {
+      "path": "src/attrs.rs",
+      "sha256": "2148b4c488ace1717fcbd564df323c96ce0b1bcfd93040b48e9b5b48b78eb8f0"
+    },
+    {
+      "path": "src/callbacks.rs",
+      "sha256": "ccef56e3c719e0334407aea39d1821af10f9ff888afe2e9c9f833d99ff566bc8"
+    },
+    {
+      "path": "src/cell.rs",
+      "sha256": "0fdd30f9e1098591e1a41e3be6c17a4afbbf6c251f3d65dfa64e9402ad0b7759"
+    },
+    {
+      "path": "src/grid.rs",
+      "sha256": "07786772a2964c053ce66fc0969065ab40db134e3a1aee070e987a8fae2536b9"
+    },
+    {
+      "path": "src/lib.rs",
+      "sha256": "2d81b060795c1a9ff5bdae89eebfeb5e38a707d9e3eeb26cc83d46d08219aef0"
+    },
+    {
+      "path": "src/palette.rs",
+      "sha256": "3b46fca6fb7f147f1b09612d0b7b8749e296e1ef64ecacb1883bc9e3348135e5"
+    },
+    {
+      "path": "src/parser.rs",
+      "sha256": "23d27348e8805452bfb54cfb7f09f517e60c7bf08e198b3f078da53420d3d33e"
+    },
+    {
+      "path": "src/perform.rs",
+      "sha256": "3efb03b034a3628d3353d04d4b443be4d1db078a995c99f7b2e529a834143bad"
+    },
+    {
+      "path": "src/row.rs",
+      "sha256": "72176ab5fa0a0342b7ec2a42e38f78b26f466faa3b720fc05a23a273f3539c4c"
+    },
+    {
+      "path": "src/screen.rs",
+      "sha256": "7e535554f4c535bb4d926060bca0d7bf7ef2dc591ca21ff366a1c576462b7696"
+    },
+    {
+      "path": "src/term.rs",
+      "sha256": "27b72bec5ccb8979e6bd6db4870b1a2ce899878ffd2a337394cffbb9e864d1ca"
+    },
+    {
+      "path": "src/width.rs",
+      "sha256": "093cb62be28bfd6377d3ad97ea81733de078814ce534b7286941566864c1b7fa"
+    }
+  ],
+  "parser_mismatch": [],
+  "scope": "real macOS Codex PTY, isolated configuration, local synthetic model; fixed parser conversion and replay; no Windows ConPTY or native pet HWND"
+}

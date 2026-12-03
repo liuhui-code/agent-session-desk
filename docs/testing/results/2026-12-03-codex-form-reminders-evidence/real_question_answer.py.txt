@@ -1,0 +1,72 @@
+import re,os,pty,fcntl,termios,struct,subprocess,select,time,json,threading,http.server
+from pathlib import Path
+base=Path('/private/tmp/asd-codex-forms-20261203'); project=base/'question-project';project.mkdir(exist_ok=True)
+home=base/'question-config';home.mkdir(exist_ok=True)
+class Mock(http.server.BaseHTTPRequestHandler):
+ count=0
+ def log_message(self,*args):pass
+ def do_GET(self):
+  self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(b'{"data":[]}')
+ def do_POST(self):
+  self.rfile.read(int(self.headers.get('Content-Length','0')))
+  Mock.count+=1
+  rid='fixture-response-'+str(Mock.count)
+  events=[{'type':'response.created','response':{'id':rid}}]
+  if Mock.count==1:
+   events.append({'type':'response.output_item.done','item':{'type':'function_call','call_id':'controlled-call','name':'request_user_input','arguments':json.dumps({'questions':[{'id':'controlled-choice','header':'Choice','question':'Choose the controlled option.','options':[{'label':'First','description':'Controlled first choice.'},{'label':'Second','description':'Controlled second choice.'}]}]})}})
+  events.append({'type':'response.completed','response':{'id':rid,'usage':{'input_tokens':0,'output_tokens':0,'total_tokens':0}}})
+  body=''.join('event: '+e['type']+'\ndata: '+json.dumps(e)+'\n\n' for e in events).encode()
+  self.send_response(200);self.send_header('Content-Type','text/event-stream');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Mock)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+(home/'config.toml').write_text('''cli_auth_credentials_store = "file"
+check_for_update_on_startup = false
+model = "gpt-5.1-codex"
+model_provider = "asd-test"
+approval_policy = "on-request"
+sandbox_mode = "read-only"
+[history]
+persistence = "none"
+[model_providers.asd-test]
+name = "Controlled offline test"
+base_url = "http://127.0.0.1:%d/v1"
+wire_api = "responses"
+requires_openai_auth = false
+[projects.%s]
+trust_level = "trusted"
+'''%(server.server_port,json.dumps(str(project))))
+master,slave=pty.openpty();fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',32,120,0,0))
+env={'PATH':'/usr/bin:/bin','TERM':'xterm-256color','LANG':'en_US.UTF-8','CODEX_HOME':str(home),'XDG_CONFIG_HOME':str(base/'xdg'),'TMPDIR':str(base)}
+p=subprocess.Popen(['/usr/local/bin/codex','--no-daemon','--no-alt-screen'],stdin=slave,stdout=slave,stderr=slave,cwd=project,env=env,start_new_session=True);os.close(slave)
+data=bytearray();start=time.monotonic();sent=False;captured=False;cancelled=False;entered=False;plan_sent=False;plan_entered=False
+try:
+ while time.monotonic()-start<24 and p.poll() is None:
+  if select.select([master],[],[],.1)[0]:
+   b=os.read(master,65536);data.extend(b)
+   if b'\x1b[6n' in b:os.write(master,b'\x1b[1;1R')
+   if b'\x1b[c' in b:os.write(master,b'\x1b[?1;2c')
+  if not plan_sent and time.monotonic()-start>5:
+   os.write(master,b'\x1b[200~/plan\x1b[201~');plan_sent=True;plan_time=time.monotonic()
+  if plan_sent and not plan_entered and time.monotonic()-plan_time>1:
+   os.write(master,b'\r');plan_entered=True
+  if not sent and time.monotonic()-start>8:
+   (base/'question-idle.vt').write_bytes(data)
+   os.write(master,b'\x1b[200~Show the controlled approval fixture.\x1b[201~');sent=True;typed=time.monotonic()
+  if sent and not entered and time.monotonic()-typed>1:
+   os.write(master,b'\r');entered=True
+  plain = re.sub(rb'\x1b\[[0-?]*[ -/]*[@-~]',b'',bytes(data))
+  if not captured and b'enter to submit answer' in plain:
+   (base/'question-answer.vt').write_bytes(data);captured=True;observed=time.monotonic()
+  if captured and not cancelled and time.monotonic()-observed>2:
+   os.write(master,b'\r');cancelled=True
+  if cancelled and time.monotonic()-observed>6:
+   break
+ (base/'question-answer-after.vt').write_bytes(data)
+ print(json.dumps({'requests':Mock.count,'approval_seen':captured,'answered_controlled_fixture':cancelled,'bytes':len(data),'returncode':p.poll()}))
+ print(data.decode('utf-8','replace')[-12000:])
+finally:
+ p.terminate()
+ try:p.wait(timeout=3)
+ except subprocess.TimeoutExpired:p.kill();p.wait()
+ os.close(master);server.shutdown();server.server_close()
+ print('owned Codex ended',p.returncode)

@@ -1,0 +1,11 @@
+// Test-only adapter of the pinned vt100 parser. No Windows process or ConPTY.
+use serde_json::json;
+fn main(){
+ let input=std::fs::read(std::env::args().nth(1).unwrap()).unwrap();
+ let mut p=vt100::Parser::new(32,120,0);p.process(&input);
+ let s=p.screen();let mut rows=Vec::new();
+ for y in 0..32 {let mut text=String::new();for x in 0..120 {if let Some(c)=s.cell(y,x){if c.is_wide_continuation(){continue;}let t=c.contents();text.push_str(if t.is_empty(){" "}else{t});}}
+ rows.push(json!({"runs":[{"text":text,"width":120}]}));}
+ let (y,x)=s.cursor_position();
+ println!("{}",json!({"session_name":"controlled-codex","layout":{"type":"leaf","id":7,"active":true,"rows":32,"cols":120,"cursor_row":y,"cursor_col":x,"hide_cursor":s.hide_cursor(),"alternate_screen":s.alternate_screen(),"rows_v2":rows}}));
+}

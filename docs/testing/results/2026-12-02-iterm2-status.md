@@ -1,5 +1,7 @@
 # 2026-12-02：iTerm2 状态机制与 ASD 的 FREE／LINK 跳变定位
 
+2026-12-03 补核：同一固定源码还存在 Codex 的 `--agent codex`、`tests/codex-hooks.json` 与手动安装 wrapper。下述 Agent 专用段落不应解读为“iTerm2 只支持 Claude”；这些 Codex 路径仍要求 hooks 配置，非通用 PTY 表单识别。真实 Codex 表单及本地修复见[新报告](2026-12-03-codex-form-reminders.md)，不改变本报告历史诊断的执行范围。
+
 用户报告状态不准确、间歇 LINK，要求参考 iTerm2。本轮只做官方源码对照与隔离诊断，未修改产品行为、部署、推送或发布，未连接 Windows、操作日常会话／用户 Agent、读取表单正文。前序键盘提交 `8a6b301` 与全部本地成果保留；Ctrl+C 可用、Ctrl+V 才是当前键盘问题的澄清不变。
 
 ## 结论

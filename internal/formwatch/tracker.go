@@ -33,10 +33,15 @@ func same(a, b session.Session) bool {
 }
 
 func (t *Tracker) Observe(source session.Session, screen terminal.Screen, now time.Time) {
+	d, f, k := detect(screen)
+	t.ObserveResult(source, Observation{d, f, k}, now)
+}
+
+func (t *Tracker) ObserveResult(source session.Session, observation Observation, now time.Time) {
 	if source.TerminalState != session.TerminalAvailable {
 		return
 	}
-	digest, found, known := detect(screen)
+	digest, found, known := observation.Digest, observation.Found, observation.Known
 	index := -1
 	for i := range t.entries {
 		if same(t.entries[i].source, source) {
