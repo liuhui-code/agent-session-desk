@@ -113,8 +113,13 @@ func TestWindowsLaunchEnvironmentAndScriptBoundary(t *testing.T) {
 		if err := os.WriteFile(path, nil, 0700); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := ResolveLaunch(Launch{Executable: path, Dir: dir}); err == nil || !strings.Contains(err.Error(), "explicit shell") {
-			t.Fatalf("script silently accepted: %s, %v", ext, err)
+		got, err := ResolveLaunch(Launch{Executable: path, Args: []string{"arg with spaces", ""}, Dir: dir})
+		if ext == ".ps1" {
+			if err == nil || !strings.Contains(err.Error(), "pwsh.exe -File") {
+				t.Fatalf("PowerShell script silently accepted: %v", err)
+			}
+		} else if err != nil || got.Executable != path || !reflect.DeepEqual(got.Args, []string{"arg with spaces", ""}) {
+			t.Fatalf("batch logical launch rejected or rewritten: %#v %v", got, err)
 		}
 	}
 }

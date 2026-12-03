@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"github.com/liuhui-code/agent-session-desk/internal/pathsuggest"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"strings"
 )
@@ -15,7 +16,7 @@ func (m *Model) nextTabName() (string, error) {
 }
 
 // Only defaults/configuration supply hidden launch details. An explicitly
-// entered executable is literal, not a shell line, and inherits no stale args/env.
+// entered command becomes direct argv, not a shell line, and inherits no stale args/env.
 func simpleLaunch(ctx context.Context, load func(context.Context) (session.Launch, error), seed *session.Launch, group, dir, name, command string) (session.Launch, error) {
 	var l session.Launch
 	var err error
@@ -31,12 +32,21 @@ func simpleLaunch(ctx context.Context, load func(context.Context) (session.Launc
 		return l, err
 	}
 	if command != "" && (seed == nil || command != seed.Executable) {
-		l.Executable = command
 		l.Args = nil
 		l.Env = nil
 	}
 	if dir != "" {
 		l.Dir = dir
+	}
+	if command != "" && (seed == nil || command != seed.Executable) {
+		lookupDir, expandErr := pathsuggest.ExpandHome(l.Dir)
+		if expandErr != nil {
+			return l, expandErr
+		}
+		l.Executable, l.Args, err = session.ParseLaunchCommand(command, lookupDir)
+		if err != nil {
+			return l, err
+		}
 	}
 	l.GroupID = group
 	l.Name = strings.TrimSpace(name)

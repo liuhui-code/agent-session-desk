@@ -5,6 +5,7 @@ import (
 	"context"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -23,6 +24,17 @@ func TestNewSessionOffersOnlyNameAndOptionalCommand(t *testing.T) {
 		if strings.Contains(text, removed) {
 			t.Fatal("advanced field still visible", removed)
 		}
+	}
+}
+
+func TestOptionalCommandPreservesQuotedArgumentsAndClearsShellOptions(t *testing.T) {
+	load := func(context.Context) (session.Launch, error) {
+		return session.Launch{Executable: "shell", Args: []string{"-NoExit"}, Env: []string{"OLD=private"}}, nil
+	}
+	got, err := simpleLaunch(context.Background(), load, nil, "", "", "tab_1", `codex --model "model name" --label ""`)
+	want := []string{"--model", "model name", "--label", ""}
+	if err != nil || got.Executable != "codex" || !reflect.DeepEqual(got.Args, want) || len(got.Env) != 0 {
+		t.Fatalf("command did not retain argv: %#v %v", got, err)
 	}
 }
 

@@ -7,6 +7,7 @@ package ui
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/liuhui-code/agent-session-desk/internal/pathsuggest"
 	"path/filepath"
@@ -213,6 +214,10 @@ func (m *Model) submitLaunchDialog() tea.Cmd {
 	return func() tea.Msg {
 		l, err := simpleLaunch(ctx, load, d.seed, d.groupID, d.dir, name, command)
 		if err != nil {
+			var inputErr *session.CommandInputError
+			if errors.As(err, &inputErr) {
+				return launchResult{dialog: d, err: inputErr}
+			}
 			return launchResult{dialog: d, err: fmt.Errorf("Launch settings unavailable; check default configuration or command")}
 		}
 		l.Dir, err = pathsuggest.ExpandHome(l.Dir)

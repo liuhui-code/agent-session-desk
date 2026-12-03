@@ -84,6 +84,11 @@ jobs:
           gh release download v0.1.0-alpha.5 --repo liuhui-code/agent-session-desk --pattern asd-windows-amd64.exe --dir build/command-entry/published
           if ($LASTEXITCODE -ne 0) { throw 'Published baseline download failed' }
           if ((Get-FileHash build/command-entry/published/asd-windows-amd64.exe -Algorithm SHA256).Hash.ToLowerInvariant() -cne '373fe12b3cbf17c25ddca1a4197278c96732ee44be6f1da58cef177d79e03ee6') { throw 'Published baseline changed' }
+          gh release download v0.1.0-alpha.5 --repo liuhui-code/agent-session-desk --pattern asd-windows-x64-0.1.0-alpha.5.zip --dir build/command-entry/published
+          if ($LASTEXITCODE -ne 0) { throw 'Published portable download failed' }
+          if ((Get-FileHash build/command-entry/published/asd-windows-x64-0.1.0-alpha.5.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne '80a2e595cddc5a0969c8768665db9177661965f0dfc4f1c709c8c76ac6dfdc5f') { throw 'Published portable changed' }
+          Expand-Archive build/command-entry/published/asd-windows-x64-0.1.0-alpha.5.zip build/command-entry/portable
+          $env:ASD_COMMAND_BUNDLE = (Resolve-Path build/command-entry/portable/terminal-runtime).Path
           $env:ASD_PSMUX_TEST_BINARY = ./tools/ci/install-psmux.ps1
           $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/command-entry/fixture.exe).Path
           $env:ASD_PRODUCT_TEST_BINARY = (Resolve-Path build/command-entry/asd.exe).Path

@@ -251,6 +251,13 @@ func (b *Backend) StartRun(ctx context.Context, launch session.Launch, id, runID
 	if err := validateTransport(b.kind, launch); err != nil {
 		return result, err
 	}
+	physical, err := physicalLaunch(b.kind, launch)
+	if err != nil {
+		return result, err
+	}
+	if err = validateTransport(b.kind, physical); err != nil {
+		return result, err
+	}
 	if _, err = b.Probe(ctx); err != nil {
 		return result, err
 	}
@@ -265,7 +272,7 @@ func (b *Backend) StartRun(ctx context.Context, launch session.Launch, id, runID
 	if _, err = encodeRecord(r); err != nil {
 		return result, err
 	}
-	args := psmuxStartArgs(name, launch)
+	args := psmuxStartArgs(name, physical)
 	if b.kind == "tmux" {
 		// tmux preserves argv only for a multi-argument shell-command. With one
 		// program it invokes the default shell. /usr/bin/env -- keeps even a

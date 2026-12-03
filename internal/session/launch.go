@@ -42,8 +42,8 @@ func ResolveLaunch(l Launch) (Launch, error) {
 	}
 	if runtime.GOOS == "windows" {
 		switch strings.ToLower(filepath.Ext(l.Executable)) {
-		case ".cmd", ".bat", ".ps1":
-			return l, fmt.Errorf("script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File")
+		case ".ps1":
+			return l, fmt.Errorf("PowerShell script entry requires an explicit shell: use pwsh.exe -File")
 		}
 	}
 	if strings.TrimSpace(l.Name) == "" {
@@ -132,5 +132,9 @@ func resolveExecutable(command, dir string, env map[string]string) (string, erro
 			return path, nil
 		}
 	}
-	return "", fmt.Errorf("executable not found or not executable: %s", command)
+	lookup := "current PATH or explicit path"
+	if runtime.GOOS == "windows" {
+		lookup = "current PATH/PATHEXT or explicit path; restart ASD if installation changed PATH"
+	}
+	return "", fmt.Errorf("executable not found or not executable: %s (checked %s)", command, lookup)
 }
