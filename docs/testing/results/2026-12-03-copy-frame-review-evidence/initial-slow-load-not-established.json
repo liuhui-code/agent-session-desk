@@ -1,0 +1,173 @@
+{
+  "binary_sha256": "a89e916eb3dbd660ad1c6bc8d94aee4f8cd91a1f42bc1de777f0798d29b924a9",
+  "platform": "darwin",
+  "raw_output_retained": false,
+  "phases": [
+    {
+      "phase": "normal_quiet_no_poll",
+      "seconds": 3.006472522,
+      "one_hz_dump": false,
+      "bytes": 0,
+      "frames": 0,
+      "nc": 0,
+      "clipboard_records": 0,
+      "copy_frames": 0,
+      "row_changes": 0,
+      "copy_before": false,
+      "copy_after": false,
+      "max_record_including_lf_cumulative": 24169
+    },
+    {
+      "phase": "normal_quiet_poll",
+      "seconds": 3.0037815560000003,
+      "one_hz_dump": true,
+      "bytes": 9,
+      "frames": 0,
+      "nc": 3,
+      "clipboard_records": 0,
+      "copy_frames": 0,
+      "row_changes": 0,
+      "copy_before": false,
+      "copy_after": false,
+      "max_record_including_lf_cumulative": 24169
+    },
+    {
+      "phase": "normal_one_row_output_100hz",
+      "seconds": 3.514295818,
+      "one_hz_dump": false,
+      "bytes": 6907166,
+      "frames": 286,
+      "nc": 0,
+      "clipboard_records": 0,
+      "copy_frames": 0,
+      "row_changes": 283,
+      "copy_before": false,
+      "copy_after": false,
+      "max_record_including_lf_cumulative": 24169
+    },
+    {
+      "phase": "copy_quiet_no_poll",
+      "seconds": 3.0069930319999987,
+      "one_hz_dump": false,
+      "bytes": 24160,
+      "frames": 1,
+      "nc": 0,
+      "clipboard_records": 0,
+      "copy_frames": 1,
+      "row_changes": 0,
+      "copy_before": true,
+      "copy_after": true,
+      "max_record_including_lf_cumulative": 24188
+    },
+    {
+      "phase": "copy_quiet_poll",
+      "seconds": 3.016513032999999,
+      "one_hz_dump": true,
+      "bytes": 24169,
+      "frames": 1,
+      "nc": 3,
+      "clipboard_records": 0,
+      "copy_frames": 1,
+      "row_changes": 0,
+      "copy_before": true,
+      "copy_after": true,
+      "max_record_including_lf_cumulative": 24188
+    },
+    {
+      "phase": "copy_frozen_behind_one_row_output_100hz",
+      "seconds": 3.0167403959999994,
+      "one_hz_dump": false,
+      "bytes": 6064188,
+      "frames": 251,
+      "nc": 0,
+      "clipboard_records": 0,
+      "copy_frames": 251,
+      "row_changes": 0,
+      "copy_before": true,
+      "copy_after": true,
+      "max_record_including_lf_cumulative": 24188
+    },
+    {
+      "phase": "large_500x200_quiet_poll",
+      "seconds": 3.025735395999998,
+      "one_hz_dump": true,
+      "bytes": 241613,
+      "frames": 2,
+      "nc": 3,
+      "clipboard_records": 0,
+      "copy_frames": 0,
+      "row_changes": 0,
+      "copy_before": false,
+      "copy_after": false,
+      "max_record_including_lf_cumulative": 120816
+    },
+    {
+      "phase": "fast_peer_while_other_tcp_reader_paused_500x200",
+      "seconds": 9.524976198000001,
+      "one_hz_dump": false,
+      "bytes": 603981,
+      "frames": 5,
+      "nc": 0,
+      "clipboard_records": 0,
+      "copy_frames": 0,
+      "row_changes": 2,
+      "copy_before": false,
+      "copy_after": false,
+      "max_record_including_lf_cumulative": 120816
+    }
+  ],
+  "same_pane_clients": {
+    "a_selection_visible_to_b": true,
+    "b_escape_exits_a_copy": true,
+    "selection_geometry": {
+      "copy_mode": true,
+      "sel_start_row": 0,
+      "sel_start_col": 0,
+      "sel_end_row": 0,
+      "sel_end_col": 4
+    }
+  },
+  "synthetic_yank": {
+    "a": {
+      "bytes": 217494,
+      "frames": 9,
+      "nc": 0,
+      "clipboard_records": 2,
+      "copy_frames": 0,
+      "row_changes": 8
+    },
+    "b": {
+      "bytes": 217435,
+      "frames": 9,
+      "nc": 0,
+      "clipboard_records": 1,
+      "copy_frames": 1,
+      "row_changes": 8
+    },
+    "host_clipboard_api_called": false
+  },
+  "slow_peer": {
+    "pause_seconds": 9.525598481999996,
+    "fast": {
+      "bytes": 603981,
+      "frames": 5,
+      "nc": 0,
+      "clipboard_records": 0,
+      "copy_frames": 0,
+      "row_changes": 2
+    },
+    "slow": {
+      "bytes": 724797,
+      "frames": 6,
+      "nc": 0,
+      "max_record_including_lf": 120816,
+      "clipboard_records": 0,
+      "copy_frames": 0,
+      "row_changes": 3,
+      "copy_mode": false,
+      "errors": []
+    }
+  },
+  "owned_backend_responsive_after_load": true,
+  "cleanup_kill_owned_session_ok": true
+}

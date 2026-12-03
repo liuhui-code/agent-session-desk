@@ -1,0 +1,35 @@
+{
+  "product_behavior_modified": false,
+  "origin": "97e9779 compact candidate",
+  "source_sha256": {
+    "src/types.rs": "fc0e8f9193ac112c783e3d2f719149b91dcef81f0087e5f6defed74b427f5b97",
+    "src/compact_view.rs": "eca6e84d9b9742c966a9333fb180e47b7863081acb8cac2c70f26658cc1045c7"
+  },
+  "extracted_functions_sha256": "3f0690578420174c725a35c246283a18bc0db078a2e818d92bb15dfb639e5fb7",
+  "result": {
+    "pushes": 1001,
+    "wake_messages": 1,
+    "shared_arc": true,
+    "clipboard_lost_before_writer": true,
+    "oversize_is_error_record": true,
+    "error_lost_before_writer": true
+  },
+  "allocation_probes": [
+    {
+      "wire_bytes": 24195,
+      "compact_build_alloc_or_realloc": 3,
+      "compact_build_requested_bytes": 96726,
+      "arc_clone_allocs": 0,
+      "format_send_alloc_or_realloc": 2,
+      "format_send_requested_bytes": 72582
+    },
+    {
+      "wire_bytes": 120996,
+      "compact_build_alloc_or_realloc": 3,
+      "compact_build_requested_bytes": 483929,
+      "arc_clone_allocs": 0,
+      "format_send_alloc_or_realloc": 2,
+      "format_send_requested_bytes": 362985
+    }
+  ]
+}

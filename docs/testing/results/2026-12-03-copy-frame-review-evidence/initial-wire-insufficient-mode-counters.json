@@ -1,0 +1,132 @@
+{
+  "binary_sha256": "a89e916eb3dbd660ad1c6bc8d94aee4f8cd91a1f42bc1de777f0798d29b924a9",
+  "platform": "darwin",
+  "raw_output_retained": false,
+  "phases": [
+    {
+      "phase": "normal_quiet_no_poll",
+      "seconds": 3.007463263,
+      "one_hz_dump": false,
+      "bytes": 0,
+      "frames": 0,
+      "nc": 0,
+      "clipboard_records": 0,
+      "max_record_including_lf_cumulative": 24169
+    },
+    {
+      "phase": "normal_quiet_poll",
+      "seconds": 3.0058726710000006,
+      "one_hz_dump": true,
+      "bytes": 9,
+      "frames": 0,
+      "nc": 3,
+      "clipboard_records": 0,
+      "max_record_including_lf_cumulative": 24169
+    },
+    {
+      "phase": "normal_one_row_output_100hz",
+      "seconds": 3.5056855550000003,
+      "one_hz_dump": false,
+      "bytes": 6134333,
+      "frames": 254,
+      "nc": 0,
+      "clipboard_records": 0,
+      "max_record_including_lf_cumulative": 24169
+    },
+    {
+      "phase": "copy_quiet_no_poll",
+      "seconds": 3.0177997670000014,
+      "one_hz_dump": false,
+      "bytes": 0,
+      "frames": 0,
+      "nc": 0,
+      "clipboard_records": 0,
+      "max_record_including_lf_cumulative": 24188
+    },
+    {
+      "phase": "copy_quiet_poll",
+      "seconds": 3.0042826519999988,
+      "one_hz_dump": true,
+      "bytes": 24169,
+      "frames": 1,
+      "nc": 3,
+      "clipboard_records": 0,
+      "max_record_including_lf_cumulative": 24188
+    },
+    {
+      "phase": "copy_frozen_behind_one_row_output_100hz",
+      "seconds": 3.0058092420000015,
+      "one_hz_dump": false,
+      "bytes": 5991708,
+      "frames": 248,
+      "nc": 0,
+      "clipboard_records": 0,
+      "max_record_including_lf_cumulative": 24188
+    },
+    {
+      "phase": "large_500x200_quiet_poll",
+      "seconds": 3.0069723559999986,
+      "one_hz_dump": true,
+      "bytes": 241613,
+      "frames": 2,
+      "nc": 3,
+      "clipboard_records": 0,
+      "max_record_including_lf_cumulative": 120816
+    },
+    {
+      "phase": "fast_peer_while_other_tcp_reader_paused_500x200",
+      "seconds": 9.527901213000003,
+      "one_hz_dump": false,
+      "bytes": 603980,
+      "frames": 5,
+      "nc": 0,
+      "clipboard_records": 0,
+      "max_record_including_lf_cumulative": 120816
+    }
+  ],
+  "same_pane_clients": {
+    "a_selection_visible_to_b": true,
+    "b_escape_exits_a_copy": true,
+    "selection_geometry": {
+      "copy_mode": true,
+      "sel_start_row": 0,
+      "sel_start_col": 0,
+      "sel_end_row": 0,
+      "sel_end_col": 4
+    }
+  },
+  "synthetic_yank": {
+    "a": {
+      "bytes": 48396,
+      "frames": 2,
+      "nc": 0,
+      "clipboard_records": 2
+    },
+    "b": {
+      "bytes": 48337,
+      "frames": 2,
+      "nc": 0,
+      "clipboard_records": 1
+    },
+    "host_clipboard_api_called": false
+  },
+  "slow_peer": {
+    "pause_seconds": 9.530647631,
+    "fast": {
+      "bytes": 603980,
+      "frames": 5,
+      "nc": 0,
+      "clipboard_records": 0
+    },
+    "slow": {
+      "bytes": 724796,
+      "frames": 6,
+      "nc": 0,
+      "max_record_including_lf": 120816,
+      "clipboard_records": 0,
+      "errors": []
+    }
+  },
+  "owned_backend_responsive_after_load": true,
+  "cleanup_kill_owned_session_ok": true
+}

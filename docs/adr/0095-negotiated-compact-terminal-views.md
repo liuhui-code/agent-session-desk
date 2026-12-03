@@ -20,3 +20,11 @@
 新 runtime 的 psmux 哈希不同；既有旧 bundle profile 仍须可选择并验证，不能修改正在承载 Run 的目录。普通构建保留 legacy runtime 更新合同，`compactruntime` 构建标签仅为完整新候选包选择新固定哈希合同，不控制协议能力。两种构建均严格验证两个已固定完整 profile，实际运行宿主的身份校验保持。现有默认发布流程的旧输入不变，未来推广新完整包须另过原生门禁。当前 updater 必须继续拒绝跨 runtime 的仅程序切换／回退；新 runtime 以完整隔离便携包验证，原数据／配置和旧安装保留。普通 shell、输入／复制语义、旧 UI 与新 backend、新 UI 与旧 backend、混合客户端、首帧、推送、损坏／截断／超限和 Windows 原生门禁分别记账。
 
 实施与回归见[实际报告](../testing/results/2026-12-03-negotiated-compact-views.md)和[候选准备说明](../../tools/experiments/psmux-compact-view/README.md)；本 ADR 接受不等于 Windows 实机通过或发布。长期增量协议在 compact 后实际性能结果支持时再决定；不使用当前 psmux 有环覆盖／有损转换的 control output 冒充无损终端事件。
+
+## 2026-12-03 复制转发审查补记（不改变协议）
+
+[固定 iTerm2／tmux／WezTerm 与实际后端审查](../testing/results/2026-12-03-copy-frame-forwarding-review.md)明确：compact-v1 仍是完整快照，连接独立的是表示，不是 pane 的复制／滚动／搜索状态。共享 Arc 仅免除槽之间的全长复制，不等于 producer／reply／writer／Go decode 无复制。
+
+实际双客户端共享选区，另一客户端 Escape 可退出该 pane 的复制；这与后端原生 mode 合同一致，不宣称每 View 独立。发现一次性 clipboard 与超限错误记录使用可替换槽，前者可丢失，response＋push 还会重复投递；Go 的独立 clipboard 通道只保护解码后的屏幕合并。上述可靠事件／副作用归属是待修缺陷，不以本 ADR 原有“最新画面”原则为其背书。
+
+191×69 冻结复制、可见行未变时约3秒仍传6.09 MB；500×200 单行更新约5.6 MB/s，为可见 dirty 分层及行增量＋checkpoint 的后续试验提供依据。先补可靠事件、预算与公平性，再用同条件CPU／内存／用户反馈决定演进；本轮只审查，未接受新的增量协议、提高限额或改变 runtime。Windows 纯闲置与新 runtime 原生门禁保持开放。
