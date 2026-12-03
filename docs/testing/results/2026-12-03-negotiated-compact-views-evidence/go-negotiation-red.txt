@@ -1,0 +1,6 @@
+=== RUN   TestDialPSMuxNegotiatesViewBeforeAttachAndFirstFrame
+    compact_test.go:96: negotiated first frame unavailable terminal stream ended (EOF); Run state is unknown
+--- FAIL: TestDialPSMuxNegotiatesViewBeforeAttachAndFirstFrame (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.886s
+FAIL

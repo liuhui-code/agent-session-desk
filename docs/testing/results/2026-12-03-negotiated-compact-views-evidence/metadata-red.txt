@@ -1,0 +1,6 @@
+=== RUN   TestStreamFailureCarriesOnlyBoundedStructure
+    stream_metadata_test.go:28: missing structural failure terminal stream ended mid-frame; Run state is unknown
+--- FAIL: TestStreamFailureCarriesOnlyBoundedStructure (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.135s
+FAIL

@@ -1,0 +1,30 @@
+=== RUN   TestDialPSMuxNegotiatesViewBeforeAttachAndFirstFrame
+--- PASS: TestDialPSMuxNegotiatesViewBeforeAttachAndFirstFrame (0.00s)
+=== RUN   TestDialPSMuxOldBackendUsesSeparateLegacyConnection
+--- PASS: TestDialPSMuxOldBackendUsesSeparateLegacyConnection (0.00s)
+=== RUN   TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack
+=== RUN   TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/43
+=== RUN   TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/43#01
+=== RUN   TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/42
+=== RUN   TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/14
+=== RUN   TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/301
+--- PASS: TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack (0.00s)
+    --- PASS: TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/43 (0.00s)
+    --- PASS: TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/43#01 (0.00s)
+    --- PASS: TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/42 (0.00s)
+    --- PASS: TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/14 (0.00s)
+    --- PASS: TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack/301 (0.00s)
+=== RUN   TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame
+=== RUN   TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame/28_309
+=== RUN   TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame/27_309
+=== RUN   TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame/28_309#01
+=== RUN   TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame/28_42
+--- PASS: TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame (1.00s)
+    --- PASS: TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame/28_309 (0.00s)
+    --- PASS: TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame/27_309 (1.00s)
+    --- PASS: TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame/28_309#01 (0.00s)
+    --- PASS: TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame/28_42 (0.00s)
+=== RUN   TestStreamFailureCarriesOnlyBoundedStructure
+--- PASS: TestStreamFailureCarriesOnlyBoundedStructure (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	1.649s

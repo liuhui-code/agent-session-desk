@@ -1079,6 +1079,17 @@
       "license": "MIT",
       "mode": "diagnostic_overlay_only",
       "modifications": "One tagged key-record observation call; only a temporary exact module copy/modfile/overlay builds it. Normal dependency and product source unchanged."
+    },
+    {
+      "project": "psmux",
+      "repository": "https://github.com/psmux/psmux",
+      "commit": "20aa1d7254ee93f64dafa059ef89341d9767470a",
+      "source_archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+      "destination_file": "tools/experiments/psmux-compact-view/candidate.patch",
+      "license": "MIT",
+      "mode": "isolated_runtime_candidate_patch",
+      "patch_sha256": "995a1ffcd9ebd82d90bc3723ac7133f52ee95d268d1ad59f4813b69e68c24dde",
+      "modifications": "Per-connection compact capability/ACK, producer omission of unused content, shared representation frames and pre-write limit rejection. Independent MIT compact_view.rs; no iTerm2 code reuse, no dependencies changed. Native Windows execution and release pending."
     }
   ],
   "module_dependencies": [

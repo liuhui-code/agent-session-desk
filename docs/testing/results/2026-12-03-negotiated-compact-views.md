@@ -46,7 +46,7 @@ macOS amd64，Go 1.27.4，Rust 1.95.0。两份后端均来自固定发布源 ZIP
 | capability／ACK 坏版本／长度／缺 LF／拒绝 | 合成拒绝，不 attach、不悄悄降级／重试 |
 | compact 真超限／损坏／缺边界／半帧 | 实际高密度 producer 拒绝＋合成 2 MiB/半帧/粘连/坏 JSON 全链路守卫 |
 | 最大合法记录分段到达 | 2 MiB 含 LF，未到 LF 不发布，到齐才接受；CRLF 既有回归保留 |
-| 不同 updater runtime 合同 | 两向 Stage 拒绝，原 EXE／alpha／数据／runtime 不变，无 pending；同 runtime 既有更新／回退回归保留 |
+| 不同 updater runtime 合同 | 两向 Stage 及跨合同 previous rollback 拒绝，原 EXE／alpha／数据／runtime 不变，无 pending；同 runtime 既有更新／回退回归保留 |
 
 ## 构建与交付边界
 
@@ -54,7 +54,15 @@ Windows x64 psmux 离线 release **交叉构建**通过，9,537,536 字节，SHA
 
 Windows 测试入口 `TestWindowsCompactRuntimeCopyResizeAndOriginalInput` 复用真实 harness，明确 opt-in 后能力不符即失败；原有 official/legacy suite 不变。交叉编译不算原生执行。当前默认发布流程仍使用已发布旧 runtime；新候选需独立原生验证和完整源／license／contract 后才能推广，不能用 program-only U 获得新 backend，也不能把旧合同复用为新合同。
 
-完整 Go／race／vet／module、source/catalog 与最终候选检查结果及日志见随附 evidence 清单；实测和构建日志分开，不提升 339 设计 catalog 的执行状态。
+实现提交 **97e9779f963b5d76da9cb9d85b268a3f36974df1**；Windows Go 程序／launcher 从该干净提交构建，buildvcs=true／vcs.modified=false。program 26,990,592 字节，launcher 7,804,416；源码／runtime／源 ZIP 的摘要与构建日志见 [evidence 清单](2026-12-03-negotiated-compact-views-evidence/verification.json)。后续文档证据提交不改变该构建来源。
+
+隔离草案完整 ZIP **35,987,904** 字节，SHA256 `bfc485290caab84dc9a16f88efb573df2ea7afcc6d8a7624dfc1475d2864bccd`，299 个文件。固定 Alpha 6 原始包只提供未变的 Terminal／license／资源；替换自有程序／launcher／runtime，使用全新专属 namespace，无 data 目录。逐个核对 ZIP CRC、299 文件大小／摘要、源归档 109 个成员与实际编译源码一致。新旧 source ZIP 未混淆。**没有复用旧 asd-update.json 或原生 Release manifest**，明确 CANDIDATE/native_windows_executed=false；它是完整交叉构建准备树，不是原生验收通过的可发布包，也不推荐用户安装。正式原生 contract、Windows 启动／迁移与发布门禁继续待验。
+
+新 Go 路径下 120×32 普通 shell 无 Agent 空闲 **180 秒**、静默和周期 dump-state／NC、原 PID／pane 随后接受命令通过；再独立执行 copy／搜索／缩放／故意密集超限，全流程约 181 秒。只证明本机 POSIX 路径，Windows 现场仍开放。原进程清理核对未发现已记录的自有 PID 留存；没有广泛查杀或操作日常会话。
+
+验证结果：`go test ./...`、`go test -race ./...`、最终新增 updater 回退测试的 `-race`、`go vet ./...`、`go mod verify` 均通过。默认及 compactruntime 的 backend/updater 回归和真实新旧 bundle 文件摘要校验通过；Windows product／launcher／fixture、backend／terminal／CLI 测试程序仅交叉编译通过。Rust 独立协议模块 4 测试通过，未声称执行上游全部 Cargo 测试。source limits 全通过，新增独立 Rust 模块 186 行、Go/Python 产品文件各不超过 500；已有上游大型文件只保存小胶合补丁，不声称将其全文拆短。catalog render 后 check --generated 通过，339 设计项执行状态未提升。
+
+前置探针失败保留：单条未知命令无答复→改为固定旧源能明确拒绝的只读列表；已在 copy mode 中再次调用 copy-drag-begin 按旧协议不会建立新手势→测试按真实 UI 入口先退出 copy；LANG=C 的非 ASCII shell 命令输出未达预期→用确定的八进制 UTF-8 输出验证序列化。另有测试 fixture BOM 读取修正；这些不作为产品根因或 Windows 通过结论。关键 RED／GREEN、故障守卫、构建、同源清单和结构日志单独归档。
 
 ## 未闭合项
 

@@ -1,0 +1,9 @@
+
+running 4 tests
+test tests::legacy_is_byte_identical_and_cannot_be_sent_as_compact ... ok
+test tests::independently_generated_layouts_keep_metadata_and_share_frames ... ok
+test tests::registration_is_connection_scoped_and_reaped_on_drop ... ok
+test tests::compact_wire_budget_includes_lf_and_rejects_instead_of_truncating ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

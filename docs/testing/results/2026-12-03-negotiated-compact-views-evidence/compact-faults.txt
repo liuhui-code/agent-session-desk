@@ -1,0 +1,26 @@
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards/Session
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards/pane
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards/format_switch
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards/damaged
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards/partial_valid
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards/real_overlimit
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards/lost_boundary
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards/producer_rejection
+=== RUN   TestCompactStreamRetainsDamageIdentityAndBudgetGuards/bad_producer_rejection
+--- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards (0.01s)
+    --- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards/Session (0.00s)
+    --- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards/pane (0.00s)
+    --- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards/format_switch (0.00s)
+    --- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards/damaged (0.00s)
+    --- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards/partial_valid (0.00s)
+    --- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards/real_overlimit (0.00s)
+    --- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards/lost_boundary (0.00s)
+    --- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards/producer_rejection (0.00s)
+    --- PASS: TestCompactStreamRetainsDamageIdentityAndBudgetGuards/bad_producer_rejection (0.00s)
+=== RUN   TestCompactFragmentedMaximumRecordPublishesOnlyAfterLF
+--- PASS: TestCompactFragmentedMaximumRecordPublishesOnlyAfterLF (0.02s)
+=== RUN   TestCapabilityCancellationNeverAttaches
+--- PASS: TestCapabilityCancellationNeverAttaches (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	0.687s

@@ -1,0 +1,14 @@
+=== RUN   TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation
+=== RUN   TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation/legacy-to-compact
+=== RUN   TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation/compact-to-legacy
+--- PASS: TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation (0.01s)
+    --- PASS: TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation/legacy-to-compact (0.00s)
+    --- PASS: TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation/compact-to-legacy (0.00s)
+=== RUN   TestProgramOnlyRollbackRejectsPreviousRuntimeContractWithoutSwitching
+=== RUN   TestProgramOnlyRollbackRejectsPreviousRuntimeContractWithoutSwitching/legacy-to-compact
+=== RUN   TestProgramOnlyRollbackRejectsPreviousRuntimeContractWithoutSwitching/compact-to-legacy
+--- PASS: TestProgramOnlyRollbackRejectsPreviousRuntimeContractWithoutSwitching (0.24s)
+    --- PASS: TestProgramOnlyRollbackRejectsPreviousRuntimeContractWithoutSwitching/legacy-to-compact (0.12s)
+    --- PASS: TestProgramOnlyRollbackRejectsPreviousRuntimeContractWithoutSwitching/compact-to-legacy (0.12s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	0.997s

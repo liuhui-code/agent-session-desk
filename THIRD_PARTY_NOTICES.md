@@ -88,3 +88,5 @@ ADR-0024 从同一固定提交选择性适配 `confirm_dialog.go`／`home_keys_d
 2026-11-24 ADR-0037：继续选择性适配固定 Agent Deck 80494e527393b7ead00da30018e6ee7e60e9d7a0／MIT 的 pathfuzzy.go、session/utils.go、group_dialog.go 与 newdialog.go 目录建议；异步单扫描、作用域最近目录缓存与 Windows 路径边界为产品适配。新增直接模块 sahilm/fuzzy v0.1.3，固定提交 8aadc77d46cf09f5dc529d41358a94a24516c0b6，MIT／Copyright (c) 2017 Sahil Muthoo，完整许可在 third_party/sahilm-fuzzy/LICENSE；不引入旧 Charm UI 依赖。
 
 2026-11-24 ADR-0038：固定 psmux `20aa1d7254ee93f64dafa059ef89341d9767470a`／MIT 的 pane-mouse 仅作三按钮、修饰与悬停的协议核对；Bubble Tea 2.1.2 与既有 Ultraviolet 类型通过已锁定模块使用。新 Go 路由／有界合并为本项目实现，没有复制 Rust、增加 UI 来源或改变依赖，原许可／归属保持。精确来源与限制见[报告](docs/testing/results/2026-11-24-program-mouse-buttons.md)。
+
+2026-12-03 ADR-0095：[紧凑视图候选补丁](tools/experiments/psmux-compact-view/candidate.patch)以固定发布 psmux 源归档为基线；原上下文仍归 psmux／MIT、Copyright (c) 2025 Godwin Sam Josh，[许可原文](third_party/psmux/LICENSE)保留。独立 `compact_view.rs` 及 Go 协商／结构计数由本项目编写，未复制 iTerm2 GPL 源码；上游 iTerm2／tmux 仅作机制研究。新后端只用于隔离验证，Windows 原生／发布仍待验，见[报告](docs/testing/results/2026-12-03-negotiated-compact-views.md)。

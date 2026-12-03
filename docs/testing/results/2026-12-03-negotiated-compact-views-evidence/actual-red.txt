@@ -1,0 +1,11 @@
+=== RUN   TestCompactActualBackend
+    compact_backend_test.go:159: owned connection session=isolated_shell pane=1 shell_pid=21273 shell_alive=true no_Agent=true
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.000066538,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":21273,"stage":"start","wire":{"actual_read_bytes":72188,"completed_records":7,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":6,"max_completed_record_bytes_including_lf":12049,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.000178734,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":21273,"stage":"idle_complete","wire":{"actual_read_bytes":72188,"completed_records":7,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":6,"max_completed_record_bytes_including_lf":12049,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.017443725,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":21273,"stage":"post_idle_command_accepted_same_shell","wire":{"actual_read_bytes":120279,"completed_records":11,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":10,"max_completed_record_bytes_including_lf":12049,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:248: 191x69 copy view failed terminal frame exceeds 2097152-byte stream limit; Run state is unknown
+    compact_backend_test.go:85: owned cleanup command error=<nil> output_bytes=0
+--- FAIL: TestCompactActualBackend (0.48s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	2.043s
+FAIL

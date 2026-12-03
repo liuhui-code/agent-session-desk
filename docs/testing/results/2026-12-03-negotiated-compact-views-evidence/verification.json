@@ -1,0 +1,249 @@
+{
+  "implementation_revision": "97e9779f963b5d76da9cb9d85b268a3f36974df1",
+  "baseline_revision": "a404e36",
+  "updater_ancestors_preserved": true,
+  "platform": "darwin/amd64",
+  "go": "1.27.4",
+  "rust": "1.95.0",
+  "native_windows_executed": false,
+  "pushed": false,
+  "published": false,
+  "wire": {
+    "limit_with_lf": 2097152,
+    "legacy_copy_191x69": 2238384,
+    "compact_copy_191x69": 24197,
+    "legacy_content": 2214213,
+    "rows_v2": 18357,
+    "sparse_max_500x200": 120998,
+    "observed_dense_rejections": [
+      2326597,
+      2366007
+    ],
+    "compact_rejection_partial_bytes": 0
+  },
+  "checks": {
+    "go_test_all": "passed",
+    "go_race_all": "passed",
+    "final_updater_race": "passed",
+    "go_vet_all": "passed",
+    "go_mod_verify": "passed",
+    "default_and_compact_profiles": "passed",
+    "rust_independent_module_tests": 4,
+    "real_native_posix_backend": "passed",
+    "real_native_posix_idle_seconds": 180,
+    "windows_backend_cross_build": "passed",
+    "windows_go_and_native_test_program_cross_builds": "passed_not_execution",
+    "full_package": "cross_build_draft_crc_and_all_file_hashes_passed_not_native_accepted",
+    "source_limits": "passed",
+    "catalog": "passed_339_design_cases_not_execution"
+  },
+  "remaining_owned_observed_pids": [],
+  "observed_owned_pid_count": 15,
+  "expected_failures": [
+    "go-negotiation-red.txt",
+    "metadata-red.txt",
+    "actual-red.txt"
+  ],
+  "test_setup_diagnostics": [
+    "actual-semantics-diagnostic.txt",
+    "actual-semantics-diagnostic2.txt"
+  ],
+  "source_sha256": {
+    "internal/backend/bundle.go": "e734d864433a57e1eb0514648d62f9435d300942eda2059ec406edec6cf99ca4",
+    "internal/backend/bundle_profile.go": "a6206791124a0d9a4366e57e1902e9e8b335f5a3dd74c9f5240b866189e629ab",
+    "internal/backend/bundle_profile_compact.go": "b047e889232d4fed57fae0c2aba7f979256e3185ecaed49e946ed9887597a5dd",
+    "internal/backend/bundle_profile_default.go": "ad3225fa2f3b84dce0b755038ba9d2dbcb414be656b1a699580243ce145fc03c",
+    "internal/backend/bundle_profiles_test.go": "3f141982a72b9a8924a19a273d660028f10e0d814b7d8854820c01657df8c4f4",
+    "internal/backend/compact_windows_test.go": "d6d8947c193cf10c36c3efbf58f7ec52fc259d6c965d455f58adf0da339ffe90",
+    "internal/backend/terminal.go": "1737bdb5c76ca44edc57d8ac897780be5a938851094c322f65de1a112c153983",
+    "internal/terminal/compact.go": "b9349b07fdcaed92a6c096ea535e86587a24827c3024e6812236fca4f455adfc",
+    "internal/terminal/compact_backend_test.go": "03c448cf0523577490c7edf17ddb0559549cba6e5280bedd10aebbae60ac6ddd",
+    "internal/terminal/compact_fault_test.go": "dfba8b06e7a93964340b6adfd8515751ad28c5f82856c2549f61f775b08c8704",
+    "internal/terminal/compact_native_peer_test.go": "1679d4239bc0c0b00403fd1b6da31c16c71dac62da03a1d83fd99359e6d29249",
+    "internal/terminal/compact_producer_test.go": "739d1252b1d38796baa7cd2fcd187adbba2d891b46b061fe8a8c071618048295",
+    "internal/terminal/compact_test.go": "1662ee89ceb2b5f708e5f4ce980d0cac6c2e8dd7455c82c84539e1c0c46041d2",
+    "internal/terminal/psmux.go": "5e082277392b4ca5f5b8d03f6b9033efc42de8dbf58064353cf08a1a1b2302e4",
+    "internal/terminal/psmux_screen.go": "271c5c1548c1e75fc526cba035206c3ff31a7324f10386aee26334127433e182",
+    "internal/terminal/stream_metadata.go": "bd9cac17e41490bc38f90bf4d0a79a47b77cb20bee2edcf75d229075ec5ffa43",
+    "internal/terminal/stream_metadata_test.go": "deb8485d0750f9354a074521ca82363c1b726291a1f9ee415bd984a155ca1c4b",
+    "internal/ui/workspace_overlay.go": "407c2a9c1ea25411a824205c767d4ba580a69995637b4394e612434b3d873ccf",
+    "internal/ui/workspace_view.go": "4d65384fbb86adbf9fba9ddb214450d7c7192d621f38417105cbc55875d2bd1c",
+    "internal/updater/runtime_transition_test.go": "bad07f1281916dc34cb45b3ed2bacd07fa39eacc8e9987c1104c65fb54fbe3fd",
+    "tools/experiments/psmux-compact-view/candidate.patch": "995a1ffcd9ebd82d90bc3723ac7133f52ee95d268d1ad59f4813b69e68c24dde",
+    "tools/experiments/psmux-compact-view/compact_view.rs": "eca6e84d9b9742c966a9333fb180e47b7863081acb8cac2c70f26658cc1045c7",
+    "tools/experiments/psmux-compact-view/prepare.py": "c95288ba71df462484fc7d75629e6618785368202839a09a409131bc2e0f8d4e",
+    "tools/experiments/psmux-compact-view/prepare_bundle.py": "0ec9d494b5a2073455356a6224d70842e984fbbd29025146e4c811e02cc7d7fe"
+  },
+  "artifacts_not_committed": {
+    "asd-windows-amd64.exe": {
+      "bytes": 26990592,
+      "sha256": "2f04e1de05b6a8502a17474baaa7322f7c6adbc1313671fa2aeac7c93f55037a"
+    },
+    "asd-launch.exe": {
+      "bytes": 7804416,
+      "sha256": "78ae2b8617db6e9c611301c156175e706f18bc429ada4a012461f5a896444fc3"
+    },
+    "asd-fixture.exe": {
+      "bytes": 5555200,
+      "sha256": "5e023ab6dd12e194c94340626765573dda13c4554487a3e3271bf9182151cb38"
+    },
+    "backend-windows.test.exe": {
+      "bytes": 14388224,
+      "sha256": "9ee6c939cb3b401ee4525b31e88c83d0449460e91b9f50b31f5698cae9508025"
+    },
+    "terminal-windows.test.exe": {
+      "bytes": 7438336,
+      "sha256": "193013349afa417cf63dd56b9dbc3bba880e00d6afdbea8202acfb0e85f0003f"
+    },
+    "cli-windows.test.exe": {
+      "bytes": 28191232,
+      "sha256": "81bf873efca5ec2137c6e009b80784f7ddf0809bea9d68d1e84e7f2c63621189"
+    },
+    "full-draft/compact-local-candidate.zip": {
+      "bytes": 35987904,
+      "sha256": "bfc485290caab84dc9a16f88efb573df2ea7afcc6d8a7624dfc1475d2864bccd"
+    },
+    "full-draft/psmux-source.zip": {
+      "bytes": 1392152,
+      "sha256": "299a402fafcbe2236e44a5473c926f613fe4ecd457ac239f8201377a130a6042"
+    },
+    "terminal-runtime/psmux.exe": {
+      "bytes": 9537536,
+      "sha256": "623714c155dd4096f0dc4baad11141344d46277d5301cc34d8dd1dad92a04b72"
+    },
+    "terminal-runtime/conpty.dll": {
+      "bytes": 119608,
+      "sha256": "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492"
+    },
+    "terminal-runtime/OpenConsole.exe": {
+      "bytes": 1089336,
+      "sha256": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775"
+    }
+  },
+  "evidence": {
+    "actual-dense.txt": {
+      "bytes": 4026,
+      "sha256": "46f7aba655d3134ae8b7a003a0f9b9a30368fc3bf11b99f299faf6b53bb90eda"
+    },
+    "actual-idle180-final.txt": {
+      "bytes": 5307,
+      "sha256": "72e6a9970c3e93ff45e3cac6a7d3c4c2fde642417512a96df6a89985644c38c3"
+    },
+    "actual-mixed.txt": {
+      "bytes": 2900,
+      "sha256": "74b03e327e8b300c08ec39433df449c4cc707855a6bdef78934c8f04330591cd"
+    },
+    "actual-red.txt": {
+      "bytes": 1790,
+      "sha256": "3de626753b0df7578753444084350770f6547cc7c345e0b09f01068c01c2b5f0"
+    },
+    "actual-semantics-diagnostic.txt": {
+      "bytes": 3146,
+      "sha256": "34a1709175453f264fcf75dc4012d65ff7da99bd75be50f94b8cfe7f8843d582"
+    },
+    "actual-semantics-diagnostic2.txt": {
+      "bytes": 3268,
+      "sha256": "d406c66a79777ff173caa80f4523aa2e66881c00db2621016f1eefa14224a485"
+    },
+    "actual-semantics.txt": {
+      "bytes": 3799,
+      "sha256": "3ddc2dde8d840979948d9e148883d12fbad65de917258b36a5d7f7e6b7d71808"
+    },
+    "backend-build.txt": {
+      "bytes": 2903,
+      "sha256": "d8611293091d8c5a8c1274824f19fecaa027279e71ef682e8eebd279fe9041d8"
+    },
+    "catalog-check.txt": {
+      "bytes": 257,
+      "sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538"
+    },
+    "compact-faults.txt": {
+      "bytes": 1959,
+      "sha256": "de2cf96e36f8e2f11692bb82acd0919c9cc05c893d550ee125d320b5c6aa0436"
+    },
+    "draft-summary.json": {
+      "bytes": 243,
+      "sha256": "d17256fadc5624441ac3b2d4e77dca34b75d6219390f40265aa872bac8627e13"
+    },
+    "draft-verification.json": {
+      "bytes": 320,
+      "sha256": "5ed48a0c4a50d1c0ce4d17d47853953340d3019d1513736dbf50e623900c3882"
+    },
+    "go-compact-profile.txt": {
+      "bytes": 144,
+      "sha256": "a86926be7cd4ab893decb2d5e3a673aef2eb16bf5b2bb38189c876c4e0d1526c"
+    },
+    "go-mod-verify.txt": {
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    "go-negotiation-green.txt": {
+      "bytes": 211,
+      "sha256": "2a8b8ca65259fc84b947cc90423bf1a382abab8165a7a4fb7e94964f584c6bd4"
+    },
+    "go-negotiation-red.txt": {
+      "bytes": 325,
+      "sha256": "6f0ff9ffefaae8194241650ccf1116719005a3904c4657b76eccb03d088326c4"
+    },
+    "go-protocol.txt": {
+      "bytes": 2083,
+      "sha256": "64cacf6442878dfea312f183cdac2f9d725838bd1b7c5a0f01071e0002b798b7"
+    },
+    "go-race.txt": {
+      "bytes": 1906,
+      "sha256": "f2f2f00131029949b50d079bf3a43f6f1ccd783c5483913fa99ccf6a64190776"
+    },
+    "go-test-final.txt": {
+      "bytes": 1919,
+      "sha256": "198640758a632aea049385e8dabd749232e6eab1e6c6afc987073429354d5fba"
+    },
+    "go-vet-final.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "launcher-build-info.txt": {
+      "bytes": 1045,
+      "sha256": "7a3bfaded6db96a932f0198b1f0a5ff4d8129c1d7c90db250c69a035eec56868"
+    },
+    "metadata-green.txt": {
+      "bytes": 195,
+      "sha256": "a1e1c927f80d25341edf9cf1df1de3f8df2e14827fd6c4eac70292db74cfad2a"
+    },
+    "metadata-red.txt": {
+      "bytes": 313,
+      "sha256": "fc977596ae1a7189b81edb102531f4c6114eca4fd0cbfa967fff8491cbc03236"
+    },
+    "program-build-info.txt": {
+      "bytes": 3066,
+      "sha256": "e976b5dab4f08b3bbfd6b1211c291125d93672390082682ec9ed34b693e2ae0e"
+    },
+    "runtime-boundaries-final.txt": {
+      "bytes": 1286,
+      "sha256": "1bd3899c6aa9a9027e56a8c47f9c41b02e2751ea8d58b7031a1f89e67b412367"
+    },
+    "runtime-profiles-actual.txt": {
+      "bytes": 906,
+      "sha256": "a28dd66b4b9d1efedcbd11e44256b8e65b8dbefcd832d8071a6552c4739a13b4"
+    },
+    "rust-wire.txt": {
+      "bytes": 426,
+      "sha256": "68c932daa9da7576c8835fe761f4d6cc067c346f40951322daac24692286fa6f"
+    },
+    "source-limits.txt": {
+      "bytes": 47,
+      "sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d"
+    },
+    "source-manifest.json": {
+      "bytes": 12659,
+      "sha256": "fb26f37e718b41e8c1468bf38dae02e28955972d93bb83ffeb287146a3643f76"
+    },
+    "updater-race-final.txt": {
+      "bytes": 72,
+      "sha256": "43ebd498f9e6f4c15cb87cafc19625fbdc8c299eaaef91db0b99f836a8ae7c8a"
+    },
+    "windows-backend-build.txt": {
+      "bytes": 3629,
+      "sha256": "d16d347de7f9405de27ec46eee9e285cbacec2b55462395ee57c9a17730278fd"
+    }
+  }
+}

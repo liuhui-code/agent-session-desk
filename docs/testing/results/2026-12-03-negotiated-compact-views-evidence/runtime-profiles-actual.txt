@@ -1,0 +1,12 @@
+=== RUN   TestRuntimeContractAndLegacyCompactBundleProfiles
+--- PASS: TestRuntimeContractAndLegacyCompactBundleProfiles (0.08s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/backend	0.773s
+=== RUN   TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation
+=== RUN   TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation/legacy-to-compact
+=== RUN   TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation/compact-to-legacy
+--- PASS: TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation (0.01s)
+    --- PASS: TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation/legacy-to-compact (0.00s)
+    --- PASS: TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation/compact-to-legacy (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	1.039s

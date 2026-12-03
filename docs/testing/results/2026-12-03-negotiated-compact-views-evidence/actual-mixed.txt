@@ -1,0 +1,14 @@
+=== RUN   TestCompactActualBackend
+    compact_backend_test.go:159: owned connection session=isolated_shell pane=1 shell_pid=23120 shell_alive=true no_Agent=true
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.000068024,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":23120,"stage":"start","wire":{"actual_read_bytes":60287,"completed_records":7,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":5,"max_completed_record_bytes_including_lf":12073,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.000183216,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":23120,"stage":"idle_complete","wire":{"actual_read_bytes":60287,"completed_records":7,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":5,"max_completed_record_bytes_including_lf":12073,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.018795831,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":23120,"stage":"post_idle_command_accepted_same_shell","wire":{"actual_read_bytes":108474,"completed_records":11,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":9,"max_completed_record_bytes_including_lf":12073,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.03721856,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":23120,"stage":"compact_copy_received","wire":{"actual_read_bytes":229407,"completed_records":16,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":14,"max_completed_record_bytes_including_lf":24197,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:274: {"backend_alive":true,"backend_pid":23119,"cols":191,"completed_producer_record_bytes":2238384,"copy_mode":true,"declared_wire_length":null,"first_complete_copy_ms":12.241819,"independent_dump_finished_since_copy_ms":79.916015,"legacy_content_bytes":2214213,"producer_lf":true,"producer_valid_json":true,"raw_content_retained":false,"rows":69,"rows_v2_bytes":18357,"scenario":"compact_copy_control_not_idle","shell_alive":true}
+    compact_backend_test.go:287: mixed clients: legacy actual copy record=2238384 bytes; content=2214213; same copy geometry/rows/cursor
+    compact_backend_test.go:320: mixed clients: identical actual selected rows and metadata; legacy bytes=2238346
+    compact_backend_test.go:352: copy selection, exit and subsequent original shell input passed
+    compact_backend_test.go:85: owned cleanup command error=<nil> output_bytes=0
+--- PASS: TestCompactActualBackend (0.78s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	2.240s

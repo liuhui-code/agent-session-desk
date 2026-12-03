@@ -1,0 +1,21 @@
+=== RUN   TestCompactActualBackend
+    compact_backend_test.go:159: owned connection session=isolated_shell pane=1 shell_pid=24019 shell_alive=true no_Agent=true
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.000063159,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":24019,"stage":"start","wire":{"actual_read_bytes":60287,"completed_records":7,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":5,"max_completed_record_bytes_including_lf":12073,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.000177652,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":24019,"stage":"idle_complete","wire":{"actual_read_bytes":60287,"completed_records":7,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":5,"max_completed_record_bytes_including_lf":12073,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.017293794,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":24019,"stage":"post_idle_command_accepted_same_shell","wire":{"actual_read_bytes":108474,"completed_records":11,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":9,"max_completed_record_bytes_including_lf":12073,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.034858055,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":24019,"stage":"compact_copy_received","wire":{"actual_read_bytes":229407,"completed_records":16,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":14,"max_completed_record_bytes_including_lf":24197,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:274: {"backend_alive":true,"backend_pid":24018,"cols":191,"completed_producer_record_bytes":2238384,"copy_mode":true,"declared_wire_length":null,"first_complete_copy_ms":11.696594,"independent_dump_finished_since_copy_ms":71.81665199999999,"legacy_content_bytes":2214213,"producer_lf":true,"producer_valid_json":true,"raw_content_retained":false,"rows":69,"rows_v2_bytes":18357,"scenario":"compact_copy_control_not_idle","shell_alive":true}
+    compact_backend_test.go:287: mixed clients: legacy actual copy record=2238384 bytes; content=2214213; same copy geometry/rows/cursor
+    compact_backend_test.go:320: mixed clients: identical actual selected rows and metadata; legacy bytes=2238346
+    compact_backend_test.go:352: copy selection, exit and subsequent original shell input passed
+    compact_backend_test.go:388: awaiting actual OSC8 / Unicode frame
+    compact_backend_test.go:419: awaiting actual copy search prompt
+    compact_backend_test.go:430: awaiting actual search highlights
+    compact_backend_test.go:162: {"asd_run_id":null,"elapsed_seconds":0.442190434,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":24019,"stage":"unicode_osc8_search_500x200","wire":{"actual_read_bytes":1052815,"completed_records":43,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":40,"max_completed_record_bytes_including_lf":120998,"nc_records":1,"raw_content_retained":false,"stream_limit":2097152}}
+    compact_backend_test.go:448: actual Unicode/combining/emoji, OSC 8, search prompt/highlights and resize 191x69 -> 500x200 -> 120x32 passed
+    compact_backend_test.go:455: finite dense compact output: terminal producer rejected 2326597-byte snapshot above 2097152-byte stream limit; Run state is unknown; max actual record=120998 partial=0 shell_alive=true
+    compact_backend_test.go:392: synthetic observed unicode=true explicit_link=true linked_runs_observed=1
+    compact_backend_test.go:85: owned cleanup command error=<nil> output_bytes=0
+--- PASS: TestCompactActualBackend (1.21s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	1.849s
