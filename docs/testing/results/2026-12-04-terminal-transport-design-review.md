@@ -29,3 +29,17 @@
 再次打开xterm.js官方flowcontrol及ADR固定WezTerm sessionhandler成功；固定tmux control.c的web读取仍失败，沿既有归档证据，不追加上游运行结论。没有新建协议分支或复制上游代码。本次仅完善设计文档；不运行产品测试、不连接Windows、不推送／发布，已有产品与updater／删除提交保持。
 
 本次文档检查：四份改动文档的881个相对链接均存在，source limits与catalog `check --generated`通过（339设计用例，产品测试执行0条）；`git diff --check`通过。历史产品／原生结果不计为本次执行。
+
+## 端到端方案收口：故障域与权限
+
+基线 `762b7ab`；工作区已有未提交的Rust producer／capture／writer候选，本次保留，不将它们计为已交付。用户再次要求依据ADR与业界实践确定完整方案，本次沿用ADR-0097，不增加平行协议或修改产品行为。
+
+新增ADR第2.4节：从原进程／VT、native输入、view、控制／事件、ASD呈现／宿主五个故障域建立完成证据，固定认证→binding→完整基线→当前目标及额度的交互准入。删除／关闭／硬失败后的权限不可被迟到消息恢复；pong、输入写入、view应用与宿主显示不得互相代证。
+
+特别保留唯一native输入执行器的限制：调用方3s超时不证明不可取消的底层调用结束。未证实取消／完成前仍占未完成额度，不重试、不另起writer；若它阻塞其他pane，阶段B隔离门禁失败，不能靠心跳线程继续应答宣称健康。是否需要有界执行隔离，必须由实际后端阻塞证据决定，不能在设计中许诺目前无法证明的隔离。
+
+本轮重新打开xterm.js官方flowcontrol及固定WezTerm源码成功；固定tmux control.c的web读取失败，仍只沿既有归档源码证据。xterm.js的消费回执／水位启发本方案消费credit；本项目不照搬其PTY暂停范围，因为后端同时承载其他client，慢View只能限制本身生成／发送。iTerm2／tmux／WezTerm的固定commit与许可证继续沿ADR第11节，未复制上游代码。
+
+验收新增逐故障域的注入／首因／原身份／native输入阶段／资源释放／其他client进展矩阵。Windows纯闲置与实体反馈仍待验；本轮只做文档一致性检查，产品执行测试0条，不重跑全量产品测试、不连接Windows、不推送或发布。检查结果见下方本轮记录。
+
+本轮实际检查：三份文档784个相对链接均存在；`git diff --check`、`check_source_limits.py`、`test_catalog.py check --generated`通过。目录仍为339条设计用例，本轮产品／Windows执行0条。源码长度检查不构成未提交producer候选的行为验收。

@@ -773,6 +773,8 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 2026-12-04 FL-007/015/018：[ADR-0097设计冻结复核](testing/results/2026-12-04-terminal-transport-design-review.md)明确五项完整交付判据及容量校准／Windows独立验收要求；仅文档完善，不变更功能实现、发布状态或339设计目录执行状态。
 
+2026-12-04 FL-007/015/018：[ADR-0097第2.4节](adr/0097-bounded-terminal-transport-and-independent-health.md)补全端到端故障域、交互准入／终态撤权和native阻塞隔离门禁。固定worker及pong不构成pane可输入／宿主已显示的证明；不可取消调用超时仍保留未完成额度，不重放。仅方案收口，已有未提交实现保持，Windows闲置根因及完整协议／资源验收仍开放，见[本轮记录](testing/results/2026-12-04-terminal-transport-design-review.md)。
+
 2026-12-04 FL-007/015/018：[typed view候选](testing/results/2026-12-04-terminal-typed-views.md)补Go完整视图schema、原绑定匹配及新旧owner具体容量租约，密集模型从通用报价拒绝到typed解码；独立Rust合成schema经实际信封／分片验证，不等于psmux已实现producer。真实端点、其他消息schema／credit／delta应用及Windows仍未完成，不提升339设计目录执行状态。
 
 2026-12-04 FL-007/015/018：[能力／绑定候选](testing/results/2026-12-04-terminal-capability-binding.md)新增只读AUTH/query／精确fallback、Go/Rust小控制schema及首屏基线状态，三种真实本机旧后端保留原shell／尺寸，native共享几何决定ACK有效尺寸。默认入口／实际v2服务及input/event/credit／Windows仍未完成，339设计执行状态不提升。
