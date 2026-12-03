@@ -5,6 +5,7 @@ package backend
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -51,6 +52,11 @@ func TestWindowsCommandPublishedRejectionAndBatchTransportProbe(t *testing.T) {
 			control.Env = env
 			out, e := control.CombinedOutput()
 			t.Logf("direct shell args=%q exit=%v output=%s", args, e, out)
+			var direct nativeFixtureEvent
+			if e != nil || json.Unmarshal(bytes.SplitN(out, []byte("\n"), 2)[0], &direct) != nil || direct.Event != "started" ||
+				(!reflect.DeepEqual(direct.Args, args) && !(len(direct.Args) == 0 && len(args) == 0)) {
+				t.Fatalf("normal terminal control failed: %v %s", e, out)
+			}
 			// Published asd must reproduce the precise pre-backend rejection.
 			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 			defer cancel()

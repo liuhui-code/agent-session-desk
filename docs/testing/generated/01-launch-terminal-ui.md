@@ -93,7 +93,7 @@
 
 - 功能：[FL-001](../COVERAGE.md#fl-001)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-01](../COVERAGE.md#fr-01)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：functional
 - 设计 / 执行：`designed / not_run`
@@ -112,13 +112,13 @@
 
 1. 通过 CLI 或 launch.toml 设置 FX-ECHO 的 exe 绝对路径、两个已知参数、cwd 与一项合成环境变量，提交一次。
 2. 进入所建会话，读取 fixture 启动快照并发送标记输入。
-3. UI 新建只在名称与可选单个命令两字段及按钮之间导航，比较留空默认／自定义命令、tab_N 编号、取消及不确定结果；缩放并往返主题和颜色能力。高级参数／环境字面矩阵继续通过配置／CLI 验证。
+3. UI 新建只在名称与可选 Command 两字段及按钮间导航；比较留空默认、codex.exe/codex.cmd 的 PATH/PATHEXT 查找、带双引号／空参数的命令、未安装／PATH 不含、tab_N 编号、取消及不确定结果；缩放并往返主题与颜色能力。配置／CLI 结构化参数不二次拆分。
 
 #### 预期与不变量
 
 - fixture 报告的 executable、argv、cwd 与合成环境值匹配配置；只产生一个对应的 agent Run。
 - 无品牌注册、账号或 ACP 前置要求；终端输入到达该 Run。
-- 只有明确创建才提交一次；UI 新命令不继承旧 shell 参数／环境覆盖，命令不经 shell 拆分，留空沿默认配置。配置／CLI 的条目字面值、顺序及平台守卫保留。两字段及按钮均可导航，窄低屏保留当前输入与光标，不改变 tokens；合成服务不冒充实际子进程结果。
+- 只有明确创建才提交一次；UI 新命令不继承旧 shell 参数／环境覆盖，Command 按直接 argv 规则解析，不执行变量／管道／重定向。空白沿默认配置；.exe 直接执行，.cmd/.bat 只在物理启动副本用系统 cmd，逻辑命令／参数快照保持；无效入口在创建前给出准确查找错误。原平台传输、身份及不确定结果守卫保持。两字段及按钮均可导航，窄低屏保留输入／光标，不改变 tokens；合成服务不冒充实际子进程或真实 Agent 结果。
 
 #### 需要的证据
 

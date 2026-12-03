@@ -262,6 +262,8 @@ Tab 管理模式现可按 `/` 搜索当前会话，选择后接回原 Run；查�
 
 Alpha 5 的新建已简化为 **名称＋可选命令**：管理 `n` 保留一键新建，`N` 只编辑这两项；命令留空使用默认启动配置，也可填 `codex`、`deveco`、`codeagent` 或单个可执行路径。不再选择 cmd／pwsh，不显示目录、JSON 参数或环境字段。外层仍使用 Windows Terminal，内部必要的 shell 由程序处理；高级参数继续通过配置文件／CLI 声明。
 
+后续源码修复（尚未发布，见 [ADR-0092](docs/adr/0092-direct-command-arguments-and-windows-batch-entry.md)）：Command 可直接填 `codex --model "model name"`，双引号保留参数边界；带空格的程序路径加双引号。Windows 按当前 ASD 的 PATH/PATHEXT 查找，`.exe` 直接运行，`.cmd/.bat` 由内部系统 cmd 适配，用户无需填 cmd。Alpha 5 原包仍有拒绝批处理入口的问题；安装 Agent 后若环境未刷新，应重开 ASD。Command 不执行管道、重定向或变量展开；`.ps1` 仍需明确 PowerShell `-File`。验证边界见[专项报告](docs/testing/results/2026-12-03-command-launch.md)。
+
 默认名称为 `tab_1、tab_2…`，编号参考持久元数据；默认按首次记录时间从旧到新排列，改名不再让已知时间的会话换位置，用户显式手动排序保持。现有会话不批量改名。分组默认目录与目录建议保留；新建仅继承组上下文，界面不再提供目录选择。见 [ADR-0090](docs/adr/0090-simple-session-creation-and-chronological-defaults.md) 与[本地验证／Windows 实体待验](docs/testing/results/2026-12-02-simple-session.md)；本版已预发布，现场视觉／真实 Agent 仍待验证。
 
 后端处理归属已有 claim／renew／claim-status：原 Run 凭据之外，使用单独的私有领取文件授权处理和回复；新 reply 必须带 --claim-file。租约不确定时不自动接管，不改前端；接口与 v7→v8 接入调整见[参考](docs/AGENT_API.md)，实际范围见[领取验证](docs/testing/results/2026-11-26-task-claims.md)。

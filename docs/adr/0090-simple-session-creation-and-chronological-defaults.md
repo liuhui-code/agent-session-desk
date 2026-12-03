@@ -4,6 +4,7 @@
 - 状态：已接受／本地实现，Windows 桌面及真实 Agent 待验
 - 关联：FL-001/003/012/018；补充 ADR-0016/0025，替代 ADR-0037/0039 的新建目录选择及环境字段界面
 - 用户决定：新建只保留名称及一个可选命令，去掉 shell、目录、参数与环境选择；默认名称 tab_1、tab_2…，默认顺序按时间从上到下
+- 后续：[ADR-0092](0092-direct-command-arguments-and-windows-batch-entry.md)替代下述单 executable 限制，增加直接 argv 与 Windows `.cmd/.bat` 内部适配；其余两字段／默认配置／排序／身份边界保持。
 
 ## 创建界面与启动合同
 

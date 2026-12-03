@@ -93,7 +93,7 @@ jobs:
           $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/command-entry/fixture.exe).Path
           $env:ASD_PRODUCT_TEST_BINARY = (Resolve-Path build/command-entry/asd.exe).Path
           $env:ASD_COMMAND_BASELINE_BINARY = (Resolve-Path build/command-entry/published/asd-windows-amd64.exe).Path
-          go test -count=1 -timeout=8m -v -run '^TestWindowsCommand' ./internal/backend ./internal/session 1> build/command-entry/probes.txt 2> build/command-entry/probes.stderr.txt
+          go test -count=1 -timeout=8m -v -run '^(TestWindowsCommand|TestWindowsLaunchEnvironmentAndScriptBoundary)' ./internal/backend ./internal/session 1> build/command-entry/probes.txt 2> build/command-entry/probes.stderr.txt
           if ($LASTEXITCODE -ne 0) { throw 'Command entry probe failed' }
       - name: Preserve probe evidence
         if: always()

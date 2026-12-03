@@ -5,7 +5,7 @@
 - 用例：339；全部 designed / not_run。
 - 依据明确：217；待决策：122；后置：0。
 - FL：20；FR：14，均有设计引用。
-- 已记录 ADR：91；本库引用 ADR：59。下方逐项列出数量，零引用不等于已覆盖。
+- 已记录 ADR：92；本库引用 ADR：60。下方逐项列出数量，零引用不等于已覆盖。
 - 本轮设计基线执行：0；没有产品通过结论。本表不统计后续独立运行报告，实际证据见 [results/](results/)。
 
 [总索引](CASE_INDEX.md) · [测试策略](TEST_STRATEGY.md) · [未决项](BUDGETS_AND_DECISIONS.md)
@@ -380,5 +380,6 @@
 | [ADR-0089](../adr/0089-bounded-attention-freshness-and-stream-health.md) | 1 |
 | [ADR-0090](../adr/0090-simple-session-creation-and-chronological-defaults.md) | 3 |
 | [ADR-0091](../adr/0091-workbench-portable-update-and-restart.md) | 1 |
+| [ADR-0092](../adr/0092-direct-command-arguments-and-windows-batch-entry.md) | 1 |
 
 FL-018 按 ADR-0014 纳入首版计划；沿用原 TC-DEFER 编号，不代表已实现或已验收。

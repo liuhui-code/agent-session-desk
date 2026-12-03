@@ -1,5 +1,5 @@
 id,title,features,requirements,adrs,priority,stage,kinds,level,spec_state,status,execution,decision_refs,source,readable
-TC-LCH-001,绝对路径启动通用 exe，不要求品牌注册或专用协议,FL-001;FL-016,FR-01,ADR-0002;ADR-0004;ADR-0039;ADR-0090,P0,M0,functional,windows_e2e,ready,designed,not_run,,cases/01-launch-terminal-ui.json,generated/01-launch-terminal-ui.md#tc-lch-001
+TC-LCH-001,绝对路径启动通用 exe，不要求品牌注册或专用协议,FL-001;FL-016,FR-01,ADR-0002;ADR-0004;ADR-0039;ADR-0090;ADR-0092,P0,M0,functional,windows_e2e,ready,designed,not_run,,cases/01-launch-terminal-ui.json,generated/01-launch-terminal-ui.md#tc-lch-001
 TC-LCH-002,空格与中文路径保持完整,FL-001;FL-016,FR-01,ADR-0002;ADR-0004,P0,M0,functional;boundary;compatibility,windows_e2e,ready,designed,not_run,,cases/01-launch-terminal-ui.json,generated/01-launch-terminal-ui.md#tc-lch-002
 TC-LCH-003,argv 数组的空参数、空格、引号与末尾反斜杠,FL-001;FL-016,FR-01,ADR-0002;ADR-0004,P0,M0,boundary;compatibility,windows_e2e,ready,designed,not_run,,cases/01-launch-terminal-ui.json,generated/01-launch-terminal-ui.md#tc-lch-003
 TC-LCH-004,单行启动命令的解析规则与歧义错误,FL-001;FL-016,FR-01,ADR-0002;ADR-0004,P1,M0,boundary;negative,windows_e2e,needs_decision,designed,not_run,O-004;O-009,cases/01-launch-terminal-ui.json,generated/01-launch-terminal-ui.md#tc-lch-004

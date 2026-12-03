@@ -67,6 +67,12 @@ func TestWindowsCommandFixedBatchAndLogicalSnapshot(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				t.Cleanup(func() {
+					if t.Failed() {
+						p, err := h.b.Preview(h.ctx, s, 32)
+						t.Logf("failed synthetic pane: %+v %v", p, err)
+					}
+				})
 				started := fixtureEvent(t, h.ctx, report, "started", "")
 				if !reflect.DeepEqual(started.Args, args) || !strings.EqualFold(s.Command, shim) {
 					t.Fatalf("logical command/argv changed: %s %q", s.Command, started.Args)
@@ -153,6 +159,42 @@ func TestWindowsCommandCurrentCLIAndMissingPath(t *testing.T) {
 			if err != nil || len(items) != 0 {
 				t.Fatal("failed creation left a session", items, err)
 			}
+		})
+	}
+}
+
+func TestWindowsCommandDefaultShellAndDirectExecutable(t *testing.T) {
+	for _, portable := range []bool{false, true} {
+		t.Run(fmt.Sprintf("portable-%v", portable), func(t *testing.T) {
+			h := commandHarness(t, portable)
+			l, err := session.DefaultTerminalLaunch()
+			if err != nil {
+				t.Fatal(err)
+			}
+			l.Dir = h.dir
+			s := h.start(l)
+			h.sendLine(s, "Write-Output ASD_DEFAULT_SHELL_OK")
+			h.waitPreview(s, "ASD_DEFAULT_SHELL_OK")
+			h.stop(s)
+			l, report := h.launch("direct executable", "--model", "with spaces", "")
+			image, err := os.ReadFile(h.fixture)
+			if err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(h.dir, "codeagent.exe")
+			if err := os.WriteFile(path, image, 0700); err != nil {
+				t.Fatal(err)
+			}
+			l.Executable = "codeagent"
+			l.Env = append(l.Env, "PATH="+h.dir, "PATHEXT=.EXE;.CMD")
+			s = h.start(l)
+			started := fixtureEvent(t, h.ctx, report, "started", "")
+			if !reflect.DeepEqual(started.Args, l.Args) || s.Command != path {
+				t.Fatal("direct exe changed", started.Args, s.Command)
+			}
+			h.sendLine(s, "exit")
+			fixtureEvent(t, h.ctx, report, "exiting", "")
+			h.stop(s)
 		})
 	}
 }

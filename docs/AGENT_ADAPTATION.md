@@ -65,6 +65,8 @@ open_project = "W"
 
 新建适配见 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)：UI 只选择名称和单个可选命令，高级 Args／Dir／Env 仍属于配置／CLI／已审阅恢复快照。`Session.CreatedAt` 是 Store 的首次记录时间投影，原始后端发现必须留零；不是 Agent 启动时间。JSON 的 created_at／Workspace.last_tab_number 为附加信息，显示名 tab_N 仍不能当作 Session/Run/pane 身份或全局唯一键。
 
+[ADR-0092](adr/0092-direct-command-arguments-and-windows-batch-entry.md)补充 Command 的直接 argv 语法及 Windows 批处理适配（源码修复，未发布）：UI 支持 `codeagent --label "with spaces"`，不作 shell 表达式解析；配置／CLI 结构化 args 不重新拆分。PATH/PATHEXT 解析到 `.cmd/.bat` 时只在 backend 的物理启动副本内部使用系统 cmd，Session.Command／恢复快照继续是 Agent 的路径和原参数，不能将内部临时环境值作为接入合同。`.ps1` 不自动适配。合成 shim 的 Windows 测试不等同真实品牌 Agent 的安装、认证、快捷键与会话历史兼容。
+
 ## 提醒观察接口
 
 提醒观察的内部 Go 回调已按 [ADR-0089](adr/0089-bounded-attention-freshness-and-stream-health.md)改为 `Options.AttentionObserver func(session.AttentionSnapshot)`，Companion.Publish 收同一快照；它不是 Agent 必须调用的新协议。ObservedAt 来自完成的成功读取，不能由转发／重绘填当前时间。快照分开保留观察鲜度和原 Session/Run/BackendID 的 stream 健康，Items 仍限 256；只读展示最后 pending 不授予新的导航、输入或批准权限。详见[提醒合同](ATTENTION.md)。

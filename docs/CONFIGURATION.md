@@ -52,7 +52,7 @@ Windows Terminal 自带“＋”／Ctrl+Shift+T 创建宿主标签，不经过�
 
 管理 `n` 直接新建，`N` 显式打开编辑表单。
 
-本地 main 按 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)将 `N` 简化为名称与可选命令：名称自动建议 tab_N；命令留空读 default 模板，填写时按单个可执行名／路径启动并清除旧 shell 参数／环境覆盖。组默认目录仍继承。Args／Dir／Env 仍可通过配置和 CLI 使用，但不再是新建表单字段。`n` 的执行配置继续按以下最近优先顺序读取，Name 则每次重新生成，不重复旧名称。
+按 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)将 `N` 简化为名称与可选命令：名称自动建议 tab_N；命令留空读 default 模板，填写时清除旧 shell 参数／环境覆盖。后续源码修复 [ADR-0092](adr/0092-direct-command-arguments-and-windows-batch-entry.md)允许 Command 填程序和参数，如 `codeagent --model "model name"`；双引号分组、空参数和引号前反斜线按 Windows CRT argv 规则，单引号为普通字符，不执行 shell 展开。已有完整带空格路径仍先按整个路径匹配，有参数时应给程序路径加双引号。组默认目录仍继承。配置的 executable 和 args 仍是独立字段，不二次拆分；Args／Dir／Env 不恢复为表单字段。`n` 的执行配置继续按以下最近优先顺序读取，Name 则每次重新生成，不重复旧名称。
 
 1. 有合法 last-launch.toml：使用 templates.last，即使同时传入了 --config。
 2. 没有最近记录：使用 --config 指定文件的 templates.default；未指定时读元数据旁的 launch.toml。
@@ -102,7 +102,7 @@ args = []
 cwd = 'C:\Work\project'
 ```
 
-以上为占位路径，不声明某个品牌或版本已通过兼容。`.cmd`／`.bat` 入口需显式 cmd.exe /c，`.ps1` 需显式 pwsh.exe -File；不要直接把脚本填成 executable。shell 的参数引用仍由调用者负责，需按实际 CLI 验证。目标 CLI 自己的模型、认证、系统提示或 MCP 配置，仍由该 CLI 管理，本产品不会代写。
+以上为占位路径，不声明某个品牌或版本已通过兼容。ADR-0092 源码修复（尚未发布）允许 `.cmd`／`.bat` 作为 executable：Windows 内部选系统 cmd 适配，保留逻辑 Agent 路径／参数，不使用 PATH 或 ComSpec 选择解释器。Alpha 5 原包会拒绝这些入口。`.ps1` 仍需显式 pwsh.exe -File。批处理启动受 cmd 8191 UTF-16 字符／单行限制及原 psmux 传输守卫约束，不静默截断。未安装／当前 ASD 的 PATH/PATHEXT 不含入口会明确报查找失败；安装后请重开 ASD 刷新继承环境，不会自动改全局 PATH。目标 CLI 自己的模型、认证、系统提示或 MCP 配置，仍由该 CLI 管理，本产品不会代写。
 
 下面使用 PowerShell argv 数组；所有路径应替换为自己的已核验安装与数据目录：
 

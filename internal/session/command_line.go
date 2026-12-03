@@ -11,10 +11,10 @@ import (
 // pipes, redirection or command-list interpretation is performed. Preserve an
 // existing whole executable path (including spaces) from the former UI first.
 func ParseLaunchCommand(command, dir string) (string, []string, error) {
-	command = strings.TrimSpace(command)
 	if len(command) > 64*1024 || strings.ContainsAny(command, "\x00\r\n") {
 		return "", nil, &CommandInputError{"Command must be one line within the byte limit"}
 	}
+	command = strings.TrimSpace(command)
 	if command != "" && command[0] != '"' {
 		if dir == "" {
 			dir, _ = os.Getwd()

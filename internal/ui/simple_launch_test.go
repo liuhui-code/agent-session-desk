@@ -38,6 +38,20 @@ func TestOptionalCommandPreservesQuotedArgumentsAndClearsShellOptions(t *testing
 	}
 }
 
+func TestCreationFormPassesDirectArgumentsToLaunchService(t *testing.T) {
+	h, s := attentionUIFixture(t)
+	h.run(h.m.openLaunchDialog())
+	h.send(tea.KeyPressMsg{Code: tea.KeyTab})
+	h.send(tea.PasteMsg{Content: `codeagent --model "model name" ""`})
+	h.send(tea.KeyPressMsg{Code: 's', Mod: tea.ModCtrl})
+	h.until(func() bool { return h.m.launch == nil })
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.starts) != 1 || s.starts[0].Executable != "codeagent" || !reflect.DeepEqual(s.starts[0].Args, []string{"--model", "model name", ""}) {
+		t.Fatal("form argv changed", s.starts)
+	}
+}
+
 func TestQuickNewUsesSequentialNamesInsteadOfRememberedName(t *testing.T) {
 	exe, _ := os.Executable()
 	h, s := attentionUIFixture(t)

@@ -131,3 +131,25 @@ func TestDuplicateEnvironmentOverrideUsesLastValue(t *testing.T) {
 		t.Fatalf("duplicate overrides: %#v, want %#v", got, want)
 	}
 }
+
+func TestWindowsCommandPATHEXTOrderAndMissingPATH(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows PATH/PATHEXT filesystem lookup")
+	}
+	dir := t.TempDir()
+	for _, ext := range []string{".EXE", ".CMD"} {
+		if err := os.WriteFile(filepath.Join(dir, "codeagent"+ext), nil, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, extensions := range []string{".EXE;.CMD", ".CMD;.EXE"} {
+		got, err := ResolveLaunch(Launch{Executable: "codeagent", Env: []string{"Path=" + dir, "PATHEXT=" + extensions}, Dir: dir})
+		if err != nil || !strings.EqualFold(filepath.Ext(got.Executable), strings.Split(extensions, ";")[0]) {
+			t.Fatal("PATHEXT order changed", got, err)
+		}
+	}
+	_, err := ResolveLaunch(Launch{Executable: "codeagent", Env: []string{"PATH="}, Dir: dir})
+	if err == nil || !strings.Contains(err.Error(), "current PATH/PATHEXT") {
+		t.Fatal("implicit cwd search or inaccurate diagnostic", err)
+	}
+}
