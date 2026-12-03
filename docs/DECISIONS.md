@@ -227,3 +227,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097 [JSON预检](TERMINAL_TRANSPORT_JSON.md)选择固定深度／字段span、canonical ASCII键和不成对代理项拒绝，先借用扫描与重对象白名单／报价，不先创建DOM。完整schema／绑定及实际typed容量仍需后续验证；密集模型提前触及保守报价已公开，校准前不推广v2。当前模块不注册到psmux或旧v1，不把语法过检当权限或Windows验收。
 
 2026-12-04 ADR-0097设计冻结复核：第2.2节明确安全／活性／容量／兼容／诊断五项交付判据，控制响应不替native输入或宿主显示作证；密集结构报价须按实际typed容量校准。发布仍要求全部阶段门禁与独立Windows闲置验证，仅文档完善，不增加实现完成度。见[复核记录](testing/results/2026-12-04-terminal-transport-design-review.md)。
+
+2026-12-04 ADR-0097 [typed view合同](TERMINAL_TRANSPORT_VIEW.md)：完整view schema匹配经认证端点提供的预期身份，packed颜色／flat run数组及共享wire／转义arena按实际目标结构大小预付容量，新旧owner共同受8MiB限额。Go只在私有typed入口替代通用DOM报价，公开guard及2MiB／深度／集合上限不变；尚无实际端点／UI引用接入，不公布v2。独立实现，无unsafe字符串别名／新依赖，证据见[报告](testing/results/2026-12-04-terminal-typed-views.md)。

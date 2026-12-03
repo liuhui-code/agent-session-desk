@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的目标设计；A1与A2局部子系统、B信封／JSON结构预检已有隔离候选，完整预算／schema／端点／协议／验收／发布未完成
+- 状态：已接受的目标设计；A1与A2局部子系统、B信封／JSON结构及Go typed view已有隔离候选，完整预算／其他schema／端点／协议／验收／发布未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -73,6 +73,12 @@ flowchart LR
 
 发布采用第9节全部门禁；任何阶段失败保留原始证据、修复后复验，不降低门槛。Windows纯闲置问题须另用原身份的默认shell长时用例确认，未复现前保持开放；即使流量目标通过，也不宣称现场timeout／freeze已解决。完整验收前不切换默认runtime、不对用户安装部署。本轮设计复核不增加实现完成度。
 
+### 2.3 typed视图准入细化
+
+[view schema 1](../TERMINAL_TRANSPORT_VIEW.md)固定checkpoint／delta的完整元数据、匹配已认证binding／backend／pane身份及目标、Row/Run／复制／链接语义。Go接收候选采用固定span预检、flat run数组和packed颜色；先按目标ABI结构大小、wire字符串、双份转义arena及新旧owner总保留量取得8MiB额度，再分配，不以通用DOM粗报价替代实际布局。仅Sizeof计量，无unsafe内存别名；显式引用保留至最后使用后归还。2MiB编码、深度／集合及原输入／删除合同不放宽。
+
+原密集表示的RED在完整schema模型仍成立，typed路径已本地GREEN；阶段B实际端点、Rust生产编码／兼容、其他消息schema／credit和阶段C状态应用仍未完成，不能仅凭此公布能力。运行、容量及合成Rust分片证据沿[typed报告](../testing/results/2026-12-04-terminal-typed-views.md)，Windows结果独立保留。
+
 ## 3. 身份、协商与记录边界
 
 ### 3.1 建连必须先于输入和推送
@@ -92,7 +98,7 @@ v2选择**长度前缀二进制信封＋UTF-8 JSON逻辑payload**，不引入压
 
 producer先以有界encoder确认完整逻辑长度／必需元数据可表达，才发送其begin／首片；超限发送独立可靠错误，不截断字段或伪造结束。客户端全部收到、验证JSON／UTF8／行格／链接预算／身份后才原子发布，半帧不授予权限。任意损坏、非法长度、错epoch、越界offset、未知必需kind立即结束该View输入；原shell不因此退出。旧v1仍按2 MiB含LF／CRLF／完整记录合同处理。
 
-[结构预检候选](../TERMINAL_TRANSPORT_JSON.md)细化：字段名非空、小写ASCII字母／数字／下划线、≤64B，每对象≤64字段，转义／大小写别名及重复键拒绝，以固定span而非动态map检查；UTF8及代理项成对策略避免跨语言含糊。保留rows_v2／changes／runs集合名与200／500／100,000上限，Row／Run字段先白名单。8MiB采用预先累计的保守结构报价，完整typed schema／实际容量租约仍须实现；一个编码未超限的密集模型已触及报价，必须结合typed容量校准后才能推广，不将报价当实测堆内存。JSON失败清两组装槽并封闭decoder；成功不赋予输入／ACK权限，不应用于旧v1或公布未实现能力。实现／RED和交叉验证见[本地报告](../testing/results/2026-12-04-terminal-json-preflight.md)。
+[结构预检候选](../TERMINAL_TRANSPORT_JSON.md)细化：字段名非空、小写ASCII字母／数字／下划线、≤64B，每对象≤64字段，转义／大小写别名及重复键拒绝，以固定span而非动态map检查；UTF8及代理项成对策略避免跨语言含糊。保留rows_v2／changes／runs集合名与200／500／100,000上限，Row／Run字段先白名单。通用8MiB结构报价曾拒绝编码未超限的密集模型；后续Go [typed view候选](../TERMINAL_TRANSPORT_VIEW.md)已按具体布局预付新旧owner容量，其余schema／真实端点／UI引用和完整资源校准仍待实现／验收，不将报价当实测堆内存。JSON失败清两组装槽并封闭decoder；成功不赋予输入／ACK权限，不应用于旧v1或公布未实现能力。初轮预检／RED和交叉验证见[历史报告](../testing/results/2026-12-04-terminal-json-preflight.md)。
 
 ## 4. 三种逻辑通道与单次输入
 

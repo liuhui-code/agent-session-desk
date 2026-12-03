@@ -212,3 +212,5 @@ ADR-0097 `view_slot.rs`为ASD独立MIT实现：一个共享记录槽及单向pro
 ADR-0097 reply／push首因协调继续独立MIT实现；只用Rust标准库OnceLock／Weak及既有pool／slot，未引入上游实现或依赖升级。固定psmux连接胶合仍以原MIT累计patch复现，见[终止协调证据](testing/results/2026-12-04-terminal-outcome-arbitration.md)。
 
 ADR-0097 JSON guard／lexeme及stdio peer为ASD独立MIT实现，只借用固定Rust／Go标准库，未引入serde／其他parser依赖或复制IETF ABNF、iTerm2代码。RFC8259仅作互操作／限额依据；更严格的canonical键与结构报价为项目协议选择。来源、源hash及未注册runtime边界见[报告](testing/results/2026-12-04-terminal-json-preflight.md)。
+
+ADR-0097 Go typed view／容量租约与独立Rust `view_probe.rs`由ASD独立MIT实现，复用本仓库已固定的信封及JSON词法模块，无iTerm2／tmux代码复制或依赖升级。std-only Rust peer只生成公开合成fixture，不是runtime生产encoder；所有新Go／Rust源及构建范围见[typed报告](testing/results/2026-12-04-terminal-typed-views.md)。

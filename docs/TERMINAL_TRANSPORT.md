@@ -1,14 +1,14 @@
 # 终端传输 v2 实施合同
 
-权威设计为 [ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)。本文集中固定首批 wire 合同；**当前实现信封／分片及[JSON结构预检候选](TERMINAL_TRANSPORT_JSON.md)，尚无端点协商或实际使用 v2**。旧 `PERSISTENT`／compact-v1 继续运行。不要仅凭二进制含 codec 或目录名就探测／启用 v2。
+权威设计为 [ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)。本文集中固定首批 wire 合同；**当前实现信封／分片、[JSON结构预检](TERMINAL_TRANSPORT_JSON.md)及[Go typed view候选](TERMINAL_TRANSPORT_VIEW.md)，尚无端点协商或实际使用 v2**。旧 `PERSISTENT`／compact-v1 继续运行。不要仅凭二进制含 codec 或目录名就探测／启用 v2。
 
 ## 完成的层与调用边界
 
 Go [wirev2](../internal/terminal/wirev2/) 和 Rust [wire_record](../tools/experiments/psmux-transport-v2/wire_record.rs)／[wire_message](../tools/experiments/psmux-transport-v2/wire_message.rs) 独立实现相同信封。`ReadRecord`／`read_record` 只接收完整物理记录，`Decoder` 在固定槽内组装完整逻辑消息；未完成消息不发布。codec 本身不授予 pane 输入权限、不处理剪贴板、不推断 Agent 状态。
 
-JSON schema／身份／epoch、运行时 deadline、队列／池记账、ACK／credit、capability／bind 和完整 screen 应用是上层待实施门禁，不能把二进制边界有效当成 JSON 或身份有效。codec 的 `io.Reader/Read` 没有自行起 timer；接到连接前必须由上层实现 ADR 的无静默deadline、记录进展／总限和逻辑总限。基础测试不构成慢socket／宿主延迟验收。
+实际端点的认证身份／epoch、control／input／event schema、运行时 deadline、队列／池记账、ACK／credit、capability／bind 和完整 screen 应用仍是待实施门禁，不能把二进制边界有效当成 JSON 或身份有效。codec 的 `io.Reader/Read` 没有自行起 timer；接到连接前必须由上层实现 ADR 的无静默deadline、记录进展／总限和逻辑总限。基础测试不构成慢socket／宿主延迟验收。
 
-`InspectJSON`及`JSONDecoder`的结构报价、canonical字段／Row/Run白名单与失败封闭合同见[集中规范](TERMINAL_TRANSPORT_JSON.md)。重对象属性的必填／类型和完整信封schema仍待实施；保守报价不是实际typed内存租约，密集模型校准门槛继续开放。没有在旧v1接收路径调用它。
+`InspectJSON`及`JSONDecoder`的通用结构报价、canonical字段／Row/Run白名单与失败封闭合同见[集中规范](TERMINAL_TRANSPORT_JSON.md)。Go `DecodeView/ViewDecoder`另按[view schema 1](TERMINAL_TRANSPORT_VIEW.md)验证视图必填／类型、匹配预期绑定并预付具体typed容量；其余消息schema、真实绑定来源及产品UI owner接入仍未完成。密集模型的具体容量校准已有本地候选，不作为完整资源或Windows验收。没有在旧v1接收路径调用它。
 
 ## 24 字节物理头
 

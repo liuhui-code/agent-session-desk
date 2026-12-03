@@ -18,7 +18,7 @@ Go成功扫描热身后0 heap allocation；Rust成功及480KB小对象膨胀拒�
 
 拒绝均只保留phase／固定reason／长度／扫描游标；stdout peer没有回显payload。没有读写host剪贴板、打开URI／编辑器、注入输入、推断form或创建attention。缺少完整schema／绑定时，空对象及属性类型不合法的模型仍可能过本层，不能直接进业务handler。
 
-密集集合2,050,213B未超wire却触及报价已作为44项之一公开保留；下一步须结合typed分配容量校准，不以该保守拒绝宣称8MiB实际内存验收。v1 readScreen、psmux候选模块和默认profile未注册本代码；app依赖图与构建另存，不把测试peer当新runtime。
+密集集合2,018,213B未超wire却触及报价已作为44项之一公开保留；下一步须结合typed分配容量校准，不以该保守拒绝宣称8MiB实际内存验收。v1 readScreen、psmux候选模块和默认profile未注册本代码；app依赖图与构建另存，不把测试peer当新runtime。字节数于后续typed轮按d33766f未变fixture复算，纠正文档原误记2,050,213B；原始测试日志／source manifest不修改。
 
 ## 完整检查与构建
 

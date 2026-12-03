@@ -122,3 +122,16 @@ ASD_V2_JSON_BINARY=/isolated/json-peer go test ./internal/terminal/wirev2 -run '
 ```
 
 test-only全局allocator统计要求串行；不是产品unsafe allocator或新依赖。来源／实际结果见[本轮报告](../../../docs/testing/results/2026-12-04-terminal-json-preflight.md)。
+
+## typed视图合成producer
+
+`view_probe.rs`仅独立生成公开完整view schema fixture并调用实际信封／分片模块，运行无PTY／socket／用户I/O；不是psmux生产encoder，也未由prepare注册。Go严格typed schema／容量租约及owner合同见[集中规范](../../../docs/TERMINAL_TRANSPORT_VIEW.md)，实际源／构建／未验收范围见[报告](../../../docs/testing/results/2026-12-04-terminal-typed-views.md)。
+
+```sh
+rustc --edition 2021 --test tools/experiments/psmux-transport-v2/view_probe.rs -o /isolated/view-tests
+/isolated/view-tests
+rustc --edition 2021 -O tools/experiments/psmux-transport-v2/view_probe.rs -o /isolated/view-peer
+ASD_V2_VIEW_BINARY=/isolated/view-peer go test ./internal/terminal/wirev2 -run '^TestViewRust' -count=1 -v
+```
+
+native编译与Windows交叉构建均不建立新runtime能力；输入／事件schema、消费credit和delta应用仍须接入实际端点验证。

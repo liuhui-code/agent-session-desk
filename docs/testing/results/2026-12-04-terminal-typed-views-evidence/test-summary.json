@@ -1,0 +1,84 @@
+{
+  "go-full": {
+    "test_pass": 2443,
+    "failed_tests": [
+      "TestFailedTerminalHandshakeReturnsNilConnection",
+      "TestCheck",
+      "TestCompactActualBackend",
+      "TestWriterBackendMetadataBaselineDoesNotGiveANewSubscriberNC",
+      "TestWriterBackendFirstReplyFrameLimitClosesBeforeAnyPushBaseline",
+      "TestWriterBackendLegacyRefusalKeepsCompactPeerAndOriginalShell",
+      "TestWriterBackendSnapshotRefusalLeavesTheOriginalShellRecoverable",
+      "TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit",
+      "TestWriterBackendViewAdmissionRejectsOnlyExcessClient",
+      "TestWriterBackendFailedCaptureStopsOneShotCommandChain",
+      "TestWriterBackendReadBurstIsBoundedAndOtherClientSurvives",
+      "TestWriterBackendViewCloseReleasesAdmissionWithoutNewRun",
+      "TestDownloadTLSRetryAndFinalHostDiagnostics/recover",
+      "TestDownloadTLSRetryAndFinalHostDiagnostics"
+    ],
+    "failed_packages": [
+      "github.com/liuhui-code/agent-session-desk/internal/backend",
+      "github.com/liuhui-code/agent-session-desk/internal/release",
+      "github.com/liuhui-code/agent-session-desk/internal/terminal",
+      "github.com/liuhui-code/agent-session-desk/internal/updater"
+    ],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "go-race": {
+    "test_pass": 2443,
+    "failed_tests": [
+      "TestFailedTerminalHandshakeReturnsNilConnection",
+      "TestCheck",
+      "TestCompactActualBackend",
+      "TestWriterBackendMetadataBaselineDoesNotGiveANewSubscriberNC",
+      "TestWriterBackendFirstReplyFrameLimitClosesBeforeAnyPushBaseline",
+      "TestWriterBackendLegacyRefusalKeepsCompactPeerAndOriginalShell",
+      "TestWriterBackendSnapshotRefusalLeavesTheOriginalShellRecoverable",
+      "TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit",
+      "TestWriterBackendViewAdmissionRejectsOnlyExcessClient",
+      "TestWriterBackendFailedCaptureStopsOneShotCommandChain",
+      "TestWriterBackendReadBurstIsBoundedAndOtherClientSurvives",
+      "TestWriterBackendViewCloseReleasesAdmissionWithoutNewRun",
+      "TestDownloadTLSRetryAndFinalHostDiagnostics/recover",
+      "TestDownloadTLSRetryAndFinalHostDiagnostics"
+    ],
+    "failed_packages": [
+      "github.com/liuhui-code/agent-session-desk/internal/backend",
+      "github.com/liuhui-code/agent-session-desk/internal/release",
+      "github.com/liuhui-code/agent-session-desk/internal/terminal",
+      "github.com/liuhui-code/agent-session-desk/internal/updater"
+    ],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "go-full-authorized": {
+    "test_pass": 2501,
+    "failed_tests": [],
+    "failed_packages": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "go-race-authorized": {
+    "test_pass": 2501,
+    "failed_tests": [],
+    "failed_packages": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "wire-final-race": {
+    "test_pass": 256,
+    "failed_tests": [],
+    "failed_packages": [],
+    "skipped_tests": []
+  }
+}

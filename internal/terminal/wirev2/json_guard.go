@@ -25,7 +25,13 @@ type JSONUsage struct {
 // BudgetBytes is a conservative admission estimate, not measured heap/RSS or
 // a replacement for charging actual typed allocations in the endpoint.
 func InspectJSON(kind Kind, data []byte) (JSONUsage, error) {
-	p := jsonCursor{data: data}
+	return inspectJSON(kind, data, false)
+}
+
+// Typed views use their concrete capacity plan instead of the generic DOM
+// quote. Only DecodeView may select this path, before semantic validation.
+func inspectJSON(kind Kind, data []byte, typedView bool) (JSONUsage, error) {
+	p := jsonCursor{data: data, typedView: typedView}
 	if len(data) == 0 || uint64(len(data)) > uint64(logicalLimit(kind)) {
 		return JSONUsage{}, p.err("message-limit")
 	}
@@ -60,16 +66,17 @@ const (
 
 type jsonSpan struct{ start, end int }
 type jsonCursor struct {
-	data  []byte
-	i     int
-	usage JSONUsage
+	data      []byte
+	i         int
+	usage     JSONUsage
+	typedView bool
 }
 
 func (p *jsonCursor) err(reason string) error {
 	return &Error{Phase: "json", Reason: reason, Declared: uint32(len(p.data)), Read: uint32(p.i)}
 }
 func (p *jsonCursor) charge(n uint32) error {
-	if n > MaxJSONBudget-p.usage.BudgetBytes {
+	if !p.typedView && n > MaxJSONBudget-p.usage.BudgetBytes {
 		return p.err("budget-limit")
 	}
 	p.usage.BudgetBytes += n
