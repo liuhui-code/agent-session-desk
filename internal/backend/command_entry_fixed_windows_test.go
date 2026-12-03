@@ -173,7 +173,7 @@ func TestWindowsCommandDefaultShellAndDirectExecutable(t *testing.T) {
 			}
 			l.Dir = h.dir
 			s := h.start(l)
-			h.sendLine(s, "Write-Output ASD_DEFAULT_SHELL_OK")
+			h.sendLine(s, "Write-Output ('ASD_DEFAULT_' + 'SHELL_OK')")
 			h.waitPreview(s, "ASD_DEFAULT_SHELL_OK")
 			h.stop(s)
 			l, report := h.launch("direct executable", "--model", "with spaces", "")
@@ -191,6 +191,29 @@ func TestWindowsCommandDefaultShellAndDirectExecutable(t *testing.T) {
 			started := fixtureEvent(t, h.ctx, report, "started", "")
 			if !reflect.DeepEqual(started.Args, l.Args) || !strings.EqualFold(s.Command, path) {
 				t.Fatal("direct exe changed", started.Args, s.Command)
+			}
+			h.sendLine(s, "exit")
+			fixtureEvent(t, h.ctx, report, "exiting", "")
+			h.stop(s)
+		})
+	}
+}
+
+func TestWindowsCommandBareAgent(t *testing.T) {
+	for _, portable := range []bool{false, true} {
+		t.Run(fmt.Sprintf("portable-%v", portable), func(t *testing.T) {
+			h := commandHarness(t, portable)
+			shim := filepath.Join(h.dir, "codex.cmd")
+			if err := os.WriteFile(shim, []byte("@echo off\r\n\""+h.fixture+"\" %*\r\n"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			l, report := h.launch("bare agent")
+			l.Executable = "codex"
+			l.Env = append(l.Env, "PATH="+h.dir, "PATHEXT=.EXE;.CMD")
+			s := h.start(l)
+			started := fixtureEvent(t, h.ctx, report, "started", "")
+			if len(started.Args) != 0 || !strings.EqualFold(s.Command, shim) {
+				t.Fatal("bare command changed", started.Args, s.Command)
 			}
 			h.sendLine(s, "exit")
 			fixtureEvent(t, h.ctx, report, "exiting", "")

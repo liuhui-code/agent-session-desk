@@ -722,3 +722,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-03 Alpha 5 发布准备：将原本地七提交与版本标识提交按普通快进推送 main，再从精确 clean revision 执行原 Verify／Windows portable 全门禁。FL-001/003/012/016/017/018/020 的局部实现与 CI／实体 Windows 接受保持分离；[本次报告](testing/results/2026-12-03-alpha5-release.md)保存状态及六附件独立核验，未通过前不宣称公开或完整兼容。
 
 2026-12-03 Alpha 5 公开完成：tag 固定 `a42d6ef47a1e03bbcbe5753c03bc4367193ac2e8`，Verify 46930147599 与 portable 46930156665 全 success，公开 prerelease 六附件已匿名下载核验；详见[最终报告](testing/results/2026-12-03-alpha5-release.md)。Windows 原生 ordinary 913 顶层／2108 含子测试通过、40 环境／helper 等跳过，独立 psmux 9／15 通过零跳过；资源 22 阶段／280 快照／七次正常清理，保持缺口。发布源与实际资源程序摘要相同；这是局部发布证据，不升级真实 Agent、实体桌面／公网原地更新或稳定版接受。后续仅补文档／证据到 main，不移动 tag。
+
+2026-12-03 FL-001/003/012/018：按 [ADR-0092](adr/0092-direct-command-arguments-and-windows-batch-entry.md)修复找到 Windows `.cmd/.bat` 后仍要求用户输入 cmd 的创建拒绝，并为两字段 Command 加直接 argv 语法。只在物理启动副本使用系统 cmd，原 Agent／参数快照、默认 shell、身份与已知传输守卫保持。隔离 Windows 官方／已发布 bundle 已完成参数回执、元字符 canary 和逻辑快照验证；初始路径引用失败与测试大小写错误完整保留于[实际报告](testing/results/2026-12-03-command-launch.md)。用户 Tab3／实体 Windows Terminal／真实 Codex 安装仍待验；仅独立修复分支，不推 main、不部署、不发布，Alpha 5 原包未改变。
