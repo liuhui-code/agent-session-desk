@@ -48,6 +48,13 @@ func (e *Error) Error() string {
 }
 func (e *Error) Unwrap() error { return e.cause }
 
+// NewFailure lets endpoint adapters preserve typed causes without formatting
+// OS errors, endpoints or payload into diagnostics. Phase/reason are protocol
+// constants supplied by trusted code, never peer text.
+func NewFailure(phase, reason string, declared, read uint32, cause error) error {
+	return &Error{Phase: phase, Reason: reason, Declared: declared, Read: read, cause: cause}
+}
+
 func (e *Error) Format(state fmt.State, verb rune) {
 	if verb == 'q' {
 		_, _ = fmt.Fprintf(state, "%q", e.Error())

@@ -74,3 +74,5 @@ STAB-001～005 保持部分验证状态：40 次 A/B 快捷键切换、分组、
 2026-12-04 B前置补记：[JSON预检](results/2026-12-04-terminal-json-preflight.md)已有Go/Rust结构限额／固定span／白名单及失败封闭候选，尚未用于旧v1或实际端点。密集模型的保守报价边界、typed容量、完整schema／v2／Windows仍未验收；STAB-014/018/020保持开放，不把zero-allocation探针当现场卡顿修复。
 
 2026-12-04 B视图补记：[Go typed view](results/2026-12-04-terminal-typed-views.md)已对完整schema做预先验证及新旧owner具体容量收费，密集模型／合成Rust分片与失败封闭有本地回归。产品连接／UI引用、Rust生产编码、control/input/event schema／credit及delta应用仍未完成，Windows纯闲置与实体反馈未复验，STAB-014/018/020保持开放。
+
+2026-12-04 B协商补记：[capability／bind](results/2026-12-04-terminal-capability-binding.md)已有严格声明／子集、小控制schema和首屏基线核心，native旧协议回退及largest有效尺寸已验证；baseline不是InputReady，默认入口未启用v2。真实认证runtime bind、事件／回执／credit、完整预算及Windows闲置仍开放，不关闭STAB-014/018/020。

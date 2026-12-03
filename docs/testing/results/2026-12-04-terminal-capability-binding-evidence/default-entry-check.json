@@ -1,0 +1,16 @@
+{
+  "new_probe_non_test_mentions": [
+    "internal/terminal/transport_probe.go"
+  ],
+  "default_entry_files_unchanged": [
+    "internal/terminal/compact.go",
+    "internal/terminal/psmux.go",
+    "internal/backend/terminal.go"
+  ],
+  "app_dependency_includes_wirev2": true,
+  "v2_runtime_registered": false,
+  "registration_checked_files": {
+    "tools/experiments/psmux-transport-v2/prepare.py": "be07c86e4d8e2ae77075a48bf6be9ba364c094b809654e5418f0aca2441a7bd0",
+    "tools/experiments/psmux-transport-v2/candidate.patch": "095214be80bd395e8c34b891ec3a9ffae95e2bc9193f4c478f1c4f78691b68d2"
+  }
+}

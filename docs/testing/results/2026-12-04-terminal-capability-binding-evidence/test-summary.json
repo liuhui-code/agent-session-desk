@@ -1,0 +1,34 @@
+{
+  "go-full": {
+    "test_pass": 2601,
+    "failed_tests": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "go-race": {
+    "test_pass": 2601,
+    "failed_tests": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "go-full-final": {
+    "test_pass": 2603,
+    "failed_tests": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "go-race-final": {
+    "test_pass": 2603,
+    "failed_tests": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  }
+}

@@ -135,3 +135,9 @@ ASD_V2_VIEW_BINARY=/isolated/view-peer go test ./internal/terminal/wirev2 -run '
 ```
 
 native编译与Windows交叉构建均不建立新runtime能力；输入／事件schema、消费credit和delta应用仍须接入实际端点验证。
+
+## capability／bind合同候选
+
+`transport_capability.rs`固定feature白名单及完整base；`transport_bind.rs`借用式typed小控制schema沿固定Serde1.0.229／JSON1.0.151，`handshake_probe.rs`只作stdio合成peer。未由prepare注册到psmux，无AUTH服务／PTY或新能力广播；不能把formatter输出当runtime已实现。Go只读probe也未接默认Dial。
+
+独立crate须复制这些源、wire_record/message/json及对应text／tests模块，并按原Cargo.lock的版本校验依赖；本次冻结Cargo.toml／lock和完整命令范围见[报告及证据](../../../docs/testing/results/2026-12-04-terminal-capability-binding.md)。`ASD_V2_HANDSHAKE_BINARY`启用Go真实进程互通；Rust tests含allocator统计，使用`--test-threads=1`。规范沿[绑定合同](../../../docs/TERMINAL_TRANSPORT_BINDING.md)，不是新bundle或Windows验收。

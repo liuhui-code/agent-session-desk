@@ -1,0 +1,57 @@
+{
+  "legacy_native": {
+    "bytes": 23098176,
+    "sha256": "c67f51e552a89441b9120e318c4e2995891175161e2c6432c29570d73f0e2282",
+    "executed": true
+  },
+  "compact_native": {
+    "bytes": 23149816,
+    "sha256": "a89e916eb3dbd660ad1c6bc8d94aee4f8cd91a1f42bc1de777f0798d29b924a9",
+    "executed": true
+  },
+  "bounded_native": {
+    "bytes": 23470344,
+    "sha256": "9af46cd44dae712b688551b2a887ac7e0a7b2af2e1d43ef3bd6f831cffca19a0",
+    "executed": true
+  },
+  "handshake_native": {
+    "bytes": 1043456,
+    "sha256": "708b9149bd6233cb0d113e259acca13b20f81dc638ff5f84dd6a915b80c4ffbc",
+    "executed": true
+  },
+  "handshake_windows": {
+    "bytes": 249344,
+    "sha256": "8887f8e8459cd8d62a772b3fa2517e283e50503b4b341383096937441ce0f129",
+    "executed": false
+  },
+  "wire_windows_initial": {
+    "bytes": 7336448,
+    "sha256": "76a4064fdc52edd7b7ea76485d940b4e144030ac1b708ea8d01f1baebd46e3d8",
+    "executed": false
+  },
+  "terminal_windows_initial": {
+    "bytes": 7497216,
+    "sha256": "b3d096d5e6d2ee32735a5889a9b12af2242c20afee4299f2524aa4ef06545766",
+    "executed": false
+  },
+  "app_windows_initial": {
+    "bytes": 27094528,
+    "sha256": "6fd25c9fc5846e60d1286af9b594cfe0a6a2ce1597bc85a7902b4fe579f52915",
+    "executed": false
+  },
+  "wire_windows_final": {
+    "bytes": 7341056,
+    "sha256": "fb15fda9ed06c59c6aaa9ecd87b84f1addf9ec3319182bb4f60b4f42c4078662",
+    "executed": false
+  },
+  "terminal_windows_final": {
+    "bytes": 7500288,
+    "sha256": "92492696ff017f2833f17f338bda714fdf51cf0b1e4c065ddb21ec88359936b7",
+    "executed": false
+  },
+  "app_windows_final": {
+    "bytes": 27094528,
+    "sha256": "53d20f91c441bde703c84d03f0c621608f1960211a4626eb86587578d4e1f667",
+    "executed": false
+  }
+}

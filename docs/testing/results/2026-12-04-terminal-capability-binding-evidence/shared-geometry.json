@@ -1,0 +1,29 @@
+{
+  "policy": "largest",
+  "client_a_request": [
+    200,
+    60
+  ],
+  "client_a_frame": {
+    "cols": 200,
+    "rows": 60,
+    "pane": 1
+  },
+  "client_b_request": [
+    120,
+    32
+  ],
+  "client_b_frame": {
+    "cols": 200,
+    "rows": 60,
+    "pane": 1
+  },
+  "post_requests_pane": {
+    "pane": 1,
+    "cols": 200,
+    "rows": 60
+  },
+  "second_effective_differs_from_request": true,
+  "raw_content_retained": false,
+  "owned_cleanup_command_succeeded": true
+}
