@@ -1,10 +1,20 @@
 name: Diagnose Alpha release gates
 on:
   workflow_dispatch:
+    inputs:
+      command_entry:
+        description: Run isolated command entry probes instead of the resource diagnostic
+        type: boolean
+        default: false
+      expected_revision:
+        description: Exact source revision for command entry probes
+        type: string
+        required: false
 permissions:
   contents: read
 jobs:
   probe:
+    if: ${{ !inputs.command_entry }}
     runs-on: windows-2025
     timeout-minutes: 25
     defaults:
@@ -39,4 +49,53 @@ jobs:
           name: release-gate-probe-${{ github.sha }}
           path: build/gate-probe/
           if-no-files-found: error
+          retention-days: 14
+
+  command-entry:
+    if: ${{ inputs.command_entry }}
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Enable Git long paths
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Run isolated command entry probes
+        env:
+          ASD_EXPECTED_REVISION: ${{ inputs.expected_revision }}
+          GH_TOKEN: ${{ github.token }}
+          GOFLAGS: -mod=readonly
+          CGO_ENABLED: '0'
+        run: |
+          if ((& git rev-parse HEAD).Trim() -cne $env:ASD_EXPECTED_REVISION) { throw 'Source changed' }
+          New-Item -ItemType Directory -Force build/command-entry | Out-Null
+          go build -o build/command-entry/fixture.exe ./cmd/asd-fixture
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture build failed' }
+          go build -o build/command-entry/asd.exe ./cmd/asd
+          if ($LASTEXITCODE -ne 0) { throw 'Product build failed' }
+          gh release download v0.1.0-alpha.5 --repo liuhui-code/agent-session-desk --pattern asd-windows-amd64.exe --dir build/command-entry/published
+          if ($LASTEXITCODE -ne 0) { throw 'Published baseline download failed' }
+          if ((Get-FileHash build/command-entry/published/asd-windows-amd64.exe -Algorithm SHA256).Hash.ToLowerInvariant() -cne '373fe12b3cbf17c25ddca1a4197278c96732ee44be6f1da58cef177d79e03ee6') { throw 'Published baseline changed' }
+          $env:ASD_PSMUX_TEST_BINARY = ./tools/ci/install-psmux.ps1
+          $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/command-entry/fixture.exe).Path
+          $env:ASD_PRODUCT_TEST_BINARY = (Resolve-Path build/command-entry/asd.exe).Path
+          $env:ASD_COMMAND_BASELINE_BINARY = (Resolve-Path build/command-entry/published/asd-windows-amd64.exe).Path
+          go test -count=1 -timeout=8m -v -run '^TestWindowsCommand' ./internal/backend ./internal/session 1> build/command-entry/probes.txt 2> build/command-entry/probes.stderr.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Command entry probe failed' }
+      - name: Preserve probe evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: command-entry-${{ github.sha }}
+          path: |
+            build/command-entry/probes*
+          if-no-files-found: warn
           retention-days: 14
