@@ -1,8 +1,8 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的目标设计；尚未实现／验收／发布
-- 用户授权：依据 ADR 与业界方案确定完整传输稳定性方案；本轮只形成设计，不改产品行为或用户环境
+- 状态：已接受的目标设计；阶段 A1 隔离候选已实现，完整协议／验收／发布未完成
+- 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
 - 部分替代：新协商协议的画面／事件合同替代 [0095](0095-negotiated-compact-terminal-views.md) 的单类全量推送；新状态投影替代 [0089](0089-bounded-attention-freshness-and-stream-health.md) 中“观察不可用就 LINK”；新事件投递替代 [0018](0018-native-copy-search-and-host-clipboard.md) 的 root clipboard 字段。旧协议及其已发布行为保留
@@ -175,6 +175,8 @@ Go decoder先维护有界、不可变行引用的完整接收状态，变更仅�
 
 ## 9. 分阶段实施与可复测门禁
 
+实施状态另见[实际记录](../testing/results/2026-12-03-terminal-transport-implementation.md)：A1 可见行缓存／重复推送通过局部本地实际 PTY 对照；writer预算、v2基础与行delta仍须推进。阶段门禁保持，不用局部完成替代全目标。
+
 每阶段独立RED→GREEN、短模块≤500物理行、ADR/Feature Ledger/原始证据/本地提交；未通过不进入默认发布。下列为**待执行验收**，不是本轮新测试结果；保留现有339 catalog设计状态，实施时沿既有TC-TRM-013/021、TC-LIFE-007及有关输入／资源用例补充，不改旧ID或回填已执行。
 
 | 阶段 | 完成物 | 阶段通过条件 |
@@ -217,4 +219,4 @@ Go decoder先维护有界、不可变行引用的完整接收状态，变更仅�
 - **xterm.js `7f598a36753f4d950ee63dc91bd6a92290f7e037`（MIT）：**[WriteBuffer让步点](https://github.com/xtermjs/xterm.js/blob/7f598a36753f4d950ee63dc91bd6a92290f7e037/src/common/input/WriteBuffer.ts)、[官方flowcontrol](https://xtermjs.org/docs/guides/flowcontrol/)。借鉴消费回执／高低水位和有限时间片；不采纳丢超量PTY字节或照搬50MB安全帽。
 - **Bubble Tea v2.1.2／本项目：**固定主循环／renderer边界沿ADR-0084，网络优化不保证stdout/宿主渲染；ADR-0081/0088/0089/0094/0095/0096继续分别保护流错误、输入、观察、更新与删除。
 
-仅参考机制，独立实现；不复制iTerm2 GPL产品代码、切换依赖或改变许可证。本轮只有设计与文档核查，实际实现/回归/Windows门禁均待后续阶段完成。
+仅参考机制，独立实现；不复制iTerm2 GPL产品代码、切换依赖或改变许可证。原设计轮只有设计与文档核查；后续实施证据按第9节独立记录，Windows门禁未完成。

@@ -1,0 +1,47 @@
+# ADR-0097 隔离传输候选
+
+本目录为 ASD 独立实现，MIT；固定 psmux 源及许可证沿 [compact-v1](../psmux-compact-view/README.md)。不复制 iTerm2 源码，不修改依赖或用户正在使用的 runtime。
+
+**当前阶段 A1 已实现**：按实际 parser 身份／保守修订号／尺寸缓存 rows_v2；复制冻结不受背后 live 输出修订影响；非可见通知排空不使格数据失效；compact 接收者按完整可见投影抑制重复推送。旧 legacy 表示、完整错误及 clipboard 不参与重复抑制。仍有 metadata／layout 字符串工作，可靠事件、writer 预算、v2 协商与行增量尚未接入，不能因目录名称宣告新协议可用。
+
+准备全新目录：
+
+```sh
+python3 -B tools/experiments/psmux-transport-v2/prepare.py \
+  --archive /isolated/psmux-source.zip --destination /isolated/new-source
+cargo build --manifest-path /isolated/new-source/psmux-alpha.1/Cargo.toml \
+  --locked --offline --bin psmux
+cargo test --manifest-path /isolated/new-source/psmux-alpha.1/Cargo.toml \
+  --locked --offline -p vt100-psmux --test asd_view_revision
+```
+
+`source-manifest.json` 记录 archive、两个 patch、模块、完整源文件及未改 Cargo.lock 的摘要。不要对已有源目录覆盖应用。固定 archive 缺少部分上游 cfg(test) 文件，因此不以 `cargo test --lib` 作为该 archive 的门禁；独立 integration target 与下述正常依赖 harness 均使用真实固定 parser。
+
+缓存／可见投影测试可在另一个新临时目录建立 Cargo.toml（绝对路径换为实际候选）：
+
+```toml
+[package]
+name = "asd-view-work-contract"
+version = "0.0.0"
+edition = "2021"
+[lib]
+path = "/isolated/new-source/psmux-alpha.1/src/view_work.rs"
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+vt100 = { package = "vt100-psmux", path = "/isolated/new-source/psmux-alpha.1/crates/vt100-psmux" }
+```
+
+然后 `cargo test --offline --manifest-path /isolated/harness/Cargo.toml`。冻结／关闭实际 PTY 探针与兼容语义：
+
+```sh
+python3 -B tools/experiments/copy-frame-review/probe.py \
+  --binary /isolated/new-source/psmux-alpha.1/target/debug/psmux \
+  --frozen-only --output /isolated/frozen.json
+ASD_COMPACT_BACKEND=/isolated/new-source/psmux-alpha.1/target/debug/psmux \
+ASD_COMPACT_DENSE=1 go test ./internal/terminal -run '^TestCompactActualBackend$' -count=1 -v
+```
+
+`ASD-VIEW-WORK ; display-message -p ASD-WORK-UNSUPPORTED` 是认证后的只读短连接诊断；只含计数与已缓存字节，不 attach／输入／采集正文。视图全部移除时释放缓存；原 backend/shell 保留。缓存最多 4 项／8 MiB，每项最多 2 MiB，Weak parser 身份拒绝地址复用，饱和修订号不命中。完整发送池门禁仍属阶段 A2/B。
+
+实际 RED/GREEN、环境失败及原生 Windows 缺口见[实现记录](../../../docs/testing/results/2026-12-03-terminal-transport-implementation.md)。本候选未进入固定 bundle 或发布流程，不改变 updater 的跨 runtime 拒绝／回退边界。

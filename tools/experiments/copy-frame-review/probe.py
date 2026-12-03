@@ -122,6 +122,7 @@ def main():
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--queue", action="store_true", help="finite command reply backlog case only")
     parser.add_argument("--queue-pace-ms", type=int, default=0)
+    parser.add_argument("--frozen-only", action="store_true", help="frozen copy transport regression")
     args = parser.parse_args()
     assert sys.platform == "darwin", "review clipboard safety checked only for fixed mac source"
     binary = str(args.binary.resolve())
@@ -177,6 +178,18 @@ def main():
                     "time.sleep(.01)) for i in range(" + str(seconds * 100) + ")]")
             text(shlex.quote(sys.executable) + " -c " + shlex.quote(code))
 
+        def work_stats():
+            with socket.create_connection(("127.0.0.1", port), timeout=2) as conn:
+                reader = conn.makefile("rb")
+                conn.sendall(("AUTH " + key + "\n").encode())
+                assert reader.readline(128) == b"OK\n"
+                conn.sendall(b"ASD-VIEW-WORK ; display-message -p ASD-WORK-UNSUPPORTED\n")
+                value = reader.readline(512)
+                reader.close()
+                if not value.startswith(b"ASD-VIEW-WORK 1 "):
+                    return None  # Old fixed runtime has no diagnostic capability.
+                return {k.decode(): int(v) for k, v in re.findall(rb"([a-z-]+)=(\d+)", value)}
+
         started = False
         try:
             cli("new-session", "-d", "-s", session, "-c", directory,
@@ -189,6 +202,33 @@ def main():
             pane = int(cli("list-panes", "-t", session, "-F", "#{pane_id}").strip().lstrip(b"%"))
             a = Peer(port, key)
             peers.append(a)
+            if args.frozen_only:
+                output(6)
+                time.sleep(.5)
+                a.send(f"copy-mode -t %{pane}\ndump-state")
+                a.wait(lambda x: x.get("copy_mode"))
+                before_work = work_stats()
+                phase("frozen_copy_no_visible_change", seconds=3)
+                after_work = work_stats()
+                result["frozen_work"] = {"before": before_work, "after": after_work}
+                observed = result["phases"][-1]
+                assert observed["copy_before"] and observed["copy_after"]
+                assert observed["row_changes"] == 0, "fixture must remain frozen"
+                assert observed["frames"] <= 3, "unchanged copy floods complete screens"
+                if before_work is not None and after_work is not None:
+                    assert after_work["rows-builds"] == before_work["rows-builds"], "frozen rows rebuilt"
+                    a.close()
+                    peers.remove(a)
+                    until = time.monotonic() + 2
+                    closed_work = work_stats()
+                    while closed_work["cached-bytes"] and time.monotonic() < until:
+                        time.sleep(.02)
+                        closed_work = work_stats()
+                    result["view_closed_work"] = closed_work
+                    assert closed_work["cached-bytes"] == 0, "last closed view retained row cache"
+                    result["shell_backend_remains_after_view_close"] = bool(cli("list-panes", "-t", session))
+                result["frozen_copy_regression"] = "pass"
+                return
             if args.queue:
                 a.send("client-size 500 200\ndump-state")
                 a.wait(lambda x: x.get("cols") == 500)

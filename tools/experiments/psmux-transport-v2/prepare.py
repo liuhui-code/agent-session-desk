@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Prepare ADR-0097 candidate from the fixed compact source, in a fresh tree."""
+import argparse
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+MODULES = {
+    "view_work.rs": "src/view_work.rs",
+    "view_work_tests.rs": "src/view_work_tests.rs",
+    "view_revision_tests.rs": "crates/vt100-psmux/tests/asd_view_revision.rs",
+}
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def prepare(archive, destination):
+    baseline = HERE.parent / "psmux-compact-view" / "prepare.py"
+    spec = importlib.util.spec_from_file_location("asd_fixed_compact", baseline)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    root = module.prepare(archive, destination)
+    compact = json.loads((destination / "source-manifest.json").read_text())
+    patch = HERE / "candidate.patch"
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(patch)], cwd=root,
+                       check=True, capture_output=True)
+    for source, target in MODULES.items():
+        original = HERE / source
+        if len(original.read_text().splitlines()) > 500:
+            raise ValueError("Independent module exceeds 500 physical lines")
+        path = root / target
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original, path)
+    files = {p.relative_to(root).as_posix(): sha(p)
+             for p in sorted(root.rglob("*")) if p.is_file()}
+    manifest = {
+        "phase": "ADR-0097-A; v2 is not advertised or implemented by this backend yet",
+        "base_source_sha256": module.BASE_SHA256,
+        "compact_patch_sha256": compact["patch_sha256"],
+        "patch_sha256": sha(patch),
+        "modules": {name: sha(HERE / name) for name in MODULES},
+        "dependencies_unchanged": files["Cargo.lock"] == compact["source_files"]["Cargo.lock"],
+        "source_files": files,
+        "native_windows_executed": False,
+    }
+    (destination / "source-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return root
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument("--destination", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        root = prepare(args.archive, args.destination)
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        parser.exit(1, "Transport candidate preparation failed; isolated evidence retained\n")
+    print(root)
+
+
+if __name__ == "__main__":
+    main()

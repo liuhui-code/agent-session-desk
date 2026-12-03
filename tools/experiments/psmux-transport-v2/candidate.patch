@@ -1,0 +1,359 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -4,6 +4,7 @@
+
+ mod types;
+ mod compact_view;
++mod view_work;
+ mod platform;
+ mod cli;
+ mod session;
+--- a/src/layout.rs
++++ b/src/layout.rs
+@@ -411,7 +411,7 @@
+                 if p.squelch_until.is_some() {
+                     // Check if the sentinel has arrived in the parser.
+                     let sentinel_arrived = p.term.lock()
+-                        .map(|mut parser| parser.screen_mut().take_squelch_cleared())
++                        .map(|mut parser| parser.take_squelch_cleared())
+                         .unwrap_or(false);
+                     if sentinel_arrived {
+                         // Sentinel received: cd+cls finished, show the pane.
+@@ -916,7 +916,7 @@
+                 // If the pane is squelched, emit a blank leaf.
+                 if p.squelch_until.is_some() {
+                     let sentinel_arrived = p.term.lock()
+-                        .map(|mut parser| parser.screen_mut().take_squelch_cleared())
++                        .map(|mut parser| parser.take_squelch_cleared())
+                         .unwrap_or(false);
+                     if sentinel_arrived {
+                         p.squelch_until = None;
+@@ -969,13 +969,15 @@
+                     hide_cursor: bool,
+                     view_offset: usize,
+                     rows_v2: Vec<RowSnap>,
++                    rows_key: Option<crate::view_work::Key>,
++                    rows_wire: Option<std::sync::Arc<str>>,
+                     content: Vec<Vec<CopyCell>>,
+                 }
+
+                 let snap = 'snap: {
+                     let parser = match p.term.lock() {
+                         Ok(g) => g,
+-                        Err(_) => break 'snap LeafSnap { cr: 0, cc: 0, alt: false, wants_mouse: false, hide_cursor: false, view_offset: 0, rows_v2: vec![], content: vec![] },
++                        Err(_) => break 'snap LeafSnap { cr: 0, cc: 0, alt: false, wants_mouse: false, hide_cursor: false, view_offset: 0, rows_v2: vec![], rows_key: None, rows_wire: None, content: vec![] },
+                     };
+                     let screen = parser.screen();
+                     // Issue #685: this pane's OSC 4 palette, read once for the
+@@ -1004,9 +1006,11 @@
+                     let wants_mouse =
+                         screen.mouse_protocol_mode() != vt100::MouseProtocolMode::None;
+
+-                    // Snapshot rows_v2 (run-merged)
++                    let rows_key = crate::view_work::Key::new(&p.term, parser.view_revision(), p.last_rows, p.last_cols);
++                    let rows_wire = crate::view_work::rows(&rows_key);
++                    // Snapshot rows_v2 only when this exact parser view changed.
+                     let mut snap_rows: Vec<RowSnap> = Vec::with_capacity(p.last_rows as usize);
+-                    for r in 0..p.last_rows {
++                    for r in 0..if rows_wire.is_some() { 0 } else { p.last_rows } {
+                         let mut runs: Vec<Run> = Vec::new();
+                         let mut c = 0u16;
+                         let mut prev_fg: Option<vt100::Color> = None;
+@@ -1117,7 +1121,7 @@
+                         }
+                     }
+
+-                    LeafSnap { cr, cc, alt, wants_mouse, hide_cursor, view_offset, rows_v2: snap_rows, content: snap_content }
++                    LeafSnap { cr, cc, alt, wants_mouse, hide_cursor, view_offset, rows_v2: snap_rows, rows_key: Some(rows_key), rows_wire, content: snap_content }
+                 };
+                 // ── Parser mutex is now RELEASED ──
+                 // All JSON string building below happens without holding the lock,
+@@ -1256,7 +1260,12 @@
+                 }
+
+                 // ── rows_v2 (from snapshot, no mutex held) ───────────
+-                out.push_str("\"rows_v2\":[");
++                out.push_str("\"rows_v2\":");
++                if let Some(wire) = snap.rows_wire.as_ref() {
++                    out.push_str(wire);
++                } else {
++                let rows_start = out.len();
++                out.push('[');
+                 for (ri, row) in snap.rows_v2.iter().enumerate() {
+                     if ri > 0 { out.push(','); }
+                     out.push_str("{\"runs\":[");
+@@ -1269,6 +1278,10 @@
+                     out.push_str("]}");
+                 }
+                 out.push_str("]");
++                if let Some(key) = snap.rows_key {
++                    crate::view_work::remember(key, &out[rows_start..]);
++                }
++                }
+                 // Append pane title if set
+                 if !p.title.is_empty() {
+                     out.push_str(",\"title\":\"");
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -4313,9 +4313,7 @@
+             }
+         });
+     }
+-    if let Ok(mut v) = FRAME_PUSH_SLOTS.lock() {
+-        v.retain(|(cid, _, _)| *cid != client_id);
+-    }
++    deregister_frame_channel(client_id);
+     remove_directive_channel(client_id);
+ }
+
+@@ -4379,6 +4377,7 @@
+     let slot: FrameSlot = std::sync::Arc::new(std::sync::Mutex::new(None));
+     if let Ok(mut v) = FRAME_PUSH_SLOTS.lock() {
+         v.push((client_id, slot.clone(), poke));
++        crate::view_work::attached();
+     }
+     slot
+ }
+@@ -4391,7 +4390,7 @@
+ pub fn push_frame(frames: &crate::compact_view::Frames) {
+     if let Ok(mut slots) = FRAME_PUSH_SLOTS.lock() {
+         slots.retain(|(cid, slot, poke)| {
+-            if !crate::compact_view::can_push(*cid) { return true; }
++            if !crate::compact_view::should_push(*cid, frames) { return true; }
+             let Some(frame) = frames.for_client(crate::compact_view::is_compact(*cid)) else { return true; };
+             match slot.lock() {
+                 Ok(mut s) => {
+@@ -4423,9 +4422,12 @@
+ /// on exit so the server stops pushing to dead slots and has_frame_receivers()
+ /// returns false when no live clients remain.
+ pub fn deregister_frame_channel(client_id: u64) {
+-    if let Ok(mut v) = FRAME_PUSH_SLOTS.lock() {
++    let removed = if let Ok(mut v) = FRAME_PUSH_SLOTS.lock() {
++        let before = v.len();
+         v.retain(|(cid, _, _)| *cid != client_id);
+-    }
++        before - v.len()
++    } else { 0 };
++    for _ in 0..removed { crate::view_work::detached(); }
+ }
+
+ /// Per-client directive channels (queued, not overwritten like frame slots).
+--- a/src/compact_view.rs
++++ b/src/compact_view.rs
+@@ -5,7 +5,7 @@
+ pub const CAPABILITIES: &str = "ASD-VIEW-CAPABILITIES 1 compact-v1 2097152";
+ pub const ACK: &str = "ASD-VIEW compact-v1 2097152";
+ pub const MAX_WIRE: usize = 2 * 1024 * 1024;
+-static MODES: LazyLock<Mutex<HashMap<u64, (bool, bool)>>> =
++static MODES: LazyLock<Mutex<HashMap<u64, (bool, bool, crate::view_work::PushFilter)>>> =
+     LazyLock::new(|| Mutex::new(HashMap::new()));
+
+ // Lives exactly as long as the persistent writer, including setup failures.
+@@ -19,7 +19,7 @@
+ }
+ pub fn register(id: u64, compact: bool) -> Registration {
+     if let Ok(mut modes) = MODES.lock() {
+-        modes.insert(id, (compact, !compact));
++        modes.insert(id, (compact, !compact, Default::default()));
+     }
+     Registration(id)
+ }
+@@ -60,11 +60,18 @@
+     }
+ }
+
++pub fn should_push(id: u64, frames: &Frames) -> bool {
++    MODES.lock().ok().and_then(|mut modes| modes.get_mut(&id).map(|state| {
++        state.1 && (!state.0 || state.2.accept(frames.signature.as_ref()))
++    })).unwrap_or(false)
++}
++
+ // Layouts are independently generated with/without legacy content. Only common
+ // metadata is reused. No full legacy JSON is parsed or stripped to make compact.
+ pub struct Frames {
+     legacy: Option<Arc<str>>,
+     compact: Option<Arc<str>>,
++    signature: Option<Arc<str>>,
+ }
+ impl Frames {
+     pub fn new(
+@@ -77,9 +84,13 @@
+             return Self {
+                 legacy: Some(Arc::from(metadata)),
+                 compact: None,
++                signature: None,
+             };
+         }
+         let compact_frame = Self::compact(metadata);
++        let signature = if compact_frame.starts_with('{') {
++            crate::view_work::signature(metadata, primary_layout)
++        } else { None };
+         let legacy = legacy_layout.map(|layout| {
+             let prefix = "{\"layout\":";
+             let suffix = &metadata[prefix.len() + primary_layout.len()..];
+@@ -88,6 +99,7 @@
+         Self {
+             legacy,
+             compact: Some(compact_frame),
++            signature,
+         }
+     }
+     fn compact(metadata: &str) -> Arc<str> {
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -1247,6 +1247,11 @@
+     return;
+ }
+
++if line.trim() == "ASD-VIEW-WORK ; display-message -p ASD-WORK-UNSUPPORTED" {
++    let _ = writeln!(write_stream, "{}", crate::view_work::stats());
++    let _ = write_stream.flush();
++    return;
++}
+ // Read-only capability query has no frame slot, attach, resize or terminal input.
+ if line.trim() == "ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED" {
+     let _ = writeln!(write_stream, "{}", crate::compact_view::CAPABILITIES);
+--- a/src/server/helpers.rs
++++ b/src/server/helpers.rs
+@@ -790,7 +790,7 @@
+                 return None;
+             }
+             let mut parser = p.term.lock().ok()?;
+-            parser.screen_mut().take_clipboard()
++            parser.take_clipboard()
+         }
+         Node::Split { children, .. } => {
+             for c in children {
+--- a/src/pane.rs
++++ b/src/pane.rs
+@@ -4443,7 +4443,7 @@
+                     st.synchronized_output = sync_gate.is_open();
+                     decrqm_state = Some(st);
+                 }
+-                if parser.screen_mut().take_audible_bell() {
++                if parser.take_audible_bell() {
+                     bell_pending.store(true, Ordering::Release);
+                 }
+                 // Issue #685: mirror the low sixteen OSC 4 entries out for the
+@@ -4570,7 +4570,7 @@
+     fn bell_after(data: &[u8]) -> bool {
+         let mut p = vt100::Parser::new(24, 80, 0);
+         p.process(data);
+-        p.screen_mut().take_audible_bell()
++        p.take_audible_bell()
+     }
+
+     /// Helper: process two chunks sequentially (simulates cross-chunk reads),
+@@ -4579,9 +4579,9 @@
+         let mut p = vt100::Parser::new(24, 80, 0);
+         p.process(chunk1);
+         // Consume any bell from chunk1 so we only test chunk2
+-        let _ = p.screen_mut().take_audible_bell();
++        let _ = p.take_audible_bell();
+         p.process(chunk2);
+-        p.screen_mut().take_audible_bell()
++        p.take_audible_bell()
+     }
+
+     #[test]
+@@ -4637,9 +4637,9 @@
+     fn take_clears_flag() {
+         let mut p = vt100::Parser::new(24, 80, 0);
+         p.process(b"\x07");
+-        assert!(p.screen_mut().take_audible_bell());
++        assert!(p.take_audible_bell());
+         // Second take should be false (consumed)
+-        assert!(!p.screen_mut().take_audible_bell());
++        assert!(!p.take_audible_bell());
+     }
+
+     #[test]
+@@ -4650,9 +4650,9 @@
+         // correctly (unlike the old stateless scan_standalone_bel).
+         let mut p = vt100::Parser::new(24, 80, 0);
+         p.process(b"\x1b]0;title");
+-        assert!(!p.screen_mut().take_audible_bell());
++        assert!(!p.take_audible_bell());
+         p.process(b"\x07\x07");
+-        assert!(p.screen_mut().take_audible_bell());
++        assert!(p.take_audible_bell());
+     }
+
+     #[test]
+--- a/crates/vt100-psmux/src/parser.rs
++++ b/crates/vt100-psmux/src/parser.rs
+@@ -1,6 +1,7 @@
+ /// A parser for terminal output which produces an in-memory representation of
+ /// the terminal contents.
+ pub struct Parser<CB: crate::callbacks::Callbacks = ()> {
++    revision: u64,
+     parser: vte::Parser,
+     screen: crate::perform::WrappedScreen<CB>,
+ }
+@@ -11,6 +12,7 @@
+     #[must_use]
+     pub fn new(rows: u16, cols: u16, scrollback_len: usize) -> Self {
+         Self {
++            revision: 0,
+             parser: vte::Parser::new(),
+             screen: crate::perform::WrappedScreen::new(
+                 rows,
+@@ -33,6 +35,7 @@
+         callbacks: CB,
+     ) -> Self {
+         Self {
++            revision: 0,
+             parser: vte::Parser::new(),
+             screen: crate::perform::WrappedScreen::new_with_callbacks(
+                 rows,
+@@ -57,6 +60,7 @@
+         CB: Default,
+     {
+         Self {
++            revision: self.revision,
+             parser: vte::Parser::new(),
+             screen: crate::perform::WrappedScreen {
+                 screen: self.screen.screen.clone(),
+@@ -68,6 +72,7 @@
+     /// Processes the contents of the given byte string, and updates the
+     /// in-memory terminal state.
+     pub fn process(&mut self, bytes: &[u8]) {
++        if !bytes.is_empty() { self.revision = self.revision.saturating_add(1); }
+         self.parser.advance(&mut self.screen, bytes);
+     }
+
+@@ -82,7 +87,24 @@
+     /// containing the terminal state.
+     #[must_use]
+     pub fn screen_mut(&mut self) -> &mut crate::Screen {
++        self.revision = self.revision.saturating_add(1);
+         &mut self.screen.screen
++    }
++
++    /// Conservative cache revision; mutable access invalidates before mutation.
++    /// A saturated revision must never be treated as an unchanged cache key.
++    #[must_use]
++    pub fn view_revision(&self) -> u64 { self.revision }
++
++    /// Consume nonvisual notifications without invalidating cached grid data.
++    pub fn take_clipboard(&mut self) -> Option<(Vec<u8>, Vec<u8>)> {
++        self.screen.screen.take_clipboard()
++    }
++    pub fn take_audible_bell(&mut self) -> bool {
++        self.screen.screen.take_audible_bell()
++    }
++    pub fn take_squelch_cleared(&mut self) -> bool {
++        self.screen.screen.take_squelch_cleared()
+     }
+
+     /// Returns a reference to the [`Callbacks`](crate::callbacks::Callbacks)
+--- a/crates/vt100-psmux/Cargo.toml
++++ b/crates/vt100-psmux/Cargo.toml
+@@ -116,3 +116,7 @@
+
+
+
++
++[[test]]
++name = "asd_view_revision"
++path = "tests/asd_view_revision.rs"
