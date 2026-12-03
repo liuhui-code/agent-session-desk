@@ -1,0 +1,6 @@
+=== RUN   TestDeletedSessionRevokesPublishedPendingAndNavigationCachesImmediately
+    session_deletion_routes_test.go:100: deleted Session still published as pending
+--- FAIL: TestDeletedSessionRevokesPublishedPendingAndNavigationCachesImmediately (0.03s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.723s
+FAIL

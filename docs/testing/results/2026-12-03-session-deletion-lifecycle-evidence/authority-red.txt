@@ -1,0 +1,6 @@
+=== RUN   TestDeletedSessionCannotAuthorizeOldTerminalOpen
+    terminal_test.go:67: deleted identity reached terminal backend synthetic connection outcome
+--- FAIL: TestDeletedSessionCannotAuthorizeOldTerminalOpen (0.01s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/manager	3.363s
+FAIL

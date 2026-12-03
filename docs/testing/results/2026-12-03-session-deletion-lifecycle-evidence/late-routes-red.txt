@@ -1,0 +1,11 @@
+=== RUN   TestDeletionRejectsLateDialogAndRecoveryReview
+=== RUN   TestDeletionRejectsLateDialogAndRecoveryReview/dialog
+    session_deletion_async_test.go:73: late dialog callback resurrected deleted view
+=== RUN   TestDeletionRejectsLateDialogAndRecoveryReview/recovery-review
+    session_deletion_async_test.go:77: late recovery callback restored deleted source authority
+--- FAIL: TestDeletionRejectsLateDialogAndRecoveryReview (0.03s)
+    --- FAIL: TestDeletionRejectsLateDialogAndRecoveryReview/dialog (0.02s)
+    --- FAIL: TestDeletionRejectsLateDialogAndRecoveryReview/recovery-review (0.02s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.892s
+FAIL

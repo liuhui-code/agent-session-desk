@@ -63,3 +63,11 @@
 Windows 当前离线：未连接、未部署、未替用户重试／删除／重启会话。待固定用户包摘要和真实 Delete／d 入口，在隔离 Windows Terminal＋实际 psmux 上复验当前／非当前 Session 删除、原 pane／shell／Agent 子进程及客户端线程退出、桌宠 WAIT 解除、Alt 导航、正常退出／重开和 SQL 故障。确认剩余 Session 原 PID／Run／草稿保持，外部 Agent 历史保留；不能只看列表缺席。
 
 跨进程撤销由既有刷新到达，不是全局瞬时广播；刷新成功前的新控制请求还会经持久标记和后端身份复核。SQL 和操作系统进程不是分布式事务；外部任意 respawn、用户主动替换数据库、跨资源提交未知等原 ADR 边界不取消。紧凑视图和 updater 代码保持原提交，不将本轮删除修复外推到 STAB-017／018 或 Windows 闲置问题。
+
+## 最终构建与本地保存
+
+实现提交 `93ed3909ae94b87bb0f6797ba7c1ffa56303ecdc`；默认与 `compactruntime` Windows 产品均从干净提交 `buildvcs=true` 构建，build-info 显示 `vcs.modified=false`。大小／SHA256 与 Windows UI/Manager/Store 测试程序摘要见 evidence verification.json，二进制只在隔离临时目录保存，不作为可发布或原生通过的包。
+
+最后一次 Windows UI 测试交叉编译曾因本机临时磁盘耗尽失败，未计作通过。确认最终 runtime 与原生探针另有相同摘要副本后，仅清理本任务自有 Rust target 中间目录，保留源码／最终包／日志及原路径原生探针；使用遇错即停重跑三个入口均 exit 0。失败 stderr 摘录和清理清单单列，不吞错误或降低门禁。
+
+完整普通／race 检查后，补充的最终 attach 断言和 Stop 控制场景分别随 Manager/UI race 复验通过。`git diff --exit-code 6ecb0de -- internal/updater internal/terminal tools/experiments/psmux-compact-view` 为 0；未修改紧凑流或 updater 源码，保留其提交。后续证据提交不改变上述二进制的准确源码来源。

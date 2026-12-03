@@ -1,0 +1,6 @@
+Tool-captured stderr from the first final cross-test attempt (not counted as success):
+# github.com/liuhui-code/agent-session-desk/internal/ui [github.com/liuhui-code/agent-session-desk/internal/ui.test]
+can't create $WORK/b134/_pkg_.a: open $WORK/b134/_pkg_.a: no space left on device
+go: unlinkat /var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/go-build2435994526/b209: no space left on device
+
+Default/compact product EXEs had built cleanly. Removed only owned Rust intermediate targets after preserving final runtime/native executable/source/evidence. Re-ran UI, Manager and Store cross-test compilation with set -e; all exit 0. No Windows binary executed.

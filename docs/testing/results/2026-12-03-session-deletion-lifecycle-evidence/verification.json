@@ -1,0 +1,199 @@
+{
+  "implementation_revision": "93ed3909ae94b87bb0f6797ba7c1ffa56303ecdc",
+  "baseline_revision": "6ecb0de",
+  "platform_executed": "darwin/amd64",
+  "go": "1.27.4",
+  "new_top_level_regression_tests": 17,
+  "terminal_and_process_backend": "controlled doubles; no native Windows claims",
+  "metadata": "real isolated SQLite schema12",
+  "original_minimal_reproduction": {
+    "local_delete_basic": "passed_before_fix",
+    "delete_delivered_via_refresh": "RED list disappeared but Alt+1 retained deleted Tab"
+  },
+  "checks": {
+    "ordinary_go_all": "passed",
+    "race_go_all": "passed",
+    "final_ui_race": "passed",
+    "final_manager_race": "passed",
+    "go_vet_all": "passed",
+    "go_mod_verify": "passed",
+    "source_500_physical_lines": "passed",
+    "catalog": "passed_design_only_339_cases",
+    "windows_default_product_cross_build": "passed",
+    "windows_compact_product_cross_build": "passed",
+    "windows_ui_manager_store_test_cross_build": "passed_after_owned_intermediate_cleanup",
+    "native_windows": "not_run_offline",
+    "runtime_or_updater_source_changes": "none_vs_6ecb0de",
+    "reopen_and_rediscovery": "passed_existing_real_SQLite_test_backend_double",
+    "external_agent_and_project_marker_files": "unchanged_in_isolated_fixtures"
+  },
+  "native_windows_executed": false,
+  "pushed": false,
+  "published": false,
+  "user_installation_or_sessions_operated": false,
+  "source_sha256": {
+    "internal/manager/session_deletion.go": "8f9ee004e465fed4d8c2426cad54f3bdc27ba3e994fa9e5c2afaecdecfbb788f",
+    "internal/manager/terminal.go": "caa44f487e5c1973f46d85f22ce613750b289e23ad9cf789b154fb2bfe4fb097",
+    "internal/manager/terminal_test.go": "2d303979878872b2f6bf60b170c3461679e85441d726a4421f3d779e7c970f5e",
+    "internal/store/session_deletion.go": "7b34046a1029a73e33f022ef05f84e27b0e19d725498d11c6aab2d2fcb734bc4",
+    "internal/store/session_deletion_observation_test.go": "74d5ff01524787a38c5db6ae3aa178e864063f52094c36aba96742b0907e553f",
+    "internal/ui/activity.go": "0d14fce7a20d6ecae07ee97c5cdab42a9bdc0b2c112aca958aa9b7ad4e1d1ce2",
+    "internal/ui/attention.go": "8db9d9b05419c34c96ba48d18b58cf2e27f76e01b91813e3a7f339c8acae79cf",
+    "internal/ui/form_inference.go": "1a079d84ef60491d48faa1f8d53b70f5f15b3eb46e734a73bfe939b39df3b693",
+    "internal/ui/launch_dialog.go": "d11efdfa6f94ce6126045171e915324644ce4eb99d1b7cbeb3c2d2a57ea94e8a",
+    "internal/ui/model.go": "7795b65e4987dffa57f592268c60bdadd90f25790b195c3c23ee672d586fac2e",
+    "internal/ui/quick_launch.go": "96779e98b86262f32d052c903993c1930d386308f8e9f7403a63504d25154a6b",
+    "internal/ui/recovery_center.go": "f3e2c661a60f5e18fab5a144a2ea58acef15af75bde2249f2675c81dc284ff5e",
+    "internal/ui/recovery_restore.go": "06702d5dbe7b921cf029e813e1fceece92df9a7a02ab27eaf7337fdb15254700",
+    "internal/ui/session_deletion.go": "ece4664deeff4acdb2fd704506ea2ca07c7d6043fa1db5890fc6336446bbd5b2",
+    "internal/ui/session_deletion_async_test.go": "d8d2873c1f163c546e749d0566427926c066e6ae6ef768bf8c2fa3d412cc4247",
+    "internal/ui/session_deletion_cleanup.go": "6f93d29f83ca8073dc81328937edbe90ae085f583d2693c12e070bc4ad7ab2b3",
+    "internal/ui/session_deletion_matrix_test.go": "9d289feae22fefdf1fcbe7f690811d16d14a87261cc9004d3c694d44f011e6f5",
+    "internal/ui/session_deletion_refresh.go": "bde12806358eb6bd793ee2c5a7493d81f7b1cfb47eff6e0b15e0ac307d70b2f0",
+    "internal/ui/session_deletion_routes_test.go": "d2e396556514c6ad0df013d0112b46d33867dba959bb0bf669f5ed5f400f4384"
+  },
+  "cross_build_artifacts_not_committed": {
+    "asd-windows-amd64.exe": {
+      "bytes": 27033088,
+      "sha256": "0f0960698867b70595a8422813757b55df051938d3ab153fd8c767639fe98c01"
+    },
+    "asd-compact-windows-amd64.exe": {
+      "bytes": 27033600,
+      "sha256": "3bbd41a6d109d9a72780cbed5193f37e688e6f49a7d791b42641d06422b91b17"
+    },
+    "ui-windows.test.exe": {
+      "bytes": 26854912,
+      "sha256": "3cb3e246ab877005505b8529806b62af7acbeff034c82a0c1189235bcf045749"
+    },
+    "manager-windows.test.exe": {
+      "bytes": 28360192,
+      "sha256": "a4d1362dc00203cc1a8f6e5e79816049a7857dd8c3f4a19a15f1a0a949012956"
+    },
+    "store-windows.test.exe": {
+      "bytes": 14159872,
+      "sha256": "2320774f018c9f4bc2b75c10fb76c623671566e59784efe5abbf1f1c03aa89e2"
+    }
+  },
+  "evidence": {
+    "attention-token-red.txt": {
+      "bytes": 334,
+      "sha256": "bad9b6642b6ecbb31a78ced6d4dfc80da3cfcf82d637b3236ab29ed297b431cb"
+    },
+    "authority-green.txt": {
+      "bytes": 202,
+      "sha256": "e456ab2b24adc4ab1da70e882f59a67664cf3a77cb2f1c63570b61098d9260ef"
+    },
+    "authority-red.txt": {
+      "bytes": 303,
+      "sha256": "fc98948ffd8f6044a86986eb62f45952b7ddef5558815d28eb9ae33a950c0f20"
+    },
+    "build-intermediate-cleanup.json": {
+      "bytes": 391,
+      "sha256": "eac5356a6c1aa8ed3576d3338f7f4437d4e09244946981bb614ab25642b49cb0"
+    },
+    "catalog-check.txt": {
+      "bytes": 257,
+      "sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538"
+    },
+    "go-mod-verify.txt": {
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    "go-race.txt": {
+      "bytes": 1914,
+      "sha256": "4e3aa0a94ba67d84910012534ae2ef4594000230911e3a15a2c204e65702a352"
+    },
+    "go-test-final.txt": {
+      "bytes": 1915,
+      "sha256": "986695fee6ea90f37f992ce4095df335366ce7b09f0a3d112957f7133b2c1fc5"
+    },
+    "go-vet.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "late-create-green.txt": {
+      "bytes": 375,
+      "sha256": "6d1cfcbbeb8257119ee8ed98184777e832831a686d1a68fc0ce01014e9ec21c8"
+    },
+    "late-create-red.txt": {
+      "bytes": 464,
+      "sha256": "a266fa33b88c9d195afae794a5695a97a9f3d034b9328baee698cf90b1a52aaa"
+    },
+    "late-routes-green.txt": {
+      "bytes": 795,
+      "sha256": "bcb029db58a30480739840976886d6c73f6f6a9829acb7a038fb78562427f4e6"
+    },
+    "late-routes-red.txt": {
+      "bytes": 677,
+      "sha256": "d3c2f55de5cfc838ed8bb486e47e4bfd43804eaa282ca06b86c73449f6dbd721"
+    },
+    "manager-race-final.txt": {
+      "bytes": 72,
+      "sha256": "a985b598fc1dbd257aad5feb5a163ab0994a2cd46b5abd46312dcf2459636964"
+    },
+    "matrix.txt": {
+      "bytes": 1553,
+      "sha256": "cfb5f3eddfc03ee0aa4c9b4344c90098752775da7619003bb1aa93e30e8a18bb"
+    },
+    "peer-receipt-green.txt": {
+      "bytes": 915,
+      "sha256": "9063a17af9483eba27b3b439cf9c6ab2a4d72205bf159f4e112d8ec5e0678ad8"
+    },
+    "peer-receipt-red.txt": {
+      "bytes": 315,
+      "sha256": "25bc8faaf25e5d2f3eed75f89b114ba3095856b5eb3f573c84f362e5650a6e7a"
+    },
+    "preserved-code.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "recovery-red.txt": {
+      "bytes": 339,
+      "sha256": "6f6d200c185ec91088b5c9aef2c97efad701f5a5565e71decfa9c21e7dc5800a"
+    },
+    "revocation-green.txt": {
+      "bytes": 491,
+      "sha256": "455d91594fde3c41f6a2e713c31d52fc8f0eabc12e6aadd965a283535e75620e"
+    },
+    "revocation-red.txt": {
+      "bytes": 332,
+      "sha256": "1eec77c9787aecaef149abe8451169be3b48fc60969721a32541dc9ce6ee29ca"
+    },
+    "routes-green.txt": {
+      "bytes": 319,
+      "sha256": "585f9dfe5000f5151e5db8c8fee9867db15e37cb32ecd261b9010ad189483164"
+    },
+    "routes-red.txt": {
+      "bytes": 427,
+      "sha256": "7d3678f332246ecb21d1d48af6a60de412c274b83e541c01dd637dc482b7aa63"
+    },
+    "source-limits.txt": {
+      "bytes": 47,
+      "sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d"
+    },
+    "stop-control.txt": {
+      "bytes": 207,
+      "sha256": "a858b431cfe793c97d314e2c501cdbc87d110bc02250e0a1b257fa3b045c44f3"
+    },
+    "store-observation.txt": {
+      "bytes": 374,
+      "sha256": "14f90fbcfeb6962c59d6afef9b35c16f168a2e4e3f91d8368ea44c8ea029a933"
+    },
+    "ui-race-final.txt": {
+      "bytes": 67,
+      "sha256": "888a77606f41680f4146c499762ec455a14f74d5b9aa5d7457a44e82491fa152"
+    },
+    "windows-build-info.txt": {
+      "bytes": 3043,
+      "sha256": "aa1691ca2ad4e22d71456d3f4e8601d7d2c08ca4ec15b718d593bea129613e99"
+    },
+    "windows-compact-build-info.txt": {
+      "bytes": 3079,
+      "sha256": "e04246877625c7c0acf76e713d7133b3fe74305cae0f631531d3df047fbe7c0c"
+    },
+    "windows-cross-first-failure.txt": {
+      "bytes": 662,
+      "sha256": "83e657abc23b5cd3ab3bdbfa514c142926cccba88b5afb03d0587fbba4d20f78"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+=== RUN   TestDeletionRetainsValidOtherSessionCreationReceipt
+    session_deletion_async_test.go:119: unrelated deletion discarded a currently verified creation receipt
+--- FAIL: TestDeletionRetainsValidOtherSessionCreationReceipt (0.02s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.362s
+FAIL

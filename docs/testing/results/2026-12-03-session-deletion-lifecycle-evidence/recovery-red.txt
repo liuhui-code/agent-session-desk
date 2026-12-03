@@ -1,0 +1,6 @@
+=== RUN   TestRecoveryHistoryExcludesDeletedSessionButRetainsOtherCandidates
+    session_deletion_async_test.go:15: recovery lists retained deleted thread as a restore candidate
+--- FAIL: TestRecoveryHistoryExcludesDeletedSessionButRetainsOtherCandidates (0.01s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.464s
+FAIL
