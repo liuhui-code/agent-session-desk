@@ -54,3 +54,5 @@ metadata 保持 v12、UI v7，其余配置 v1；同格式 Alpha 5 受管理便�
 本机真实 Codex 0.173.0 隔离 PTY＋本地无凭据模型的工具授权／Plan 选择题帧，经过固定 parser、实际 Go decoder 与工作台／Companion 投影验证；Windows 原生 CI 使用受控 PowerShell 画面和 shim。两者都不是用户 Windows 实体验收。真实 npm 安装／Tab3、实体 WAIT?／回答后清除／切会话、任意自定义语言／格式、当前活动复制历史观察、隐藏／最小化、Ctrl+V／Enter／Markdown 鼠标、Agent 退出冻结、宿主最右侧滚动条、公网更新窗口交接／RSS／IME／长稳仍待验证。不以静默推断阻塞，不自动应答，不存表单正文；用户已确认 Ctrl+C 可用，不宣称本版现场修复 Ctrl+C。
 
 证据含原始下载文件索引与摘要、选定日志 UTF-8／LF／去行尾空白的可读投影及其独立摘要、两套资源表与 skip 明细、原生 CLI 记录和验证脚本 .py.txt。完整原始 artifact 下载在 `/private/tmp/asd-alpha6-20261203/`；GitHub 留存期到 2026-12-17，非永久保留承诺。发布后只追加文档／证据到 main，产品与标签不再变化。未签名，不提升稳定版、完整 Windows／真实 Agent 或整体接受，339 项目录执行设计基线不变。
+
+证据仓库回读补正：三份下载日志以 .txt 保留以免被 .log 忽略规则排除；ASSETS_SHA256SUMS 为 LF 可读副本，公开原文件的 CRLF 字节以 ASSETS_SHA256SUMS.raw.b64 无损保留，另附双摘要。EVIDENCE_SHA256SUMS 按实际 Git 内容复验，不把换行投影当原公开附件。

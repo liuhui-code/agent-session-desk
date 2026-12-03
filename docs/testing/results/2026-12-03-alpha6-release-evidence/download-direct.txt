@@ -1,0 +1,52 @@
+downloaded 1048576
+downloaded 2097152
+downloaded 3145728
+downloaded 4194304
+downloaded 5242880
+downloaded 6291456
+downloaded 7340032
+downloaded 8388608
+downloaded 9437184
+downloaded 10485760
+downloaded 11534336
+downloaded 12582912
+downloaded 13631488
+downloaded 14680064
+downloaded 15728640
+downloaded 16777216
+downloaded 17825792
+downloaded 18874368
+downloaded 19922944
+downloaded 20971520
+downloaded 22020096
+downloaded 23068672
+downloaded 24117248
+downloaded 25165824
+downloaded 26214400
+downloaded 27262976
+downloaded 28311552
+downloaded 29360128
+downloaded 30408704
+downloaded 31457280
+downloaded 32505856
+downloaded 33554432
+downloaded 34603008
+downloaded 35651584
+downloaded 36700160
+downloaded 37748736
+downloaded 38797312
+downloaded 39845888
+Traceback (most recent call last):
+  File "/private/tmp/asd-alpha6-20261203/download_candidate.py", line 17, in <module>
+    while b:=r.read(1024*1024):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py", line 459, in read
+    n = self.readinto(b)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py", line 503, in readinto
+    n = self.fp.readinto(b)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socket.py", line 704, in readinto
+    return self._sock.recv_into(b)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ssl.py", line 1241, in recv_into
+    return self.read(nbytes, buffer)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ssl.py", line 1099, in read
+    return self._sslobj.read(len, buffer)
+KeyboardInterrupt
