@@ -2,6 +2,8 @@
 
 2026-12-03。基线 main `9baddbd`／公开 Alpha 5 `a42d6ef`，本轮从命令启动修复 `48a508e` 建立 `fix/codex-form-observation`；原分支与提交保留，未动日常 Windows、Tab3、Agent 配置／历史，未部署、推送或发布。证据目录为 [codex-form-reminders-evidence](2026-12-03-codex-form-reminders-evidence/)，其中只有公开源码元数据和受控合成数据，没有用户表单、输入或真实项目输出。
 
+两个后台失败日志包含终端 View 的 ANSI／行尾填充；可读 txt 仅去控制序列和行尾填充，原始字节保存在同名 `.raw.b64` 并验证可逆。变换与原／可读 SHA256 见 log-normalization.json，总校验见 EVIDENCE_SHA256SUMS；没有把归档格式调整当作产品修复或丢弃失败证据。
+
 ## 结论和发布包
 
 最新公开 prerelease 仍是 [v0.1.0-alpha.5](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.5)，source `a42d6ef47a1e03bbcbe5753c03bc4367193ac2e8`。`6bf3fc382e5994a7d5b991fb42beb4f41ff8e92a` 是 Alpha 5 祖先，不是 Alpha 4 祖先。公开 exe SHA256 `373fe12b3cbf17c25ddca1a4197278c96732ee44be6f1da58cef177d79e03ee6`；原提交、Alpha 5 与前序修复分支的 detect.go SHA256 都为 `b65349ca…`。详见 [release-inclusion.json](2026-12-03-codex-form-reminders-evidence/release-inclusion.json)。**没有核对用户机器实际 exe**，不能仅凭“最新版”断言安装字节相同。
