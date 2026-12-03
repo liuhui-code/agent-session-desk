@@ -172,7 +172,7 @@ func (w *nativeWindow) paint() error {
 
 func (w *nativeWindow) armAnimation() {
 	killTimer.Call(w.hwnd, 1)
-	if w.hidden || w.model.Kind == Unknown {
+	if w.hidden || w.model.Kind == Unknown || w.model.Kind == Sync {
 		return
 	}
 	delay := w.tokens.AlertMS

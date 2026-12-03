@@ -8,6 +8,8 @@
 
 将四连接并发提交测试的 Open 前置，仍要求四份 Save 全部提交、身份／数量／完整性不丢失；另保留真实并发 Open 和确定性持锁测试，严格区分 typed SQLITE_BUSY、其他错误、失败迁移无改动、解锁后的显式 Open／Save 与备份保留。没有吞掉生产错误、自动重放任务或延长锁预算。v0、v11、v12 分别验证，不将初始 schema 竞争混作已接受提交丢失。原恢复／killed-writer 原生门禁保持。
 
+2026-12-04 ADR-0097全量race检查在既有 `TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder` 的并发Open/init约1.18秒返回SQLITE_BUSY；同样将该探针的四个Open前置，仍并发执行四scope的Save与全部24次RecordOutput，并保留顺序／唯一序号／最终9个文件断言。生产一秒预算和真正并发Open／持锁失败测试不改；原锁持有者未采样，不将构建负载猜成唯一原因。证据沿[传输实施记录](../testing/results/2026-12-03-terminal-transport-implementation.md)。
+
 资源门禁不再假设默认产品会在任意 detached ConPTY 中绕过 Windows Terminal／HWND 交接。先在隔离 runner 使用实际、固定摘要的官方 Terminal 1.25.3131.0，运行 pinned psmux 的 attached client 和原 asd.exe，保留活祖先链、一次性窗口 token 与真实应用标题应答。只改变测量启动探针，不放松产品 CaptureWindow／PID／FILETIME／nonce 守卫，不用替身 TUI 或改名 helper 冒充正式程序。
 
 探针先观察实际 pane_title，再启用 psmux 的 set-titles 转发，让原窗口通过真实 OSC 标题路径应答；不预先伪造产品标题。成功还需当前英文工作区、管理退出，以及后续正式七场景资源、原 120×32／负载／采样／清理标准。测量宿主开销单列，不宣称真实 Agent 或用户 Windows Terminal 实体键鼠验收。

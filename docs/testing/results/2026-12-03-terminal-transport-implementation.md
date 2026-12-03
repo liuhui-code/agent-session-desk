@@ -2,6 +2,19 @@
 
 起点 `a7654f4`，目标保持 [ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md) 全部阶段。当前完成 A1 候选及下一阶段协议基础的局部验证；**A2 writer 预算、v2 连接／事件／credit／健康、行 delta、Windows 门禁尚未完成**。不是完整目标验收，不推送／发布，不操作用户安装或会话。
 
+| ADR门禁 | 当前实际状态 | 下一项可验证工作 |
+| --- | --- | --- |
+| A1 可见工作 | 本地实际PTY／短模块／异常slot清理已通过；首次提交a5adb58，后补prune另有源manifest | 最终候选构建摘要及语义保持归档 |
+| A2 兼容writer预算 | 未完成；不能把最新push槽当有界reply池 | 实际response／legacy admission、字节池和公平调度，保护不可替换请求 |
+| B 信封／组装 | Go/Rust实际pipe通过；尚未连端点 | JSON结构／容量预检、schema/golden与运行时进展／总期限 |
+| B 协商／绑定／输入 | 未完成；当前仍只广播compact-v1 | 首帧前能力确认、backend/pane/binding epoch、实际单次native输入与回执分级 |
+| B 可靠事件／credit | 未完成；v1副作用混装缺口仍在 | 独立事件FIFO、源/投递seq、接管与消费credit、队列满及慢client |
+| B 健康 | metadata过期与LINK投影分离已实现；无v2 supervisor | 独立control/view/input证据、ping发送后计时、有限失败／resync |
+| C 行delta | 未开始；A1仍是完整compact画面 | ACK基线／epoch／整行替换、checkpoint对照、缺口恢复及性能资源门槛 |
+| D 完整Windows | 本地PTY及Go／psmux交叉构建，原生未执行 | 最终全包、完整四组合、默认shell8h闲置／Agent返回／实体输入／资源／更新回退 |
+
+下一步先闭合A2及B实际连接，不以codec基础取代完整三通道协议。只有独立Windows资源／时长门禁真实执行后，才可声称全目标完成；当前仍有不依赖Windows的实现工作，不能把Windows离线当作整体阻塞。
+
 ## A1：可见行缓存与重复推送
 
 固定输入为 Alpha 6 源 archive SHA256 `536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767`，先应用 ADR-0095，再应用本目录独立 patch 和短模块。新源由 [prepare.py](../../../tools/experiments/psmux-transport-v2/prepare.py) 可重复生成；112 源文件与实际构建目录一致，Cargo.lock 未改变。原 compact 源／二进制不修改。
@@ -17,7 +30,7 @@ macOS darwin/amd64，Rust 1.95.0，真实本地 PTY、独立 `/bin/sh -i`，空�
 | 关闭视图 | 仍沿原 teardown | 缓存36,728→0 B，view client 1→0 |
 | 原 shell/backend | 非本轮旧侧专项 | 关视图后 list-panes 可用，最后只清理 owned session，端点确认关闭 |
 
-最终 native debug executable SHA256 `4e0f226eaae1bcc3a522a374cb657c6148d834f8b7f95f0c1d3a67b518954744`。这些是小样本重复工作与线上字节证据，不是 Windows 延迟、RSS或8小时稳定性结果；缓存仍需布局／metadata 字符串比较，不能宣称所有构建消失。
+上述 Cow 候选 native debug executable SHA256 `4e0f226eaae1bcc3a522a374cb657c6148d834f8b7f95f0c1d3a67b518954744`；其后poison剪枝补丁及最终重建另列，不能混用源码／产物指纹。这些是小样本重复工作与线上字节证据，不是 Windows 延迟、RSS或8小时稳定性结果；缓存仍需布局／metadata 字符串比较，不能宣称所有构建消失。
 
 TDD 闭环：
 
@@ -25,14 +38,45 @@ TDD 闭环：
 2. 仅网络少帧仍每轮重建：诊断看到 rows-builds 增长。原因是取 clipboard／bell／squelch 通知也调用 `screen_mut`；新增无画面修改的通知排空 API，3个真实 parser integration tests GREEN。
 3. 关闭缓存未释放：新 client 计数只接入一个移除入口，既有 `shutdown_client_stream` 另一路直接移除 slot。统一调用原 deregister 入口后通过。**原 teardown 已关闭连接与 writer，这不是发现原有孤儿线程泄漏。**
 4. 转义搜索提示的合法 JSON 不能借用 `&str`，缓存签名解析失败；新增实际转义用例 RED，改 Cow 保留解码语义后5个缓存／投影测试通过。
+5. 后续收尾走查发现 `push_frame` 自动剪除poisoned slot也绕过计数。用[内存探针](../../../tools/experiments/psmux-transport-v2/check_slot_cleanup.py)抽取实际slot函数，链接真实compact／cache／parser，RED显示slot已移除但view-clients=1、cached-bytes=2；在该移除分支归还计数后GREEN，迟到deregister仍幂等。没有socket／OS剪贴板，不冒充完整原生panic故障注入；需要重新固定本候选源与两平台构建。
 
 另以最终 executable 执行 `TestCompactActualBackend`，PASS：混合旧 client、Unicode、OSC8、复制选区、搜索、500×200、真实高密度 producer 拒绝超限和原 shell 后续输入。macOS PTY 不等于 ConPTY；不能称 Windows 已验证。
+
+poison修正后的最终native executable SHA256 `79476a1aad0924e4e8ca81488dbb1918f8ef03171e60378c05017c5e43c52d0b`；同探针再次通过：3.002s／0B／0重复帧、rows-builds40→40、关闭缓存归零、原shell保留，实际backend语义回归再次通过。旧Cow试次不被覆盖，两套源manifest及产物指纹分开。
+
+## 健康投影：观察静默与连接失败分开
+
+2026-12-04 本地兼容切片：原 `pet.Model.Age` 在15秒期限到达且无pending时直接把 Kind 改成Unknown，`Label` 映射为LINK；`projectObservation` 也把没有metadata基线／过期与实际StreamFailed并入一个分支。这个代码路径足以确定“仅未刷新观察也会LINK”，**不能确定现场所有freeze均由它导致**。
+
+新增投影矩阵先RED：从未观察、stream仍connected但metadata过期、短暂stale的paint老化均错误LINK；实际StreamFailed本来正确。改为独立Sync kind／SYNC标签，原流实际失败仍LINK；pending继续WAIT/WAIT?并保持原版本、15秒导航权限及原目标验证。paint不更新ObservedAt；无额外轮询，Sync不启动alert动画，字形及几何沿既有token。没有因此把传输恢复ready或放宽任何输入权限。
+
+这只是健康投影，不是v2心跳／输入回执／画面新鲜度监督已经接入；现有StreamConnected不被升级为Agent存活／空闲证据。旧Alpha字节及其显示行为未改。
 
 ## 证据与失败保留
 
 原始结构记录、RED/GREEN、源 manifest 与摘要见 [evidence](2026-12-03-terminal-transport-implementation-evidence/README.md)。保留第一次 `cargo test --lib` 因 archive 缺上游 test 文件失败、错误 harness 入口、probe 参数错误与全量 Go 链接 ENOSPC；这些是探针／环境失败，不计产品回归。Go 串行包构建后原检查通过，未清理历史证据或降低产品检查。
 
-下一阶段编解码基础会在独立提交追加；不能把孤立 codec 测试当实际 v2 端点已实现。后续必须继续完整协议能力协商、身份绑定、输入单次写入、可靠事件／消费credit、公平预算与行delta，再做原生 Windows 完整候选。
+2026-12-04 新全量race在 `TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder` 返回Open/init SQLITE_BUSY（1.18s），其他阶段继续执行，没有中断／用绿日志覆盖该轮。它仍要求四个Open与其他连接输出写入竞争必须全部成功，与已接受ADR-0085的有界Open拒绝合同不符；该探针遗漏了原修正。将四个Open前置，依旧四连接并发Save和全部24次RecordOutput，保留scope隔离／两份保留／全局序号唯一／9文件断言。真正并发Open及v0/v11/v12持锁拒绝与解锁恢复不改，三项含子项race定向复验通过。生产锁预算／迁移／重试不改；没有锁持有者采样，不猜测唯一调度原因。
+
+## v2 信封与有界组装基础
+
+Go `internal/terminal/wirev2` 与Rust `wire_record.rs`／`wire_message.rs` 独立实现24B大端头、kind分预算、逐片发送、固定两组装槽、小control越过未完成view、单调新消息ID及不可继续使用的失败decoder。完整预检后才出首片，头校验后才分配该物理payload，半逻辑消息不发布。修正并保存“完整单片新view绕过已占用槽”真实RED；部分write的header/body阶段分别记录，cause不进入错误正文。
+
+独立手工golden与实际合成Rust进程（stdin/stdout，无PTY／用户文件）对照：Go→Rust→Go、Rust→Go的Unicode跨片／control插入正确；全kind准确逻辑上限往返不截断；畸形header／逻辑长度／offset／flags／半header／半body／未完成消息／第二view槽拒绝。最终Rust codec 6项通过，Go含互通的wire包先43项含子项通过、0fail/skip；补诊断隐私回归后44项race通过、0skip。2秒fuzz执行158,094次，PASS（不是稳定性时长验收）。
+
+诊断隐私再补一项真实RED：Error()虽安全，导出的Cause可被JSON或debug格式化暴露。将cause私有、仅Unwrap保留类型判定，并为所有debug格式提供结构化安全文本后GREEN；不是通过丢弃底层错误来脱敏。
+
+这些模块仍未接入DialPSMux／backend端点，也不由A1 prepare注册。集中[协议实施合同](../../TERMINAL_TRANSPORT.md)明确它们尚不验证JSON schema／结构预算／身份／epoch，不做记录总限、credit或屏幕应用；不能把codec测试当实际v2能力／健康监督完成。后续必须继续完整协议能力协商、身份绑定、输入单次写入、可靠事件／消费credit、公平预算与行delta，再做原生Windows完整候选。
+
+## 构建边界
+
+Cow候选固定源的Windows x64 MSVC release交叉构建通过，psmux.exe为9,558,528 B、SHA256 `519d79e7668ef5e8206aeadf1b4d18c3cea5d6688728b97009f1fdce4b0525ba`；poison剪枝后重新构建的日志／摘要另列。健康投影Go Windows x64交叉构建为27,034,624 B。产物摘要与编译日志独立归档。**没有执行Windows程序、生成已认证新bundle/profile、切换默认runtime或调用用户updater。** Go程序构建不含未导入的v2 wire包，不能据其字节宣称v2已接入。
+
+最终poison剪枝候选Windows release再次通过：9,559,552 B，SHA256 `3fda9db0e625eef23beff028091271719793b8f8250114af9458f318404abfe9`；与最终native同属 `a1-prune-source-manifest.json` 的112源文件。较早Cow二进制／源摘要保留，不能混为同一次构建。仍非原生运行或完整新runtime bundle验收。
+
+完整普通Go轮2292项含子项通过、3个明确skip；完整race首次保留唯一Open探针失败，修正后完整race2293项通过、3个skip。两轮源差异包括新增测试，不能相加；最终wire新增上限／隐私测试再独立执行含真实Rust peer的race44项通过。完整套件skip为两个Windows命令测试及未设置独立backend的实际PTY测试；后者已用最终候选单独执行通过，两个Windows测试仍待原生运行。vet／go mod verify／source limits／catalog通过；所有修改产品源文件≤500物理行，Rust独立模块也逐个检查。旧全量／fuzz日志不倒填为之后新增测试的通过依据。
+
+最终源再次执行完整普通Go检查：2299项含子项通过、3skip；它包含所有最终wire测试与探针修正。最终完整race与最后wire独立race的范围差异保留在 `final-checks.json`，不把两轮计数拼成一轮。所有本轮作业已确认终态，原失败日志保留；没有Windows实机执行。
 
 ## Windows 与产品限制
 

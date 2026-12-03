@@ -1,0 +1,59 @@
+# 终端传输 v2 实施合同
+
+权威设计为 [ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)。本文集中固定首批 wire 合同；**当前只实现并验证信封／分片基础，尚无端点协商或实际使用 v2**。旧 `PERSISTENT`／compact-v1 继续运行。不要仅凭二进制含 codec 或目录名就探测／启用 v2。
+
+## 完成的层与调用边界
+
+Go [wirev2](../internal/terminal/wirev2/) 和 Rust [wire_record](../tools/experiments/psmux-transport-v2/wire_record.rs)／[wire_message](../tools/experiments/psmux-transport-v2/wire_message.rs) 独立实现相同信封。`ReadRecord`／`read_record` 只接收完整物理记录，`Decoder` 在固定槽内组装完整逻辑消息；未完成消息不发布。codec 本身不授予 pane 输入权限、不处理剪贴板、不推断 Agent 状态。
+
+JSON schema／身份／epoch、运行时 deadline、队列／池记账、ACK／credit、capability／bind 和完整 screen 应用是上层待实施门禁，不能把二进制边界有效当成 JSON 或身份有效。codec 的 `io.Reader/Read` 没有自行起 timer；接到连接前必须由上层实现 ADR 的无静默deadline、记录进展／总限和逻辑总限。基础测试不构成慢socket／宿主延迟验收。
+
+## 24 字节物理头
+
+网络字节序（大端），无压缩；所有长度以 byte 计，不以 Unicode 字符或终端格计。
+
+| offset | 类型 | 含义 |
+| --- | --- | --- |
+| 0 | u32 | record_bytes，包含24B头，必须25..65536 |
+| 4 | u8 | version，必须2 |
+| 5 | u8 | kind：control=1、ordered input/mutation=2、reliable event=3、view=4 |
+| 6 | u16 | flags，仅first=1、last=2；单片=3 |
+| 8 | u64 | 本方向 message_id，非零；新消息起始严格递增 |
+| 16 | u32 | offset，片段在逻辑消息中的 byte 偏移 |
+| 20 | u32 | logical_bytes，整条逻辑消息总长度 |
+
+最大物理payload=65,512 B，所有片段必须非空。first当且仅当offset=0；last当且仅当offset+payload=logical_bytes；计算使用至少64位，不允许溢出回绕。continuation须原kind/id/total及准确的下一offset；已经开始的低ID continuation可跨越更高ID的小control记录，但不能再开始旧ID消息。
+
+逻辑限额：control≤8,192 B且不分片；input/event≤98,304 B；view≤2,097,152 B。base64、UTF8和JSON预算由上层另外验证，不因这些限额允许任意原生写入。2MiB视图最多33片，信封开销792 B；v1原含LF／CRLF的2MiB限制不改。
+
+头完全读入并校验后才分配该物理payload；逻辑组装最多一个view槽和一个input/event共用槽，后者不同kind也不能并行绕过。小control可以在两槽占用期间完成，但不能分片；新完整单片view也不能绕过已占用view槽。第一次first即检查ID，不按所有未见ID建map。逻辑错误清空组装并把decoder置为不可继续使用，需上层关闭原View，不自动重放输入。
+
+独立golden：kind=view、id=7、offset=0、total=2、payload=`{}`、flags=3：
+
+```text
+0000001a 02 04 0003 0000000000000007 00000000 00000002 7b7d
+```
+
+Go hex和Rust手工数组测试均对照该字节布局。Go→实际Rust pipe peer→Go及Rust→Go另外验证Unicode跨片、control插入和畸形报文拒绝；这是实际跨语言进程，不是两个mock互相验证。
+
+## 错误与作用域
+
+边界处正常EOF与header/body中途EOF区分；已有未完成逻辑消息遇EOF是incomplete-message。Go结构错误保存安全phase/reason/declared/read，底层cause仅通过Unwrap用于类型判定，保持私有且不进入JSON／debug formatter；不能只保护Error()而让结构化日志泄漏。Rust仅保存底层ErrorKind，不保存／格式化原OS错误字符串。局部write失败分别标header-write／body-write，已写部分不从头重试。
+
+错误结构不包含endpoint、密钥、原输入、链接、剪贴板或终端正文／内容hash。整数是传输字节与序号，不可当Agent接收／任务完成回执。有限无效输入探针直接断言无完整输出；真实可靠事件、错误优先调度和连接关闭语义仍待v2连接层验收。
+
+## 复测
+
+```sh
+rustc --edition 2021 --test tools/experiments/psmux-transport-v2/wire_tests.rs \
+  -o /isolated/wire-tests
+/isolated/wire-tests
+rustc --edition 2021 tools/experiments/psmux-transport-v2/wire_probe.rs \
+  -o /isolated/wire-probe
+ASD_V2_CODEC_BINARY=/isolated/wire-probe \
+  go test ./internal/terminal/wirev2 -count=1 -v
+go test ./internal/terminal/wirev2 -run '^$' \
+  -fuzz '^FuzzPhysicalRecordBounds$' -fuzztime=2s -parallel=2
+```
+
+pipe peer只读写合成stdin/stdout，不使用socket、用户文件、终端、剪贴板。默认Go测试未提供路径时明确skip跨语言子项，不能因此声称已互通。本机实际结果另见[实施报告](testing/results/2026-12-03-terminal-transport-implementation.md)。

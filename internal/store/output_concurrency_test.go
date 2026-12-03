@@ -21,18 +21,25 @@ func TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 	seed.Close()
+	// ADR-0085 tests initialization contention separately. Open every real
+	// connection before measuring accepted output writes; a concurrent Open
+	// is allowed to exhaust the one-second migration lock budget.
+	connections := make([]*store.Store, 4)
+	for i := range connections {
+		connections[i], err = store.Open(ctx, path, fmt.Sprint("scope-", i))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer connections[i].Close()
+	}
 	var wg sync.WaitGroup
 	result := make(chan error, 4)
 	for i := 0; i < 4; i++ {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			db, err := store.Open(ctx, path, fmt.Sprint("scope-", i))
-			if err != nil {
-				result <- err
-				return
-			}
-			defer db.Close()
+			db := connections[i]
+			var err error
 			v := sample()
 			if err = db.Save(ctx, v); err != nil {
 				result <- err

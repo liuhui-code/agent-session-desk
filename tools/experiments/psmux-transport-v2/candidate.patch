@@ -123,7 +123,19 @@
              let Some(frame) = frames.for_client(crate::compact_view::is_compact(*cid)) else { return true; };
              match slot.lock() {
                  Ok(mut s) => {
-@@ -4423,9 +4422,12 @@
+@@ -4408,7 +4407,10 @@
+                     }
+                     true
+                 }
+-                Err(_) => false, // writer thread panicked; prune
++                Err(_) => {
++                    crate::view_work::detached();
++                    false // poisoned slot removed; later guard cleanup is idempotent
++                }
+             }
+         });
+     }
+@@ -4423,9 +4425,12 @@
  /// on exit so the server stops pushing to dead slots and has_frame_receivers()
  /// returns false when no live clients remain.
  pub fn deregister_frame_channel(client_id: u64) {

@@ -48,4 +48,4 @@ iTerm2 `c9b64756bb9968d2e6404961153e9f26634c8c70` 分开处理输出活动、she
 
 RED→GREEN、同 Run／迟到／长期失败／资源基准与 Windows 待验见[实际报告](../testing/results/2026-12-02-observation-status.md)。不连接日常 Windows、不部署／推送／发布；实体行为与资源验收保持开放。
 
-2026-12-03：用户授权的[ADR-0097目标设计](0097-bounded-terminal-transport-and-independent-health.md)将进一步区分transport健康、画面同步与metadata鲜度，规定仅实际连接失败用LINK、观察不可用／恢复用SYNC。它尚未实施；当前本ADR的15秒、权限、待办与现有投影仍是运行行为，不将新设计写成已修复FREE→LINK。
+2026-12-03：用户授权的[ADR-0097目标设计](0097-bounded-terminal-transport-and-independent-health.md)进一步区分transport健康、画面同步与metadata鲜度，规定仅实际连接失败用LINK、观察不可用／恢复用SYNC。后续本地候选已实现上述投影分离，见[RED/GREEN证据](../testing/results/2026-12-03-terminal-transport-implementation.md)；本ADR的15秒、权限和待办语义保持。完整 v2 control/pong监督及Windows仍未实现／验证；旧已发布Alpha仍按本表投影，不宣称现场已修。

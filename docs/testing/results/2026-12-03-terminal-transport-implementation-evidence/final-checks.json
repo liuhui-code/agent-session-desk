@@ -1,0 +1,42 @@
+{
+  "go-final-all": {
+    "tests_including_subtests": {
+      "pass": 2299,
+      "skip": 3
+    },
+    "skipped": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH",
+      "TestCompactActualBackend"
+    ]
+  },
+  "go-final-race": {
+    "tests_including_subtests": {
+      "pass": 2293,
+      "skip": 3
+    },
+    "skipped": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH",
+      "TestCompactActualBackend"
+    ]
+  },
+  "wire-redaction-green-race": {
+    "tests_including_subtests": {
+      "pass": 44
+    },
+    "skipped": []
+  },
+  "native-prune-semantics": {
+    "tests_including_subtests": {
+      "pass": 1
+    },
+    "skipped": []
+  },
+  "scope": "Full race precedes final wire-only tests/error redaction; latest wire package separately race-tested. No native Windows execution.",
+  "source_limits": "all product Go/Python/PowerShell and own Rust modules <=500 physical lines",
+  "vet": "exit 0",
+  "go_mod_verify": "all modules verified",
+  "catalog_cases": 339,
+  "catalog_execution_status_changed": false
+}

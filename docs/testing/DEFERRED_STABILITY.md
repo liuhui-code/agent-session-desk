@@ -56,3 +56,5 @@ STAB-001～005 保持部分验证状态：40 次 A/B 快捷键切换、分组、
 2026-12-03 STAB-018 实施补记：[ADR-0095](../adr/0095-negotiated-compact-terminal-views.md)及[紧凑视图验证](results/2026-12-03-negotiated-compact-views.md)闭合已证实的大复制帧冗余路径：同条件实际 2,238,384→24,197 字节；保留真实超限拒绝／LF／身份校验。仅有界结构诊断，不采正文。Windows 从未进 Agent 的纯闲置现场仍未复现，不能将 copy 修复写作现场根因已解决；STAB-017 updater 工作保持独立。新 runtime 原生、整包、Windows Terminal 和资源门禁待验，未部署／推送／发布。
 
 2026-12-03 STAB-014/018/020 设计补记：[ADR-0097](../adr/0097-bounded-terminal-transport-and-independent-health.md)已确定分阶段完整方案及预算、期限、恢复、兼容与Windows验收，尚未实施；[设计核查](results/2026-12-03-terminal-transport-design.md)仅检查文档／状态合同。三项仍开放，不用接受设计代替修复或现场证据；updater与删除修复保持。
+
+2026-12-04 实施补记：ADR-0097 A1 冻结copy消除重复行构建／推送已有本地实际PTY对照；健康投影将metadata无基线／过期改SYNC，真实流失败仍LINK。见[阶段证据](results/2026-12-03-terminal-transport-implementation.md)。writer预算、v2可靠通道／credit／行delta、Windows长时闲置仍未完成；三项不关闭，不把显示分类改正写成现场freeze已修。

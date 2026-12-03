@@ -175,7 +175,7 @@ Go decoder先维护有界、不可变行引用的完整接收状态，变更仅�
 
 ## 9. 分阶段实施与可复测门禁
 
-实施状态另见[实际记录](../testing/results/2026-12-03-terminal-transport-implementation.md)：A1 可见行缓存／重复推送通过局部本地实际 PTY 对照；writer预算、v2基础与行delta仍须推进。阶段门禁保持，不用局部完成替代全目标。
+实施状态另见[实际记录](../testing/results/2026-12-03-terminal-transport-implementation.md)：A1 可见行缓存／重复推送通过局部本地实际 PTY 对照；健康投影已将metadata过期与流失败分开；Go/Rust信封和有界组装已互通，集中合同见[TERMINAL_TRANSPORT](../TERMINAL_TRANSPORT.md)，尚未接入／公布v2端点能力。writer预算、完整v2连接／事件／credit及行delta仍须推进。阶段门禁保持，不用局部完成替代全目标。
 
 每阶段独立RED→GREEN、短模块≤500物理行、ADR/Feature Ledger/原始证据/本地提交；未通过不进入默认发布。下列为**待执行验收**，不是本轮新测试结果；保留现有339 catalog设计状态，实施时沿既有TC-TRM-013/021、TC-LIFE-007及有关输入／资源用例补充，不改旧ID或回填已执行。
 

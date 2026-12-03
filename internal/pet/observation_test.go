@@ -84,7 +84,7 @@ func TestNativeAgingCannotKeepEmptyFREEForever(t *testing.T) {
 		t.Fatal(m)
 	}
 	m.Age(now.Add(session.AttentionFreshFor))
-	if m.Label() != "LINK" {
+	if m.Label() != "SYNC" {
 		t.Fatal("stalled/hidden observer kept old FREE", m)
 	}
 }
@@ -103,7 +103,7 @@ func TestUnchangedFreshObservationRenewsTimeWithoutPaintOrBlinkReset(t *testing.
 		t.Fatal("new read time was not retained", m)
 	}
 	m.Age(view.ObservedAt.Add(session.AttentionFreshFor))
-	if m.Label() != "LINK" {
+	if m.Label() != "SYNC" {
 		t.Fatal("new deadline not respected", m)
 	}
 }
@@ -111,7 +111,7 @@ func TestUnchangedFreshObservationRenewsTimeWithoutPaintOrBlinkReset(t *testing.
 func TestStaleCaptionsFitExistingDesignTokens(t *testing.T) {
 	for _, dpi := range []int{96, 144, 192, 384} {
 		tokens := ui.PetDesignAtDPI(dpi)
-		for _, m := range []Model{{Kind: Idle, Uncertain: true}, {Kind: Question, Count: 99, Uncertain: true}} {
+		for _, m := range []Model{{Kind: Sync}, {Kind: Idle, Uncertain: true}, {Kind: Question, Count: 99, Uncertain: true}} {
 			if (len(m.Label())*6-1)*tokens.CaptionScale > tokens.CaptionWidth {
 				t.Fatal("stale label overflow", dpi, m.Label())
 			}

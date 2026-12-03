@@ -85,7 +85,7 @@ pending 阻止本产品对该 Run 的新 `deliver`／`send --deliver` 和新 `cl
 
 [ADR-0089](adr/0089-bounded-attention-freshness-and-stream-health.md)替代过去一个 known bool 的投影：成功读取完成时刻、观察 fresh/stale/unavailable、原 Session/Run/pane 的 stream 健康分别保存。重绘、表单采样或重复发布不延长 15 秒观察窗口；迟到回执按其完成时间判定，只有新的成功读取恢复鲜度。
 
-没有待提醒事项：fresh 显示 FREE；窗口内 stale 显示 FREE?；无基线／过期或已确认原流失败显示 LINK。仍有到期 pending 时，显示 WAIT／WAIT? 与最后观察数量，目标不可达不遮盖其他待办。问号可能来自表单推断、观察过期或目标不可达，内部来源分开；FREE 不代表 Agent idle，LINK 不代表任务运行／阻塞。原生动画和点击会按当前时间检查过期，隐藏后点击也不获得陈旧权限。
+没有待提醒事项：fresh 显示 FREE；窗口内 stale 显示 FREE?。本地 ADR-0097 候选将无基线／过期显示为 SYNC，仅已确认原流失败显示 LINK；旧 Alpha 仍沿 ADR-0089 将无基线／过期显示 LINK。仍有到期 pending 时，显示 WAIT／WAIT? 与最后观察数量，目标不可达不遮盖其他待办。问号可能来自表单推断、观察过期或目标不可达，内部来源分开；FREE 不代表 Agent idle，LINK 不代表任务运行／阻塞。原生动画和点击会按当前时间检查过期，隐藏后点击也不获得陈旧权限；重绘不能续期。见[本地实现证据](testing/results/2026-12-03-terminal-transport-implementation.md)，尚非完整 v2 健康监督或 Windows 验收。
 
 宠物、Alt+N 和直接导航均要求 fresh、当前到期且原目标可达，再执行既有 OpenAttention/version/Run 核验；迟到 OpenAttention 回执也重新检查。过期点击只恢复工作台，不回答／批准／写终端。观察不可用不会把真实 pending 自动解决或撤回；来源退出／清除、暂停和显式事件优先级保持。
 

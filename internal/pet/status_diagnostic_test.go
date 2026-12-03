@@ -5,12 +5,12 @@ import (
 	"testing"
 )
 
-// Diagnostic of existing label semantics, not a proposed task-state machine.
-func TestPetStatusDiagnosticLinkIsObservationNotAgentState(t *testing.T) {
+// Metadata unavailability is SYNC; only confirmed stream failure projects LINK.
+func TestPetStatusDiagnosticSeparatesObservationFromTransportFailure(t *testing.T) {
 	for _, tc := range []struct {
 		known bool
 		want  string
-	}{{true, "FREE"}, {false, "LINK"}, {true, "FREE"}} {
+	}{{true, "FREE"}, {false, "SYNC"}, {true, "FREE"}} {
 		m := project(nil, tc.known)
 		if m.Label() != tc.want || m.Count != 0 {
 			t.Fatal(m, tc.want)

@@ -1,0 +1,39 @@
+[
+  {
+    "Time": "2026-12-04T00:08:29.293525+08:00",
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder"
+  },
+  {
+    "Time": "2026-12-04T00:08:29.293572+08:00",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder",
+    "Output": "=== RUN   TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder\n",
+    "OutputType": "frame"
+  },
+  {
+    "Time": "2026-12-04T00:08:30.47218+08:00",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder",
+    "Output": "    output_concurrency_test.go:54: open metadata: database is locked (5) (SQLITE_BUSY)\n",
+    "OutputType": "error"
+  },
+  {
+    "Time": "2026-12-04T00:08:30.474548+08:00",
+    "Action": "output",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder",
+    "Output": "--- FAIL: TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder (1.18s)\n",
+    "OutputType": "frame"
+  },
+  {
+    "Time": "2026-12-04T00:08:30.474615+08:00",
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/store",
+    "Test": "TestOutputWritersShareTheDatabaseLockAndRetainScopedOrder",
+    "Elapsed": 1.18
+  }
+]

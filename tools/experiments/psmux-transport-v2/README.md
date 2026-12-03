@@ -44,4 +44,17 @@ ASD_COMPACT_DENSE=1 go test ./internal/terminal -run '^TestCompactActualBackend$
 
 `ASD-VIEW-WORK ; display-message -p ASD-WORK-UNSUPPORTED` 是认证后的只读短连接诊断；只含计数与已缓存字节，不 attach／输入／采集正文。视图全部移除时释放缓存；原 backend/shell 保留。缓存最多 4 项／8 MiB，每项最多 2 MiB，Weak parser 身份拒绝地址复用，饱和修订号不命中。完整发送池门禁仍属阶段 A2/B。
 
+异常slot剪枝还须归还计数；以下抽取候选实际slot函数，链接真实compact/cache/parser模块，在内存中注入poison而不打开socket／剪贴板。必须使用新destination；不会修改候选源：
+
+```sh
+python3 -B tools/experiments/psmux-transport-v2/check_slot_cleanup.py \
+  --source /isolated/new-source/psmux-alpha.1 \
+  --destination /isolated/new-slot-check \
+  --target-dir /isolated/cargo-target
+```
+
 实际 RED/GREEN、环境失败及原生 Windows 缺口见[实现记录](../../../docs/testing/results/2026-12-03-terminal-transport-implementation.md)。本候选未进入固定 bundle 或发布流程，不改变 updater 的跨 runtime 拒绝／回退边界。
+
+## v2 codec 基础（未接入端点）
+
+本目录 `wire_record.rs`／`wire_message.rs` 是独立的24B信封／有界分片模块；`wire_tests.rs` 可直接rustc测试，`wire_probe.rs`为Go互通的合成pipe peer。它们暂不由prepare复制／注册到A1 backend，不构成v2协商、可靠事件或delta已实现；集中合同及复测命令见[TERMINAL_TRANSPORT](../../../docs/TERMINAL_TRANSPORT.md)。只有连接层全部门禁通过才应公布能力。

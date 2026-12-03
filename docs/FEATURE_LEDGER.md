@@ -749,4 +749,8 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 2026-12-03 后续实施：ADR-0097 A1 隔离候选按实际 parser revision 缓存可见行／抑制 compact 重复推送；191×69 冻结 copy 约3秒277帧／6.69MB→0重复帧，行构建计数不增加，关闭后缓存归零、原 shell 保留；本地 native PTY 兼容语义通过，见[实施证据](testing/results/2026-12-03-terminal-transport-implementation.md)。完整 writer 预算、v2、delta 和 Windows 门禁未完成，不发布、不提升339设计目录状态。
 
+2026-12-04 FL-012/020 健康投影切片：metadata无基线／过期由LINK改为SYNC，真实StreamFailed仍LINK；pending、15秒导航权限和真实读取时间不改。投影／paint老化／字形边界RED→GREEN，未添加轮询或心跳假续期；完整v2健康监督仍待实施，Windows待验，见[记录](testing/results/2026-12-03-terminal-transport-implementation.md)。
+
+2026-12-04 FL-007/015/018 传输基础：Go/Rust按ADR-0097完成24B信封／固定组装槽，真实pipe peer验证双向Unicode分片、小control插入、完整上限和畸形拒绝；[集中合同](TERMINAL_TRANSPORT.md)明确JSON／身份／deadline／credit尚属连接层门禁。未接入端点、未宣告v2能力、不把codec通过记作Windows传输完成。A1还补poison slot剪枝释放的实际函数RED/GREEN，所有既有runtime/update保护保留。
+
 2026-12-03 FL-003/004/011/012/013/018/020：按 [ADR-0096](adr/0096-deletion-revokes-workbench-references.md)修复删除经刷新传播时保留 Alt 候选、显式 pending／桌宠／导航缓存未清、恢复候选漏滤及迟到创建／恢复／提醒回执。Manager OpenTerminal/Attach 增加持久撤销复核；只查询当前持有引用，不新增 tombstone 历史缓存或轮询。17 项新增顶层回归、原失败／重启矩阵、普通／race 与 Windows 交叉编译见[报告](testing/results/2026-12-03-session-deletion-lifecycle.md)。应用审计历史及外部 Agent 文件保留，Windows 原生／实际进程线程退出待验，未推送／发布；339 项设计目录状态不提升。

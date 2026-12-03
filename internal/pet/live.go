@@ -112,8 +112,12 @@ func projectObservation(view session.AttentionSnapshot, now time.Time) Model {
 			m.Kind = Question
 		}
 	}
-	if m.Count == 0 && (freshness == session.ObservationUnavailable || view.Stream.Health == session.StreamFailed) {
-		m.Kind = Unknown
+	if m.Count == 0 {
+		if view.Stream.Health == session.StreamFailed {
+			m.Kind = Unknown
+		} else if freshness == session.ObservationUnavailable {
+			m.Kind = Sync
+		}
 	}
 	return m
 }

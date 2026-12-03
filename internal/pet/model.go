@@ -15,6 +15,7 @@ const (
 	Approval Kind = "approval"
 	Question Kind = "question"
 	Unknown  Kind = "unknown"
+	Sync     Kind = "sync"
 )
 
 type Model struct {
@@ -43,6 +44,9 @@ func (m Model) Label() string {
 	if m.Kind == Unknown {
 		return "LINK"
 	}
+	if m.Kind == Sync {
+		return "SYNC"
+	}
 	if m.Count > 0 {
 		if m.Inferred || m.Uncertain {
 			return "WAIT?"
@@ -63,8 +67,8 @@ func (m *Model) Age(now time.Time) {
 	}
 	if now.Before(m.observedAt) || !now.Before(m.observedAt.Add(session.AttentionFreshFor)) {
 		m.Uncertain = true
-		if m.Count == 0 {
-			m.Kind = Unknown
+		if m.Count == 0 && m.Kind != Unknown {
+			m.Kind = Sync
 		}
 	}
 }
