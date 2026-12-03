@@ -36,11 +36,18 @@ $null=[Console]::ReadLine()
 		t.Fatal(err)
 	}
 	s := h.start(session.Launch{Name: "controlled form observation", Executable: "powershell.exe", Args: []string{"-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path}, Dir: h.dir})
+	var last session.Preview
+	t.Cleanup(func() {
+		if t.Failed() {
+			t.Logf("test-owned controlled grid: truncated=%v text=%q", last.Truncated, last.Text)
+		}
+	})
 	waitNative(t, h.ctx, "read original live form", func(_ context.Context) error {
 		p, err := h.b.ObserveLiveForm(h.ctx, s)
 		if err != nil {
 			return err
 		}
+		last = p
 		if p.Truncated || !formwatch.ScanVisible(p.Text).Found {
 			return fmt.Errorf("controlled visible form not yet observed")
 		}
