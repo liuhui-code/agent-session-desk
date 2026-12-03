@@ -3,11 +3,27 @@ package updater
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"time"
 )
+
+const InspectionTimeout = 5 * time.Second
+
+// PreDownloadInspectionError identifies a failure before any download starts.
+// It is distinct from a failed transfer and from the independent recheck.
+type PreDownloadInspectionError struct{ Err error }
+
+func (e *PreDownloadInspectionError) Error() string {
+	if e.Err == nil {
+		return "pre-download installation inspection failed"
+	}
+	return "pre-download installation inspection: " + e.Err.Error()
+}
+func (e *PreDownloadInspectionError) Unwrap() error { return e.Err }
 
 // Review is a short-lived consent snapshot, not authority to skip Apply guards.
 type Review struct {
@@ -27,7 +43,7 @@ func (e Engine) Review(ctx context.Context, program string, running Probe) (Revi
 		if running.Protocol != 1 || running.Platform != "windows/amd64" || running.Dirty || !digest(running.Revision, 20) {
 			return fmt.Errorf("managed clean Windows amd64 build required")
 		}
-		a, err := f.installation()
+		a, err := f.installationContext(ctx)
 		if err != nil {
 			return err
 		}
@@ -39,7 +55,7 @@ func (e Engine) Review(ctx context.Context, program string, running Probe) (Revi
 		if err = noIntent(f); err != nil {
 			return err
 		}
-		if err = f.runtime(running.Compatibility); err != nil {
+		if err = f.runtimeContext(ctx, running.Compatibility); err != nil {
 			return err
 		}
 		if _, err = f.root.Lstat(work + "/pending.json"); os.IsNotExist(err) {
@@ -55,7 +71,7 @@ func (e Engine) Review(ctx context.Context, program string, running Probe) (Revi
 		if p.Base != hashBytes(a.raw) || !reflect.DeepEqual(p.Contract.Compatibility, running.Compatibility) {
 			return fmt.Errorf("installation or state formats changed; no restart update")
 		}
-		h, err := f.hash(work + "/candidate.exe")
+		h, err := f.hashContext(ctx, work+"/candidate.exe")
 		if err != nil || h != p.Contract.SHA256 {
 			return fmt.Errorf("staged program hash changed")
 		}
@@ -64,6 +80,12 @@ func (e Engine) Review(ctx context.Context, program string, running Probe) (Revi
 		}
 		next, err := e.Probe(ctx, filepath.Join(f.path, work, "candidate.exe"))
 		if err != nil {
+			if errors.Is(err, context.DeadlineExceeded) {
+				return context.DeadlineExceeded
+			}
+			if errors.Is(err, context.Canceled) {
+				return context.Canceled
+			}
 			return fmt.Errorf("candidate probe unavailable")
 		}
 		if err = p.Contract.Accept(next); err != nil {
@@ -72,6 +94,9 @@ func (e Engine) Review(ctx context.Context, program string, running Probe) (Revi
 		result = Review{p.Contract.Tag, p.Contract.Revision, planID(p)}
 		return nil
 	})
+	if ctx.Err() != nil {
+		return Review{}, ctx.Err()
+	}
 	return result, err
 }
 

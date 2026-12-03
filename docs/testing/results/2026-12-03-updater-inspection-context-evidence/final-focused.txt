@@ -1,0 +1,46 @@
+=== RUN   TestReviewProbeDeadlineKeepsContextIdentity
+--- PASS: TestReviewProbeDeadlineKeepsContextIdentity (0.07s)
+=== RUN   TestReviewCannotReturnAuthorityAfterCancellation
+--- PASS: TestReviewCannotReturnAuthorityAfterCancellation (0.07s)
+=== RUN   TestReviewLockContentionIsBusyAndHealthyInstallRecoversWithoutMutation
+    review_context_test.go:70: lock contention => ErrBusy immediately; normal Review succeeds; old/previous/data unchanged
+--- PASS: TestReviewLockContentionIsBusyAndHealthyInstallRecoversWithoutMutation (0.01s)
+=== RUN   TestSlowDownloadDeadlineAndFreshRealReviewKeepInstallationIntact
+    review_context_test.go:103: real Download total timeout; expired-context Review => deadline; independent Review => available; old/previous/data intact; no pending
+--- PASS: TestSlowDownloadDeadlineAndFreshRealReviewKeepInstallationIntact (0.03s)
+=== RUN   TestInspectionReaderStopsBeforeAnotherReadAfterCancellation
+--- PASS: TestInspectionReaderStopsBeforeAnotherReadAfterCancellation (0.00s)
+=== RUN   TestReviewBindsVerifiedCandidateWithoutSwitchingOrBackingUp
+--- PASS: TestReviewBindsVerifiedCandidateWithoutSwitchingOrBackingUp (0.04s)
+=== RUN   TestReviewedApplyRejectsReplacedPlanWithoutAnyOfflineSideEffects
+--- PASS: TestReviewedApplyRejectsReplacedPlanWithoutAnyOfflineSideEffects (0.09s)
+=== RUN   TestReviewedSwitchBacksUpRealSQLiteAndRollbackKeepsLaterSessionMetadata
+--- PASS: TestReviewedSwitchBacksUpRealSQLiteAndRollbackKeepsLaterSessionMetadata (0.18s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	2.955s
+=== RUN   TestUpdateSlowTimeoutAndHealthyRecheckAreSeparateResults
+--- PASS: TestUpdateSlowTimeoutAndHealthyRecheckAreSeparateResults (0.00s)
+=== RUN   TestUpdateBusyPreflightAndRecheckDoNotClaimDeadlineOrRepair
+--- PASS: TestUpdateBusyPreflightAndRecheckDoNotClaimDeadlineOrRepair (0.00s)
+=== RUN   TestUpdatesURDKeepQueryDownloadAndInspectionOutcomesVisible
+--- PASS: TestUpdatesURDKeepQueryDownloadAndInspectionOutcomesVisible (0.00s)
+=== RUN   TestUpdateDoesNotDownloadWhenInstallationInspectionFails
+--- PASS: TestUpdateDoesNotDownloadWhenInstallationInspectionFails (0.00s)
+=== RUN   TestUpdateFailedDownloadInspectionDoesNotReuseCancelledContext
+--- PASS: TestUpdateFailedDownloadInspectionDoesNotReuseCancelledContext (0.00s)
+=== RUN   TestUpdateInspectionFailureRetainsTransferDiagnosis
+--- PASS: TestUpdateInspectionFailureRetainsTransferDiagnosis (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	1.717s
+=== RUN   TestWorkbenchPreflightFailureAndPendingPlanNeverStartDownload
+=== RUN   TestWorkbenchPreflightFailureAndPendingPlanNeverStartDownload/busy
+=== RUN   TestWorkbenchPreflightFailureAndPendingPlanNeverStartDownload/pending
+=== RUN   TestWorkbenchPreflightFailureAndPendingPlanNeverStartDownload/cancel
+--- PASS: TestWorkbenchPreflightFailureAndPendingPlanNeverStartDownload (0.00s)
+    --- PASS: TestWorkbenchPreflightFailureAndPendingPlanNeverStartDownload/busy (0.00s)
+    --- PASS: TestWorkbenchPreflightFailureAndPendingPlanNeverStartDownload/pending (0.00s)
+    --- PASS: TestWorkbenchPreflightFailureAndPendingPlanNeverStartDownload/cancel (0.00s)
+=== RUN   TestWorkbenchHealthyPreflightDoesNotShortenDownloadToInspectionBudget
+--- PASS: TestWorkbenchHealthyPreflightDoesNotShortenDownloadToInspectionBudget (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/cli	1.016s

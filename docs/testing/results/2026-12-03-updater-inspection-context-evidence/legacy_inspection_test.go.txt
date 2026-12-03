@@ -1,0 +1,39 @@
+package ui
+
+import (
+ "context"
+ "errors"
+ "fmt"
+ "strings"
+ "testing"
+ "testing/synctest"
+ "time"
+
+ "github.com/liuhui-code/agent-session-desk/internal/release"
+ "github.com/liuhui-code/agent-session-desk/internal/updater"
+)
+func TestCharacterizeLegacyDownloadMasksPrimaryWithExpiredPostInspection(t *testing.T){
+ synctest.Test(t,func(t *testing.T){
+  m:=&Model{ctx:context.Background()};var transfer context.Context;inspections:=0
+  m.releaseUI=releaseState{open:true,actions:UpdateActions{
+   Download:func(ctx context.Context,_ string)error{transfer=ctx;<-ctx.Done();return fmt.Errorf("controlled transfer expired: %w",ctx.Err())},
+   Inspect:func(ctx context.Context)(updater.Review,error){inspections++;if ctx!=transfer{t.Fatal("expected shared legacy context")};return updater.Review{},ctx.Err()},
+  }}
+  start:=time.Now();r:=m.updateOperation("download")().(releaseResult)
+  if !errors.Is(r.err,context.DeadlineExceeded)||!errors.Is(r.inspectErr,context.DeadlineExceeded)||inspections!=1||time.Since(start)!=2*time.Minute{t.Fatal(r.err,r.inspectErr,inspections,time.Since(start))}
+  m.releaseEvent(r)
+  if !strings.Contains(m.releaseUI.message,"Installation not ready: context deadline exceeded")||strings.Contains(m.releaseUI.message,"controlled transfer"){t.Fatal("legacy overwrite not reproduced",m.releaseUI.message)}
+  t.Log("post-download Inspect used already-expired transfer context; primary hidden; virtual elapsed=2m; displayed:",m.releaseUI.message)
+ })
+}
+func TestCharacterizeLegacyQueryTimeoutAloneDoesNotExpireInspectionContext(t *testing.T){
+ synctest.Test(t,func(t *testing.T){
+  m:=&Model{ctx:context.Background()};m.releaseUI=releaseState{open:true,actions:UpdateActions{
+   Check:func(ctx context.Context)(release.Info,error){<-ctx.Done();return release.Info{},ctx.Err()},
+   Inspect:func(ctx context.Context)(updater.Review,error){return updater.Review{},ctx.Err()},
+  }}
+  start:=time.Now();r:=m.updateOperation("check")().(releaseResult)
+  if !errors.Is(r.err,context.DeadlineExceeded)||r.inspectErr!=nil||time.Since(start)!=5*time.Second{t.Fatal(r.err,r.inspectErr,time.Since(start))}
+  t.Log("U/R query five-second child timeout leaves outer inspection context live")
+ })
+}

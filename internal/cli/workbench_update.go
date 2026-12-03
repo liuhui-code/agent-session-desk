@@ -44,14 +44,9 @@ func workbenchUpdates(options backend.Options, stateDir string) (ui.UpdateAction
 	return ui.UpdateActions{
 		Inspect: inspect,
 		Download: func(ctx context.Context, tag string) error {
-			r, err := inspect(ctx)
-			if err != nil {
-				return err
-			}
-			if r.PlanID != "" {
-				return fmt.Errorf("candidate already staged; inspect or discard first")
-			}
-			return engine.Download(ctx, tag, updater.Client{})
+			return downloadForWorkbench(ctx, tag, inspect, func(ctx context.Context, tag string) error {
+				return engine.Download(ctx, tag, updater.Client{})
+			})
 		},
 		Discard: func(ctx context.Context) error {
 			target, err := updater.Entrypoint(ctx, root)
@@ -66,6 +61,22 @@ func workbenchUpdates(options backend.Options, stateDir string) (ui.UpdateAction
 			return engine.Discard(ctx)
 		},
 	}, root
+}
+
+func downloadForWorkbench(ctx context.Context, tag string, inspect func(context.Context) (updater.Review, error), download func(context.Context, string) error) error {
+	check, stop := context.WithTimeout(ctx, updater.InspectionTimeout)
+	r, err := inspect(check)
+	if check.Err() != nil {
+		err = check.Err()
+	}
+	stop()
+	if err != nil {
+		return &updater.PreDownloadInspectionError{Err: err}
+	}
+	if r.PlanID != "" {
+		return &updater.PreDownloadInspectionError{Err: fmt.Errorf("candidate already staged; inspect or discard first")}
+	}
+	return download(ctx, tag)
 }
 func samePortableScope(a backend.Options, adir string, b backend.Options, bdir string) bool {
 	equal := func(a, b string) bool { return strings.EqualFold(filepath.Clean(a), filepath.Clean(b)) }

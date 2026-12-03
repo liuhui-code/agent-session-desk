@@ -115,12 +115,18 @@ func (e Engine) stage(ctx context.Context, f *files, c Contract, product io.Read
 	return f.publish(work+"/pending.json", b)
 }
 func (f *files) runtime(c Compatibility) error {
+	return f.runtimeContext(context.Background(), c)
+}
+func (f *files) runtimeContext(ctx context.Context, c Compatibility) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	st, err := f.root.Lstat("terminal-runtime")
 	if err != nil || !safeInfo(st, true) {
 		return fmt.Errorf("runtime directory unavailable or linked")
 	}
 	for n, want := range c.Runtime {
-		h, err := f.hash("terminal-runtime/" + n)
+		h, err := f.hashContext(ctx, "terminal-runtime/"+n)
 		if err != nil || h != want {
 			return fmt.Errorf("runtime fingerprint mismatch; no backend replacement")
 		}

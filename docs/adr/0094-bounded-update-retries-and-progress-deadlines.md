@@ -48,3 +48,17 @@ Error 不保存 URL、重定向 query、userinfo、代理地址、认证头、�
 以公开 Engine.Download 和真实 U 命令链测试：三个阶段首个 502 自动成功、持续 502、503／504、长 Retry-After、从规范入口重新跳转、最终 CDN 主机、认证／签名／正文不泄漏、26.9 MB 持续慢流、停流、零字节伪进度、滴流总限、响应头等待、取消（含退避）、短／长流、清单／程序摘要拒绝及失败无 pending。当前程序／previous／数据均做字节不变断言；候选执行／备份／安装回调被断言不调用。
 
 真实回环 TLS 覆盖成功／502／headers stall／body stall；本机公网在自有 Alpha 5 副本只下载／暂存，不更新用户安装。完整普通／race／vet／模块与 Windows 交叉构建分别记账，见[实际报告](../testing/results/2026-12-03-updater-resilient-downloads.md)。用户源版本、Windows 网络／代理及现场 502 尚未核实；不声明新发布、用户机修复或完整升级窗口链验收。
+
+## 补记：Installation not ready 与检查 context（2026-12-03）
+
+用户补充原文 `installation not ready context deadline exceeded`。这不是 HTTP 502：固定 Alpha 5／6 的相关源码完全相同，UI 在操作结束的 Inspect 出错时覆盖首个错误。D 下载耗尽共享两分钟 context 后，Review 在任何锁／文件 I/O 前立即拒绝；隔离固定版本已复现该原文。U／R 的五秒查询只是子 context，单独超时不会耗尽外层两分钟。安装内核锁使用非阻塞拒绝，纯争用是 ErrBusy，不是等到 deadline。现场源版本及先前操作仍未知，不能据这条消息判断网络状态或文件损坏。
+
+在上一节独立结束后检查之上，进一步决定：
+
+- 下载前 Review 用最多 **5 秒子 context**，包含在下载总限内；失败用 PreDownloadInspectionError 标明未开始下载。通过后仍把原下载 context 交给传输，不能误用已停止的五秒检查 context。
+- U／R 的发布查询与安装检查、D 的下载／前检查与结束后复查分别显示结果，保留首个错误。结束后检查从工作台父 context 派生独立最多五秒预算，工作台结束仍取消；不从耗尽或 C 取消的下载 context 派生。
+- busy、cancelled、timed out 代表安装状态未知，撤销本次 Review／PlanID，不把它们提示成必须 repair，也不自动下载、repair 或安装。安装核验本身出错保留安全原因。
+- Review 的元数据／当前程序／运行库／候选哈希支持协作取消；候选 probe 的取消／期限身份不折叠成损坏，退出前再次检查 context，取消后不得返回安装授权。原文件／身份／摘要／格式验证不放松。
+- 期限是 context 预算：每次有界文件 Read 前后检查，**不能抢占阻塞内核文件调用**；不以遗弃文件读取 goroutine 伪造硬超时。候选子进程沿用有限 WaitDelay 清理，其退出清理可能超过 context 截止。特殊网络盘／杀毒拦截仍待 Windows 观察。
+
+受控慢流耗尽总限后，过期 context 的真实 Review 返回 deadline；独立 Review 正常且旧程序／previous／数据逐字节不变、无 pending。锁争用、正常 U→R→D、前检查失败不发请求、取消不产生授权及失败不遮盖两步结果均补回归。固定源码、RED→GREEN、完整门禁及 Windows 构建分别见[检查专项报告](../testing/results/2026-12-03-updater-inspection-context.md)。不把 STAB-017 与 STAB-012／016 合并，不追认用户安装已修复。

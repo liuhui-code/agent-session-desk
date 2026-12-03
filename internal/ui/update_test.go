@@ -278,9 +278,9 @@ func TestUpdateFailedDownloadInspectionDoesNotReuseCancelledContext(t *testing.T
 
 func TestUpdateInspectionFailureRetainsTransferDiagnosis(t *testing.T) {
 	m := &Model{ctx: context.Background()}
-	m.releaseUI = releaseState{open: true, busy: true, generation: 1, view: 1, actions: UpdateActions{Inspect: func(context.Context) (updater.Review, error) { return updater.Review{}, nil }}}
+	m.releaseUI = releaseState{open: true, busy: true, operation: "download", generation: 1, view: 1, actions: UpdateActions{Inspect: func(context.Context) (updater.Review, error) { return updater.Review{}, nil }}}
 	_, handled := m.releaseEvent(releaseResult{generation: 1, view: 1, err: &updater.DownloadError{Stage: "program", Phase: "body", Host: "release-assets.githubusercontent.com", Kind: "no progress timeout", Attempt: 1, Status: 200}, inspectErr: errors.New("installation busy")})
-	if !handled || m.releaseUI.ready || !strings.Contains(m.releaseUI.message, "program body") || !strings.Contains(m.releaseUI.message, "Installation not ready") {
+	if !handled || m.releaseUI.ready || !strings.Contains(m.releaseUI.message, "program body") || !strings.Contains(m.releaseUI.message, "Installation recheck") {
 		t.Fatal("original transfer diagnosis hidden", m.releaseUI.message)
 	}
 }

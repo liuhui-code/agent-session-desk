@@ -31,6 +31,9 @@ func probeUpdateProgram(ctx context.Context, path string) (updater.Probe, error)
 	cmd.Stdout = &b
 	cmd.Stderr = io.Discard
 	if err := cmd.Run(); err != nil {
+		if c.Err() != nil {
+			return updater.Probe{}, c.Err()
+		}
 		return updater.Probe{}, fmt.Errorf("program update probe failed")
 	}
 	var p updater.Probe

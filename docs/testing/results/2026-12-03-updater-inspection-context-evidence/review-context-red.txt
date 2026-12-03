@@ -1,0 +1,9 @@
+=== RUN   TestReviewProbeDeadlineKeepsContextIdentity
+    review_context_test.go:24: probe timeout misreported as broken candidate {  } candidate probe unavailable
+--- FAIL: TestReviewProbeDeadlineKeepsContextIdentity (0.05s)
+=== RUN   TestReviewCannotReturnAuthorityAfterCancellation
+    review_context_test.go:39: cancelled review returned update authority {v0.1.0-test aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa e68e007eb898deb663fed590a119ee08d0c33673e9efab02a8cae4e75238ed99} <nil>
+--- FAIL: TestReviewCannotReturnAuthorityAfterCancellation (0.05s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/updater	0.855s
+FAIL

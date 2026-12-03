@@ -22,6 +22,8 @@ Alpha 2 提供按需 update CLI；U 继续查询公开发布。没有后台检�
 
 当前源码按 [ADR-0094](adr/0094-bounded-update-retries-and-progress-deadlines.md)补充下载韧性，**尚未发布到 Alpha 6 原包**：metadata／manifest／program 分阶段脱敏诊断，502／503／504 最多三次安全 GET，每次重新从规范入口开始，退避纳入期限。整次下载上限 10 分钟，正文连续 30 秒无正字节进度即终止；较短调用者期限与 C 取消仍生效。不会自动重做安装事务或把半流拼成候选。实际回归与现场待验见[修复报告](testing/results/2026-12-03-updater-resilient-downloads.md)。
 
+当前未发布源码还分开显示发布查询／下载与安装检查／复查结果。下载前检查最多五秒且失败不下载；结束后复查使用独立最多五秒工作台 context，避免耗尽下载期限后误报 `Installation not ready` 并遮盖真正错误。检查超时、取消、busy 只表示状态未知，不能据此要求 repair；具体固定版本复现与边界见[检查专项](testing/results/2026-12-03-updater-inspection-context.md)。这是源码修复，公开 Alpha 5／6 字节仍保持旧行为。
+
 按 [ADR-0091](adr/0091-workbench-portable-update-and-restart.md)，管理焦点 `U` 打开 Updates 面板；终端焦点的 U 仍发送给原程序。`R` 按需查询公开发布和当前安装，`D` 下载面板中显示的确切 tag，`X` 丢弃已暂存下载。只支持本机受管理 Windows amd64 便携目录的当前干净构建及原包内作用域；独立 exe、自定义 backend/runtime/namespace/state、其他平台只查询，不切换错目录。
 
 候选通过完整摘要、probe、状态格式与运行库核对后，`Enter` 审阅具体 tag／commit 和影响。默认 Cancel；`Space` 声明其他使用此安装的工作台已经关闭，`Tab` 选 Restart and update，再 `Enter`。窗口过小、输入或设置尚未完成时拒绝确认。下载中 `Esc` 返回原终端继续使用，单个下载 worker 继续运行；`U` 可重新查看。`C` 明确取消操作，取消回执不能采用迟到候选；查询中返回会取消查询。返回或取消都不触发安装。取消时已经完整暂存的候选可下次检查、丢弃，不自动安装。

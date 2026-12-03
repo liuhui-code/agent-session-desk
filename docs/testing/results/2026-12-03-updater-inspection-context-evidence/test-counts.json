@@ -1,0 +1,38 @@
+{
+  "full-test": {
+    "top": {
+      "pass": 940,
+      "skip": 2
+    },
+    "including_subtests": {
+      "pass": 2194,
+      "skip": 2
+    },
+    "packages": {
+      "skip": 4,
+      "pass": 22
+    },
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "full-race": {
+    "top": {
+      "pass": 940,
+      "skip": 2
+    },
+    "including_subtests": {
+      "pass": 2194,
+      "skip": 2
+    },
+    "packages": {
+      "skip": 4,
+      "pass": 22
+    },
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  }
+}

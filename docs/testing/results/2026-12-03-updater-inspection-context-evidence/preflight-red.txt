@@ -1,0 +1,6 @@
+=== RUN   TestWorkbenchPreDownloadInspectionHasItsOwnShortBudget
+    workbench_inspection_test.go:22: preflight consumed the download budget or lost identity 1m0s context deadline exceeded 0
+--- FAIL: TestWorkbenchPreDownloadInspectionHasItsOwnShortBudget (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/cli	1.134s
+FAIL

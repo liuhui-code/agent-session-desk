@@ -70,6 +70,12 @@ func (f *files) directory(name string) error {
 	return nil
 }
 func (f *files) read(name string, limit int64) ([]byte, error) {
+	return f.readContext(context.Background(), name, limit)
+}
+func (f *files) readContext(ctx context.Context, name string, limit int64) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	st, err := f.root.Lstat(name)
 	if err != nil {
 		return nil, err
@@ -86,13 +92,22 @@ func (f *files) read(name string, limit int64) ([]byte, error) {
 	if err != nil || !os.SameFile(st, opened) {
 		return nil, fmt.Errorf("update file identity changed")
 	}
-	b, err := io.ReadAll(io.LimitReader(file, limit+1))
+	b, err := io.ReadAll(io.LimitReader(inspectionReader{ctx, file}, limit+1))
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
 	if int64(len(b)) > limit {
 		return nil, fmt.Errorf("update file exceeds bound")
 	}
 	return b, err
 }
 func (f *files) hash(name string) (string, error) {
+	return f.hashContext(context.Background(), name)
+}
+func (f *files) hashContext(ctx context.Context, name string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	st, err := f.root.Lstat(name)
 	if err != nil {
 		return "", err
@@ -110,7 +125,10 @@ func (f *files) hash(name string) (string, error) {
 		return "", fmt.Errorf("program identity changed")
 	}
 	h := sha256.New()
-	n, err := io.CopyBuffer(h, io.LimitReader(file, MaxProductBytes+1), make([]byte, 32*1024))
+	n, err := io.CopyBuffer(h, io.LimitReader(inspectionReader{ctx, file}, MaxProductBytes+1), make([]byte, 32*1024))
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
 	if err != nil || n != st.Size() {
 		return "", fmt.Errorf("program changed while hashing")
 	}

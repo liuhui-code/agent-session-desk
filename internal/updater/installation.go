@@ -1,6 +1,7 @@
 package updater
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -29,8 +30,11 @@ type installation struct {
 }
 
 func (f *files) installation() (installation, error) {
+	return f.installationContext(context.Background())
+}
+func (f *files) installationContext(ctx context.Context) (installation, error) {
 	var a installation
-	b, err := f.read("alpha.json", maxAlphaBytes)
+	b, err := f.readContext(ctx, "alpha.json", maxAlphaBytes)
 	if err != nil {
 		return a, fmt.Errorf("managed alpha.json installation required")
 	}
@@ -69,7 +73,7 @@ func (f *files) installation() (installation, error) {
 			}
 		}
 	}
-	h, err := f.hash(a.entry)
+	h, err := f.hashContext(ctx, a.entry)
 	if err != nil || h != a.hashes[a.entry] {
 		return a, fmt.Errorf("current program hash changed")
 	}
