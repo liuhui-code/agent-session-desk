@@ -1,7 +1,7 @@
 # ADR-0092：Command 参数与 Windows 批处理入口的内部适配
 
 - 日期：2026-12-03
-- 状态：已接受／实施中；用户 Windows Terminal／真实 Agent 待验
+- 状态：已接受／实现；隔离 Windows 合成通过，用户 Windows Terminal／真实 Agent 待验
 - 关联：FL-001/003/012/018，补充 ADR-0007，替代 ADR-0090 的单 executable 字段限制
 
 ## 问题与确定的分支
@@ -33,6 +33,8 @@ run 47016708747 的最小化控制确认：普通空格路径、百分号／感�
 逐行为 RED→GREEN：已发布拒绝、UI 双引号参数、实际 exe／cmd shim、同一逻辑启动快照、默认 shell、未安装／PATH 不含、PATHEXT 顺序、空参数／Unicode／引号／尾斜线、元字符 canary、系统 cmd 身份与冲突／长度拒绝。比较固定官方后端与已发布便携 bundle，后者不可用时不以官方后端代替接受。
 
 SQLite v12、TOML、更新协议和运行库不变，无新依赖。只保存在独立修复分支，不部署、不移动 Alpha 5 标签、不发布；本机自动化、Windows Server 2025 原生合成、用户 Windows Terminal／真实 Agent 分列。
+
+最终 b1bf359 的 [Windows run 47017728544](https://github.com/liuhui-code/agent-session-desk/actions/runs/47017728544)专项 11 顶层／24 含子测试通过、无失败或跳过；包括无参数 `codex`、真正求值后的默认 shell 输出、官方及已发布便携后端、参数 canary 和逻辑快照。完整本地普通／race／vet／模块／catalog／行数复验通过；尚未在用户 Tab3、真实 Codex npm shim 或实体 Windows Terminal 上验收，Alpha 5 原包不包含修复。
 
 ## 一手依据
 

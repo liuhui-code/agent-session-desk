@@ -153,4 +153,4 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 
 | [0091](0091-workbench-portable-update-and-restart.md) | 工作台原地更新与退出后重启 | 已接受／本地实现 | 复用有界更新／回退，审阅绑定与退出交接；本地证据与 Windows 待验分列 |
 
-| [0092](0092-direct-command-arguments-and-windows-batch-entry.md) | Command 直接参数与 Windows 批处理入口内部适配 | 已接受／实施中 | 逻辑 Agent 与物理 cmd 分离，固定后端原生参数回执；真实 Agent／Terminal GUI 待验 |
+| [0092](0092-direct-command-arguments-and-windows-batch-entry.md) | Command 直接参数与 Windows 批处理入口内部适配 | 已接受／实现 | 逻辑 Agent 与物理 cmd 分离，固定后端原生参数回执；真实 Agent／Terminal GUI 待验 |
