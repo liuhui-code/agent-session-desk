@@ -217,3 +217,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097 [typed快照保护](testing/results/2026-12-04-terminal-snapshot-budget.md)细化：fast-layout数据投影适配固定psmux MIT代码并保留许可；分配前向共同池取得容量，临时owner以8MiB为候选上限，保留原生宽格／样式／链接与锁内一致性。选择单owner租约、普通Vec/String，避免每格Arc／独立计费对象；不把clone后再检查当生产端预算。
 
 2026-12-04 ADR-0097 [metadata生成](testing/results/2026-12-04-terminal-metadata-buffers.md)选择借用转义＋有界serde writer，避免先创建无预算JSON／转义副本。无消费者的完整serialized cache删为布尔来源标记；scratch活动期间复用、无View释放。保留NC的每client首帧与version条件，来源标记不是checkpoint ACK；非法UTF8／资源拒绝不发布前缀。
+
+2026-12-04 ADR-0097方案复核：补充症状到故障阶段的对应关系、正确性→v2基础→行delta→完整runtime验收顺序，以及首个终止原因锁存／有界写出后仅关闭该连接的合同。设计完整性不等于实现完成；不改产品行为，不将纯闲置Windows问题关闭。见[复核记录](testing/results/2026-12-04-terminal-transport-design-review.md)。
