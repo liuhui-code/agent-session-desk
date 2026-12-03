@@ -1,6 +1,14 @@
-# Windows 便携预发布（Alpha 5）
+# Windows 便携预发布（Alpha 6）
 
-Alpha 5 与 Alpha 4 的 metadata 均为 **v12**，Alpha 3 为 v11，UI 偏好仍为 v7，快捷键／启动／恢复等格式保持 v1。旧 Alpha 3 的 `update download/apply` 不支持跨状态格式升级，不能将两个版本的 exe 直接互换或用旧程序回退已经迁移的数据库。首次体验请完整解压到新目录，保留原安装和有效元数据备份；没有自动搬迁旧 data／后台会话。明确迁移旧数据前，须核对原 backend/runtime/namespace/state 作用域，并使用 `metadata backup/check/restore` 的显式流程；不要手改数据库版本、清库或覆盖项目／Agent 历史。
+Alpha 6／5／4 的 metadata 均为 **v12**，Alpha 3 为 v11，UI 偏好仍为 v7，快捷键／启动／恢复等格式保持 v1，三份终端运行库不变。Alpha 5 的受管理便携安装可用原 U 面板按需同格式更新；Alpha 4 也可按既有显式 update CLI 合同更新，但不会自动出现 U。均须使用原安装的 backend/runtime/namespace/state，核对候选、正常退出相关 UI 后确认，不能仅复制新 exe 覆盖。独立 exe 或自定义作用域不支持工作台原地切换。
+
+旧 Alpha 3 的 `update download/apply` 不支持跨状态格式升级，不能将两个版本的 exe 直接互换或用旧程序回退已经迁移的数据库。首次体验请完整解压到新目录，保留原安装和有效元数据备份；没有自动搬迁旧 data／后台会话。明确迁移旧数据前，须核对原 backend/runtime/namespace/state 作用域，并使用 `metadata backup/check/restore` 的显式流程；不要手改数据库版本、清库或覆盖项目／Agent 历史。
+
+Alpha 6 修复 Command 直接填写 `codex` 等 PATH 命令：`.exe` 原直接启动，`.cmd/.bat` 内部使用系统 cmd，保留逻辑 Agent 和参数；支持双引号分组及空参数，未安装／当前 PATH 不含入口准确报错。参数不作 shell 表达式展开，`.ps1` 仍需显式 PowerShell `-File`。新命令不继承旧 shell 的参数／环境；默认 shell 保持。
+
+桌宠新增已验证的 Codex 英文授权／Plan 编号选择器，隐藏光标不再直接漏报；回答或取消后经有效双观察清除，选项移动去重。后台每 poll 最多两 pane、单 worker／两秒／16KiB 的完整 live-grid 观察，不读取历史、不写输入、不记录正文。仍为 WAIT? 推断，显式事项优先，静默不等于阻塞／卡死；工作台必须继续运行。当前复制／历史视图、裁切／改绑／其他语言或未声明表单有覆盖限制。
+
+验证分层：Windows CI 的受控 shell／shim／后端取屏与资源门禁、隔离真实 Codex 0.173.0 的 PTY＋本地模型替身及帧重放分别记录；用户 Windows Terminal、真实安装 shim、表单准确率、原生宠物和升级交接仍需实机验证，不把 CI／替身称为现场修复。详见仓库 docs/testing/results/2026-12-03-alpha6-release.md、ADR-0092/0093。
 
 此版补 Windows Ctrl+V 的有界粘贴、逻辑 Enter／通用键盘路由和正文中的行内 Markdown 点击；默认新建改为 tab_N 编号、名称＋可选命令，默认按首次记录时间排序并保留手动顺序。桌宠对已支持的当前 pane 稳定确认表单显示 WAIT? 推断提醒，只导航、不代答；观察鲜度与终端健康分开，不把一次短暂取屏失败直接当 LINK。不是任意 Agent 表单识别器。
 
