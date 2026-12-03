@@ -151,6 +151,37 @@ pub fn resource_error() -> SharedText {
 pub fn copy(text: &str) -> Option<SharedText> {
     copy_in(&global(), text)
 }
+// Move an already leased encoder buffer into its immutable queue owner.
+// The original payload leases survive; only the fixed Arc/Text header grows.
+pub(crate) fn adopt(
+    pool: &Arc<Pool>,
+    text: String,
+    mut leases: [Option<Lease>; 2],
+) -> Option<SharedText> {
+    if leases.iter().flatten().any(|l| !Arc::ptr_eq(&l.pool, pool)) {
+        return None;
+    }
+    let charged: usize = leases.iter().flatten().map(Lease::bytes).sum();
+    if charged < text.capacity() {
+        return None;
+    }
+    let need = text
+        .capacity()
+        .checked_add(std::mem::size_of::<Text>())?
+        .checked_add(2 * std::mem::size_of::<usize>())?;
+    let extra = need.saturating_sub(charged);
+    if let Some(lease) = leases[0].as_mut() {
+        if !lease.grow(extra) {
+            return None;
+        }
+    } else {
+        leases[0] = Some(pool.take(extra)?)
+    }
+    Some(Arc::new(Text {
+        value: Value::Owned(text),
+        _leases: leases,
+    }))
+}
 fn copy_in(pool: &Arc<Pool>, text: &str) -> Option<SharedText> {
     join_in(pool, &[text])
 }

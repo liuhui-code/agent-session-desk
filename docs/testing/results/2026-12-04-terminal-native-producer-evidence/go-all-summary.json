@@ -1,0 +1,21 @@
+{
+  "exit_code": 0,
+  "test_actions": {
+    "run": 2610,
+    "output": 5342,
+    "pass": 2608,
+    "skip": 2
+  },
+  "package_pass": 23,
+  "test_skips": [
+    "TestWindowsLaunchEnvironmentAndScriptBoundary",
+    "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+  ],
+  "packages_without_tests": [
+    "github.com/liuhui-code/agent-session-desk/cmd/asd",
+    "github.com/liuhui-code/agent-session-desk/cmd/asd-launch",
+    "github.com/liuhui-code/agent-session-desk/cmd/asd-pet",
+    "github.com/liuhui-code/agent-session-desk/internal/hotkey"
+  ],
+  "failures": []
+}

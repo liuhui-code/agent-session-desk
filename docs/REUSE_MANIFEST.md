@@ -216,3 +216,5 @@ ADR-0097 JSON guard／lexeme及stdio peer为ASD独立MIT实现，只借用固定
 ADR-0097 Go typed view／容量租约与独立Rust `view_probe.rs`由ASD独立MIT实现，复用本仓库已固定的信封及JSON词法模块，无iTerm2／tmux代码复制或依赖升级。std-only Rust peer只生成公开合成fixture，不是runtime生产encoder；所有新Go／Rust源及构建范围见[typed报告](testing/results/2026-12-04-terminal-typed-views.md)。
 
 ADR-0097 `transport_capability.rs`／`transport_bind.rs`及Go能力／绑定核心由ASD独立MIT实现，借用反序列化调用原固定Serde1.0.229（MIT OR Apache-2.0）／serde_json1.0.151（MIT OR Apache-2.0），不复制库实现／iTerm2代码。隔离peer的11个注册依赖name/version/checksum与原Alpha6 Cargo.lock逐项相同，产品Cargo.lock、runtime profile不改。Context7仅核对通用借用／deny_unknown_fields API，无版本索引升级依据；实际固定源码与编译为准。见[证据](testing/results/2026-12-04-terminal-capability-binding.md)。
+
+ADR-0097 `transport_capture_meta.rs`的native选区／搜索坐标投影适配同一固定psmux `layout.rs`／`copy_mode.rs`，保留Godwin Sam Josh的2025完整MIT版权／许可；有界捕获胶合、借用式checkpoint encoder、租约转移与诊断桥为ASD独立实现。没有复制iTerm2／tmux代码或升级VT／Serde依赖；累计patch与短模块可从原Alpha6 archive重建，来源／构建与隔离真实PTY证据见[生成链报告](testing/results/2026-12-04-terminal-native-checkpoint-producer.md)。默认runtime／许可证不变。

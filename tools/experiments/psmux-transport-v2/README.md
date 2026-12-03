@@ -57,7 +57,20 @@ python3 -B tools/experiments/psmux-transport-v2/check_slot_cleanup.py \
 
 ## v2 codec 基础（未接入端点）
 
-本目录 `wire_record.rs`／`wire_message.rs` 是独立的24B信封／有界分片模块；`wire_tests.rs` 可直接rustc测试，`wire_probe.rs`为Go互通的合成pipe peer。它们暂不由prepare复制／注册到A1 backend，不构成v2协商、可靠事件或delta已实现；集中合同及复测命令见[TERMINAL_TRANSPORT](../../../docs/TERMINAL_TRANSPORT.md)。只有连接层全部门禁通过才应公布能力。
+本目录 `wire_record.rs`／`wire_message.rs` 是独立的24B信封／有界分片模块；`wire_tests.rs` 可直接rustc测试，`wire_probe.rs`为Go互通的合成pipe peer。后续prepare已复制／注册`wire_record`供显式隔离producer探针使用，`wire_message`仍为独立合同模块；不构成v2协商、可靠事件或delta已实现。集中合同及复测命令见[TERMINAL_TRANSPORT](../../../docs/TERMINAL_TRANSPORT.md)。只有连接层全部门禁通过才应公布能力。
+
+## B native checkpoint生成候选（实际v2服务未接通）
+
+`transport_capture`直接捕获当前真实pane的VT／native copy，`transport_view`只编码Go已消费的schema字段，不先构建legacy layout再剥离。行／metadata共用8MiB owner额度；精确计数后才生成≤2MiB消息，buffer租约转移后逐物理记录借用写出。原VT/history仍为唯一权威，未增加本地parser、输入旁路或自动恢复。
+
+只有隔离backend进程显式设置`ASD_TRANSPORT_PROBE=1`，认证后才处理`ASD-TRANSPORT-SNAPSHOT-PROBE 1 <pane_id>`。它拒绝非当前原pane；成功返回标识行及一条分片View后关闭，不推送／接收输入。fixture binding/backend/pane epochs固定为全字节1/2/3，不能用于真实绑定；该命令不是capability、PERSISTENT v2或默认产品入口。writer有5s无进展／30s总写出限制，producer等待3s、4个未完成探针上限；仍不等于v2公平调度／监督已实现。
+
+```sh
+ASD_V2_PRODUCER_BACKEND=/isolated/cargo-target/debug/psmux \
+  go test ./internal/terminal -run '^TestProducer(ActualPane|Bridge)' -count=1 -v
+```
+
+Go夹具只为自己的临时backend设置开关，原shell PID与非export变量用于检验身份连续；无用户会话／编辑器／剪贴板操作。实际证据、完整build边界及Windows待验见[生成链报告](../../../docs/testing/results/2026-12-04-terminal-native-checkpoint-producer.md)。
 
 ## A2 回复子系统（全局预算未闭合）
 

@@ -125,7 +125,10 @@ func planView(data []byte, expected ViewScope) (viewPlan, error) {
 	p.header.Cursor.Row = uint16(u(fCursorRow, uint64(p.header.Rows-1)))
 	p.header.Cursor.Col = uint16(u(fCursorCol, uint64(p.header.Cols))) // native pending wrap
 	p.header.Cursor.Hidden = b(fHide)
-	p.header.Cursor.Shape = uint8(u(fShape, 6))
+	p.header.Cursor.Shape = uint8(u(fShape, uint64(CursorShapeUnset)))
+	if p.header.Cursor.Shape > 6 && p.header.Cursor.Shape != CursorShapeUnset {
+		return p, viewError("cursor-shape")
+	}
 	p.header.AlternateScreen = b(fAlternate)
 	p.header.WantsMouse = b(fMouse)
 	p.header.CopyMode = b(fCopy)

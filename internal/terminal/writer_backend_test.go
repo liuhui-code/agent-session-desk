@@ -37,6 +37,10 @@ func writerRowStarts(frame terminal.Screen, prefix string) bool {
 }
 
 func ownedWriterFixture(t *testing.T) writerFixture {
+	return ownedWriterFixtureEnv(t, nil)
+}
+
+func ownedWriterFixtureEnv(t *testing.T, extra []string) writerFixture {
 	t.Helper()
 	binary := os.Getenv("ASD_WRITER_BACKEND")
 	if binary == "" {
@@ -51,6 +55,7 @@ func ownedWriterFixture(t *testing.T) writerFixture {
 		"SHELL=/bin/sh", "TERM=xterm-256color", "LANG=C", "PSMUX_NO_WARM=1", "PSMUX_ALLOW_NESTING=1",
 		"PSMUX_DATA_DIR=" + filepath.Join(root, "registry"), "PSMUX_CONFIG_FILE=" + config,
 		"XDG_CONFIG_HOME=" + filepath.Join(root, "config-home"), "XDG_STATE_HOME=" + filepath.Join(root, "state")}
+	env = append(env, extra...)
 	const namespace, session = "asd_writer_probe", "owned_shell"
 	attempt := func(args ...string) ([]byte, error) {
 		ctx, stop := context.WithTimeout(context.Background(), 10*time.Second)

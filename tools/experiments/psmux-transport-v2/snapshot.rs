@@ -97,6 +97,45 @@ fn style(palette: Option<&vt100::ColourPalette>, cell: Option<&vt100::Cell>) -> 
     }
 }
 impl Snapshot {
+    // Native capture metadata belongs to this same retained owner. The caller
+    // must drop metadata fields before Snapshot, whose lease is released last.
+    pub(crate) fn metadata_budget(&mut self) -> Option<&mut Budget> {
+        self._memory.as_mut()
+    }
+    pub fn blank_v2(rows: u16, cols: u16) -> Result<Self, ()> {
+        if rows == 0 || rows > 200 || cols == 0 || cols > 500 {
+            return Err(());
+        }
+        let mut memory = Budget::new();
+        let mut value = Self::empty();
+        for _ in 0..rows {
+            let mut text = String::new();
+            for _ in 0..cols {
+                memory.append(&mut text, " ")?;
+            }
+            let run = Run {
+                text,
+                fg: Color::Default,
+                bg: Color::Default,
+                flags: 0,
+                width: cols,
+                link: None,
+                ul: 0,
+                ulc: Color::Default,
+            };
+            let mut runs = Vec::new();
+            memory.push(&mut runs, run)?;
+            memory.push(&mut value.rows_v2, Row { runs })?;
+        }
+        value._memory = Some(memory);
+        Ok(value)
+    }
+    pub fn capture_v2(screen: &Screen, rows: u16, cols: u16) -> Result<Self, ()> {
+        if rows == 0 || rows > 200 || cols == 0 || cols > 500 {
+            return Err(());
+        }
+        Self::capture_policy(screen, rows, cols, true, false, Some(65536))
+    }
     pub fn empty() -> Self {
         Self {
             rows_v2: Vec::new(),
@@ -110,6 +149,16 @@ impl Snapshot {
         cols: u16,
         want_rows: bool,
         need_content: bool,
+    ) -> Result<Self, ()> {
+        Self::capture_policy(screen, rows, cols, want_rows, need_content, None)
+    }
+    fn capture_policy(
+        screen: &Screen,
+        rows: u16,
+        cols: u16,
+        want_rows: bool,
+        need_content: bool,
+        mut link_remaining: Option<usize>,
     ) -> Result<Self, ()> {
         if !want_rows && !need_content {
             return Ok(Self::empty());
@@ -141,10 +190,24 @@ impl Snapshot {
                         last.width += width;
                     } else {
                         let link = if current.link != 0 {
-                            screen
-                                .hyperlink_uri(current.link)
-                                .map(|value| memory.text(value))
-                                .transpose()?
+                            match screen.hyperlink_uri(current.link) {
+                                Some(value) => {
+                                    if let Some(left) = link_remaining.as_mut() {
+                                        if value.len() > 4096
+                                            || value.len() > *left
+                                            || value.chars().any(char::is_control)
+                                        {
+                                            Some(String::new())
+                                        } else {
+                                            *left -= value.len();
+                                            Some(memory.text(value)?)
+                                        }
+                                    } else {
+                                        Some(memory.text(value)?)
+                                    }
+                                }
+                                None => None,
+                            }
                         } else {
                             None
                         };

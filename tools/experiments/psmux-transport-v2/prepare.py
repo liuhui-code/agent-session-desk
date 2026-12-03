@@ -33,6 +33,15 @@ MODULES = {
     "view_work.rs": "src/view_work.rs",
     "view_work_tests.rs": "src/view_work_tests.rs",
     "view_revision_tests.rs": "crates/vt100-psmux/tests/asd_view_revision.rs",
+    "wire_record.rs": "src/wire_record.rs",
+    "wire_record_tests.rs": "src/wire_record_tests.rs",
+    "transport_view.rs": "src/transport_view.rs",
+    "transport_view_json.rs": "src/transport_view_json.rs",
+    "transport_view_validate.rs": "src/transport_view_validate.rs",
+    "transport_view_tests.rs": "src/transport_view_tests.rs",
+    "transport_capture.rs": "src/transport_capture.rs",
+    "transport_capture_meta.rs": "src/transport_capture_meta.rs",
+    "transport_capture_probe.rs": "src/transport_capture_probe.rs",
 }
 
 
@@ -69,7 +78,7 @@ def prepare(archive, destination):
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
-        "phase": "ADR-0097-A1/A2 shared retention and layout capture candidate; v2 endpoint not advertised or implemented",
+        "phase": "ADR-0097-A1/A2 and B native checkpoint producer candidate; isolated probe only, v2 endpoint not advertised or implemented",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),

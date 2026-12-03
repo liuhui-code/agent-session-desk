@@ -14,7 +14,7 @@
 | `session_name,pane_id` | 必填；后端稳定session键为非空≤256B、无控制字符的原文UTF-8字符串，不接受转义身份别名；pane为u64，0可合法；均精确匹配绑定原目标，session键不是用户显示名称或ASD逻辑Session/Run授权 |
 | `view_epoch,seq,base_seq` | 必填u64；前两者非零；checkpoint的base=0，delta满足0<base<seq。与本地已应用基线的进一步比较属于接收状态机 |
 | `cols,rows` | 必填整数，1..500／1..200 |
-| `cursor_row,cursor_col,hide_cursor,cursor_shape` | 必填整数、整数、bool、整数；row<rows，col≤cols（保留native待wrap的一格外状态），shape=0..6 |
+| `cursor_row,cursor_col,hide_cursor,cursor_shape` | 必填整数、整数、bool、整数；row<rows，col≤cols（保留native待wrap的一格外状态），shape=0..6或255；255保留固定psmux的CURSOR_SHAPE_UNSET，表示未观察到子程序DECSCUSR，不向宿主发形状覆盖。不得归一为显式default=0，其他值拒绝 |
 | `alternate_screen,wants_mouse,copy_mode,scroll_offset` | 必填bool／bool／bool／u64；来自同一次后端一致捕获，不由客户端猜终端模式 |
 | `rows_v2` | checkpoint必填且delta禁止；恰好rows个对象，每个仅含必填`runs`数组，顺序为物理行号 |
 | `changes` | delta必填且checkpoint禁止；0..rows个对象，每个必填`row,runs`，row在本尺寸内且无重复；完整替换对应行，不是逐cell编辑 |

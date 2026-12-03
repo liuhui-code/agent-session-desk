@@ -14,6 +14,11 @@ type ViewScope struct {
 }
 
 type ViewColor uint32
+
+// CursorShapeUnset preserves the native "no child DECSCUSR observed" state.
+// It must not emit a cursor override that replaces the host's chosen default.
+const CursorShapeUnset uint8 = 255
+
 type ViewRun struct {
 	Text, Link                             string
 	Foreground, Background, UnderlineColor ViewColor

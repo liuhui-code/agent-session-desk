@@ -1,6 +1,27 @@
 use super::*;
 
 #[test]
+fn completed_capture_transfers_its_payload_lease_without_a_second_full_buffer() {
+    use std::sync::atomic::Ordering;
+    let pool = crate::transport_memory::global();
+    let before = pool.used.load(Ordering::Acquire);
+    let mut capture = CaptureText::new();
+    capture.push_str(&"x".repeat(65536));
+    let capture = capture.finish().unwrap();
+    let used = pool.used.load(Ordering::Acquire);
+    let held = pool
+        .take(crate::transport_memory::LIMIT - used - 1024)
+        .unwrap();
+    let shared = capture
+        .into_shared()
+        .expect("moving encoded bytes required a second payload allocation");
+    assert_eq!(shared.len(), 65536);
+    assert!(shared.charged_bytes() <= used - before + 1024);
+    drop((held, shared));
+    assert_eq!(pool.used.load(Ordering::Acquire), before);
+}
+
+#[test]
 fn capture_refuses_before_growing_past_limit_and_never_publishes_its_prefix() {
     let pool = Pool::new(2048);
     let mut text = CaptureText::in_pool(pool.clone(), 16);

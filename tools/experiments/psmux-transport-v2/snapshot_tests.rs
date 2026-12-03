@@ -1,6 +1,50 @@
 use super::*;
 
 #[test]
+fn retained_rows_and_capture_metadata_cannot_each_claim_a_full_owner_limit() {
+    use std::sync::atomic::Ordering;
+    let pool = crate::transport_memory::global();
+    let before = pool.used.load(Ordering::Acquire);
+    let mut cells = Snapshot::blank_v2(3, 20).unwrap();
+    let payload = "x".repeat(crate::snapshot_memory::LIMIT - 128);
+    // This would fit a second independent 8 MiB metadata budget. Native
+    // capture must charge against its already-retained rows instead.
+    assert!(cells.metadata_budget().unwrap().text(&payload).is_err());
+    drop(cells);
+    assert_eq!(pool.used.load(Ordering::Acquire), before);
+}
+
+#[test]
+fn v2_capture_keeps_explicit_identity_but_bounds_repeated_link_storage_before_copy() {
+    let mut parser = vt100::Parser::new(24, 120, 0);
+    let link = format!("file:///{}", "a".repeat(4088));
+    assert_eq!(link.len(), 4096);
+    parser.process(format!("\x1b]8;;{link}\x07").as_bytes());
+    for row in 0..24 {
+        parser.process(format!("\x1b[{};1H", row + 1).as_bytes());
+        for c in 0..120 {
+            parser.process(if c % 2 == 0 {
+                b"\x1b[31mx"
+            } else {
+                b"\x1b[32mx"
+            });
+        }
+    }
+    let captured = Snapshot::capture_v2(parser.screen(), 24, 120)
+        .expect("v2 duplicated the entire URI graph before applying link budget");
+    assert!(captured.content.is_empty());
+    let mut retained = 0;
+    for row in &captured.rows_v2 {
+        for run in &row.runs {
+            let target = run.link.as_deref().expect("explicit identity lost");
+            retained += target.len();
+        }
+    }
+    assert_eq!(retained, 65536);
+    assert_eq!(captured.rows_v2[0].runs[16].link.as_deref(), Some(""));
+}
+
+#[test]
 fn a_snapshot_cannot_allocate_outside_an_exhausted_shared_transport_pool() {
     let mut parser = vt100::Parser::new(3, 12, 0);
     parser.process(b"\x1b[31mowned\x1b[0m screen");

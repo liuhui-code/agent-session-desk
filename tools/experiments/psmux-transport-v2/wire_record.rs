@@ -202,24 +202,58 @@ fn write_part(w: &mut impl Write, data: &[u8], phase: &'static str) -> Result<()
 }
 
 pub fn write_record(w: &mut impl Write, record: &Record) -> Result<(), Error> {
-    validate(
+    write_payload(
+        w,
         record.kind,
         record.flags,
         record.id,
         record.offset,
         record.total,
-        record.data.len(),
-    )?;
+        &record.data,
+    )
+}
+fn write_payload(
+    w: &mut impl Write,
+    kind: Kind,
+    flags: u16,
+    id: u64,
+    offset: u32,
+    total: u32,
+    data: &[u8],
+) -> Result<(), Error> {
+    validate(kind, flags, id, offset, total, data.len())?;
     let mut header = [0; HEADER_BYTES];
-    header[..4].copy_from_slice(&((HEADER_BYTES + record.data.len()) as u32).to_be_bytes());
+    header[..4].copy_from_slice(&((HEADER_BYTES + data.len()) as u32).to_be_bytes());
     header[4] = 2;
-    header[5] = record.kind as u8;
-    header[6..8].copy_from_slice(&record.flags.to_be_bytes());
-    header[8..16].copy_from_slice(&record.id.to_be_bytes());
-    header[16..20].copy_from_slice(&record.offset.to_be_bytes());
-    header[20..24].copy_from_slice(&record.total.to_be_bytes());
+    header[5] = kind as u8;
+    header[6..8].copy_from_slice(&flags.to_be_bytes());
+    header[8..16].copy_from_slice(&id.to_be_bytes());
+    header[16..20].copy_from_slice(&offset.to_be_bytes());
+    header[20..24].copy_from_slice(&total.to_be_bytes());
     write_part(w, &header, "header-write")?;
-    write_part(w, &record.data, "body-write")
+    write_part(w, data, "body-write")
+}
+
+pub fn write_message(w: &mut impl Write, kind: Kind, id: u64, data: &[u8]) -> Result<(), Error> {
+    if id == 0 || data.is_empty() || data.len() > kind.limit() {
+        return Err(Error::new("message", "message-limit", data.len(), 0));
+    }
+    let mut offset = 0;
+    while offset < data.len() {
+        let end = (offset + MAX_RECORD - HEADER_BYTES).min(data.len());
+        let flags = if offset == 0 { FIRST } else { 0 } | if end == data.len() { LAST } else { 0 };
+        write_payload(
+            w,
+            kind,
+            flags,
+            id,
+            offset as u32,
+            data.len() as u32,
+            &data[offset..end],
+        )?;
+        offset = end;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

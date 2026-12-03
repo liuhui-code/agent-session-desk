@@ -1,4 +1,52 @@
 use super::*;
+
+#[test]
+fn oversized_complete_message_writes_no_header_or_prefix() {
+    let mut sink = Vec::new();
+    let error = write_message(&mut sink, Kind::View, 1, &vec![b'x'; MAX_VIEW + 1]).unwrap_err();
+    assert_eq!(error.reason, "message-limit");
+    assert!(sink.is_empty());
+}
+
+#[test]
+fn complete_message_writes_borrow_original_payload_across_fragments() {
+    let data = vec![b'x'; 100000];
+    let start = data.as_ptr() as usize;
+    let end = start + data.len();
+    struct Sink {
+        start: usize,
+        end: usize,
+        bodies: usize,
+        headers: usize,
+    }
+    impl std::io::Write for Sink {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            let p = bytes.as_ptr() as usize;
+            if bytes.len() == HEADER_BYTES {
+                self.headers += 1
+            } else {
+                assert!(
+                    p >= self.start && p + bytes.len() <= self.end,
+                    "record body copied outside original payload"
+                );
+                self.bodies += bytes.len()
+            };
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut sink = Sink {
+        start,
+        end,
+        bodies: 0,
+        headers: 0,
+    };
+    write_message(&mut sink, Kind::View, 1, &data).unwrap();
+    assert_eq!(sink.bodies, data.len());
+    assert_eq!(sink.headers, 2);
+}
 use std::io::{self, Cursor, Read, Write};
 
 #[test]

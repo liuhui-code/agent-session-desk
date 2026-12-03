@@ -8,7 +8,7 @@ import subprocess
 
 MODULES = ("reply_flow", "reply_payload", "view_work", "compact_view",
            "transport_memory", "capture_text", "snapshot", "snapshot_memory", "frame_json", "frame_text",
-           "view_slot", "reply_line")
+           "view_slot", "reply_line", "wire_record", "transport_view")
 
 
 def main():
@@ -25,7 +25,8 @@ def main():
     files += [source / "src" / name for name in (
         "reply_flow_tests.rs", "reply_payload_tests.rs", "view_work_tests.rs",
         "transport_memory_unit.rs", "capture_text_tests.rs", "snapshot_tests.rs", "snapshot_memory_tests.rs", "frame_json_tests.rs", "frame_text_tests.rs",
-        "view_slot_tests.rs", "reply_line_tests.rs")]
+        "view_slot_tests.rs", "reply_line_tests.rs", "wire_record_tests.rs",
+        "transport_view_json.rs", "transport_view_validate.rs", "transport_view_tests.rs")]
     fingerprints = {p.relative_to(source).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in files}
     output.mkdir(parents=True)

@@ -4,6 +4,8 @@
 
 [能力／绑定合同](TERMINAL_TRANSPORT_BINDING.md)新增严格capability、bind／bound schema、首屏状态核心和独立Go只读查询API；真实旧后端回退及共享几何已隔离验证。默认Dial未调用新API，实际PERSISTENT v2、认证runtime bind、input/event/credit／健康仍未接入，不能因App依赖图含wirev2就称默认启用。
 
+[真实pane生成候选](testing/results/2026-12-04-terminal-native-checkpoint-producer.md)后续通过显式环境开关的隔离one-shot探针连接AppState／native VT／copy、bounded encoder、物理View与Go typed。保留native cursor-shape未设置值255，行／metadata共用8MiB owner，完整长度确认后才写首片；fixture epochs不是runtime身份，不公布基础v2能力或改变默认Dial。
+
 ## 完成的层与调用边界
 
 Go [wirev2](../internal/terminal/wirev2/) 和 Rust [wire_record](../tools/experiments/psmux-transport-v2/wire_record.rs)／[wire_message](../tools/experiments/psmux-transport-v2/wire_message.rs) 独立实现相同信封。`ReadRecord`／`read_record` 只接收完整物理记录，`Decoder` 在固定槽内组装完整逻辑消息；未完成消息不发布。codec 本身不授予 pane 输入权限、不处理剪贴板、不推断 Agent 状态。

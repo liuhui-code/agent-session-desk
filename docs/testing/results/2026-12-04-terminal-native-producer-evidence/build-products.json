@@ -1,0 +1,30 @@
+{
+  "native_psmux": {
+    "path": "/private/tmp/asd-v2-producer-20261204/backend-target/debug/psmux",
+    "bytes": 23428528,
+    "sha256": "1bd23cdd44e6616d727b4928fdeef7780b8c9ac1c419643f19c12eacf0c6bdcb"
+  },
+  "windows_psmux": {
+    "path": "/private/tmp/asd-transport-20261204/cargo-target/x86_64-pc-windows-msvc/release/psmux.exe",
+    "bytes": 9641984,
+    "sha256": "6cefd212f0516fef8f95b086de4360a461c2f231f1d3dd9ee7c5c1b283a4ba5b"
+  },
+  "windows_go": {
+    "path": "/private/tmp/asd-v2-producer-20261204/asd-windows.exe",
+    "bytes": 27094528,
+    "sha256": "4ac655cee708dda41a91445dd6c2b62cccf94be02b0f72584daf5e3de718585d"
+  },
+  "wire_peer": {
+    "path": "/private/tmp/asd-v2-producer-20261204/wire-peer",
+    "bytes": 523744,
+    "sha256": "b20509955ee13969b736afaf524de882b6beabd11bad627fe6cc38585d8a4ef7"
+  },
+  "view_peer": {
+    "path": "/private/tmp/asd-v2-producer-20261204/view-peer",
+    "bytes": 504520,
+    "sha256": "4e6e297ec137fd88a98639dd765068faf7a4126799d308c2121125e551bfde9a"
+  },
+  "windows_executed": false,
+  "windows_psmux_source": "final-owner-source/source-manifest.json",
+  "runtime_profile_changed": false
+}

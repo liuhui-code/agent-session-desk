@@ -1,6 +1,6 @@
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -4,6 +4,17 @@
+@@ -4,6 +4,23 @@
 
  mod types;
  mod compact_view;
@@ -13,12 +13,18 @@
 +mod frame_text;
 +mod frame_json;
 +mod snapshot;
++mod transport_view;
++mod transport_capture;
++mod transport_capture_meta;
++mod transport_capture_probe;
++mod wire_record;
++
 +mod snapshot_memory;
 +mod reply_line;
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5425,10 @@
+@@ -5414,6 +5431,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -31,6 +37,15 @@
              }
 --- a/src/layout.rs
 +++ b/src/layout.rs
+@@ -292,7 +292,7 @@
+ /// frozen after copy mode exits or focus moves.  Returns via
+ /// `app.copy_scroll_offset` the (possibly auto-bumped) parser offset so
+ /// selection math and the client-side scroll indicator stay consistent.
+-fn sync_copy_freeze(app: &mut AppState, in_copy_mode: bool) {
++pub(crate) fn sync_copy_freeze(app: &mut AppState, in_copy_mode: bool) {
+     // Remember the endpoint of this frame for the RAW mouse release, which has
+     // no client that can say what it painted: a motion reported together with
+     // the release — a slip as the button comes up, a phone's coarse last
 @@ -411,7 +411,7 @@
                  if p.squelch_until.is_some() {
                      // Check if the sentinel has arrived in the parser.
@@ -340,7 +355,15 @@
  /// Apply a named layout to the current window.
 --- a/src/types.rs
 +++ b/src/types.rs
-@@ -3171,7 +3171,7 @@
+@@ -3049,6 +3049,7 @@
+ }
+
+ pub enum CtrlReq {
++    TransportCapture(crate::transport_capture_probe::Request),
+     /// A pane parser thread published new screen state.
+     ///
+     /// Carries nothing: the data itself travels through `PTY_DATA_READY` and
+@@ -3171,7 +3172,7 @@
      ClientAttach(u64, Option<u32>),
      ClientDetach(u64),
      DumpLayout(mpsc::Sender<String>),
@@ -349,7 +372,7 @@
      SendText(String),
      SendKey(String),
      SendPaste(String),
-@@ -4313,20 +4313,18 @@
+@@ -4313,20 +4314,18 @@
              }
          });
      }
@@ -374,7 +397,7 @@
  /// `push_frame`) locks, replaces, unlocks. The consumer (writer thread)
  /// locks, takes, unlocks, then writes to TCP *outside* the lock. Neither
  /// side ever holds the lock across blocking I/O, so a slow client cannot
-@@ -4345,7 +4343,7 @@
+@@ -4345,7 +4344,7 @@
  ///     `AtomicPtr<String>` would require `unsafe` ownership management.
  ///     `arc-swap` would be lock-free but adds a third-party dependency
  ///     for a path that is not measured-hot.
@@ -383,7 +406,7 @@
 
  /// What can wake a persistent connection's writer thread.
  ///
-@@ -4360,13 +4358,7 @@
+@@ -4360,13 +4359,7 @@
  /// writer putting the frame on the socket (`t`): 3.20ms median before (n=3,
  /// because before this change almost nothing took the push path at all),
  /// 0.068ms median after (n=49).
@@ -398,7 +421,7 @@
 
  static FRAME_PUSH_SLOTS: std::sync::Mutex<Vec<(u64, FrameSlot, mpsc::Sender<WriterWake>)>> =
      std::sync::Mutex::new(Vec::new());
-@@ -4376,39 +4368,34 @@
+@@ -4376,39 +4369,34 @@
  /// `poke` is the writer's own wake channel, used to tell it a frame landed.
  /// Returns the slot Arc for the writer thread to consume from.
  pub fn register_frame_channel(client_id: u64, poke: mpsc::Sender<WriterWake>) -> FrameSlot {
@@ -452,7 +475,7 @@
              }
          });
      }
-@@ -4423,9 +4410,12 @@
+@@ -4423,9 +4411,12 @@
  /// on exit so the server stops pushing to dead slots and has_frame_receivers()
  /// returns false when no live clients remain.
  pub fn deregister_frame_channel(client_id: u64) {
@@ -638,7 +661,7 @@
  let mut global_target_win: Option<usize> = None;
  let mut global_target_win_is_id = false;
  let mut global_target_win_name: Option<String> = None;
-@@ -1247,6 +1254,29 @@
+@@ -1247,6 +1254,30 @@
      return;
  }
 
@@ -650,6 +673,7 @@
 +    }
 +} else { None };
 +
++if crate::transport_capture_probe::serve(line.trim(), write_stream.socket(), &tx, reply_pool.clone()) { return; }
 +if line.trim() == "ASD-MEMORY-WORK ; display-message -p ASD-MEMORY-UNSUPPORTED" {
 +    let _ = writeln!(write_stream, "{} {} {}", crate::transport_memory::stats(), crate::capture_text::stats(), crate::snapshot_memory::stats());
 +    let _ = write_stream.flush();
@@ -668,7 +692,7 @@
  // Read-only capability query has no frame slot, attach, resize or terminal input.
  if line.trim() == "ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED" {
      let _ = writeln!(write_stream, "{}", crate::compact_view::CAPABILITIES);
-@@ -1254,13 +1284,23 @@
+@@ -1254,13 +1285,23 @@
      return;
  }
  let compact_view = line.trim() == "PERSISTENT ASD-VIEW-1";
@@ -693,7 +717,7 @@
      persistent = true;
      // Enable TCP_NODELAY for low-latency persistent connections
      let _ = r.get_ref().set_nodelay(true);
-@@ -1277,7 +1317,10 @@
+@@ -1277,7 +1318,10 @@
      // waiting for dump-state responses.  The read loop sends oneshot
      // receivers here; the writer thread waits for each response and
      // writes it to TCP in order.
@@ -705,7 +729,7 @@
      clear_inherit(&ws_bg);
      // Prevent the writer from blocking indefinitely when the client's TCP
      // receive buffer fills up (e.g. during a slow render). Without a write
-@@ -1288,9 +1331,15 @@
+@@ -1288,9 +1332,15 @@
 
      let view_registration = crate::compact_view::register(client_id, compact_view);
      // Register a frame slot for server-pushed frames (event-driven rendering).
@@ -723,7 +747,7 @@
 
      // Register a directive channel for queued directives (e.g. SWITCH).
      // Directives use a separate mpsc channel so they are never affected
-@@ -1308,11 +1357,21 @@
+@@ -1308,11 +1358,21 @@
      // reconnects, which is far better than hanging with no shutdown signal.
      let ws_shutdown = match write_stream.socket().try_clone() {
          Ok(s) => s,
@@ -746,7 +770,7 @@
          // Deregister the frame channel and shut down the TCP connection when
          // this thread exits for any reason (write timeout, resp_rx disconnect,
          // etc.). The shutdown causes the client's reader thread to see EOF,
-@@ -1338,17 +1397,24 @@
+@@ -1338,17 +1398,24 @@
          }
          let _guard = Guard { client_id, shutdown: ws_shutdown, tx: tx_writer };
          let _view_registration = view_registration;
@@ -774,7 +798,7 @@
              }
              // 1. Drain pending command responses.
              //
-@@ -1360,46 +1426,41 @@
+@@ -1360,46 +1427,41 @@
              // dump-state RESPONSE through the arm above rather than through the
              // slot. 5ms stays: 1ms would cost five times the wakeups per
              // attached client to buy noise.
@@ -852,7 +876,7 @@
              }
          }
      });
-@@ -1919,6 +1980,10 @@
+@@ -1919,6 +1981,10 @@
  // The 10 ms read timeout above brings the loop back here to release it.
  let mut deferred_chains: Vec<(mpsc::Receiver<()>, Vec<String>)> = Vec::new();
  loop {
@@ -863,7 +887,7 @@
      if pending_chain.is_empty() && line.trim().is_empty() && !deferred_chains.is_empty() {
          if let Some(i) = deferred_chains.iter().position(|(done, _)| {
              matches!(done.try_recv(), Err(mpsc::TryRecvError::Disconnected))
-@@ -2468,17 +2533,44 @@
+@@ -2468,17 +2534,44 @@
          if !persistent && pending_chain.is_empty() { break; }
      }
      "dump-state" | "dump" => {
@@ -913,7 +937,7 @@
              }
              if !persistent && pending_chain.is_empty() { break; }
          }
-@@ -6701,10 +6793,18 @@
+@@ -6701,10 +6794,18 @@
              true
          }
          "dump-state" | "dump" => {
@@ -978,9 +1002,28 @@
          // Set when this iteration marked the state dirty only because a pty
          // batch is still PENDING in `PTY_DATA_READY`. See the request arm and
          // the end of iteration push.
-@@ -3616,6 +3619,9 @@
+@@ -2985,7 +2988,7 @@
+                 // This ensures ConPTY receives keystrokes before we serialize
+                 // the screen, reducing stale-frame responses.
+                 pending.sort_by_key(|r| match r {
+-                    CtrlReq::DumpState(..) => 1,
++                    CtrlReq::DumpState(..) | CtrlReq::TransportCapture(..) => 1,
+                     CtrlReq::DumpLayout(_) => 1,
+                     CtrlReq::WindowDump(..) => 1,
+                     _ => 0,
+@@ -3016,6 +3019,7 @@
+                     };
+                     let mutates_state = !matches!(&req,
+                         CtrlReq::DumpState(..)
++                        | CtrlReq::TransportCapture(..)
+                         | CtrlReq::SendText(_)
+                         | CtrlReq::SendKey(_)
+                         | CtrlReq::SendPaste(_)
+@@ -3615,7 +3619,11 @@
+                     let json = dump_layout_json(&mut app)?;
                      let _ = resp.send(json);
                  }
++                CtrlReq::TransportCapture(request) => { crate::transport_capture_probe::handle(&mut app, request); }
                  CtrlReq::DumpState(resp, allow_nc, dump_client_id) => {
 +                    // A disconnected view cannot keep pure capture requests
 +                    // building snapshots or draining one-shot notifications.
@@ -988,7 +1031,7 @@
                      // ── Activity / bell / silence detection ──
                      let alert_hooks = helpers::check_window_activity(&mut app);
                      for event in &alert_hooks {
-@@ -3732,7 +3738,7 @@
+@@ -3732,7 +3740,7 @@
                          meta_dirty,
                          bell_forward: app.bell_forward,
                          has_squelch,
@@ -997,7 +1040,7 @@
                          version_matches: cached_data_version == combined_data_version(&app),
                          seen_full_frame: dump_state_seen_full.contains(&dump_client_id),
                      }) {
-@@ -3753,9 +3759,22 @@
+@@ -3753,9 +3761,22 @@
                      }
                      let _t_layout = std::time::Instant::now();
                      let compact_view = crate::compact_view::has_compact();
@@ -1022,7 +1065,7 @@
                      } else { None };
                      let _layout_ms = _t_layout.elapsed().as_micros();
                      combined_buf.clear();
-@@ -3771,23 +3790,23 @@
+@@ -3771,23 +3792,23 @@
                      // synchronously (see format.rs) without anything to remember
                      // here.
                      let sf = helpers::expand_status_formats(&app, &cached_status_style);
@@ -1061,7 +1104,7 @@
                      let status_format_json = &sf.status_format_json;
                      let cursor_style_code = crate::rendering::configured_cursor_code();
                      // The blink on its own, for a `cursor-style` that names no
-@@ -3822,6 +3841,7 @@
+@@ -3822,6 +3843,7 @@
                          &mut combined_buf,
                          &sf.client_render_options,
                      ) {
@@ -1069,7 +1112,7 @@
                          if crate::debug_log::server_log_enabled() {
                              crate::debug_log::server_log(
                                  "render",
-@@ -3844,7 +3864,7 @@
+@@ -3844,7 +3866,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"clock_colour\":\"");
@@ -1078,7 +1121,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3853,11 +3873,11 @@
+@@ -3853,11 +3875,11 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"pane_border_status\":\"");
@@ -1092,7 +1135,7 @@
                                      combined_buf.push('"');
                                  }
                                  combined_buf.push('}');
-@@ -3869,7 +3889,7 @@
+@@ -3869,7 +3891,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"pane_border_lines\":\"");
@@ -1101,7 +1144,7 @@
                                  combined_buf.push('"');
                                  combined_buf.push('}');
                              }
-@@ -3885,7 +3905,7 @@
+@@ -3885,7 +3907,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"host_title\":\"");
@@ -1110,7 +1153,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3896,7 +3916,7 @@
+@@ -3896,7 +3918,7 @@
                              if let Some((s, v)) = helpers::active_pane_progress(&app) {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"host_progress\":\"");
@@ -1119,7 +1162,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3907,8 +3927,7 @@
+@@ -3907,8 +3929,7 @@
                              combined_buf.push('}');
                          }
                      }
@@ -1129,7 +1172,7 @@
                      // Ingest OSC 52 from pane child processes (e.g. Claude
                      // Code's `/copy`): paste buffer add plus staging for the
                      // dump-state injection below, which re-emits it as OSC 52
-@@ -3917,7 +3936,7 @@
+@@ -3917,7 +3938,7 @@
                      crate::server::helpers::drain_osc52(&mut app);
                      // Inject one-shot clipboard data for OSC 52 delivery to
                      // the client.  Only the *response* includes this field;
@@ -1138,7 +1181,7 @@
                      // re-trigger clipboard emission on the client.
                      if let Some(clip_text) = app.clipboard_osc52.take() {
                          let clip_b64 = base64_encode(&clip_text);
-@@ -3937,6 +3956,8 @@
+@@ -3937,6 +3958,8 @@
                              combined_buf.push_str(",\"bell\":true}");
                          }
                      }
@@ -1147,7 +1190,7 @@
                      cached_data_version = combined_data_version(&app);
                      state_dirty = false;
                      // Timing log: dump-state build time
-@@ -3961,15 +3982,16 @@
+@@ -3961,15 +3984,16 @@
                      // Without this, the DumpState handler clears state_dirty,
                      // and the bottom-of-loop push section never fires for frames
                      // already served to the requesting client.
@@ -1169,7 +1212,7 @@
                      }
                      dump_state_seen_full.insert(dump_client_id);
                  }
-@@ -8355,9 +8377,23 @@
+@@ -8355,9 +8379,23 @@
                  meta_dirty = false;
              }
              let compact_view = crate::compact_view::has_compact();
@@ -1195,7 +1238,7 @@
              } else { None };
              combined_buf.clear();
              // #372: style options must be format-expanded too (see persistent
-@@ -8367,23 +8403,23 @@
+@@ -8367,23 +8405,23 @@
              // carry its own copy of the list WITHOUT the async guard, which is
              // what made every keystroke wait on a status-bar #() spawn.
              let sf = helpers::expand_status_formats(&app, &cached_status_style);
@@ -1234,7 +1277,7 @@
              let status_format_json = &sf.status_format_json;
              let cursor_style_code = crate::rendering::configured_cursor_code();
              // The blink on its own, for a `cursor-style` that names no shape.
-@@ -8416,7 +8452,8 @@
+@@ -8416,7 +8454,8 @@
                  &mut combined_buf,
                  &sf.client_render_options,
              ) {
@@ -1244,7 +1287,7 @@
                      crate::debug_log::server_log(
                          "render",
                          &format!("client render options omitted: {e}"),
-@@ -8435,7 +8472,7 @@
+@@ -8435,7 +8474,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"clock_colour\":\"");
@@ -1253,7 +1296,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8444,11 +8481,11 @@
+@@ -8444,11 +8483,11 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_status\":\"");
@@ -1267,7 +1310,7 @@
                              combined_buf.push('"');
                          }
                          combined_buf.push('}');
-@@ -8460,7 +8497,7 @@
+@@ -8460,7 +8499,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_lines\":\"");
@@ -1276,7 +1319,7 @@
                          combined_buf.push('"');
                          combined_buf.push('}');
                      }
-@@ -8475,7 +8512,7 @@
+@@ -8475,7 +8514,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_title\":\"");
@@ -1285,7 +1328,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8484,7 +8521,7 @@
+@@ -8484,7 +8523,7 @@
                      if let Some((s, v)) = helpers::active_pane_progress(&app) {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_progress\":\"");
@@ -1294,7 +1337,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8509,9 +8546,8 @@
+@@ -8509,9 +8548,8 @@
                      combined_buf.push_str("\"}");
                  }
              }
@@ -1306,7 +1349,7 @@
              if app.bell_forward {
                  app.bell_forward = false;
                  if combined_buf.ends_with('}') {
-@@ -8519,10 +8555,12 @@
+@@ -8519,10 +8557,12 @@
                      combined_buf.push_str(",\"bell\":true}");
                  }
              }

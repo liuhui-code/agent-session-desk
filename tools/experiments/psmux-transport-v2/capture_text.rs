@@ -135,6 +135,12 @@ impl CaptureText {
             Ok(self)
         }
     }
+    pub fn into_shared(self) -> io::Result<crate::transport_memory::SharedText> {
+        let value = self.finish()?;
+        let Buffer { text, _leases } = value.buffer;
+        crate::transport_memory::adopt(&value.pool, text, _leases)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::OutOfMemory, CaptureLimit))
+    }
 }
 impl Deref for CaptureText {
     type Target = str;

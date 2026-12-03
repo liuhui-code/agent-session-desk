@@ -1,0 +1,97 @@
+{
+  "baseline": "698f12b",
+  "scope": "ADR-0097 B native checkpoint producer candidate; no actual v2 endpoint/default activation",
+  "go_all": {
+    "exit_code": 0,
+    "test_actions": {
+      "run": 2610,
+      "output": 5342,
+      "pass": 2608,
+      "skip": 2
+    },
+    "package_pass": 23,
+    "test_skips": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ],
+    "packages_without_tests": [
+      "github.com/liuhui-code/agent-session-desk/cmd/asd",
+      "github.com/liuhui-code/agent-session-desk/cmd/asd-launch",
+      "github.com/liuhui-code/agent-session-desk/cmd/asd-pet",
+      "github.com/liuhui-code/agent-session-desk/internal/hotkey"
+    ],
+    "failures": []
+  },
+  "go_race": {
+    "exit_code": 0,
+    "test_actions": {
+      "run": 2610,
+      "output": 5342,
+      "pass": 2608,
+      "skip": 2
+    },
+    "package_pass": 23,
+    "test_skips": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ],
+    "packages_without_tests": [
+      "github.com/liuhui-code/agent-session-desk/cmd/asd",
+      "github.com/liuhui-code/agent-session-desk/cmd/asd-launch",
+      "github.com/liuhui-code/agent-session-desk/cmd/asd-pet",
+      "github.com/liuhui-code/agent-session-desk/internal/hotkey"
+    ],
+    "failures": []
+  },
+  "prepared_memory_harness": {
+    "exit_code": 0,
+    "passed": 57,
+    "failed": 0,
+    "windows_executed": false
+  },
+  "go_vet": {
+    "passed": true,
+    "diagnostics_bytes": 0
+  },
+  "go_mod_verify": {
+    "passed": true
+  },
+  "native_backend_build": {
+    "exit_code": 0,
+    "source": "final-owner-source/source-manifest.json"
+  },
+  "windows_backend_cross_build": {
+    "exit_code": 0,
+    "source": "final-owner-source/source-manifest.json",
+    "windows_executed": false
+  },
+  "windows_go_cross_build": {
+    "exit_code": 0,
+    "windows_executed": false
+  },
+  "source_limits": {
+    "passed": true,
+    "product_physical_lines_max": 500,
+    "owned_rust_max": 271
+  },
+  "catalog": {
+    "cases": 339,
+    "product_tests_executed_by_catalog": 0
+  },
+  "source_fingerprints_unchanged": 809,
+  "not_achieved": [
+    "actual authenticated v2 endpoint",
+    "input/event/control schemas and native receipts",
+    "event/credit/fairness/health",
+    "row delta/checkpoint runtime",
+    "complete shared resource accounting",
+    "Windows native/UI/8h idle/complete runtime bundle and rollback"
+  ],
+  "raw_user_terminal_data": false,
+  "pushed_or_published": false,
+  "documentation": {
+    "relative_links_checked": 972,
+    "missing": 0,
+    "diff_check_passed": true
+  }
+}

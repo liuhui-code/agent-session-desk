@@ -14,6 +14,29 @@ import (
 func viewScope() wirev2.ViewScope {
 	return wirev2.ViewScope{Binding: [16]byte{1}, BackendEpoch: [16]byte{2}, PaneEpoch: [16]byte{3}, Session: "owned", PaneID: 0}
 }
+
+func TestTypedViewPreservesNativeUnsetCursorWithoutOverridingHost(t *testing.T) {
+	for _, shape := range []int{0, 1, 2, 3, 4, 5, 6, 255} {
+		budget := new(wirev2.ViewBudget)
+		v, err := wirev2.DecodeView(editView(smallView(), "cursor_shape", shape), viewScope(), budget)
+		if err != nil {
+			t.Fatalf("valid native cursor shape %d rejected: %v", shape, err)
+		}
+		if int(v.Header().Cursor.Shape) != shape {
+			t.Fatal("native unset cursor normalized into an override")
+		}
+		v.Release()
+		if budget.Used() != 0 {
+			t.Fatal("cursor owner retained")
+		}
+	}
+	for _, shape := range []int{7, 254, 256} {
+		budget := new(wirev2.ViewBudget)
+		if v, err := wirev2.DecodeView(editView(smallView(), "cursor_shape", shape), viewScope(), budget); err == nil || v != nil || budget.Used() != 0 {
+			t.Fatal("unknown cursor shape accepted")
+		}
+	}
+}
 func viewJSON(rows, cols int, collection string) []byte {
 	s := viewScope()
 	return []byte(fmt.Sprintf(`{"schema":1,"type":"checkpoint","binding":"%x","backend_epoch":"%x","pane_epoch":"%x","session_name":"owned","pane_id":0,"view_epoch":1,"seq":1,"base_seq":0,"cols":%d,"rows":%d,"cursor_row":0,"cursor_col":0,"hide_cursor":false,"cursor_shape":0,"alternate_screen":false,"wants_mouse":false,"copy_mode":false,"scroll_offset":0,"rows_v2":%s}`, s.Binding, s.BackendEpoch, s.PaneEpoch, cols, rows, collection))

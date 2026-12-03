@@ -77,7 +77,11 @@ flowchart LR
 
 [view schema 1](../TERMINAL_TRANSPORT_VIEW.md)固定checkpoint／delta的完整元数据、匹配已认证binding／backend／pane身份及目标、Row/Run／复制／链接语义。Go接收候选采用固定span预检、flat run数组和packed颜色；先按目标ABI结构大小、wire字符串、双份转义arena及新旧owner总保留量取得8MiB额度，再分配，不以通用DOM粗报价替代实际布局。仅Sizeof计量，无unsafe内存别名；显式引用保留至最后使用后归还。2MiB编码、深度／集合及原输入／删除合同不放宽。
 
-原密集表示的RED在完整schema模型仍成立，typed路径已本地GREEN；阶段B实际端点、Rust生产编码／兼容、其他消息schema／credit和阶段C状态应用仍未完成，不能仅凭此公布能力。运行、容量及合成Rust分片证据沿[typed报告](../testing/results/2026-12-04-terminal-typed-views.md)，Windows结果独立保留。
+原密集表示的RED在完整schema模型仍成立，typed路径已本地GREEN；阶段B实际端点及完整生产集成／兼容、其他消息schema／credit和阶段C状态应用仍未完成，不能仅凭此公布能力。运行、容量及合成Rust分片证据沿[typed报告](../testing/results/2026-12-04-terminal-typed-views.md)，Windows结果独立保留。
+
+后续真实pane接入明确两项生成合同：`cursor_shape=255`保留固定psmux `CURSOR_SHAPE_UNSET`（尚无子程序DECSCUSR），不改为显式default=0，也不放开7..254；视图schema及跨语言拒绝／保留测试同步。直接从同一native VT／copy捕获rows、模式和装饰，行与metadata共用单owner8MiB租约，metadata先于承载租约的Snapshot析构；精确计完逻辑长度后才分配／写首片，完成buffer转移到共享队列owner而不再复制整帧。OSC8超额／无效元数据保留“明确链接但目标为空”，不回退猜显示文字。
+
+该producer只通过显式进程环境开关的隔离诊断桥验证，公开fixture epochs不构成真实绑定或输入授权；默认不广播v2、不注册PERSISTENT v2服务，不把该桥当作阶段B端点完成。native AppState／Rust wire／Go typed的实际证据及仍缺少的input/event/credit/health见[生成链报告](../testing/results/2026-12-04-terminal-native-checkpoint-producer.md)。
 
 ### 2.4 故障域与端到端完成条件
 
