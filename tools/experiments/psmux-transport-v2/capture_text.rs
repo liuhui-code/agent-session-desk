@@ -48,6 +48,23 @@ impl CaptureText {
             failed: false,
         }
     }
+    pub fn clear(&mut self) {
+        self.buffer.text.clear();
+        self.failed = false;
+    }
+    pub fn release(&mut self) {
+        *self = Self::in_pool(Arc::clone(&self.pool), self.limit);
+    }
+    pub fn pop(&mut self) -> Option<char> {
+        if self.failed {
+            None
+        } else {
+            self.buffer.text.pop()
+        }
+    }
+    pub fn remaining(&self) -> usize {
+        self.limit.saturating_sub(self.len())
+    }
     pub fn failed(&self) -> bool {
         self.failed
     }

@@ -1,6 +1,6 @@
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -4,6 +4,14 @@
+@@ -4,6 +4,16 @@
 
  mod types;
  mod compact_view;
@@ -9,13 +9,15 @@
 +mod reply_payload;
 +mod transport_memory;
 +mod capture_text;
++mod frame_text;
++mod frame_json;
 +mod snapshot;
 +mod snapshot_memory;
 +mod reply_line;
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5422,10 @@
+@@ -5414,6 +5424,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -854,7 +856,49 @@
          }
 --- a/src/server/mod.rs
 +++ b/src/server/mod.rs
-@@ -3616,6 +3616,9 @@
+@@ -22,7 +22,7 @@
+     find_window_index_by_id, focus_pane_by_id, focus_pane_by_index, get_active_pane_id,
+     get_split_mut, path_exists};
+
+-use helpers::{collect_pane_paths_server, serialize_bindings_json, json_escape_string,
++use helpers::{collect_pane_paths_server, serialize_bindings_json,
+     list_windows_json_with_tabs, combined_data_version, TMUX_COMMANDS};
+ use options::{get_option_value, render_window_options, apply_set_option};
+
+@@ -2458,10 +2458,10 @@
+     }
+     crate::startup_trace::mark("srv.loop");
+     let mut state_dirty = true;
+-    let mut cached_dump_state = String::new();
++    let mut have_cached_dump_state = false;
+     let mut cached_data_version: u64 = 0;
+-    // Issue #7 batch D: the "NC" (no-change) fast path below is a *global*
+-    // cache shared by every connection. A brand-new persistent connection
++    // Issue #7 batch D: NC tracks the last complete source version globally;
++    // it never needs an unused duplicate of the serialized screen. A brand-new persistent connection
+     // (e.g. a monitoring/test TCP client) that dials in *after* a real
+     // attached TUI client has already gone idle would otherwise receive
+     // "NC" as its very first-ever dump-state response — meaningless to a
+@@ -2484,7 +2484,7 @@
+     let mut cached_status_style = String::new();
+     let mut cached_bindings_json = String::from("[]");
+     // Reusable buffer for building the combined JSON envelope.
+-    let mut combined_buf = String::with_capacity(32768);
++    let mut combined_buf = crate::capture_text::CaptureText::new();
+
+
+     // Track when we recently sent keystrokes to the PTY.  While waiting
+@@ -2560,6 +2560,9 @@
+     // The standby spawn the boot hold owes, and since when (see the release).
+     let mut standby_owed_at: Option<Instant> = None;
+     loop {
++        // Scratch capacity is reusable only while views exist. It is not a
++        // history/checkpoint cache; one-shot work also releases it next tick.
++        if !crate::types::has_frame_receivers() { combined_buf.release(); }
+         // Set when this iteration marked the state dirty only because a pty
+         // batch is still PENDING in `PTY_DATA_READY`. See the request arm and
+         // the end of iteration push.
+@@ -3616,6 +3619,9 @@
                      let _ = resp.send(json);
                  }
                  CtrlReq::DumpState(resp, allow_nc, dump_client_id) => {
@@ -864,7 +908,16 @@
                      // ── Activity / bell / silence detection ──
                      let alert_hooks = helpers::check_window_activity(&mut app);
                      for event in &alert_hooks {
-@@ -3753,9 +3756,21 @@
+@@ -3732,7 +3738,7 @@
+                         meta_dirty,
+                         bell_forward: app.bell_forward,
+                         has_squelch,
+-                        have_cached_frame: !cached_dump_state.is_empty(),
++                        have_cached_frame: have_cached_dump_state,
+                         version_matches: cached_data_version == combined_data_version(&app),
+                         seen_full_frame: dump_state_seen_full.contains(&dump_client_id),
+                     }) {
+@@ -3753,9 +3759,22 @@
                      }
                      let _t_layout = std::time::Instant::now();
                      let compact_view = crate::compact_view::has_compact();
@@ -872,6 +925,7 @@
 +                    let layout_json = match crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view) {
 +                        Ok(value) => value,
 +                        Err(error) if crate::capture_text::is_limit(&error) => {
++                            combined_buf.release();
 +                            let _ = resp.send_shared(crate::transport_memory::resource_error());
 +                            continue;
 +                        }
@@ -888,9 +942,140 @@
                      } else { None };
                      let _layout_ms = _t_layout.elapsed().as_micros();
                      combined_buf.clear();
-@@ -3965,11 +3980,12 @@
+@@ -3771,23 +3790,23 @@
+                     // synchronously (see format.rs) without anything to remember
+                     // here.
+                     let sf = helpers::expand_status_formats(&app, &cached_status_style);
+-                    let ss_escaped = json_escape_string(&sf.status_style);
+-                    let sl_expanded = json_escape_string(&sf.status_left);
+-                    let sr_expanded = json_escape_string(&sf.status_right);
+-                    let pbs_escaped = json_escape_string(&sf.pane_border_style);
+-                    let pabs_escaped = json_escape_string(&sf.pane_active_border_style);
+-                    let pbhs_escaped = json_escape_string(&sf.pane_border_hover_style);
+-                    let wsf_escaped = json_escape_string(&app.window_status_format);
+-                    let wscf_escaped = json_escape_string(&app.window_status_current_format);
+-                    let wss_escaped = json_escape_string(&sf.window_status_separator);
+-                    let ws_style_escaped = json_escape_string(&sf.window_status_style);
+-                    let wsc_style_escaped = json_escape_string(&sf.window_status_current_style);
+-                    let mode_style_escaped = json_escape_string(&sf.mode_style);
++                    let ss_escaped = crate::frame_text::Escaped(&sf.status_style);
++                    let sl_expanded = crate::frame_text::Escaped(&sf.status_left);
++                    let sr_expanded = crate::frame_text::Escaped(&sf.status_right);
++                    let pbs_escaped = crate::frame_text::Escaped(&sf.pane_border_style);
++                    let pabs_escaped = crate::frame_text::Escaped(&sf.pane_active_border_style);
++                    let pbhs_escaped = crate::frame_text::Escaped(&sf.pane_border_hover_style);
++                    let wsf_escaped = crate::frame_text::Escaped(&app.window_status_format);
++                    let wscf_escaped = crate::frame_text::Escaped(&app.window_status_current_format);
++                    let wss_escaped = crate::frame_text::Escaped(&sf.window_status_separator);
++                    let ws_style_escaped = crate::frame_text::Escaped(&sf.window_status_style);
++                    let wsc_style_escaped = crate::frame_text::Escaped(&sf.window_status_current_style);
++                    let mode_style_escaped = crate::frame_text::Escaped(&sf.mode_style);
+                     // #372: message-style was never sent to the client (it
+                     // hard-coded bg=yellow,fg=black). Send it, format-expanded.
+-                    let message_style_escaped = json_escape_string(&sf.message_style);
+-                    let status_position_escaped = json_escape_string(&app.status_position);
+-                    let status_justify_escaped = json_escape_string(&app.status_justify);
++                    let message_style_escaped = crate::frame_text::Escaped(&sf.message_style);
++                    let status_position_escaped = crate::frame_text::Escaped(&app.status_position);
++                    let status_justify_escaped = crate::frame_text::Escaped(&app.status_justify);
+                     let status_format_json = &sf.status_format_json;
+                     let cursor_style_code = crate::rendering::configured_cursor_code();
+                     // The blink on its own, for a `cursor-style` that names no
+@@ -3822,6 +3841,7 @@
+                         &mut combined_buf,
+                         &sf.client_render_options,
+                     ) {
++                        if crate::capture_text::is_limit(&e) { combined_buf.reject_resource(); }
+                         if crate::debug_log::server_log_enabled() {
+                             crate::debug_log::server_log(
+                                 "render",
+@@ -3844,7 +3864,7 @@
+                             if combined_buf.ends_with('}') {
+                                 combined_buf.pop();
+                                 combined_buf.push_str(",\"clock_colour\":\"");
+-                                combined_buf.push_str(&json_escape_string(cc));
++                                crate::frame_text::escaped_into(&mut combined_buf, cc);
+                                 combined_buf.push_str("\"}");
+                             }
+                         }
+@@ -3853,11 +3873,11 @@
+                             if combined_buf.ends_with('}') {
+                                 combined_buf.pop();
+                                 combined_buf.push_str(",\"pane_border_status\":\"");
+-                                combined_buf.push_str(&json_escape_string(pbs));
++                                crate::frame_text::escaped_into(&mut combined_buf, pbs);
+                                 combined_buf.push('"');
+                                 if let Some(pbf) = app.user_options.get("pane-border-format") {
+                                     combined_buf.push_str(",\"pane_border_format\":\"");
+-                                    combined_buf.push_str(&json_escape_string(pbf));
++                                    crate::frame_text::escaped_into(&mut combined_buf, pbf);
+                                     combined_buf.push('"');
+                                 }
+                                 combined_buf.push('}');
+@@ -3869,7 +3889,7 @@
+                             if combined_buf.ends_with('}') {
+                                 combined_buf.pop();
+                                 combined_buf.push_str(",\"pane_border_lines\":\"");
+-                                combined_buf.push_str(&json_escape_string(pbl));
++                                crate::frame_text::escaped_into(&mut combined_buf, pbl);
+                                 combined_buf.push('"');
+                                 combined_buf.push('}');
+                             }
+@@ -3885,7 +3905,7 @@
+                             if combined_buf.ends_with('}') {
+                                 combined_buf.pop();
+                                 combined_buf.push_str(",\"host_title\":\"");
+-                                combined_buf.push_str(&json_escape_string(title));
++                                crate::frame_text::escaped_into(&mut combined_buf, title);
+                                 combined_buf.push_str("\"}");
+                             }
+                         }
+@@ -3896,7 +3916,7 @@
+                             if let Some((s, v)) = helpers::active_pane_progress(&app) {
+                                 combined_buf.pop();
+                                 combined_buf.push_str(",\"host_progress\":\"");
+-                                combined_buf.push_str(&format!("{};{}", s, v));
++                                let _ = std::fmt::Write::write_fmt(&mut combined_buf, format_args!("{};{}", s, v));
+                                 combined_buf.push_str("\"}");
+                             }
+                         }
+@@ -3907,8 +3927,7 @@
+                             combined_buf.push('}');
+                         }
+                     }
+-                    cached_dump_state.clear();
+-                    cached_dump_state.push_str(&combined_buf);
++
+                     // Ingest OSC 52 from pane child processes (e.g. Claude
+                     // Code's `/copy`): paste buffer add plus staging for the
+                     // dump-state injection below, which re-emits it as OSC 52
+@@ -3917,7 +3936,7 @@
+                     crate::server::helpers::drain_osc52(&mut app);
+                     // Inject one-shot clipboard data for OSC 52 delivery to
+                     // the client.  Only the *response* includes this field;
+-                    // the cached copy does not, so subsequent NC frames won't
++                    // NC contains no one-shot fields, so unchanged polls do not
+                     // re-trigger clipboard emission on the client.
+                     if let Some(clip_text) = app.clipboard_osc52.take() {
+                         let clip_b64 = base64_encode(&clip_text);
+@@ -3937,6 +3956,8 @@
+                             combined_buf.push_str(",\"bell\":true}");
+                         }
+                     }
++                    if combined_buf.failed() { combined_buf.release(); let _ = resp.send_shared(crate::transport_memory::resource_error()); continue; }
++                    have_cached_dump_state = true;
+                     cached_data_version = combined_data_version(&app);
+                     state_dirty = false;
+                     // Timing log: dump-state build time
+@@ -3961,15 +3982,16 @@
+                     // Without this, the DumpState handler clears state_dirty,
+                     // and the bottom-of-loop push section never fires for frames
+                     // already served to the requesting client.
+-                    // Push combined_buf (not cached_dump_state) so one-shot
++                    // Push the complete envelope so one-shot
                      // fields like bell and clipboard reach all clients.
-                     // The cached copy omits them for NC dedup safety.
+-                    // The cached copy omits them for NC dedup safety.
++                    // NC independently omits one-shot fields.
                      crate::pty_trace::mark_plain("s", combined_buf.len());
 -                    let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view);
 +                    let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view).with_legacy_refusal(legacy_refused);
@@ -904,7 +1089,7 @@
                      }
                      dump_state_seen_full.insert(dump_client_id);
                  }
-@@ -8355,9 +8371,22 @@
+@@ -8355,9 +8377,23 @@
                  meta_dirty = false;
              }
              let compact_view = crate::compact_view::has_compact();
@@ -912,6 +1097,7 @@
 +            let layout_json = match crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view) {
 +                Ok(value) => value,
 +                Err(error) if crate::capture_text::is_limit(&error) => {
++                    combined_buf.release();
 +                    crate::types::push_frame(&crate::compact_view::Frames::resource_refusal());
 +                    state_dirty = false;
 +                    continue;
@@ -929,7 +1115,123 @@
              } else { None };
              combined_buf.clear();
              // #372: style options must be format-expanded too (see persistent
-@@ -8522,7 +8551,7 @@
+@@ -8367,23 +8403,23 @@
+             // carry its own copy of the list WITHOUT the async guard, which is
+             // what made every keystroke wait on a status-bar #() spawn.
+             let sf = helpers::expand_status_formats(&app, &cached_status_style);
+-            let ss_escaped = json_escape_string(&sf.status_style);
+-            let sl_expanded = json_escape_string(&sf.status_left);
+-            let sr_expanded = json_escape_string(&sf.status_right);
+-            let pbs_escaped = json_escape_string(&sf.pane_border_style);
+-            let pabs_escaped = json_escape_string(&sf.pane_active_border_style);
+-            let pbhs_escaped = json_escape_string(&sf.pane_border_hover_style);
+-            let wsf_escaped = json_escape_string(&app.window_status_format);
+-            let wscf_escaped = json_escape_string(&app.window_status_current_format);
+-            let wss_escaped = json_escape_string(&sf.window_status_separator);
+-            let ws_style_escaped = json_escape_string(&sf.window_status_style);
+-            let wsc_style_escaped = json_escape_string(&sf.window_status_current_style);
+-            let mode_style_escaped = json_escape_string(&sf.mode_style);
++            let ss_escaped = crate::frame_text::Escaped(&sf.status_style);
++            let sl_expanded = crate::frame_text::Escaped(&sf.status_left);
++            let sr_expanded = crate::frame_text::Escaped(&sf.status_right);
++            let pbs_escaped = crate::frame_text::Escaped(&sf.pane_border_style);
++            let pabs_escaped = crate::frame_text::Escaped(&sf.pane_active_border_style);
++            let pbhs_escaped = crate::frame_text::Escaped(&sf.pane_border_hover_style);
++            let wsf_escaped = crate::frame_text::Escaped(&app.window_status_format);
++            let wscf_escaped = crate::frame_text::Escaped(&app.window_status_current_format);
++            let wss_escaped = crate::frame_text::Escaped(&sf.window_status_separator);
++            let ws_style_escaped = crate::frame_text::Escaped(&sf.window_status_style);
++            let wsc_style_escaped = crate::frame_text::Escaped(&sf.window_status_current_style);
++            let mode_style_escaped = crate::frame_text::Escaped(&sf.mode_style);
+             // #372: message-style was never sent to the client (it hard-coded
+             // bg=yellow,fg=black). Send it, format-expanded.
+-            let message_style_escaped = json_escape_string(&sf.message_style);
+-            let status_position_escaped = json_escape_string(&app.status_position);
+-            let status_justify_escaped = json_escape_string(&app.status_justify);
++            let message_style_escaped = crate::frame_text::Escaped(&sf.message_style);
++            let status_position_escaped = crate::frame_text::Escaped(&app.status_position);
++            let status_justify_escaped = crate::frame_text::Escaped(&app.status_justify);
+             let status_format_json = &sf.status_format_json;
+             let cursor_style_code = crate::rendering::configured_cursor_code();
+             // The blink on its own, for a `cursor-style` that names no shape.
+@@ -8416,7 +8452,8 @@
+                 &mut combined_buf,
+                 &sf.client_render_options,
+             ) {
+-                if crate::debug_log::server_log_enabled() {
++                if crate::capture_text::is_limit(&e) { combined_buf.reject_resource(); }
++                        if crate::debug_log::server_log_enabled() {
+                     crate::debug_log::server_log(
+                         "render",
+                         &format!("client render options omitted: {e}"),
+@@ -8435,7 +8472,7 @@
+                     if combined_buf.ends_with('}') {
+                         combined_buf.pop();
+                         combined_buf.push_str(",\"clock_colour\":\"");
+-                        combined_buf.push_str(&json_escape_string(cc));
++                        crate::frame_text::escaped_into(&mut combined_buf, cc);
+                         combined_buf.push_str("\"}");
+                     }
+                 }
+@@ -8444,11 +8481,11 @@
+                     if combined_buf.ends_with('}') {
+                         combined_buf.pop();
+                         combined_buf.push_str(",\"pane_border_status\":\"");
+-                        combined_buf.push_str(&json_escape_string(pbs));
++                        crate::frame_text::escaped_into(&mut combined_buf, pbs);
+                         combined_buf.push('"');
+                         if let Some(pbf) = app.user_options.get("pane-border-format") {
+                             combined_buf.push_str(",\"pane_border_format\":\"");
+-                            combined_buf.push_str(&json_escape_string(pbf));
++                            crate::frame_text::escaped_into(&mut combined_buf, pbf);
+                             combined_buf.push('"');
+                         }
+                         combined_buf.push('}');
+@@ -8460,7 +8497,7 @@
+                     if combined_buf.ends_with('}') {
+                         combined_buf.pop();
+                         combined_buf.push_str(",\"pane_border_lines\":\"");
+-                        combined_buf.push_str(&json_escape_string(pbl));
++                        crate::frame_text::escaped_into(&mut combined_buf, pbl);
+                         combined_buf.push('"');
+                         combined_buf.push('}');
+                     }
+@@ -8475,7 +8512,7 @@
+                     if combined_buf.ends_with('}') {
+                         combined_buf.pop();
+                         combined_buf.push_str(",\"host_title\":\"");
+-                        combined_buf.push_str(&json_escape_string(title));
++                        crate::frame_text::escaped_into(&mut combined_buf, title);
+                         combined_buf.push_str("\"}");
+                     }
+                 }
+@@ -8484,7 +8521,7 @@
+                     if let Some((s, v)) = helpers::active_pane_progress(&app) {
+                         combined_buf.pop();
+                         combined_buf.push_str(",\"host_progress\":\"");
+-                        combined_buf.push_str(&format!("{};{}", s, v));
++                        let _ = std::fmt::Write::write_fmt(&mut combined_buf, format_args!("{};{}", s, v));
+                         combined_buf.push_str("\"}");
+                     }
+                 }
+@@ -8509,9 +8546,8 @@
+                     combined_buf.push_str("\"}");
+                 }
+             }
+-            cached_dump_state.clear();
+-            cached_dump_state.push_str(&combined_buf);
+-            // Inject bell AFTER caching (one-shot: should not persist in cache)
++
++            // Bell is one-shot and must never be emitted by NC.
+             if app.bell_forward {
+                 app.bell_forward = false;
+                 if combined_buf.ends_with('}') {
+@@ -8519,10 +8555,12 @@
+                     combined_buf.push_str(",\"bell\":true}");
+                 }
+             }
++            if combined_buf.failed() { combined_buf.release(); crate::types::push_frame(&crate::compact_view::Frames::resource_refusal()); state_dirty = false; continue; }
++            have_cached_dump_state = true;
              cached_data_version = combined_data_version(&app);
              state_dirty = false;
              crate::pty_trace::mark_plain("f", combined_buf.len());
@@ -940,6 +1242,122 @@
          // ── Status-interval timer: fire hooks periodically ──
 --- a/src/server/helpers.rs
 +++ b/src/server/helpers.rs
+@@ -37,11 +37,11 @@
+
+ /// The default key table for the attached client's state frame, left out when
+ /// it is root so frames stay the same size for everyone who never sets it.
+-pub(crate) fn append_default_key_table_json(table: &str, buf: &mut String) {
++pub(crate) fn append_default_key_table_json(table: &str, buf: &mut impl crate::frame_text::Buffer) {
+     if table == "root" || !buf.ends_with('}') { return; }
+     buf.pop();
+     buf.push_str(",\"default_key_table\":\"");
+-    buf.push_str(&json_escape_string(table));
++    crate::frame_text::escaped_into(buf, table);
+     buf.push_str("\"}");
+ }
+
+@@ -117,7 +117,7 @@
+ ///
+ /// `copy_hide_position` rides along on the same condition, and only when it is
+ /// set, so an ordinary copy-mode frame carries no extra bytes for it (#704).
+-pub(crate) fn append_copy_ln_json(app: &AppState, buf: &mut String) {
++pub(crate) fn append_copy_ln_json(app: &AppState, buf: &mut impl crate::frame_text::Buffer) {
+     if !buf.ends_with('}') { return; }
+     let cln = app.user_options.get("copy-mode-line-numbers").filter(|v| v.as_str() != "off");
+     let in_copy = app.mode.in_copy();
+@@ -128,7 +128,7 @@
+         .unwrap_or(0);
+     buf.pop();
+     buf.push_str(",\"copy_hsize\":");
+-    buf.push_str(&hsize.to_string());
++    let _ = std::fmt::Write::write_fmt(buf, format_args!("{hsize}"));
+     if app.copy_hide_position && in_copy {
+         buf.push_str(",\"copy_hide_position\":true");
+     }
+@@ -144,23 +144,23 @@
+                 buf.push_str(",\"");
+                 buf.push_str(key);
+                 buf.push_str("\":\"");
+-                buf.push_str(&json_escape_string(st));
++                crate::frame_text::escaped_into(buf, st);
+                 buf.push('"');
+             }
+         }
+     }
+     let Some(cln) = cln else { buf.push('}'); return; };
+     buf.push_str(",\"copy_mode_line_numbers\":\"");
+-    buf.push_str(&json_escape_string(cln));
++    crate::frame_text::escaped_into(buf, cln);
+     buf.push('"');
+     if let Some(st) = app.user_options.get("copy-mode-line-number-style") {
+         buf.push_str(",\"copy_mode_line_number_style\":\"");
+-        buf.push_str(&json_escape_string(st));
++        crate::frame_text::escaped_into(buf, st);
+         buf.push('"');
+     }
+     if let Some(st) = app.user_options.get("copy-mode-current-line-number-style") {
+         buf.push_str(",\"copy_mode_current_line_number_style\":\"");
+-        buf.push_str(&json_escape_string(st));
++        crate::frame_text::escaped_into(buf, st);
+         buf.push('"');
+     }
+     buf.push('}');
+@@ -168,7 +168,7 @@
+
+ /// Append the active window's floating-pane overlays to a JSON object buffer
+ /// that currently ends with `}`. Emits nothing when there are no floats.
+-pub(crate) fn append_floats_json(app: &AppState, buf: &mut String) {
++pub(crate) fn append_floats_json(app: &AppState, buf: &mut impl crate::frame_text::Buffer) {
+     if !buf.ends_with('}') { return; }
+     let frag = crate::popup::serialize_floats_json(app);
+     if frag.is_empty() { return; }
+@@ -185,11 +185,11 @@
+ /// status-left, `command-prompt -I '#S'`, the rename overlay's fallback) then
+ /// kept the port file base, `ns__name`, and never heard about a rename (#759
+ /// follow up). Both builders call this so the two frames cannot drift again.
+-pub(crate) fn append_session_name_json(name: &str, buf: &mut String) {
++pub(crate) fn append_session_name_json(name: &str, buf: &mut impl crate::frame_text::Buffer) {
+     if !buf.ends_with('}') { return; }
+     buf.pop();
+     buf.push_str(",\"session_name\":\"");
+-    buf.push_str(&json_escape_string(name));
++    crate::frame_text::escaped_into(buf, name);
+     buf.push_str("\"}");
+ }
+
+@@ -202,12 +202,12 @@
+ /// still looked up in root. tmux has one `c->keytable` that every one of those
+ /// routes writes and the key handler reads (cmd-switch-client.c:96,
+ /// server-client.c server_client_handle_key), so the client must learn it.
+-pub(crate) fn append_key_table_json(table: Option<&str>, buf: &mut String) {
++pub(crate) fn append_key_table_json(table: Option<&str>, buf: &mut impl crate::frame_text::Buffer) {
+     let Some(t) = table else { return };
+     if !buf.ends_with('}') { return; }
+     buf.pop();
+     buf.push_str(",\"key_table\":\"");
+-    buf.push_str(&json_escape_string(t));
++    crate::frame_text::escaped_into(buf, t);
+     buf.push_str("\"}");
+ }
+
+@@ -391,7 +391,7 @@
+ /// Returns an error if `buf` is not a JSON object or the options cannot be
+ /// serialized as one.
+ pub(crate) fn append_client_render_options_json(
+-    buf: &mut String,
++    buf: &mut impl crate::frame_text::Buffer,
+     options: &ClientRenderOptions,
+ ) -> io::Result<()> {
+     if !buf.ends_with('}') {
+@@ -399,7 +399,7 @@
+             "render-state JSON does not end with an object delimiter",
+         ));
+     }
+-    let encoded = serde_json::to_string(options).map_err(io::Error::other)?;
++    let encoded = crate::frame_json::encode(options)?;
+     let fields = encoded
+         .strip_prefix('{')
+         .and_then(|value| value.strip_suffix('}'))
 @@ -790,7 +790,7 @@
                  return None;
              }

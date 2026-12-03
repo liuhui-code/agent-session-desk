@@ -64,3 +64,5 @@ STAB-001～005 保持部分验证状态：40 次 A/B 快捷键切换、分组、
 2026-12-04 A2后续：[共享保留／layout缓冲](results/2026-12-04-terminal-shared-memory.md)已纳入共同capacity池并提前拒绝大legacy编码，原compact／shell可继续；实际关闭视图归还已租赁对象。typed snapshot／metadata等尚未全部计费，v2未接端点，STAB-014/018/020仍开放。
 
 2026-12-04 A2 typed补记：[fast-layout RowSnap／CopyCell](results/2026-12-04-terminal-snapshot-budget.md)已有共同池／单owner分配前保护与真实backend拒绝／原PID新输入回归；全A2仍含overlay／metadata／队列缺口，v2和Windows原生门禁未过，STAB-014/018/020不关闭。
+
+2026-12-04 A2 metadata补记：[组合／metadata编码](results/2026-12-04-terminal-metadata-buffers.md)有共同池／释放和原生NC首帧证据，仍未覆盖源格式展开／cache／overlay和所有队列。v1 error／clipboard slot缺口、完整v2及Windows纯闲置保持开放，不用局部内存合同关闭STAB-014/018/020。

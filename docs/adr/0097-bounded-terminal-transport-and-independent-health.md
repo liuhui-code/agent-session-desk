@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的目标设计；阶段 A1 与 A2 回复／共享保留／typed及编码layout子系统隔离候选已实现，完整预算／协议／验收／发布未完成
+- 状态：已接受的目标设计；阶段 A1 与 A2 回复／共享保留／typed及组合编码子系统隔离候选已实现，完整预算／协议／验收／发布未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -127,6 +127,8 @@ Go decoder先维护有界、不可变行引用的完整接收状态，变更仅�
 新runtime的legacy writer也计入发送池、限定排队请求；不能用未计费的旧response绕过预算。旧帧不强改compact／分片或截断，也不提高ASD legacy reader的2MiB限额；legacy帧需要的资源无法接纳时，先拒新订阅，对持续超额／慢legacy只结束该client并记录资源原因，不牵连原Run。旧native client不保证能理解v2错误类别，运行证据须标清这一兼容限制；不更改用户全局psmux设置。
 
 A2兼容实现细化：共享画面／行cache／去重签名与回复使用共同capacity租约，共享Arc只计一次，回复自身与client逻辑额度仍收费。fast-layout编码buffer采用8MiB客户端份额减4KiB的生产内存上限，增长先取得旧＋新buffer额度；未完成编码不得进入rows cache或发布。该上限不改变2MiB wire限制、decoder预算或原生legacy表示；超额返回完整资源拒绝，调用方不得让它以fatal `?`结束backend。只有legacy编码超额时单独拒绝legacy，compact仍可表达则保留。[fast-layout typed snapshot](../testing/results/2026-12-04-terminal-snapshot-budget.md)随后接入相同池：单owner至多8MiB，Vec／String分配和扩容先收费，旧／新容量同时预留；失败不返回部分数据，数据先析构、最后归还租约。此为producer副本额度，不等同Go decoded-view或OS内存。overlay慢序列化／组合metadata等仍须补计，不以这些局部租约声称全池／RSS达标。见[本地证据](../testing/results/2026-12-04-terminal-shared-memory.md)。
+
+[组合／metadata编码后续](../testing/results/2026-12-04-terminal-metadata-buffers.md)将可复用envelope和client-render-options JSON直接纳入共同池；转义字段借用流式写入，保持旧字节拼写。只用于`is_empty`判断的完整serialized cache移为来源布尔标记，不能当作v2 ACKed基线；原seen-full／version／dirty门槛保持。scratch只在活动View期间保留，无View下一tick归还，资源拒绝立即释放；不完整buffer不更新来源版本／不发布。UTF8分片桥接固定4B，非法／半字符不能完成为前缀，错误不带源值。源格式展开／windows、tree、bindings cache与overlay等仍须补计，完整A2不关闭。
 
 ## 7. 期限、健康和FREE／LINK分层
 

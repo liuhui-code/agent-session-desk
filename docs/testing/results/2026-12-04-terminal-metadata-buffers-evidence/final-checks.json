@@ -1,0 +1,45 @@
+{
+  "lifecycle-red.jsonl": {
+    "process_exit_code": 1,
+    "pass_tests_including_subtests": 0,
+    "skip_tests": 0,
+    "failed_tests": [
+      "TestWriterBackendViewCloseReleasesAdmissionWithoutNewRun"
+    ],
+    "failed_events": 2,
+    "last_event_action": "fail"
+  },
+  "native-lifecycle-green.jsonl": {
+    "process_exit_code": 0,
+    "pass_tests_including_subtests": 11,
+    "skip_tests": 0,
+    "failed_tests": [],
+    "failed_events": 0,
+    "last_event_action": "pass"
+  },
+  "metadata-first-baseline.jsonl": {
+    "process_exit_code": 0,
+    "pass_tests_including_subtests": 1,
+    "skip_tests": 0,
+    "failed_tests": [],
+    "failed_events": 0,
+    "last_event_action": "pass"
+  },
+  "go-final-race.jsonl": {
+    "process_exit_code": 0,
+    "pass_tests_including_subtests": 2311,
+    "skip_tests": 2,
+    "failed_tests": [],
+    "failed_events": 0,
+    "last_event_action": "pass"
+  },
+  "go-final-all.jsonl": {
+    "process_exit_code": 0,
+    "pass_tests_including_subtests": 2311,
+    "skip_tests": 2,
+    "failed_tests": [],
+    "failed_events": 0,
+    "last_event_action": "pass"
+  },
+  "native_windows_executed": false
+}

@@ -1,0 +1,12 @@
+{
+  "product_sources": {
+    "src/server/mod.rs": "cf176772c929f9ede7b81f39ef9030de501f56b5a78383dc206a3b6e2e0694a4",
+    "src/server/helpers.rs": "a4639596a083573d303923ce79f31c71c0339ac25065fd565ed2aa47a17860f1",
+    "src/main.rs": "49989a65ff4eac7aec1309c8b97d515c9dd5707deb2813abb32b8247a2406c82",
+    "src/capture_text.rs": "e3a7251811a78777b56d27158b0a307cf7b3c22f873d153d42c45d94a23fcbfa",
+    "src/frame_text.rs": "2c3fae5c7fbf184717461f06e18cab4ae7ba1f31e4bf146a3b7795effd236c91",
+    "src/frame_json.rs": "3f397352bb5798073813bffd3c8b376534f1361e065ee6c25971bafd03c07a00"
+  },
+  "binary_sha256": "ad3881a47188d78a2a0cb5958bf43b52568a1773287be37fc00e87e168e43dba",
+  "missing_behavior": "release reusable envelope buffer after last view closes"
+}

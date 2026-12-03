@@ -204,3 +204,5 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 `tools/experiments/psmux-transport-v2/transport_memory.rs`／`capture_text.rs`及测试为ASD独立MIT实现，仅借鉴已固定的一手机制，没有复制iTerm2产品代码。固定psmux archive／源及原许可证沿ADR-0095，Cargo.lock未改；patch按prepare重建并记录各源文件摘要。实际共享容量／编码保护证据见[本地记录](testing/results/2026-12-04-terminal-shared-memory.md)，未改变默认runtime或交付许可证。
 
 `snapshot.rs`从固定psmux `layout.rs` 的cells投影适配（原源由 `6ce283e` 对应122成员manifest固定），保留Godwin Sam Josh的2025 MIT版权与完整许可；新的 `snapshot_memory.rs` 容量算法为ASD独立实现。仅投影复用、无依赖升级／iTerm2代码复制；源archive、被适配文件及license摘要另在[本轮证据](testing/results/2026-12-04-terminal-snapshot-budget.md)记录。
+
+ADR-0097 `frame_json.rs`／`frame_text.rs`为ASD独立MIT适配器：调用固定serde API、兼容既有JSON转义拼写；psmux append helpers在固定MIT源补丁中泛型化，原版权／许可保留。无依赖升级或iTerm2代码复制，见[metadata证据](testing/results/2026-12-04-terminal-metadata-buffers.md)。

@@ -1,0 +1,36 @@
+{
+  "baseline_commit": "7743011",
+  "source_file": "src/server/mod.rs",
+  "source_sha256": "bfbdfd30abb5792ee89b6cbbbd67a39bc986775d610bbb3f679fcddd33dc0d66",
+  "uses": [
+    {
+      "line": 2461,
+      "source": "let mut cached_dump_state = String::new();"
+    },
+    {
+      "line": 3738,
+      "source": "have_cached_frame: !cached_dump_state.is_empty(),"
+    },
+    {
+      "line": 3925,
+      "source": "cached_dump_state.clear();"
+    },
+    {
+      "line": 3926,
+      "source": "cached_dump_state.push_str(&combined_buf);"
+    },
+    {
+      "line": 3979,
+      "source": "// Push combined_buf (not cached_dump_state) so one-shot"
+    },
+    {
+      "line": 8541,
+      "source": "cached_dump_state.clear();"
+    },
+    {
+      "line": 8542,
+      "source": "cached_dump_state.push_str(&combined_buf);"
+    }
+  ],
+  "only_value_read": "!cached_dump_state.is_empty()"
+}

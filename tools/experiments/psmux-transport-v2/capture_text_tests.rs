@@ -46,3 +46,24 @@ fn complete_unicode_capture_stays_leased_until_its_final_consumer_drops() {
     drop(complete);
     assert_eq!(pool.used.load(Ordering::Acquire), 0);
 }
+
+#[test]
+fn reusable_json_edits_latch_failure_then_clear_or_release_without_leaking_capacity() {
+    let pool = Pool::new(256);
+    let mut out = CaptureText::in_pool(pool.clone(), 32);
+    out.push_str("{\"value\":\"界\"}");
+    assert_eq!(out.pop(), Some('}'));
+    out.push_str(",\"n\":1}");
+    assert_eq!(&*out, "{\"value\":\"界\",\"n\":1}");
+    out.push_str(&"x".repeat(64));
+    assert!(out.failed());
+    assert_eq!(out.pop(), None);
+    out.clear();
+    out.push_str("{}");
+    assert!(!out.failed());
+    assert_eq!(&*out, "{}");
+    assert!(pool.used.load(Ordering::Acquire) > 0);
+    out.release();
+    assert!(out.is_empty());
+    assert_eq!(pool.used.load(Ordering::Acquire), 0);
+}

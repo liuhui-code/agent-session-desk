@@ -10,6 +10,10 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "frame_json.rs": "src/frame_json.rs",
+    "frame_json_tests.rs": "src/frame_json_tests.rs",
+    "frame_text.rs": "src/frame_text.rs",
+    "frame_text_tests.rs": "src/frame_text_tests.rs",
     "snapshot.rs": "src/snapshot.rs",
     "snapshot_tests.rs": "src/snapshot_tests.rs",
     "snapshot_memory.rs": "src/snapshot_memory.rs",

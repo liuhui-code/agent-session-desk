@@ -95,3 +95,9 @@ harness链接实际prepared模块／parser，固定依赖并使用locked offline
 `snapshot.rs`保留真实parser锁内一致投影、palette／原生格宽／链接／copy语义。`snapshot_memory`以一个可变租约为普通Vec／String收费，单owner8MiB并纳入共同32MiB池；扩容先预留旧＋新，失败不返回partial，所有数据先析构再归还。cached rows且不需content时零typed副本，不新增线程／任务／轮询。metadata诊断仅增snapshot容量计数。
 
 上述`check_memory.py`现在包含typed合同；实际backend新增长URI repeated-run拒绝／原PID后续输入测试。126源成员与旧122／118／112证据分开；完整A2、v2与Windows仍未完成。见[本轮报告](../../../docs/testing/results/2026-12-04-terminal-snapshot-budget.md)。
+
+## A2 组合／metadata编码
+
+`frame_text`提供兼容String及leased buffer的append接口和借用式转义；`frame_json`将serde输出直接写入有界buffer，固定4B UTF8桥接保证分割／坏字符／半字符不会发布前缀。组合scratch活动期间复用，无View下一tick释放；不消费的完整cache只保留来源布尔，仍须seen-full及version验证。
+
+既有公共memory工具已含这些合同；130源成员与旧126／122／118证据分开。源格式展开／metadata cache／overlay及其他队列／主循环预算仍待闭合，未宣告v2。见[本轮报告](../../../docs/testing/results/2026-12-04-terminal-metadata-buffers.md)。

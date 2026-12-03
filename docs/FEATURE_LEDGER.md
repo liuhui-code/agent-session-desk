@@ -760,3 +760,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：ADR-0097 [A2共享保留／layout缓冲](testing/results/2026-12-04-terminal-shared-memory.md)继续实现，回复／画面／行cache／签名共用capacity池，回复不复制共享画面；编码增长前收费，8,384,512B layout构建上限实际触发拒绝，compact和原shell保持。typed snapshot／组合metadata／其他临时对象与主循环预算仍未闭合，不能称全局32MiB或Windows验收；v2实际端点／可靠事件／credit／delta未完成。
 
 2026-12-04 FL-007/015/018：ADR-0097 [fast-layout typed snapshot](testing/results/2026-12-04-terminal-snapshot-budget.md)加入8MiB单owner及共同32MiB池，Vec／String增长先预留旧＋新容量，完整析构后归还。真实backend长URI重复run触发typed拒绝，原shell PID及后续新输入保持；仅owned夹具明确清屏／重开，不增加产品自动恢复。overlay／metadata／其他队列预算、完整v2／delta／Windows门禁仍待完成。
+
+2026-12-04 FL-007/015/018：ADR-0097 [组合缓冲与metadata编码](testing/results/2026-12-04-terminal-metadata-buffers.md)纳入共同池，转义借用写入；移除只用于布尔判断的完整画面副本，无View归还scratch。既有生命周期probe先RED保留13,280B、后GREEN归还；新raw观察者在旧观察者NC后仍得完整原pane首帧。源格式展开／cache、overlay及队列／工作预算仍未闭合，v2／delta／Windows门禁不提升。
