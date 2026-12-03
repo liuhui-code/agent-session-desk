@@ -5,7 +5,7 @@
 | ADR门禁 | 当前实际状态 | 下一项可验证工作 |
 | --- | --- | --- |
 | A1 可见工作 | 本地实际PTY／短模块／异常slot清理已通过；首次提交a5adb58，后补prune另有源manifest | 最终候选构建摘要及语义保持归档 |
-| A2 兼容writer预算 | [回复子系统局部实现](2026-12-04-terminal-writer-budgets.md)：4视图／4查询、64capture、32MiB回复池、FIFO与公平批次；全池未闭合 | producer／共享push／缓存／directive等统一计费，实际峰值和慢client隔离 |
+| A2 兼容writer预算 | [回复](2026-12-04-terminal-writer-budgets.md)与[共享保留／layout缓冲](2026-12-04-terminal-shared-memory.md)局部实现；32MiB共同capacity池，4视图／4查询、64capture及有限writer批次；全池未闭合 | typed snapshot／组合metadata／临时副本／队列节点／directive计费及主循环工作预算，实际峰值和慢client隔离 |
 | B 信封／组装 | Go/Rust实际pipe通过；尚未连端点 | JSON结构／容量预检、schema/golden与运行时进展／总期限 |
 | B 协商／绑定／输入 | 未完成；当前仍只广播compact-v1 | 首帧前能力确认、backend/pane/binding epoch、实际单次native输入与回执分级 |
 | B 可靠事件／credit | 未完成；v1副作用混装缺口仍在 | 独立事件FIFO、源/投递seq、接管与消费credit、队列满及慢client |

@@ -1,0 +1,50 @@
+{
+  "binary_sha256": "1ca7b11aca6e61b65eae4e3c5cd598c4e352860e45ddd73c9fdadf99a1ee12b1",
+  "platform": "darwin",
+  "raw_output_retained": false,
+  "phases": [
+    {
+      "phase": "frozen_copy_no_visible_change",
+      "seconds": 3.006782738,
+      "one_hz_dump": false,
+      "bytes": 0,
+      "frames": 0,
+      "nc": 0,
+      "clipboard_records": 0,
+      "copy_frames": 0,
+      "row_changes": 0,
+      "copy_before": true,
+      "copy_after": true,
+      "synthetic_counter_before": 31,
+      "synthetic_counter_after": 31,
+      "max_record_including_lf_cumulative": 24188
+    }
+  ],
+  "frozen_work": {
+    "before": {
+      "rows-builds": 36,
+      "rows-hits": 6,
+      "push-suppressed": 4,
+      "cached-bytes": 36728,
+      "view-clients": 1
+    },
+    "after": {
+      "rows-builds": 36,
+      "rows-hits": 260,
+      "push-suppressed": 257,
+      "cached-bytes": 36728,
+      "view-clients": 1
+    }
+  },
+  "view_closed_work": {
+    "rows-builds": 36,
+    "rows-hits": 260,
+    "push-suppressed": 257,
+    "cached-bytes": 0,
+    "view-clients": 0
+  },
+  "shell_backend_remains_after_view_close": true,
+  "frozen_copy_regression": "pass",
+  "cleanup_kill_owned_session_ok": true,
+  "cleanup_owned_endpoint_closed": true
+}

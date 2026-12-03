@@ -211,3 +211,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 用户“完成目标吧”后继续实施：[阶段记录](testing/results/2026-12-03-terminal-transport-implementation.md)已有A1本地PTY优化、仅真实流失败用LINK的投影、Go/Rust信封基础互通及异常清理回归；完整writer预算／v2连接／事件／credit／delta／Windows门禁仍待推进。没有将部分候选替代完整目标或把原生缺口记为通过。
 
 2026-12-04 ADR-0097 A2继续：[回复子系统证据](testing/results/2026-12-04-terminal-writer-budgets.md)固定32MiB保留回复池／4client份额、64capture租约与每批8条／2ms调度；静默不走producer超时，native一次性资源拒绝终止原命令链。只实现局部计费，不宣称全局额外内存预算或Windows故障闭合；完整目标继续。
+
+2026-12-04 ADR-0097 A2细化：[共享保留与layout构建](testing/results/2026-12-04-terminal-shared-memory.md)把已租赁对象统一到32MiB池，Arc payload只计一次；layout编码增长需旧／新buffer同时有额度，失败拒绝完整capture、仅legacy超额不拖垮compact或原Run。legacy编码上限来自原8MiB客户端份额并留4KiB余量，不改2MiB wire上限。完整生产临时对象／队列池仍待闭合，目标不缩减。

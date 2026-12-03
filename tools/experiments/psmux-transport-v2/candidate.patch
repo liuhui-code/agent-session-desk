@@ -1,17 +1,19 @@
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -4,6 +4,10 @@
+@@ -4,6 +4,12 @@
 
  mod types;
  mod compact_view;
 +mod view_work;
 +mod reply_flow;
 +mod reply_payload;
++mod transport_memory;
++mod capture_text;
 +mod reply_line;
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5418,10 @@
+@@ -5414,6 +5420,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -33,7 +35,59 @@
                          .unwrap_or(false);
                      if sentinel_arrived {
                          // Sentinel received: cd+cls finished, show the pane.
-@@ -916,7 +916,7 @@
+@@ -784,11 +784,11 @@
+ /// a pre-allocated `String`, avoiding the intermediate `LayoutJson` / `CellRunJson`
+ /// allocations **and** the `serde_json::to_string` traversal.  Produces the
+ /// identical JSON format that the client deserialises into `LayoutJson`.
+-pub fn dump_layout_json_fast(app: &mut AppState) -> io::Result<String> {
++pub fn dump_layout_json_fast(app: &mut AppState) -> io::Result<crate::capture_text::CaptureText> {
+     dump_layout_json_fast_for_view(app, true)
+ }
+
+-pub fn dump_layout_json_fast_for_view(app: &mut AppState, legacy_content: bool) -> io::Result<String> {
++pub fn dump_layout_json_fast_for_view(app: &mut AppState, legacy_content: bool) -> io::Result<crate::capture_text::CaptureText> {
+     let in_copy = app.mode.in_copy();
+     sync_copy_freeze(app, in_copy);
+     let scroll_off = app.copy_scroll_offset;
+@@ -803,7 +803,7 @@
+     // ── tiny helpers (no captures needed, so plain `fn` items) ───────
+
+     /// Append the JSON-escaped form of `s` into `out`.
+-    fn json_esc(s: &str, out: &mut String) {
++    fn json_esc(s: &str, out: &mut crate::capture_text::CaptureText) {
+         // Fast path – most cell text needs no escaping.
+         if !s.bytes().any(|b| b == b'"' || b == b'\\' || b < 0x20) {
+             out.push_str(s);
+@@ -822,7 +822,7 @@
+     }
+
+     /// Append a `vt100::Color` as its JSON string value (**no** surrounding quotes).
+-    fn push_color(c: vt100::Color, out: &mut String) {
++    fn push_color(c: vt100::Color, out: &mut crate::capture_text::CaptureText) {
+         match c {
+             vt100::Color::Default => out.push_str("default"),
+             vt100::Color::Idx(i) => {
+@@ -836,7 +836,7 @@
+
+     /// Close the currently-open run: closing `"` for text, then fg/bg/flags/width, then `}`.
+     #[allow(clippy::too_many_arguments)]
+-    fn close_run(fg: vt100::Color, bg: vt100::Color, fl: u8, w: u16, link: Option<&str>, ul: u8, ulc: vt100::Color, out: &mut String) {
++    fn close_run(fg: vt100::Color, bg: vt100::Color, fl: u8, w: u16, link: Option<&str>, ul: u8, ulc: vt100::Color, out: &mut crate::capture_text::CaptureText) {
+         out.push_str("\",\"fg\":\"");
+         push_color(fg, out);
+         out.push_str("\",\"bg\":\"");
+@@ -879,8 +879,9 @@
+         pos_scroll: Option<usize>,
+         sel_mode: crate::types::SelectionMode,
+         hl: &[[u16; 4]],
+-        out: &mut String,
++        out: &mut crate::capture_text::CaptureText,
+     ) {
++        if out.failed() { return; }
+         match node {
+             Node::Split { kind, sizes, children } => {
+                 out.push_str("{\"type\":\"split\",\"kind\":\"");
+@@ -916,7 +917,7 @@
                  // If the pane is squelched, emit a blank leaf.
                  if p.squelch_until.is_some() {
                      let sentinel_arrived = p.term.lock()
@@ -42,12 +96,12 @@
                          .unwrap_or(false);
                      if sentinel_arrived {
                          p.squelch_until = None;
-@@ -969,13 +969,15 @@
+@@ -969,13 +970,15 @@
                      hide_cursor: bool,
                      view_offset: usize,
                      rows_v2: Vec<RowSnap>,
 +                    rows_key: Option<crate::view_work::Key>,
-+                    rows_wire: Option<std::sync::Arc<str>>,
++                    rows_wire: Option<crate::transport_memory::SharedText>,
                      content: Vec<Vec<CopyCell>>,
                  }
 
@@ -59,7 +113,7 @@
                      };
                      let screen = parser.screen();
                      // Issue #685: this pane's OSC 4 palette, read once for the
-@@ -1004,9 +1006,11 @@
+@@ -1004,9 +1007,11 @@
                      let wants_mouse =
                          screen.mouse_protocol_mode() != vt100::MouseProtocolMode::None;
 
@@ -73,7 +127,7 @@
                          let mut runs: Vec<Run> = Vec::new();
                          let mut c = 0u16;
                          let mut prev_fg: Option<vt100::Color> = None;
-@@ -1117,7 +1121,7 @@
+@@ -1117,7 +1122,7 @@
                          }
                      }
 
@@ -82,7 +136,19 @@
                  };
                  // ── Parser mutex is now RELEASED ──
                  // All JSON string building below happens without holding the lock,
-@@ -1256,7 +1260,12 @@
+@@ -1217,9 +1222,11 @@
+                 if need_content && !snap.content.is_empty() {
+                     out.push_str("\"content\":[");
+                     for (ri, row) in snap.content.iter().enumerate() {
++                        if out.failed() { break; }
+                         if ri > 0 { out.push(','); }
+                         out.push('[');
+                         for (ci, cell) in row.iter().enumerate() {
++                            if out.failed() { break; }
+                             if ci > 0 { out.push(','); }
+                             out.push_str("{\"text\":\"");
+                             json_esc(&cell.text, out);
+@@ -1256,8 +1263,14 @@
                  }
 
                  // ── rows_v2 (from snapshot, no mutex held) ───────────
@@ -94,19 +160,36 @@
 +                let rows_start = out.len();
 +                out.push('[');
                  for (ri, row) in snap.rows_v2.iter().enumerate() {
++                    if out.failed() { break; }
                      if ri > 0 { out.push(','); }
                      out.push_str("{\"runs\":[");
-@@ -1269,6 +1278,10 @@
+                     for (i, run) in row.runs.iter().enumerate() {
+@@ -1269,6 +1282,10 @@
                      out.push_str("]}");
                  }
                  out.push_str("]");
-+                if let Some(key) = snap.rows_key {
-+                    crate::view_work::remember(key, &out[rows_start..]);
++                if !out.failed() {
++                    if let Some(key) = snap.rows_key { crate::view_work::remember(key, &out[rows_start..]); }
 +                }
 +                }
                  // Append pane title if set
                  if !p.title.is_empty() {
                      out.push_str(",\"title\":\"");
+@@ -1293,12 +1310,12 @@
+     let win = &mut app.windows[app.active_idx];
+     let active_path = win.active_path.clone();
+     let mut path = Vec::new();
+-    let mut out = String::with_capacity(32768);
++    let mut out = crate::capture_text::CaptureText::new();
+     write_node(
+         &mut win.root, &mut path, &active_path,
+         in_copy, legacy_content, scroll_off, anchor, anchor_scroll, cpos, pos_scroll, sel_mode, &hl, &mut out,
+     );
+-    Ok(out)
++    out.finish()
+ }
+
+ /// Apply a named layout to the current window.
 --- a/src/types.rs
 +++ b/src/types.rs
 @@ -3171,7 +3171,7 @@
@@ -129,6 +212,15 @@
      remove_directive_channel(client_id);
  }
 
+@@ -4345,7 +4343,7 @@
+ ///     `AtomicPtr<String>` would require `unsafe` ownership management.
+ ///     `arc-swap` would be lock-free but adds a third-party dependency
+ ///     for a path that is not measured-hot.
+-pub type FrameSlot = std::sync::Arc<std::sync::Mutex<Option<std::sync::Arc<str>>>>;
++pub type FrameSlot = std::sync::Arc<std::sync::Mutex<Option<crate::transport_memory::SharedText>>>;
+
+ /// What can wake a persistent connection's writer thread.
+ ///
 @@ -4360,13 +4358,7 @@
  /// writer putting the frame on the socket (`t`): 3.20ms median before (n=3,
  /// because before this change almost nothing took the push path at all),
@@ -190,7 +282,12 @@
  /// Per-client directive channels (queued, not overwritten like frame slots).
 --- a/src/compact_view.rs
 +++ b/src/compact_view.rs
-@@ -5,7 +5,7 @@
+@@ -1,11 +1,12 @@
+ // Independently implemented for ASD; MIT. No iTerm2 source is reused.
+ use std::collections::HashMap;
++use crate::transport_memory::{SharedText, resource_error};
+ use std::sync::{Arc, LazyLock, Mutex};
+
  pub const CAPABILITIES: &str = "ASD-VIEW-CAPABILITIES 1 compact-v1 2097152";
  pub const ACK: &str = "ASD-VIEW compact-v1 2097152";
  pub const MAX_WIRE: usize = 2 * 1024 * 1024;
@@ -199,7 +296,7 @@
      LazyLock::new(|| Mutex::new(HashMap::new()));
 
  // Lives exactly as long as the persistent writer, including setup failures.
-@@ -19,7 +19,7 @@
+@@ -19,7 +20,7 @@
  }
  pub fn register(id: u64, compact: bool) -> Registration {
      if let Ok(mut modes) = MODES.lock() {
@@ -208,7 +305,7 @@
      }
      Registration(id)
  }
-@@ -60,11 +60,18 @@
+@@ -60,11 +61,18 @@
      }
  }
 
@@ -221,15 +318,20 @@
  // Layouts are independently generated with/without legacy content. Only common
  // metadata is reused. No full legacy JSON is parsed or stripped to make compact.
  pub struct Frames {
-     legacy: Option<Arc<str>>,
-     compact: Option<Arc<str>>,
-+    signature: Option<Arc<str>>,
+-    legacy: Option<Arc<str>>,
+-    compact: Option<Arc<str>>,
++    legacy: Option<SharedText>,
++    compact: Option<SharedText>,
++    signature: Option<SharedText>,
  }
  impl Frames {
      pub fn new(
-@@ -77,9 +84,13 @@
+@@ -75,38 +83,49 @@
+     ) -> Self {
+         if !compact {
              return Self {
-                 legacy: Some(Arc::from(metadata)),
+-                legacy: Some(Arc::from(metadata)),
++                legacy: Some(crate::transport_memory::copy(metadata).unwrap_or_else(resource_error)),
                  compact: None,
 +                signature: None,
              };
@@ -241,14 +343,81 @@
          let legacy = legacy_layout.map(|layout| {
              let prefix = "{\"layout\":";
              let suffix = &metadata[prefix.len() + primary_layout.len()..];
-@@ -88,6 +99,7 @@
+-            Arc::from(format!("{prefix}{layout}{suffix}"))
++            crate::transport_memory::join(&[prefix, layout, suffix]).unwrap_or_else(resource_error)
+         });
          Self {
              legacy,
              compact: Some(compact_frame),
+-        }
+-    }
+-    fn compact(metadata: &str) -> Arc<str> {
+-        let mut frame = metadata.to_owned();
+-        if frame.pop() != Some('}') {
+-            return Arc::from("ASD-VIEW-ERROR invalid-frame");
+-        }
+-        frame.push_str(",\"asd_view\":\"compact-v1\"}");
+-        let wire_bytes = frame.len() + 1; // Writer appends one LF.
 +            signature,
-         }
++        }
++    }
++    pub fn with_legacy_refusal(mut self, refused: bool) -> Self {
++        if refused { self.legacy = Some(resource_error()); }
++        self
++    }
++    pub fn resource_refusal() -> Self {
++        Self { legacy: Some(resource_error()), compact: Some(resource_error()), signature: None }
++    }
++    fn compact(metadata: &str) -> SharedText {
++        if !metadata.ends_with('}') {
++            return crate::transport_memory::copy("ASD-VIEW-ERROR invalid-frame").unwrap_or_else(resource_error);
++        }
++        let tag = ",\"asd_view\":\"compact-v1\"}";
++        let wire_bytes = metadata.len().saturating_sub(1).saturating_add(tag.len()).saturating_add(1);
+         if wire_bytes > MAX_WIRE {
+-            return Arc::from(format!(
++            return crate::transport_memory::copy(&format!(
+                 "ASD-VIEW-ERROR frame-limit {wire_bytes} {MAX_WIRE}"
+-            ));
+-        }
+-        Arc::from(frame)
++            )).unwrap_or_else(resource_error);
++        }
++        crate::transport_memory::join(&[&metadata[..metadata.len()-1], tag]).unwrap_or_else(resource_error)
      }
-     fn compact(metadata: &str) -> Arc<str> {
+     // A connection that arrived during generation waits for its own dump-state;
+     // it is never given another representation's frame as a fallback.
+-    pub fn for_client(&self, compact: bool) -> Option<Arc<str>> {
++    pub fn for_client(&self, compact: bool) -> Option<SharedText> {
+         if compact {
+             self.compact.clone()
+         } else {
+@@ -131,14 +150,14 @@
+         assert!(compact.contains("\"asd_view\":\"compact-v1\""));
+         let full = frames.for_client(false).unwrap();
+         assert_eq!(
+-            &*full,
++            full.as_str(),
+             format!("{{\"layout\":{legacy},\"session_name\":\"owned\"}}")
+         );
+     }
+     #[test]
+     fn legacy_is_byte_identical_and_cannot_be_sent_as_compact() {
+         let frames = Frames::new("{\"layout\":{}}", "{}", None, false);
+-        assert_eq!(&*frames.for_client(false).unwrap(), "{\"layout\":{}}");
++        assert_eq!(frames.for_client(false).unwrap().as_str(), "{\"layout\":{}}");
+         assert!(frames.for_client(true).is_none());
+     }
+     #[test]
+@@ -159,7 +178,7 @@
+             .for_client(true)
+             .unwrap();
+         assert_eq!(
+-            &*rejected,
++            rejected.as_str(),
+             format!("ASD-VIEW-ERROR frame-limit {} {}", MAX_WIRE + 1, MAX_WIRE)
+         );
+         assert!(rejected.len() < 128);
 --- a/src/server/connection.rs
 +++ b/src/server/connection.rs
 @@ -137,6 +137,9 @@
@@ -278,7 +447,7 @@
  let mut global_target_win: Option<usize> = None;
  let mut global_target_win_is_id = false;
  let mut global_target_win_name: Option<String> = None;
-@@ -1247,6 +1253,24 @@
+@@ -1247,6 +1253,29 @@
      return;
  }
 
@@ -290,6 +459,11 @@
 +    }
 +} else { None };
 +
++if line.trim() == "ASD-MEMORY-WORK ; display-message -p ASD-MEMORY-UNSUPPORTED" {
++    let _ = writeln!(write_stream, "{} {}", crate::transport_memory::stats(), crate::capture_text::stats());
++    let _ = write_stream.flush();
++    return;
++}
 +if line.trim() == "ASD-REPLY-WORK ; display-message -p ASD-REPLY-UNSUPPORTED" {
 +    let _ = writeln!(write_stream, "{}", crate::reply_flow::stats());
 +    let _ = write_stream.flush();
@@ -303,7 +477,7 @@
  // Read-only capability query has no frame slot, attach, resize or terminal input.
  if line.trim() == "ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED" {
      let _ = writeln!(write_stream, "{}", crate::compact_view::CAPABILITIES);
-@@ -1254,13 +1278,23 @@
+@@ -1254,13 +1283,23 @@
      return;
  }
  let compact_view = line.trim() == "PERSISTENT ASD-VIEW-1";
@@ -328,7 +502,7 @@
      persistent = true;
      // Enable TCP_NODELAY for low-latency persistent connections
      let _ = r.get_ref().set_nodelay(true);
-@@ -1277,7 +1311,10 @@
+@@ -1277,7 +1316,10 @@
      // waiting for dump-state responses.  The read loop sends oneshot
      // receivers here; the writer thread waits for each response and
      // writes it to TCP in order.
@@ -340,7 +514,7 @@
      clear_inherit(&ws_bg);
      // Prevent the writer from blocking indefinitely when the client's TCP
      // receive buffer fills up (e.g. during a slow render). Without a write
-@@ -1308,11 +1345,21 @@
+@@ -1308,11 +1350,21 @@
      // reconnects, which is far better than hanging with no shutdown signal.
      let ws_shutdown = match write_stream.socket().try_clone() {
          Ok(s) => s,
@@ -363,7 +537,7 @@
          // Deregister the frame channel and shut down the TCP connection when
          // this thread exits for any reason (write timeout, resp_rx disconnect,
          // etc.). The shutdown causes the client's reader thread to see EOF,
-@@ -1338,17 +1385,22 @@
+@@ -1338,17 +1390,22 @@
          }
          let _guard = Guard { client_id, shutdown: ws_shutdown, tx: tx_writer };
          let _view_registration = view_registration;
@@ -389,7 +563,7 @@
              }
              // 1. Drain pending command responses.
              //
-@@ -1360,45 +1412,35 @@
+@@ -1360,45 +1417,35 @@
              // dump-state RESPONSE through the arm above rather than through the
              // slot. 5ms stays: 1ms would cost five times the wakeups per
              // attached client to buy noise.
@@ -459,7 +633,7 @@
                  crate::pty_trace::mark_plain("t", text.len());
              }
          }
-@@ -2468,17 +2510,44 @@
+@@ -2468,17 +2515,44 @@
          if !persistent && pending_chain.is_empty() { break; }
      }
      "dump-state" | "dump" => {
@@ -509,7 +683,7 @@
              }
              if !persistent && pending_chain.is_empty() { break; }
          }
-@@ -6701,10 +6770,18 @@
+@@ -6701,10 +6775,18 @@
              true
          }
          "dump-state" | "dump" => {
@@ -542,15 +716,80 @@
                      // ── Activity / bell / silence detection ──
                      let alert_hooks = helpers::check_window_activity(&mut app);
                      for event in &alert_hooks {
-@@ -3968,7 +3971,7 @@
-                     let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view);
+@@ -3753,9 +3756,21 @@
+                     }
+                     let _t_layout = std::time::Instant::now();
+                     let compact_view = crate::compact_view::has_compact();
+-                    let layout_json = crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view)?;
++                    let layout_json = match crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view) {
++                        Ok(value) => value,
++                        Err(error) if crate::capture_text::is_limit(&error) => {
++                            let _ = resp.send_shared(crate::transport_memory::resource_error());
++                            continue;
++                        }
++                        Err(error) => return Err(error),
++                    };
++                    let mut legacy_refused = false;
+                     let legacy_layout = if compact_view && (!allow_nc || !crate::compact_view::is_compact(dump_client_id) || crate::compact_view::has_legacy()) {
+-                        Some(dump_layout_json_fast(&mut app)?)
++                        match dump_layout_json_fast(&mut app) {
++                            Ok(value) => Some(value),
++                            Err(error) if crate::capture_text::is_limit(&error) => { legacy_refused = true; None }
++                            Err(error) => return Err(error),
++                        }
+                     } else { None };
+                     let _layout_ms = _t_layout.elapsed().as_micros();
+                     combined_buf.clear();
+@@ -3965,11 +3980,12 @@
+                     // fields like bell and clipboard reach all clients.
+                     // The cached copy omits them for NC dedup safety.
+                     crate::pty_trace::mark_plain("s", combined_buf.len());
+-                    let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view);
++                    let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view).with_legacy_refusal(legacy_refused);
                      crate::types::push_frame(&frames);
                      if let Some(frame) = frames.for_client(allow_nc && crate::compact_view::is_compact(dump_client_id)) {
 -                        let sent = resp.send(frame.to_string()).is_ok();
-+                        let sent = resp.send(frame.to_string()).unwrap_or(false);
-                         if sent && frame.starts_with('{') { crate::compact_view::first_frame_ready(dump_client_id); }
+-                        if sent && frame.starts_with('{') { crate::compact_view::first_frame_ready(dump_client_id); }
++                        let is_frame = frame.starts_with('{');
++                        let sent = resp.send_shared(frame).unwrap_or(false);
++                        if sent && is_frame { crate::compact_view::first_frame_ready(dump_client_id); }
                      }
                      dump_state_seen_full.insert(dump_client_id);
+                 }
+@@ -8355,9 +8371,22 @@
+                 meta_dirty = false;
+             }
+             let compact_view = crate::compact_view::has_compact();
+-            let layout_json = crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view)?;
++            let layout_json = match crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view) {
++                Ok(value) => value,
++                Err(error) if crate::capture_text::is_limit(&error) => {
++                    crate::types::push_frame(&crate::compact_view::Frames::resource_refusal());
++                    state_dirty = false;
++                    continue;
++                }
++                Err(error) => return Err(error),
++            };
++            let mut legacy_refused = false;
+             let legacy_layout = if compact_view && (crate::compact_view::has_legacy()) {
+-                Some(dump_layout_json_fast(&mut app)?)
++                match dump_layout_json_fast(&mut app) {
++                            Ok(value) => Some(value),
++                            Err(error) if crate::capture_text::is_limit(&error) => { legacy_refused = true; None }
++                            Err(error) => return Err(error),
++                        }
+             } else { None };
+             combined_buf.clear();
+             // #372: style options must be format-expanded too (see persistent
+@@ -8522,7 +8551,7 @@
+             cached_data_version = combined_data_version(&app);
+             state_dirty = false;
+             crate::pty_trace::mark_plain("f", combined_buf.len());
+-            let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view);
++            let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view).with_legacy_refusal(legacy_refused);
+             crate::types::push_frame(&frames);
+         }
+         // ── Status-interval timer: fire hooks periodically ──
 --- a/src/server/helpers.rs
 +++ b/src/server/helpers.rs
 @@ -790,7 +790,7 @@

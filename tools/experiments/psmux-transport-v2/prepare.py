@@ -10,6 +10,10 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "capture_text.rs": "src/capture_text.rs",
+    "capture_text_tests.rs": "src/capture_text_tests.rs",
+    "transport_memory.rs": "src/transport_memory.rs",
+    "transport_memory_unit.rs": "src/transport_memory_unit.rs",
     "reply_flow.rs": "src/reply_flow.rs",
     "reply_flow_tests.rs": "src/reply_flow_tests.rs",
     "reply_payload.rs": "src/reply_payload.rs",
@@ -55,7 +59,7 @@ def prepare(archive, destination):
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
-        "phase": "ADR-0097-A1/A2 reply candidate; v2 endpoint not advertised or implemented",
+        "phase": "ADR-0097-A1/A2 shared retention and layout capture candidate; v2 endpoint not advertised or implemented",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),

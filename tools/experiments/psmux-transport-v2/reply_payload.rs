@@ -11,53 +11,12 @@ pub const MAX_CLIENT_BYTES: usize = MAX_RETAINED_BYTES / crate::reply_flow::MAX_
 static GLOBAL: LazyLock<Arc<Bytes>> = LazyLock::new(|| Bytes::new(MAX_RETAINED_BYTES));
 static REFUSALS: AtomicUsize = AtomicUsize::new(0);
 
-struct Bytes {
-    limit: usize,
-    used: AtomicUsize,
-    high: AtomicUsize,
-    refused: AtomicUsize,
-}
-impl Bytes {
-    fn new(limit: usize) -> Arc<Self> {
-        Arc::new(Self {
-            limit,
-            used: AtomicUsize::new(0),
-            high: AtomicUsize::new(0),
-            refused: AtomicUsize::new(0),
-        })
-    }
-    fn take(self: &Arc<Self>, size: usize) -> Option<Reservation> {
-        match self
-            .used
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
-                n.checked_add(size).filter(|n| *n <= self.limit)
-            }) {
-            Ok(previous) => {
-                self.high.fetch_max(previous + size, Ordering::Relaxed);
-                Some(Reservation {
-                    bytes: Arc::clone(self),
-                    size,
-                })
-            }
-            Err(_) => {
-                self.refused.fetch_add(1, Ordering::Relaxed);
-                None
-            }
-        }
-    }
-}
-struct Reservation {
-    bytes: Arc<Bytes>,
-    size: usize,
-}
-impl Drop for Reservation {
-    fn drop(&mut self) {
-        self.bytes.used.fetch_sub(self.size, Ordering::AcqRel);
-    }
-}
+use crate::transport_memory::{Lease as Reservation, Pool as Bytes, SharedText};
+
 struct Charge {
     _global: Reservation,
     _local: Reservation,
+    _transport: Reservation,
 }
 
 #[derive(Clone)]
@@ -74,12 +33,14 @@ impl Allowance {
             failed: Arc::new(AtomicBool::new(false)),
         }
     }
-    fn take(&self, size: usize) -> Option<Charge> {
+    fn take(&self, size: usize, transport: usize) -> Option<Charge> {
         let global = self.global.take(size)?;
         let local = self.local.take(size)?;
+        let transport = crate::transport_memory::global().take(transport)?;
         Some(Charge {
             _global: global,
             _local: local,
+            _transport: transport,
         })
     }
     pub fn failed(&self) -> bool {
@@ -97,6 +58,7 @@ impl Allowance {
 
 enum Text {
     Owned(String),
+    Shared(SharedText),
     Static(&'static str),
 }
 pub struct Reply {
@@ -115,6 +77,7 @@ impl Deref for Reply {
         match &self.text {
             Text::Owned(v) => v,
             Text::Static(v) => v,
+            Text::Shared(v) => v,
         }
     }
 }
@@ -159,13 +122,27 @@ impl Sender {
         if self.closed() || self.sent.swap(true, Ordering::AcqRel) {
             return Err(());
         }
-        let charge = text
-            .capacity()
-            .checked_add(std::mem::size_of::<Reply>())
-            .and_then(|n| self.allowance.take(n));
+        let cost = text.capacity().checked_add(std::mem::size_of::<Reply>());
+        let charge = cost.and_then(|n| self.allowance.take(n, n));
+        self.deliver(Text::Owned(text), charge)
+    }
+    pub fn send_shared(&self, text: SharedText) -> Result<bool, ()> {
+        if self.closed() || self.sent.swap(true, Ordering::AcqRel) {
+            return Err(());
+        }
+        let charge = if text.as_str() == RESOURCE_ERROR {
+            None
+        } else {
+            text.charged_bytes()
+                .checked_add(std::mem::size_of::<Reply>())
+                .and_then(|n| self.allowance.take(n, std::mem::size_of::<Reply>()))
+        };
+        self.deliver(Text::Shared(text), charge)
+    }
+    fn deliver(&self, text: Text, charge: Option<Charge>) -> Result<bool, ()> {
         let reply = if let Some(charge) = charge {
             Reply {
-                text: Text::Owned(text),
+                text,
                 _charge: Some(charge),
                 failure: false,
             }

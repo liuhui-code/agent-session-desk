@@ -61,6 +61,11 @@ func TestWriterBackendFailedCaptureStopsOneShotCommandChain(t *testing.T) {
 	if s := f.stats(t); s["reply-bytes-refused"] == 0 {
 		t.Fatal("fixture did not exercise payload refusal", s)
 	}
+	memory := f.memoryStats(t)
+	if memory["capture-refused"] == 0 || memory["capture-capacity-high"] > memory["capture-limit"] || memory["transport-high"] > memory["transport-limit"] {
+		t.Fatal("large legacy capture was not refused within construction budget", memory)
+	}
+	t.Logf("construction refusal: capacity_high=%d capacity_limit=%d transport_high=%d transport_limit=%d", memory["capture-capacity-high"], memory["capture-limit"], memory["transport-high"], memory["transport-limit"])
 	if bytes.Contains(out, []byte("AFTER_FAILED_CAPTURE")) {
 		t.Fatal("failed capture executed the rest of its one-shot chain")
 	}

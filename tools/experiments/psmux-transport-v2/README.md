@@ -73,3 +73,19 @@ ASD_WRITER_BACKEND=/isolated/cargo-target/debug/psmux \
 `ASD-REPLY-WORK ; display-message -p ASD-REPLY-UNSUPPORTED`只给认证后的有界结构计数。producer构建、共享push、cache、directive、旧CONTROL临时副本还未统一计费；不能称全传输池32MiB或RSS门禁通过。v2模块尚未注册。具体RED／GREEN和错误探针前提见[A2报告](../../../docs/testing/results/2026-12-04-terminal-writer-budgets.md)。
 
 `candidate.patch`保留固定上游删除／context字节（含原有行末空格）；窄`.gitattributes`规则只排除此patch数据的blank-at-eol误报，`prepare.py`独立拒绝每条新增源行的尾随空白，再检查补丁、依赖和短模块。不得用此规则豁免新增产品源。
+
+## A2 共同保留池／layout编码（全池仍未闭合）
+
+`transport_memory`将reply／共享frame／row cache／去重signature及layout编码buffer纳入同一32MiB capacity池；Arc payload只计一次，reply传共享引用。`capture_text`增长前同时收费旧／新buffer，layout至多8MiB减4KiB，finish失败不发布prefix／不缓存partial rows。此为legacy producer内存边界，不提高2MiB记录限制；只有legacy超额则只拒绝legacy表示，typed资源错误不退出原backend。
+
+只读 `ASD-MEMORY-WORK ; display-message -p ASD-MEMORY-UNSUPPORTED` 提供有界结构计数。snapshot临时Vec／String、组合metadata、其他临时副本／队列节点／directive及主循环capture工作预算仍未闭合；32MiB计费不等于进程RSS或完整目标通过。见[新证据](../../../docs/testing/results/2026-12-04-terminal-shared-memory.md)。122文件manifest与早期118／112文件证据分别保留。
+
+公共纯内存回归（须新destination；使用prepare产出的固定source，串行测试避免全局池测试互相干扰）：
+
+```sh
+python3 -B tools/experiments/psmux-transport-v2/check_memory.py \
+  --source /isolated/new-source/psmux-alpha.1 \
+  --destination /isolated/new-memory-check --target-dir /isolated/cargo-target
+```
+
+harness链接实际prepared模块／parser，固定依赖并使用locked offline测试；sources.json记录产品模块与fixture摘要。包含共享池压力／最后owner归还、reply不复制画面、有界capture与旧cache／compact／reply合同，不采终端内容，不构成Windows或RSS验收。

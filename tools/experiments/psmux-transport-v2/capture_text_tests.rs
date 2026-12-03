@@ -1,0 +1,48 @@
+use super::*;
+
+#[test]
+fn capture_refuses_before_growing_past_limit_and_never_publishes_its_prefix() {
+    let pool = Pool::new(2048);
+    let mut text = CaptureText::in_pool(pool.clone(), 16);
+    text.push_str("{\"owned\":\"");
+    text.push_str("a very long synthetic value");
+    assert!(text.failed());
+    assert!(text.len() <= 16);
+    assert!(pool.used.load(Ordering::Acquire) <= 16);
+    assert!(text.finish().is_err());
+    assert_eq!(pool.used.load(Ordering::Acquire), 0);
+}
+
+#[test]
+fn growth_charges_old_and_new_buffers_and_does_not_poison_released_capacity() {
+    let pool = Pool::new(300);
+    let mut text = CaptureText::in_pool(pool.clone(), 512);
+    text.push_str("first owned allocation");
+    assert_eq!(pool.used.load(Ordering::Acquire), 256);
+    text.push_str(&"x".repeat(280));
+    assert!(text.failed());
+    assert_eq!(pool.high.load(Ordering::Acquire), 256);
+    assert!(text.finish().is_err());
+    assert_eq!(pool.used.load(Ordering::Acquire), 0);
+    let mut next = CaptureText::in_pool(pool.clone(), 256);
+    next.push_str("available after cancellation");
+    assert!(next.finish().is_ok());
+}
+
+#[test]
+fn complete_unicode_capture_stays_leased_until_its_final_consumer_drops() {
+    use std::fmt::Write;
+    let pool = Pool::new(4096);
+    let mut text = CaptureText::in_pool(pool.clone(), 1024);
+    write!(
+        &mut text,
+        "{{\"text\":\"{}\",\"width\":{}}}",
+        "界e\u{301}🙂", 5
+    )
+    .unwrap();
+    let complete = text.finish().unwrap();
+    assert_eq!(&*complete, "{\"text\":\"界e\u{301}🙂\",\"width\":5}");
+    assert!(pool.used.load(Ordering::Acquire) > 0);
+    drop(complete);
+    assert_eq!(pool.used.load(Ordering::Acquire), 0);
+}

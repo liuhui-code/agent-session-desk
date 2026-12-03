@@ -198,3 +198,7 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 2026-12-03 ADR-0081 研究续记：iTerm2 固定 c9b64756bb9968d2e6404961153e9f26634c8c70 的 29 个成员（Git blob 独立核验）只读分析，COPYING 说明有效 GPL v3；tmux 3.3a 固定 0b355ae8114511e1ff6359272b164f1cdf718e80 的 9 个成员按文件顶部 ISC 风格许可阅读。没有迁入上游实现、分发源码／二进制或改变依赖；本机 tmux probe 为独立 Python 标准库脚本，源、实测／待验及提议见[研究报告](testing/results/2026-12-03-iterm-stream-and-tmux-comparison.md)。不把架构借鉴当原生兼容接受。
 
 2026-12-03 ADR-0095：固定发布 psmux-source.zip（SHA256 `536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767`，继承既有 20aa1d…＋resize/mouse 适配）增加[紧凑协议胶合补丁](../tools/experiments/psmux-compact-view/candidate.patch)及独立 MIT `compact_view.rs`。补丁上下文归 psmux／MIT，保留原版权与许可；模块／Go 协商和结构计数由本项目独立实现，不复制 iTerm2／tmux 代码或升级 Cargo.lock。上游已有大文件未迁入仓库；源成员前后摘要见[实际报告](testing/results/2026-12-03-negotiated-compact-views.md) evidence。新 runtime 仅在隔离候选目录验证／交叉构建，没有覆盖用户安装、推送或发布。
+
+## ADR-0097 后续独立模块
+
+`tools/experiments/psmux-transport-v2/transport_memory.rs`／`capture_text.rs`及测试为ASD独立MIT实现，仅借鉴已固定的一手机制，没有复制iTerm2产品代码。固定psmux archive／源及原许可证沿ADR-0095，Cargo.lock未改；patch按prepare重建并记录各源文件摘要。实际共享容量／编码保护证据见[本地记录](testing/results/2026-12-04-terminal-shared-memory.md)，未改变默认runtime或交付许可证。

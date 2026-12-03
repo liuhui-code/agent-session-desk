@@ -1,4 +1,5 @@
 // ASD original implementation, MIT. No upstream terminal implementation copied.
+use crate::transport_memory::SharedText;
 use serde::Deserialize;
 use std::borrow::Cow;
 use std::collections::VecDeque;
@@ -40,11 +41,11 @@ impl Key {
 }
 #[derive(Default)]
 struct Rows {
-    entries: VecDeque<(Key, Arc<str>)>,
+    entries: VecDeque<(Key, SharedText)>,
     bytes: usize,
 }
 impl Rows {
-    fn get(&self, key: &Key) -> Option<Arc<str>> {
+    fn get(&self, key: &Key) -> Option<SharedText> {
         self.entries
             .iter()
             .find(|(k, _)| k.matches(key))
@@ -68,11 +69,13 @@ impl Rows {
                 break;
             }
         }
-        self.bytes += text.len();
-        self.entries.push_back((key, Arc::from(text)));
+        if let Some(text) = crate::transport_memory::copy(text) {
+            self.bytes += text.len();
+            self.entries.push_back((key, text));
+        }
     }
 }
-pub fn rows(key: &Key) -> Option<Arc<str>> {
+pub fn rows(key: &Key) -> Option<SharedText> {
     let value = ROWS.lock().ok().and_then(|cache| cache.get(key));
     if value.is_some() {
         HITS.fetch_add(1, Ordering::Relaxed);
@@ -115,9 +118,13 @@ struct Observed<'a> {
     #[serde(borrow)]
     clipboard_osc52: Option<Cow<'a, str>>,
 }
-pub fn signature(metadata: &str, layout: &str) -> Option<Arc<str>> {
+pub fn signature(metadata: &str, layout: &str) -> Option<SharedText> {
     let observed: Observed<'_> = serde_json::from_str(metadata).ok()?;
-    if observed.clipboard_osc52.as_ref().is_some_and(|v| !v.is_empty()) {
+    if observed
+        .clipboard_osc52
+        .as_ref()
+        .is_some_and(|v| !v.is_empty())
+    {
         return None;
     }
     let status = serde_json::to_string(&(
@@ -127,14 +134,14 @@ pub fn signature(metadata: &str, layout: &str) -> Option<Arc<str>> {
         observed.status_cursor,
     ))
     .ok()?;
-    Some(Arc::from(format!("{layout}\0{status}")))
+    crate::transport_memory::join(&[layout, "\0", &status])
 }
 #[derive(Default)]
 pub struct PushFilter {
-    last: Option<Arc<str>>,
+    last: Option<SharedText>,
 }
 impl PushFilter {
-    pub fn accept(&mut self, signature: Option<&Arc<str>>) -> bool {
+    pub fn accept(&mut self, signature: Option<&SharedText>) -> bool {
         let Some(signature) = signature else {
             return true;
         };

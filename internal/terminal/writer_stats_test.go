@@ -15,6 +15,12 @@ import (
 )
 
 func (f writerFixture) stats(t *testing.T) map[string]uint64 {
+	return f.structuralStats(t, "ASD-REPLY-WORK", "ASD-REPLY-UNSUPPORTED")
+}
+func (f writerFixture) memoryStats(t *testing.T) map[string]uint64 {
+	return f.structuralStats(t, "ASD-MEMORY-WORK", "ASD-MEMORY-UNSUPPORTED")
+}
+func (f writerFixture) structuralStats(t *testing.T, command, fallback string) map[string]uint64 {
 	t.Helper()
 	ctx, stop := context.WithTimeout(context.Background(), time.Second)
 	defer stop()
@@ -32,7 +38,7 @@ func (f writerFixture) stats(t *testing.T) map[string]uint64 {
 	if err != nil || string(line) != "OK\n" {
 		t.Fatal("owned auth unavailable")
 	}
-	if _, err = fmt.Fprintln(c, "ASD-REPLY-WORK ; display-message -p ASD-REPLY-UNSUPPORTED"); err != nil {
+	if _, err = fmt.Fprintf(c, "%s ; display-message -p %s\n", command, fallback); err != nil {
 		t.Fatal("owned query write failed")
 	}
 	line, err = r.ReadSlice('\n')
@@ -40,8 +46,8 @@ func (f writerFixture) stats(t *testing.T) map[string]uint64 {
 		t.Fatal("owned bounded query incomplete")
 	}
 	fields := strings.Fields(string(line))
-	if len(fields) < 3 || fields[0] != "ASD-REPLY-WORK" || fields[1] != "1" {
-		t.Fatal("owned backend lacks reply budget diagnostics")
+	if len(fields) < 3 || fields[0] != command || fields[1] != "1" {
+		t.Fatal("owned backend lacks bounded budget diagnostics")
 	}
 	values := map[string]uint64{}
 	for _, field := range fields[2:] {
@@ -86,6 +92,9 @@ func TestWriterBackendViewCloseReleasesAdmissionWithoutNewRun(t *testing.T) {
 	if s := f.stats(t); s["views"] != 4 || s["view-limit"] != 4 {
 		t.Fatal("mixed view admission not shared", s)
 	}
+	if memory := f.memoryStats(t); memory["transport-bytes"] == 0 || memory["transport-high"] > memory["transport-limit"] {
+		t.Fatal("shared view storage not accounted", memory)
+	}
 	clients[0].Close()
 	until := time.Now().Add(2 * time.Second)
 	for f.stats(t)["views"] != 3 {
@@ -109,6 +118,17 @@ func TestWriterBackendViewCloseReleasesAdmissionWithoutNewRun(t *testing.T) {
 	for f.stats(t)["views"] != 0 {
 		if time.Now().After(until) {
 			t.Fatal("closed views did not release")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	until = time.Now().Add(2 * time.Second)
+	for {
+		memory := f.memoryStats(t)
+		if memory["transport-bytes"] == 0 {
+			break
+		}
+		if time.Now().After(until) {
+			t.Fatal("closed views retained leased screen or row data", memory)
 		}
 		time.Sleep(10 * time.Millisecond)
 	}

@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的目标设计；阶段 A1 与 A2 回复子系统隔离候选已实现，完整预算／协议／验收／发布未完成
+- 状态：已接受的目标设计；阶段 A1 与 A2 回复／共享保留／layout缓冲子系统隔离候选已实现，完整预算／协议／验收／发布未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -126,6 +126,8 @@ Go decoder先维护有界、不可变行引用的完整接收状态，变更仅�
 
 新runtime的legacy writer也计入发送池、限定排队请求；不能用未计费的旧response绕过预算。旧帧不强改compact／分片或截断，也不提高ASD legacy reader的2MiB限额；legacy帧需要的资源无法接纳时，先拒新订阅，对持续超额／慢legacy只结束该client并记录资源原因，不牵连原Run。旧native client不保证能理解v2错误类别，运行证据须标清这一兼容限制；不更改用户全局psmux设置。
 
+A2兼容实现细化：共享画面／行cache／去重签名与回复使用共同capacity租约，共享Arc只计一次，回复自身与client逻辑额度仍收费。fast-layout编码buffer采用8MiB客户端份额减4KiB的生产内存上限，增长先取得旧＋新buffer额度；未完成编码不得进入rows cache或发布。该上限不改变2MiB wire限制、decoder预算或原生legacy表示；超额返回完整资源拒绝，调用方不得让它以fatal `?`结束backend。只有legacy编码超额时单独拒绝legacy，compact仍可表达则保留。实际临时Snapshot／组合metadata等仍须补计，不以这些局部租约声称全池／RSS达标。见[本地证据](../testing/results/2026-12-04-terminal-shared-memory.md)。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类
@@ -175,7 +177,7 @@ Go decoder先维护有界、不可变行引用的完整接收状态，变更仅�
 
 ## 9. 分阶段实施与可复测门禁
 
-实施状态另见[实际记录](../testing/results/2026-12-03-terminal-transport-implementation.md)：A1 可见行缓存／重复推送通过局部本地实际 PTY 对照；健康投影已将metadata过期与流失败分开；Go/Rust信封和有界组装已互通，集中合同见[TERMINAL_TRANSPORT](../TERMINAL_TRANSPORT.md)，尚未接入／公布v2端点能力。[A2回复子系统](../testing/results/2026-12-04-terminal-writer-budgets.md)已补4视图／4查询准入、64未完成capture、capacity租约、非阻塞FIFO与公平批次；仅此回复保留池32MiB、每client份额8MiB，不等于全局额外传输池已闭合。legacy完整画面回复仍按原表示，不能套用v2小控制结果256KiB队列；新v2必须将view与小回复分开。producer／共享push／缓存等统一计费、完整v2连接／事件／credit及行delta仍须推进。阶段门禁保持，不用局部完成替代全目标。
+实施状态另见[实际记录](../testing/results/2026-12-03-terminal-transport-implementation.md)：A1 可见行缓存／重复推送通过局部本地实际 PTY 对照；健康投影已将metadata过期与流失败分开；Go/Rust信封和有界组装已互通，集中合同见[TERMINAL_TRANSPORT](../TERMINAL_TRANSPORT.md)，尚未接入／公布v2端点能力。[A2回复子系统](../testing/results/2026-12-04-terminal-writer-budgets.md)已补4视图／4查询准入、64未完成capture、capacity租约、非阻塞FIFO与公平批次；仅此回复保留池32MiB、每client份额8MiB，不等于全局额外传输池已闭合。legacy完整画面回复仍按原表示，不能套用v2小控制结果256KiB队列；新v2必须将view与小回复分开。[共享保留／layout缓冲](../testing/results/2026-12-04-terminal-shared-memory.md)随后统一接入同一32MiB池，去掉回复的整屏副本，增长期间旧／新buffer同时收费；typed snapshot、组合metadata和其余队列／临时对象仍未全部计费，完整v2连接／事件／credit及行delta仍须推进。阶段门禁保持，不用局部完成替代全目标。
 
 每阶段独立RED→GREEN、短模块≤500物理行、ADR/Feature Ledger/原始证据/本地提交；未通过不进入默认发布。下列为**待执行验收**，不是本轮新测试结果；保留现有339 catalog设计状态，实施时沿既有TC-TRM-013/021、TC-LIFE-007及有关输入／资源用例补充，不改旧ID或回填已执行。
 

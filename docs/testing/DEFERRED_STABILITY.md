@@ -60,3 +60,5 @@ STAB-001～005 保持部分验证状态：40 次 A/B 快捷键切换、分组、
 2026-12-04 实施补记：ADR-0097 A1 冻结copy消除重复行构建／推送已有本地实际PTY对照；健康投影将metadata无基线／过期改SYNC，真实流失败仍LINK。见[阶段证据](results/2026-12-03-terminal-transport-implementation.md)。writer预算、v2可靠通道／credit／行delta、Windows长时闲置仍未完成；三项不关闭，不把显示分类改正写成现场freeze已修。
 
 2026-12-04 A2局部补记：兼容writer的准入／回复count及capacity预算、非阻塞FIFO／有限批次和native拒绝传播已有[本地证据](results/2026-12-04-terminal-writer-budgets.md)。不是完整发送池、v2事件可靠性或Windows现场timeout修复；STAB-014/018/020保持开放。
+
+2026-12-04 A2后续：[共享保留／layout缓冲](results/2026-12-04-terminal-shared-memory.md)已纳入共同capacity池并提前拒绝大legacy编码，原compact／shell可继续；实际关闭视图归还已租赁对象。typed snapshot／metadata等尚未全部计费，v2未接端点，STAB-014/018/020仍开放。
