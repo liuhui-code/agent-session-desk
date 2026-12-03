@@ -1,0 +1,116 @@
+=== RUN   TestWindowsCommandPhysicalLaunchBoundary
+--- PASS: TestWindowsCommandPhysicalLaunchBoundary (0.00s)
+=== RUN   TestWindowsCommandRejectedBatchDoesNotProbeOrReserveIdentity
+--- PASS: TestWindowsCommandRejectedBatchDoesNotProbeOrReserveIdentity (0.00s)
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-false/.cmd
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-34806dca9256
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-false/.bat
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-6ffc4bef6f95
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-true/.cmd
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-bca30ee9b09e
+    command_entry_fixed_windows_test.go:32: published Alpha 5 terminal bundle selected, hash checks enforced by Backend.New
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-true/.bat
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-4ae05a3f54a4
+    command_entry_fixed_windows_test.go:32: published Alpha 5 terminal bundle selected, hash checks enforced by Backend.New
+--- PASS: TestWindowsCommandFixedBatchAndLogicalSnapshot (2.29s)
+    --- PASS: TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-false/.cmd (0.61s)
+    --- PASS: TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-false/.bat (0.54s)
+    --- PASS: TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-true/.cmd (0.56s)
+    --- PASS: TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-true/.bat (0.57s)
+=== RUN   TestWindowsCommandCurrentCLIAndMissingPath
+=== RUN   TestWindowsCommandCurrentCLIAndMissingPath/portable-false
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-279c2197d0e9
+=== RUN   TestWindowsCommandCurrentCLIAndMissingPath/portable-true
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-f1eedbbbce24
+    command_entry_fixed_windows_test.go:32: published Alpha 5 terminal bundle selected, hash checks enforced by Backend.New
+--- PASS: TestWindowsCommandCurrentCLIAndMissingPath (1.41s)
+    --- PASS: TestWindowsCommandCurrentCLIAndMissingPath/portable-false (0.67s)
+    --- PASS: TestWindowsCommandCurrentCLIAndMissingPath/portable-true (0.73s)
+=== RUN   TestWindowsCommandDefaultShellAndDirectExecutable
+=== RUN   TestWindowsCommandDefaultShellAndDirectExecutable/portable-false
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-f08228fb75ed
+=== RUN   TestWindowsCommandDefaultShellAndDirectExecutable/portable-true
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-4a2a7eb11981
+    command_entry_fixed_windows_test.go:32: published Alpha 5 terminal bundle selected, hash checks enforced by Backend.New
+--- PASS: TestWindowsCommandDefaultShellAndDirectExecutable (4.91s)
+    --- PASS: TestWindowsCommandDefaultShellAndDirectExecutable/portable-false (3.59s)
+    --- PASS: TestWindowsCommandDefaultShellAndDirectExecutable/portable-true (1.32s)
+=== RUN   TestWindowsCommandBareAgent
+=== RUN   TestWindowsCommandBareAgent/portable-false
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-fd6293f454b3
+=== RUN   TestWindowsCommandBareAgent/portable-true
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-8b6b1064fde9
+    command_entry_fixed_windows_test.go:32: published Alpha 5 terminal bundle selected, hash checks enforced by Backend.New
+--- PASS: TestWindowsCommandBareAgent (0.93s)
+    --- PASS: TestWindowsCommandBareAgent/portable-false (0.45s)
+    --- PASS: TestWindowsCommandBareAgent/portable-true (0.48s)
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-0
+    command_entry_probe_windows_test.go:30: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-86fa43c92ac0
+    command_entry_probe_windows_test.go:54: direct shell args=[] exit=<nil> output={"event":"started","pid":4140,"args":[],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_entry_probe_windows_test.go:69: published Alpha 5 rejection: asd: script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5
+    command_entry_probe_windows_test.go:30: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-853ee791a363
+    command_entry_probe_windows_test.go:54: direct shell args=["--model" "with spaces" "中文" "" "tail\\"] exit=<nil> output={"event":"started","pid":856,"args":["--model","with spaces","中文","","tail\\"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_entry_probe_windows_test.go:69: published Alpha 5 rejection: asd: script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5#01
+    command_entry_probe_windows_test.go:30: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-2d5d3b866af5
+    command_entry_probe_windows_test.go:54: direct shell args=["quote\"inside" "literal&value" "%PATH%" "bang!" "a;b"] exit=<nil> output={"event":"started","pid":2100,"args":["quote\"inside","literal\u0026value","%PATH%","bang!","a;b"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_entry_probe_windows_test.go:69: published Alpha 5 rejection: asd: script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File
+--- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe (1.57s)
+    --- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-0 (0.53s)
+    --- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5 (0.52s)
+    --- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5#01 (0.52s)
+=== RUN   TestWindowsCommandQuoteIsolationProbe
+    command_quote_probe_windows_test.go:19: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-fa4f9f5869f7
+    command_quote_probe_windows_test.go:50: path="shim path" strong=false force-path-quote=false exit=<nil> output={"event":"started","pid":4460,"args":["--model","with spaces","","中文","%PATH%","quote\"inside"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_quote_probe_windows_test.go:50: path="shim path" strong=false force-path-quote=true exit=<nil> output={"event":"started","pid":8216,"args":["--model","with spaces","","中文","%PATH%","quote\"inside"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_quote_probe_windows_test.go:50: path="shim path" strong=true force-path-quote=false exit=<nil> output={"event":"started","pid":8636,"args":["--model","with spaces","","中文","%PATH%","quote\"inside","x\" \u0026 echo INJECTED \u003e \"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestWindowsCommandQuoteIsolationProbe4203974664\\001\\canary-9-true\" \u0026 rem \""],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_quote_probe_windows_test.go:50: path="shim path" strong=true force-path-quote=true exit=<nil> output={"event":"started","pid":8188,"args":["--model","with spaces","","中文","%PATH%","quote\"inside","x\" \u0026 echo INJECTED \u003e \"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestWindowsCommandQuoteIsolationProbe4203974664\\001\\canary-9-true\" \u0026 rem \""],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_quote_probe_windows_test.go:50: path="shim&(bracket)" strong=false force-path-quote=false exit=exit status 1 output=\codex.cmd was unexpected at this time.
+    command_quote_probe_windows_test.go:50: path="shim&(bracket)" strong=false force-path-quote=true exit=<nil> output={"event":"started","pid":5528,"args":["--model","with spaces","","中文","%PATH%","quote\"inside"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_quote_probe_windows_test.go:50: path="shim&(bracket)" strong=true force-path-quote=false exit=exit status 1 output=\codex.cmd was unexpected at this time.
+    command_quote_probe_windows_test.go:50: path="shim&(bracket)" strong=true force-path-quote=true exit=<nil> output={"event":"started","pid":8640,"args":["--model","with spaces","","中文","%PATH%","quote\"inside","x\" \u0026 echo INJECTED \u003e \"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestWindowsCommandQuoteIsolationProbe4203974664\\001\\canary-14-true\" \u0026 rem \""],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_quote_probe_windows_test.go:50: path="shim%PATH%!" strong=false force-path-quote=false exit=<nil> output={"event":"started","pid":6300,"args":["--model","with spaces","","中文","%PATH%","quote\"inside"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_quote_probe_windows_test.go:50: path="shim%PATH%!" strong=false force-path-quote=true exit=<nil> output={"event":"started","pid":5896,"args":["--model","with spaces","","中文","%PATH%","quote\"inside"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_quote_probe_windows_test.go:50: path="shim%PATH%!" strong=true force-path-quote=false exit=<nil> output={"event":"started","pid":8984,"args":["--model","with spaces","","中文","%PATH%","quote\"inside","x\" \u0026 echo INJECTED \u003e \"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestWindowsCommandQuoteIsolationProbe4203974664\\001\\canary-11-true\" \u0026 rem \""],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_quote_probe_windows_test.go:50: path="shim%PATH%!" strong=true force-path-quote=true exit=<nil> output={"event":"started","pid":4160,"args":["--model","with spaces","","中文","%PATH%","quote\"inside","x\" \u0026 echo INJECTED \u003e \"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestWindowsCommandQuoteIsolationProbe4203974664\\001\\canary-11-true\" \u0026 rem \""],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+--- PASS: TestWindowsCommandQuoteIsolationProbe (0.31s)
+=== RUN   TestWindowsCommandLiveFormObservationBothBackends
+=== RUN   TestWindowsCommandLiveFormObservationBothBackends/portable-false
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-3fe89f20e286
+    form_observation_windows_test.go:45: waiting for read original live form: context deadline exceeded (last observation: controlled visible form not yet observed)
+    form_observation_windows_test.go:42: test-owned controlled grid: truncated=false text="  Would you like to run the following command?\n\n\n> 1. Yes, proceed (y)\n  2. No, and tell Codex what to do differently (esc)\n\n  Press enter to confirm or esc to cancel\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+=== RUN   TestWindowsCommandLiveFormObservationBothBackends/portable-true
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-f6157b176d7e
+    command_entry_fixed_windows_test.go:32: published Alpha 5 terminal bundle selected, hash checks enforced by Backend.New
+    form_observation_windows_test.go:45: waiting for read original live form: context deadline exceeded (last observation: controlled visible form not yet observed)
+    form_observation_windows_test.go:42: test-owned controlled grid: truncated=false text="  Would you like to run the following command?\n\n\n> 1. Yes, proceed (y)\n  2. No, and tell Codex what to do differently (esc)\n\n  Press enter to confirm or esc to cancel\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+--- FAIL: TestWindowsCommandLiveFormObservationBothBackends (40.89s)
+    --- FAIL: TestWindowsCommandLiveFormObservationBothBackends/portable-false (20.45s)
+    --- FAIL: TestWindowsCommandLiveFormObservationBothBackends/portable-true (20.44s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/backend	52.345s
+=== RUN   TestWindowsCommandArgvRoundTripWithStandardEncoder
+--- PASS: TestWindowsCommandArgvRoundTripWithStandardEncoder (0.18s)
+=== RUN   TestWindowsLaunchEnvironmentAndScriptBoundary
+--- PASS: TestWindowsLaunchEnvironmentAndScriptBoundary (0.00s)
+=== RUN   TestWindowsCommandPATHEXTOrderAndMissingPATH
+--- PASS: TestWindowsCommandPATHEXTOrderAndMissingPATH (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/session	0.210s
+FAIL

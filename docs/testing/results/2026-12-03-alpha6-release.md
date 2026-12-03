@@ -13,3 +13,9 @@
 metadata 保持 v12、UI v7，其余配置 v1；同格式 Alpha 5 受管理便携安装可按 U 审阅并就地升级，Alpha 4 可用显式 CLI 合同；Alpha 3 v11 不支持仅程序更新跨格式。需同一 scope/runtime、干净候选和正常关闭 UI；完整 ZIP 另目录不是自动迁移活会话。最终以实际合同对照为准。
 
 本节为准备阶段记录，尚不宣称公开或门禁通过；后文追加准确提交、运行和附件核验。证据见 [目录](2026-12-03-alpha6-release-evidence/)。
+
+## 首轮受控探针编码修正
+
+3771677 的命令专项 47040331602：已有命令入口、bare codex、默认 shell、参数和缺失 PATH 全通过；新增 live-grid 测试等待识别超时。a61a06f 在 47040771339 保留完整测试自有帧，两个后端均实际得到 `> 1. Yes, proceed (y)`，而输入脚本源码为 `› 1.`。画面采集完整（32 行，未截断），断点在严格选中符匹配前。Windows PowerShell 的 Console 输出编码将该符号替换为 ASCII `>`；这不是已验证 Codex 的 UTF-8 输出，也不是采集丢行。
+
+只给受控 PowerShell fixture 显式设置 UTF-8 Console.OutputEncoding，继续严格检查真实 Codex `›` 签名；没有将任意 `>` 文本放宽成阻塞表单。失败及诊断原日志留在证据目录；原 Verify 因后续 main 被取代而取消的结果不计为通过，旧 portable 结果亦不用于发布。最终准确提交重新执行完整门禁，未创建旧候选标签或 Release。

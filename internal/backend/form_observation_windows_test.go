@@ -26,7 +26,8 @@ func TestWindowsCommandLiveFormObservationBothBackends(t *testing.T) {
 // No client-attach/resize is used to acquire the form or make it disappear.
 func checkNativeFormObservation(t *testing.T, h *nativeHarness) {
 	path := filepath.Join(h.dir, "controlled-form.ps1")
-	script := `$e=[char]27
+	script := `[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+$e=[char]27
 [Console]::Write($e+'[2J'+$e+'[H'+$e+'[?25l'+"  Would you like to run the following command?` + "`r`n`r`n" + `"+$e+'[4;1H'+"› 1. Yes, proceed (y)` + "`r`n" + `  2. No, and tell Codex what to do differently (esc)` + "`r`n`r`n" + `  Press enter to confirm or esc to cancel")
 $null=[Console]::ReadLine()
 [Console]::Write($e+'[2J'+$e+'[H'+$e+'[?25h'+'ASD_FORM_CLEARED')
