@@ -1,0 +1,353 @@
+{
+  "iterm_scope": "fixed master snapshot from 2026-12-01, not a release acceptance claim",
+  "tmux_scope": "official 3.3a source; local installed 3.3a binary separately fingerprinted, build commit not independently attested",
+  "licenses": {
+    "iTerm2": "COPYING: effectively GPL v3 due to dependencies",
+    "tmux": "per-file ISC-style notices; COPYING is informational"
+  },
+  "product_source_copied": false,
+  "files": [
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "COPYING",
+      "bytes": 222,
+      "sha256": "e8623589e5af3639c9725d7b3307c726c0e4428684d3c5a3c0f5fbdd98be8efd",
+      "git_blob_sha1": "220aac3aff3450cef5105d609c6e5982d8e015eb",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/COPYING"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "ModernTests/PTYTaskReadTests.swift",
+      "bytes": 8980,
+      "sha256": "2e3b397149d618907434070cc8171bb06079f05e0eb406a9aa5615b8f2b5cfed",
+      "git_blob_sha1": "6ea11c808fd320fba3741b9287e27a49ec122c4f",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/ModernTests/PTYTaskReadTests.swift"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "ModernTests/TokenExecutorQueueTests.swift",
+      "bytes": 4535,
+      "sha256": "8158a0e5f5ec4b0040f8161aa945cdc73e75691d331efe80a91e10a17273da43",
+      "git_blob_sha1": "77cf9494b08ebb116a5110e0589da517f0edc357",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/ModernTests/TokenExecutorQueueTests.swift"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/LineBuffer/LineBuffer.m",
+      "bytes": 94721,
+      "sha256": "c793f49f689a67beb1f02f12ae1b652ad87bb18ed8a9e2c5bd801f52462cc3c7",
+      "git_blob_sha1": "d5bfb5828af4554932d53f3c03357a736a9b0e66",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/LineBuffer/LineBuffer.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/PTYSession/PTYSession.m",
+      "bytes": 1317849,
+      "sha256": "8895e500524e1806319016b09883052f748232fbd0a62880cfec969e9ef8b02c",
+      "git_blob_sha1": "6489db253865aa6dc3d7e2fd46825d3667424c5f",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/PTYSession/PTYSession.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/Settings/iTermAdvancedSettingsModel.m",
+      "bytes": 226048,
+      "sha256": "7603fa4ec2e9238af46a21abcb136043ce3ff36e499d5863d843b754c4f334da",
+      "git_blob_sha1": "62df8b72edf136d2e64490cfc357380e1e0d16fd",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/Settings/iTermAdvancedSettingsModel.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/Tasks/ByteBudget.swift",
+      "bytes": 4018,
+      "sha256": "aea0ef3bc218fc57f1109cfb051b22de9ab9a06730195bb1b3619268ad5efa8c",
+      "git_blob_sha1": "cf849674af6a6ab240538d72e10f7a0d756c3c60",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/Tasks/ByteBudget.swift"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/Tasks/PTYTask+Private.h",
+      "bytes": 374,
+      "sha256": "a01857ab89a8f069f6384161b91f45565360bddfaa6db852c5374a31cbb3e7fd",
+      "git_blob_sha1": "6b7f568b83cde047b1d0a09dc12b92a95a934085",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/Tasks/PTYTask+Private.h"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/Tasks/PTYTask.m",
+      "bytes": 42404,
+      "sha256": "68c1afd25613c8d7b1cdb219f92a9d8b2dac3b4dcbb8ef90ed53b38b32ac971b",
+      "git_blob_sha1": "ff9bf9091e85cc3201a533b54a6afe81e828dab3",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/Tasks/PTYTask.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/Tasks/TaskInputQueue.swift",
+      "bytes": 5835,
+      "sha256": "c7a04fdc2f4bcf3061f71c9a8a9bd1b4d0f833df304b06d3978d46b11af9f565",
+      "git_blob_sha1": "8649a798b0572d08a6e89c59771d6c1ef0e26cff",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/Tasks/TaskInputQueue.swift"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/Tasks/TaskNotifier.m",
+      "bytes": 25801,
+      "sha256": "270c9ed2f8ae71e7700deebf4acff2b0b2540a6ef1fc4192a3f73bc03d2fcdd6",
+      "git_blob_sha1": "d11a67bc9a25e63707b2c13aeeffae75e36c6c66",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/Tasks/TaskNotifier.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100/TokenBudget.swift",
+      "bytes": 3344,
+      "sha256": "e5f120e45d3da4bc18ea9b99e857d67846460e0b07d7df3c723d5a09dcbb9ac1",
+      "git_blob_sha1": "33b1ef3456fa9f6ffc800762e8ac9ba04732946f",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100/TokenBudget.swift"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100/TokenExecutor.swift",
+      "bytes": 75756,
+      "sha256": "82b844fd00c142f9b2cec06e16f13453a42c0f54181d752353eef37964a29407",
+      "git_blob_sha1": "d2dbd5ebaee8a5943f024948681b341bc78f42ff",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100/TokenExecutor.swift"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100/VT100ByteStream.h",
+      "bytes": 8021,
+      "sha256": "7383c0d05461372f243e7f6c5fa94d19334fd24717ecbd253dab47bfe30d363c",
+      "git_blob_sha1": "601eb4999f132564b184d68c4db877e361afd99c",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100/VT100ByteStream.h"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100/VT100ControlParser.m",
+      "bytes": 7772,
+      "sha256": "91e3e4ac4983b1489fbd971c2be0a4a3b3c397924f98cf8b26933c4ac2be4b96",
+      "git_blob_sha1": "18671b1c5cabd8c60cbf76a5a05f426496376576",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100/VT100ControlParser.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100/VT100DCSParser.m",
+      "bytes": 35055,
+      "sha256": "77c7dce891997c47277529c10275872f5606b2a5622a154de373c88574deef5a",
+      "git_blob_sha1": "f66a284d73cf173299c153f542d9d581050ed0ba",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100/VT100DCSParser.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100/VT100Parser.m",
+      "bytes": 33785,
+      "sha256": "f8a64cac77c3358cf858a7f8b669d8aea0560c8dbe011a9edac1e4fb91ab108e",
+      "git_blob_sha1": "19c3183da9086b0c1698e8ecd099b74a4cd5ac45",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100/VT100Parser.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100/VT100TmuxParser.m",
+      "bytes": 5258,
+      "sha256": "b221747eccf3943453cc21532b798eb2482d7586fa35a5990323f680f47eb992",
+      "git_blob_sha1": "eb3b1f0911e54d73f2dae282b3db2a5186a937fb",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100/VT100TmuxParser.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100Screen/VT100Screen.m",
+      "bytes": 108184,
+      "sha256": "3f0c9e72cf43bbcdb281839ee94bd4c8677e5c069add3a38a386190ba2b58b5a",
+      "git_blob_sha1": "a6ddad09c14189b022c412df38fda33a14b4e49a",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100Screen/VT100Screen.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100Screen/VT100ScreenMutableState.m",
+      "bytes": 452260,
+      "sha256": "9d30902ee68ab829da3a4cd95f8929de9aa8fb6c2a02259a350c12f06f685be9",
+      "git_blob_sha1": "04a41742e25082c7707f246e36f9d57a42ecb191",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100Screen/VT100ScreenMutableState.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/VT100Screen/VT100ScreenState.m",
+      "bytes": 79864,
+      "sha256": "6d6e69c94d30067276e67be1374e6a0bf708067755ef3c3ec95b97b5ba3aec40",
+      "git_blob_sha1": "14c931845bd8ae689685ba49618d9b48cd6f2e4b",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/VT100Screen/VT100ScreenState.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/tmux/TmuxController.m",
+      "bytes": 254136,
+      "sha256": "7577b2218a6a339f9e254cc7fe8e3499c718b5caa299c924e45f001972cfc278",
+      "git_blob_sha1": "f8151e5f077978c4a39ff8e6c4b6fb0f0ad9701c",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/tmux/TmuxController.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/tmux/TmuxGateway+Replies.swift",
+      "bytes": 3265,
+      "sha256": "fdc70e0ee13d5265433d1600c2ebb029c8820d9b2796206880f6d50743e8b342",
+      "git_blob_sha1": "21f32b78967968c8b2a4429e83a585783cf8c85b",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/tmux/TmuxGateway+Replies.swift"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/tmux/TmuxGateway.h",
+      "bytes": 11532,
+      "sha256": "e117033b94d7993a540268e171c0ba0169862d9f2be59bcae22988a2036e2b60",
+      "git_blob_sha1": "229cc082527ea2d621d644557b85afc293334ae1",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/tmux/TmuxGateway.h"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/tmux/TmuxGateway.m",
+      "bytes": 70218,
+      "sha256": "73a308bc76793d1d728dc789fd3c3aa3b8f990b1776b2db0ad8a2e2b70d814be",
+      "git_blob_sha1": "aa86263275894c9484b7968cc48de8b1aa730e72",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/tmux/TmuxGateway.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/tmux/TmuxHistoryParser.m",
+      "bytes": 4677,
+      "sha256": "88c19451089fa562164fbea32948be599c472db2563eb5a00bbea31e84598b29",
+      "git_blob_sha1": "906145f352660f04e3c7d4e25e30dd60b7987e55",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/tmux/TmuxHistoryParser.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/tmux/TmuxStateParser.m",
+      "bytes": 8357,
+      "sha256": "16b440433678ba718c18ee629de652819da809b02222cba6731d5af3fb5cb221",
+      "git_blob_sha1": "a9eadf7b7dc36dde03f9525793c43b04641edd8e",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/tmux/TmuxStateParser.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/tmux/TmuxWindowOpener.m",
+      "bytes": 34572,
+      "sha256": "639dd021258c9c566983e358f24e695e8ffbd396868528f69b4f3e5c3367690d",
+      "git_blob_sha1": "ffe3d35bcfe0ecba80ad35fe7afd10cb798e6f93",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/tmux/TmuxWindowOpener.m"
+    },
+    {
+      "repository": "gnachman/iTerm2",
+      "commit": "c9b64756bb9968d2e6404961153e9f26634c8c70",
+      "file": "sources/tmux/iTermTmuxBufferSizeMonitor.m",
+      "bytes": 7316,
+      "sha256": "08d68ea97692f9c573c81109d10323aa80cc6de468e84de1edf18e8baa0e9f3a",
+      "git_blob_sha1": "a2386a68a51f78c652c3b89a5d80ec0bf71904fc",
+      "url": "https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/tmux/iTermTmuxBufferSizeMonitor.m"
+    },
+    {
+      "repository": "tmux/tmux",
+      "commit": "0b355ae8114511e1ff6359272b164f1cdf718e80",
+      "file": "COPYING",
+      "bytes": 961,
+      "sha256": "c031bd37f464c534277814f6aa38686fa023d094261d57fd2545ad592bb53ccd",
+      "git_blob_sha1": "fd02a999c715aa5dd5a46e8a09cd17b89b3f8ede",
+      "url": "https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/COPYING"
+    },
+    {
+      "repository": "tmux/tmux",
+      "commit": "0b355ae8114511e1ff6359272b164f1cdf718e80",
+      "file": "cmd-capture-pane.c",
+      "bytes": 6214,
+      "sha256": "4f0a35ddb09362c295d47dc8897175dd4e949580fd930684540a47747804a34a",
+      "git_blob_sha1": "964f831e34f9c3fb0defcd59810ccccd72a71fa4",
+      "url": "https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/cmd-capture-pane.c"
+    },
+    {
+      "repository": "tmux/tmux",
+      "commit": "0b355ae8114511e1ff6359272b164f1cdf718e80",
+      "file": "cmd-refresh-client.c",
+      "bytes": 8146,
+      "sha256": "3971dda3fa56851060dfdc0622e7a8b9f3d319043bf6f2bea757a8620ca6bec9",
+      "git_blob_sha1": "6b947280aec906177ec10fab16481bd3bc4206bc",
+      "url": "https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/cmd-refresh-client.c"
+    },
+    {
+      "repository": "tmux/tmux",
+      "commit": "0b355ae8114511e1ff6359272b164f1cdf718e80",
+      "file": "control-notify.c",
+      "bytes": 5412,
+      "sha256": "1c6a371b3fd02663ad7734bde305238a7734faec44be11e8ed4896a41262de57",
+      "git_blob_sha1": "6ff0e43669ac1ff9a3cd18fc3c6f4435d6abbb7a",
+      "url": "https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/control-notify.c"
+    },
+    {
+      "repository": "tmux/tmux",
+      "commit": "0b355ae8114511e1ff6359272b164f1cdf718e80",
+      "file": "control.c",
+      "bytes": 27747,
+      "sha256": "daef3fe0739884664aa89bda87a5ad2a98272ed55322c755b9ac0382f2d62d9a",
+      "git_blob_sha1": "73286e008b4ea0022e006b65e1a4c14f4fb7c095",
+      "url": "https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/control.c"
+    },
+    {
+      "repository": "tmux/tmux",
+      "commit": "0b355ae8114511e1ff6359272b164f1cdf718e80",
+      "file": "input.c",
+      "bytes": 65989,
+      "sha256": "5763d81170774817aa004a77504fd46a10c7dbf27e24b2a9c5e42ae1ba90811f",
+      "git_blob_sha1": "693b6f323cd60bff1100035bd933bb9b0f49c139",
+      "url": "https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/input.c"
+    },
+    {
+      "repository": "tmux/tmux",
+      "commit": "0b355ae8114511e1ff6359272b164f1cdf718e80",
+      "file": "server-client.c",
+      "bytes": 85274,
+      "sha256": "95361026f07f0207417b42a14c172ef279b3cd55d5e9254b926a62942eef5604",
+      "git_blob_sha1": "8144bcd517fe8eaf3b3e7c03c0a84538bf2c8b8c",
+      "url": "https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/server-client.c"
+    },
+    {
+      "repository": "tmux/tmux",
+      "commit": "0b355ae8114511e1ff6359272b164f1cdf718e80",
+      "file": "tmux.1",
+      "bytes": 168478,
+      "sha256": "7b4ae9085cb014acdc5241bfe047229f69f67544380c53d51799f53a642b9217",
+      "git_blob_sha1": "d89ee840cebce90b474aa748870df403cb304365",
+      "url": "https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/tmux.1"
+    },
+    {
+      "repository": "tmux/tmux",
+      "commit": "0b355ae8114511e1ff6359272b164f1cdf718e80",
+      "file": "tmux.h",
+      "bytes": 101431,
+      "sha256": "1d70c6d8188bce9d453aa2ccf6481e4d4312f23cb279adf75ac5d7519ead8ea5",
+      "git_blob_sha1": "53084b8b07156ebc0fcb1a6df99637186996f9b6",
+      "url": "https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/tmux.h"
+    }
+  ]
+}

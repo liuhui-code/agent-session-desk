@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "version": "tmux 3.3a",
+  "binary_sha256": "f10a82588f1e1ea128f0632c6cce3faea7d845b7b4ce943d0f2c15a536ccf238",
+  "scope": "macOS native tmux private socket and shell; no iTerm2 GUI or Windows",
+  "pane": "%0",
+  "shell_pid": 96919,
+  "server_pid": 96918,
+  "same_identity": true,
+  "idle": {
+    "seconds": 6.1635687269999995,
+    "control_alive": true
+  },
+  "copy_control": {
+    "viewport": [
+      191,
+      69
+    ],
+    "before_body_bytes": 80,
+    "copy_body_bytes": 80,
+    "capture_unchanged": true,
+    "whole_view_json_used": false
+  },
+  "resized_view_capture_bytes": 111,
+  "burst": {
+    "records": 1900,
+    "read_bytes": 2522011,
+    "max_wire_record_bytes": 3048,
+    "output_records": 1633,
+    "decoded_output_bytes": 2252469,
+    "max_output_wire_record_bytes": 3048,
+    "octal_escape_count": 82971,
+    "partial_record_bytes": 0
+  },
+  "pending_sequence": {
+    "before_bytes": 18,
+    "after_bytes": 18,
+    "shell_still_alive": true
+  },
+  "final_wire": {
+    "records": 1972,
+    "read_bytes": 2523164,
+    "max_wire_record_bytes": 3048,
+    "output_records": 1698,
+    "decoded_output_bytes": 2252671,
+    "max_output_wire_record_bytes": 3048,
+    "octal_escape_count": 82976,
+    "partial_record_bytes": 0
+  },
+  "raw_terminal_retained": false,
+  "cleanup": {
+    "kill_server_completed": true,
+    "owned_control_exit": 0,
+    "owned_socket_accepting": false
+  }
+}

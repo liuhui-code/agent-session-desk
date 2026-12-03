@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<repository>/tools/experiments/terminal-stream/iterm-control/probe_tmux.py", line 217, in <module>
+    result = {"passed": True, **run(args.tmux.resolve())}
+  File "<repository>/tools/experiments/terminal-stream/iterm-control/probe_tmux.py", line 207, in run
+    raise RuntimeError("Owned socket remained after kill-server")
+RuntimeError: Owned socket remained after kill-server

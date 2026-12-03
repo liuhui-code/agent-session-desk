@@ -25,3 +25,11 @@
 后续修复范围建议为协商到单一客户端的紧凑快照：保留 rows_v2／原复制元数据及 Session/pane，不向不需要 legacy content 的 ASD 发送它；不能全局删除其他原生客户端仍使用的字段。当前协议没有该能力，须明确后端／兼容合同及资源门禁，不能只发布 Go 程序或加大上限。纯闲置路径先补同一连接的结构计数／边界／模式和生产写入长度；若证实缺 LF 则修 writer 边界，若实际字段增长则针对来源。保持异常只读、不重放、不重连掩盖、原进程所有权。
 
 本轮只诊断／保存可复查探针，不改产品行为或部署。完整路径、排除边界、数据、前置失败和实机缺口见[专项报告](../testing/results/2026-12-03-idle-terminal-stream.md)。
+
+## 2026-12-03 iTerm2／原生 tmux 对照（提议，未改变产品合同）
+
+[固定来源研究](../testing/results/2026-12-03-iterm-stream-and-tmux-comparison.md)核对 iTerm2 c9b64756… 与 tmux 3.3a／0b355ae…：本地 shell 是 PTY 字节＋本地 parser；tmux integration 是有转义的增量 output，attach／unpause 另取历史、模式和 pending。上游有暂停／落后退出／控制串限额、队列反压及历史预算，也有相似冻结的公开案例，但没有 ASD 同样的每帧重复 legacy content／2 MiB 整屏 JSON 路径；不从缺报告推导永不失效。
+
+研究支持优先提议**向后兼容、单连接协商的 compact-view**，在首帧／push 前选择且从 producer 不生成不用的 content；旧客户端保持 legacy，保留实际 copy_mode／原身份／限额。原 copy 帧算术减去 content 后约 24 KB 仅为估算，未实现或验证该协议。capability 查询、混合客户端表示、峰值资源、新 runtime 完整包／同哈希 updater 边界和回退是落地前提。
+
+长期可评估后端解析后的有序行／模式增量＋checkpoint；原始字节、增量与可替换快照的丢弃语义不同，不复制 iTerm2 GPL 产品代码、不新增第二份无界终端历史。当前不接受替换 VT 引擎／修改协议或发布依赖；STAB-018 的 Windows 纯闲置根因继续开放，本机原生 tmux 小实验不冒充 iTerm2／Windows GUI 验收。

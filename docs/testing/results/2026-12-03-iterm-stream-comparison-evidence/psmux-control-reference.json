@@ -1,0 +1,24 @@
+{
+  "archive_url": "https://github.com/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.6/psmux-source.zip",
+  "archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "scope": "source conditions only; this turn did not execute psmux CONTROL or Windows",
+  "license": "existing packaged psmux MIT; no implementation copied",
+  "files": [
+    {
+      "file": "src/pane.rs",
+      "sha256": "fad99d54db104a33aec18d111c56a2ad6dd2b716798b6a33b57a277d1d3f4365"
+    },
+    {
+      "file": "src/server/mod.rs",
+      "sha256": "ae4cc7ed52f54a05472ceb2deaf76b577dbe4833a28f20e8aafc365ab5c07b8e"
+    },
+    {
+      "file": "src/control.rs",
+      "sha256": "68f1b5458665693dd9834f45704dba031800c479bb28806da8c739d9c3f2e109"
+    },
+    {
+      "file": "src/server/connection.rs",
+      "sha256": "bdc00f141140cb9de613ef6f829abfaf84180f9c654355c179377dacc0fed30d"
+    }
+  ]
+}

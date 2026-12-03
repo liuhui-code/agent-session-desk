@@ -1,0 +1,40 @@
+{
+  "access_date": "2026-12-03",
+  "context7": {
+    "resolved": [
+      "/tmux/tmux",
+      "/gnachman/iterm2"
+    ],
+    "warning": "unversioned indexes, including master-only flags; fixed source governs all version-specific claims"
+  },
+  "sources": [
+    {
+      "url": "https://iterm2.com/documentation-tmux-integration.html",
+      "use": "integration, lifecycle, attach and unresponsive gateway documentation"
+    },
+    {
+      "url": "https://iterm2.com/documentation-preferences-profiles-terminal.html",
+      "use": "scrollback line limits and unlimited memory warning"
+    },
+    {
+      "url": "https://iterm2.com/documentation-preferences-general.html#tmux",
+      "use": "tmux pause threshold, warning, unpause and possible data loss"
+    },
+    {
+      "url": "https://github.com/tmux/tmux/wiki/Control-Mode",
+      "use": "LF notifications, octal escaping, guarded responses and pause-after"
+    },
+    {
+      "url": "https://groups.google.com/g/iterm2-discuss/c/T7ixyD-vrso",
+      "use": "2026-07 report of 3.6.11 shared-reader/backpressure freeze; maintainer instrumentation response; not a confirmed pure-idle ASD root cause"
+    },
+    {
+      "url": "https://gitlab.com/gnachman/iterm2/-/issues/9133",
+      "use": "historical 3.4.0beta6 / tmux 3.2-rc2 repeatedly paused integration; report only"
+    },
+    {
+      "url": "https://gitlab.com/gnachman/iterm2/-/issues/1933",
+      "use": "historical high-output unresponsiveness; does not establish current-version behavior"
+    }
+  ]
+}
