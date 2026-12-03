@@ -1,6 +1,6 @@
 # ADR-0097 隔离传输候选
 
-本目录为 ASD 独立实现，MIT；固定 psmux 源及许可证沿 [compact-v1](../psmux-compact-view/README.md)。不复制 iTerm2 源码，不修改依赖或用户正在使用的 runtime。
+本目录传输／容量模块为ASD独立MIT实现；snapshot.rs适配固定psmux投影并保留原MIT版权与许可。固定psmux源及许可证沿 [compact-v1](../psmux-compact-view/README.md)。不复制 iTerm2 源码，不修改依赖或用户正在使用的 runtime。
 
 **当前阶段 A1 已实现**：按实际 parser 身份／保守修订号／尺寸缓存 rows_v2；复制冻结不受背后 live 输出修订影响；非可见通知排空不使格数据失效；compact 接收者按完整可见投影抑制重复推送。旧 legacy 表示、完整错误及 clipboard 不参与重复抑制。仍有 metadata／layout 字符串工作，A2回复子系统已有准入／计费／有限writer批次，完整全池、可靠事件、v2协商与行增量尚未接入，不能因目录名称宣告新协议可用。
 
@@ -89,3 +89,9 @@ python3 -B tools/experiments/psmux-transport-v2/check_memory.py \
 ```
 
 harness链接实际prepared模块／parser，固定依赖并使用locked offline测试；sources.json记录产品模块与fixture摘要。包含共享池压力／最后owner归还、reply不复制画面、有界capture与旧cache／compact／reply合同，不采终端内容，不构成Windows或RSS验收。
+
+## A2 fast-layout typed副本
+
+`snapshot.rs`保留真实parser锁内一致投影、palette／原生格宽／链接／copy语义。`snapshot_memory`以一个可变租约为普通Vec／String收费，单owner8MiB并纳入共同32MiB池；扩容先预留旧＋新，失败不返回partial，所有数据先析构再归还。cached rows且不需content时零typed副本，不新增线程／任务／轮询。metadata诊断仅增snapshot容量计数。
+
+上述`check_memory.py`现在包含typed合同；实际backend新增长URI repeated-run拒绝／原PID后续输入测试。126源成员与旧122／118／112证据分开；完整A2、v2与Windows仍未完成。见[本轮报告](../../../docs/testing/results/2026-12-04-terminal-snapshot-budget.md)。

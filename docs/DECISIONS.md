@@ -213,3 +213,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097 A2继续：[回复子系统证据](testing/results/2026-12-04-terminal-writer-budgets.md)固定32MiB保留回复池／4client份额、64capture租约与每批8条／2ms调度；静默不走producer超时，native一次性资源拒绝终止原命令链。只实现局部计费，不宣称全局额外内存预算或Windows故障闭合；完整目标继续。
 
 2026-12-04 ADR-0097 A2细化：[共享保留与layout构建](testing/results/2026-12-04-terminal-shared-memory.md)把已租赁对象统一到32MiB池，Arc payload只计一次；layout编码增长需旧／新buffer同时有额度，失败拒绝完整capture、仅legacy超额不拖垮compact或原Run。legacy编码上限来自原8MiB客户端份额并留4KiB余量，不改2MiB wire上限。完整生产临时对象／队列池仍待闭合，目标不缩减。
+
+2026-12-04 ADR-0097 [typed快照保护](testing/results/2026-12-04-terminal-snapshot-budget.md)细化：fast-layout数据投影适配固定psmux MIT代码并保留许可；分配前向共同池取得容量，临时owner以8MiB为候选上限，保留原生宽格／样式／链接与锁内一致性。选择单owner租约、普通Vec/String，避免每格Arc／独立计费对象；不把clone后再检查当生产端预算。

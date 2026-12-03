@@ -39,3 +39,21 @@ fn diagnostic_formatting_never_includes_the_retained_text() {
     assert!(diagnostic.contains("bytes"));
     assert!(!diagnostic.contains("private"));
 }
+
+#[test]
+fn mutable_leases_reject_overflow_and_over_release_without_corrupting_other_owners() {
+    let pool = Pool::new(128);
+    let mut owner = pool.take(32).unwrap();
+    let other = pool.take(16).unwrap();
+    assert!(owner.grow(64));
+    assert!(owner.release(16));
+    assert_eq!(owner.bytes(), 80);
+    assert_eq!(pool.used.load(Ordering::Acquire), 96);
+    assert!(!owner.grow(usize::MAX));
+    assert!(!owner.release(81));
+    assert_eq!(pool.used.load(Ordering::Acquire), 96);
+    drop(owner);
+    assert_eq!(pool.used.load(Ordering::Acquire), 16);
+    drop(other);
+    assert_eq!(pool.used.load(Ordering::Acquire), 0);
+}

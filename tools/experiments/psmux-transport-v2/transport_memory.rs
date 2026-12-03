@@ -25,7 +25,7 @@ impl Pool {
             refused: AtomicUsize::new(0),
         })
     }
-    pub fn take(self: &Arc<Self>, size: usize) -> Option<Lease> {
+    fn claim(&self, size: usize) -> bool {
         match self
             .used
             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
@@ -33,21 +33,47 @@ impl Pool {
             }) {
             Ok(previous) => {
                 self.high.fetch_max(previous + size, Ordering::Relaxed);
-                Some(Lease {
-                    pool: Arc::clone(self),
-                    size,
-                })
+                true
             }
             Err(_) => {
                 self.refused.fetch_add(1, Ordering::Relaxed);
-                None
+                false
             }
         }
+    }
+    pub fn take(self: &Arc<Self>, size: usize) -> Option<Lease> {
+        self.claim(size).then(|| Lease {
+            pool: Arc::clone(self),
+            size,
+        })
     }
 }
 pub struct Lease {
     pool: Arc<Pool>,
     size: usize,
+}
+impl Lease {
+    pub fn bytes(&self) -> usize {
+        self.size
+    }
+    pub fn grow(&mut self, size: usize) -> bool {
+        let Some(next) = self.size.checked_add(size) else {
+            return false;
+        };
+        if !self.pool.claim(size) {
+            return false;
+        }
+        self.size = next;
+        true
+    }
+    pub fn release(&mut self, size: usize) -> bool {
+        if size > self.size {
+            return false;
+        }
+        self.size -= size;
+        self.pool.used.fetch_sub(size, Ordering::AcqRel);
+        true
+    }
 }
 impl Drop for Lease {
     fn drop(&mut self) {

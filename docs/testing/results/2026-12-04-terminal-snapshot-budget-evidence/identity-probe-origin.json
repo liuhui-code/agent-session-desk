@@ -1,0 +1,15 @@
+{
+  "platform_file": {
+    "path": "src/platform.rs",
+    "sha256": "9cc1d7603fad87e7877b29e085d91af86fa039b128b2ec6741f0ea09a62f6185",
+    "non_windows_get_child_pid_returns": "None",
+    "line": 3097
+  },
+  "format_file": {
+    "path": "src/format.rs",
+    "sha256": "9a89e849954675334d4aaad823ab73a8ba1011ce6ae6c12977e1c222c6857160",
+    "pane_pid_uses": "child_pid Option; None displayed empty",
+    "line": 1996
+  },
+  "final_probe": "positive shell $$ plus unchanged non-exported variable, before/after failure; no product PID change"
+}

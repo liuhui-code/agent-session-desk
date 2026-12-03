@@ -51,6 +51,9 @@ impl CaptureText {
     pub fn failed(&self) -> bool {
         self.failed
     }
+    pub fn reject_resource(&mut self) {
+        self.refuse();
+    }
     fn refuse(&mut self) {
         if !self.failed {
             REFUSED.fetch_add(1, Ordering::Relaxed);
