@@ -189,7 +189,7 @@ func TestWindowsCommandDefaultShellAndDirectExecutable(t *testing.T) {
 			l.Env = append(l.Env, "PATH="+h.dir, "PATHEXT=.EXE;.CMD")
 			s = h.start(l)
 			started := fixtureEvent(t, h.ctx, report, "started", "")
-			if !reflect.DeepEqual(started.Args, l.Args) || s.Command != path {
+			if !reflect.DeepEqual(started.Args, l.Args) || !strings.EqualFold(s.Command, path) {
 				t.Fatal("direct exe changed", started.Args, s.Command)
 			}
 			h.sendLine(s, "exit")

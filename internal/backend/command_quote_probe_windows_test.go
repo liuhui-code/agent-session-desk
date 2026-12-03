@@ -1,10 +1,13 @@
 package backend
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"syscall"
 	"testing"
@@ -45,6 +48,16 @@ func TestWindowsCommandQuoteIsolationProbe(t *testing.T) {
 				cmd.Env = append(os.Environ(), "ASD_QUOTE_PROBE="+line, "ASD_FIXTURE_EXIT_AFTER_START=1")
 				out, err := cmd.CombinedOutput()
 				t.Logf("path=%q strong=%v force-path-quote=%v exit=%v output=%s", dirName, strong, forcePathQuote, err, strings.TrimSpace(string(out)))
+				if dirName == "shim&(bracket)" && !forcePathQuote {
+					if err == nil || !bytes.Contains(out, []byte("was unexpected at this time")) {
+						t.Errorf("unquoted path regression no longer reproduces: %v %s", err, out)
+					}
+				} else {
+					var event nativeFixtureEvent
+					if err != nil || json.Unmarshal(bytes.SplitN(out, []byte("\n"), 2)[0], &event) != nil || event.Event != "started" || !reflect.DeepEqual(event.Args, args) {
+						t.Errorf("direct argv changed: %v %s", err, out)
+					}
+				}
 				if _, e := os.Stat(canary); !os.IsNotExist(e) {
 					t.Errorf("canary interpreted for %s strong=%v quote=%v: %v", dirName, strong, forcePathQuote, e)
 				}

@@ -1,6 +1,8 @@
 package backend
 
 import (
+	"context"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -11,6 +13,7 @@ import (
 )
 
 func TestWindowsCommandPhysicalLaunchBoundary(t *testing.T) {
+	t.Setenv("ComSpec", `C:\untrusted\cmd.exe`)
 	l := session.Launch{Executable: `C:\test space\agent.cmd`, Args: []string{"", "with spaces", "%PATH%"}, Env: []string{"KEY=value"}, Dir: `C:\test`}
 	before := l
 	got, err := physicalLaunch("psmux", l)
@@ -39,6 +42,25 @@ func TestWindowsCommandPhysicalLaunchBoundary(t *testing.T) {
 	} {
 		if _, err := physicalLaunch("psmux", invalid); err == nil || strings.Contains(err.Error(), "private") {
 			t.Fatal("invalid batch accepted or leaked", err)
+		}
+	}
+}
+
+func TestWindowsCommandRejectedBatchDoesNotProbeOrReserveIdentity(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "agent.cmd")
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	b := &Backend{kind: "psmux"} // no executable: reaching Probe would fail
+	for _, l := range []session.Launch{
+		{Executable: path, Args: []string{"-x=value"}},
+		{Executable: path, Args: []string{";"}},
+		{Executable: path, Env: []string{"ASD_INTERNAL_BATCH=private"}},
+		{Executable: path, Args: []string{strings.Repeat("x", 8200)}},
+	} {
+		s, err := b.StartRun(context.Background(), l, strings.Repeat("1", 32), strings.Repeat("2", 32))
+		if err == nil || s.ID != "" || strings.Contains(err.Error(), "backend") || strings.Contains(err.Error(), "private") {
+			t.Fatalf("invalid input reached backend, got identity or leaked: %+v %v", s, err)
 		}
 	}
 }

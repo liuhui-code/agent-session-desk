@@ -1,0 +1,57 @@
+=== RUN   TestWindowsCommandPhysicalLaunchBoundary
+--- PASS: TestWindowsCommandPhysicalLaunchBoundary (0.00s)
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-false/.cmd
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-d96a887a1f55
+    command_entry_fixed_windows_test.go:70: waiting for fixture event started: context deadline exceeded (last observation: open C:\Users\RUNNER~1\AppData\Local\Temp\TestWindowsCommandFixedBatchAndLogicalSnapshotportable-false.c1241572672\001\fixed batch 工作区\fixture-events.jsonl: The system cannot find the file specified.)
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-false/.bat
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-c19176aaf5dd
+    command_entry_fixed_windows_test.go:70: waiting for fixture event started: context deadline exceeded (last observation: open C:\Users\RUNNER~1\AppData\Local\Temp\TestWindowsCommandFixedBatchAndLogicalSnapshotportable-false.b1630164646\001\fixed batch 工作区\fixture-events.jsonl: The system cannot find the file specified.)
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-true/.cmd
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-1a418fcb1c36
+    command_entry_fixed_windows_test.go:32: published Alpha 5 terminal bundle selected, hash checks enforced by Backend.New
+    command_entry_fixed_windows_test.go:70: waiting for fixture event started: context deadline exceeded (last observation: open C:\Users\RUNNER~1\AppData\Local\Temp\TestWindowsCommandFixedBatchAndLogicalSnapshotportable-true.cm970890992\001\fixed batch 工作区\fixture-events.jsonl: The system cannot find the file specified.)
+=== RUN   TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-true/.bat
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-b9b5ae0221a6
+    command_entry_fixed_windows_test.go:32: published Alpha 5 terminal bundle selected, hash checks enforced by Backend.New
+    command_entry_fixed_windows_test.go:70: waiting for fixture event started: context deadline exceeded (last observation: open C:\Users\RUNNER~1\AppData\Local\Temp\TestWindowsCommandFixedBatchAndLogicalSnapshotportable-true.ba2645153676\001\fixed batch 工作区\fixture-events.jsonl: The system cannot find the file specified.)
+--- FAIL: TestWindowsCommandFixedBatchAndLogicalSnapshot (83.36s)
+    --- FAIL: TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-false/.cmd (20.48s)
+    --- FAIL: TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-false/.bat (20.47s)
+    --- FAIL: TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-true/.cmd (20.51s)
+    --- FAIL: TestWindowsCommandFixedBatchAndLogicalSnapshot/portable-true/.bat (21.89s)
+=== RUN   TestWindowsCommandCurrentCLIAndMissingPath
+=== RUN   TestWindowsCommandCurrentCLIAndMissingPath/portable-false
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-354bb89b7ebd
+=== RUN   TestWindowsCommandCurrentCLIAndMissingPath/portable-true
+    command_entry_fixed_windows_test.go:20: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-383b13347bfe
+    command_entry_fixed_windows_test.go:32: published Alpha 5 terminal bundle selected, hash checks enforced by Backend.New
+--- PASS: TestWindowsCommandCurrentCLIAndMissingPath (1.33s)
+    --- PASS: TestWindowsCommandCurrentCLIAndMissingPath/portable-false (0.66s)
+    --- PASS: TestWindowsCommandCurrentCLIAndMissingPath/portable-true (0.68s)
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-0
+    command_entry_probe_windows_test.go:29: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-33684ac563ef
+    command_entry_probe_windows_test.go:53: direct shell args=[] exit=<nil> output={"event":"started","pid":6268,"args":[],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_entry_probe_windows_test.go:63: published Alpha 5 rejection: asd: script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5
+    command_entry_probe_windows_test.go:29: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-a5b3702f35ff
+    command_entry_probe_windows_test.go:53: direct shell args=["--model" "with spaces" "中文" "" "tail\\"] exit=<nil> output={"event":"started","pid":9296,"args":["--model","with spaces","中文","","tail\\"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_entry_probe_windows_test.go:63: published Alpha 5 rejection: asd: script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5#01
+    command_entry_probe_windows_test.go:29: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-9e51b41a6a66
+    command_entry_probe_windows_test.go:53: direct shell args=["quote\"inside" "literal&value" "%PATH%" "bang!" "a;b"] exit=<nil> output={"event":"started","pid":4392,"args":["quote\"inside","literal\u0026value","%PATH%","bang!","a;b"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_entry_probe_windows_test.go:63: published Alpha 5 rejection: asd: script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File
+--- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe (1.44s)
+    --- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-0 (0.48s)
+    --- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5 (0.49s)
+    --- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5#01 (0.47s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/backend	86.147s
+testing: warning: no tests to run
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/session	0.014s [no tests to run]
+FAIL

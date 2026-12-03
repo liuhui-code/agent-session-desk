@@ -1,0 +1,25 @@
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-0
+    command_entry_probe_windows_test.go:29: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-ad5cf702212e
+    command_entry_probe_windows_test.go:53: direct shell args=[] exit=<nil> output={"event":"started","pid":2496,"args":[],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_entry_probe_windows_test.go:63: published Alpha 5 rejection: asd: script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5
+    command_entry_probe_windows_test.go:29: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-0399944ba07e
+    command_entry_probe_windows_test.go:53: direct shell args=["--model" "with spaces" "中文" "" "tail\\"] exit=<nil> output={"event":"started","pid":8244,"args":["--model","with spaces","中文","","tail\\"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_entry_probe_windows_test.go:63: published Alpha 5 rejection: asd: script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File
+=== RUN   TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5#01
+    command_entry_probe_windows_test.go:29: native Windows backend=psmux version=3.4.0 sha256=bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca namespace=asd-native-c5021bed27da
+    command_entry_probe_windows_test.go:53: direct shell args=["quote\"inside" "literal&value" "%PATH%" "bang!" "a;b"] exit=<nil> output={"event":"started","pid":2984,"args":["quote\"inside","literal\u0026value","%PATH%","bang!","a;b"],"cwd":"D:\\a\\agent-session-desk\\agent-session-desk\\internal\\backend","env":{}}
+        {"event":"exiting","code":0}
+    command_entry_probe_windows_test.go:63: published Alpha 5 rejection: asd: script entry requires an explicit shell: use cmd.exe /c or pwsh.exe -File
+--- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe (1.69s)
+    --- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-0 (0.80s)
+    --- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5 (0.42s)
+    --- PASS: TestWindowsCommandPublishedRejectionAndBatchTransportProbe/argv-5#01 (0.48s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/backend	1.732s
+testing: warning: no tests to run
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/session	0.035s [no tests to run]

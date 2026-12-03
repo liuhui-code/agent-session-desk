@@ -35,8 +35,13 @@ func physicalLaunch(kind string, l session.Launch) (session.Launch, error) {
 		return l, errors.New("cannot locate the Windows system command interpreter")
 	}
 	cmd := filepath.Join(system, "cmd.exe")
-	parts := make([]string, 0, len(l.Args)+1)
-	for _, arg := range append([]string{l.Executable}, l.Args...) {
+	if strings.ContainsAny(l.Executable, "\r\n\"") {
+		return l, errors.New("batch startup requires a single-line Windows script path")
+	}
+	// Unlike CRT, cmd interprets &, ( and ) even without whitespace. A
+	// resolved Windows file name cannot contain a quote; always quote it.
+	parts := []string{`"` + l.Executable + `"`}
+	for _, arg := range l.Args {
 		if strings.ContainsAny(arg, "\r\n") {
 			return l, errors.New("batch startup requires single-line arguments")
 		}

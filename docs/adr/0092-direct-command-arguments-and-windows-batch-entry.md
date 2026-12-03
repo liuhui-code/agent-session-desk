@@ -20,9 +20,11 @@ Alpha 5 在 Windows 的 ResolveLaunch 先按目标 PATH/PATHEXT 查找，然后�
 
 PATH/PATHEXT 顺序保持；找到 .exe 走原直接 argv。允许 .cmd/.bat 成为逻辑启动项，.ps1 继续要求明确 PowerShell -File。Session.Command、SaveLaunch、最近配置都保留已解析的 Agent 路径及原 Args；不将内部 cmd 写成用户 Agent 配置。
 
-仅在 backend 创建的物理命令副本上适配：使用 Windows GetSystemDirectory 下真实 cmd.exe，/d 禁止 AutoRun、/v:off 禁止 delayed expansion，/c 执行后退出。不从 PATH 或 ComSpec 选择解释器。固定 cmd 尾项只有 `%ASD_INTERNAL_BATCH%`；将按 stdlib EscapeArg 编码的已解析脚本路径及 argv 放入该 pane 的单个临时环境值。固定尾项没有空格／引号，避免 psmux portable-pty 的 CRT encoder 再次改写 cmd 的整个命令体；环境展开不递归插值参数中的 `%PATH%`，不把用户字段当 shell 命令列表。
+仅在 backend 创建的物理命令副本上适配：使用 Windows GetSystemDirectory 下真实 cmd.exe，/d 禁止 AutoRun、/v:off 禁止 delayed expansion，/c 执行后退出。不从 PATH 或 ComSpec 选择解释器。固定 cmd 尾项只有 `%ASD_INTERNAL_BATCH%`；将始终用双引号包围的已解析脚本路径及按 stdlib EscapeArg 编码的 argv 放入该 pane 的单个临时环境值。Windows 合法文件名不含双引号；路径中的 &／括号即使不含空格也必须引用，不能用 CRT 的“含空格才引号”规则代替。固定尾项没有空格／引号，避免 psmux portable-pty 的 CRT encoder 再次改写 cmd 的整个命令体；环境展开不递归插值参数中的 `%PATH%`，不把用户字段当 shell 命令列表。
 
 该间接路径必须由真实系统 cmd 和产品实际 psmux 版本验证参数回执及不执行元字符的 canary，不能仅凭编码字符串一致认定安全。保留原逻辑 payload 的后端拒绝规则，并检查物理副本，不能借环境编码绕开 -x=value／分号等已知传输守卫。预留内部环境名，用户显式冲突时报错；内部值不持久化、不记录普通输出，不改变父进程环境。
+
+run 47016708747 的最小化控制确认：普通空格路径、百分号／感叹号路径及强引号参数保持；未引用的无空格 &／括号路径准确复现 `was unexpected at this time`，强制路径引用后成功，canary 未创建。该 run 整体仍为失败：产品尚未强制路径引号，另有 `.exe`／`.EXE` 大小写的测试断言错误；两者分开修正，不降低失败案例。最终同提交原生复验见专项报告。
 
 遵守 cmd 的有界长度与单行限制，过长／无法保真的输入在创建前准确拒绝，不静默截断、降级、重新解释或双发。额外长期进程只有 batch 本来需要的 cmd；不用 PowerShell 辅助层、每会话 Go broker 或常驻 launcher。保留当前 pane 身份、失败／不确定结果和精确目标清理。
 
