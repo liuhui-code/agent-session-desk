@@ -1,0 +1,171 @@
+warning: /private/tmp/asd-idle-stream-20261203/backend/psmux-alpha.1/Cargo.toml: file `/private/tmp/asd-idle-stream-20261203/backend/psmux-alpha.1/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `pmux`
+  * `bin` target `psmux`
+  * `bin` target `tmux`
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.26
+   Compiling quote v1.0.47
+   Compiling libc v0.2.190
+   Compiling cfg-if v1.0.5
+   Compiling unicode-segmentation v1.13.3
+   Compiling bitflags v2.13.2
+   Compiling foldhash v0.2.0
+   Compiling rustversion v1.0.23
+   Compiling equivalent v1.0.2
+   Compiling allocator-api2 v0.2.21
+   Compiling ident_case v1.0.1
+   Compiling thiserror v2.0.21
+   Compiling itoa v1.0.18
+   Compiling strsim v0.11.1
+   Compiling unicode-width v0.2.2
+   Compiling either v1.19.0
+   Compiling heck v0.5.0
+   Compiling parking_lot_core v0.9.12
+   Compiling itertools v0.14.0
+   Compiling hashbrown v0.16.1
+   Compiling hashbrown v0.17.1
+   Compiling log v0.4.34
+   Compiling static_assertions v1.1.0
+   Compiling ryu v1.0.23
+   Compiling memchr v2.8.3
+   Compiling signal-hook v0.3.18
+   Compiling convert_case v0.10.0
+   Compiling critical-section v1.2.0
+   Compiling scopeguard v1.2.0
+   Compiling smallvec v1.16.3
+   Compiling lru v0.18.5
+   Compiling indoc v2.0.8
+   Compiling rustix v1.1.5
+   Compiling lock_api v0.4.14
+   Compiling cfg_aliases v0.2.2
+   Compiling litrs v1.0.0
+   Compiling powerfmt v0.2.1
+   Compiling serde_core v1.0.229
+   Compiling time-core v0.1.9
+   Compiling autocfg v1.5.1
+   Compiling num-conv v0.2.2
+   Compiling thiserror v1.0.69
+   Compiling unicode-truncate v2.0.1
+   Compiling deranged v0.5.8
+   Compiling document-features v0.2.12
+   Compiling num-traits v0.2.19
+   Compiling nix v0.31.3
+   Compiling line-clipping v0.3.8
+   Compiling anyhow v1.0.104
+   Compiling zmij v1.0.23
+   Compiling castaway v0.2.4
+   Compiling syn v2.0.119
+   Compiling syn v3.0.7
+   Compiling aho-corasick v1.1.5
+   Compiling errno v0.3.14
+   Compiling signal-hook-registry v1.4.8
+   Compiling mio v1.2.4
+   Compiling num_threads v0.1.7
+   Compiling time v0.3.55
+   Compiling parking_lot v0.12.5
+   Compiling signal-hook-mio v0.2.5
+   Compiling regex-syntax v0.8.11
+   Compiling strum_macros v0.28.0
+   Compiling derive_more-impl v2.1.1
+   Compiling thiserror-impl v1.0.69
+   Compiling compact_str v0.9.1
+   Compiling serde v1.0.229
+   Compiling darling_core v0.24.1
+   Compiling derive_more v2.1.1
+   Compiling arrayvec v0.7.8
+   Compiling serde_json v1.0.151
+   Compiling core-foundation-sys v0.8.7
+   Compiling vte v0.15.0
+   Compiling iana-time-zone v0.1.65
+   Compiling regex-automata v0.4.18
+   Compiling strum v0.28.0
+   Compiling serial2 v0.2.38
+   Compiling thiserror-impl v2.0.21
+   Compiling crossterm v0.29.0
+   Compiling serde_derive v1.0.229
+   Compiling shell-words v1.1.1
+   Compiling psmux v3.4.0 (/private/tmp/asd-idle-stream-20261203/backend/psmux-alpha.1)
+   Compiling downcast-rs v2.0.2
+   Compiling chrono v0.4.45
+   Compiling vt100-psmux v0.16.13 (/private/tmp/asd-idle-stream-20261203/backend/psmux-alpha.1/crates/vt100-psmux)
+   Compiling filedescriptor v0.8.3
+   Compiling portable-pty-psmux v0.9.8 (/private/tmp/asd-idle-stream-20261203/backend/psmux-alpha.1/crates/portable-pty-psmux)
+   Compiling which v8.0.6
+warning: static `STD_PARK` is never used
+   --> crates/portable-pty-psmux/src/lib.rs:527:8
+    |
+527 | static STD_PARK: std::sync::Mutex<(usize, [usize; 3])> = std::sync::Mutex::new((0, [0; 3]));
+    |        ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling darling_macro v0.24.1
+   Compiling regex v1.13.1
+   Compiling base64 v0.23.1
+   Compiling darling v0.24.1
+   Compiling glob v0.3.4
+warning: `portable-pty-psmux` (lib) generated 1 warning
+   Compiling kasuari v0.4.12
+   Compiling ratatui-core v0.1.2
+   Compiling instability v0.3.14
+   Compiling ratatui-widgets v0.3.2
+   Compiling ratatui-crossterm v0.1.2
+   Compiling ratatui-macros v0.7.2
+   Compiling ratatui v0.30.2
+warning: variable does not need to be mutable
+    --> src/config.rs:2415:17
+     |
+2415 |             let mut mods = key.1.difference(KeyModifiers::SHIFT);
+     |                 ----^^^^
+     |                 |
+     |                 help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `c`
+    --> src/config.rs:2414:23
+     |
+2414 |         KeyCode::Char(c) => {
+     |                       ^ help: if this is intentional, prefix it with an underscore: `_c`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `paste_suppress_until` is never read
+    --> src/client.rs:6795:37
+     |
+6795 | ...                   paste_suppress_until = Some(Instant::now() + Duration::from_millis(200));
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src/main.rs:2111:21
+     |
+2111 |                 let mut server_pid: Option<u32> = None;
+     |                     ----^^^^^^^^^^
+     |                     |
+     |                     help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/main.rs:6399:9
+     |
+6399 |     let mut eof_retries: u32 = 0;
+     |         ----^^^^^^^^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: unused variable: `stdin_handle`
+    --> src/main.rs:6396:9
+     |
+6396 |     let stdin_handle = ();
+     |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_stdin_handle`
+
+warning: unused variable: `eof_retries`
+    --> src/main.rs:6399:9
+     |
+6399 |     let mut eof_retries: u32 = 0;
+     |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_eof_retries`
+
+warning: `psmux` (bin "psmux") generated 7 warnings (run `cargo fix --bin "psmux" -p psmux` to apply 6 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 49.60s

@@ -1,0 +1,282 @@
+{
+  "baseline": "69dc2bf",
+  "versions": [
+    {
+      "ref": "v0.1.0-alpha.3",
+      "revision": "3835d8427d876b80212a1c5ec4fc931888dba36b",
+      "files": [
+        {
+          "file": "internal/terminal/psmux.go",
+          "sha256": "d68badb6d2db3d1760afc0629510e2383314e5a164c33c615cfd742118434c6e"
+        },
+        {
+          "file": "internal/terminal/psmux_screen.go",
+          "sha256": "46dfc9b647fa8a70b0ce59be1e4b72f1bbc867a248c85192df086e9e4bb883e5"
+        },
+        {
+          "file": "internal/terminal/stream_error.go",
+          "sha256": null
+        },
+        {
+          "file": "internal/terminal/screen.go",
+          "sha256": "a9cdfa607b4f9359d6ea3fa1d77f2c8ad65e450c7be2ab40de449f865955bfc8"
+        },
+        {
+          "file": "internal/terminal/input.go",
+          "sha256": "133ba6e553523d834e4a363d2ea2b2ae1442b4cfd30fe16118cf50b9c07daca5"
+        },
+        {
+          "file": "internal/ui/workspace.go",
+          "sha256": "fab8778d079a4be5e6c3411267dc2a29fe8140241a0a98fea85f0463855a2f6b"
+        },
+        {
+          "file": "internal/ui/workspace_failure.go",
+          "sha256": "98f4e4e3e1843e0fae78fcc3a11774280feac8085eeddf5654bc5a444b4ca751"
+        },
+        {
+          "file": "internal/ui/workspace_view.go",
+          "sha256": "1d9759a038e17c6b6142b9b6ce8a61242297a4b612236b37c9dd2d4701f2c7bc"
+        },
+        {
+          "file": "internal/ui/workspace_navigation.go",
+          "sha256": "81b570a116bea320a708ae1ce63f19bbaea50e9cb494c1e86776b0520dac47c3"
+        },
+        {
+          "file": "internal/session/default_terminal.go",
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "ref": "v0.1.0-alpha.4",
+      "revision": "95ff2ac449da676c321543a7bf258449ee852ad9",
+      "files": [
+        {
+          "file": "internal/terminal/psmux.go",
+          "sha256": "5661a5ccfa769a6d2cdcb0a46b86757a8e2b0649aa7071e4dd60588c0f605995"
+        },
+        {
+          "file": "internal/terminal/psmux_screen.go",
+          "sha256": "5220d7eb74a13352c7ac296d80a39fd8cc1df4f01cfaf34bd94dc2830b4bd1df"
+        },
+        {
+          "file": "internal/terminal/stream_error.go",
+          "sha256": "c913fb57793ca73392627afcc3d15a4ff3482dd0dbfed033990768d48c4ac7d0"
+        },
+        {
+          "file": "internal/terminal/screen.go",
+          "sha256": "6c54e8b223b92e0ab65550a77cefd809b219c991e9b1fb93896a3cf7ec1b8b32"
+        },
+        {
+          "file": "internal/terminal/input.go",
+          "sha256": "355d3dc25b89734b132993fe570e417e5c6e4acecf6171f6e2b77463a05f3c58"
+        },
+        {
+          "file": "internal/ui/workspace.go",
+          "sha256": "2c9fc7619711eec9a25ed386d0b152fdad4540d56f7fa2c00cbd425b79008802"
+        },
+        {
+          "file": "internal/ui/workspace_failure.go",
+          "sha256": "248a01cae0a4cf6f6c55275941b2d411035f955d64fc64c7e17bb901b9db9ddf"
+        },
+        {
+          "file": "internal/ui/workspace_view.go",
+          "sha256": "1d9759a038e17c6b6142b9b6ce8a61242297a4b612236b37c9dd2d4701f2c7bc"
+        },
+        {
+          "file": "internal/ui/workspace_navigation.go",
+          "sha256": "d12f839e484996f9b9415c15ac78b67d5ea5bf24f68424669870483191e939dc"
+        },
+        {
+          "file": "internal/session/default_terminal.go",
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "ref": "v0.1.0-alpha.5",
+      "revision": "9e4db4f5e848ca17a07573f74b14662ac842d20d",
+      "files": [
+        {
+          "file": "internal/terminal/psmux.go",
+          "sha256": "5661a5ccfa769a6d2cdcb0a46b86757a8e2b0649aa7071e4dd60588c0f605995"
+        },
+        {
+          "file": "internal/terminal/psmux_screen.go",
+          "sha256": "5220d7eb74a13352c7ac296d80a39fd8cc1df4f01cfaf34bd94dc2830b4bd1df"
+        },
+        {
+          "file": "internal/terminal/stream_error.go",
+          "sha256": "c913fb57793ca73392627afcc3d15a4ff3482dd0dbfed033990768d48c4ac7d0"
+        },
+        {
+          "file": "internal/terminal/screen.go",
+          "sha256": "6c54e8b223b92e0ab65550a77cefd809b219c991e9b1fb93896a3cf7ec1b8b32"
+        },
+        {
+          "file": "internal/terminal/input.go",
+          "sha256": "355d3dc25b89734b132993fe570e417e5c6e4acecf6171f6e2b77463a05f3c58"
+        },
+        {
+          "file": "internal/ui/workspace.go",
+          "sha256": "f031267628aa96dd2c0f1efcd04f54362df0b875fc6e9610092f78f3c02ee9e1"
+        },
+        {
+          "file": "internal/ui/workspace_failure.go",
+          "sha256": "34dc4bd79544861e3f5127ffc465a0fc5cf858429f3ebf97497915090339a542"
+        },
+        {
+          "file": "internal/ui/workspace_view.go",
+          "sha256": "1d9759a038e17c6b6142b9b6ce8a61242297a4b612236b37c9dd2d4701f2c7bc"
+        },
+        {
+          "file": "internal/ui/workspace_navigation.go",
+          "sha256": "95935d157f693be27ad61f8e14b732a42c0a14531deca592b5feb5dc53645ee1"
+        },
+        {
+          "file": "internal/session/default_terminal.go",
+          "sha256": "4fafb7ae3cd3ca0cfc6185b4f7b81a8574bfe9c7560ef7d1a3caeba3c352cd6d"
+        }
+      ]
+    },
+    {
+      "ref": "v0.1.0-alpha.6",
+      "revision": "e3701f7f9edcdac19d64b509e72c38493b86d6ee",
+      "files": [
+        {
+          "file": "internal/terminal/psmux.go",
+          "sha256": "5661a5ccfa769a6d2cdcb0a46b86757a8e2b0649aa7071e4dd60588c0f605995"
+        },
+        {
+          "file": "internal/terminal/psmux_screen.go",
+          "sha256": "5220d7eb74a13352c7ac296d80a39fd8cc1df4f01cfaf34bd94dc2830b4bd1df"
+        },
+        {
+          "file": "internal/terminal/stream_error.go",
+          "sha256": "c913fb57793ca73392627afcc3d15a4ff3482dd0dbfed033990768d48c4ac7d0"
+        },
+        {
+          "file": "internal/terminal/screen.go",
+          "sha256": "b792ba43e2a08e558f7a0daf2c312ded68b0ac72ec43c811a1a1013424acbf03"
+        },
+        {
+          "file": "internal/terminal/input.go",
+          "sha256": "355d3dc25b89734b132993fe570e417e5c6e4acecf6171f6e2b77463a05f3c58"
+        },
+        {
+          "file": "internal/ui/workspace.go",
+          "sha256": "f031267628aa96dd2c0f1efcd04f54362df0b875fc6e9610092f78f3c02ee9e1"
+        },
+        {
+          "file": "internal/ui/workspace_failure.go",
+          "sha256": "34dc4bd79544861e3f5127ffc465a0fc5cf858429f3ebf97497915090339a542"
+        },
+        {
+          "file": "internal/ui/workspace_view.go",
+          "sha256": "1d9759a038e17c6b6142b9b6ce8a61242297a4b612236b37c9dd2d4701f2c7bc"
+        },
+        {
+          "file": "internal/ui/workspace_navigation.go",
+          "sha256": "9163a182d714b1d6eaca60bb098e71f6473220ea137e72e3e972a23a824f0fd1"
+        },
+        {
+          "file": "internal/session/default_terminal.go",
+          "sha256": "4fafb7ae3cd3ca0cfc6185b4f7b81a8574bfe9c7560ef7d1a3caeba3c352cd6d"
+        }
+      ]
+    },
+    {
+      "ref": "69dc2bf",
+      "revision": "69dc2bf2455aefce8b7a297c935ba262972c80f0",
+      "files": [
+        {
+          "file": "internal/terminal/psmux.go",
+          "sha256": "5661a5ccfa769a6d2cdcb0a46b86757a8e2b0649aa7071e4dd60588c0f605995"
+        },
+        {
+          "file": "internal/terminal/psmux_screen.go",
+          "sha256": "5220d7eb74a13352c7ac296d80a39fd8cc1df4f01cfaf34bd94dc2830b4bd1df"
+        },
+        {
+          "file": "internal/terminal/stream_error.go",
+          "sha256": "c913fb57793ca73392627afcc3d15a4ff3482dd0dbfed033990768d48c4ac7d0"
+        },
+        {
+          "file": "internal/terminal/screen.go",
+          "sha256": "b792ba43e2a08e558f7a0daf2c312ded68b0ac72ec43c811a1a1013424acbf03"
+        },
+        {
+          "file": "internal/terminal/input.go",
+          "sha256": "355d3dc25b89734b132993fe570e417e5c6e4acecf6171f6e2b77463a05f3c58"
+        },
+        {
+          "file": "internal/ui/workspace.go",
+          "sha256": "f031267628aa96dd2c0f1efcd04f54362df0b875fc6e9610092f78f3c02ee9e1"
+        },
+        {
+          "file": "internal/ui/workspace_failure.go",
+          "sha256": "34dc4bd79544861e3f5127ffc465a0fc5cf858429f3ebf97497915090339a542"
+        },
+        {
+          "file": "internal/ui/workspace_view.go",
+          "sha256": "1d9759a038e17c6b6142b9b6ce8a61242297a4b612236b37c9dd2d4701f2c7bc"
+        },
+        {
+          "file": "internal/ui/workspace_navigation.go",
+          "sha256": "9163a182d714b1d6eaca60bb098e71f6473220ea137e72e3e972a23a824f0fd1"
+        },
+        {
+          "file": "internal/session/default_terminal.go",
+          "sha256": "4fafb7ae3cd3ca0cfc6185b4f7b81a8574bfe9c7560ef7d1a3caeba3c352cd6d"
+        }
+      ]
+    }
+  ],
+  "archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "backend_sources": [
+    {
+      "file": "src/server/mod.rs",
+      "sha256": "ae4cc7ed52f54a05472ceb2deaf76b577dbe4833a28f20e8aafc365ab5c07b8e"
+    },
+    {
+      "file": "src/server/connection.rs",
+      "sha256": "bdc00f141140cb9de613ef6f829abfaf84180f9c654355c179377dacc0fed30d"
+    },
+    {
+      "file": "src/types.rs",
+      "sha256": "0150ea5ba3c639c2d9f5c017c94ff3c19d245738fd13359c634a08ca8b219e86"
+    },
+    {
+      "file": "src/layout.rs",
+      "sha256": "d88357aac479348cd6cc1c6b40f85176e1d2e19198739f3f560ecbd097767814"
+    },
+    {
+      "file": "src/pane.rs",
+      "sha256": "fad99d54db104a33aec18d111c56a2ad6dd2b716798b6a33b57a277d1d3f4365"
+    },
+    {
+      "file": "src/client.rs",
+      "sha256": "ea8533eace46156d86e89e77e2454e6b403032d5ec54c68aae1bce907e9a5cc3"
+    },
+    {
+      "file": "Cargo.toml",
+      "sha256": "f8fc16e97ac879df345a74107580f3639416a06241dcd978b8bced68fbc96cb6"
+    },
+    {
+      "file": "Cargo.lock",
+      "sha256": "36d4f0b7c3a141c1baab7b9d1a1810a654d2438a7d084e4ff28a9657a97b6164"
+    }
+  ],
+  "alpha6_runtime_hashes": {
+    "terminal-runtime/conpty.dll": "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492",
+    "terminal-runtime/OpenConsole.exe": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775",
+    "terminal-runtime/psmux.exe": "ff9d8893ecc53ac5caca3bae0146d75ebcaf2cf7edc4abf9d87578469fb7b16b"
+  },
+  "local_backend_binary": {
+    "sha256": "1e1ec8150bb969053554617966d2dd2376f6bb8147fc97b829cacb6e86243719",
+    "native_os": "darwin",
+    "native_windows_execution": false,
+    "source_modified": false
+  },
+  "go_version": "go version go1.27.4 darwin/amd64"
+}

@@ -1,0 +1,18 @@
+=== RUN   TestDiagnosticPublishedBackendDefaultShellIdle
+    idle_diagnostic_test.go:69: owned connection session=isolated_shell pane=1 shell_pid=38145 shell_alive=true no_Agent=true
+    idle_diagnostic_test.go:70: {"asd_run_id":null,"elapsed_seconds":0.000051452,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":38145,"stage":"start","wire":{"actual_read_bytes":72188,"completed_records":7,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":6,"max_completed_record_bytes_including_lf":12049,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    idle_diagnostic_test.go:70: {"asd_run_id":null,"elapsed_seconds":15.000601262,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":38145,"stage":"idle","wire":{"actual_read_bytes":84210,"completed_records":8,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":7,"max_completed_record_bytes_including_lf":12049,"nc_records":0,"raw_content_retained":false,"stream_limit":2097152}}
+    idle_diagnostic_test.go:70: {"asd_run_id":null,"elapsed_seconds":60.001014828,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":38145,"stage":"idle","wire":{"actual_read_bytes":120408,"completed_records":55,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":10,"max_completed_record_bytes_including_lf":12049,"nc_records":44,"raw_content_retained":false,"stream_limit":2097152}}
+    idle_diagnostic_test.go:70: {"asd_run_id":null,"elapsed_seconds":120.006588324,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":38145,"stage":"idle","wire":{"actual_read_bytes":168732,"completed_records":119,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":14,"max_completed_record_bytes_including_lf":12050,"nc_records":104,"raw_content_retained":false,"stream_limit":2097152}}
+    idle_diagnostic_test.go:70: {"asd_run_id":null,"elapsed_seconds":180.006164542,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":38145,"stage":"idle_complete","wire":{"actual_read_bytes":217000,"completed_records":183,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":18,"max_completed_record_bytes_including_lf":12050,"nc_records":164,"raw_content_retained":false,"stream_limit":2097152}}
+    idle_diagnostic_test.go:70: {"asd_run_id":null,"elapsed_seconds":180.022929178,"pane":1,"session":"isolated_shell","shell_alive":true,"shell_pid":38145,"stage":"post_idle_command_accepted_same_shell","wire":{"actual_read_bytes":277114,"completed_records":188,"declared_wire_length":null,"incomplete_record_bytes":0,"json_records":23,"max_completed_record_bytes_including_lf":12050,"nc_records":164,"raw_content_retained":false,"stream_limit":2097152}}
+    idle_diagnostic_test.go:49: owned cleanup command error=<nil> output_bytes=0
+--- PASS: TestDiagnosticPublishedBackendDefaultShellIdle (180.37s)
+=== RUN   TestDiagnosticStreamCumulativeRecordsDoNotExhaustLimit
+    idle_diagnostic_test.go:97: records=4000 cumulative_bytes=5336000 limit=2097152 stream_still_interactive=true
+--- PASS: TestDiagnosticStreamCumulativeRecordsDoNotExhaustLimit (0.04s)
+=== RUN   TestDiagnosticMissingLFReproducesSpecificLimitError
+    idle_diagnostic_test.go:108: synthetic missing LF; intended_record_bytes=310 composed_bytes=2097493 observed_limit=2097152 error=terminal frame exceeds 2097152-byte stream limit; Run state is unknown
+--- PASS: TestDiagnosticMissingLFReproducesSpecificLimitError (0.01s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	181.130s

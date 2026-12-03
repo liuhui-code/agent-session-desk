@@ -11,3 +11,17 @@
 本轮不改 psmux、ConPTY 或 Agent 退出序列，不主动发送 reset／Ctrl+C／退出命令来猜修现场问题。固定后端超时判定、本地协议连接、真实回环 TCP、UI 代次和独立 POSIX PTY 证据分别记录；它们不组合宣称一次 Windows 端到端执行。
 
 **现场断流根因及症状修复仍待确认**：Windows 未启动，本轮无连接；后续需在同一原 pane 捕获实际错误分类、限额／帧大小、时间与后端 reader/writer 退出原因，并验证真实 Agent 退出后原 shell 的读写。不得将本次错误分型、EOF 边界修复或本地通过写成已修复 Windows 现场冻结。实际证据见[报告](../testing/results/2026-12-01-terminal-stream-after-agent.md)。
+
+## 2026-12-03 纯默认终端闲置新报告的诊断补记
+
+用户明确未进入 Agent，也在闲置后收到 `Terminal not interactive: terminal frame exceeds stream limit`；此前仅延后出现，不作为解决。与更新器 `Installation not ready: context deadline exceeded`／STAB-017 分开，终端新项登记 STAB-018。
+
+固定 Alpha 4／5／6 的流分型与 2 MiB 行上限相同。该特定文案只说明 Scanner 在 LF 前达到行上限；既可能完整 JSON 太大，也可能缺 LF 粘连，不能凭文案断定正常 EOF／timeout／Run 退出。ADR-0081 原修改只细分原因与拒绝未完整记录，**未改上限／空闲预算、未修复现场冻结**；无法凭用户“延后”倒推出某个未固定的运行构建改变了什么。
+
+公开 Alpha 6 携带的 psmux-source.zip（SHA256 536b372a…）108 个成员原样离线构建，在本机 POSIX PTY＋真实 `/bin/sh`＋实际 Go 适配器上：120×32、180 秒无 Agent、静默／周期 dump-state、同原 shell 闲置后命令均正常，最大线记录约 12 KB。没有复现 Windows PowerShell 纯闲置故障，不能把本机阴性当现场排除。
+
+独立明确进入复制模式的 191×69 对照，原后端合法 JSON 帧 2,238,384 字节（含 LF），冗余 legacy content 2,214,213 字节、rows_v2 18,357 字节；实际 Go 流在 LF 前读满 2,097,152 字节失败，原 shell／后端仍活。**这是已证实的合法帧与客户端预算不匹配，只证明该条件路径，不证明现场纯闲置就是复制模式。** 完整长度来自失败后同 pane 同模式的独立 dump，并非补获原失败 TCP 记录尾部。固定原生 Rust client 以 String/read_line 读取，没有本项目的 2 MiB 行限制；历史“双方原有 2 MiB”表述在本次记录更正。
+
+后续修复范围建议为协商到单一客户端的紧凑快照：保留 rows_v2／原复制元数据及 Session/pane，不向不需要 legacy content 的 ASD 发送它；不能全局删除其他原生客户端仍使用的字段。当前协议没有该能力，须明确后端／兼容合同及资源门禁，不能只发布 Go 程序或加大上限。纯闲置路径先补同一连接的结构计数／边界／模式和生产写入长度；若证实缺 LF 则修 writer 边界，若实际字段增长则针对来源。保持异常只读、不重放、不重连掩盖、原进程所有权。
+
+本轮只诊断／保存可复查探针，不改产品行为或部署。完整路径、排除边界、数据、前置失败和实机缺口见[专项报告](../testing/results/2026-12-03-idle-terminal-stream.md)。

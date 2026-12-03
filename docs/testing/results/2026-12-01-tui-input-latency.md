@@ -93,7 +93,7 @@ live-drag 场景的**首次**由实时画面进入复制模式只有 n=1，后�
 - 固定 psmux `src/server/mod.rs:2984` 在 batch 内把输入排在 dump 前；`:3710` 同步复制快照，`:3754` 走 **dump_layout_json_fast**。`src/types.rs:4324/4391` 的 push slot 只保留最新帧，锁外写 socket；`src/server/connection.rs:1349/1359` 的 writer 也服务响应队列，单响应等待上限 5 秒。源码注释不是本轮性能结果；本轮没有执行这个 Windows server，不认定现场发生了 5 秒等待。
 - `src/types.rs:428` 的复制 snapshot 在进入时创建，已有 live_term 则跳过；不是每次普通拖动都 clone 全历史。`copy_mode.rs:1310` 的全历史遍历用于搜索等路径。固定 parser 的 2000 行组件：snapshot p95 ≤0.065 ms、set_scrollback 约 0.0001 ms 内、rows serializer+JSON p95 ≤0.49 ms；适配的历史遍历循环 p95 3.36–6.21 ms。5000 行遍历 p95 8.45–15.31 ms。**原 parser／public serializer 实际执行；历史 loop 为适配调用，不是整个 server／fast serializer 的执行时间**。
 - 实际 Go 适配器、60 次／形状：125×49 约 9 runs／行的 rows_v2-only 帧 34,436 B，wire→Next p95 0.52 ms；带 legacy copy content 的同形状帧 1,106,420 B，p95 3.78 ms。125×49 逐格 + legacy 为 1,458,458 B，p95 7.67 ms。191×69 逐格 rows_v2-only 为 831,721 B，p95 9.48 ms、约 3.19 MB 分配／帧。首组有约 29.74 ms 调度／分配离群值，未删掉。
-- `layout.rs:1084/1208` 复制模式仍生成 legacy `content`，Go 忽略其内容却仍扫描其 JSON。合成合法字段形状在 191×69 可到 2.36–3.14 MB，超过双方原有 2 MiB 限制，记录为 **above_frame_limit，未当正常帧计时**。这会走异常拒绝，不是本轮秒级反馈根因；实际 Windows 字节需取证，不建议先放宽安全上限。
+- `layout.rs:1084/1208` 复制模式仍生成 legacy `content`，Go 忽略其内容却仍扫描其 JSON。合成合法字段形状在 191×69 可到 2.36–3.14 MB，超过 Go 客户端原有 2 MiB 限制（2026-12-03 固定原生 Rust client 复核无该上限，原“双方”表述更正；见[续查](2026-12-03-idle-terminal-stream.md)），记录为 **above_frame_limit，未当正常帧计时**。这会走异常拒绝，不是本轮秒级反馈根因；实际 Windows 字节需取证，不建议先放宽安全上限。
 
 应用表单另看 [workspace_navigation.go:9](../../../internal/ui/workspace_navigation.go#L9)：导航等待已接受输入排空，随后断开 view，再打开表单；[session_rename.go:110](../../../internal/ui/session_rename.go#L110) 的字符值本地更新。后端写阻塞时，**打开表单的等待**与**已经打开后的打字迟缓**是两种条件。本轮后者没有复现秒级，不应删除排空屏障或加入伪终端本地回显掩盖问题。
 

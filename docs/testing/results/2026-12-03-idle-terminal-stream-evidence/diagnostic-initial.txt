@@ -1,0 +1,13 @@
+=== RUN   TestDiagnosticPublishedBackendDefaultShellIdle
+    idle_diagnostic_test.go:54: unexpected owned identity shape 2
+    idle_diagnostic_test.go:48: owned cleanup command error=<nil> output_bytes=0
+--- FAIL: TestDiagnosticPublishedBackendDefaultShellIdle (0.35s)
+=== RUN   TestDiagnosticStreamCumulativeRecordsDoNotExhaustLimit
+    idle_diagnostic_test.go:90: records=4000 cumulative_bytes=5336000 limit=2097152 stream_still_interactive=true
+--- PASS: TestDiagnosticStreamCumulativeRecordsDoNotExhaustLimit (0.05s)
+=== RUN   TestDiagnosticMissingLFReproducesSpecificLimitError
+    idle_diagnostic_test.go:101: synthetic missing LF; intended_record_bytes=310 composed_bytes=2097493 observed_limit=2097152 error=terminal frame exceeds 2097152-byte stream limit; Run state is unknown
+--- PASS: TestDiagnosticMissingLFReproducesSpecificLimitError (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.343s
+FAIL

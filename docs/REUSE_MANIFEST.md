@@ -1,5 +1,7 @@
 # M0 源码复用清单
 
+2026-12-03 ADR-0081 续查：原样构建 Alpha 6 携带的固定 psmux-source.zip（108 成员 SHA256 均未改）仅作本机诊断，不迁入 Rust 产品代码／二进制或更新依赖。Go overlay 探针独立编写，不编入产品，原 psmux MIT 许可保持；来源／构建哈希／字节与 Windows 边界见[报告](testing/results/2026-12-03-idle-terminal-stream.md)。
+
 2026-12-03 ADR-0094：下载修复只使用已固定 Go 1.27.4 的 net/http、context、time、sync 等标准 API；测试增加标准 testing/synctest。核对固定本机标准库源与官方文档、RFC 9110 Retry-After，独立实现，不复制第三方更新库或产品源码、无新模块依赖；Go 标准库原有许可范围保持。来源与边界见[ADR](adr/0094-bounded-update-retries-and-progress-deadlines.md)及[验证报告](testing/results/2026-12-03-updater-resilient-downloads.md)。
 
 2026-12-03 ADR-0093：仅研究 iTerm2 固定 `c9b64756bb9968d2e6404961153e9f26634c8c70` 的通知／活动／触发器／Agent hooks（COPYING 指明实际 GPL v3），以及 Codex `rust-v0.173.0`／`fcff6f6317b59220fa4a928b10c8f75cc706960d` 的表单／通知源码（Apache-2.0）。未复制其产品源码、添加依赖或修改用户 hook。Go 签名独立实现；夹具来自真实 CLI 的无凭据受控运行，原输入／路径被置空。固定 psmux MIT parser 仅在本地 probe 复用，12 个源成员及 capture/live_parser 相关文件与已公开 source ZIP 匹配。版本、许可、成员 SHA256 与执行边界见[报告及来源](testing/results/2026-12-03-codex-form-reminders.md)。

@@ -1,0 +1,110 @@
+package terminal_test
+
+import (
+ "bufio"
+ "context"
+ "encoding/json"
+ "fmt"
+ "net"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "regexp"
+ "strconv"
+ "strings"
+ "sync"
+ "syscall"
+ "testing"
+ "time"
+
+ "github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+
+type idleWireConn struct {
+ net.Conn
+ mu sync.Mutex
+ total, line, records, jsonRecords, ncRecords, maxLine int
+ prefix [2]byte
+}
+func(c *idleWireConn)Read(p []byte)(int,error){
+ n,err:=c.Conn.Read(p);c.mu.Lock();defer c.mu.Unlock()
+ c.total+=n
+ for _,b:=range p[:n]{
+  if c.line<2{c.prefix[c.line]=b};c.line++
+  if b=='\n'{c.records++;if c.prefix[0]=='{'{c.jsonRecords++};if c.prefix==[2]byte{'N','C'}{c.ncRecords++};c.maxLine=max(c.maxLine,c.line);c.line=0;c.prefix=[2]byte{}}
+ }
+ return n,err
+}
+func(c *idleWireConn)stats()map[string]any{
+ c.mu.Lock();defer c.mu.Unlock()
+ return map[string]any{"actual_read_bytes":c.total,"completed_records":c.records,"json_records":c.jsonRecords,"nc_records":c.ncRecords,"max_completed_record_bytes_including_lf":c.maxLine,"incomplete_record_bytes":c.line,"stream_limit":terminal.MaxFrameBytes,"declared_wire_length":nil,"raw_content_retained":false}
+}
+func TestDiagnosticPublishedBackendDefaultShellIdle(t *testing.T){
+ binary:=os.Getenv("ASD_IDLE_BACKEND");if binary==""{t.Fatal("explicit isolated backend required")}
+ root:=t.TempDir();config:=filepath.Join(root,"config");if err:=os.WriteFile(config,nil,0600);err!=nil{t.Fatal(err)}
+ env:=[]string{"PATH=/usr/bin:/bin","HOME="+root,"USERPROFILE="+root,"TMPDIR="+root,"SHELL=/bin/sh","TERM=xterm-256color","LANG=C","PSMUX_NO_WARM=1","PSMUX_ALLOW_NESTING=1","PSMUX_DATA_DIR="+filepath.Join(root,"registry"),"PSMUX_CONFIG_FILE="+config,"XDG_CONFIG_HOME="+filepath.Join(root,"config-home"),"XDG_STATE_HOME="+filepath.Join(root,"state")}
+ namespace,session:="asd_idle_probe","isolated_shell"
+ command:=func(args ...string)([]byte,error){ctx,stop:=context.WithTimeout(context.Background(),10*time.Second);defer stop();c:=exec.CommandContext(ctx,binary,append([]string{"-L",namespace},args...)...);c.Dir=root;c.Env=env;return c.CombinedOutput()}
+ if out,err:=command("new-session","-d","-s",session,"-c",root,"-x","120","-y","32","--","/bin/sh","-i");err!=nil{t.Fatalf("owned shell start failed: %v (%d diagnostic bytes omitted)",err,len(out))}
+ defer func(){out,err:=command("kill-session","-t",session);t.Logf("owned cleanup command error=%v output_bytes=%d",err,len(out))}()
+ // Direct registry access is confined to this unique test root. Never log keys or endpoints.
+ base:=filepath.Join(root,"registry")+"\\"+namespace+"__"+session
+ key,err:=os.ReadFile(base+".key");if err!=nil{t.Fatal(err)}
+ port,err:=os.ReadFile(base+".port");if err!=nil{t.Fatal(err)}
+ out,err:=command("list-panes","-t",session,"-F","#{pane_id} #{pane_pid} #{pane_dead}");if err!=nil{t.Fatalf("owned pane query failed: %v (%d bytes omitted)",err,len(out))}
+ fields:=strings.Fields(string(out));if len(fields)<1{t.Fatal("unexpected owned identity shape",len(fields))}
+ pane,e1:=strconv.Atoi(strings.TrimPrefix(fields[0],"%"));pid:=0;if e1!=nil{t.Fatal("invalid owned pane identity")}
+ before:=string(out)
+ conn,err:=net.DialTimeout("tcp",net.JoinHostPort("127.0.0.1",strings.TrimSpace(string(port))),time.Second);if err!=nil{t.Fatal("owned backend socket not alive",err)}
+ wire:=&idleWireConn{Conn:conn};live,err:=terminal.OpenPSMux(context.Background(),wire,terminal.PSMuxOptions{Key:strings.TrimSpace(string(key)),Session:session,Pane:pane,Width:120,Height:32});if err!=nil{t.Fatal(err)};defer live.Close()
+ // The fixed backend does not expose pane_pid on this platform; ask only
+ // our own shell for $$, then retain numeric identity rather than frame text.
+ pc,pcancel:=context.WithTimeout(context.Background(),5*time.Second);defer pcancel()
+ if err=live.SendText(pc,"printf 'ASD_OWNED_PID=%s\\n' $$");err==nil{err=live.SendKey(pc,"Enter")};if err!=nil{t.Fatal(err)}
+ re:=regexp.MustCompile(`ASD_OWNED_PID=([0-9]+)`)
+ for pid==0{frame,e:=live.Next(pc);if e!=nil{t.Fatal(e)};for _,row:=range frame.Rows{var text strings.Builder;for _,r:=range row.Runs{text.WriteString(r.Text)};if m:=re.FindStringSubmatch(text.String());len(m)>1{pid,_=strconv.Atoi(m[1])}}}
+ var shell *os.Process;shell,_=os.FindProcess(pid)
+ alive:=func()bool{return shell!=nil&&shell.Signal(syscall.Signal(0))==nil}
+
+ start:=time.Now();t.Logf("owned connection session=%s pane=%d shell_pid=%d shell_alive=%t no_Agent=true",session,pane,pid,alive())
+ snapshot:=func(stage string){b,_:=json.Marshal(map[string]any{"stage":stage,"elapsed_seconds":time.Since(start).Seconds(),"wire":wire.stats(),"session":session,"pane":pane,"shell_pid":pid,"shell_alive":alive(),"asd_run_id":nil});t.Log(string(b))}
+ snapshot("start")
+ ticker:=time.NewTicker(time.Second);defer ticker.Stop()
+ for i:=0;i<180;i++{<-ticker.C
+  // First 15 seconds are strict silence; thereafter mirror periodic dump-state.
+  if i>=15{c,cancel:=context.WithTimeout(context.Background(),time.Second);err=live.Refresh(c);cancel();if err!=nil{snapshot("first_failure");t.Fatal(err)}}
+  c,cancel:=context.WithTimeout(context.Background(),time.Millisecond*5);_,err=live.Next(c);cancel();if err!=nil&&err!=context.DeadlineExceeded{snapshot("first_failure");t.Fatal(err)}
+  if i==14||i==59||i==119{snapshot("idle")}
+ }
+ snapshot("idle_complete")
+ c,cancel:=context.WithTimeout(context.Background(),5*time.Second);defer cancel()
+ if err=live.SendText(c,"printf 'ASD_IDLE_%s\\n' READY");err==nil{err=live.SendKey(c,"Enter")};if err!=nil{t.Fatal(err)}
+ found:=false
+ for !found{var s terminal.Screen;s,err=live.Next(c);if err!=nil{t.Fatal(err)};for _,row:=range s.Rows{var b strings.Builder;for _,r:=range row.Runs{b.WriteString(r.Text)};found=found||strings.Contains(b.String(),"ASD_IDLE_READY")}}
+ after,e:=command("list-panes","-t",session,"-F","#{pane_id} #{pane_pid} #{pane_dead}");if e!=nil||string(after)!=before||!alive(){t.Fatal("owned shell identity changed after idle")}
+ snapshot("post_idle_command_accepted_same_shell")
+}
+
+// A fixture proves cumulative traffic and LF boundaries independently of a real backend.
+func TestDiagnosticStreamCumulativeRecordsDoNotExhaustLimit(t *testing.T){
+ live,peer,_:=diagnosticStream(t,nil)
+ defer peer.Close();ctx,cancel:=context.WithTimeout(context.Background(),20*time.Second);defer cancel()
+ const records=4000
+ total:=0;done:=make(chan error,1)
+ go func(){for i:=0;i<records;i++{s:=firstFrame+strings.Repeat(" ",1024)+"\n";total+=len(s);if _,e:=fmt.Fprint(peer,s);e!=nil{done<-e;return}};_,e:=fmt.Fprint(peer,"NC\n");done<-e}()
+ if err:=<-done;err!=nil{t.Fatal(err)}
+ _,err:=live.Next(ctx);if err!=nil{t.Fatal(err)}
+ t.Logf("records=%d cumulative_bytes=%d limit=%d stream_still_interactive=true",records,total,terminal.MaxFrameBytes)
+}
+
+// Refuses exact valid-looking JSON records concatenated without LF; ordinary
+// complete records above prove that this is a framing defect, not total volume.
+func TestDiagnosticMissingLFReproducesSpecificLimitError(t *testing.T){
+ live,peer,_:=diagnosticStream(t,nil);defer peer.Close()
+ line:=strings.Repeat(firstFrame,terminal.MaxFrameBytes/len(firstFrame)+2)
+ done:=make(chan error,1);go func(){_,e:=fmt.Fprint(peer,line+"\n");done<-e}()
+ ctx,cancel:=context.WithTimeout(context.Background(),time.Second);defer cancel();_,err:=live.Next(ctx)
+ if err==nil||!strings.Contains(err.Error(),"frame exceeds"){t.Fatal(err)}
+ <-done;t.Logf("synthetic missing LF; intended_record_bytes=%d composed_bytes=%d observed_limit=%d error=%s",len(firstFrame)+1,len(line)+1,terminal.MaxFrameBytes,err)
+}
+var _ = bufio.MaxScanTokenSize
