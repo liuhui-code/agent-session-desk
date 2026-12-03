@@ -42,3 +42,5 @@ SQLite v12、TOML、更新协议和运行库不变，无新依赖。只保存在
 - [Microsoft cmd](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd)：/d、/v、/c 及引号处理；本方案不以 Unix 引用或 PowerShell 插值替代。
 - [cmd 长度边界](https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/command-line-string-limitation)。
 - 固定 psmux 3.4.0 源提交／官方哈希见 tools/ci/windows-dependencies.json；实际便携 bundle ff9d8893… 的 source ZIP SHA256 为 536b372a…，portable-pty `src/cmdbuilder.rs::cmdline/append_quoted` 用 CRT 编码，不能直接套用 cmd tail 双引号。
+
+2026-12-03 发布补验：经用户明确授权，原修复及 48a508e 以祖先保留并合入 main，进入 Alpha 6（产品 7b5d4fd）。同提交命令专项 47041274531 为 12 顶层／27 含子项零失败零跳过，包含新增两后端 live-grid 检查；完整 Verify／portable 门禁也通过。具体构建与附件见 [发布报告](../testing/results/2026-12-03-alpha6-release.md)。用户 Tab3、真实 npm shim 和实体 Windows Terminal 仍待验；不改动 Alpha 5 原包或用户安装。

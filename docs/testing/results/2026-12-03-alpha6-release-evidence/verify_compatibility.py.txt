@@ -1,0 +1,16 @@
+import hashlib,json,pathlib
+root=pathlib.Path('/private/tmp/asd-alpha6-20261203');revision='7b5d4fd55e349b4e69e6e55f0ccd02e075bb6f43'
+def load(path):return json.loads(path.read_text(encoding='utf-8-sig'))
+c=load(root/'assets/asd-update.json');a5=load(pathlib.Path('/private/tmp/asd-alpha5-20261203/assets/asd-update.json'));a4=load(pathlib.Path('/private/tmp/asd-alpha5-20261203/alpha4-contract/asd-update.json'))
+assert c['compatibility']==a5['compatibility']==a4['compatibility']
+assert c['compatibility']['metadata']==12
+s=load(root/'portable-evidence/portable-native/resources/summary.json')
+digest=hashlib.sha256((root/'assets/asd-windows-amd64.exe').read_bytes()).hexdigest()
+assert s['commit']==revision and s['binary_sha256']['product']==digest==c['sha256']
+for n in ['build-info.txt','launcher-build-info.txt']:
+ text=(root/'portable-evidence/portable-input'/n).read_text(encoding='utf-8-sig');assert 'vcs.revision='+revision in text and 'vcs.modified=false' in text
+cli=load(root/'portable-evidence/portable-check/result.json')
+assert cli['revision']==revision and cli['tag']=='v0.1.0-alpha.6' and cli['metadata_migrated']==[11,12] and cli['legacy_fixture_stopped'] and cli['legacy_tables_preserved']==15 and cli['fixture_config_bytes_unchanged'] and not cli['workbench_started']
+assert len(s['cleanup'])==7
+receipt={'revision':revision,'alpha4_same_compatibility':True,'alpha5_same_compatibility':True,'compatibility':c['compatibility'],'published_product_matches_measured_native_sha256':digest,'native_resource_samples':s['sample_count'],'native_resource_phases':len(s['phases']),'cleanup':s['cleanup'],'native_cli_migration_check':cli}
+(root/'compatibility-and-native-byte-check.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps({'product_sha256':digest,'compatibility_matches_alpha4_and_5':True}))

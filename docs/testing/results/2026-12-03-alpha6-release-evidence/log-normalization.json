@@ -1,0 +1,272 @@
+[
+  {
+    "source": "verify-evidence/summary.json",
+    "file": "final-verify-native-summary.json",
+    "raw_sha256": "054dcc7f96c69f975deae33e9bfc1385f90ccc3a827d21565ee370bc2dc0e898",
+    "normalized_sha256": "fc2ce5f70006f7430c206c1aaa42c095b4c3b7904594afe36358f77fafcd70e1"
+  },
+  {
+    "source": "verify-evidence/source-before.json",
+    "file": "final-verify-source-before.json",
+    "raw_sha256": "dde0c2c8fc6252621be479e9119235df3d500ddd03731d835eb448841debf6c3",
+    "normalized_sha256": "a3581ff0223634f78fb4aab40f952b6b867541de3442b0fbe1d77130afaa24d0"
+  },
+  {
+    "source": "verify-evidence/source-after.json",
+    "file": "final-verify-source-after.json",
+    "raw_sha256": "dde0c2c8fc6252621be479e9119235df3d500ddd03731d835eb448841debf6c3",
+    "normalized_sha256": "a3581ff0223634f78fb4aab40f952b6b867541de3442b0fbe1d77130afaa24d0"
+  },
+  {
+    "source": "verify-evidence/native.stdout",
+    "file": "final-verify-psmux.jsonl",
+    "raw_sha256": "f24499d32ed920c66c730904b3774ca0ad14b0bb69e12cb553e88570c4405c32",
+    "normalized_sha256": "f24499d32ed920c66c730904b3774ca0ad14b0bb69e12cb553e88570c4405c32"
+  },
+  {
+    "source": "verify-evidence/race.stdout",
+    "file": "final-verify-race.txt",
+    "raw_sha256": "9ea728732fd809ff661523b87b86622442b84bae22fc580af5348db9d0339d29",
+    "normalized_sha256": "9ea728732fd809ff661523b87b86622442b84bae22fc580af5348db9d0339d29"
+  },
+  {
+    "source": "verify-evidence/resources/summary.json",
+    "file": "final-verify-resource-summary.json",
+    "raw_sha256": "33a0544006a12eeddda194c5fd5a1c318751b87f06eda85cec9ac233cc646c94",
+    "normalized_sha256": "c812227a79335510e1437d9c2c25acf6eb46ce10cf92d654b1123ed2bdb9241e"
+  },
+  {
+    "source": "verify-evidence/resources/summary.table.md",
+    "file": "final-verify-resource-table.md",
+    "raw_sha256": "c4406a6cddba72dfc61317920a4ca25f19b8ca9ebb8dcacde1333ad0a26ef9f6",
+    "normalized_sha256": "c4406a6cddba72dfc61317920a4ca25f19b8ca9ebb8dcacde1333ad0a26ef9f6"
+  },
+  {
+    "source": "portable-evidence/portable-native/summary.json",
+    "file": "final-portable-native-summary.json",
+    "raw_sha256": "4db242b11da905313f0936a530142c9b88a3be454174eae20bfc76e5f1b76ef6",
+    "normalized_sha256": "4396cba3520453de5a05275f3dda9d3d982573fce4d3ce0ddaa83189cf5ba3cf"
+  },
+  {
+    "source": "portable-evidence/portable-native/source-before.json",
+    "file": "final-portable-source-before.json",
+    "raw_sha256": "dde0c2c8fc6252621be479e9119235df3d500ddd03731d835eb448841debf6c3",
+    "normalized_sha256": "a3581ff0223634f78fb4aab40f952b6b867541de3442b0fbe1d77130afaa24d0"
+  },
+  {
+    "source": "portable-evidence/portable-native/source-after.json",
+    "file": "final-portable-source-after.json",
+    "raw_sha256": "dde0c2c8fc6252621be479e9119235df3d500ddd03731d835eb448841debf6c3",
+    "normalized_sha256": "a3581ff0223634f78fb4aab40f952b6b867541de3442b0fbe1d77130afaa24d0"
+  },
+  {
+    "source": "portable-evidence/portable-native/native.stdout",
+    "file": "final-portable-psmux.jsonl",
+    "raw_sha256": "4cb17c9a29b684cbfafd9760d8d3b9d03da6469829b72f875d17bae54b3a12a0",
+    "normalized_sha256": "4cb17c9a29b684cbfafd9760d8d3b9d03da6469829b72f875d17bae54b3a12a0"
+  },
+  {
+    "source": "portable-evidence/portable-native/race.stdout",
+    "file": "final-portable-race.txt",
+    "raw_sha256": "ba55bd0db48108e62cb8f8c0e51a119cfabca0783691a4a555a3a09daaf95c5c",
+    "normalized_sha256": "ba55bd0db48108e62cb8f8c0e51a119cfabca0783691a4a555a3a09daaf95c5c"
+  },
+  {
+    "source": "portable-evidence/portable-native/resources/summary.json",
+    "file": "final-portable-resource-summary.json",
+    "raw_sha256": "fb2574935fd597452cb4a710e19bbf2a5c825664bda8b3222d4b37027b193bad",
+    "normalized_sha256": "e00272016fde58d477db5470d54f4bedfbe8370ca0f6d3882f40d6d0a7ec1c7b"
+  },
+  {
+    "source": "portable-evidence/portable-native/resources/summary.table.md",
+    "file": "final-portable-resource-table.md",
+    "raw_sha256": "d10f91635ff0edcbaf501a686567c5150a880bcb7b11063c3e40cc62ff862407",
+    "normalized_sha256": "d10f91635ff0edcbaf501a686567c5150a880bcb7b11063c3e40cc62ff862407"
+  },
+  {
+    "source": "portable-evidence/portable-check/version.stderr",
+    "file": "native-cli/version.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-start-fixture.stderr",
+    "file": "native-cli/alpha3-start-fixture.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-list-empty.stderr",
+    "file": "native-cli/alpha3-list-empty.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-probe.stdout",
+    "file": "native-cli/alpha3-probe.stdout",
+    "raw_sha256": "2d49dddf13d02f4fe6a2fd6ec1ad9b732f65dc0a880c3f53139d3d84ed15d116",
+    "normalized_sha256": "2d49dddf13d02f4fe6a2fd6ec1ad9b732f65dc0a880c3f53139d3d84ed15d116"
+  },
+  {
+    "source": "portable-evidence/portable-check/launcher-version.stdout",
+    "file": "native-cli/launcher-version.stdout",
+    "raw_sha256": "f82a677738b270421efb9345589c2b69f992794d8f824e23590214a818cc87fd",
+    "normalized_sha256": "f82a677738b270421efb9345589c2b69f992794d8f824e23590214a818cc87fd"
+  },
+  {
+    "source": "portable-evidence/portable-check/result.json",
+    "file": "native-cli/result.json",
+    "raw_sha256": "bce7f3a829f194e55adbcf2e104d06f969b1bc711579314fefc5ecd797a55b51",
+    "normalized_sha256": "77533a128e62fe164069d7dd00e21249895ea047fb9b36d901c6346b6f8ab139"
+  },
+  {
+    "source": "portable-evidence/portable-check/launcher-version.stderr",
+    "file": "native-cli/launcher-version.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-list-empty.stdout",
+    "file": "native-cli/alpha3-list-empty.stdout",
+    "raw_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-probe.stderr",
+    "file": "native-cli/alpha3-probe.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/version.stdout",
+    "file": "native-cli/version.stdout",
+    "raw_sha256": "f82a677738b270421efb9345589c2b69f992794d8f824e23590214a818cc87fd",
+    "normalized_sha256": "f82a677738b270421efb9345589c2b69f992794d8f824e23590214a818cc87fd"
+  },
+  {
+    "source": "portable-evidence/portable-check/commands.json",
+    "file": "native-cli/commands.json",
+    "raw_sha256": "db753db9874ea0e3f515533b5c78809cf736aa081a3b74d3346ec4fd5d4e11ca",
+    "normalized_sha256": "cdff51c1fd3ebc3a3ed332a995300c7c7d67a4ec765de9bc52785028b5d47251"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-start-fixture.stdout",
+    "file": "native-cli/alpha3-start-fixture.stdout",
+    "raw_sha256": "60a3374a3aace9982410ac52b60c47c0e04bc875e0ae37d9ae5c738e82146440",
+    "normalized_sha256": "60a3374a3aace9982410ac52b60c47c0e04bc875e0ae37d9ae5c738e82146440"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-rejects-v12.stderr",
+    "file": "native-cli/alpha3-rejects-v12.stderr",
+    "raw_sha256": "5ebdfb8341227ab8fd944a8a1cb2b0b715a2ce86fb93857e64d8569d5a66b4b0",
+    "normalized_sha256": "5ebdfb8341227ab8fd944a8a1cb2b0b715a2ce86fb93857e64d8569d5a66b4b0"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-rejects-new-program.stderr",
+    "file": "native-cli/alpha3-rejects-new-program.stderr",
+    "raw_sha256": "300b55c9d80f905bcb9f734de48589d79af20830a8c0381ffd44fb7e66448bfd",
+    "normalized_sha256": "300b55c9d80f905bcb9f734de48589d79af20830a8c0381ffd44fb7e66448bfd"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-history.stdout",
+    "file": "native-cli/alpha3-history.stdout",
+    "raw_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-backup.stdout",
+    "file": "native-cli/alpha3-backup.stdout",
+    "raw_sha256": "3609fa9a2ab3d4bad423d10a5852fdc71beb184349a1fa7ead149c7b402e0bbf",
+    "normalized_sha256": "3609fa9a2ab3d4bad423d10a5852fdc71beb184349a1fa7ead149c7b402e0bbf"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha4-history.stdout",
+    "file": "native-cli/alpha4-history.stdout",
+    "raw_sha256": "44f6bd884463086054b159a7764f7656546e2ea299b8109871cdce79ba264c6f",
+    "normalized_sha256": "44f6bd884463086054b159a7764f7656546e2ea299b8109871cdce79ba264c6f"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-stop-fixture.stdout",
+    "file": "native-cli/alpha3-stop-fixture.stdout",
+    "raw_sha256": "ff2ec1ee424b882f8866373aced4bb8dfaa2460c0c7cd58553b796e94a5d1af8",
+    "normalized_sha256": "ff2ec1ee424b882f8866373aced4bb8dfaa2460c0c7cd58553b796e94a5d1af8"
+  },
+  {
+    "source": "portable-evidence/portable-check/probe.stdout",
+    "file": "native-cli/probe.stdout",
+    "raw_sha256": "1c1f57f36cefa9f2471eb36902c6ac6c592cdd74a090bd1f793e5cb62e4803f1",
+    "normalized_sha256": "1c1f57f36cefa9f2471eb36902c6ac6c592cdd74a090bd1f793e5cb62e4803f1"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-backup.stderr",
+    "file": "native-cli/alpha3-backup.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-stop-fixture.stderr",
+    "file": "native-cli/alpha3-stop-fixture.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/probe.stderr",
+    "file": "native-cli/probe.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha4-history.stderr",
+    "file": "native-cli/alpha4-history.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-history.stderr",
+    "file": "native-cli/alpha3-history.stderr",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-rejects-v12.stdout",
+    "file": "native-cli/alpha3-rejects-v12.stdout",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-check/alpha3-rejects-new-program.stdout",
+    "file": "native-cli/alpha3-rejects-new-program.stdout",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "portable-evidence/portable-input/build-info.txt",
+    "file": "native-build-info.txt",
+    "raw_sha256": "fc329357f43ddd020fd3dd2d7db8c155459113ec1e3e95e62a0bdf24067c4866",
+    "normalized_sha256": "38e4114f5167a5b855ee0a35e96e7d7e618b86389b3a0f8f082b24fa938600a7"
+  },
+  {
+    "source": "portable-evidence/portable-input/launcher-build-info.txt",
+    "file": "native-launcher-build-info.txt",
+    "raw_sha256": "893e017cec546019dd2e1d871320e7e1eb0ca952f3b5d7385d930ad5aede8fdb",
+    "normalized_sha256": "ad7ba9cf70161c60df4217ed2a1d7943877e13d00e30ecbca13e9b0aea147906"
+  },
+  {
+    "source": "command-final/probes.stderr.txt",
+    "file": "final-command-probes.stderr.txt",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "command-final/probes.txt",
+    "file": "final-command-probes.txt",
+    "raw_sha256": "3f98bfd270e07c9e6031e89816581b449295ad204b08cf80f8d39256576294b3",
+    "normalized_sha256": "3f98bfd270e07c9e6031e89816581b449295ad204b08cf80f8d39256576294b3"
+  },
+  {
+    "source": "cross-build-info.txt",
+    "file": "cross-build-info.txt",
+    "raw_sha256": "3bf4b9dee70e0d9c898f3e218535224bfbdbcdede20d78eae540674e5872fddc",
+    "normalized_sha256": "040bddebd10b62451d30f1a518eb04ed5c8d15d080ee43a1fd59171d53039ebc"
+  }
+]

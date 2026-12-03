@@ -1,0 +1,90 @@
+{
+  "revision": "7b5d4fd55e349b4e69e6e55f0ccd02e075bb6f43",
+  "alpha4_same_compatibility": true,
+  "alpha5_same_compatibility": true,
+  "compatibility": {
+    "metadata": 12,
+    "ui": 7,
+    "launch": 1,
+    "keybindings": 1,
+    "recent_dirs": 1,
+    "recovery": 1,
+    "runtime": {
+      "OpenConsole.exe": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775",
+      "conpty.dll": "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492",
+      "psmux.exe": "ff9d8893ecc53ac5caca3bae0146d75ebcaf2cf7edc4abf9d87578469fb7b16b"
+    }
+  },
+  "published_product_matches_measured_native_sha256": "a7f5cdc31d79e520d4ff9f9d2447d5f56969e64580f289cd8f7f6a37be3d4941",
+  "native_resource_samples": 280,
+  "native_resource_phases": 22,
+  "cleanup": [
+    {
+      "scenario": "managed-0",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 28.8734
+    },
+    {
+      "scenario": "managed-1",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 33.6469
+    },
+    {
+      "scenario": "managed-5",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 37.6747
+    },
+    {
+      "scenario": "managed-10",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 40.9269
+    },
+    {
+      "scenario": "direct-1",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 41.606
+    },
+    {
+      "scenario": "direct-5",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 44.0905
+    },
+    {
+      "scenario": "direct-10",
+      "normal_cleanup": true,
+      "remaining_owned_processes": [],
+      "collection_gaps": [],
+      "elapsed_ms": 44.6726
+    }
+  ],
+  "native_cli_migration_check": {
+    "revision": "7b5d4fd55e349b4e69e6e55f0ccd02e075bb6f43",
+    "tag": "v0.1.0-alpha.6",
+    "version": "Agent Session Desk 0.1.0-alpha.6 7b5d4fd",
+    "native_cli_only": true,
+    "payload_files_verified": 298,
+    "metadata_migrated": [
+      11,
+      12
+    ],
+    "backup_retained_schema": 11,
+    "legacy_fixture_stopped": true,
+    "legacy_sessions": 1,
+    "legacy_runs": 1,
+    "legacy_tables_preserved": 15,
+    "fixture_config_bytes_unchanged": true,
+    "workbench_started": false
+  }
+}

@@ -1,0 +1,33 @@
+import concurrent.futures,hashlib,json,pathlib,subprocess,urllib.error,urllib.request
+root=pathlib.Path('/private/tmp/asd-alpha6-20261203');release=json.loads((root/'draft-upload-progress.json').read_text());expected={x['name']:x for x in json.loads((root/'candidate-verification.json').read_text())['assets']}
+assert release['id']==467303546 and release['draft'] and release['prerelease'] and release['tag_name']=='v0.1.0-alpha.6'
+assert set(a['name'] for a in release['assets'])==set(expected)
+token=subprocess.check_output(['gh','auth','token'],text=True).strip();dest=root/'draft-downloads';dest.mkdir(exist_ok=False)
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+ def redirect_request(self,*args):return None
+def check(a):
+ name=a['name'];exp=expected[name];assert a['state']=='uploaded' and a['size']==exp['size'] and a['digest']=='sha256:'+exp['sha256']
+ req=urllib.request.Request('https://api.github.com/repos/liuhui-code/agent-session-desk/releases/assets/'+str(a['id']),headers={'Authorization':'Bearer '+token,'Accept':'application/octet-stream','User-Agent':'ASD-draft-asset-verification'})
+ url=None;data=None
+ try:
+  with urllib.request.build_opener(NoRedirect).open(req,timeout=45) as r:data=r.read(exp['size']+1)
+ except urllib.error.HTTPError as e:
+  assert e.code==302,e.code
+  url=e.headers['Location'];assert url.startswith('https://')
+ path=dest/name
+ if data is not None:path.write_bytes(data)
+ else:
+  with path.open('xb') as out:
+   offset=0
+   while offset<exp['size']:
+    end=min(offset+4*1024*1024,exp['size'])-1
+    # Storage request intentionally carries no GitHub authentication.
+    req=urllib.request.Request(url,headers={'User-Agent':'ASD-draft-asset-verification','Range':f'bytes={offset}-{end}'})
+    with urllib.request.urlopen(req,timeout=45) as r:
+     assert r.status==206 and r.headers['Content-Range']==f'bytes {offset}-{end}/{exp["size"]}'
+     chunk=r.read(end-offset+2);assert len(chunk)==end-offset+1
+    out.write(chunk);offset=end+1
+ assert path.stat().st_size==exp['size'] and hashlib.sha256(path.read_bytes()).hexdigest()==exp['sha256'],name
+ print(name,'verified',flush=True);return {'asset_id':a['id'],**exp}
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(check,release['assets']))
+(root/'draft-download-verification.json').write_text(json.dumps({'release_id':release['id'],'draft':True,'prerelease':True,'assets':results},indent=2)+'\n')

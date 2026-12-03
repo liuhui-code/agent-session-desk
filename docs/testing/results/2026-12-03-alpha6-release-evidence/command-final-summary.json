@@ -1,0 +1,26 @@
+{
+  "revision": "7b5d4fd55e349b4e69e6e55f0ccd02e075bb6f43",
+  "run": 47041274531,
+  "pass_top": 12,
+  "pass_all": 27,
+  "fail": 0,
+  "skip": 0,
+  "raw_logs": [
+    {
+      "file": "probes.stderr.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "probes.txt",
+      "size": 13664,
+      "sha256": "3f98bfd270e07c9e6031e89816581b449295ad204b08cf80f8d39256576294b3"
+    }
+  ],
+  "controlled_live_grid_backends": [
+    "official 3.4.0",
+    "Alpha 5 published bundle"
+  ],
+  "real_windows_codex": false,
+  "user_desktop": false
+}

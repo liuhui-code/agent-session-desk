@@ -1,0 +1,38 @@
+import base64,collections,hashlib,json,pathlib
+root=pathlib.Path('/private/tmp/asd-alpha6-20261203')
+dest=pathlib.Path('docs/testing/results/2026-12-03-alpha6-release-evidence')
+index=[]
+def retain(path,name):
+ raw=path.read_bytes();text='\n'.join(x.rstrip() for x in raw.decode('utf-8-sig').splitlines())+'\n';(dest/name).write_text(text)
+ index.append({'source':str(path.relative_to(root)),'file':name,'raw_sha256':hashlib.sha256(raw).hexdigest(),'normalized_sha256':hashlib.sha256(text.encode()).hexdigest()})
+for label,sub in [('verify','verify-evidence'),('portable','portable-evidence/portable-native')]:
+ folder=root/sub
+ summary=json.loads((folder/'summary.json').read_text(encoding='utf-8-sig'))
+ assert summary['commit']=='7b5d4fd55e349b4e69e6e55f0ccd02e075bb6f43' and all(c['exit_code']==0 for c in summary['commands'])
+ assert summary['native_tests_passed']==10
+ for filename,name in [('summary.json','native-summary.json'),('source-before.json','source-before.json'),('source-after.json','source-after.json'),('native.stdout','psmux.jsonl'),('race.stdout','race.txt')]:retain(folder/filename,'final-'+label+'-'+name)
+ assert (folder/'source-before.json').read_bytes()==(folder/'source-after.json').read_bytes()
+ counts={}
+ for filename in ['unit.stdout','native.stdout']:
+  counter=collections.Counter();skips=[]
+  for line in (folder/filename).read_text(encoding='utf-8-sig').splitlines():
+   d=json.loads(line)
+   if d.get('Test') and d['Action'] in ('pass','skip','fail'):
+    counter[d['Action']+'_all']+=1
+    if '/' not in d['Test']:counter[d['Action']+'_top']+=1
+    if d['Action']=='skip':skips.append(d)
+  assert not counter['fail_all'];counts[filename]=dict(counter)
+  if filename=='unit.stdout':(dest/('final-'+label+'-skips.json')).write_text(json.dumps(skips,indent=2)+'\n')
+ (dest/('final-'+label+'-test-counts.json')).write_text(json.dumps(counts,indent=2)+'\n')
+ resources=folder/'resources';s=json.loads((resources/'summary.json').read_text(encoding='utf-8-sig'))
+ assert s['result']=='pass' and not s['failure'] and s['sample_count']==280 and len(s['scenarios'])==7 and len(s['phases'])==22
+ retain(resources/'summary.json','final-'+label+'-resource-summary.json')
+ retain(resources/'summary.table.md','final-'+label+'-resource-table.md')
+(dest/'native-cli').mkdir(exist_ok=True)
+for f in (root/'portable-evidence/portable-check').iterdir():
+ if f.is_file():retain(f,'native-cli/'+f.name) if (dest/'native-cli').is_dir() else None
+for filename in ['build-info.txt','launcher-build-info.txt']:
+ retain(root/'portable-evidence/portable-input'/filename,'native-'+filename)
+for f in (root/'command-final').glob('probes*'):retain(f,'final-command-'+f.name)
+retain(root/'cross-build-info.txt','cross-build-info.txt')
+(dest/'log-normalization.json').write_text(json.dumps(index,indent=2)+'\n')

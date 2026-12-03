@@ -1,0 +1,57 @@
+import argparse,concurrent.futures,datetime,hashlib,json,pathlib,urllib.request,urllib.error
+P=argparse.ArgumentParser();P.add_argument('--assets',required=True);P.add_argument('--downloads',required=True);P.add_argument('--revision',required=True);P.add_argument('--main',required=True);P.add_argument('--release-id',type=int,required=True);P.add_argument('--output',required=True);a=P.parse_args()
+repo='liuhui-code/agent-session-desk';tag='v0.1.0-alpha.6'
+def get_json(route):
+ req=urllib.request.Request('https://api.github.com/repos/'+repo+'/'+route,headers={'User-Agent':'ASD-public-release-verification','Accept':'application/vnd.github+json'})
+ with urllib.request.urlopen(req,timeout=45) as response:
+  data=response.read(1024*1024+1)
+  if len(data)>1024*1024:raise ValueError('API size bound')
+  return json.loads(data)
+def sha(path):
+ h=hashlib.sha256()
+ with path.open('rb') as f:
+  for b in iter(lambda:f.read(32768),b''):h.update(b)
+ return h.hexdigest()
+expected={p.name:{'size':p.stat().st_size,'sha256':sha(p)} for p in pathlib.Path(a.assets).iterdir() if p.is_file()}
+assert set(expected)=={'SHA256SUMS','asd-update.json','asd-windows-amd64.exe','asd-windows-x64-0.1.0-alpha.6.zip','manifest.json','psmux-source.zip'}
+main=get_json('branches/main')['commit']['sha'];assert main==a.main,(main,a.main)
+ref=get_json('git/ref/tags/'+tag)['object']
+if ref['type']=='tag':ref=get_json('git/tags/'+ref['sha'])['object']
+assert ref['type']=='commit' and ref['sha']==a.revision
+release=get_json('releases/tags/'+tag)
+assert release['id']==a.release_id and not release['draft'] and release['prerelease']
+assert set(x['name'] for x in release['assets'])==set(expected)
+dest=pathlib.Path(a.downloads);dest.mkdir(exist_ok=True)
+receipt={'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'authenticated':False,'main':main,'tag_commit':ref['sha'],'release_id':release['id'],'draft':release['draft'],'prerelease':release['prerelease'],'published_at':release['published_at'],'url':release['html_url'],'assets':[]}
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+ def redirect_request(self,*args):return None
+def verify_asset(asset):
+ name=asset['name'];exp=expected[name]
+ assert asset['state']=='uploaded' and asset['size']==exp['size'] and asset['digest']=='sha256:'+exp['sha256']
+ assert asset['browser_download_url']=='https://github.com/'+repo+'/releases/download/'+tag+'/'+name
+ path=dest/name
+ if not (path.exists() and path.stat().st_size==exp['size'] and sha(path)==exp['sha256']):
+  req=urllib.request.Request(asset['browser_download_url'],headers={'User-Agent':'ASD-public-release-verification'})
+  url=None
+  try:
+   with urllib.request.build_opener(NoRedirect).open(req,timeout=45) as r:
+    data=r.read(exp['size']+1);assert len(data)==exp['size'];path.write_bytes(data)
+  except urllib.error.HTTPError as e:
+   assert e.code in (301,302,303,307,308),e.code
+   url=e.headers['Location'];assert url.startswith('https://')
+  if url:
+   size=path.stat().st_size if path.exists() else 0
+   assert size<=exp['size']
+   with path.open('ab') as out:
+    while size<exp['size']:
+     end=min(size+4*1024*1024,exp['size'])-1
+     req=urllib.request.Request(url,headers={'User-Agent':'ASD-public-release-verification','Range':f'bytes={size}-{end}'})
+     with urllib.request.urlopen(req,timeout=45) as response:
+      assert response.status==206 and response.headers['Content-Range']==f'bytes {size}-{end}/{exp["size"]}'
+      data=response.read(end-size+2);assert len(data)==end-size+1
+     size+=len(data);out.write(data)
+ assert path.stat().st_size==exp['size'] and sha(path)==exp['sha256'],name
+ print(name,exp['size'],exp['sha256'],flush=True)
+ return {'name':name,'size':exp['size'],'sha256':exp['sha256'],'url':asset['browser_download_url']}
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:receipt['assets']=list(pool.map(verify_asset,release['assets']))
+pathlib.Path(a.output).write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n')

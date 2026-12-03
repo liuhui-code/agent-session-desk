@@ -1,6 +1,8 @@
 # 便携版更新与程序回退
 
-[Alpha 5 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.5)，新增下述 U 更新面板。与 Alpha 4 的实际原生更新合同格式／终端库逐项相同，仍是按需同格式程序更新；[发布与六附件核验](testing/results/2026-12-03-alpha5-release.md)单列，Windows 实体公网更新／窗口交接仍待验。
+[Alpha 6 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.6)，实际原生更新合同与 Alpha 4／5 的格式及终端库逐项相同。Alpha 5 受管理 Windows amd64 便携安装可在下述 U 面板明确填写 `v0.1.0-alpha.6`，审阅后更新；须保留原 scope／runtime、干净候选并正常关闭工作台。Alpha 4 沿用显式 CLI；Alpha 3 v11 不能仅程序跨格式更新。[本次发布核验](testing/results/2026-12-03-alpha6-release.md)，用户 Windows 公网更新／窗口交接仍待验。
+
+[Alpha 5](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.5)新增下述 U 更新面板。与 Alpha 4 的实际原生更新合同格式／终端库逐项相同，仍是按需同格式程序更新；[历史发布与六附件核验](testing/results/2026-12-03-alpha5-release.md)单列。
 
 [Alpha 4 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.4)，其[会话逻辑删除](SESSION_DELETION.md)将 metadata 升为 v12，Alpha 3 为 v11。仅程序更新必须同格式，Alpha 3 的更新器会拒绝 Alpha 4，不能用旧包回退已迁移的数据库；应保留有效旧备份和原安装，关闭旧 UI 后再按明确作用域使用新构建。不把修改 user_version、清库或解压新包当成自动迁移方式。[原生迁移与附件核验](testing/results/2026-12-02-alpha4-public-release.md)已单独留证，不承诺活 Run 跨目录搬迁。
 

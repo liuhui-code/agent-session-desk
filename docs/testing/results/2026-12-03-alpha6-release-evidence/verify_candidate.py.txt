@@ -1,0 +1,42 @@
+import argparse,hashlib,importlib.util,json,pathlib,stat,zipfile
+p=argparse.ArgumentParser();p.add_argument('--assets',required=True);p.add_argument('--revision',required=True);p.add_argument('--package',required=True);p.add_argument('--output',required=True);a=p.parse_args()
+root=pathlib.Path(a.assets)
+def sha(p):
+ h=hashlib.sha256()
+ with p.open('rb') as f:
+  for b in iter(lambda:f.read(32768),b''):h.update(b)
+ return h.hexdigest()
+files={p.name:p for p in root.iterdir() if p.is_file()}
+assert set(files)=={'SHA256SUMS','asd-update.json','asd-windows-amd64.exe','asd-windows-x64-0.1.0-alpha.6.zip','manifest.json','psmux-source.zip'}
+checks={}
+for line in files['SHA256SUMS'].read_text().splitlines():
+ digest,name=line.split('  ',1);assert name in files and name not in checks;checks[name]=digest
+assert set(checks)==set(files)-{'SHA256SUMS'}
+for name,digest in checks.items():assert sha(files[name])==digest,name
+contract=json.loads(files['asd-update.json'].read_text(encoding='utf-8-sig'))
+assert contract['tag']=='v0.1.0-alpha.6' and contract['revision']==a.revision
+assert contract['platform']=='windows/amd64' and contract['protocol']==1
+assert contract['sha256']==sha(files['asd-windows-amd64.exe']) and contract['size']==files['asd-windows-amd64.exe'].stat().st_size
+manifest=json.loads(files['manifest.json'].read_text(encoding='utf-8-sig'))
+assert manifest['product_source_commit']==a.revision and manifest['version']==contract['tag']
+output=pathlib.Path(a.package);output.mkdir(exist_ok=False)
+with zipfile.ZipFile(files['asd-windows-x64-0.1.0-alpha.6.zip']) as z:
+ assert len(z.infolist())<2000 and sum(x.file_size for x in z.infolist())<512*1024*1024
+ seen=set()
+ for x in z.infolist():
+  name=x.filename;path=pathlib.PurePosixPath(name)
+  assert not path.is_absolute() and '..' not in path.parts and '\\' not in name and ':' not in name
+  assert name.lower() not in seen and not stat.S_ISLNK(x.external_attr>>16);seen.add(name.lower())
+ z.extractall(output)
+spec=importlib.util.spec_from_file_location('verify_portable','tools/release/verify_portable.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+count=m.verify_manifest(output)
+assert sha(output/'asd.exe')==sha(files['asd-windows-amd64.exe'])
+assert sha(output/'asd-update.json')==sha(files['asd-update.json'])
+assert sha(output/'manifest.json')==sha(files['manifest.json'])
+alpha=json.loads((output/'alpha.json').read_text(encoding='utf-8-sig'))
+assert alpha['ui_source_commit']==a.revision and alpha['version']==contract['tag']
+assert 'Alpha 6' in (output/'README.md').read_text(encoding='utf-8-sig')
+for name,digest in contract['compatibility']['runtime'].items():assert sha(output/'terminal-runtime'/name)==digest
+receipt={'revision':a.revision,'tag':contract['tag'],'payload_files':count,'zip_files':len(seen),'native_executed_locally':False,'assets':[{'name':n,'size':f.stat().st_size,'sha256':sha(f)} for n,f in sorted(files.items())],'compatibility':contract['compatibility']}
+pathlib.Path(a.output).write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps({'revision':a.revision,'payload_files':count,'assets':len(files)}))

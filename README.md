@@ -1,13 +1,15 @@
 # Agent Session Desk
 
-Windows x64 [**v0.1.0-alpha.5 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.5)：Ctrl+V／Enter、行内 Markdown、主动表单提醒、两字段新建与 U 原地更新。完整 ZIP 默认 Anya，metadata 继续 v12。[发布核验](docs/testing/results/2026-12-03-alpha5-release.md) · [发行说明](docs/testing/results/2026-12-03-alpha5-release-evidence/release-notes.md)。
+Windows x64 [**v0.1.0-alpha.6 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.6)：修复 Command 直接填写 `codex` 的 Windows 批处理入口，补真实 Codex 选择表单／隐藏光标与有界后台提醒。完整 ZIP 默认 Anya，metadata 继续 v12；Alpha 5 受管理便携安装可按 U 选择新 tag 审阅更新，Alpha 3 不能仅程序跨格式更新。[发布核验](docs/testing/results/2026-12-03-alpha6-release.md) · [发行说明](docs/testing/results/2026-12-03-alpha6-release-evidence/release-notes.md)。Windows CI、隔离真实 Codex 帧与用户实体 Windows 待验分开记录。
+
+历史 Windows x64 [**v0.1.0-alpha.5**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.5)：Ctrl+V／Enter、行内 Markdown、主动表单提醒、两字段新建与 U 原地更新。[发布核验](docs/testing/results/2026-12-03-alpha5-release.md) · [发行说明](docs/testing/results/2026-12-03-alpha5-release-evidence/release-notes.md)。
 
 Alpha 5 修复逻辑 Enter 的 associated text／键盘区映射，补 Windows 原始 Ctrl+V 的有界文本剪贴板粘贴，支持中文正文中的行内 Markdown 路径；已有[本地回归与交叉构建](docs/testing/results/2026-12-02-input-inline-regressions.md)及本轮 CI 原生组件检查；真实 Agent／Windows 实体反馈仍待验。
 
 
 Alpha 5 新增**无需 Agent 主动上报的表单提醒**：对当前已连接会话中光标附近稳定的 `Allow …? [y/N]` 等确认格式做有界推断，桌宠显示 WAIT?，待办标注“inferred; verify”。只导航、不代答、不保存正文；后台未打开 pane 与任意 Agent form 尚不保证识别。[支持边界／ADR](docs/adr/0086-bounded-inferred-terminal-forms.md) · [本地验证](docs/testing/results/2026-12-02-terminal-form-inference.md)。
 
-后续源码修复（**尚未发布**）：已用真实 Codex 0.173.0 的工具授权／Plan 选择题复现 Alpha 5 漏报，补齐编号选择器、隐藏光标和回答后清除；psmux 另以有界可见页读取观察其他会话，保持 WAIT? 与显式事项优先，不把无输出判成阻塞。真实 CLI 使用隔离配置与本地假模型验证，Windows Terminal／用户安装及其他格式仍待验。[ADR-0093](docs/adr/0093-observed-codex-selectors-and-background-forms.md) · [证据与覆盖](docs/testing/results/2026-12-03-codex-form-reminders.md)。
+Alpha 6 已包含：用真实 Codex 0.173.0 的工具授权／Plan 选择题复现 Alpha 5 漏报后，补齐编号选择器、隐藏光标和回答后清除；psmux 另以有界可见页读取观察其他会话，保持 WAIT? 与显式事项优先，不把无输出判成阻塞。真实 CLI 使用隔离配置与本地假模型验证，Windows CI 另有受控 live-grid 检查，Windows Terminal／用户安装及其他格式仍待验。[ADR-0093](docs/adr/0093-observed-codex-selectors-and-background-forms.md) · [证据与覆盖](docs/testing/results/2026-12-03-codex-form-reminders.md)。
 
 
 历史 Windows x64 [**v0.1.0-alpha.4**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.4)。完整 ZIP 解压到新目录，Start.cmd 默认 Anya。会话删除、键盘转发、Markdown 点击、终端流诊断和 TUI 响应改进已包含；metadata v12 与旧 Alpha 3 v11 的仅程序更新不兼容。[发布核验](docs/testing/results/2026-12-02-alpha4-public-release.md) · [门禁修复与逐轮证据](docs/testing/results/2026-12-02-alpha4-gate-repair.md)。
