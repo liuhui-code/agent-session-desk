@@ -208,3 +208,5 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 ADR-0097 `frame_json.rs`／`frame_text.rs`为ASD独立MIT适配器：调用固定serde API、兼容既有JSON转义拼写；psmux append helpers在固定MIT源补丁中泛型化，原版权／许可保留。无依赖升级或iTerm2代码复制，见[metadata证据](testing/results/2026-12-04-terminal-metadata-buffers.md)。
 
 ADR-0097 `view_slot.rs`为ASD独立MIT实现：一个共享记录槽及单向producer拒绝状态，复用现有有界SharedText／短写发送器；固定psmux注册／writer／reader胶合保存在累计MIT补丁，不迁入上游大文件或iTerm2代码、不改Cargo.lock。实际源132成员及回归范围见[拒绝槽证据](testing/results/2026-12-04-terminal-failure-slots.md)。
+
+ADR-0097 reply／push首因协调继续独立MIT实现；只用Rust标准库OnceLock／Weak及既有pool／slot，未引入上游实现或依赖升级。固定psmux连接胶合仍以原MIT累计patch复现，见[终止协调证据](testing/results/2026-12-04-terminal-outcome-arbitration.md)。

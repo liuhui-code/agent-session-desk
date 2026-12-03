@@ -766,3 +766,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：[ADR-0097方案复核](testing/results/2026-12-04-terminal-transport-design-review.md)补全症状归因、阶段依赖及首个终止原因锁存合同；仅文档设计，不增加产品实现或Windows验证状态，339目录执行基线保持。
 
 2026-12-04 FL-007/015/018：[A2 push终止拒绝](testing/results/2026-12-04-terminal-failure-slots.md)先RED复现好帧覆盖错误及raw peer连续4条错误却不EOF，后锁存producer首因／记录边界单次写出并关闭该client。实际500×200 legacy独有拒绝时compact copy／退出／原shell新输入保持；仅局部兼容合同，v2事件／credit／delta与Windows状态不提升。
+
+2026-12-04 FL-007/015/018：[PERSISTENT终止协调](testing/results/2026-12-04-terminal-outcome-arbitration.md)补齐首个reply真实2,297,253B超限后未EOF的RED；新候选将reply／push／writer拒绝共享首因，先锁存再唤醒、单次完整发送后关闭原client，原shell和新输入保持。45内存合同及实际backend回归独立记证据；全池、v2端点／事件／delta与Windows门禁未完成，339目录状态不提升。

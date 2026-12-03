@@ -65,7 +65,7 @@ python3 -B tools/experiments/psmux-transport-v2/check_slot_cleanup.py \
 
 ```sh
 rustc --edition 2021 --test tools/experiments/psmux-transport-v2/reply_tests.rs -o /isolated/reply-tests
-/isolated/reply-tests
+/isolated/reply-tests --test-threads=1
 ASD_WRITER_BACKEND=/isolated/cargo-target/debug/psmux \
   go test -race ./internal/terminal -run '^TestWriterBackend' -count=1 -v
 ```
@@ -107,3 +107,5 @@ harness链接实际prepared模块／parser，固定依赖并使用locked offline
 `view_slot`保留正常latest快照合并，但首个source-controlled producer终止拒绝不可被好帧或其他拒绝覆盖；取出后仍封闭。实际writer在记录边界优先写出拒绝后关闭该客户端，I/O不持slot锁；reader停止后续新命令，不撤销或重放已进入native的工作。没有新线程、轮询或队列，旧clipboard仍不是可靠事件。
 
 `check_slot_cleanup.py`现在也运行实际函数的错误覆盖、1000快照混合表示／单次wake及poison释放回归；`check_memory.py`包含封闭／正文文字不冒充记录／短写及锁外I/O合同。132成员源／native拒绝EOF及500×200 healthy compact隔离见[本轮证据](../../../docs/testing/results/2026-12-04-terminal-failure-slots.md)。reply其他终止类型／全来源首因仲裁、完整A2及v2仍待完成，默认runtime／updater不变。
+
+PERSISTENT [后续终止协调](../../../docs/testing/results/2026-12-04-terminal-outcome-arbitration.md)将reply／push／writer队列拒绝汇入同一首因，Allowance一次Weak绑定／丢失后closed；保留frame-limit与资源拒绝区分，8KiB单行预留含LF。实际无push首帧时的2297253B frame-limit会发一次后EOF；旧请求ERROR、one-shot／CONTROL不扩大。全池／v2事件／credit／delta／Windows仍未完成；Rust共享池合同须串行执行。

@@ -2,6 +2,26 @@
 use crate::transport_memory::SharedText;
 use std::io::{self, Write};
 
+// v1 writer appends LF; the whole reserved refusal remains within 8 KiB.
+pub const MAX_REFUSAL: usize = 8 * 1024 - 1;
+
+pub fn is_terminal(text: &str) -> bool {
+    text.starts_with("ASD-VIEW-ERROR ")
+}
+
+// Only bounded, single-line source-controlled refusal records may occupy the
+// reserved terminal slot. Never copy a malformed multi-megabyte "error" first.
+pub fn refusal(text: &str) -> SharedText {
+    if text.len() > MAX_REFUSAL || text.bytes().any(|b| b < 0x20) || !is_terminal(text) {
+        return crate::transport_memory::resource_error();
+    }
+    if text == crate::reply_flow::RESOURCE_ERROR {
+        crate::transport_memory::resource_error()
+    } else {
+        crate::transport_memory::copy(text).unwrap_or_else(crate::transport_memory::resource_error)
+    }
+}
+
 #[derive(Default)]
 pub struct Slot {
     pending: Option<SharedText>,
@@ -23,8 +43,14 @@ impl Slot {
             return false;
         }
         let wake = self.pending.is_none();
-        self.terminal = text.starts_with("ASD-VIEW-ERROR ");
-        self.pending = Some(text);
+        self.terminal = is_terminal(&text);
+        self.pending = Some(
+            if self.terminal && (text.len() > MAX_REFUSAL || text.bytes().any(|b| b < 0x20)) {
+                crate::transport_memory::resource_error()
+            } else {
+                text
+            },
+        );
         wake
     }
     pub fn take(&mut self) -> Option<Delivery> {
@@ -74,6 +100,22 @@ pub fn finish_if_failed(
         delivery.write(writer)?;
     }
     Ok(failed)
+}
+
+// All writer-generated terminations join the same first-reason latch. The
+// producer can have sealed it first; do not overwrite that earlier record.
+pub fn reject(
+    slot: &std::sync::Mutex<Slot>,
+    writer: &mut impl Write,
+    record: &str,
+) -> io::Result<()> {
+    {
+        let mut slot = slot.lock().map_err(|_| io::ErrorKind::InvalidData)?;
+        if !slot.failed() {
+            slot.offer(refusal(record));
+        }
+    }
+    finish_if_failed(slot, writer).map(|_| ())
 }
 
 #[cfg(test)]

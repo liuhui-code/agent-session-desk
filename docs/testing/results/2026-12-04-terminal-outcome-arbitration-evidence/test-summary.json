@@ -1,0 +1,83 @@
+{
+  "native-reply-red.jsonl": {
+    "process_exit": 1,
+    "test_actions_including_subtests": {
+      "fail": 1
+    },
+    "top_level_actions": {
+      "fail": 1
+    },
+    "failed_tests": [
+      "TestWriterBackendFirstReplyFrameLimitClosesBeforeAnyPushBaseline"
+    ],
+    "skipped_tests": []
+  },
+  "native-green.jsonl": {
+    "process_exit": 0,
+    "test_actions_including_subtests": {
+      "pass": 4
+    },
+    "top_level_actions": {
+      "pass": 4
+    },
+    "failed_tests": [],
+    "skipped_tests": []
+  },
+  "go-all.jsonl": {
+    "process_exit": 0,
+    "test_actions_including_subtests": {
+      "pass": 2314,
+      "skip": 2
+    },
+    "top_level_actions": {
+      "pass": 993,
+      "skip": 2
+    },
+    "failed_tests": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "go-race.jsonl": {
+    "process_exit": 0,
+    "test_actions_including_subtests": {
+      "pass": 2314,
+      "skip": 2
+    },
+    "top_level_actions": {
+      "pass": 993,
+      "skip": 2
+    },
+    "failed_tests": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "native-weak-final.jsonl": {
+    "process_exit": 0,
+    "test_actions_including_subtests": {
+      "pass": 15
+    },
+    "top_level_actions": {
+      "pass": 11
+    },
+    "failed_tests": [],
+    "skipped_tests": []
+  },
+  "scope": {
+    "full_go_checks_used_pre_weak_native_binary": true,
+    "go_product_and_test_source_unchanged_after_full_checks": true,
+    "final_native_rechecked_all_relevant_backend_cases": true,
+    "final_memory_pass": 45,
+    "final_slot_pass": 4,
+    "final_reply_pass": 19,
+    "weak_owner_red_exit": 101,
+    "weak_owner_green_exit": 0,
+    "final_windows_cross_build_exit": 0,
+    "final_native_build_exit": 0,
+    "native_windows_executed": false,
+    "goal_complete": false
+  }
+}

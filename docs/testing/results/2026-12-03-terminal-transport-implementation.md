@@ -5,7 +5,7 @@
 | ADR门禁 | 当前实际状态 | 下一项可验证工作 |
 | --- | --- | --- |
 | A1 可见工作 | 本地实际PTY／短模块／异常slot清理已通过；首次提交a5adb58，后补prune另有源manifest | 最终候选构建摘要及语义保持归档 |
-| A2 兼容writer预算 | [回复](2026-12-04-terminal-writer-budgets.md)与[共享保留／layout缓冲](2026-12-04-terminal-shared-memory.md)及[fast-layout typed](2026-12-04-terminal-snapshot-budget.md)局部实现；32MiB共同capacity池，4视图／4查询、64capture及有限writer批次；[push拒绝锁存／单client关闭](2026-12-04-terminal-failure-slots.md)已实现，全池未闭合 | [fast-layout typed及组合／metadata编码](2026-12-04-terminal-metadata-buffers.md)已接入；继续源格式展开／metadata cache／overlay／其他临时副本与队列／工作预算、reply全来源终止仲裁，实际峰值和慢client隔离 |
+| A2 兼容writer预算 | [回复](2026-12-04-terminal-writer-budgets.md)与[共享保留／layout缓冲](2026-12-04-terminal-shared-memory.md)及[fast-layout typed](2026-12-04-terminal-snapshot-budget.md)局部实现；32MiB共同capacity池，4视图／4查询、64capture及有限writer批次；[push锁存](2026-12-04-terminal-failure-slots.md)和[reply／writer终止协调](2026-12-04-terminal-outcome-arbitration.md)已实现，全池未闭合 | [fast-layout typed及组合／metadata编码](2026-12-04-terminal-metadata-buffers.md)已接入；继续源格式展开／metadata cache／overlay／其他临时副本与队列／工作预算，实际峰值和慢client隔离 |
 | B 信封／组装 | Go/Rust实际pipe通过；尚未连端点 | JSON结构／容量预检、schema/golden与运行时进展／总期限 |
 | B 协商／绑定／输入 | 未完成；当前仍只广播compact-v1 | 首帧前能力确认、backend/pane/binding epoch、实际单次native输入与回执分级 |
 | B 可靠事件／credit | 未完成；v1副作用混装缺口仍在 | 独立事件FIFO、源/投递seq、接管与消费credit、队列满及慢client |

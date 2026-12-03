@@ -3,7 +3,7 @@ use crate::reply_flow::{Wake, RESOURCE_ERROR};
 use std::fmt;
 use std::ops::Deref;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{mpsc, Arc, LazyLock};
+use std::sync::{mpsc, Arc, LazyLock, Mutex, OnceLock, Weak};
 use std::time::Duration;
 
 pub const MAX_RETAINED_BYTES: usize = 32 * 1024 * 1024;
@@ -24,6 +24,7 @@ pub struct Allowance {
     local: Arc<Bytes>,
     global: Arc<Bytes>,
     failed: Arc<AtomicBool>,
+    terminal: Arc<OnceLock<Weak<Mutex<crate::view_slot::Slot>>>>,
 }
 impl Allowance {
     pub fn new() -> Self {
@@ -31,6 +32,7 @@ impl Allowance {
             local: Bytes::new(MAX_CLIENT_BYTES),
             global: Arc::clone(&GLOBAL),
             failed: Arc::new(AtomicBool::new(false)),
+            terminal: Arc::new(OnceLock::new()),
         }
     }
     fn take(&self, size: usize, transport: usize) -> Option<Charge> {
@@ -46,12 +48,40 @@ impl Allowance {
     pub fn failed(&self) -> bool {
         self.failed.load(Ordering::Acquire)
     }
+    pub fn bind_view(&self, slot: &Arc<Mutex<crate::view_slot::Slot>>) -> bool {
+        self.terminal.set(Arc::downgrade(slot)).is_ok()
+    }
+    fn terminal_slot(&self) -> Option<Arc<Mutex<crate::view_slot::Slot>>> {
+        self.terminal.get().and_then(Weak::upgrade)
+    }
+    fn view_failed(&self) -> bool {
+        // Unbound one-shot replies keep their original contract. Losing an
+        // already-bound owner is closure, never permission to capture again.
+        self.terminal.get().is_some_and(|owner| {
+            owner
+                .upgrade()
+                .map_or(true, |s| s.lock().map_or(true, |s| s.failed()))
+        })
+    }
+    fn latch(&self, text: &str) {
+        if !crate::view_slot::is_terminal(text) {
+            return;
+        }
+        if let Some(slot) = self.terminal_slot() {
+            if let Ok(mut slot) = slot.lock() {
+                if !slot.failed() {
+                    slot.offer(crate::view_slot::refusal(text));
+                }
+            }
+        }
+    }
     #[cfg(test)]
     fn with_limits(local: usize, global: usize) -> Self {
         Self {
             local: Bytes::new(local),
             global: Bytes::new(global),
             failed: Arc::new(AtomicBool::new(false)),
+            terminal: Arc::new(OnceLock::new()),
         }
     }
 }
@@ -69,6 +99,9 @@ pub struct Reply {
 impl Reply {
     pub fn failed(&self) -> bool {
         self.failure
+    }
+    pub fn terminal(&self) -> bool {
+        self.failure || crate::view_slot::is_terminal(self)
     }
 }
 impl Deref for Reply {
@@ -114,7 +147,7 @@ pub fn channel(allowance: Allowance, wake: Option<mpsc::Sender<Wake>>) -> (Sende
 }
 impl Sender {
     pub fn closed(&self) -> bool {
-        !self.alive.load(Ordering::Acquire)
+        !self.alive.load(Ordering::Acquire) || self.allowance.view_failed()
     }
     // Ok(true) means a retained payload was transferred, never native input acceptance.
     // Ok(false) is the reserved static resource error; no truncated payload is sent.
@@ -148,13 +181,18 @@ impl Sender {
             }
         } else {
             REFUSALS.fetch_add(1, Ordering::Relaxed);
-            self.allowance.failed.store(true, Ordering::Release);
             Reply {
                 text: Text::Static(RESOURCE_ERROR),
                 _charge: None,
                 failure: true,
             }
         };
+        // Publish the terminal reason before waking the writer or setting the
+        // generic budget flag; otherwise the latter could mask frame-limit.
+        self.allowance.latch(&reply);
+        if reply.failure {
+            self.allowance.failed.store(true, Ordering::Release);
+        }
         let accepted = !reply.failure;
         self.sender.send(reply).map_err(|_| ())?;
         if let Some(wake) = &self.wake {

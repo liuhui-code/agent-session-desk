@@ -94,3 +94,37 @@ fn priority_terminal_delivery_never_holds_the_slot_lock_across_io() {
         "duplicate terminal line"
     );
 }
+
+#[test]
+fn refusal_reserve_includes_lf_and_rejects_multiline_or_oversized_before_copy() {
+    use std::sync::atomic::Ordering;
+    let prefix = "ASD-VIEW-ERROR ";
+    let value = format!("{prefix}{}", "x".repeat(MAX_REFUSAL - prefix.len()));
+    let record = refusal(&value);
+    assert_eq!(record.len() + 1, 8192);
+    drop(record);
+    let before = crate::transport_memory::global()
+        .used
+        .load(Ordering::Acquire);
+    for text in [
+        format!("{value}x"),
+        format!("{prefix}bad\nsecond record"),
+        "not a producer error".into(),
+    ] {
+        let record = refusal(&text);
+        assert!(std::sync::Arc::ptr_eq(&record, &resource_error()));
+        assert_eq!(
+            crate::transport_memory::global()
+                .used
+                .load(Ordering::Acquire),
+            before
+        );
+    }
+    let mut slot = Slot::new();
+    slot.offer(copy(&format!("{value}x")).unwrap());
+    assert!(slot.failed());
+    assert_eq!(
+        slot.take().unwrap().as_str(),
+        "ASD-VIEW-ERROR resource-limit"
+    );
+}

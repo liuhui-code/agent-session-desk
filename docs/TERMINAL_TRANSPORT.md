@@ -69,3 +69,5 @@ pipe peer只读写合成stdin/stdout，不使用socket、用户文件、终端�
 [组合／metadata编码](testing/results/2026-12-04-terminal-metadata-buffers.md)后续移除无用完整cache、将scratch／serde输出计费并在无View时归还。旧NC来源布尔／seen-full条件不等同v2 ACK；原线格式／2MiB上限保持，源格式展开／cache／overlay及其他队列仍未全计费。
 
 [push拒绝槽](testing/results/2026-12-04-terminal-failure-slots.md)将producer终止错误从普通latest替换语义中分开：首因锁存、记录边界优先写出、仅关闭失败client；取出后仍封闭。旧clipboard混装、reply其他终止类型与跨来源首因仲裁仍待推进；不是v2事件ACK／credit，也没有能力广播。
+
+[后续终止协调](testing/results/2026-12-04-terminal-outcome-arbitration.md)补齐PERSISTENT reply的canonical终止类型：与push及writer队列错误共用首因，在唤醒前发布，writer只写一条后关闭。Allowance Weak只绑定一次，原owner失效保持closed；v1拒绝预留8KiB含LF，超额／多行不复制。普通native请求ERROR及one-shot／CONTROL不改；仍无v2能力、事件FIFO或消费credit。

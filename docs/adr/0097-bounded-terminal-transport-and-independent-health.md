@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的目标设计；阶段 A1 与 A2 回复／共享保留／typed及组合编码／push拒绝子系统隔离候选已实现，完整预算／协议／验收／发布未完成
+- 状态：已接受的目标设计；阶段 A1 与 A2 回复／共享保留／typed及组合编码／PERSISTENT终止协调子系统隔离候选已实现，完整预算／协议／验收／发布未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -142,6 +142,8 @@ view credit在接收端完整应用并ACK后归还；不是“TCP收到了就算
 **终止失败为单向状态转换。** 每连接锁存首个终止原因，停止接受该连接的新工作、取消未发送的可替换视图，并用预留控制额度尽力写出一个完整终止记录后关闭该连接；失败记录不得进入普通latest-view替换规则。写出仍受原期限限制，失败时不补伪造结束符、不无限等消费者；对端未收到原因时只能报告本地可证实的断连阶段。已经进入native写入的输入按原操作保留不确定证据，不重放、不用杀shell补偿；其他client／pane继续独立工作。兼容v1可采用同一锁存与关闭原则，但不宣称因此获得v2事件ACK／credit保证。
 
 [A2 push拒绝实现](../testing/results/2026-12-04-terminal-failure-slots.md)先将实际latest槽改为正常快照可替换、首个producer拒绝锁存；writer在记录边界优先发送并关闭该client，reader停止接收后续新工作。取出不解除封闭，异常短写不补终止符；已有native请求保留原执行／不确定边界。该局部实现不等于跨reply／push所有错误来源的首因仲裁，clipboard／可靠事件与完整v2仍待完成。
+
+[PERSISTENT终止协调后续](../testing/results/2026-12-04-terminal-outcome-arbitration.md)将reply／push及writer队列拒绝汇入同一slot首因；Allowance只绑定原View的Weak引用，在唤醒／设置泛化资源标记前锁存canonical终止记录。合法frame-limit终止与资源额度失败分别判断，普通请求ERROR不扩大为流失败；writer拒绝若已有首因则保留并只发一次。8KiB拒绝预留在v1含LF，非法多行／超额不先复制再拒绝。此为先锁存者优先，不承诺跨线程墙钟顺序、OS write可抢占或v2事件投递完成。
 
 单连接TCP仍有内核及单条write的队头阻塞；小片段／公平调度只缩短可调度部分，不假称消除了慢宿主／网络阻塞。若Windows证据表明限制片段后控制消息仍被同连接显著拖住，再评估独立控制连接；本次先选资源较少、身份与顺序更清晰的单连接，不预建双通道或广播中断旁路。
 

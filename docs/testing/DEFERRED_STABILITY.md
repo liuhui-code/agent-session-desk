@@ -68,3 +68,5 @@ STAB-001～005 保持部分验证状态：40 次 A/B 快捷键切换、分组、
 2026-12-04 A2 metadata补记：[组合／metadata编码](results/2026-12-04-terminal-metadata-buffers.md)有共同池／释放和原生NC首帧证据，仍未覆盖源格式展开／cache／overlay和所有队列。v1 error／clipboard slot缺口、完整v2及Windows纯闲置保持开放，不用局部内存合同关闭STAB-014/018/020。
 
 2026-12-04 A2 push拒绝补记：[首因锁存／单次发送后关闭](results/2026-12-04-terminal-failure-slots.md)已用实际槽函数及raw peer RED/GREEN覆盖producer错误被好帧替换、连续拒绝不关闭的路径。500×200 legacy独有拒绝后compact与原shell保持；clipboard／reply其他终止类型、全来源仲裁、完整v2和Windows纯闲置仍未完成，STAB-014/018/020保持开放。
+
+2026-12-04 A2 reply补记：[PERSISTENT共享终止](results/2026-12-04-terminal-outcome-arbitration.md)补齐首回复frame-limit写出后不EOF的实际RED；reply／push及writer拒绝统一锁存，Weak原View丢失保持关闭，原shell新输入保持。不是v2事件／credit，clipboard与全预算／Windows纯闲置仍开放；不关闭STAB-014/018/020。

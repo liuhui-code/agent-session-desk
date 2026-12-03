@@ -221,3 +221,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097方案复核：补充症状到故障阶段的对应关系、正确性→v2基础→行delta→完整runtime验收顺序，以及首个终止原因锁存／有界写出后仅关闭该连接的合同。设计完整性不等于实现完成；不改产品行为，不将纯闲置Windows问题关闭。见[复核记录](testing/results/2026-12-04-terminal-transport-design-review.md)。
 
 2026-12-04 ADR-0097 A2选择短小有状态slot替代混装Option：正常画面latest合并，producer拒绝单向锁存；writer在记录边界优先有限写出再关闭该连接，取出不重新开放。保留原输入排空／native不确定边界、其他视图和原shell；不以该修补冒充可靠事件FIFO或v2端点。见[RED/GREEN](testing/results/2026-12-04-terminal-failure-slots.md)。
+
+2026-12-04 ADR-0097 [PERSISTENT终止协调](testing/results/2026-12-04-terminal-outcome-arbitration.md)：reply／push／writer队列拒绝使用同一首因slot，发布先于唤醒及通用资源标记；保留合法frame-limit原因和普通请求ERROR边界。Allowance只绑定一次Weak View，绑定丢失保持closed，避免旧capture重获权限；不改变单次native输入、updater或删除保护，不宣称v2／Windows完成。
