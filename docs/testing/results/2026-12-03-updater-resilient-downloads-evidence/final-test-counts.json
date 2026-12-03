@@ -1,0 +1,50 @@
+{
+  "final-all": {
+    "counts": {
+      "pass_all": 2179,
+      "pass_top": 928,
+      "skip_all": 2,
+      "skip_top": 2
+    },
+    "skips": [
+      {
+        "Time": "2026-12-03T15:35:50.455926+08:00",
+        "Action": "skip",
+        "Package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "Test": "TestWindowsLaunchEnvironmentAndScriptBoundary",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-03T15:35:50.456061+08:00",
+        "Action": "skip",
+        "Package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "Test": "TestWindowsCommandPATHEXTOrderAndMissingPATH",
+        "Elapsed": 0
+      }
+    ]
+  },
+  "final-race": {
+    "counts": {
+      "pass_all": 2179,
+      "pass_top": 928,
+      "skip_all": 2,
+      "skip_top": 2
+    },
+    "skips": [
+      {
+        "Time": "2026-12-03T15:36:05.229014+08:00",
+        "Action": "skip",
+        "Package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "Test": "TestWindowsLaunchEnvironmentAndScriptBoundary",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-03T15:36:05.229285+08:00",
+        "Action": "skip",
+        "Package": "github.com/liuhui-code/agent-session-desk/internal/session",
+        "Test": "TestWindowsCommandPATHEXTOrderAndMissingPATH",
+        "Elapsed": 0
+      }
+    ]
+  }
+}

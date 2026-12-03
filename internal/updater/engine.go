@@ -3,12 +3,15 @@ package updater
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"reflect"
 )
+
+var errProductIntegrity = errors.New("download incomplete, cancelled or SHA256 mismatch")
 
 type Engine struct {
 	expectedPlan string
@@ -103,7 +106,7 @@ func (e Engine) stage(ctx context.Context, f *files, c Contract, product io.Read
 	st, _ := f.root.Stat(work + "/product.tmp")
 	if err != nil || st == nil || st.Size() != c.Size || h != c.SHA256 || ctx.Err() != nil {
 		f.root.Remove(work + "/product.tmp")
-		return fmt.Errorf("download incomplete, cancelled or SHA256 mismatch")
+		return errProductIntegrity
 	}
 	if err = f.root.Rename(work+"/product.tmp", work+"/candidate.exe"); err != nil {
 		return err

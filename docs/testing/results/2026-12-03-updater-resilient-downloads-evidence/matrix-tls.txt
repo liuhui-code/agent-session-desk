@@ -1,0 +1,85 @@
+=== RUN   TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit
+    download_progress_test.go:104: real bytes=26894336; virtual elapsed=6m50.5s; staged only; old/previous/data unchanged
+--- PASS: TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit (0.39s)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/idle
+    download_progress_test.go:200: mode=idle virtual elapsed=30s diagnosis=release program body host=github.com: HTTP 200; no progress timeout (attempt 1/3)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/cancel
+    download_progress_test.go:200: mode=cancel virtual elapsed=1s diagnosis=release program body host=github.com: HTTP 200; cancelled (attempt 1/3)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/total-progress
+    download_progress_test.go:200: mode=total-progress virtual elapsed=3s diagnosis=release program body host=github.com: HTTP 200; download total timeout (attempt 1/3)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/headers
+    download_progress_test.go:200: mode=headers virtual elapsed=30s diagnosis=release program headers host=github.com: response headers timeout (attempt 1/3)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/retry-cancel
+    download_progress_test.go:200: mode=retry-cancel virtual elapsed=100ms diagnosis=release program headers host=github.com: cancelled (attempt 1/3)
+--- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile (0.12s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/idle (0.05s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/cancel (0.03s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/total-progress (0.03s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/headers (0.01s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/retry-cancel (0.01s)
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL/metadata
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL/manifest
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL/program
+--- PASS: TestDownloadRetriesTemporary502FromCanonicalURL (1.65s)
+    --- PASS: TestDownloadRetriesTemporary502FromCanonicalURL/metadata (0.55s)
+    --- PASS: TestDownloadRetriesTemporary502FromCanonicalURL/manifest (0.55s)
+    --- PASS: TestDownloadRetriesTemporary502FromCanonicalURL/program (0.55s)
+=== RUN   TestDownloadPersistentResponsesAreBoundedAndRedacted
+=== RUN   TestDownloadPersistentResponsesAreBoundedAndRedacted/metadata
+=== RUN   TestDownloadPersistentResponsesAreBoundedAndRedacted/manifest
+=== RUN   TestDownloadPersistentResponsesAreBoundedAndRedacted/program
+--- PASS: TestDownloadPersistentResponsesAreBoundedAndRedacted (0.03s)
+    --- PASS: TestDownloadPersistentResponsesAreBoundedAndRedacted/metadata (0.01s)
+    --- PASS: TestDownloadPersistentResponsesAreBoundedAndRedacted/manifest (0.01s)
+    --- PASS: TestDownloadPersistentResponsesAreBoundedAndRedacted/program (0.01s)
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry/401
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry/403
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry/404
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry/429
+--- PASS: TestDownloadNonTemporaryStatusDoesNotRetry (0.03s)
+    --- PASS: TestDownloadNonTemporaryStatusDoesNotRetry/401 (0.01s)
+    --- PASS: TestDownloadNonTemporaryStatusDoesNotRetry/403 (0.01s)
+    --- PASS: TestDownloadNonTemporaryStatusDoesNotRetry/404 (0.01s)
+    --- PASS: TestDownloadNonTemporaryStatusDoesNotRetry/429 (0.01s)
+=== RUN   TestDownloadNetworkErrorDoesNotExposeUnderlyingURLOrProxy
+--- PASS: TestDownloadNetworkErrorDoesNotExposeUnderlyingURLOrProxy (0.01s)
+=== RUN   TestDownloadChecksumFailureKeepsPreviousAndData
+=== RUN   TestDownloadChecksumFailureKeepsPreviousAndData/manifest
+=== RUN   TestDownloadChecksumFailureKeepsPreviousAndData/program
+--- PASS: TestDownloadChecksumFailureKeepsPreviousAndData (0.03s)
+    --- PASS: TestDownloadChecksumFailureKeepsPreviousAndData/manifest (0.01s)
+    --- PASS: TestDownloadChecksumFailureKeepsPreviousAndData/program (0.02s)
+=== RUN   TestDownloadOtherTransientStatusesAndRetryAfterAreBounded
+=== RUN   TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/503
+=== RUN   TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/504
+=== RUN   TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/server-delays-beyond-bound
+--- PASS: TestDownloadOtherTransientStatusesAndRetryAfterAreBounded (0.11s)
+    --- PASS: TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/503 (0.05s)
+    --- PASS: TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/504 (0.05s)
+    --- PASS: TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/server-delays-beyond-bound (0.01s)
+=== RUN   TestDownloadBodyErrorsStayScopedAndRedacted
+=== RUN   TestDownloadBodyErrorsStayScopedAndRedacted/metadata
+=== RUN   TestDownloadBodyErrorsStayScopedAndRedacted/manifest
+=== RUN   TestDownloadBodyErrorsStayScopedAndRedacted/program
+--- PASS: TestDownloadBodyErrorsStayScopedAndRedacted (0.04s)
+    --- PASS: TestDownloadBodyErrorsStayScopedAndRedacted/metadata (0.01s)
+    --- PASS: TestDownloadBodyErrorsStayScopedAndRedacted/manifest (0.01s)
+    --- PASS: TestDownloadBodyErrorsStayScopedAndRedacted/program (0.03s)
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/recover
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/persistent
+    download_tls_test.go:118: release program headers host=release-assets.githubusercontent.com: HTTP 502 (attempt 3/3)
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/stall
+    download_tls_test.go:118: release program body host=release-assets.githubusercontent.com: HTTP 200; no progress timeout (attempt 1/3)
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/headers
+    download_tls_test.go:118: release program headers host=release-assets.githubusercontent.com: response headers timeout (attempt 1/3)
+--- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics (0.43s)
+    --- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics/recover (0.06s)
+    --- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics/persistent (0.03s)
+    --- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics/stall (0.14s)
+    --- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics/headers (0.21s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	3.907s

@@ -1,0 +1,6 @@
+=== RUN   TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit
+    download_progress_test.go:96: continuously progressing body rejected 2m0s context deadline exceeded
+--- FAIL: TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit (0.22s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/updater	1.447s
+FAIL

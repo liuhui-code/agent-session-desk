@@ -282,7 +282,7 @@
 | [TC-REL-002](generated/04-resilience-resources-release.md#tc-rel-002) | 缺少或不兼容的 psmux 给出可行动错误 | FL-017、FL-013、FL-019 | P0 | M4 | release | 依据明确 |
 | [TC-REL-003](generated/04-resilience-resources-release.md#tc-rel-003) | 发行包与源码和依赖版本一致 | FL-017、FL-019 | P0 | M4 | release | 依据明确 |
 | [TC-REL-004](generated/04-resilience-resources-release.md#tc-rel-004) | 稳定 tag 与同版本字符串的开发构建不混用 | FL-017、FL-019 | P0 | M0 | manual | 依据明确 |
-| [TC-REL-005](generated/04-resilience-resources-release.md#tc-rel-005) | 升级中断后的数据与运行状态可恢复 | FL-017、FL-013、FL-011 | P0 | M4 | release | 待决策 |
+| [TC-REL-005](generated/04-resilience-resources-release.md#tc-rel-005) | 升级中断后的数据与运行状态可恢复 | FL-017、FL-013、FL-011、FL-016 | P0 | M4 | release | 待决策 |
 | [TC-REL-006](generated/04-resilience-resources-release.md#tc-rel-006) | 旧版本读取较新数据的回退边界 | FL-017、FL-013 | P0 | M4 | release | 待决策 |
 | [TC-REL-007](generated/04-resilience-resources-release.md#tc-rel-007) | 卸载与清理的作用范围 | FL-017、FL-013 | P0 | M4 | release | 待决策 |
 | [TC-REL-008](generated/04-resilience-resources-release.md#tc-rel-008) | 安装和数据路径包含中文空格 | FL-017、FL-001、FL-016 | P1 | M4 | release | 依据明确 |

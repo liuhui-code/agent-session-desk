@@ -1,0 +1,8 @@
+=== RUN   TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow
+=== RUN   TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow/2147483648
+=== RUN   TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow/999999999999999999999999999999
+--- PASS: TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow (0.01s)
+    --- PASS: TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow/2147483648 (0.01s)
+    --- PASS: TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow/999999999999999999999999999999 (0.01s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	0.752s

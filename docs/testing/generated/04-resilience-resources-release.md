@@ -1469,9 +1469,9 @@
 
 **升级中断后的数据与运行状态可恢复**
 
-- 功能：[FL-017](../COVERAGE.md#fl-017)、[FL-013](../COVERAGE.md#fl-013)、[FL-011](../COVERAGE.md#fl-011)
+- 功能：[FL-017](../COVERAGE.md#fl-017)、[FL-013](../COVERAGE.md#fl-013)、[FL-011](../COVERAGE.md#fl-011)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-10](../COVERAGE.md#fr-10)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0091](../../adr/0091-workbench-portable-update-and-restart.md)
+- 决策：[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0091](../../adr/0091-workbench-portable-update-and-restart.md)、[ADR-0070](../../adr/0070-explicit-portable-update-and-rollback.md)、[ADR-0094](../../adr/0094-bounded-update-retries-and-progress-deadlines.md)
 - 优先级 / 阶段 / 层次：P0 / M4 / release
 - 类型：release、recovery、negative
 - 设计 / 执行：`designed / not_run`
@@ -1490,18 +1490,23 @@
 1. 在数据迁移开始、写入中和提交边界中断安装/迁移
 2. 重新启动新版本并检查恢复
 3. 查看仍存活 Run 与未决消息
+4. 在隔离安装的 metadata／manifest／program 请求及 CDN 跳转后注入首个／持续 502，核对有界退避、取消和脱敏错误
+5. 传输 26.9 MB 持续慢流越过旧两分钟边界；另注入停流、零字节伪进度、总限、响应头等待、正文截断及摘要错误
 
 #### 预期与不变量
 
 - 不静默丢失已确认记录或生成重复 Run
 - 失败保留明确原版本/恢复路径，不能把半迁移数据当成功
 - 存活终端与数据库版本变化分别核对
+- 安全 GET 最多三次，每次从规范入口重新跳转，较短调用者期限和取消优先，不重放安装／备份／入口切换
+- 总限与无进度期限独立；失败不发布 pending，current／previous／数据字节保持，错误不包含签名 URL、代理凭据或正文
 
 #### 需要的证据
 
 - 迁移前后数据哈希/校验
 - 故障点与恢复日志
 - Run/消息记录
+- 阶段／最终允许主机／状态／尝试次数与完整性、旧版／前版／数据摘要；虚拟时间、回环 TLS、公网及 Windows 执行分开记账
 
 
 ### TC-REL-006

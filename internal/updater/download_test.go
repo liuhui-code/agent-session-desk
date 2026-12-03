@@ -76,7 +76,7 @@ func TestAssetRedirectRefusesHTTPAndForeignHosts(t *testing.T) {
 				calls++
 				return &http.Response{StatusCode: 302, Body: io.NopCloser(strings.NewReader("")), Header: http.Header{"Location": {target}}, Request: r}, nil
 			})}}
-			if _, err := client.get(context.Background(), "https://github.com/liuhui-code/agent-session-desk/releases/download/test/exe", true); err == nil || calls != 1 {
+			if _, err := client.get(context.Background(), repoURL+"test/asd-windows-amd64.exe", "program", -1); err == nil || calls != 1 {
 				t.Fatal("unsafe redirect followed", calls, err)
 			}
 		})

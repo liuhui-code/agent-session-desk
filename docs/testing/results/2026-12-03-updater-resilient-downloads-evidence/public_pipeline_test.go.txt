@@ -1,0 +1,116 @@
+package updater
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestPublicAlpha6DownloadIntoIsolatedAlpha5Copy(t *testing.T) {
+	root := t.TempDir()
+	source := "/private/tmp/asd-alpha5-20261203/package-inspection"
+	copyFile := func(from, to string) {
+		t.Helper()
+		in, err := os.Open(from)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer in.Close()
+		if err = os.MkdirAll(filepath.Dir(to), 0700); err != nil {
+			t.Fatal(err)
+		}
+		out, err := os.OpenFile(to, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = io.Copy(out, in)
+		out.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"alpha.json", "asd.exe", "terminal-runtime/psmux.exe", "terminal-runtime/conpty.dll", "terminal-runtime/OpenConsole.exe"} {
+		copyFile(filepath.Join(source, name), filepath.Join(root, name))
+	}
+	copyFile(filepath.Join(source, "asd.exe"), filepath.Join(root, "previous.exe"))
+	old, _ := os.ReadFile(filepath.Join(root, "asd.exe"))
+	if sum(old) != "373fe12b3cbf17c25ddca1a4197278c96732ee44be6f1da58cef177d79e03ee6" {
+		t.Fatal("published Alpha 5 baseline changed")
+	}
+	raw, _ := os.ReadFile(filepath.Join(root, "alpha.json"))
+	var document map[string]any
+	if err := json.Unmarshal(raw, &document); err != nil {
+		t.Fatal(err)
+	}
+	document["asd_update"] = State{Protocol: 1, Previous: Record{Entry: "previous.exe", SHA256: sum(old), Revision: "a42d6ef47a1e03bbcbe5753c03bc4367193ac2e8", Compatibility: CurrentCompatibility()}, Owned: map[string]string{}, Tag: "v0.1.0-alpha.5"}
+	raw, _ = json.Marshal(document)
+	if err := os.WriteFile(filepath.Join(root, "alpha.json"), raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "data"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(root, "data", "probe-canary.txt"), []byte("isolated probe; no user data"), 0600)
+	original := map[string]string{}
+	filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !d.IsDir() {
+			b, _ := os.ReadFile(path)
+			rel, _ := filepath.Rel(root, path)
+			original[rel] = sum(b)
+		}
+		return nil
+	})
+	e := Engine{Root: root, Probe: func(context.Context, string) (Probe, error) { t.Fatal("candidate executed"); return Probe{}, nil }, Backup: func(context.Context, string, string) error { t.Fatal("backup invoked"); return nil }, Offline: func(context.Context, func() error) error { t.Fatal("apply invoked"); return nil }}
+	ctx, cancel := WithDownloadTimeout(context.Background())
+	defer cancel()
+	start := time.Now()
+	err := e.Download(ctx, "v0.1.0-alpha.6", Client{})
+	elapsed := time.Since(start)
+	status, statusErr := e.Status(context.Background())
+	unchanged := true
+	for name, digest := range original {
+		b, err := os.ReadFile(filepath.Join(root, name))
+		if err != nil || sum(b) != digest {
+			unchanged = false
+		}
+	}
+	receipt := map[string]any{"tag": "v0.1.0-alpha.6", "authenticated": false, "platform": "darwin/amd64 source pipeline; Windows binaries not executed", "elapsed_seconds": elapsed.Seconds(), "complete": err == nil, "existing_files_unchanged": unchanged, "status": status, "status_ok": statusErr == nil, "download_budget_seconds": DownloadTimeout.Seconds(), "source_version_assumed_for_user": true}
+	if err != nil {
+		receipt["error"] = err.Error()
+		var network *DownloadError
+		if errors.As(err, &network) {
+			receipt["stage"], receipt["phase"], receipt["host"], receipt["status_code"], receipt["attempt"] = network.Stage, network.Phase, network.Host, network.Status, network.Attempt
+		}
+	}
+	if status.Pending {
+		data, _ := os.ReadFile(filepath.Join(root, work, "candidate.exe"))
+		receipt["candidate_size"] = len(data)
+		receipt["candidate_sha256"] = sum(data)
+		if sum(data) != "a7f5cdc31d79e520d4ff9f9d2447d5f56969e64580f289cd8f7f6a37be3d4941" {
+			t.Error("public candidate digest mismatch")
+		}
+	}
+	b, _ := json.MarshalIndent(receipt, "", "  ")
+	os.WriteFile("/private/tmp/asd-updater-fix-20261203/public-pipeline.json", append(b, '\n'), 0600)
+	if !unchanged || statusErr != nil || status.Current != "asd.exe" || status.Previous != "previous.exe" || status.RepairRequired {
+		t.Fatal("isolated installation changed", status, statusErr)
+	}
+	if err != nil {
+		if status.Pending {
+			t.Fatal("failure published pending")
+		}
+		t.Fatal("public transfer failed", err)
+	}
+	if !status.Pending {
+		t.Fatal("successful public transfer not staged")
+	}
+	t.Logf("real public verified bytes=26894336; elapsed=%s; installation untouched; staged only", elapsed)
+}

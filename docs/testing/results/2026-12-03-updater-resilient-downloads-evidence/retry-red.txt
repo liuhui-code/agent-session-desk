@@ -1,0 +1,14 @@
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL/metadata
+    download_resilience_test.go:153: first temporary 502 must recover automatically release download HTTP 502
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL/manifest
+    download_resilience_test.go:153: first temporary 502 must recover automatically update manifest download hash/size mismatch
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL/program
+    download_resilience_test.go:153: first temporary 502 must recover automatically release download HTTP 502
+--- FAIL: TestDownloadRetriesTemporary502FromCanonicalURL (0.02s)
+    --- FAIL: TestDownloadRetriesTemporary502FromCanonicalURL/metadata (0.01s)
+    --- FAIL: TestDownloadRetriesTemporary502FromCanonicalURL/manifest (0.00s)
+    --- FAIL: TestDownloadRetriesTemporary502FromCanonicalURL/program (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/updater	1.291s
+FAIL

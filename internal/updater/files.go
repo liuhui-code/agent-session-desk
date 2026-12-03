@@ -13,6 +13,7 @@ import (
 )
 
 var ErrBusy = errors.New("update operation already running")
+var errDownloadBound = errors.New("download exceeds bound")
 
 type files struct {
 	root *os.Root
@@ -133,7 +134,7 @@ func (f *files) fresh(name string, data io.Reader, limit int64) (err error) {
 	syncErr := file.Sync()
 	closeErr := file.Close()
 	if n > limit {
-		return fmt.Errorf("download exceeds bound")
+		return errDownloadBound
 	}
 	return errors.Join(writeErr, syncErr, closeErr)
 }

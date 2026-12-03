@@ -1,0 +1,161 @@
+=== RUN   TestContractRequiresSameFormatsAndRuntimeBeforeDownloadCanBeUsed
+--- PASS: TestContractRequiresSameFormatsAndRuntimeBeforeDownloadCanBeUsed (0.00s)
+=== RUN   TestContractAcceptsOnlyIdenticalStateFormatsAndCleanExactBuild
+--- PASS: TestContractAcceptsOnlyIdenticalStateFormatsAndCleanExactBuild (0.00s)
+=== RUN   TestAmbiguousUpdateJSONIsRejected
+--- PASS: TestAmbiguousUpdateJSONIsRejected (0.00s)
+=== RUN   TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit
+    download_progress_test.go:104: real bytes=26894336; virtual elapsed=6m50.5s; staged only; old/previous/data unchanged
+--- PASS: TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit (0.49s)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/idle
+    download_progress_test.go:200: mode=idle virtual elapsed=30s diagnosis=release program body host=github.com: HTTP 200; no progress timeout (attempt 1/3)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/cancel
+    download_progress_test.go:200: mode=cancel virtual elapsed=1s diagnosis=release program body host=github.com: HTTP 200; cancelled (attempt 1/3)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/total-progress
+    download_progress_test.go:200: mode=total-progress virtual elapsed=3s diagnosis=release program body host=github.com: HTTP 200; download total timeout (attempt 1/3)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/headers
+    download_progress_test.go:200: mode=headers virtual elapsed=30s diagnosis=release program headers host=github.com: response headers timeout (attempt 1/3)
+=== RUN   TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/retry-cancel
+    download_progress_test.go:200: mode=retry-cancel virtual elapsed=100ms diagnosis=release program headers host=github.com: cancelled (attempt 1/3)
+--- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile (0.29s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/idle (0.17s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/cancel (0.07s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/total-progress (0.03s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/headers (0.01s)
+    --- PASS: TestDownloadStoppedBodyAndCancellationCleanOwnTemporaryFile/retry-cancel (0.01s)
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL/metadata
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL/manifest
+=== RUN   TestDownloadRetriesTemporary502FromCanonicalURL/program
+--- PASS: TestDownloadRetriesTemporary502FromCanonicalURL (1.73s)
+    --- PASS: TestDownloadRetriesTemporary502FromCanonicalURL/metadata (0.55s)
+    --- PASS: TestDownloadRetriesTemporary502FromCanonicalURL/manifest (0.55s)
+    --- PASS: TestDownloadRetriesTemporary502FromCanonicalURL/program (0.62s)
+=== RUN   TestDownloadPersistentResponsesAreBoundedAndRedacted
+=== RUN   TestDownloadPersistentResponsesAreBoundedAndRedacted/metadata
+=== RUN   TestDownloadPersistentResponsesAreBoundedAndRedacted/manifest
+=== RUN   TestDownloadPersistentResponsesAreBoundedAndRedacted/program
+--- PASS: TestDownloadPersistentResponsesAreBoundedAndRedacted (0.04s)
+    --- PASS: TestDownloadPersistentResponsesAreBoundedAndRedacted/metadata (0.01s)
+    --- PASS: TestDownloadPersistentResponsesAreBoundedAndRedacted/manifest (0.01s)
+    --- PASS: TestDownloadPersistentResponsesAreBoundedAndRedacted/program (0.01s)
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry/401
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry/403
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry/404
+=== RUN   TestDownloadNonTemporaryStatusDoesNotRetry/429
+--- PASS: TestDownloadNonTemporaryStatusDoesNotRetry (0.03s)
+    --- PASS: TestDownloadNonTemporaryStatusDoesNotRetry/401 (0.01s)
+    --- PASS: TestDownloadNonTemporaryStatusDoesNotRetry/403 (0.01s)
+    --- PASS: TestDownloadNonTemporaryStatusDoesNotRetry/404 (0.01s)
+    --- PASS: TestDownloadNonTemporaryStatusDoesNotRetry/429 (0.01s)
+=== RUN   TestDownloadNetworkErrorDoesNotExposeUnderlyingURLOrProxy
+--- PASS: TestDownloadNetworkErrorDoesNotExposeUnderlyingURLOrProxy (0.01s)
+=== RUN   TestDownloadChecksumFailureKeepsPreviousAndData
+=== RUN   TestDownloadChecksumFailureKeepsPreviousAndData/manifest
+=== RUN   TestDownloadChecksumFailureKeepsPreviousAndData/program
+--- PASS: TestDownloadChecksumFailureKeepsPreviousAndData (0.09s)
+    --- PASS: TestDownloadChecksumFailureKeepsPreviousAndData/manifest (0.01s)
+    --- PASS: TestDownloadChecksumFailureKeepsPreviousAndData/program (0.09s)
+=== RUN   TestDownloadOtherTransientStatusesAndRetryAfterAreBounded
+=== RUN   TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/503
+=== RUN   TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/504
+=== RUN   TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/server-delays-beyond-bound
+--- PASS: TestDownloadOtherTransientStatusesAndRetryAfterAreBounded (0.16s)
+    --- PASS: TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/503 (0.10s)
+    --- PASS: TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/504 (0.05s)
+    --- PASS: TestDownloadOtherTransientStatusesAndRetryAfterAreBounded/server-delays-beyond-bound (0.01s)
+=== RUN   TestDownloadBodyErrorsStayScopedAndRedacted
+=== RUN   TestDownloadBodyErrorsStayScopedAndRedacted/metadata
+=== RUN   TestDownloadBodyErrorsStayScopedAndRedacted/manifest
+=== RUN   TestDownloadBodyErrorsStayScopedAndRedacted/program
+--- PASS: TestDownloadBodyErrorsStayScopedAndRedacted (0.04s)
+    --- PASS: TestDownloadBodyErrorsStayScopedAndRedacted/metadata (0.01s)
+    --- PASS: TestDownloadBodyErrorsStayScopedAndRedacted/manifest (0.01s)
+    --- PASS: TestDownloadBodyErrorsStayScopedAndRedacted/program (0.03s)
+=== RUN   TestCorruptDownloadNeverPublishesPendingUpdate
+--- PASS: TestCorruptDownloadNeverPublishesPendingUpdate (0.03s)
+=== RUN   TestVerifiedDownloadStagesWithoutExecutingAProgram
+--- PASS: TestVerifiedDownloadStagesWithoutExecutingAProgram (0.05s)
+=== RUN   TestAssetRedirectRefusesHTTPAndForeignHosts
+=== RUN   TestAssetRedirectRefusesHTTPAndForeignHosts/http://release-assets.githubusercontent.com/product
+=== RUN   TestAssetRedirectRefusesHTTPAndForeignHosts/https://example.com/product
+=== RUN   TestAssetRedirectRefusesHTTPAndForeignHosts/https://github.com.evil.example/product
+--- PASS: TestAssetRedirectRefusesHTTPAndForeignHosts (0.00s)
+    --- PASS: TestAssetRedirectRefusesHTTPAndForeignHosts/http://release-assets.githubusercontent.com/product (0.00s)
+    --- PASS: TestAssetRedirectRefusesHTTPAndForeignHosts/https://example.com/product (0.00s)
+    --- PASS: TestAssetRedirectRefusesHTTPAndForeignHosts/https://github.com.evil.example/product (0.00s)
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/recover
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/persistent
+    download_tls_test.go:119: release program headers host=release-assets.githubusercontent.com: HTTP 502 (attempt 3/3)
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/stall
+    download_tls_test.go:119: release program body host=release-assets.githubusercontent.com: HTTP 200; no progress timeout (attempt 1/3)
+=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/headers
+    download_tls_test.go:119: release program headers host=release-assets.githubusercontent.com: response headers timeout (attempt 1/3)
+--- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics (3.74s)
+    --- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics/recover (0.08s)
+    --- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics/persistent (0.05s)
+    --- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics/stall (0.58s)
+    --- PASS: TestDownloadTLSRetryAndFinalHostDiagnostics/headers (3.03s)
+=== RUN   TestBackupFailureNeverChangesProgramOrConfiguration
+--- PASS: TestBackupFailureNeverChangesProgramOrConfiguration (0.07s)
+=== RUN   TestSwitchAndRollbackKeepCurrentMetadataAndOnePreviousProgram
+--- PASS: TestSwitchAndRollbackKeepCurrentMetadataAndOnePreviousProgram (0.16s)
+=== RUN   TestInterruptedPreparationRequiresExplicitRepairWithoutReplay
+--- PASS: TestInterruptedPreparationRequiresExplicitRepairWithoutReplay (0.08s)
+=== RUN   TestRepeatedUpdatesKeepThreeProgramSlotsAndPreviousRunnable
+--- PASS: TestRepeatedUpdatesKeepThreeProgramSlotsAndPreviousRunnable (0.97s)
+=== RUN   TestCommittedIntentRepairDoesNotReplayAProgram
+--- PASS: TestCommittedIntentRepairDoesNotReplayAProgram (0.19s)
+=== RUN   TestEmptyInstallationDoesNotClaimANonexistentBackup
+--- PASS: TestEmptyInstallationDoesNotClaimANonexistentBackup (0.11s)
+=== RUN   TestCaseAliasCannotTurnCurrentProgramIntoAnInactiveSlot
+--- PASS: TestCaseAliasCannotTurnCurrentProgramIntoAnInactiveSlot (0.00s)
+=== RUN   TestConcurrentUpdateRefusesInsteadOfOverwritingStaging
+--- PASS: TestConcurrentUpdateRefusesInsteadOfOverwritingStaging (0.04s)
+=== RUN   TestSwitchedManifestRetainsPowerShellUTF8Encoding
+--- PASS: TestSwitchedManifestRetainsPowerShellUTF8Encoding (0.11s)
+=== RUN   TestUnownedBackupSlotIsNeverOverwritten
+=== RUN   TestUnownedBackupSlotIsNeverOverwritten/empty=false
+=== RUN   TestUnownedBackupSlotIsNeverOverwritten/empty=true
+--- PASS: TestUnownedBackupSlotIsNeverOverwritten (0.09s)
+    --- PASS: TestUnownedBackupSlotIsNeverOverwritten/empty=false (0.05s)
+    --- PASS: TestUnownedBackupSlotIsNeverOverwritten/empty=true (0.05s)
+=== RUN   TestRepairReleasesUncommittedProgramAndBackupSlots
+--- PASS: TestRepairReleasesUncommittedProgramAndBackupSlots (0.15s)
+=== RUN   TestEntrypointFollowsApplyAndRollback
+--- PASS: TestEntrypointFollowsApplyAndRollback (0.15s)
+=== RUN   TestEntrypointRefusesChangedProgramAndUnresolvedTransaction
+=== RUN   TestEntrypointRefusesChangedProgramAndUnresolvedTransaction/program
+=== RUN   TestEntrypointRefusesChangedProgramAndUnresolvedTransaction/intent
+--- PASS: TestEntrypointRefusesChangedProgramAndUnresolvedTransaction (0.01s)
+    --- PASS: TestEntrypointRefusesChangedProgramAndUnresolvedTransaction/program (0.00s)
+    --- PASS: TestEntrypointRefusesChangedProgramAndUnresolvedTransaction/intent (0.00s)
+=== RUN   TestReviewBindsVerifiedCandidateWithoutSwitchingOrBackingUp
+--- PASS: TestReviewBindsVerifiedCandidateWithoutSwitchingOrBackingUp (0.05s)
+=== RUN   TestReviewedApplyRejectsReplacedPlanWithoutAnyOfflineSideEffects
+--- PASS: TestReviewedApplyRejectsReplacedPlanWithoutAnyOfflineSideEffects (0.09s)
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/dirty
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/platform
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/other-program
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/runtime
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/candidate
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/probe
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/formats
+=== RUN   TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/intent
+--- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate (0.41s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/dirty (0.04s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/platform (0.04s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/other-program (0.04s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/runtime (0.04s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/candidate (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/probe (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/formats (0.05s)
+    --- PASS: TestUpdateReviewRejectsUnverifiedIdentityAndCandidate/intent (0.09s)
+=== RUN   TestReviewedSwitchBacksUpRealSQLiteAndRollbackKeepsLaterSessionMetadata
+--- PASS: TestReviewedSwitchBacksUpRealSQLiteAndRollbackKeepsLaterSessionMetadata (0.50s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	11.793s

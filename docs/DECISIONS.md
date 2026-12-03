@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-03：[ADR-0094](adr/0094-bounded-update-retries-and-progress-deadlines.md)在 436ea22 诊断后采用阶段脱敏、有界 GET 状态退避及总限／无进度分离，取代下载路径的旧固定两分钟限制。安装／回退合同、发布资产与用户安装不变；仅源码修复，未发布，Windows／现场范围单列。
+
 2026-12-01：[ADR-0083](adr/0083-preserve-explicit-document-links-and-visible-ranges.md)采用有界 OSC 8 目标保留、独立文件校验／打开与基于重绘格子的单行范围命中，替代 ADR-0052 的整行满宽拒绝。没有可靠 wrap map 时仍不拼接跨行；编辑器和文件范围保持。源码对照、RED→GREEN、本地检查与 Windows 待验分别见[实际报告](testing/results/2026-12-01-markdown-click-fix.md)。
 
 2026-11-26：用户确认优先单实例启动与可靠窗口定位。按 [ADR-0055](adr/0055-scoped-workbench-instance-and-owned-window.md)采用 Windows 命名互斥、随 UI 存活的窗口唤起端点及首次 WT 的明确窗口标识；不新增常驻进程或任务传输。重复启动不创建第二工作台，异常释放不保留锁文件；实际执行另记。

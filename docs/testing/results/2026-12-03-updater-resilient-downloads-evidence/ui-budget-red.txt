@@ -1,0 +1,9 @@
+=== RUN   TestUpdateDownloadBudgetAllowsProgressBeyondTwoMinutes
+    update_test.go:261: download UI still enforces the old two-minute limit
+--- FAIL: TestUpdateDownloadBudgetAllowsProgressBeyondTwoMinutes (0.00s)
+=== RUN   TestUpdateFailedDownloadInspectionDoesNotReuseCancelledContext
+    update_test.go:275: post-download inspection masked the original failure context canceled context canceled
+--- FAIL: TestUpdateFailedDownloadInspectionDoesNotReuseCancelledContext (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.817s
+FAIL

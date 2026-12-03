@@ -1,0 +1,5 @@
+=== RUN   TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit
+    download_progress_test.go:62: real bytes=26894336; virtual elapsed=6m50.5s; staged only; old/previous/data unchanged
+--- PASS: TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit (0.33s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/updater	1.367s

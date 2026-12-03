@@ -23,3 +23,5 @@
 接口依据：Context7 的 [GitHub Release assets](https://docs.github.com/en/rest/releases/assets) 描述 digest／size 和 200／302 下载。执行仍以具体原生文件／互斥测试为准；未引入更新框架或新依赖。
 
 2026-12-03 诊断补记：用户报告 Alpha 6 相关更新 `release download HTTP 502`，源版未核实。固定 Alpha 5/main 三请求共用错误、没有 502 重试的诊断缺口已确认；四阶段合成及真实回环 CONNECT 代理、失败状态安全与显式重试见[报告](../testing/results/2026-12-03-update-502.md)。本机公网 Go/curl 均未复现 502，仅遇 exe 正文两分钟超时，不能作为现场唯一根因。阶段脱敏诊断、既有总期限内安全 GET 有界退避及正文恢复策略仍是后续建议，本轮未接受新传输设计、改产品或发布；保持本 ADR 的同格式／摘要／受管理入口安全约束。
+
+用户重试仍失败后明确要求实现，下载部分由 [ADR-0094](0094-bounded-update-retries-and-progress-deadlines.md)细化：三阶段脱敏错误、有界安全 GET 退避及 10 分钟总限／30 秒停流分离；同格式、双摘要、受管理入口及安装事务不重放规则保持。只更新源码与验证，旧公开包不因此获得新策略。

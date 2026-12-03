@@ -1,0 +1,32 @@
+=== RUN   TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit
+    download_progress_test.go:92: continuously progressing body rejected 2m0s context deadline exceeded
+--- FAIL: TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit (0.18s)
+panic: deadlock: main bubble goroutine has exited but blocked goroutines remain [recovered, repanicked]
+
+goroutine 8 [running]:
+testing.tRunner.func1.2({0xa5d0f78, 0x13072169c030})
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2125 +0x232
+testing.tRunner.func1()
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2128 +0x329
+panic({0xa5d0f78?, 0x13072169c030?})
+	/private/tmp/asd-delete-keys-20261201/go/src/runtime/panic.go:859 +0x125
+internal/synctest.Run(0x13071f9e0e20)
+	/private/tmp/asd-delete-keys-20261201/go/src/runtime/synctest.go:247 +0x2dd
+testing/synctest.Test(0x13071faac488, 0xa602120)
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/synctest/synctest.go:291 +0x99
+github.com/liuhui-code/agent-session-desk/internal/updater.TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit(0x13071faac488?)
+	/private/tmp/asd-updater-fix-20261203/baseline/internal/updater/download_progress_test.go:47 +0x1a
+testing.tRunner(0x13071faac488, 0xa601fe0)
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2195 +0xea
+created by testing.(*T).Run in goroutine 1
+	/private/tmp/asd-delete-keys-20261201/go/src/testing/testing.go:2260 +0x4d4
+
+goroutine 42 [sleep (durable), synctest bubble 1]:
+time.Sleep(0x1dcd6500)
+	/private/tmp/asd-delete-keys-20261201/go/src/runtime/time.go:366 +0x145
+github.com/liuhui-code/agent-session-desk/internal/updater.TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit.func1.1.1()
+	/private/tmp/asd-updater-fix-20261203/baseline/internal/updater/download_progress_test.go:76 +0x615
+created by github.com/liuhui-code/agent-session-desk/internal/updater.TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit.func1.1 in goroutine 41
+	/private/tmp/asd-updater-fix-20261203/baseline/internal/updater/download_progress_test.go:58 +0xd5
+FAIL	github.com/liuhui-code/agent-session-desk/internal/updater	1.202s
+FAIL

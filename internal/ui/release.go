@@ -60,7 +60,14 @@ func (m *Model) updateOperation(action string) tea.Cmd {
 	d.confirm = false
 	d.review = updater.Review{}
 	d.generation++
-	ctx, cancel := context.WithTimeout(m.ctx, 2*time.Minute)
+	parent := m.ctx
+	var ctx context.Context
+	var cancel context.CancelFunc
+	if action == "download" {
+		ctx, cancel = updater.WithDownloadTimeout(parent)
+	} else {
+		ctx, cancel = context.WithTimeout(parent, 2*time.Minute)
+	}
 	d.cancel = cancel
 	generation, view, actions, info := d.generation, d.view, d.actions, d.info
 	d.message = "Checking releases and installation…"
@@ -92,7 +99,11 @@ func (m *Model) updateOperation(action string) tea.Cmd {
 			}
 		}
 		if actions.Inspect != nil {
-			r.review, r.inspectErr = actions.Inspect(ctx)
+			// A timed-out/cancelled transfer must not turn a healthy installation
+			// into an inspection error merely by reusing its expired context.
+			inspect, stop := context.WithTimeout(parent, 5*time.Second)
+			r.review, r.inspectErr = actions.Inspect(inspect)
+			stop()
 		}
 		return r
 	}
@@ -120,7 +131,12 @@ func (m *Model) releaseEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		if r.inspectErr != nil {
 			d.review = updater.Review{}
-			d.message = "Installation not ready: " + label(r.inspectErr.Error()) + " · use update status / repair"
+			inspection := "Installation not ready: " + label(r.inspectErr.Error()) + " · use update status / repair"
+			if r.err != nil {
+				d.message += " · " + inspection
+			} else {
+				d.message = inspection
+			}
 		}
 		if d.actions.Inspect == nil {
 			d.message = d.actions.Unavailable

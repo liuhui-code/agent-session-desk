@@ -7,7 +7,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/liuhui-code/agent-session-desk/internal/store"
 	"github.com/liuhui-code/agent-session-desk/internal/updater"
@@ -84,7 +83,7 @@ func portableUpdate(ctx context.Context, args []string, out, diag io.Writer) err
 		}
 		return writeJSON(out, s)
 	case "download":
-		c, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		c, cancel := updater.WithDownloadTimeout(ctx)
 		defer cancel()
 		if err = engine.Download(c, tag, updater.Client{}); err != nil {
 			return err

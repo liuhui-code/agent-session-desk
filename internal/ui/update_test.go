@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/liuhui-code/agent-session-desk/internal/release"
@@ -249,5 +250,37 @@ func TestExplicitDownloadCancelDoesNotAdoptLateSuccessfulCandidate(t *testing.T)
 	h.send(tea.KeyPressMsg{Code: tea.KeyEnter})
 	if h.m.releaseUI.review.PlanID != "" || h.m.releaseUI.confirm || h.m.UpdateRequest().PlanID != "" {
 		t.Fatal("cancelled operation adopted a late candidate")
+	}
+}
+
+func TestUpdateDownloadBudgetAllowsProgressBeyondTwoMinutes(t *testing.T) {
+	m := &Model{ctx: context.Background()}
+	m.releaseUI.actions = UpdateActions{Download: func(ctx context.Context, _ string) error {
+		deadline, ok := ctx.Deadline()
+		if !ok || time.Until(deadline) <= 2*time.Minute {
+			t.Fatal("download UI still enforces the old two-minute limit")
+		}
+		return nil
+	}}
+	_ = m.updateOperation("download")()
+}
+func TestUpdateFailedDownloadInspectionDoesNotReuseCancelledContext(t *testing.T) {
+	m := &Model{ctx: context.Background()}
+	m.releaseUI.actions = UpdateActions{
+		Download: func(ctx context.Context, _ string) error { m.releaseUI.cancel(); return ctx.Err() },
+		Inspect:  func(ctx context.Context) (updater.Review, error) { return updater.Review{}, ctx.Err() },
+	}
+	r := m.updateOperation("download")().(releaseResult)
+	if !errors.Is(r.err, context.Canceled) || r.inspectErr != nil {
+		t.Fatal("post-download inspection masked the original failure", r.err, r.inspectErr)
+	}
+}
+
+func TestUpdateInspectionFailureRetainsTransferDiagnosis(t *testing.T) {
+	m := &Model{ctx: context.Background()}
+	m.releaseUI = releaseState{open: true, busy: true, generation: 1, view: 1, actions: UpdateActions{Inspect: func(context.Context) (updater.Review, error) { return updater.Review{}, nil }}}
+	_, handled := m.releaseEvent(releaseResult{generation: 1, view: 1, err: &updater.DownloadError{Stage: "program", Phase: "body", Host: "release-assets.githubusercontent.com", Kind: "no progress timeout", Attempt: 1, Status: 200}, inspectErr: errors.New("installation busy")})
+	if !handled || m.releaseUI.ready || !strings.Contains(m.releaseUI.message, "program body") || !strings.Contains(m.releaseUI.message, "Installation not ready") {
+		t.Fatal("original transfer diagnosis hidden", m.releaseUI.message)
 	}
 }

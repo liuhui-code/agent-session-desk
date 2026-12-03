@@ -156,3 +156,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0092](0092-direct-command-arguments-and-windows-batch-entry.md) | Command 直接参数与 Windows 批处理入口内部适配 | 已接受／实现 | 逻辑 Agent 与物理 cmd 分离，固定后端原生参数回执；真实 Agent／Terminal GUI 待验 |
 
 | [0093](0093-observed-codex-selectors-and-background-forms.md) | 真实选择表单与有界后台可见页观察 | 已接受／本地实现 | 真实 Codex PTY、固定解码／宠物投影，非静默判断；Windows 及非声明格式待验 |
+
+| [0094](0094-bounded-update-retries-and-progress-deadlines.md) | 更新下载分阶段脱敏、有界 GET 退避与进度期限 | 已接受／实现 | 三阶段重试与总限／停流分离，保留安装安全；真实公网隔离暂存及 Windows 构建／现场边界单列 |

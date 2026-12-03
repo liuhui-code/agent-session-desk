@@ -1,0 +1,10 @@
+=== RUN   TestDownloadDeclaredSizeAndTruncatedBodyNeverPublishPending
+=== RUN   TestDownloadDeclaredSizeAndTruncatedBodyNeverPublishPending/short
+=== RUN   TestDownloadDeclaredSizeAndTruncatedBodyNeverPublishPending/long
+    download_resilience_test.go:361: overlong stream lost verification diagnosis release program stage host=github.com: HTTP 200; staging rejected (attempt 1/3)
+--- FAIL: TestDownloadDeclaredSizeAndTruncatedBodyNeverPublishPending (0.05s)
+    --- PASS: TestDownloadDeclaredSizeAndTruncatedBodyNeverPublishPending/short (0.03s)
+    --- FAIL: TestDownloadDeclaredSizeAndTruncatedBodyNeverPublishPending/long (0.02s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/updater	1.114s
+FAIL

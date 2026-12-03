@@ -1,0 +1,11 @@
+=== RUN   TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow
+=== RUN   TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow/2147483648
+    download_resilience_test.go:388: oversized server wait was ignored 3 release metadata headers host=api.github.com: HTTP 503 (attempt 3/3)
+=== RUN   TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow/999999999999999999999999999999
+    download_resilience_test.go:388: oversized server wait was ignored 3 release metadata headers host=api.github.com: HTTP 503 (attempt 3/3)
+--- FAIL: TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow (0.02s)
+    --- FAIL: TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow/2147483648 (0.01s)
+    --- FAIL: TestDownloadOverflowRetryAfterDoesNotRetryEarlierThanServerWindow/999999999999999999999999999999 (0.01s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/updater	1.847s
+FAIL
