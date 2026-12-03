@@ -1,0 +1,195 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -3,6 +3,7 @@
+ #![allow(dead_code)]
+ 
+ mod types;
++mod compact_view;
+ mod platform;
+ mod cli;
+ mod session;
+--- a/src/layout.rs
++++ b/src/layout.rs
+@@ -785,6 +785,10 @@
+ /// allocations **and** the `serde_json::to_string` traversal.  Produces the
+ /// identical JSON format that the client deserialises into `LayoutJson`.
+ pub fn dump_layout_json_fast(app: &mut AppState) -> io::Result<String> {
++    dump_layout_json_fast_for_view(app, true)
++}
++
++pub fn dump_layout_json_fast_for_view(app: &mut AppState, legacy_content: bool) -> io::Result<String> {
+     let in_copy = app.mode.in_copy();
+     sync_copy_freeze(app, in_copy);
+     let scroll_off = app.copy_scroll_offset;
+@@ -867,6 +871,7 @@
+         cur_path: &mut Vec<usize>,
+         active_path: &[usize],
+         in_copy: bool,
++        legacy_content: bool,
+         scroll_off: usize,
+         anchor: Option<(u16, u16)>,
+         anchor_scroll: usize,
+@@ -892,7 +897,7 @@
+                 for (i, c) in children.iter_mut().enumerate() {
+                     if i > 0 { out.push(','); }
+                     cur_path.push(i);
+-                    write_node(c, cur_path, active_path, in_copy, scroll_off, anchor, anchor_scroll, cpos, pos_scroll, sel_mode, hl, out);
++                    write_node(c, cur_path, active_path, in_copy, legacy_content, scroll_off, anchor, anchor_scroll, cpos, pos_scroll, sel_mode, hl, out);
+                     cur_path.pop();
+                 }
+                 out.push_str("]}");
+@@ -939,7 +944,8 @@
+                 }
+ 
+                 let is_active    = cur_path.as_slice() == active_path;
+-                let need_content = in_copy && is_active;
++                let active_copy = in_copy && is_active;
++                let need_content = active_copy && legacy_content;
+                 // The wire's per-pane `copy_mode` used to be `need_content`,
+                 // so it could only ever be true for the focused pane and the
+                 // client drew the copy-mode marker on that pane alone.  tmux
+@@ -947,7 +953,7 @@
+                 // (`window-copy.c` `window_copy_write_line`), so report the
+                 // pane's OWN mode here (#607).  Everything the client gates on
+                 // `copy_mode && active` is unchanged by this.
+-                let pane_in_copy = need_content || p.copy_state.is_some();
++                let pane_in_copy = active_copy || p.copy_state.is_some();
+ 
+                 // ── Snapshot cell data under the mutex, then release ──
+                 // This minimises the time we block the reader thread (which
+@@ -1290,7 +1296,7 @@
+     let mut out = String::with_capacity(32768);
+     write_node(
+         &mut win.root, &mut path, &active_path,
+-        in_copy, scroll_off, anchor, anchor_scroll, cpos, pos_scroll, sel_mode, &hl, &mut out,
++        in_copy, legacy_content, scroll_off, anchor, anchor_scroll, cpos, pos_scroll, sel_mode, &hl, &mut out,
+     );
+     Ok(out)
+ }
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -1247,8 +1247,20 @@
+     return;
+ }
+ 
++// Read-only capability query has no frame slot, attach, resize or terminal input.
++if line.trim() == "ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED" {
++    let _ = writeln!(write_stream, "{}", crate::compact_view::CAPABILITIES);
++    let _ = write_stream.flush();
++    return;
++}
++let compact_view = line.trim() == "PERSISTENT ASD-VIEW-1";
++// Confirm representation before a writer or pushed frame can exist.
++if compact_view {
++    if writeln!(write_stream, "{}", crate::compact_view::ACK).is_err() { return; }
++    if write_stream.flush().is_err() { return; }
++}
+ // Check if client requests persistent connection mode
+-if line.trim() == "PERSISTENT" {
++if line.trim() == "PERSISTENT" || compact_view {
+     persistent = true;
+     // Enable TCP_NODELAY for low-latency persistent connections
+     let _ = r.get_ref().set_nodelay(true);
+@@ -1274,6 +1286,7 @@
+     let _ = ws_bg.set_write_timeout(Some(Duration::from_secs(5)));
+     let (resp_tx, resp_rx) = mpsc::channel::<crate::types::WriterWake>();
+ 
++    let view_registration = crate::compact_view::register(client_id, compact_view);
+     // Register a frame slot for server-pushed frames (event-driven rendering).
+     // Slot holds at most one pending frame; push_frame() overwrites any
+     // unconsumed frame because only the latest snapshot is worth rendering.
+@@ -1324,6 +1337,7 @@
+             }
+         }
+         let _guard = Guard { client_id, shutdown: ws_shutdown, tx: tx_writer };
++        let _view_registration = view_registration;
+ 
+         loop {
+             // Each iteration drains all three sources in priority order
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -4345,7 +4345,7 @@
+ ///     `AtomicPtr<String>` would require `unsafe` ownership management.
+ ///     `arc-swap` would be lock-free but adds a third-party dependency
+ ///     for a path that is not measured-hot.
+-pub type FrameSlot = std::sync::Arc<std::sync::Mutex<Option<String>>>;
++pub type FrameSlot = std::sync::Arc<std::sync::Mutex<Option<std::sync::Arc<str>>>>;
+ 
+ /// What can wake a persistent connection's writer thread.
+ ///
+@@ -4388,9 +4388,11 @@
+ /// the latest matters. The lock is held only for the duration of an
+ /// Option::replace, never across I/O.
+ /// Dead slots (poisoned mutex) are pruned automatically.
+-pub fn push_frame(frame: &str) {
++pub fn push_frame(frames: &crate::compact_view::Frames) {
+     if let Ok(mut slots) = FRAME_PUSH_SLOTS.lock() {
+-        slots.retain(|(_, slot, poke)| {
++        slots.retain(|(cid, slot, poke)| {
++            if !crate::compact_view::can_push(*cid) { return true; }
++            let Some(frame) = frames.for_client(crate::compact_view::is_compact(*cid)) else { return true; };
+             match slot.lock() {
+                 Ok(mut s) => {
+                     // Only an empty->full transition needs a poke. If a frame
+@@ -4399,7 +4401,7 @@
+                     // is what keeps a flooding pane from queueing one message
+                     // per batch.
+                     let was_empty = s.is_none();
+-                    *s = Some(frame.to_string());
++                    *s = Some(frame);
+                     drop(s);
+                     if was_empty {
+                         let _ = poke.send(WriterWake::Frame);
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -3752,7 +3752,11 @@
+                         meta_dirty = false;
+                     }
+                     let _t_layout = std::time::Instant::now();
+-                    let layout_json = dump_layout_json_fast(&mut app)?;
++                    let compact_view = crate::compact_view::has_compact();
++                    let layout_json = crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view)?;
++                    let legacy_layout = if compact_view && (!allow_nc || !crate::compact_view::is_compact(dump_client_id) || crate::compact_view::has_legacy()) {
++                        Some(dump_layout_json_fast(&mut app)?)
++                    } else { None };
+                     let _layout_ms = _t_layout.elapsed().as_micros();
+                     combined_buf.clear();
+                     // #372: style options must be format-expanded too, so a
+@@ -3961,8 +3965,12 @@
+                     // fields like bell and clipboard reach all clients.
+                     // The cached copy omits them for NC dedup safety.
+                     crate::pty_trace::mark_plain("s", combined_buf.len());
+-                    crate::types::push_frame(&combined_buf);
+-                    let _ = resp.send(combined_buf.clone());
++                    let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view);
++                    crate::types::push_frame(&frames);
++                    if let Some(frame) = frames.for_client(allow_nc && crate::compact_view::is_compact(dump_client_id)) {
++                        let sent = resp.send(frame.to_string()).is_ok();
++                        if sent && frame.starts_with('{') { crate::compact_view::first_frame_ready(dump_client_id); }
++                    }
+                     dump_state_seen_full.insert(dump_client_id);
+                 }
+                 CtrlReq::SendText(s) => {
+@@ -8346,7 +8354,11 @@
+                 cached_bindings_json = serialize_bindings_json(&app);
+                 meta_dirty = false;
+             }
+-            let layout_json = dump_layout_json_fast(&mut app)?;
++            let compact_view = crate::compact_view::has_compact();
++            let layout_json = crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view)?;
++            let legacy_layout = if compact_view && (crate::compact_view::has_legacy()) {
++                Some(dump_layout_json_fast(&mut app)?)
++            } else { None };
+             combined_buf.clear();
+             // #372: style options must be format-expanded too (see persistent
+             // path above). wsf/wscf stay raw: per-window formats the client
+@@ -8510,7 +8522,8 @@
+             cached_data_version = combined_data_version(&app);
+             state_dirty = false;
+             crate::pty_trace::mark_plain("f", combined_buf.len());
+-            crate::types::push_frame(&combined_buf);
++            let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view);
++            crate::types::push_frame(&frames);
+         }
+         // ── Status-interval timer: fire hooks periodically ──
+         if app.should_run_status_interval_timer() {

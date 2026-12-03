@@ -1,6 +1,7 @@
 package terminal
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,7 +15,11 @@ func (c *PSMux) readScreen() (Screen, error) {
 		if string(line) == "NC" || len(line) == 0 {
 			continue
 		}
+		if c.options.compact && bytes.HasPrefix(line, []byte("ASD-VIEW-ERROR")) {
+			return Screen{}, producerViewError(line)
+		}
 		var frame struct {
+			View         string `json:"asd_view"`
 			Clipboard    string `json:"clipboard_osc52"`
 			Session      string `json:"session_name"`
 			Status       string `json:"status_message"`
@@ -41,6 +46,9 @@ func (c *PSMux) readScreen() (Screen, error) {
 		}
 		if err := json.Unmarshal(line, &frame); err != nil {
 			return Screen{}, errors.New("invalid persistent terminal frame")
+		}
+		if (c.options.compact && frame.View != "compact-v1") || (!c.options.compact && frame.View != "") {
+			return Screen{}, errors.New("terminal view representation changed; reconnect explicitly")
 		}
 		p := frame.Layout
 		if frame.Session != c.options.Session || p.Type != "leaf" || p.ID != c.options.Pane || !p.Active {

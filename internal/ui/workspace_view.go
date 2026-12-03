@@ -9,6 +9,8 @@ package ui
 import (
 	"strings"
 
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
+
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
@@ -28,7 +30,7 @@ func (m *Model) renderWorkspace() string {
 		if w.screen.Width > 0 && w.screen.Height > 0 {
 			content = w.screen.RenderWithCopyStyles(g.width, g.height, m.styles.copy)
 		} else {
-			content = m.styles.error.Render("Terminal not interactive: " + label(w.err.Error()))
+			content = m.styles.error.Render("Terminal not interactive: " + label(terminal.FailureSummary(w.err)))
 		}
 	default:
 		content = w.screen.RenderWithCopyStyles(g.width, g.height, m.styles.copy)

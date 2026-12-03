@@ -50,3 +50,5 @@ STAB-001～005 保持部分验证状态：40 次 A/B 快捷键切换、分组、
 2026-11-27 收尾：正式 10 会话 8 小时运行完成（28,801.75 秒／1919 快照／150 次有限负载），原 UI／Run／进程身份保持并全部正常回收，任务经外部精确清理后 absent=true。读取无缺口样本为 988/1919，缺测不补零；STAB-005 的完整资源预算／持续高输出／更广故障仍开放，不改为整体关闭。见本轮报告最终节。
 
 2026-12-03 STAB-018 研究补记：[iTerm2／原生 tmux 对照](results/2026-12-03-iterm-stream-and-tmux-comparison.md)固定来源、区分本地 PTY／增量控制输出和独立历史恢复，官方相似冻结／暂停案例不等于 ASD 同因。紧凑视图协商仍是提议，现有 psmux raw control 的环覆盖／有损转换／pause 判定也须验证后才能作为替换；本轮无产品修改或 Windows 实机，纯闲置现场不关闭，updater STAB-017 保持分开。
+
+2026-12-03 STAB-018 实施补记：[ADR-0095](../adr/0095-negotiated-compact-terminal-views.md)及[紧凑视图验证](results/2026-12-03-negotiated-compact-views.md)闭合已证实的大复制帧冗余路径：同条件实际 2,238,384→24,197 字节；保留真实超限拒绝／LF／身份校验。仅有界结构诊断，不采正文。Windows 从未进 Agent 的纯闲置现场仍未复现，不能将 copy 修复写作现场根因已解决；STAB-017 updater 工作保持独立。新 runtime 原生、整包、Windows Terminal 和资源门禁待验，未部署／推送／发布。

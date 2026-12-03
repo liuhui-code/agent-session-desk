@@ -51,13 +51,12 @@ func (b *Backend) OpenTerminal(ctx context.Context, s session.Session, width, he
 	if err != nil {
 		return nil, errors.New("invalid product pane identity")
 	}
-	conn, err := (&net.Dialer{Timeout: 3 * time.Second}).DialContext(ctx, "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(int(port))))
-	if err != nil {
-		return nil, errors.New("could not connect to product terminal endpoint")
+	dial := func(ctx context.Context) (net.Conn, error) {
+		return (&net.Dialer{Timeout: 3 * time.Second}).DialContext(ctx, "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(int(port))))
 	}
-	// The first native frame must name the same session and active original pane
-	// before any user input can be written. Endpoint keys and frames are not logged.
-	client, err := terminal.OpenPSMux(ctx, conn, terminal.PSMuxOptions{Key: key, Session: s.BackendID, Pane: pane, Width: width, Height: height})
+	// A separate authenticated capability query never attaches or resizes.
+	// Input authority still requires the first frame's original identity.
+	client, err := terminal.DialPSMux(ctx, dial, terminal.PSMuxOptions{Key: key, Session: s.BackendID, SessionID: string(s.ID), RunID: string(s.RunID), Pane: pane, Width: width, Height: height})
 	if err != nil {
 		// Keep a failed *PSMux constructor's nil pointer out of the Connection
 		// interface; view cleanup may close any non-nil interface result.

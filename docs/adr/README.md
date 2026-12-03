@@ -158,3 +158,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 | [0093](0093-observed-codex-selectors-and-background-forms.md) | 真实选择表单与有界后台可见页观察 | 已接受／本地实现 | 真实 Codex PTY、固定解码／宠物投影，非静默判断；Windows 及非声明格式待验 |
 
 | [0094](0094-bounded-update-retries-and-progress-deadlines.md) | 更新下载分阶段脱敏、有界 GET 退避与进度期限 | 已接受／实现 | 三阶段重试与总限／停流分离，保留安装安全；真实公网隔离暂存及 Windows 构建／现场边界单列 |
+
+| [0095](0095-negotiated-compact-terminal-views.md) | 首帧前能力协商与紧凑终端快照 | 已接受／实施中 | 按连接表示、legacy 共存、原限额及结构诊断；新 runtime 与 Windows 门槛单列 |

@@ -17,7 +17,7 @@ import (
 // This explicitly selected development bundle is not the official psmux release.
 // Source, patch, build and SDK provenance are recorded in ADR-0019.
 var terminalBundleHashes = map[string]string{
-	"psmux.exe":       "ff9d8893ecc53ac5caca3bae0146d75ebcaf2cf7edc4abf9d87578469fb7b16b",
+	"psmux.exe":       selectedPSMuxHash,
 	"conpty.dll":      "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492",
 	"OpenConsole.exe": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775",
 }
@@ -49,6 +49,15 @@ func prepareTerminalBundle(opts Options, kind string) (string, error) {
 func validateTerminalBundle(dir string) error {
 	for name, expected := range terminalBundleHashes {
 		if err := verifyBundleFile(filepath.Join(dir, name), expected); err != nil {
+			if name == "psmux.exe" {
+				other := compactPSMuxHash
+				if expected == compactPSMuxHash {
+					other = legacyPSMuxHash
+				}
+				if verifyBundleFile(filepath.Join(dir, name), other) == nil {
+					continue
+				}
+			}
 			return fmt.Errorf("terminal bundle %s: %w", name, err)
 		}
 	}

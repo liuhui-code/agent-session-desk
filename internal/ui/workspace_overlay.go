@@ -3,6 +3,8 @@ package ui
 import (
 	"strings"
 
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
+
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -56,9 +58,9 @@ func (m *Model) renderWorkspaceOverlay(body string) string {
 		text = "Backend state unknown: " + label(m.listErr.Error())
 	}
 	if w.err != nil {
-		text = "Terminal not interactive · r Retry: " + label(w.err.Error())
+		text = "Terminal not interactive · r Retry: " + label(terminal.FailureSummary(w.err))
 		if w.screen.Width > 0 {
-			text = "Read-only last observed screen; disconnected. r Retry. " + label(w.err.Error())
+			text = "Read-only last observed screen; disconnected. r Retry. " + label(terminal.FailureSummary(w.err))
 		}
 	}
 	if prompt, cursor := m.workspaceCopyPrompt(); cursor != nil {

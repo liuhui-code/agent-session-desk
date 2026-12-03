@@ -33,3 +33,5 @@
 研究支持优先提议**向后兼容、单连接协商的 compact-view**，在首帧／push 前选择且从 producer 不生成不用的 content；旧客户端保持 legacy，保留实际 copy_mode／原身份／限额。原 copy 帧算术减去 content 后约 24 KB 仅为估算，未实现或验证该协议。capability 查询、混合客户端表示、峰值资源、新 runtime 完整包／同哈希 updater 边界和回退是落地前提。
 
 长期可评估后端解析后的有序行／模式增量＋checkpoint；原始字节、增量与可替换快照的丢弃语义不同，不复制 iTerm2 GPL 产品代码、不新增第二份无界终端历史。当前不接受替换 VT 引擎／修改协议或发布依赖；STAB-018 的 Windows 纯闲置根因继续开放，本机原生 tmux 小实验不冒充 iTerm2／Windows GUI 验收。
+
+2026-12-03 用户随后明确授权实施：[ADR-0095](0095-negotiated-compact-terminal-views.md)接受独立能力查询、首帧前 ACK、按连接生成 compact、兼容 legacy 及有界结构诊断。前文研究与未实现状态为历史，不追改旧证据；新的实际验证单列，Windows 纯闲置仍不据此关闭。

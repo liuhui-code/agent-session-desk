@@ -1,0 +1,4 @@
+package backend
+
+const legacyPSMuxHash = "ff9d8893ecc53ac5caca3bae0146d75ebcaf2cf7edc4abf9d87578469fb7b16b"
+const compactPSMuxHash = "623714c155dd4096f0dc4baad11141344d46277d5301cc34d8dd1dad92a04b72"

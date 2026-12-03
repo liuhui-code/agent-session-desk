@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"strings"
 	"sync"
 	"time"
 )
@@ -15,7 +14,9 @@ import (
 // Key is an authentication secret and must never appear in diagnostics.
 type PSMuxOptions struct {
 	Key, Session        string
+	SessionID, RunID    string
 	Pane, Width, Height int
+	compact             bool
 }
 
 // PSMux is an adapter to the pinned 3.4.0 native client's persistent protocol.
@@ -23,6 +24,7 @@ type PSMuxOptions struct {
 type PSMux struct {
 	writeMu   sync.Mutex
 	conn      net.Conn
+	meter     *streamMeter
 	scanner   *bufio.Scanner
 	options   PSMuxOptions
 	frames    chan Screen
@@ -36,11 +38,12 @@ type PSMux struct {
 
 func OpenPSMux(ctx context.Context, conn net.Conn, opts PSMuxOptions) (*PSMux, error) {
 	c := &PSMux{conn: conn, options: opts, frames: make(chan Screen, 1), clipboard: make(chan string, 1), done: make(chan struct{})}
-	if !validSize(opts.Width, opts.Height) || opts.Pane < 0 || opts.Session == "" || strings.ContainsAny(opts.Key, "\r\n") || opts.Key == "" {
+	if !validPSMuxOptions(opts) {
 		_ = conn.Close()
 		return nil, errors.New("invalid persistent terminal options")
 	}
-	c.scanner = bufio.NewScanner(conn)
+	c.meter = newStreamMeter(conn)
+	c.scanner = bufio.NewScanner(c.meter)
 	c.scanner.Buffer(make([]byte, 4096), MaxFrameBytes)
 	c.scanner.Split(scanStreamLine)
 	c.stop = context.AfterFunc(ctx, func() { _ = conn.Close() })
@@ -61,12 +64,22 @@ func OpenPSMux(ctx context.Context, conn net.Conn, opts PSMuxOptions) (*PSMux, e
 	if !c.scanner.Scan() || c.scanner.Text() != "OK" {
 		return nil, errors.New("terminal authentication failed")
 	}
-	if _, err := fmt.Fprintf(conn, "PERSISTENT\nclient-attach\nclient-size %d %d\ndump-state\n", opts.Width, opts.Height); err != nil {
+	if opts.compact {
+		if _, err := fmt.Fprintln(conn, "PERSISTENT ASD-VIEW-1"); err != nil {
+			return nil, errors.New("terminal view negotiation write failed")
+		}
+		if !c.scanner.Scan() || c.scanner.Text() != compactAck {
+			return nil, errors.New("terminal compact view acknowledgement failed")
+		}
+	} else if _, err := fmt.Fprintln(conn, "PERSISTENT"); err != nil {
+		return nil, errors.New("terminal handshake write failed")
+	}
+	if _, err := fmt.Fprintf(conn, "client-attach\nclient-size %d %d\ndump-state\n", opts.Width, opts.Height); err != nil {
 		return nil, errors.New("terminal handshake write failed")
 	}
 	frame, err := c.readScreen()
 	if err != nil {
-		return nil, err
+		return nil, c.annotate(err)
 	}
 	c.options.Key = ""
 	c.frames <- frame
@@ -110,7 +123,7 @@ func (c *PSMux) Close() error {
 func (c *PSMux) fail(err error) {
 	c.once.Do(func() {
 		c.errMu.Lock()
-		c.err = err
+		c.err = c.annotate(err)
 		c.errMu.Unlock()
 		if c.stop != nil {
 			c.stop()
