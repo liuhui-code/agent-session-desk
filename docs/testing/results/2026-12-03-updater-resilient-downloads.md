@@ -2,6 +2,8 @@
 
 2026-12-03。基线为 `436ea22` 的纯诊断，原记录保持。用户报告手动重试仍失败并授权直接实施；本轮只修改源码、测试与文档，未改用户安装、代理／TLS 设置、数据或会话，未推送或发布。现有公开 Alpha 6 原包没有本修复。决定见 [ADR-0094](../../adr/0094-bounded-update-retries-and-progress-deadlines.md)。
 
+实现固定本地提交 **`5ae9e3bf16f346de1a04872fa5b908e1e53c9fb3`**，分支 fix/updater-bounded-downloads，包含 436ea22 祖先；后续只追加构建／报告文档，不修改该实现字节。
+
 ## 修改与安全边界
 
 - metadata／manifest／program 分阶段，headers／body／verify／stage 分边界；错误仅含允许的最终 HTTP 目标主机、状态、尝试及固定原因。HTTP 200 后正文停流／EOF 不再混成 header 失败或单纯清单 hash mismatch。取消和期限保留安全 errors.Is 身份。
@@ -35,7 +37,7 @@
 
 ## 最终本地门禁
 
-最终普通和 race 各 **928 顶层／2179 含子测试 pass，2 顶层 skip**，无 fail；skip 的精确原因见 final-test-counts.json，不能称零跳过。go vet、go mod verify、source 500 行、catalog 均通过。TC-REL-005 只扩充下载失败设计步骤与 ADR 引用，仍是 needs_decision／not_run，339 项完整发布设计基线不提升。生产文件与 API 实现指纹见 implementation-source.json。
+最终普通和 race 各 **928 顶层／2179 含子测试 pass，2 顶层 skip**，无 fail；两项为非 Windows 平台的 TestWindowsLaunchEnvironmentAndScriptBoundary／TestWindowsCommandPATHEXTOrderAndMissingPATH，精确回执见 final-test-counts.json，不能称零跳过。go vet、go mod verify、source 500 行、catalog 均通过。TC-REL-005 只扩充下载失败设计步骤与 ADR 引用，仍是 needs_decision／not_run，339 项完整发布设计基线不提升。生产文件与 API 实现指纹见 implementation-source.json。
 
 完整 ordinary／race 的生命周期与关键下载诊断投影保存在 final-*-events.jsonl；完整原 JSONL 位于 `/private/tmp/asd-updater-fix-20261203/`，摘要与大小见 raw-log-index.json，投影不冒充原字节。定向 updater race 原日志单独保留。没有为纯文档重复全套测试；最终实现变更后已完整复验。
 
@@ -49,6 +51,8 @@
 
 ### Windows 构建与剩余范围
 
-待从本地干净实现提交执行 Windows amd64 程序及 updater／UI／CLI 测试交叉编译，构建结果和精确 revision 后续追加；这不是 Windows 原生执行。没有推送分支触发 CI 或连接用户 Windows。用户实际源版本、网络条件及 Windows Terminal 更新窗口链仍未知，现场 502 的生成节点不能由本轮倒推出；STAB-012/016 保留现场验收项。
+已从本地干净实现提交 5ae9e3b 完成 Windows amd64／CGO=0 程序、updater／UI／CLI 测试 exe 交叉编译；`go version -m` 为准确 revision、vcs.modified=false，记录于 windows-build.json／windows-build-info.txt。程序大小 26,949,632 字节、SHA256 `e3f9655b1e4bae4e0fd9747fea1aaef83a763845cad0a88c450495e5627ff7da`，产物仅在 `/private/tmp/asd-updater-fix-20261203/`，没有上传／替换公开 exe。
+
+交叉编译不是 Windows 原生执行。本轮没有推送分支触发 CI 或连接用户 Windows，也没有验证其系统代理／TLS／IOCP／实际更新窗口链。用户实际源版本与网络条件仍未知，现场 502 的生成节点不能由本轮倒推出；STAB-012/016 保留现场验收项。
 
 本轮无版本号提升、Release／tag／资产替换或用户安装更新；公开 Alpha 6 的旧 exe 不会自动获得此修复。源码保留 436ea22 的诊断祖先。

@@ -1,0 +1,161 @@
+package updater
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+type downloadFixture struct {
+	engine                      Engine
+	contract                    Contract
+	manifest, metadata, product []byte
+	before                      map[string]string
+}
+
+func newDownloadFixture(t *testing.T, product []byte) *downloadFixture {
+	t.Helper()
+	e, c, _ := setup(t)
+	c.Size = int64(len(product))
+	c.SHA256 = sum(product)
+	previous := []byte("previous executable")
+	if err := os.WriteFile(filepath.Join(e.Root, "previous.exe"), previous, 0600); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(e.Root, "alpha.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var document map[string]any
+	if err := json.Unmarshal(raw, &document); err != nil {
+		t.Fatal(err)
+	}
+	document["asd_update"] = State{Protocol: 1, Previous: Record{Entry: "previous.exe", SHA256: sum(previous), Revision: strings.Repeat("a", 40), Compatibility: c.Compatibility}, Owned: map[string]string{}, Tag: "v0.1.0-alpha.4"}
+	raw, _ = json.Marshal(document)
+	if err := os.WriteFile(filepath.Join(e.Root, "alpha.json"), raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	e.Probe = func(context.Context, string) (Probe, error) {
+		t.Fatal("download executed a candidate")
+		return Probe{}, nil
+	}
+	e.Backup = func(context.Context, string, string) error { t.Fatal("download entered backup"); return nil }
+	e.Offline = func(context.Context, func() error) error { t.Fatal("download entered apply"); return nil }
+	f := &downloadFixture{engine: e, contract: c, product: product}
+	f.manifest, _ = json.Marshal(c)
+	a := func(name string, b []byte) map[string]any {
+		return map[string]any{"name": name, "size": len(b), "state": "uploaded", "digest": "sha256:" + sum(b), "browser_download_url": repoURL + c.Tag + "/" + name}
+	}
+	f.metadata, _ = json.Marshal(map[string]any{"tag_name": c.Tag, "assets": []any{a("asd-update.json", f.manifest), a(c.Product, product)}})
+	f.before = f.snapshot(t)
+	return f
+}
+func (f *downloadFixture) snapshot(t *testing.T) map[string]string {
+	t.Helper()
+	out := map[string]string{}
+	err := filepath.WalkDir(f.engine.Root, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		rel, _ := filepath.Rel(f.engine.Root, path)
+		if rel == filepath.Join(work, "lock") {
+			return nil
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		out[rel] = sum(b)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+func (f *downloadFixture) check(t *testing.T, pending bool) {
+	t.Helper()
+	s, err := f.engine.Status(context.Background())
+	if err != nil || s.Current != "old.exe" || s.Previous != "previous.exe" || s.Pending != pending || s.RepairRequired {
+		t.Fatal("wrong installation state", s, err)
+	}
+	for p, digest := range f.before {
+		b, err := os.ReadFile(filepath.Join(f.engine.Root, p))
+		if err != nil || sum(b) != digest {
+			t.Fatal("existing file changed", p, err)
+		}
+	}
+	if !pending && !reflect.DeepEqual(f.before, f.snapshot(t)) {
+		t.Fatal("failed download left update files")
+	}
+}
+func (f *downloadFixture) response(r *http.Request) *http.Response {
+	data := f.metadata
+	if strings.HasSuffix(r.URL.Path, "asd-update.json") {
+		data = f.manifest
+	} else if strings.HasSuffix(r.URL.Path, ".exe") || r.URL.Host == "release-assets.githubusercontent.com" {
+		data = f.product
+	}
+	return &http.Response{StatusCode: 200, Header: make(http.Header), Request: r, Body: io.NopCloser(strings.NewReader(string(data)))}
+}
+func requestPhase(r *http.Request) string {
+	if strings.HasSuffix(r.URL.Path, "asd-update.json") {
+		return "manifest"
+	}
+	if strings.HasSuffix(r.URL.Path, ".exe") || r.URL.Host == "release-assets.githubusercontent.com" {
+		return "program"
+	}
+	return "metadata"
+}
+func TestDownloadRetriesTemporary502FromCanonicalURL(t *testing.T) {
+	for _, phase := range []string{"metadata", "manifest", "program"} {
+		t.Run(phase, func(t *testing.T) {
+			f := newDownloadFixture(t, []byte("new executable"))
+			canonical, cdn := 0, 0
+			c := Client{HTTP: &http.Client{Transport: transportFunc(func(r *http.Request) (*http.Response, error) {
+				if r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
+					t.Error("credential attached")
+				}
+				if requestPhase(r) != phase {
+					return f.response(r), nil
+				}
+				if r.URL.Host == "release-assets.githubusercontent.com" {
+					cdn++
+					res := f.response(r)
+					if cdn == 1 {
+						res.StatusCode = 502
+						res.Body = io.NopCloser(strings.NewReader("sensitive response body"))
+					}
+					return res, nil
+				}
+				canonical++
+				res := f.response(r)
+				if phase == "metadata" {
+					if canonical == 1 {
+						res.StatusCode = 502
+					}
+					return res, nil
+				}
+				res.StatusCode = 302
+				res.Header.Set("Location", "https://release-assets.githubusercontent.com/"+r.URL.Path[strings.LastIndex(r.URL.Path, "/")+1:]+"?not-a-real-signature="+strings.Repeat("x", canonical))
+				return res, nil
+			})}}
+			if err := f.engine.Download(context.Background(), f.contract.Tag, c); err != nil {
+				t.Fatal("first temporary 502 must recover automatically", err)
+			}
+			if canonical != 2 || (phase != "metadata" && cdn != 2) {
+				t.Fatal("retry did not begin at canonical URL", canonical, cdn)
+			}
+			f.check(t, true)
+		})
+	}
+}

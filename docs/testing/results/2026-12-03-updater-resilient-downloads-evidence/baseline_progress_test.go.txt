@@ -1,0 +1,105 @@
+package updater
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"sync"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+// Test-only producer: respects the actual request cancellation, not a second
+// artificial watchdog. The production pipeline still writes/hashes real files.
+type pacedDownload struct {
+	ctx    context.Context
+	data   []byte
+	delay  time.Duration
+	offset int
+	closed chan struct{}
+	once   sync.Once
+}
+
+func (b *pacedDownload) Read(p []byte) (int, error) {
+	if b.offset == len(b.data) {
+		return 0, io.EOF
+	}
+	timer := time.NewTimer(b.delay)
+	defer timer.Stop()
+	select {
+	case <-b.ctx.Done():
+		return 0, b.ctx.Err()
+	case <-b.closed:
+		return 0, io.ErrClosedPipe
+	case <-timer.C:
+	}
+	n := copy(p, b.data[b.offset:])
+	b.offset += n
+	return n, nil
+}
+func (b *pacedDownload) Close() error { b.once.Do(func() { close(b.closed) }); return nil }
+func TestDownloadProgressingAlpha6SizedBodySurvivesOldTwoMinuteLimit(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		product := bytes.Repeat([]byte{'p'}, 26894336)
+		f := newDownloadFixture(t, product)
+		// Exercise Client{} and its real cloned DefaultTransport policy. A
+		// custom Client with Timeout=0 would mask the old two-minute bug.
+		var servers sync.WaitGroup
+		defer servers.Wait()
+		original := http.DefaultTransport
+		tr := original.(*http.Transport).Clone()
+		tr.Proxy = nil
+		tr.ForceAttemptHTTP2 = false
+		tr.DialTLSContext = func(ctx context.Context, network, address string) (net.Conn, error) {
+			server, client := net.Pipe()
+			servers.Add(1)
+			go func() {
+				defer servers.Done()
+				defer server.Close()
+				req, err := http.ReadRequest(bufio.NewReader(server))
+				if err != nil {
+					return
+				}
+				data := f.metadata
+				delay := time.Duration(0)
+				if requestPhase(req) == "manifest" {
+					data = f.manifest
+				} else if requestPhase(req) == "program" {
+					data = product
+					delay = 500 * time.Millisecond
+				}
+				if _, err = fmt.Fprintf(server, "HTTP/1.1 200 OK\r\nContent-Length: %d\r\nConnection: close\r\n\r\n", len(data)); err != nil {
+					return
+				}
+				for len(data) > 0 {
+					time.Sleep(delay)
+					n := min(len(data), 32*1024)
+					if _, err = server.Write(data[:n]); err != nil {
+						return
+					}
+					data = data[n:]
+				}
+			}()
+			return client, nil
+		}
+		http.DefaultTransport = tr
+		defer func() { tr.CloseIdleConnections(); http.DefaultTransport = original }()
+		c := Client{}
+
+		start := time.Now()
+		if err := f.engine.Download(context.Background(), f.contract.Tag, c); err != nil {
+			t.Fatal("continuously progressing body rejected", time.Since(start), err)
+		}
+		elapsed := time.Since(start)
+		if elapsed <= 2*time.Minute || elapsed >= 10*time.Minute {
+			t.Fatal("did not exercise the old deadline", elapsed)
+		}
+		f.check(t, true)
+		t.Logf("real bytes=%d; virtual elapsed=%s; staged only; old/previous/data unchanged", len(product), elapsed)
+	})
+}
