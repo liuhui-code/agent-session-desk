@@ -4,6 +4,7 @@ package terminal_test
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -60,6 +61,32 @@ func TestWriterBackendSnapshotRefusalLeavesTheOriginalShellRecoverable(t *testin
 		t.Fatal("owned identity input failed", err)
 	}
 	originalPID := readIdentity(live, "SNAPSHOT_ORIGINAL:")
+	// Unlike the Go client, this raw peer does not close itself on a producer
+	// error. Require the actual backend writer to send one refusal and EOF.
+	raw, err := f.dial(ctx)
+	if err != nil {
+		t.Fatal("owned raw observer unavailable")
+	}
+	defer raw.Close()
+	if err = raw.SetDeadline(time.Now().Add(3 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	scan := writerRecordScanner(raw)
+	fmt.Fprintf(raw, "AUTH %s\n", f.options.Key)
+	if !scan.Scan() || scan.Text() != "OK" {
+		t.Fatal("owned raw authentication failed")
+	}
+	fmt.Fprintln(raw, "PERSISTENT ASD-VIEW-1")
+	if !scan.Scan() || scan.Text() != "ASD-VIEW compact-v1 2097152" {
+		t.Fatal("owned raw negotiation failed")
+	}
+	fmt.Fprintln(raw, "dump-state")
+	if !scan.Scan() || !strings.HasPrefix(scan.Text(), "{") {
+		t.Fatal("owned raw first baseline missing")
+	}
+	if err = raw.SetDeadline(time.Time{}); err != nil {
+		t.Fatal(err)
+	}
 
 	python, err := exec.LookPath("python3")
 	if err != nil {
@@ -121,6 +148,21 @@ sys.stdout.flush()
 	if live.SendText(ctx, "MUST_NOT_REPLAY") == nil {
 		t.Fatal("failed view kept input permission")
 	}
+	if err = raw.SetReadDeadline(time.Now().Add(3 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	refusals := 0
+	for scan.Scan() {
+		if scan.Text() == "ASD-VIEW-ERROR resource-limit" {
+			refusals++
+		} else if refusals != 0 {
+			t.Fatal("backend sent a record after terminal producer refusal")
+		}
+	}
+	if scan.Err() != nil || refusals != 1 {
+		t.Fatalf("backend must terminate raw observer after one complete refusal: refusals=%d read_failed=%t", refusals, scan.Err() != nil)
+	}
+	t.Log("actual raw observer: one complete resource refusal followed by backend EOF")
 	live.Close()
 	memory := f.memoryStats(t)
 	until := time.Now().Add(2 * time.Second)

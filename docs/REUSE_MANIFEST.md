@@ -206,3 +206,5 @@ Bubbles 2.2.2 textinput 通过模块使用，未复制组件源码。v2 表单�
 `snapshot.rs`从固定psmux `layout.rs` 的cells投影适配（原源由 `6ce283e` 对应122成员manifest固定），保留Godwin Sam Josh的2025 MIT版权与完整许可；新的 `snapshot_memory.rs` 容量算法为ASD独立实现。仅投影复用、无依赖升级／iTerm2代码复制；源archive、被适配文件及license摘要另在[本轮证据](testing/results/2026-12-04-terminal-snapshot-budget.md)记录。
 
 ADR-0097 `frame_json.rs`／`frame_text.rs`为ASD独立MIT适配器：调用固定serde API、兼容既有JSON转义拼写；psmux append helpers在固定MIT源补丁中泛型化，原版权／许可保留。无依赖升级或iTerm2代码复制，见[metadata证据](testing/results/2026-12-04-terminal-metadata-buffers.md)。
+
+ADR-0097 `view_slot.rs`为ASD独立MIT实现：一个共享记录槽及单向producer拒绝状态，复用现有有界SharedText／短写发送器；固定psmux注册／writer／reader胶合保存在累计MIT补丁，不迁入上游大文件或iTerm2代码、不改Cargo.lock。实际源132成员及回归范围见[拒绝槽证据](testing/results/2026-12-04-terminal-failure-slots.md)。

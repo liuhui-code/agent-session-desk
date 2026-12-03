@@ -1,0 +1,83 @@
+{
+  "go-all.jsonl": {
+    "test_actions_including_subtests": {
+      "pass": 2312,
+      "skip": 2
+    },
+    "failed_tests": [],
+    "process_exit": 0,
+    "last_event": {
+      "Action": "pass",
+      "Package": "github.com/liuhui-code/agent-session-desk/internal/updater"
+    }
+  },
+  "go-race.jsonl": {
+    "test_actions_including_subtests": {
+      "pass": 2312,
+      "skip": 2
+    },
+    "failed_tests": [],
+    "process_exit": 0,
+    "last_event": {
+      "Action": "pass",
+      "Package": "github.com/liuhui-code/agent-session-desk/internal/updater"
+    }
+  },
+  "native-close-red.jsonl": {
+    "test_actions_including_subtests": {
+      "fail": 1
+    },
+    "failed_tests": [
+      "TestWriterBackendSnapshotRefusalLeavesTheOriginalShellRecoverable"
+    ],
+    "process_exit": 1,
+    "last_event": {
+      "Action": "fail",
+      "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal"
+    }
+  },
+  "native-close-red-isolated.jsonl": {
+    "test_actions_including_subtests": {
+      "fail": 1
+    },
+    "failed_tests": [
+      "TestWriterBackendSnapshotRefusalLeavesTheOriginalShellRecoverable"
+    ],
+    "process_exit": 1,
+    "last_event": {
+      "Action": "fail",
+      "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal"
+    }
+  },
+  "observer-boundary-red.jsonl": {
+    "test_actions_including_subtests": {
+      "fail": 1
+    },
+    "failed_tests": [
+      "TestWriterRawObserverDoesNotAcceptAnUnterminatedRefusal"
+    ],
+    "process_exit": 1,
+    "last_event": {
+      "Action": "fail",
+      "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal"
+    }
+  },
+  "native-final-strict.jsonl": {
+    "test_actions_including_subtests": {
+      "pass": 3
+    },
+    "failed_tests": [],
+    "process_exit": 0,
+    "last_event": {
+      "Action": "pass",
+      "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal"
+    }
+  },
+  "scope": {
+    "ordinary_and_race_before_strict_observer_followup": true,
+    "final_followup_changes_test_observer_only": true,
+    "product_source_unchanged_after_full_checks": true,
+    "native_windows_executed": false,
+    "goal_complete": false
+  }
+}

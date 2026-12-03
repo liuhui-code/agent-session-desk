@@ -101,3 +101,9 @@ harness链接实际prepared模块／parser，固定依赖并使用locked offline
 `frame_text`提供兼容String及leased buffer的append接口和借用式转义；`frame_json`将serde输出直接写入有界buffer，固定4B UTF8桥接保证分割／坏字符／半字符不会发布前缀。组合scratch活动期间复用，无View下一tick释放；不消费的完整cache只保留来源布尔，仍须seen-full及version验证。
 
 既有公共memory工具已含这些合同；130源成员与旧126／122／118证据分开。源格式展开／metadata cache／overlay及其他队列／主循环预算仍待闭合，未宣告v2。见[本轮报告](../../../docs/testing/results/2026-12-04-terminal-metadata-buffers.md)。
+
+## A2 push拒绝锁存
+
+`view_slot`保留正常latest快照合并，但首个source-controlled producer终止拒绝不可被好帧或其他拒绝覆盖；取出后仍封闭。实际writer在记录边界优先写出拒绝后关闭该客户端，I/O不持slot锁；reader停止后续新命令，不撤销或重放已进入native的工作。没有新线程、轮询或队列，旧clipboard仍不是可靠事件。
+
+`check_slot_cleanup.py`现在也运行实际函数的错误覆盖、1000快照混合表示／单次wake及poison释放回归；`check_memory.py`包含封闭／正文文字不冒充记录／短写及锁外I/O合同。132成员源／native拒绝EOF及500×200 healthy compact隔离见[本轮证据](../../../docs/testing/results/2026-12-04-terminal-failure-slots.md)。reply其他终止类型／全来源首因仲裁、完整A2及v2仍待完成，默认runtime／updater不变。

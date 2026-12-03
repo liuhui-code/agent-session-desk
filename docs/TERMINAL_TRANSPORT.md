@@ -67,3 +67,5 @@ pipe peer只读写合成stdin/stdout，不使用socket、用户文件、终端�
 [fast-layout typed副本](testing/results/2026-12-04-terminal-snapshot-budget.md)随后纳入同池，单owner8MiB、扩容前预留旧新空间；缓存已有rows且无legacy content时不建立副本。overlay／metadata与其他队列仍未闭合，不能据此宣告完整A2或v2端点可用。
 
 [组合／metadata编码](testing/results/2026-12-04-terminal-metadata-buffers.md)后续移除无用完整cache、将scratch／serde输出计费并在无View时归还。旧NC来源布尔／seen-full条件不等同v2 ACK；原线格式／2MiB上限保持，源格式展开／cache／overlay及其他队列仍未全计费。
+
+[push拒绝槽](testing/results/2026-12-04-terminal-failure-slots.md)将producer终止错误从普通latest替换语义中分开：首因锁存、记录边界优先写出、仅关闭失败client；取出后仍封闭。旧clipboard混装、reply其他终止类型与跨来源首因仲裁仍待推进；不是v2事件ACK／credit，也没有能力广播。

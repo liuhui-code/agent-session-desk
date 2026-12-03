@@ -1,10 +1,11 @@
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -4,6 +4,16 @@
+@@ -4,6 +4,17 @@
 
  mod types;
  mod compact_view;
 +mod view_work;
++mod view_slot;
 +mod reply_flow;
 +mod reply_payload;
 +mod transport_memory;
@@ -17,7 +18,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5424,10 @@
+@@ -5414,6 +5425,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -348,7 +349,7 @@
      SendText(String),
      SendKey(String),
      SendPaste(String),
-@@ -4313,9 +4313,7 @@
+@@ -4313,20 +4313,18 @@
              }
          });
      }
@@ -359,12 +360,26 @@
      remove_directive_channel(client_id);
  }
 
+ /// Server-push frame slot for persistent (attached) clients.
+ ///
+-/// Each slot holds at most one pending frame. `push_frame()` overwrites any
+-/// unconsumed frame; frames are full snapshots, so a stale ready frame has
++/// Each slot holds at most one pending frame. Ordinary unconsumed snapshots
++/// are replaceable; terminal failure seals the slot. A stale ready frame has
+ /// no value once a newer one exists. Memory is bounded to O(clients), not
+ /// O(frames).
+ ///
+-/// The slot uses `Mutex<Option<String>>`. The producer (main loop's
++/// The slot uses `Mutex<view_slot::Slot>`. The producer (main loop's
+ /// `push_frame`) locks, replaces, unlocks. The consumer (writer thread)
+ /// locks, takes, unlocks, then writes to TCP *outside* the lock. Neither
+ /// side ever holds the lock across blocking I/O, so a slow client cannot
 @@ -4345,7 +4343,7 @@
  ///     `AtomicPtr<String>` would require `unsafe` ownership management.
  ///     `arc-swap` would be lock-free but adds a third-party dependency
  ///     for a path that is not measured-hot.
 -pub type FrameSlot = std::sync::Arc<std::sync::Mutex<Option<std::sync::Arc<str>>>>;
-+pub type FrameSlot = std::sync::Arc<std::sync::Mutex<Option<crate::transport_memory::SharedText>>>;
++pub type FrameSlot = std::sync::Arc<std::sync::Mutex<crate::view_slot::Slot>>;
 
  /// What can wake a persistent connection's writer thread.
  ///
@@ -383,25 +398,50 @@
 
  static FRAME_PUSH_SLOTS: std::sync::Mutex<Vec<(u64, FrameSlot, mpsc::Sender<WriterWake>)>> =
      std::sync::Mutex::new(Vec::new());
-@@ -4379,6 +4371,7 @@
-     let slot: FrameSlot = std::sync::Arc::new(std::sync::Mutex::new(None));
+@@ -4376,39 +4368,34 @@
+ /// `poke` is the writer's own wake channel, used to tell it a frame landed.
+ /// Returns the slot Arc for the writer thread to consume from.
+ pub fn register_frame_channel(client_id: u64, poke: mpsc::Sender<WriterWake>) -> FrameSlot {
+-    let slot: FrameSlot = std::sync::Arc::new(std::sync::Mutex::new(None));
++    let slot: FrameSlot = std::sync::Arc::new(std::sync::Mutex::new(crate::view_slot::Slot::new()));
      if let Ok(mut v) = FRAME_PUSH_SLOTS.lock() {
          v.push((client_id, slot.clone(), poke));
 +        crate::view_work::attached();
      }
      slot
  }
-@@ -4391,7 +4384,7 @@
+
+-/// Push a serialized frame to all persistent clients.
+-/// Overwrites any unconsumed frame; frames are full snapshots, so only
+-/// the latest matters. The lock is held only for the duration of an
+-/// Option::replace, never across I/O.
+-/// Dead slots (poisoned mutex) are pruned automatically.
++/// Push the latest snapshot, but latch a terminal producer refusal. No I/O is
++/// performed under any lock. Dead slots are pruned, failed slots stay sealed
++/// until the writer guard reaps only that connection.
  pub fn push_frame(frames: &crate::compact_view::Frames) {
      if let Ok(mut slots) = FRAME_PUSH_SLOTS.lock() {
          slots.retain(|(cid, slot, poke)| {
 -            if !crate::compact_view::can_push(*cid) { return true; }
-+            if !crate::compact_view::should_push(*cid, frames) { return true; }
-             let Some(frame) = frames.for_client(crate::compact_view::is_compact(*cid)) else { return true; };
+-            let Some(frame) = frames.for_client(crate::compact_view::is_compact(*cid)) else { return true; };
              match slot.lock() {
                  Ok(mut s) => {
-@@ -4408,7 +4401,10 @@
-                     }
+-                    // Only an empty->full transition needs a poke. If a frame
+-                    // is already waiting the writer has not drained it yet, so
+-                    // it is either running or already has a wake queued: this
+-                    // is what keeps a flooding pane from queueing one message
+-                    // per batch.
+-                    let was_empty = s.is_none();
+-                    *s = Some(frame);
++                    if s.failed() { return true; }
++                    if !crate::compact_view::should_push(*cid, frames) { return true; }
++                    let Some(frame) = frames.for_client(crate::compact_view::is_compact(*cid)) else { return true; };
++                    let wake = s.offer(frame);
+                     drop(s);
+-                    if was_empty {
+-                        let _ = poke.send(WriterWake::Frame);
+-                    }
++                    if wake { let _ = poke.send(WriterWake::Frame); }
                      true
                  }
 -                Err(_) => false, // writer thread panicked; prune
@@ -412,7 +452,7 @@
              }
          });
      }
-@@ -4423,9 +4419,12 @@
+@@ -4423,9 +4410,12 @@
  /// on exit so the server stops pushing to dead slots and has_frame_receivers()
  /// returns false when no live clients remain.
  pub fn deregister_frame_channel(client_id: u64) {
@@ -588,16 +628,17 @@
  // Clone stream for writing, original goes into BufReader for reading
  let mut write_stream = match stream.try_clone() {
      Ok(s) => ReplyStream::new(s),
-@@ -1237,6 +1241,8 @@
+@@ -1237,6 +1241,9 @@
  // Check for PERSISTENT flag and optional TARGET line
  let mut persistent = false;
  let mut resp_tx_opt: Option<mpsc::Sender<crate::types::WriterWake>> = None;
++let mut view_slot_opt: Option<crate::types::FrameSlot> = None;
 +let reply_gate = crate::reply_flow::Gate::new(crate::reply_flow::MAX_PENDING);
 +let reply_pool = crate::reply_payload::Allowance::new();
  let mut global_target_win: Option<usize> = None;
  let mut global_target_win_is_id = false;
  let mut global_target_win_name: Option<String> = None;
-@@ -1247,6 +1253,29 @@
+@@ -1247,6 +1254,29 @@
      return;
  }
 
@@ -627,7 +668,7 @@
  // Read-only capability query has no frame slot, attach, resize or terminal input.
  if line.trim() == "ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED" {
      let _ = writeln!(write_stream, "{}", crate::compact_view::CAPABILITIES);
-@@ -1254,13 +1283,23 @@
+@@ -1254,13 +1284,23 @@
      return;
  }
  let compact_view = line.trim() == "PERSISTENT ASD-VIEW-1";
@@ -652,7 +693,7 @@
      persistent = true;
      // Enable TCP_NODELAY for low-latency persistent connections
      let _ = r.get_ref().set_nodelay(true);
-@@ -1277,7 +1316,10 @@
+@@ -1277,7 +1317,10 @@
      // waiting for dump-state responses.  The read loop sends oneshot
      // receivers here; the writer thread waits for each response and
      // writes it to TCP in order.
@@ -664,7 +705,20 @@
      clear_inherit(&ws_bg);
      // Prevent the writer from blocking indefinitely when the client's TCP
      // receive buffer fills up (e.g. during a slow render). Without a write
-@@ -1308,11 +1350,21 @@
+@@ -1288,9 +1331,10 @@
+
+     let view_registration = crate::compact_view::register(client_id, compact_view);
+     // Register a frame slot for server-pushed frames (event-driven rendering).
+-    // Slot holds at most one pending frame; push_frame() overwrites any
+-    // unconsumed frame because only the latest snapshot is worth rendering.
++    // Ordinary snapshots coalesce; a terminal producer refusal seals the slot
++    // and is delivered once before this writer closes only its own client.
+     let frame_slot = crate::types::register_frame_channel(client_id, resp_tx.clone());
++    view_slot_opt = Some(std::sync::Arc::clone(&frame_slot));
+
+     // Register a directive channel for queued directives (e.g. SWITCH).
+     // Directives use a separate mpsc channel so they are never affected
+@@ -1308,11 +1352,21 @@
      // reconnects, which is far better than hanging with no shutdown signal.
      let ws_shutdown = match write_stream.socket().try_clone() {
          Ok(s) => s,
@@ -687,13 +741,14 @@
          // Deregister the frame channel and shut down the TCP connection when
          // this thread exits for any reason (write timeout, resp_rx disconnect,
          // etc.). The shutdown causes the client's reader thread to see EOF,
-@@ -1338,17 +1390,22 @@
+@@ -1338,17 +1392,24 @@
          }
          let _guard = Guard { client_id, shutdown: ws_shutdown, tx: tx_writer };
          let _view_registration = view_registration;
 +        let mut pending = crate::reply_flow::WriterQueue::new();
 
          loop {
++            if !matches!(crate::view_slot::finish_if_failed(&frame_slot, &mut ws_bg), Ok(false)) { return; }
 +            if reply_gate_writer.failed() || reply_pool_writer.failed() {
 +                let _ = crate::reply_line::line(&mut ws_bg, crate::reply_flow::RESOURCE_ERROR);
 +                return;
@@ -709,11 +764,12 @@
 -                if ws_bg.flush().is_err() { return; }
 +            for _ in 0..crate::reply_flow::MAX_BATCH {
 +                let Ok(directive) = directive_rx.try_recv() else { break; };
++                if !matches!(crate::view_slot::finish_if_failed(&frame_slot, &mut ws_bg), Ok(false)) { return; }
 +                if crate::reply_line::line(&mut ws_bg, &directive).is_err() { return; }
              }
              // 1. Drain pending command responses.
              //
-@@ -1360,45 +1417,35 @@
+@@ -1360,46 +1421,38 @@
              // dump-state RESPONSE through the arm above rather than through the
              // slot. 5ms stays: 1ms would cost five times the wakeups per
              // attached client to buy noise.
@@ -766,6 +822,7 @@
 +            }
 +            let mut batch = crate::reply_flow::Batch::new();
 +            while batch.next() {
++                if !matches!(crate::view_slot::finish_if_failed(&frame_slot, &mut ws_bg), Ok(false)) { return; }
 +                let delivery = match pending.ready() {
 +                    Ok(Some(delivery)) => delivery,
 +                    Ok(None) => break, // A producer wait must not hold up pushed views.
@@ -776,14 +833,29 @@
              }
              // 2. Take the latest pushed frame from the slot.
              let frame = frame_slot.lock().ok().and_then(|mut slot| slot.take());
-             if let Some(text) = frame {
+-            if let Some(text) = frame {
 -                if write!(ws_bg, "{}\n", text).is_err() { return; }
 -                if ws_bg.flush().is_err() { return; }
-+                if crate::reply_line::line(&mut ws_bg, &text).is_err() { return; }
-                 crate::pty_trace::mark_plain("t", text.len());
+-                crate::pty_trace::mark_plain("t", text.len());
++            if let Some(delivery) = frame {
++                let length = delivery.as_str().len();
++                if !matches!(delivery.write(&mut ws_bg), Ok(true)) { return; }
++                crate::pty_trace::mark_plain("t", length);
              }
          }
-@@ -2468,17 +2515,44 @@
+     });
+@@ -1919,6 +1972,10 @@
+ // The 10 ms read timeout above brings the loop back here to release it.
+ let mut deferred_chains: Vec<(mpsc::Receiver<()>, Vec<String>)> = Vec::new();
+ loop {
++    // The writer owns final error output and shutdown. Once the producer has
++    // refused this view, do not accept a new command from its reader. Work
++    // already handed to the native executor is not replayed or "compensated".
++    if view_slot_opt.as_ref().is_some_and(|slot| slot.lock().map_or(true, |s| s.failed())) { return; }
+     if pending_chain.is_empty() && line.trim().is_empty() && !deferred_chains.is_empty() {
+         if let Some(i) = deferred_chains.iter().position(|(done, _)| {
+             matches!(done.try_recv(), Err(mpsc::TryRecvError::Disconnected))
+@@ -2468,17 +2525,44 @@
          if !persistent && pending_chain.is_empty() { break; }
      }
      "dump-state" | "dump" => {
@@ -833,7 +905,7 @@
              }
              if !persistent && pending_chain.is_empty() { break; }
          }
-@@ -6701,10 +6775,18 @@
+@@ -6701,10 +6785,18 @@
              true
          }
          "dump-state" | "dump" => {

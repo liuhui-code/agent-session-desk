@@ -163,4 +163,4 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 
 - [ADR-0096：删除持久标记同步撤销工作台引用](0096-deletion-revokes-workbench-references.md) — 本地实现与验证，Windows 原生待验；保留只读历史与外部 Agent 文件。
 
-- [ADR-0097：有界终端传输、行增量与独立健康状态](0097-bounded-terminal-transport-and-independent-health.md) — 已接受目标设计；A1可见行缓存／推送优化和健康投影已有局部候选，A2回复／共享保留／typed及组合编码已有局部候选，Go/Rust信封基础互通但未接端点；完整预算／v2／可靠事件／credit／delta未完成，Windows纯闲置根因未关闭。
+- [ADR-0097：有界终端传输、行增量与独立健康状态](0097-bounded-terminal-transport-and-independent-health.md) — 已接受目标设计；A1可见行缓存／推送优化和健康投影已有局部候选，A2回复／共享保留／typed及组合编码／push拒绝锁存已有局部候选，Go/Rust信封基础互通但未接端点；完整预算／v2／可靠事件／credit／delta未完成，Windows纯闲置根因未关闭。

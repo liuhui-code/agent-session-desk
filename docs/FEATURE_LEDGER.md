@@ -764,3 +764,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：ADR-0097 [组合缓冲与metadata编码](testing/results/2026-12-04-terminal-metadata-buffers.md)纳入共同池，转义借用写入；移除只用于布尔判断的完整画面副本，无View归还scratch。既有生命周期probe先RED保留13,280B、后GREEN归还；新raw观察者在旧观察者NC后仍得完整原pane首帧。源格式展开／cache、overlay及队列／工作预算仍未闭合，v2／delta／Windows门禁不提升。
 
 2026-12-04 FL-007/015/018：[ADR-0097方案复核](testing/results/2026-12-04-terminal-transport-design-review.md)补全症状归因、阶段依赖及首个终止原因锁存合同；仅文档设计，不增加产品实现或Windows验证状态，339目录执行基线保持。
+
+2026-12-04 FL-007/015/018：[A2 push终止拒绝](testing/results/2026-12-04-terminal-failure-slots.md)先RED复现好帧覆盖错误及raw peer连续4条错误却不EOF，后锁存producer首因／记录边界单次写出并关闭该client。实际500×200 legacy独有拒绝时compact copy／退出／原shell新输入保持；仅局部兼容合同，v2事件／credit／delta与Windows状态不提升。

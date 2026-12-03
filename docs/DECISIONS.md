@@ -219,3 +219,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097 [metadata生成](testing/results/2026-12-04-terminal-metadata-buffers.md)选择借用转义＋有界serde writer，避免先创建无预算JSON／转义副本。无消费者的完整serialized cache删为布尔来源标记；scratch活动期间复用、无View释放。保留NC的每client首帧与version条件，来源标记不是checkpoint ACK；非法UTF8／资源拒绝不发布前缀。
 
 2026-12-04 ADR-0097方案复核：补充症状到故障阶段的对应关系、正确性→v2基础→行delta→完整runtime验收顺序，以及首个终止原因锁存／有界写出后仅关闭该连接的合同。设计完整性不等于实现完成；不改产品行为，不将纯闲置Windows问题关闭。见[复核记录](testing/results/2026-12-04-terminal-transport-design-review.md)。
+
+2026-12-04 ADR-0097 A2选择短小有状态slot替代混装Option：正常画面latest合并，producer拒绝单向锁存；writer在记录边界优先有限写出再关闭该连接，取出不重新开放。保留原输入排空／native不确定边界、其他视图和原shell；不以该修补冒充可靠事件FIFO或v2端点。见[RED/GREEN](testing/results/2026-12-04-terminal-failure-slots.md)。
