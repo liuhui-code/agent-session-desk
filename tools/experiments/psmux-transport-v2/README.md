@@ -109,3 +109,16 @@ harness链接实际prepared模块／parser，固定依赖并使用locked offline
 `check_slot_cleanup.py`现在也运行实际函数的错误覆盖、1000快照混合表示／单次wake及poison释放回归；`check_memory.py`包含封闭／正文文字不冒充记录／短写及锁外I/O合同。132成员源／native拒绝EOF及500×200 healthy compact隔离见[本轮证据](../../../docs/testing/results/2026-12-04-terminal-failure-slots.md)。reply其他终止类型／全来源首因仲裁、完整A2及v2仍待完成，默认runtime／updater不变。
 
 PERSISTENT [后续终止协调](../../../docs/testing/results/2026-12-04-terminal-outcome-arbitration.md)将reply／push／writer队列拒绝汇入同一首因，Allowance一次Weak绑定／丢失后closed；保留frame-limit与资源拒绝区分，8KiB单行预留含LF。实际无push首帧时的2297253B frame-limit会发一次后EOF；旧请求ERROR、one-shot／CONTROL不扩大。全池／v2事件／credit／delta／Windows仍未完成；Rust共享池合同须串行执行。
+
+## v2 JSON结构预检（仍未接端点）
+
+`wire_json`／`wire_json_text`借用扫描完整payload，不构造DOM／Row／Run／解码字符串；`JsonDecoder`在JSON错误后释放两组装槽并封闭。独立`json_probe`默认逐次inspect合成输入，`--records`才验证真实24B信封／失败关闭；都无PTY／host I/O，不由prepare注册，不是已发布runtime。完整schema／typed容量和密集报价校准仍待完成，合同见[TERMINAL_TRANSPORT_JSON](../../../docs/TERMINAL_TRANSPORT_JSON.md)。
+
+```sh
+rustc --edition 2021 --test tools/experiments/psmux-transport-v2/json_tests.rs -o /isolated/json-tests
+/isolated/json-tests --test-threads=1
+rustc --edition 2021 tools/experiments/psmux-transport-v2/json_probe.rs -o /isolated/json-peer
+ASD_V2_JSON_BINARY=/isolated/json-peer go test ./internal/terminal/wirev2 -run '^TestJSON' -count=1 -v
+```
+
+test-only全局allocator统计要求串行；不是产品unsafe allocator或新依赖。来源／实际结果见[本轮报告](../../../docs/testing/results/2026-12-04-terminal-json-preflight.md)。

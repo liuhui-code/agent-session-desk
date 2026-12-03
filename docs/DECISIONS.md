@@ -223,3 +223,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097 A2选择短小有状态slot替代混装Option：正常画面latest合并，producer拒绝单向锁存；writer在记录边界优先有限写出再关闭该连接，取出不重新开放。保留原输入排空／native不确定边界、其他视图和原shell；不以该修补冒充可靠事件FIFO或v2端点。见[RED/GREEN](testing/results/2026-12-04-terminal-failure-slots.md)。
 
 2026-12-04 ADR-0097 [PERSISTENT终止协调](testing/results/2026-12-04-terminal-outcome-arbitration.md)：reply／push／writer队列拒绝使用同一首因slot，发布先于唤醒及通用资源标记；保留合法frame-limit原因和普通请求ERROR边界。Allowance只绑定一次Weak View，绑定丢失保持closed，避免旧capture重获权限；不改变单次native输入、updater或删除保护，不宣称v2／Windows完成。
+
+2026-12-04 ADR-0097 [JSON预检](TERMINAL_TRANSPORT_JSON.md)选择固定深度／字段span、canonical ASCII键和不成对代理项拒绝，先借用扫描与重对象白名单／报价，不先创建DOM。完整schema／绑定及实际typed容量仍需后续验证；密集模型提前触及保守报价已公开，校准前不推广v2。当前模块不注册到psmux或旧v1，不把语法过检当权限或Windows验收。

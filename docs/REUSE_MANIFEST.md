@@ -210,3 +210,5 @@ ADR-0097 `frame_json.rs`／`frame_text.rs`为ASD独立MIT适配器：调用固�
 ADR-0097 `view_slot.rs`为ASD独立MIT实现：一个共享记录槽及单向producer拒绝状态，复用现有有界SharedText／短写发送器；固定psmux注册／writer／reader胶合保存在累计MIT补丁，不迁入上游大文件或iTerm2代码、不改Cargo.lock。实际源132成员及回归范围见[拒绝槽证据](testing/results/2026-12-04-terminal-failure-slots.md)。
 
 ADR-0097 reply／push首因协调继续独立MIT实现；只用Rust标准库OnceLock／Weak及既有pool／slot，未引入上游实现或依赖升级。固定psmux连接胶合仍以原MIT累计patch复现，见[终止协调证据](testing/results/2026-12-04-terminal-outcome-arbitration.md)。
+
+ADR-0097 JSON guard／lexeme及stdio peer为ASD独立MIT实现，只借用固定Rust／Go标准库，未引入serde／其他parser依赖或复制IETF ABNF、iTerm2代码。RFC8259仅作互操作／限额依据；更严格的canonical键与结构报价为项目协议选择。来源、源hash及未注册runtime边界见[报告](testing/results/2026-12-04-terminal-json-preflight.md)。

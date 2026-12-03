@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的目标设计；阶段 A1 与 A2 回复／共享保留／typed及组合编码／PERSISTENT终止协调子系统隔离候选已实现，完整预算／协议／验收／发布未完成
+- 状态：已接受的目标设计；A1与A2局部子系统、B信封／JSON结构预检已有隔离候选，完整预算／schema／端点／协议／验收／发布未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -77,6 +77,8 @@ v2选择**长度前缀二进制信封＋UTF-8 JSON逻辑payload**，不引入压
 逻辑视图／checkpoint仍至多2 MiB（含其逻辑元数据），**分片不能绕过总限额**；图片、旧content、完整历史不进入此消息。单个控制消息至多8 KiB；text/paste及clipboard使用base64保持既有64 KiB解码预算，整个相应JSON至多96 KiB。不同类别分别限额。客户端只允许一份view组装与一份有界非view组装，小控制消息可独立完成；额外未完成message拒绝，不为任意ID建map。JSON最大深度16、schema字段白名单、行/每行run/总run分别受现有200/500/100,000防御上限及对象／字符串容量的预分配检查与保守内存收费，不能先把2MiB恶意小对象膨胀成无界结构再检查。已解码view保留量每View≤8MiB，现有尺寸/格宽/控制字符/link总预算继续验证。头布局、JSON schema／枚举集中写入协议规范和跨语言golden fixtures，不分散硬编码。
 
 producer先以有界encoder确认完整逻辑长度／必需元数据可表达，才发送其begin／首片；超限发送独立可靠错误，不截断字段或伪造结束。客户端全部收到、验证JSON／UTF8／行格／链接预算／身份后才原子发布，半帧不授予权限。任意损坏、非法长度、错epoch、越界offset、未知必需kind立即结束该View输入；原shell不因此退出。旧v1仍按2 MiB含LF／CRLF／完整记录合同处理。
+
+[结构预检候选](../TERMINAL_TRANSPORT_JSON.md)细化：字段名非空、小写ASCII字母／数字／下划线、≤64B，每对象≤64字段，转义／大小写别名及重复键拒绝，以固定span而非动态map检查；UTF8及代理项成对策略避免跨语言含糊。保留rows_v2／changes／runs集合名与200／500／100,000上限，Row／Run字段先白名单。8MiB采用预先累计的保守结构报价，完整typed schema／实际容量租约仍须实现；一个编码未超限的密集模型已触及报价，必须结合typed容量校准后才能推广，不将报价当实测堆内存。JSON失败清两组装槽并封闭decoder；成功不赋予输入／ACK权限，不应用于旧v1或公布未实现能力。实现／RED和交叉验证见[本地报告](../testing/results/2026-12-04-terminal-json-preflight.md)。
 
 ## 4. 三种逻辑通道与单次输入
 

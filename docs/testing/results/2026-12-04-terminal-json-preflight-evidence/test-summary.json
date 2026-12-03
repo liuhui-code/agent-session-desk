@@ -1,0 +1,76 @@
+{
+  "go-depth-red.jsonl": {
+    "process_exit": 1,
+    "test_actions_including_subtests": {
+      "fail": 1
+    },
+    "failed_tests": [
+      "TestJSONPreflightRejectsValidButOverdeepJSON"
+    ],
+    "skipped_tests": []
+  },
+  "go-depth-green.jsonl": {
+    "process_exit": 0,
+    "test_actions_including_subtests": {
+      "pass": 1
+    },
+    "failed_tests": [],
+    "skipped_tests": []
+  },
+  "go-rust-matrix.jsonl": {
+    "process_exit": 1,
+    "test_actions_including_subtests": {
+      "pass": 45,
+      "fail": 2
+    },
+    "failed_tests": [
+      "TestJSONGoRustGoldenMatrix/bad-hex",
+      "TestJSONGoRustGoldenMatrix"
+    ],
+    "skipped_tests": []
+  },
+  "go-json-final.jsonl": {
+    "process_exit": 0,
+    "test_actions_including_subtests": {
+      "pass": 97
+    },
+    "failed_tests": [],
+    "skipped_tests": []
+  },
+  "go-all.jsonl": {
+    "process_exit": 0,
+    "test_actions_including_subtests": {
+      "pass": 2446,
+      "skip": 2
+    },
+    "failed_tests": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "go-race.jsonl": {
+    "process_exit": 0,
+    "test_actions_including_subtests": {
+      "pass": 2446,
+      "skip": 2
+    },
+    "failed_tests": [],
+    "skipped_tests": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "scope": {
+    "rust_contracts_pass": 11,
+    "rust_cross_build_exit": 0,
+    "go_windows_app_and_test_cross_build_exit": 0,
+    "fuzz_seconds": 2,
+    "fuzz_executions": 120427,
+    "new_app_dependency": false,
+    "psmux_json_modules_registered": false,
+    "native_windows_executed": false,
+    "complete_schema_and_typed_budget_proven": false,
+    "goal_complete": false
+  }
+}
