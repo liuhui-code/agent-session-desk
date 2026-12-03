@@ -1,0 +1,34 @@
+{
+  "base_commit": "077237a8cfa65cf70505272a7218878864a921a5",
+  "status": "design/document checks only; product behavior and protocol unimplemented",
+  "local_links": "valid",
+  "product_tests_executed": 0,
+  "native_windows_executed": false,
+  "product_code_changed": false,
+  "arithmetic": {
+    "header_bytes": 24,
+    "max_record_bytes": 65536,
+    "max_fragment_payload_bytes": 65512,
+    "max_view_logical_bytes": 2097152,
+    "max_view_fragments": 33,
+    "physical_header_overhead_at_max_view": 792,
+    "max_text_base64_bytes": 87384,
+    "remaining_json_metadata_budget": 10920
+  },
+  "files": {
+    "docs/adr/0097-bounded-terminal-transport-and-independent-health.md": "a76f7d04fbd8c3ef676613ccc0c0d6f23fbea050290358207784962d59e30fc1",
+    "docs/testing/results/2026-12-03-terminal-transport-design.md": "321d4d269887763765f93c32dcabb85457136df9d3492aea1c62ea6c56a60eb6",
+    "docs/adr/README.md": "4a28ed8d07ef63c46e9febbaf9ad5d4dd9c75d5d0da5f2f801787fd2025f755c",
+    "docs/adr/0095-negotiated-compact-terminal-views.md": "71715f1c87ef711760249ac190d444a62b24311b834ffef5f826870ef5d33083",
+    "docs/adr/0089-bounded-attention-freshness-and-stream-health.md": "68dc8ff4ce04cd8f2dad3f2fac91fb1f2bbdabd3ab18a5373546eefe03de1cf4",
+    "docs/adr/0018-native-copy-search-and-host-clipboard.md": "85c40e1ab552b03e1bb3bb3b514d6f311a425e031d7869815a6c3e5d7f368a6e",
+    "docs/DECISIONS.md": "a48d59585cbe723bbe92e1ddb4096ba21eef89d8c7fca82393e6aa6bf9afc700",
+    "docs/FEATURE_LEDGER.md": "9812732514caa57cca6d314991777c91e3ee05e0d8007038eb903624ff233658",
+    "docs/testing/DEFERRED_STABILITY.md": "d8e680723c0bd819f1762be3290bfa3343617eda334e39eb9e3fe2413a5943c5",
+    "docs/testing/COVERAGE.md": "5fcd4575089ec5db9b2e590b1a6af43ed72fde85014946269d3ca0b510c58421"
+  },
+  "source_limits": "Production source size: all files <= 500 lines",
+  "initial_generated_check": "stale COVERAGE after adding ADR-0097; rendered per repository workflow",
+  "final_catalog_check": "{\"cases\": 339, \"suites\": 5, \"spec_state\": {\"needs_decision\": 122, \"ready\": 217}, \"feature_design_coverage\": 20, \"requirement_design_coverage\": 14, \"product_tests_executed_by_this_tool\": 0}\nCatalog validation only; no product or Windows tests were executed.",
+  "catalog_cases_changed": false
+}

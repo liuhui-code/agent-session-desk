@@ -54,3 +54,5 @@ STAB-001～005 保持部分验证状态：40 次 A/B 快捷键切换、分组、
 2026-12-03 STAB-018 研究补记：[iTerm2／原生 tmux 对照](results/2026-12-03-iterm-stream-and-tmux-comparison.md)固定来源、区分本地 PTY／增量控制输出和独立历史恢复，官方相似冻结／暂停案例不等于 ASD 同因。紧凑视图协商仍是提议，现有 psmux raw control 的环覆盖／有损转换／pause 判定也须验证后才能作为替换；本轮无产品修改或 Windows 实机，纯闲置现场不关闭，updater STAB-017 保持分开。
 
 2026-12-03 STAB-018 实施补记：[ADR-0095](../adr/0095-negotiated-compact-terminal-views.md)及[紧凑视图验证](results/2026-12-03-negotiated-compact-views.md)闭合已证实的大复制帧冗余路径：同条件实际 2,238,384→24,197 字节；保留真实超限拒绝／LF／身份校验。仅有界结构诊断，不采正文。Windows 从未进 Agent 的纯闲置现场仍未复现，不能将 copy 修复写作现场根因已解决；STAB-017 updater 工作保持独立。新 runtime 原生、整包、Windows Terminal 和资源门禁待验，未部署／推送／发布。
+
+2026-12-03 STAB-014/018/020 设计补记：[ADR-0097](../adr/0097-bounded-terminal-transport-and-independent-health.md)已确定分阶段完整方案及预算、期限、恢复、兼容与Windows验收，尚未实施；[设计核查](results/2026-12-03-terminal-transport-design.md)仅检查文档／状态合同。三项仍开放，不用接受设计代替修复或现场证据；updater与删除修复保持。

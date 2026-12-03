@@ -28,3 +28,5 @@
 实际双客户端共享选区，另一客户端 Escape 可退出该 pane 的复制；这与后端原生 mode 合同一致，不宣称每 View 独立。发现一次性 clipboard 与超限错误记录使用可替换槽，前者可丢失，response＋push 还会重复投递；Go 的独立 clipboard 通道只保护解码后的屏幕合并。上述可靠事件／副作用归属是待修缺陷，不以本 ADR 原有“最新画面”原则为其背书。
 
 191×69 冻结复制、可见行未变时约3秒仍传6.09 MB；500×200 单行更新约5.6 MB/s，为可见 dirty 分层及行增量＋checkpoint 的后续试验提供依据。先补可靠事件、预算与公平性，再用同条件CPU／内存／用户反馈决定演进；本轮只审查，未接受新的增量协议、提高限额或改变 runtime。Windows 纯闲置与新 runtime 原生门禁保持开放。
+
+随后用户授权确定完整方案：[ADR-0097](0097-bounded-terminal-transport-and-independent-health.md)接受分阶段新v2设计，可靠事件独立、消费额度及行delta＋checkpoint；本ADR仍是legacy/compact-v1兼容合同。新设计未实现／发布，不能将其保证套到旧runtime或本ADR的全量帧，STAB-018仍开放。

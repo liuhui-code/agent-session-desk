@@ -205,3 +205,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-03 用户授权短期落地：接受 [ADR-0095](adr/0095-negotiated-compact-terminal-views.md)，独立能力查询＋首帧／推送前确认按连接 compact-view，生成端不构造未消费的 legacy content；旧协议、身份与 2 MiB 保持。未接受 raw control 增量替换或宣称 STAB-018 Windows 纯闲置已修；updater 及原安装保护不变。
 
 2026-12-03：[ADR-0096](adr/0096-deletion-revokes-workbench-references.md)补齐删除全链路的明确撤销与迟到回执屏障，保持 ADR-0079 历史保留和停止语义；SQLite v12、updater 与紧凑帧协议不变。
+
+2026-12-03 用户授权确定完整传输方案：[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)接受后端唯一VT/history权威、协商v2的单连接有界逻辑通道、独立可靠事件、行delta＋checkpoint、消费credit、分阶段期限和transport/画面/metadata/Agent状态分层。先做兼容成本与诊断、再v2稳定基础和行delta，Windows全包／长时闲置／资源门禁独立；不是已经实施或现场timeout修复。旧runtime、updater与删除撤销保护保持，不部署／推送／发布。

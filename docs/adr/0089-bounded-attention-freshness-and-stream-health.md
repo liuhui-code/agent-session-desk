@@ -47,3 +47,5 @@ iTerm2 `c9b64756bb9968d2e6404961153e9f26634c8c70` 分开处理输出活动、she
 现有 psmux 的 host_progress 没有完整来源事件时间／任务语义，OSC 7501／21337 未进入当前传输；本轮不添加未被使用的字段、不回复未支持能力探测。后续应在实际后端边界补有界、带身份／序号的原生状态，再将可观察证据接到独立任务状态；不能从重绘／画面 hash／命令标签伪造。本次不承诺识别所有自定义 Agent 的内部工作或表单。
 
 RED→GREEN、同 Run／迟到／长期失败／资源基准与 Windows 待验见[实际报告](../testing/results/2026-12-02-observation-status.md)。不连接日常 Windows、不部署／推送／发布；实体行为与资源验收保持开放。
+
+2026-12-03：用户授权的[ADR-0097目标设计](0097-bounded-terminal-transport-and-independent-health.md)将进一步区分transport健康、画面同步与metadata鲜度，规定仅实际连接失败用LINK、观察不可用／恢复用SYNC。它尚未实施；当前本ADR的15秒、权限、待办与现有投影仍是运行行为，不将新设计写成已修复FREE→LINK。

@@ -1,0 +1,220 @@
+# ADR-0097：有界终端传输、行增量与独立健康状态
+
+- 日期：2026-12-03
+- 状态：已接受的目标设计；尚未实现／验收／发布
+- 用户授权：依据 ADR 与业界方案确定完整传输稳定性方案；本轮只形成设计，不改产品行为或用户环境
+- 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
+- 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
+- 部分替代：新协商协议的画面／事件合同替代 [0095](0095-negotiated-compact-terminal-views.md) 的单类全量推送；新状态投影替代 [0089](0089-bounded-attention-freshness-and-stream-health.md) 中“观察不可用就 LINK”；新事件投递替代 [0018](0018-native-copy-search-and-host-clipboard.md) 的 root clipboard 字段。旧协议及其已发布行为保留
+- 不改变：psmux 的终端进程所有权、Session/Run 区分、删除撤销 [0096](0096-deletion-revokes-workbench-references.md)、原键位／输入单次投递、updater 安装／回退合同
+
+## 1. 问题、证据与非目标
+
+[077237a 审查](../testing/results/2026-12-03-copy-frame-forwarding-review.md)固定了 Go／psmux 与 iTerm2、tmux、WezTerm 来源及实际 probe：
+
+- compact-v1 从生成端去掉未消费的 legacy content，原191×69复制帧2,238,384→24,197 B，解决的是特定表示冗余。
+- 冻结复制、可见行不变，约3秒仍传6.09 MB；500×200单行更新约5.6 MB/s。Go读入／解码后才合并Screen；producer共享Arc仍有全长构建和发送格式化。
+- push最新槽有界，但其中clipboard和producer错误可被替换；一次yank在请求方出现两条clipboard记录。response通道没有字节预算，批量输入优先／NC可缓解，未证明无限增长已发生。
+- 当前FREE是“没有待提醒事项”，LINK可来自原流失败，也可来自观察超过15秒未更新；均不等同Agent状态。没有把Windows纯闲置timeout／freeze复现闭合。
+
+传输稳定性先于新功能。目标是可归因的失败、有界内存与延迟、准确的状态，以及恢复时不丢身份、不重放输入。**不承诺从PTY普遍识别Agent内部idle/running/waiting，不把静默当阻塞，不宣称本ADR已经修复现场。** 不替换VT引擎、不另存全终端历史、不增加每Session驻留进程、不更改宿主设置。原生tmux后端暂保留既有适配，不能因Windows新协议而宣告它具备相同能力。
+
+## 2. 采用的总体方案
+
+后端继续是唯一VT解析／历史／实际终端模式权威。ASD只保留当前视图、有界末帧缓存与事件状态。**采用一条认证、按连接协商的有界多路复用连接：控制／输入回执、可靠事件、可替换视图三种逻辑通道；目标视图协议为完整checkpoint＋按可见行替换的delta。** 不新增第二条裸输入／中断旁路。
+
+```mermaid
+flowchart LR
+  H[宿主实际输入] --> B[焦点 / 绑定 / 输入策略]
+  B --> Q[有界输入FIFO]
+  Q --> T[已认证连接与调度]
+  T --> P[后端实际模式编码 / 原pane写入]
+  P --> V[唯一VT与历史权威]
+  V --> C[一致视图捕获 / 可见dirty]
+  C --> T
+  T --> D[有界组装 / 校验 / delta应用]
+  D --> U[最新完整Screen / TUI绘制]
+  T --> E[独立事件 / 回执 / 健康监督]
+  E --> A[观察鲜度 / 待办 / 桌宠投影]
+```
+
+新传输简称 `asd-transport-v2`，这是**待实现的本项目协议名**，不是上游既有能力。先实现事件＋有界checkpoint，再接行delta；只有双方真实实现并通过门禁的feature才公布。旧legacy／compact-v1保持原线格式和能力限制，不借新设计悄悄改旧连接。
+
+## 3. 身份、协商与记录边界
+
+### 3.1 建连必须先于输入和推送
+
+1. Manager沿既有作用域／持久删除标记／Run和实际pane校验获得目标。backend绑定只映射经验证的原目标；客户端自报ASD Session/Run字符串不能代替后端身份验证，也不能赋予新Run身份。
+2. 在独立短认证连接查询 `ASD-TRANSPORT-CAPABILITIES ; display-message -p ASD-TRANSPORT-UNSUPPORTED`。新后端整条识别且只读回应 `ASD-TRANSPORT-CAPABILITIES 2 2097152 65536 <features>`（LF结尾、整条≤512 B）；features是规范顺序的逗号分隔白名单，基础集为`bounded-control-v1,checkpoint-v1,event-v1,health-v1`，可另声明`input-receipt-v1,line-delta-v1`。新后端继续回应ADR-0095原capability。**仅精确 `ERROR: unknown command: ASD-TRANSPORT-CAPABILITIES` 允许再查询compact-v1，仍不支持才legacy；超时／畸形／鉴权失败终止，不向下猜。** 查询与固定旧源明确拒绝的实际fixture须在阶段B先RED/GREEN，未通过不发布能力。
+3. 实际连接AUTH后发 `PERSISTENT ASD-TRANSPORT-2`，收到精确 `ASD-TRANSPORT 2 2097152 65536`＋LF，才切换记录解码器，发送binary控制bind请求，含所选features／原目标／尺寸；server再次验证feature子集。不能把新记录喂给旧Scanner。绑定回执给出后端实例epoch、pane生存期epoch和随机connection/binding ID，客户端本地另绑定Session/Run、workspace generation与删除代次。
+4. 新协议首个完整checkpoint校验完成前不开放输入；旧尺寸首帧不能抢先建立交互权限。不存在“收到任意推送就算ready”。新建Run、换pane、换backend实例均要求新绑定；重用pane数字或Session名称不延续旧权限。
+
+### 3.2 有界物理记录与逻辑消息
+
+v2选择**长度前缀二进制信封＋UTF-8 JSON逻辑payload**，不引入压缩／新依赖。固定24 B头按序为`u32 record_bytes, u8 version=2, u8 kind, u16 flags, u64 message_id, u32 offset, u32 logical_bytes`；多字节整数大端，record_bytes含整个头。kind为1控制、2有序输入/修改、3可靠事件、4视图；flags只允许first/last两位。新message ID在该方向单调增长，同一message后续片段复用ID；尚未完成的消息只占下述固定槽，不能为任意旧ID分配状态。
+
+长度先校验再分配；每个物理记录总长大于24 B且至多64 KiB（含信封），payload不得为空。片段偏移严格连续并前进、总长一致，first须offset=0，last须恰好抵达总长。控制消息可以在视图片段之间发送；不得在一条物理记录中途插字节。小控制消息不分片。每个绑定后的逻辑payload带schema版本与binding ID，checkpoint/delta另带view epoch/seq；只有bind前的有限握手类型可不带binding ID。
+
+逻辑视图／checkpoint仍至多2 MiB（含其逻辑元数据），**分片不能绕过总限额**；图片、旧content、完整历史不进入此消息。单个控制消息至多8 KiB；text/paste及clipboard使用base64保持既有64 KiB解码预算，整个相应JSON至多96 KiB。不同类别分别限额。客户端只允许一份view组装与一份有界非view组装，小控制消息可独立完成；额外未完成message拒绝，不为任意ID建map。JSON最大深度16、schema字段白名单、行/每行run/总run分别受现有200/500/100,000防御上限及对象／字符串容量的预分配检查与保守内存收费，不能先把2MiB恶意小对象膨胀成无界结构再检查。已解码view保留量每View≤8MiB，现有尺寸/格宽/控制字符/link总预算继续验证。头布局、JSON schema／枚举集中写入协议规范和跨语言golden fixtures，不分散硬编码。
+
+producer先以有界encoder确认完整逻辑长度／必需元数据可表达，才发送其begin／首片；超限发送独立可靠错误，不截断字段或伪造结束。客户端全部收到、验证JSON／UTF8／行格／链接预算／身份后才原子发布，半帧不授予权限。任意损坏、非法长度、错epoch、越界offset、未知必需kind立即结束该View输入；原shell不因此退出。旧v1仍按2 MiB含LF／CRLF／完整记录合同处理。
+
+## 4. 三种逻辑通道与单次输入
+
+| 类别 | 内容与顺序 | 满载／失败规则 |
+| --- | --- | --- |
+| 控制与输入 | bind、size、copy/scroll/search等语义命令、normalized key/text/paste、request result、ping/pong、credit、view ACK/resync | 输入保留FIFO和原目标；read/refresh可合并。先获得接收额度再入队，额度不足明确拒绝／等待，不丢已接受输入、不转给其他pane |
+| 可靠事件 | clipboard intent、协议拒绝、连接结束原因；未来其他副作用须逐项注册 | 独立有界FIFO／event sequence，不进入可替换画面槽；不得用丢最旧事件腾位。容量不足停止该消费者的新工作并明确失败／不确定；不能堵住server主循环或其他client |
+| 视图 | 完整checkpoint、行delta、cursor/mode/copy装饰、metadata revision | producer只保留一个待构建的最新状态；每View一份在途更新。未发送的完整候选可替换；已发送片段及依赖基线的delta不可随意丢弃 |
+
+输入沿ADR-0088语义链：宿主真实可见事件→应用消费→当前endpoint策略→FIFO→后端当前真实终端模式→原pane，**只执行一次**。继续保留Shift+Tab、普通Tab/Enter、Ctrl+V粘贴和管理／复制边界；不因换协议启用未支持的Win32记录、key-up、Kitty或CSI-u，不新增Ctrl+C广播／控制事件绕过。所有seq/message ID计数溢出都停止该binding，不能回绕复用旧权限。
+
+每连接输入序号严格递增，后端只接受expected next；重复序号不得再次写PTY或Win32路径。前端不自动重试输入，重复保护不代表提供跨连接恢复队列。回执必须区分`received`与有实际底层写入证据的`input_written`，均不代表Agent已接收／执行／完成；发生部分写、超时、回执缺失或断连保留`uncertain`。不能把server handler入队当写入完成；不能观察native写入结果的分支不得公布强回执能力。
+
+同一连接的尺寸、输入、copy、pointer按受控命令序号执行；更新画面可等输入batch后取最新状态，但不得重排会改变语义的输入／按下松开。响应以request ID关联，不为每个refresh再复制一份整屏；refresh回控制结果和对应view revision，视图只走视图通道。断连后不在新binding重发输入；原生写入若无法取消，记录可能迟到完成，不起第二个writer／不杀shell“补偿”。
+
+### 4.1 剪贴板与其他副作用
+
+显式yank／鼠标释放复制带origin binding、input/request ID、pane epoch和单调event ID。只投递原发起者一次；客户端在校验、进入有界自身队列后ACK接管，再按既有串行host clipboard写入器执行。同一ID的重复只重复回执，不重复host请求；高水位／有限窗口去重，不保留无限ID集合。ACK只说明事件被接管；`request_sent`也不证明Windows剪贴板接受，不能报全局exactly-once。
+
+ASD v2发起的复制选择客户端为副作用执行者，后端不再为**同一ASD操作**额外写Win32剪贴板；旧原生client按其原策略执行。程序OSC52与用户yank分别标source/audience，继续受原已允许的clipboard策略及客户端订阅范围限制，绝不因标题／输出文本而猜来源；允许的程序广播必须明确标广播，各client去重，不伪装为用户复制。源event ID与每连接连续delivery sequence分开，未订阅别人的事件不能制造本连接缺口；事件FIFO的头消息分片完成前不插入第二个事件消息。新旧client混用的全局OS剪贴板重复调用不作跨版本一次性保证，单列兼容门槛。
+
+payload边界仍为64 KiB、UTF8、无NUL；无原始OSC8/OSC52穿透、剪贴板查询、用户输入／payload持久化或自动应答权限。事件仅在活binding内可靠交接，不承诺崩溃后恰好一次；关闭／换Run／删除时未确认副作用不重放。旧协议的事件混装缺口必须在诊断中可见，不能对fallback声称v2保证。
+
+## 5. 一致视图、行增量与缺口恢复
+
+### 5.1 先减少无变化工作
+
+后端将live parser变化、当前可见行、cursor／mode、copy装饰、metadata分开修订。复制冻结时，live PTY输出不自动将冻结rows判dirty；clock/status等metadata不要求重新扫描全部格。初次／resize／复制页变化仍完整校验对应坐标。不得用不可靠整行宽度猜wrap，不去掉OSC8目标、复制装饰或真实模式换性能。
+
+在后端主循环／parser临界区取得一致、不可变、带revision的视图描述，编码和socket I/O在锁外。一个backend最多一个有界view编码worker；等待期间只保留最新构建请求，不每帧起goroutine/thread。源状态必须在同一一致捕获中确定，不能分别读取行和新光标后拼成从未存在的画面。native输入可能阻塞时复用或设一个固定串行input执行器，原生API不可取消的限制明确记录；不可用每键新线程逃避阻塞。
+
+### 5.2 行delta合同
+
+- 每View有`view_epoch`、`view_seq`与已确认`base_seq`。checkpoint给出完整尺寸、全部可见行及cursor/mode/copy/metadata revision；delta按物理行号**完整替换受影响行**，同时携带本次变更的其他组件，先不做逐cell编辑脚本或滚动算法。
+- 发送端只对**已ACK的基线**构造下一份delta；至多一份在途view更新。ACK指接收端完成组装、校验并应用到其传输层完整Screen，不代表TUI已绘制／宿主已显示。UI仍只拿最新完整Screen，因此可丢旧显示帧，内部delta链不得丢。
+- 等ACK时pane可继续输出，只记录最新候选revision／dirty行集合，不堆积delta链；不能为没看到的中间revision无限扫描／编码。相同cursor/mode/row/metadata不发空视图，health由独立消息维持。
+- delta过大／比完整checkpoint更贵时，在同一合法epoch选择完整checkpoint；完整消息仍须过2MiB预算。普通live grid自动滚动可替换全部受影响物理行，首版不虚构可靠scroll操作；主动复制历史翻页的原点变化才按下条建立新epoch。大范围变化不承诺同单行覆盖一样的流量收益。
+- 客户端先检查binding、view epoch、base_seq、尺寸、行号、预算；通过后原子应用。重复seq不重复应用；旧seq丢弃并只回已有ACK，base缺口拒绝delta并发一次resync，期间不拿半更新画面做鼠标命中／链接打开。
+- attach、新binding、resize／zoom、alternate screen切换、显示live与冻结copy的转换、页原点变化采用新view epoch＋checkpoint，第一版不试图跨这些边界做delta。后台同pane多个View各有自己的同步基线，但**native copy/scroll/search仍按pane共享**；同步独立不等于浏览状态独立。
+- 正常基线缺口只在同一有效连接内申请checkpoint，至多一个resync在途；reset/abort必须显式记录，不能悄悄混用新旧片段。身份错／损坏／超限是硬失败，不能用无限resync吞错。两次恢复仍不能建立合法基线就失败只读，等待用户显式重连原目标。
+
+历史继续按既有后端复制视口访问；已有有界范围读取保持其权限／范围限制。不新增全历史订阅、重复本地VT parser或聊天历史存储。将来每View独立历史浏览需要另一个ADR，不能以本协议的view ID作为已实现依据。
+
+## 6. 反压、预算与调度
+
+预算是本项目首个候选的**设计上限／验收目标，不是上游默认值，也不是已经测得的保证**。实现集中在单一policy模块，文档／Go／Rust golden tests对齐；调整必须有同负载证据和ADR变更，不能为使测试变绿临时抬限。
+
+| 对象 | 设计预算及耗尽动作 |
+| --- | --- |
+| view | 一个编码中／在途消息＋一个可替换待构建描述；单逻辑编码≤2 MiB；客户端一份完整Screen＋一份有界组装／变更集。旧UI末帧缓存沿现有四份／512 KiB合计，不扩成每Tab历史 |
+| 输入 | 沿既有FIFO及松开保留槽；native payload≤64 KiB；v2接收额度最多32个未完成request且编码合计≤256 KiB，其中2项／8KiB保留给已接受手势的release/cancel，普通输入不得耗尽。只有接受额度内的工作可称queued；额度不足不接管文本、不虚报input_written |
+| 可靠事件 | 每连接至多64条且编码合计≤256 KiB；clipboard每项解码≤64 KiB。已发送未ACK同样计费，预留一条≤8 KiB终止原因／健康控制记录，不能用错误事件递归填队列 |
+| 回复／控制 | 独立有界，合计≤64条／256 KiB，命令结果≤8 KiB；refresh／credit／ACK同类可合并；不把有副作用的命令结果当snapshot替换。单连接ping最多一个在途 |
+| 总池 | 每产品专用backend的额外发送buffer／view保留对象按实际容量记账，上限32 MiB，常驻View client至多4个（新旧合计，不是Session数）；one-shot查询共享最多4个未完成请求额度并计入同池。共享row只计一次，原VT/history不冒充传输额外内存但资源测量仍计入；触顶先停止view生产、拒新订阅，不能阻塞其他pane的PTY读取或无界攒控制回复；仍无法保住可靠队列时只失败该client |
+| 线程／任务 | 每活动View一个连接／现有读写循环，监督任务固定且可取消；每backend编码worker≤1、native输入执行器≤1。没有每帧/每键任务、每Tab常驻连接或新进程 |
+
+发送端维护控制、事件和view的字节额度，不在业务锁内等待socket。writer以物理片段为调度边界：有数据时一轮最多8条小控制结果、8条可靠事件片段、1条view片段，或先到2ms调度工作预算即让步；未发送完的逻辑消息保留有界游标，下一轮继续。终止错误可优先但不能无限制造；输入顺序和event序号不可改变。该2ms不是抢占阻塞OS write的保证。
+
+view credit在接收端完整应用并ACK后归还；不是“TCP收到了就算消费”。可靠事件和命令有各自credit／回执，不能借view满载占用其全部额度。背压只暂停该View的构建／发布，不让一个慢UI停止原PTY parser、Agent或其他client。源PTY真实字节不能丢，现有psmux raw ring／有损UTF8控制输出**不能直接成为增量来源**。
+
+事件`received` ACK只把payload所有权交给客户端，不自动释放端到端credit；它继续占用客户端有界pending槽，直到host请求已发送／明确失败／已取消才归还额度（仍非OS接受证明）。输入`received`也不释放未完成request额度，须到实际写结果或明确终结。接管回执与消费额度分开，防止server不断补发把慢UI的队列撑大；credit更新本身可合并并预留控制槽，不能与队列满互相等待造成死锁。
+
+单连接TCP仍有内核及单条write的队头阻塞；小片段／公平调度只缩短可调度部分，不假称消除了慢宿主／网络阻塞。若Windows证据表明限制片段后控制消息仍被同连接显著拖住，再评估独立控制连接；本次先选资源较少、身份与顺序更清晰的单连接，不预建双通道或广播中断旁路。
+
+Go decoder先维护有界、不可变行引用的完整接收状态，变更仅复制必要的行/索引，避免每个delta再次深拷整屏；仍要计实际保留容量。ping/pong/credit和无可见变更ACK只更新传输统计，不逐条向Bubble Tea塞重绘消息；健康变化合并唤醒、可见Screen沿ADR-0084既有呈现预算采样。Model.Update不做同步网络/SQLite/整帧编码；实际显示变化必须使缓存失效。最终拖选、按下/松开/按键、mode与焦点变化不能按“无可见更新”丢弃。
+
+新runtime的legacy writer也计入发送池、限定排队请求；不能用未计费的旧response绕过预算。旧帧不强改compact／分片或截断，也不提高ASD legacy reader的2MiB限额；legacy帧需要的资源无法接纳时，先拒新订阅，对持续超额／慢legacy只结束该client并记录资源原因，不牵连原Run。旧native client不保证能理解v2错误类别，运行证据须标清这一兼容限制；不更改用户全局psmux设置。
+
+## 7. 期限、健康和FREE／LINK分层
+
+### 7.1 时钟与超时分类
+
+全部期限用单调时钟，成功重绘不刷新任何观测证据。连接至少分别记录：最后收字节／完整记录、最后应用view seq、最后control回应、最新输入阶段、最后真实metadata读取、UI接纳／写出时刻。不能互相替代。
+
+| 操作 | 候选期限／后果 |
+| --- | --- |
+| capability／AUTH／绑定 | 各最多3s且受调用总context约束；失败明确阶段，不attach/重放 |
+| 空闲、无未完成消息 | **没有屏幕静默read deadline**；NC、没输出、不眨光标都不构成故障 |
+| 已开始的物理记录读／写 | 自首字节开始计时，5s无实际字节进展，或单记录累计10s，分别报header/body/read/write/no-progress；与空闲区分 |
+| 逻辑view分片组装／发送 | 自首片起总计30s，上限与无进展预算同时生效；持续慢流到总限也明确失败，不无限等或只重置短timer |
+| 输入写入 | 沿3s上限和取消；含部分写／底层native无法证实的结果为uncertain，不重试。等待有界队列本身也受调用context约束，不能排队后永不开始 |
+| 正常控制结果／event接管ACK／view ACK | 请求／消息最后片完整写出后才开始5s回应预算，逾期进入对应consumer/control-stalled状态；排队／写消息仍受独立总预算。不能把普通画面没变化当ACK超时。不得盲目重发副作用 |
+| 探测 | 无control响应10s才调度一次轻量ping，完整写出后5s未回应先suspect；两次连续探测失败仍无有效control证据则该View只读、报probe-timeout。ping本身排队或写不出按相应阶段报错，不伪报pong超时；任意字节或旧view不算pong。与有界记录总限分别计原因 |
+
+探测由活动连接监督循环执行，不依赖Model.Update／每秒取整屏；正常消息已证明control活跃时抑制多余ping。忙于已接受native写入可报告busy及阶段，不能用busy无限延期；超过该操作总预算仍不确定失败。限额错误、EOF、中断／取消、连接重置、协议损坏、积压、header/body停流、probe未回分别分类，不再归为同一句timeout。
+
+### 7.2 四种证据分别维护
+
+| 证据 | 允许表达 | 禁止推断 |
+| --- | --- | --- |
+| 原进程／pane liveness | 已证实存活、已证实结束、未知 | view断线→Run退出 |
+| transport health | connecting、ready、suspect、resyncing、failed及原因 | 收到输出→Agent完成；metadata失败→socket失败 |
+| 画面新鲜度 | 完整基线、应用seq、同步落后／失效 | 无新画面→不新鲜；socket有字节→已绘制 |
+| metadata／attention与Agent工作证据 | ADR-0089真实读取时间／15s鲜度；可信事项与明确推断；活动仅是输出活动 | 静默→idle或waiting；FREE→已验证Agent空闲 |
+
+**LINK只用于已明确的当前目标传输失败／无法完成连接。** 仅metadata过期、UI暂时落后、可恢复resync或单次probe未回不再伪装LINK。新投影设计：有pending优先WAIT/WAIT?；无pending且正常观察FREE，短暂stale为FREE?；无可用观察／基线同步／suspect为SYNC；实际连接失败为LINK。SYNC只表达“正在同步或暂不能确认”，不是新任务状态。UI label／说明与样式必须走tokens，导航／批准权限仍按freshness＋目标重验，不能因显示FREE?放宽。
+
+状态说明保留最后成功时间、失败阶段及原因；FREE?/SYNC不隐藏刷新错误，不通过改名把冻结写成已修复。健康自身也必须老化，不能把最后一次pong无限视为当前ready。
+
+健康原因还须标明control、view或input delivery哪一段失效；control还能pong不保证原pane能输入。底层输入写入实际失败／不确定导致只读时保留其原因，不用pong把它刷回ready；单个合法不支持键／被拒绝命令则是request失败，不自动判整条流断开。
+
+桌宠自己的paint老化只能改变观察鲜度，不可合成transport failed。健康监督可报告网络／解码状态，不能把heartbeat当metadata读取或自动延长待办权限；Model.Update、renderer stdout、宿主显示分别诊断。若TUI输出write阻塞，本机健康证据可保持ready同时显示“UI落后”；不通过修改Windows Terminal设置掩盖。
+
+## 8. 恢复、代次与兼容边界
+
+- **正常无输出：**ready保持，不申请checkpoint／不重连。有效ping/pong只证实协议端点可响应。
+- **基线缺口／正常resize：**同连接一次有界resync，保留最后完整画面并标同步；几何／基线未验证时只读，完成合法checkpoint后恢复。已接受输入按原FIFO及身份完成／标不确定，不复制到新binding。鼠标手势、链接命中及表单推断暂停，不能在旧格上继续操作。
+- **硬流失败：**立即只读并按原身份保留最后观察；取消该连接待构建画面、未完成片段和旧回调权限。只允许用户显式重连原Session/Run，经Manager／后端活体／删除标记复核；不自动新建Run、重启shell、发送reset或重放输入／clipboard。重连是恢复入口，不是根因修复。
+- **切Tab/Run／关闭View／删除：**旧binding/generation所有异步结果失效；删除以ADR-0096明确标记优先，晚到checkpoint／ACK／待办都不能复活旧身份。其他View及其他pane不受牵连，队列与worker结束可独立验证。
+
+自愿切换／关闭先沿原输入排空屏障，或确认取消尚未写入的任务；硬失败无法证实取消／写入的已接受工作标uncertain，不能默默当作未发送或复制到新目标。跨worker取消不保证中止已进入的native调用，旧结果只能更新原操作的不确定证据，不得重新授权旧View。
+- **新旧组合：**v2前端＋旧compact backend回compact-v1；再旧才legacy。旧前端＋v2 backend依旧用原表示和共享copy语义。同pane不同表示各有一致的源revision，不能强制所有client升级；fallback明确不享有事件可靠／行delta合同。
+- **能力分阶段：**checkpoint/control/event基本v2先验收；`line-delta-v1`另协商且可禁用，新连接禁用后在v2内用checkpoint-only，不改变现有连接解码。只有已协商的普通delta缺口能走checkpoint恢复；畸形数据不能默默降级。不同协议均保留完整身份及2MiB逻辑预算。
+- **交付：**新psmux字节须新固定runtime profile／源码与许可，完整隔离便携包过原生门禁后推广。保留旧目录及正在承载的Run；不能仅更新Go exe声称新协议可用。updater跨runtime拒绝边界不变，不能就地覆盖活runtime或绕过回退摘要验证。无SQLite／TOML迁移需求。
+
+## 9. 分阶段实施与可复测门禁
+
+每阶段独立RED→GREEN、短模块≤500物理行、ADR/Feature Ledger/原始证据/本地提交；未通过不进入默认发布。下列为**待执行验收**，不是本轮新测试结果；保留现有339 catalog设计状态，实施时沿既有TC-TRM-013/021、TC-LIFE-007及有关输入／资源用例补充，不改旧ID或回填已执行。
+
+| 阶段 | 完成物 | 阶段通过条件 |
+| --- | --- | --- |
+| A：v1成本与可归因 | 分层结构诊断、可见dirty/metadata缓存、writer预算；仅兼容的v1优化 | 复用077237a窗口／样式／负载；正常静默、copy无变化、同pane双client、response/push、半帧分型均有对照；不声称v1具备独立可靠事件 |
+| B：v2基础稳定性 | 协议规范/golden、capability与binding、长度/分片、独立事件/回执、credit与公平性、健康投影 | Go＋实际Rust互通，unsupported四组合与混合client；事件slot覆盖/重复RED→GREEN；长度拒绝无大分配；慢流/停流/取消/队列满/ACK缺失/断连均单独分类；无副作用双发、输入重放或pending Run复活 |
+| C：行delta | checkpoint/base/ACK/epoch、有界dirty与接收层完整Screen | 同一受控输出并行checkpoint-only与delta逐次语义对照；Unicode/宽格/组合字/OSC8/copy/search/cursor/mode/resize/zoom/alternate-screen一致；丢/重复/旧代次delta→一次有界resync；引用窗口和内存可回收 |
+| D：Windows完整候选 | 固定psmux/ConPTY全包、真实普通shell与Agent及资源报告 | 默认shell自启动起无Agent、Agent退出回原shell分别验证；Windows Terminal／最右侧宿主滚动条、IME、输入框／复制、最小化恢复与慢宿主写出单列；8小时普通shell闲置0非预期断连、原身份保持且之后能输入；不操作用户日常安装 |
+
+性能预算：同机同负载至少5次，每组≥1000次可归因输入，报输入→Update、→本地表单View、→写出、Agent回显分开p50/p95/p99/max。正常sink的本地Update/表单响应目标p95≤50ms、p99≤100ms、max≤250ms；原100ms慢sink另列，不能把写出受限延迟混算成本地处理通过。Windows实体反馈需独立测量，不把软件write完成称已显示。
+
+流量目标：191×69冻结copy的rows与copy装饰不变时，无对应row payload／重复扫描编码，允许必要metadata/health小消息；500×200单行100Hz nominal负载相比077237a实测约5.6MB/s至少降低80%，并报告实际输出率。低流量必须伴随最终画面／最终拖选位置一致，不能靠掉帧、停读PTY或失去输入换结果。
+
+资源目标：复用1/5会话基线和500×200密集压力；正常5会话总额外常驻工作集目标≤8MiB、该视图压力峰值增量目标≤16MiB，分别核对Go与owned backend、OS socket/线程、分配和已记账容量；三者不是同一指标。持续输出30分钟后不得随帧数线性增长；关闭View／慢client退出后释放，原进程仍存活。若预算或收益不达标，阶段C不推广，保留已验收v2 checkpoint-only并优化；调整预算须另记证据，不以cross-build代替Windows计量。
+
+故障矩阵必须含：首帧抢跑、header半包／损坏length、声明/实际字节不符、跨片错offset、身体持续前进与停流、真实2MiB超限、慢reader、慢Go Next、慢TUI stdout分别对照；一个slow client／持续小reply不能饿死另一client或view；可靠事件去重、错误不被好帧覆盖、接管后host拒绝不重放；普通Tab/BackTab/Enter/IME/Ctrl+V与复制手势保持顺序；删除/切Run期间旧结果拒绝。原始诊断只保留结构，持续80%以上流量下降不能作为现场timeout根因证明。
+
+## 10. 诊断、取舍与代价
+
+默认仅每活动连接固定64条结构环＋聚合计数：版本/epoch、本地脱敏身份、阶段、kind、request/event/view序号、base/offset、声明／实收字节、队列项/字节/高水位、构建/合并/替换/ACK/恢复次数、阶段时间与关闭原因。无正文／链接／输入／clipboard／数据hash、密钥／端点／代理信息。显式诊断导出有大小上限，常态不写每帧磁盘日志；源/二进制/profile hash作构建证据，不作用户终端数据摘要。
+
+比较取舍：
+
+| 方案 | 决定及原因 |
+| --- | --- |
+| 增大2MiB／延长所有timeout／断线自动重连 | 不采用为根因方案；改变风险窗口而不解决重复构建、队列和事件丢失，也不能证明原shell状态 |
+| 只靠compact全量＋更慢刷新 | 保留兼容／回退；已证实重复成本，不能作为最终方案；不得让输入/事件跟随显示帧一起丢弃 |
+| 直接转psmux raw control/在Go重建VT | 不采用；已有ring覆盖／有损UTF8及双parser/双history代价。iTerm2本地PTY架构不是现有Go UI的廉价模块 |
+| 一开始逐cell delta／压缩／永久事件日志 | 暂不采用；行替换更易校验，正常快照足以checkpoint；压缩不解决可靠性且须另有解压预算，终端事件不升级为数据库事务 |
+| 默认两条输入／数据连接 | 暂不采用；先用一条连接的小片段/credit，保留TCP队头阻塞限制；有原生证据证明仍不能满足控制延迟时再分离，不做临时中断旁路 |
+| 本方案 | 可确定的有界可靠语义、一个VT权威、有限内存与按阶段交付；代价是新跨语言协议、有限基线/行引用、ACK/credit/状态机与完整Windows兼容测试 |
+
+## 11. 一手依据与许可证
+
+核查日2026-12-03。Context7用于官方索引；本次WezTerm索引返回main通用CLI而非固定mux实现，具体决定继续依据已归档固定源码。全部证据范围沿[审查报告及SHA清单](../testing/results/2026-12-03-copy-frame-review-evidence/README.md)，不把未运行源码写成平台验证。
+
+- **WezTerm `5046fc225992db6ba2ef8812743fadfdfe4b184a`（MIT）：**[sessionhandler PerPane/compute_changes](https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-mux-server-impl/src/sessionhandler.rs#L39)、[client dirty/stale/按需取行](https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-client/src/pane/renderable.rs#L304)、[独立clipboard PDU](https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-mux-server-impl/src/dispatch.rs#L128)。借鉴状态与按行同步；它的seqno不是本方案ACK合同，unbounded队列／按length直接分配不照搬。
+- **iTerm2 `c9b64756bb9968d2e6404961153e9f26634c8c70`（COPYING实际GPLv3）：**[ByteBudget](https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/Tasks/ByteBudget.swift)、[bootstrap/unpause历史与pending](https://github.com/gnachman/iTerm2/blob/c9b64756bb9968d2e6404961153e9f26634c8c70/sources/tmux/TmuxWindowOpener.m#L231)。借鉴消费字节预算、恢复先建一致状态；该budget `take`可暂越水位，不当本项目硬帽证明。web本轮ByteBudget页读取失败，依据沿此前已验证官方blob，不把该失败当新核验成功。
+- **tmux 3.3a `0b355ae8114511e1ff6359272b164f1cdf718e80`（各文件ISC风格）：**[control.c 水位/最旧block年龄/公平输出](https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/control.c#L433)、[官方control mode](https://github.com/tmux/tmux/wiki/Control-Mode)。借鉴每client反压、命令回复边界和pause后capture恢复；不照搬当前psmux同名但不同实现的pause。
+- **xterm.js `7f598a36753f4d950ee63dc91bd6a92290f7e037`（MIT）：**[WriteBuffer让步点](https://github.com/xtermjs/xterm.js/blob/7f598a36753f4d950ee63dc91bd6a92290f7e037/src/common/input/WriteBuffer.ts)、[官方flowcontrol](https://xtermjs.org/docs/guides/flowcontrol/)。借鉴消费回执／高低水位和有限时间片；不采纳丢超量PTY字节或照搬50MB安全帽。
+- **Bubble Tea v2.1.2／本项目：**固定主循环／renderer边界沿ADR-0084，网络优化不保证stdout/宿主渲染；ADR-0081/0088/0089/0094/0095/0096继续分别保护流错误、输入、观察、更新与删除。
+
+仅参考机制，独立实现；不复制iTerm2 GPL产品代码、切换依赖或改变许可证。本轮只有设计与文档核查，实际实现/回归/Windows门禁均待后续阶段完成。
