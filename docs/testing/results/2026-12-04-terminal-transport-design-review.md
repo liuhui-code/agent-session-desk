@@ -65,3 +65,17 @@
 本轮仅文档修改，产品／Windows执行测试0条；静态检查结果另录，不重跑全量Go，不连接Windows、不推送或发布。
 
 本轮实际检查：四份文档908个相对链接目标存在；`git diff --check`、`python3 -B tools/ci/check_source_limits.py`、`python3 -B tools/test_catalog.py check --generated`通过。目录仍339条、217 ready／122 needs_decision；长度检查覆盖当前工作区但不验证未提交候选行为。无产品／Windows执行或新性能测量。
+
+## 期限活性与方案最终约束（基线bd8695b）
+
+本次继续用户要求的方案确定，沿用ADR-0097，不另建平行协议。保留当前10份未提交Go／Rust／探针文件，本轮不修改或执行这些候选，不提升其完成度。已有完整设计继续适用：一个VT权威、协商单连接三类有界通道、可靠事件与输入单次投递、checkpoint及独立行delta、消费credit、公平调度、原身份恢复、状态分层、完整runtime兼容和Windows门禁。
+
+新增第7.4节收紧活性：固定监督不等待队列空、Main完成或Write返回；到期按原操作代次撤权，原writer独占记录边界及有限错误报告，未退出I/O仍计费。代码依据是已提交`bd8695b`的`transport_endpoint_runtime.rs:215–235`：`has_controls()`的continue先于ACK期限检查。这证明候选检查位置存在绕过路径，不能由此认定用户Windows闲置故障已经复现，也不能把工作区后续修补视为已验收。
+
+六类新增验收覆盖持续单个在途ping而不ACK、Main停滞、分片夹control、早到回应而原Write阻塞、完成／到期竞态、半记录／任务失败与清理。须分别测撤权时间、错误可见时间和真正回收时间；不把3s调用超时、pong成功或软件写出提升为native操作完成／宿主显示。第9节全部性能、资源、兼容、8小时Windows默认shell闲置与Agent退出对照仍保留。
+
+一手来源复核：Context7先解析xterm.js并查询`/websites/xtermjs`；[官方flowcontrol](https://xtermjs.org/docs/guides/flowcontrol/)说明消费回调及水位，[parser hooks](https://xtermjs.org/docs/guides/hooks/)进一步区分处理回调与屏幕更新。固定[WezTerm sessionhandler](https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-mux-server-impl/src/sessionhandler.rs)及[tmux control.c原始文件](https://raw.githubusercontent.com/tmux/tmux/0b355ae8114511e1ff6359272b164f1cdf718e80/control.c)可读取；tmux页面入口、iTerm2 ByteBudget原始入口本次读取失败，iTerm2继续沿已归档固定源码，不声称重新验证成功。上游来源／许可沿ADR第11节，不复制代码，本项目的具体期限与调度合同是独立决定。
+
+本轮仅修改设计与索引；不连接Windows、不触及用户安装／会话、不推送发布，不运行全量产品测试。文档及静态检查单列在后，不作为产品或Windows通过证据。
+
+本轮实际检查：四份文档923个相对链接目标均存在，`git diff --check`、源码500行检查与catalog `check --generated`通过；339条设计用例仍217 ready／122 needs_decision，产品及Windows执行0条。修改前后10份既有未提交文件的SHA256逐一相同，只用于源码保留核对，不对用户终端数据取摘要。
