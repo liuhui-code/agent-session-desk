@@ -1,5 +1,19 @@
 # 终端传输方案完整性复核
 
+## 本次定案：可靠消费与饱和时的控制进展（基线7cbfe0e）
+
+用户要求依据ADR和业界实践形成完备方案。本次沿用ADR-0097，补第6.1节，不创建竞争协议；现有14份未提交事件／Rust／Go测试候选原样保留，不修改、构建或将其作为通过证据。当前代码候选仍不等于完整base交付，Windows纯闲置根因继续开放。
+
+本次收紧的缺口是：只有“队列有上限”和“有health保留槽”还不能保证事件消费／view ACK可前进。目标控制owner明确为60个普通＋4个进展保留，仍守64项／256KiB；累计回执只确认连续前缀，received不退消费额度，原Write退出前不释放在途owner。内部优先调度必须与线上request ID顺序相容，用户有序操作不重排。新增饱和、乱序消费、早回执／慢Write、突发来源及快慢双client验收；没有将其标为已实现或已执行。
+
+总体决策不变：唯一VT权威；首屏前协商与真实身份绑定；输入／可靠事件／可替换视图分离；checkpoint后独立协商行delta；消费反压与固定调度；无屏幕静默期限、独立监督与首因；LINK与观察／呈现状态分开；只读保留原身份，不重放输入。完整运行时兼容与Windows 8小时门禁通过前不切默认入口。
+
+一手依据：本次按Context7先resolve再查询`/xtermjs/xterm.js`，结果为master索引，未升级固定来源。[官方flowcontrol](https://xtermjs.org/docs/guides/flowcontrol/)区分write入队与处理回调，并说明高低水位；本项目借鉴消费进展，不照搬暂停共享PTY或丢字节策略。固定[tmux control.c](https://raw.githubusercontent.com/tmux/tmux/0b355ae8114511e1ff6359272b164f1cdf718e80/control.c)确认每client／pane队列和输出顺序；固定[WezTerm sessionhandler](https://raw.githubusercontent.com/wezterm/wezterm/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-mux-server-impl/src/sessionhandler.rs)确认按pane追踪变化和dirty lines。这些是源码／文档证据，不是本项目Windows运行证据，也不意味着上游采用本项目的60＋4分区。iTerm2沿ADR第11节此前固定来源，本次不追加重新核验声明。不迁入上游代码或改变许可证。
+
+本轮只执行文档／仓库静态检查，产品及Windows执行0条，不连接Windows、不触及用户会话／安装、不推送或发布。检查结果见本节后续记录；本轮设计不增加现有候选的实现／验收完成度。
+
+实际检查：四份改动文档975个相对链接目标存在；`git diff --check`、`python3 -B tools/ci/check_source_limits.py`及`python3 -B tools/test_catalog.py check --generated`通过。目录保持339条设计用例（217 ready／122 needs_decision），产品／Windows执行0条；修改前后14份原有候选文件的源码SHA256逐一相同，仅核对保留状态，不对终端数据取摘要。
+
 2026-12-04，基线 `5a4d1a4`。用户要求依据ADR及业界实践确定完整方案；本轮只完善[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)，保留已有产品、updater及删除修复，不连接Windows、不操作用户安装／会话、不推送／发布。
 
 ## 复核结论

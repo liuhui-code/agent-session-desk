@@ -802,3 +802,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：[控制／view调度候选](testing/results/2026-12-04-terminal-control-view-scheduling.md)在真实认证连接异步等待Main，固定控制槽／按片轮转；Main900ms注入时pong先行，持续pong未掩盖未ACK5s失败。Go显式Probe只验控制关联，不是生产监督或Agent可用证明；缺binding结果先RED后拒绝。完整v2／Windows门禁与339设计执行状态不提升，不推送发布。
 
 2026-12-04 FL-007/015/018：[Go控制／view dispatcher候选](testing/results/2026-12-04-terminal-client-dispatcher.md)使Probe穿过实际Main等待与未完成view；10s真实idle不重新取屏，合成20s两次无回应分suspect／failed。回应／原Write／消费的额度与交付独立，早结果／完整view不能抹掉write期限；关闭丢弃半帧但保留原owner只读。完整v2／Windows现场／发布状态与339设计目录执行基线不提升。
+
+2026-12-04 FL-007/015/018：按用户要求定案[ADR-0097第6.1节](adr/0097-bounded-terminal-transport-and-independent-health.md)，控制owner守64项／256KiB且普通最多60项，为view进展、event接管／消费、health分别留槽；累计前缀、原Write退出与host消费分别判定，饱和也不重排用户操作。仅设计及静态核验，保留14份已有候选，不提升完整实现、339目录执行或Windows现场状态，见[本次复核](testing/results/2026-12-04-terminal-transport-design-review.md)。

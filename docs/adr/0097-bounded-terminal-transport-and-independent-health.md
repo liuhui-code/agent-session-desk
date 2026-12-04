@@ -269,6 +269,18 @@ A2兼容实现细化：共享画面／行cache／去重签名与回复使用共�
 
 [组合／metadata编码后续](../testing/results/2026-12-04-terminal-metadata-buffers.md)将可复用envelope和client-render-options JSON直接纳入共同池；转义字段借用流式写入，保持旧字节拼写。只用于`is_empty`判断的完整serialized cache移为来源布尔标记，不能当作v2 ACKed基线；原seen-full／version／dirty门槛保持。scratch只在活动View期间保留，无View下一tick归还，资源拒绝立即释放；不完整buffer不更新来源版本／不发布。UTF8分片桥接固定4B，非法／半字符不能完成为前缀，错误不带源值。源格式展开／windows、tree、bindings cache与overlay等仍须补计，完整A2不关闭。
 
+### 6.1 回执进展不能依赖业务队列腾空
+
+第6节的容量边界同时约束接收、执行、结果与回执，不只限制socket前的排队长度。实际实现必须闭合以下循环，否则即使内存有界，也可能因互相等待表现为timeout／freeze。以下是目标合同，不是当前事件候选已通过的声明。
+
+1. **控制owner分区。** 保持每连接64项／256KiB总限，普通请求最多60项；另各保留一项给view进展（ACK或有界resync）、event received、event consumed及health。普通请求不得借用四项保留容量；各槽的编码buffer／排队／写出和完成状态仍计费。终止原因沿已有独立预留，不再新增无界错误队列。第7.3节已提交候选的63＋1仅描述当时只读API，接通事件前须改为本合同并回归。
+2. **合并的是状态，不是操作。** 同binding内尚未开始写出的累计回执可更新到连续已完成前缀；不能越过未接管或未消费项，也不能改写已经开始发送的记录。view ACK只确认实际完整应用的基线；resync与ACK不互相冒充。source event ID和每连接delivery sequence分别维护，不拿其他订阅者的缺口判丢失。
+3. **接管、消费和实际写出三者分开。** received不归还端到端事件额度；consumed必须有本地明确终结证据。发送端还须等原Write返回才释放其在途owner。慢host占用有界pending，不能由reader自动代消费。累计回执无需再逐条等待“回执的回执”；非法回执仍由原连接终止规则处理。
+4. **优先调度不破坏请求顺序。** 内部回执／health可使用保留槽并按有限批次调度；线上的单调request ID按实际准入发送顺序确定，不能把已编号的后请求抢到前面触发control-order。已接管用户输入及有序resize／copy等操作继续原FIFO，不因priority重排或重发。
+5. **可靠来源先于可替换画面。** 程序OSC52在原live parser确认语义时取得有界事件owner，用户yank在原操作来源绑定身份；不能在latest screen槽之后补抓事件。订阅不授予host权限，执行前仍重验Session／Run／删除代次与策略；copy快照／旧历史不再触发来源。无法保留可靠事件时明确失败该binding，不能静默覆盖或停住共享PTY。
+
+阶段B新增同一连接的饱和验收：60个普通owner的结果暂不消费，同时完成view ACK、事件接管／消费及单个health往返；断言无第65项owner、总字节不越界、无请求倒序、无双发。分别注入早到回执但原Write未返回、消费乱序、事件突发、慢host与快慢双client；确认额度不提前归还、末项可达、慢者不拖住原pane与其他client。即使这些合成用例通过，也不替代Windows实体操作及第9节全部门禁。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

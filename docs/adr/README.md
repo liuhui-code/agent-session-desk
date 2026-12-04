@@ -165,6 +165,8 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 
 - [ADR-0097：有界终端传输、行增量与独立健康状态](0097-bounded-terminal-transport-and-independent-health.md) — 已接受目标设计；A1、A2局部子系统与B信封／JSON结构／Go typed view容量校准已有隔离候选；实际端点／其他schema／UI owner接入／事件／credit／delta未完成，Windows纯闲置根因未关闭。
 
+ADR-0097第6.1节补齐可靠消费与饱和控制进展：64项内预留view／event回执及health容量，累计前缀与原Write完成分别校验；仅方案定案，未将事件候选或Windows现场提升为通过。
+
   B后续[能力／绑定候选](../testing/results/2026-12-04-terminal-capability-binding.md)补严格feature与旧协议回退、小控制schema、首屏有效几何；实际v2服务／默认入口／输入事件credit仍未接通，不据本机contract／cross-build关闭Windows门槛。
 
   B后续[native运行身份](../testing/results/2026-12-04-terminal-runtime-identities.md)以OS随机实例／连接epoch与原writer生存期提供真实scope；仅原opt-in桥验证，不等于正式认证bind、输入／事件／credit、Windows或完整v2完成。
