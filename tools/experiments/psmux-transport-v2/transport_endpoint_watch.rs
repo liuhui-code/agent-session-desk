@@ -25,9 +25,24 @@ pub fn deadline(state: &State) -> Option<(Instant, &'static str)> {
             .map(|p| (p.until, "producer-timeout")),
         _ => None,
     };
+    let events = earlier(
+        state.event_until.map(|at| (at, "event-send-timeout")),
+        state
+            .events
+            .deadline()
+            .map(|at| (at, "event-receive-timeout")),
+    );
+    let subscription = state
+        .subscription
+        .as_ref()
+        .filter(|p| p.ready.is_none())
+        .map(|p| (p.until, "producer-timeout"));
     earlier(
-        state.view_until.map(|at| (at, "view-send-timeout")),
-        operation,
+        earlier(events, subscription),
+        earlier(
+            state.view_until.map(|at| (at, "view-send-timeout")),
+            operation,
+        ),
     )
 }
 pub fn run(shared: &Arc<Shared>, client: &Arc<Client>, tx: &mpsc::Sender<CtrlReq>) {
@@ -37,6 +52,9 @@ pub fn run(shared: &Arc<Shared>, client: &Arc<Client>, tx: &mpsc::Sender<CtrlReq
             // Cell metadata alone is not a completed handoff. Native result
             // errors and elapsed stages share the same first-cause arbiter.
             if let Some(p) = &mut state.pending {
+                p.poll()?;
+            }
+            if let Some(p) = &mut state.subscription {
                 p.poll()?;
             }
             let next = deadline(state);

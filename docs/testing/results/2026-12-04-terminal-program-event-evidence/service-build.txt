@@ -1,0 +1,113 @@
+warning: /private/tmp/asd-v2-events-20261204/service/psmux-alpha.1/Cargo.toml: file `/private/tmp/asd-v2-events-20261204/service/psmux-alpha.1/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `pmux`
+  * `bin` target `psmux`
+  * `bin` target `tmux`
+   Compiling psmux v3.4.0 (/private/tmp/asd-v2-events-20261204/service/psmux-alpha.1)
+   Compiling vt100-psmux v0.16.13 (/private/tmp/asd-v2-events-20261204/service/psmux-alpha.1/crates/vt100-psmux)
+   Compiling portable-pty-psmux v0.9.8 (/private/tmp/asd-v2-events-20261204/service/psmux-alpha.1/crates/portable-pty-psmux)
+warning: static `STD_PARK` is never used
+   --> crates/portable-pty-psmux/src/lib.rs:527:8
+    |
+527 | static STD_PARK: std::sync::Mutex<(usize, [usize; 3])> = std::sync::Mutex::new((0, [0; 3]));
+    |        ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a method
+   --> crates/vt100-psmux/src/parser.rs:108:5
+    |
+108 |     pub fn take_clipboard(&mut self) -> Option<(Vec<u8>, Vec<u8>)> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vt100-psmux/src/lib.rs:38:9
+    |
+ 38 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/vt100-psmux/src/parser.rs:111:5
+    |
+111 |     pub fn take_audible_bell(&mut self) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/vt100-psmux/src/parser.rs:114:5
+    |
+114 |     pub fn take_squelch_cleared(&mut self) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `portable-pty-psmux` (lib) generated 1 warning
+warning: `vt100-psmux` (lib) generated 3 warnings
+error[E0282]: type annotations needed for `Result<std::option::Option<Intent>, _>`
+   --> src/event_source.rs:122:13
+    |
+122 |         let result = (|| {
+    |             ^^^^^^
+...
+147 |                     Err(e) => Err(e.clone()),
+    |                                   - type must be known at this point
+    |
+help: consider giving `result` an explicit type, where the placeholders `_` are specified
+    |
+122 |         let result: Result<_, E> = (|| {
+    |                   ++++++++++++++
+
+warning: variable does not need to be mutable
+    --> src/config.rs:2415:17
+     |
+2415 |             let mut mods = key.1.difference(KeyModifiers::SHIFT);
+     |                 ----^^^^
+     |                 |
+     |                 help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `c`
+    --> src/config.rs:2414:23
+     |
+2414 |         KeyCode::Char(c) => {
+     |                       ^ help: if this is intentional, prefix it with an underscore: `_c`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `paste_suppress_until` is never read
+    --> src/client.rs:6795:37
+     |
+6795 | ...                   paste_suppress_until = Some(Instant::now() + Duration::from_millis(200));
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src/main.rs:2155:21
+     |
+2155 |                 let mut server_pid: Option<u32> = None;
+     |                     ----^^^^^^^^^^
+     |                     |
+     |                     help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/main.rs:6447:9
+     |
+6447 |     let mut eof_retries: u32 = 0;
+     |         ----^^^^^^^^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: unused variable: `stdin_handle`
+    --> src/main.rs:6444:9
+     |
+6444 |     let stdin_handle = ();
+     |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_stdin_handle`
+
+warning: unused variable: `eof_retries`
+    --> src/main.rs:6447:9
+     |
+6447 |     let mut eof_retries: u32 = 0;
+     |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_eof_retries`
+
+For more information about this error, try `rustc --explain E0282`.
+warning: `psmux` (bin "psmux") generated 7 warnings
+error: could not compile `psmux` (bin "psmux") due to 1 previous error; 7 warnings emitted

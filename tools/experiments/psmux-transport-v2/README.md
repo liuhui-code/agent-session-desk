@@ -256,3 +256,25 @@ fixture新增`--control-delay-ms 5`（0..100，原control记录完整写出后�
 fixture的`--finish-delay-ms`和`--watch-poll-delay-ms`均0..1000ms，仅扩大原线程交接窗口；实际pane重建／Main capture和原解析器分别产生原错误，不注入伪造错误。设置`ASD_V2_FAILURE_RACE_BACKEND`（900／300ms）与`ASD_V2_INGRESS_RACE_BACKEND`（capture4000ms、finish1000ms、watch100ms）后运行`go test ./internal/terminal -run '^TestEndpoint.*Handoff$' -count=1 -v`。原未注册runtime不含这些延迟。
 
 同一`check_endpoint_deadlines.py`加`--probe failure`改用实际Shared的EOF／首因／迟到操作与非终止结果回归，RPC布局仍是占位，不是native证据。两条实际认证控制连接的RED／GREEN、最终全量及Windows边界见[报告](../../../docs/testing/results/2026-12-04-terminal-endpoint-first-cause.md)。
+
+## 原live程序事件来源（完整base仍未启用）
+
+`event_source`在原VT已完成OSC52写语义处获取有界意图，原writer持有其生存期；`event_payload`验证并规范编码，`event_slots`持64项／256KiB独立消费额度，`event_rpc`由原Main安装来源，`event_send`用同连接原writer按物理记录发送。copy snapshot不复制observer；live parser重建继承、writer替换撤权。旧legacy槽继续其原语义，不承诺跨版本全局OS恰好一次。
+
+首屏ACK后显式订阅，只在实际安装／确认后投递；`received`不返消费额度，`consumed`及原Write返回才退休。首次策略关闭可沿同binding明确重试。不会把订阅解释成host剪贴板权限，不新增原始OSC穿透／查询。完整规范见[事件合同](../../../docs/TERMINAL_TRANSPORT_EVENTS.md)，本轮[实际证据](../../../docs/testing/results/2026-12-04-terminal-program-event-source.md)。
+
+对冻结准备源码运行纯codec／信用探针：
+
+```sh
+python3 -B tools/experiments/psmux-transport-v2/check_event_contract.py \
+  --source /isolated/new-source/psmux-alpha.1 --destination /isolated/new-event-check
+```
+
+真实Unix pane测试使用`prepare_endpoint_fixture.py`构建的私有注册版本，不能指向用户runtime：
+
+```sh
+ASD_V2_SESSION_BACKEND=/isolated/private-entry-build/psmux \
+  go test ./internal/terminal -run '^TestEndpoint(ProgramClipboard|Event)' -count=1 -v
+```
+
+Go生产只读API仍拒绝Event；上述测试只用通用decoder和拒绝host动作的替身。严格Go消费／UI代次、显式yank及Win32副作用去重、60＋4保留进展、完整v2输入／credit／delta与Windows门禁仍未完成，正常runtime入口继续关闭。

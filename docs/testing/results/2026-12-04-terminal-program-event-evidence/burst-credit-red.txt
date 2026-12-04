@@ -1,0 +1,6 @@
+=== RUN   TestEndpointEventBurstInFrozenCopyKeepsCreditAndIsolatesSlowSubscriber
+    writer_backend_test.go:70: owned fixture command failed: exit status 1 (64 diagnostic bytes omitted)
+--- FAIL: TestEndpointEventBurstInFrozenCopyKeepsCreditAndIsolatesSlowSubscriber (0.43s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	2.210s
+FAIL

@@ -1,0 +1,12 @@
+
+thread 'main' (68278618) panicked at /private/tmp/asd-v2-events-20261204/deadlines/probe.rs:240:53:
+called `Result::unwrap()` on an `Err` value: Os { code: 1, kind: PermissionDenied, message: "Operation not permitted" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Traceback (most recent call last):
+  File "/Users/liuhui/Documents/code/agent-session-desk/tools/experiments/psmux-transport-v2/check_endpoint_deadlines.py", line 95, in <module>
+    main()
+  File "/Users/liuhui/Documents/code/agent-session-desk/tools/experiments/psmux-transport-v2/check_endpoint_deadlines.py", line 89, in main
+    subprocess.run([str(out / "probe")], check=True, timeout=15)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/asd-v2-events-20261204/deadlines/probe']' returned non-zero exit status 101.

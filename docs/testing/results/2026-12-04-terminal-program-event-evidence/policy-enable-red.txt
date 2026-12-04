@@ -1,0 +1,6 @@
+=== RUN   TestEndpointEventDisabledSubscriptionCanBeEnabledOnOriginalBinding
+    endpoint_event_lifecycle_test.go:163: policy enable demanded a replacement binding terminal v2 peer-endpoint: control-order (declared=0 read=0)
+--- FAIL: TestEndpointEventDisabledSubscriptionCanBeEnabledOnOriginalBinding (0.36s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	0.988s
+FAIL

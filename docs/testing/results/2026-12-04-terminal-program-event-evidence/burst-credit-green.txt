@@ -1,0 +1,10 @@
+=== RUN   TestEndpointProgramClipboardIntentHasNativeScopeAndIndependentConsumption
+    endpoint_event_backend_test.go:82: actual program OSC52 intent scoped to original writer; no host clipboard side effect; original shell kept
+--- PASS: TestEndpointProgramClipboardIntentHasNativeScopeAndIndependentConsumption (0.46s)
+=== RUN   TestEndpointEventBurstInFrozenCopyKeepsCreditAndIsolatesSlowSubscriber
+    endpoint_event_credit_test.go:114: two native subscriptions established
+    endpoint_event_credit_test.go:124: synthetic source queued before copy freeze
+    endpoint_event_credit_test.go:169: 64 source events survive frozen copy; custody retains credit; consumed frees it; only slow binding fails; duplicate cumulative receipts safe
+--- PASS: TestEndpointEventBurstInFrozenCopyKeepsCreditAndIsolatesSlowSubscriber (0.54s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	2.156s

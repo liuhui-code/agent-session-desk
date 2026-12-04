@@ -14,6 +14,9 @@ use std::sync::{
 use std::time::{Duration, Instant};
 
 static PENDING: LazyLock<Arc<Gate>> = LazyLock::new(|| Gate::new(4));
+pub fn enter_request() -> Option<Permit> {
+    PENDING.enter()
+}
 fn error(reason: &'static str) -> Error {
     Error::new("endpoint-bind", reason, 0, 0)
 }
@@ -30,6 +33,40 @@ pub struct Client {
     _memory: Lease,
 }
 impl Client {
+    pub fn subscribe_events(
+        &self,
+        app: &mut AppState,
+        shared: &Arc<crate::transport_endpoint_state::Shared>,
+    ) -> Result<bool, Error> {
+        if self.closed.load(Ordering::Acquire) {
+            return Err(error("closed"));
+        }
+        let scope = *self.scope.get().ok_or_else(|| error("not-bound"))?;
+        crate::transport_native_scope::check(
+            app,
+            &self.session,
+            self.pane,
+            self.seed.binding,
+            scope,
+        )?;
+        shared.transition(|_| Ok(()))?;
+        if app.set_clipboard == "off" {
+            return Ok(false);
+        }
+        let p = app
+            .windows
+            .get_mut(app.active_idx)
+            .and_then(|w| crate::tree::active_pane_mut(&mut w.root, &w.active_path))
+            .ok_or_else(|| error("target-mismatch"))?;
+        let source = p.writer.transport_event_source(scope, true)?;
+        source.subscribe(shared)?;
+        let observer: Arc<dyn vt100::ClipboardObserver> = source;
+        p.live_parser()
+            .lock()
+            .map_err(|_| error("target-mismatch"))?
+            .set_clipboard_observer(Some(observer));
+        Ok(true)
+    }
     pub fn new(
         id: u64,
         r: transport_bind::Request<'_>,
@@ -73,6 +110,9 @@ impl Client {
         }
     }
     pub fn finish_close(&self, app: &mut AppState) {
+        if let Some(scope) = self.scope.get() {
+            crate::event_rpc::unsubscribe(app, self.pane, scope.binding);
+        }
         // A view close is not the legacy destroy-unattached operation.
         if app.session_name == self.session
             && app.reap_client(self.id)
@@ -135,7 +175,7 @@ pub fn request(
     if client.closed.load(Ordering::Acquire) || epoch == 0 || seq == 0 {
         return Err(error("closed"));
     }
-    let permit = PENDING.enter().ok_or_else(|| error("resource-limit"))?;
+    let permit = enter_request().ok_or_else(|| error("resource-limit"))?;
     let memory = global()
         .take(std::mem::size_of::<Request>())
         .ok_or_else(|| error("resource-limit"))?;

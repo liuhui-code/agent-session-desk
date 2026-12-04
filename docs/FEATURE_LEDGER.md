@@ -804,3 +804,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：[Go控制／view dispatcher候选](testing/results/2026-12-04-terminal-client-dispatcher.md)使Probe穿过实际Main等待与未完成view；10s真实idle不重新取屏，合成20s两次无回应分suspect／failed。回应／原Write／消费的额度与交付独立，早结果／完整view不能抹掉write期限；关闭丢弃半帧但保留原owner只读。完整v2／Windows现场／发布状态与339设计目录执行基线不提升。
 
 2026-12-04 FL-007/015/018：按用户要求定案[ADR-0097第6.1节](adr/0097-bounded-terminal-transport-and-independent-health.md)，控制owner守64项／256KiB且普通最多60项，为view进展、event接管／消费、health分别留槽；累计前缀、原Write退出与host消费分别判定，饱和也不重排用户操作。仅设计及静态核验，保留14份已有候选，不提升完整实现、339目录执行或Windows现场状态，见[本次复核](testing/results/2026-12-04-terminal-transport-design-review.md)。
+
+2026-12-04 FL-007/015/018：[程序事件来源候选](testing/results/2026-12-04-terminal-program-event-source.md)在原live OSC52语义点接有界source与每binding可靠FIFO／消费额度，冻结copy的64项、64KiB分片、策略／parser／writer生命周期和快慢双client分开验证。仅隔离入口，Go生产消费、显式yank／Win32去重、整体credit／输入／delta／Windows仍未完成，不提升完整base、发布或339目录执行状态。

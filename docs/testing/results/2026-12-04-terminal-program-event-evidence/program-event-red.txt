@@ -1,0 +1,6 @@
+=== RUN   TestEndpointProgramClipboardIntentHasNativeScopeAndIndependentConsumption
+    endpoint_event_backend_test.go:38: native event subscription not confirmed terminal v2 peer-endpoint: control-schema (declared=0 read=0)
+--- FAIL: TestEndpointProgramClipboardIntentHasNativeScopeAndIndependentConsumption (0.39s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.291s
+FAIL

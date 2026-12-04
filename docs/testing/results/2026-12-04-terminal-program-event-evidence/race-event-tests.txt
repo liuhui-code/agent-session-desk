@@ -1,0 +1,30 @@
+=== RUN   TestEndpointProgramClipboardIntentHasNativeScopeAndIndependentConsumption
+    endpoint_event_backend_test.go:82: actual program OSC52 intent scoped to original writer; no host clipboard side effect; original shell kept
+--- PASS: TestEndpointProgramClipboardIntentHasNativeScopeAndIndependentConsumption (0.46s)
+=== RUN   TestEndpointEventBurstInFrozenCopyKeepsCreditAndIsolatesSlowSubscriber
+    endpoint_event_credit_test.go:118: two native subscriptions established
+    endpoint_event_credit_test.go:128: synthetic source queued before copy freeze
+    endpoint_event_credit_test.go:173: 64 source events survive frozen copy; custody retains credit; consumed frees it; only slow binding fails; duplicate cumulative receipts safe
+--- PASS: TestEndpointEventBurstInFrozenCopyKeepsCreditAndIsolatesSlowSubscriber (0.57s)
+=== RUN   TestEndpointEventCustodyTimeoutIsIndependentOfPongAndOriginalShell
+    endpoint_event_deadline_test.go:40: event custody deadline observed after 5.050405472s; pongs did not renew it; peer and original shell kept
+--- PASS: TestEndpointEventCustodyTimeoutIsIndependentOfPongAndOriginalShell (5.45s)
+=== RUN   TestEndpointEventLargePayloadFragmentsAndInvalidSourceDoesNotPublish
+    endpoint_event_lifecycle_test.go:34: 64KiB program payload traversed actual physical fragments; malformed padding/NUL/UTF8 produced no event
+--- PASS: TestEndpointEventLargePayloadFragmentsAndInvalidSourceDoesNotPublish (0.77s)
+=== RUN   TestEndpointEventPolicyAndLiveParserRebuildPreserveOnlyNewIntent
+    endpoint_event_lifecycle_test.go:61: policy-off blocks source; live parser rebuild preserves observer without historical replay
+--- PASS: TestEndpointEventPolicyAndLiveParserRebuildPreserveOnlyNewIntent (0.50s)
+=== RUN   TestEndpointEventFutureReceiptFailsOnlyOriginalBinding
+=== RUN   TestEndpointEventFutureReceiptFailsOnlyOriginalBinding/event_received
+--- PASS: TestEndpointEventFutureReceiptFailsOnlyOriginalBinding/event_received (0.39s)
+=== RUN   TestEndpointEventFutureReceiptFailsOnlyOriginalBinding/event_consumed
+--- PASS: TestEndpointEventFutureReceiptFailsOnlyOriginalBinding/event_consumed (0.42s)
+--- PASS: TestEndpointEventFutureReceiptFailsOnlyOriginalBinding (0.82s)
+=== RUN   TestEndpointEventWriterReplacementRevokesOldSourceAndNewBindingStartsFresh
+--- PASS: TestEndpointEventWriterReplacementRevokesOldSourceAndNewBindingStartsFresh (0.54s)
+=== RUN   TestEndpointEventBindingCloseDoesNotExhaustSourceAudience
+    endpoint_event_lifecycle_test.go:141: six sequential bindings reused original writer without exhausting four audience slots; per-binding delivery restarted, source ID did not
+--- PASS: TestEndpointEventBindingCloseDoesNotExhaustSourceAudience (0.87s)
+=== RUN   TestEndpointEventDisabledSubscriptionCanBeEnabledOnOriginalBinding
+--- PASS: TestEndpointEventDisabledSubscriptionCanBeEnabledOnOriginalBinding (0.42s)

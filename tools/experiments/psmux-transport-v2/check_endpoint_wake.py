@@ -20,7 +20,8 @@ def main():
     if out.exists() or out.is_symlink():
         parser.error("fresh owned destination required")
     out.mkdir(parents=True)
-    names = ["transport_memory", "wire_record", "transport_endpoint_state"]
+    names = ["transport_memory", "wire_record", "transport_endpoint_state",
+             "transport_identity", "transport_scope", "capture_text", "event_payload", "event_slots"]
     hashes = {name: sha(source / (name + ".rs")) for name in names}
     code = "#![allow(dead_code)]\n"
     for name in names:
@@ -28,6 +29,10 @@ def main():
     # Placeholder layout dependencies only. Test invokes real Shared/Notify and
     # the real global pool. No authentication, capture, RPC or PTY is simulated.
     code += """
+mod event_rpc {
+    pub struct Pending { pub ready: Option<bool>, pub until: std::time::Instant }
+    impl Pending {pub fn poll(&mut self)->Result<(),crate::wire_record::Error> { Ok(()) }}
+}
 mod reply_payload {
     pub struct Receiver;
     pub struct Reply;
@@ -60,13 +65,24 @@ fn main() {
     assert!(held>0,"late completion wake outlived its budget owner");
     drop(late);
     assert_eq!(pool.used.load(Ordering::Acquire),before);
+    let state=transport_endpoint_state::Shared::new(transport_endpoint_rpc::Info,1).unwrap();
+    let weak=std::sync::Arc::downgrade(&state);
+    let allocation=state.retain_allocation();
+    drop(state);
+    assert!(weak.upgrade().is_none());
+    let weak_held=pool.used.load(Ordering::Acquire)-before;
+    assert!(weak_held>0,"weak audience outlived its allocation charge");
+    drop(weak);
+    drop(allocation);
+    assert_eq!(pool.used.load(Ordering::Acquire),before);
     println!("late wake retained {} charged bytes; final owner returned lease",held);
+    println!("weak audience allocation retained {} charged bytes; final weak/lease returned baseline",weak_held);
 }
 """
     harness = out / "probe.rs"
     harness.write_text(code)
     (out / "sources.json").write_text(json.dumps({"modules": hashes,
-        "harness_sha256": sha(harness), "scope": "actual wake/pool; placeholder RPC layouts only"}, indent=2) + "\n")
+        "harness_sha256": sha(harness), "scope": "actual wake/pool/event slot layout; placeholder RPC layouts only"}, indent=2) + "\n")
     subprocess.run(["rustc", "--edition", "2021", str(harness), "-o", str(out / "probe")], check=True)
     subprocess.run([str(out / "probe")], check=True, timeout=10)
     if any(sha(source / (name + ".rs")) != digest for name, digest in hashes.items()):

@@ -94,6 +94,12 @@ pub struct State {
     pub last_request: u64,
     pub pending: Option<Pending>,
     pub view_until: Option<Instant>,
+    pub subscription: Option<crate::event_rpc::Pending>,
+    pub events: crate::event_slots::Slots,
+    pub events_started: bool,
+    pub events_enabled: bool,
+    pub events_confirmed: bool,
+    pub event_until: Option<Instant>,
     controls: [Option<(u64, u64)>; 64],
     head: usize,
     count: usize,
@@ -129,12 +135,16 @@ impl State {
 pub struct Shared {
     pub state: Mutex<State>,
     pub wake: Arc<Notify>,
-    _memory: Lease,
+    _memory: Arc<Lease>,
 }
 impl Shared {
     pub fn new(info: Info, request: u64) -> Result<Arc<Self>, Error> {
         let memory = global()
-            .take(std::mem::size_of::<Self>() + 2 * std::mem::size_of::<usize>())
+            .take(
+                std::mem::size_of::<Self>()
+                    + std::mem::size_of::<Lease>()
+                    + 4 * std::mem::size_of::<usize>(),
+            )
             .ok_or_else(|| error("resource-limit"))?;
         Ok(Arc::new(Self {
             state: Mutex::new(State {
@@ -145,13 +155,24 @@ impl Shared {
                 last_request: request,
                 pending: None,
                 view_until: Some(Instant::now() + Duration::from_secs(30)),
+                subscription: None,
+                events: crate::event_slots::Slots::new(),
+                events_started: false,
+                events_enabled: false,
+                events_confirmed: false,
+                event_until: None,
                 controls: [None; 64],
                 head: 0,
                 count: 0,
             }),
             wake: Notify::new()?,
-            _memory: memory,
+            _memory: Arc::new(memory),
         }))
+    }
+    // A registered Weak keeps this Arc allocation alive after State drops.
+    // Its registration must retain the same budget until that Weak is removed.
+    pub fn retain_allocation(&self) -> Arc<Lease> {
+        self._memory.clone()
     }
     pub fn finish(&self, failure: Option<Error>) {
         self.state.lock().unwrap().finish(failure);

@@ -1,0 +1,12 @@
+
+thread 'main' (68272140) panicked at /private/tmp/asd-v2-events-20261204/payload-red/probe.rs:25:9:
+invalid base64/UTF8/NUL accepted
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Traceback (most recent call last):
+  File "/Users/liuhui/Documents/code/agent-session-desk/tools/experiments/psmux-transport-v2/check_event_contract.py", line 43, in <module>
+    main()
+  File "/Users/liuhui/Documents/code/agent-session-desk/tools/experiments/psmux-transport-v2/check_event_contract.py", line 37, in main
+    subprocess.run([str(out / "probe")], check=True, timeout=10)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/asd-v2-events-20261204/payload-red/probe']' returned non-zero exit status 101.

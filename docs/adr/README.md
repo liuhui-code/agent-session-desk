@@ -184,3 +184,5 @@ ADR-0097后续[Go独立收发／监督候选](../testing/results/2026-12-04-term
 ADR-0097后续[后端绝对期限候选](../testing/results/2026-12-04-terminal-backend-deadlines.md)以固定监督避免control忙队列／Write阻塞绕过期限；完整结果接管才退休capture，唯一writer有限报告。实际Unix及受控loopback与Windows交叉构建分开，完整input/event/credit／delta／资源和Windows门禁继续开放。
 
 ADR-0097后续[同锁终态提交候选](../testing/results/2026-12-04-terminal-endpoint-first-cause.md)闭合两项真实reader／writer／supervisor首因覆盖，正常EOF、迟到工作及非终止结果分别验证；不替代可靠event、输入／credit、delta或Windows完整门禁，正常入口不注册。
+
+ADR-0097后续[原生程序事件来源](../testing/results/2026-12-04-terminal-program-event-source.md)从原live parser取得意图，独立scope／序列与消费信用；仅隔离候选，Go／UI／yank／整体base及Windows门禁继续开放。

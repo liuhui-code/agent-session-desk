@@ -1,0 +1,5 @@
+=== RUN   TestEndpointProgramClipboardIntentHasNativeScopeAndIndependentConsumption
+    endpoint_event_backend_test.go:82: actual program OSC52 intent scoped to original writer; no host clipboard side effect; original shell kept
+--- PASS: TestEndpointProgramClipboardIntentHasNativeScopeAndIndependentConsumption (0.46s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	0.991s

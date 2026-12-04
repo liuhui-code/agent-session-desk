@@ -94,3 +94,18 @@ func TestEndpointViewSendDeadlineKeepsSafeSpecificPhase(t *testing.T) {
 		t.Fatal("logical view send expiry collapsed into a generic refusal")
 	}
 }
+
+func TestEventFailuresUseOnlyFixedSafeStageLabels(t *testing.T) {
+	for _, reason := range []string{"capacity", "resource-limit", "ack-order", "sequence-exhausted", "scope", "message-limit", "producer-ended", "producer-timeout"} {
+		body := []byte(fmt.Sprintf(`{"schema":1,"type":"failed","phase":"event","reason":"%s","declared":0,"read":0}`, reason))
+		e, ok := wirev2.DecodeEndpointFailure(body)
+		if !ok || e == nil || !bytes.Contains([]byte(e.Error()), []byte("peer-event: "+reason)) {
+			t.Fatal("known event failure lost its safe phase")
+		}
+	}
+	body := []byte(`{"schema":1,"type":"failed","phase":"event","reason":"public-untrusted-value","declared":0,"read":0}`)
+	e, ok := wirev2.DecodeEndpointFailure(body)
+	if !ok || e == nil || bytes.Contains([]byte(e.Error()), []byte("public-untrusted-value")) {
+		t.Fatal("untrusted event label escaped local classification")
+	}
+}

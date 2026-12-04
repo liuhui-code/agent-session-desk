@@ -77,6 +77,22 @@ fn receive(
                         ready: None,
                     });
                 }
+                Control::Subscribe { id } => {
+                    if !matches!(state.phase, Phase::Idle) || state.events_started {
+                        return Err(error("control-order"));
+                    }
+                    state.subscription = Some(crate::event_rpc::request(client, shared, id)?);
+                    state.events_started = true;
+                    state.last_request = id;
+                }
+                Control::Received { id, seq } => {
+                    state.events.received(seq)?;
+                    state.last_request = id;
+                }
+                Control::Consumed { id, seq } => {
+                    state.events.consumed(seq)?;
+                    state.last_request = id;
+                }
             }
             Ok(())
         })?;
@@ -127,6 +143,8 @@ fn write_loop(
     tx: &mpsc::Sender<CtrlReq>,
 ) -> Result<(), Error> {
     let mut active = Some(Active::new(first));
+    let mut event: Option<crate::event_send::Active> = None;
+    let mut initial_sent = false;
     shared.state.lock().unwrap().view_until = active.as_ref().map(|v| v.end);
     shared.wake.pulse();
     let binding = format!(
@@ -149,7 +167,13 @@ fn write_loop(
                 if state.closed {
                     return state.failure.clone().map_or(Ok(()), Err);
                 }
-                (state.next_pong(), state.view_until)
+                (
+                    state.next_pong(),
+                    match (state.view_until, state.event_until) {
+                        (Some(a), Some(b)) => Some(a.min(b)),
+                        (a, b) => a.or(b),
+                    },
+                )
             };
             let Some((request, nonce)) = pong else {
                 break;
@@ -168,11 +192,65 @@ fn write_loop(
         if active.is_none() {
             // ACK can arrive before the last Write returns. Keep the accepted
             // next request as a descriptor until the old wire owner is gone.
-            let dispatch = shared
-                .transition(|state| Ok(state.pending.as_mut().and_then(|p| p.dispatch.take())))?;
-            if let Some(request) = dispatch {
-                tx.send(CtrlReq::TransportEndpoint(request))
-                    .map_err(|_| error("producer-ended"))?;
+            for _ in 0..2 {
+                let dispatch = shared.transition(|s| {
+                    let capture = s
+                        .pending
+                        .as_ref()
+                        .filter(|p| p.dispatch.is_some())
+                        .map(|p| p.request);
+                    let subscribe = s
+                        .subscription
+                        .as_ref()
+                        .filter(|p| p.dispatch.is_some())
+                        .map(|p| p.request);
+                    Ok(match (capture, subscribe) {
+                        (Some(a), Some(b)) if a < b => s
+                            .pending
+                            .as_mut()
+                            .and_then(|p| p.dispatch.take())
+                            .map(CtrlReq::TransportEndpoint),
+                        (_, Some(_)) => s
+                            .subscription
+                            .as_mut()
+                            .and_then(|p| p.dispatch.take())
+                            .map(CtrlReq::TransportEventSubscribe),
+                        (Some(_), None) => s
+                            .pending
+                            .as_mut()
+                            .and_then(|p| p.dispatch.take())
+                            .map(CtrlReq::TransportEndpoint),
+                        _ => None,
+                    })
+                })?;
+                if let Some(request) = dispatch {
+                    tx.send(request).map_err(|_| error("producer-ended"))?;
+                } else {
+                    break;
+                }
+            }
+            let subscribed = shared.transition(|s| {
+                if let Some(p) = &mut s.subscription {
+                    p.poll()?;
+                }
+                let ready = s
+                    .subscription
+                    .as_ref()
+                    .and_then(|p| p.ready.map(|enabled| (p.request, enabled)));
+                if ready.is_some() {
+                    s.subscription = None;
+                }
+                Ok(ready)
+            })?;
+            if let Some((id, enabled)) = subscribed {
+                output.control(format!("{{\"schema\":1,\"type\":\"event_subscription\",\"request_id\":{},\"binding\":\"{}\",\"enabled\":{}}}",id,binding,enabled).as_bytes())?;
+                shared.transition(|s| {
+                    s.events_confirmed = enabled;
+                    if !enabled {
+                        s.events_started = false;
+                    }
+                    Ok(())
+                })?;
             }
             let ready = shared.transition(|state| {
                 Ok(if let Some(p) = &mut state.pending {
@@ -202,12 +280,39 @@ fn write_loop(
                 active = Some(view);
             }
         }
+        if initial_sent {
+            let round = Instant::now();
+            for _ in 0..8 {
+                if event.is_none() {
+                    let next = shared.transition(|s| {
+                        Ok(if s.events_confirmed {
+                            s.events.next()
+                        } else {
+                            None
+                        })
+                    })?;
+                    if let Some((seq, item)) = next {
+                        event = Some(crate::event_send::Active::new(seq, item, shared)?);
+                    }
+                }
+                let Some(current) = &mut event else {
+                    break;
+                };
+                if current.part(output, shared)? {
+                    event = None;
+                }
+                if round.elapsed() >= Duration::from_millis(2) {
+                    break;
+                }
+            }
+        }
         if let Some(view) = &mut active {
             // Admit a new physical fragment only while the binding is open.
             // An already admitted OS Write remains bounded and may finish late.
             shared.transition(|_| Ok(()))?;
             if view.part(output)? {
                 active = None;
+                initial_sent = true;
                 shared.transition(|state| {
                     state.view_until = None;
                     // An ACK may race the last socket write; never overwrite it.
@@ -222,7 +327,10 @@ fn write_loop(
         }
         {
             let state = shared.state.lock().unwrap();
-            if state.has_controls() {
+            if state.has_controls()
+                || event.is_some()
+                || state.events_confirmed && state.events.has_queued()
+            {
                 continue;
             }
         }

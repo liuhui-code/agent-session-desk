@@ -1,0 +1,8 @@
+=== RUN   TestEndpointEventBurstInFrozenCopyKeepsCreditAndIsolatesSlowSubscriber
+    endpoint_event_credit_test.go:114: two native subscriptions established
+    endpoint_event_credit_test.go:124: synthetic source queued before copy freeze
+    endpoint_event_credit_test.go:159: slow consumer failure lost its precise event stage terminal v2 peer: refused (declared=0 read=0)
+--- FAIL: TestEndpointEventBurstInFrozenCopyKeepsCreditAndIsolatesSlowSubscriber (0.50s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.153s
+FAIL

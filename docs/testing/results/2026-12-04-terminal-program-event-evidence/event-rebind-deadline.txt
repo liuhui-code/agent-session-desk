@@ -1,0 +1,8 @@
+=== RUN   TestEndpointEventCustodyTimeoutIsIndependentOfPongAndOriginalShell
+    endpoint_event_deadline_test.go:40: event custody deadline observed after 5.054705965s; pongs did not renew it; peer and original shell kept
+--- PASS: TestEndpointEventCustodyTimeoutIsIndependentOfPongAndOriginalShell (5.43s)
+=== RUN   TestEndpointEventBindingCloseDoesNotExhaustSourceAudience
+    endpoint_event_lifecycle_test.go:140: six sequential bindings reused original writer without exhausting four audience slots; per-binding delivery restarted, source ID did not
+--- PASS: TestEndpointEventBindingCloseDoesNotExhaustSourceAudience (0.75s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	6.804s

@@ -212,6 +212,14 @@ ASD v2发起的复制选择客户端为副作用执行者，后端不再为**同
 
 payload边界仍为64 KiB、UTF8、无NUL；无原始OSC8/OSC52穿透、剪贴板查询、用户输入／payload持久化或自动应答权限。事件仅在活binding内可靠交接，不承诺崩溃后恰好一次；关闭／换Run／删除时未确认副作用不重放。旧协议的事件混装缺口必须在诊断中可见，不能对fallback声称v2保证。
 
+### 4.5 可靠事件先接原始语义来源
+
+程序OSC52的首条链路直接观察原live parser已完成的写语义，在原QueuedPaneWriter生命周期内分配源event ID；每个binding另分连续delivery sequence。观察发生在旧Screen最新槽与server最新槽之前，不能靠屏幕取样补抓；冻结copy快照不复制observer，原writer的live parser重建继承来源，writer退役撤销旧订阅。scope与owner必须在接管时验证，订阅只接收意图，不自动获得host权限。
+
+[事件schema 1](../TERMINAL_TRANSPORT_EVENTS.md)细化selector、两阶段回执与有界源payload。received不归还消费credit，consumed且原Write已退出才退休发送owner；原Write之后的5s接管期限与30s逻辑发送期限独立于pong／view。策略暂停与发布串行，enabled=false可在原binding明确重试；排队事项仍受host执行时的本地代次／策略重验，关闭后不补发。
+
+仅接通程序来源不构成完整event-v1。显式yank／鼠标释放的origin/request来源、同次复制后端Win32与前端副作用去重、Go严格解码及消费owner、UI代次／策略与第6.1节60＋4控制进展都必须另验；旧client继续旧语义，不承诺混合版本的全局OS恰好一次。实际证据与未完成项沿第9节实施矩阵，不因隔离探针可接收Event就注册生产base。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

@@ -81,6 +81,10 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 		p, r = "peer-endpoint", "resource-limit"
 	case "endpoint/view-send-timeout":
 		p, r = "peer-endpoint", "view-send-timeout"
+	case "endpoint/event-send-timeout":
+		p, r = "peer-endpoint", "event-send-timeout"
+	case "endpoint/event-receive-timeout":
+		p, r = "peer-endpoint", "event-receive-timeout"
 	case "endpoint/consumer-stalled":
 		p, r = "peer-endpoint", "consumer-stalled"
 	case "endpoint/control-capacity":
@@ -103,6 +107,22 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 		p, r = "peer-capture", "bounds"
 	case "view-encode/message-limit":
 		p, r = "peer-view", "message-limit"
+	case "event/capacity":
+		p, r = "peer-event", "capacity"
+	case "event/resource-limit":
+		p, r = "peer-event", "resource-limit"
+	case "event/ack-order":
+		p, r = "peer-event", "ack-order"
+	case "event/sequence-exhausted":
+		p, r = "peer-event", "sequence-exhausted"
+	case "event/scope":
+		p, r = "peer-event", "scope"
+	case "event/message-limit":
+		p, r = "peer-event", "message-limit"
+	case "event/producer-ended":
+		p, r = "peer-event", "producer-ended"
+	case "event/producer-timeout":
+		p, r = "peer-event", "producer-timeout"
 	}
 	return NewFailure(p, r, uint32(declared), uint32(read), nil), true
 }
