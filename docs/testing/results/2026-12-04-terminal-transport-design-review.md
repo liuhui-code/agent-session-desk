@@ -53,3 +53,15 @@
 本项目的权限表、具体预算／期限及ACK合同是独立设计，不称为上游统一标准；也不照搬会丢PTY字节的保护策略。单连接仍有内核队头阻塞，Windows纯闲置／实体反馈仍待证。实施顺序及全部A～D门禁不变，现有局部codec、probe和native凭据不等于完整v2已交付。本次不执行产品／Windows测试、不连接Windows、不推送或发布；只运行文档和仓库静态一致性检查，结果单列如下。
 
 本次实际检查：四份改动文档900个相对链接目标存在；`git diff --check`、`check_source_limits.py`及catalog `check --generated`通过。目录保持339条设计用例、217 ready／122 needs_decision，本次产品与Windows执行0条。检查结果只证明文档／静态一致性，不证明尚未集成的协议或未提交Rust候选行为。
+
+## 当前方案确认（基线9f17429）
+
+用户要求根据ADR与成熟终端实践确定完备方案。本次沿用ADR-0097，不另建竞争方案：一个后端VT／历史权威；协商后的单认证有界连接；输入／可靠事件与可替换视图分离；checkpoint先交付、行delta另协商；消费credit与公平调度；独立健康、观察与呈现证据；原身份只读恢复和不重放合同。第9节A～D仍是实施与验收顺序，当前实现未完成不改变它。
+
+本次补第4.4节，明确输入owner贯穿同步／异步阶段、失败只隔离原binding、旧native首因优先于后续准入拒绝，以及必须验证原shell和其他client。这是设计合同；保留工作区已有输入候选，不改产品代码、不把其中一个enqueue测试提升为全链路完成。普通Windows默认shell纯闲置根因仍开放。
+
+一手复核：Context7先解析并查询`/xtermjs/xterm.js`，返回master WriteBuffer片段，只作索引，不替换第11节固定commit。[官方flowcontrol](https://xtermjs.org/docs/guides/flowcontrol/)区分write入队与处理回调，并介绍高低水位；[固定WezTerm sessionhandler](https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-mux-server-impl/src/sessionhandler.rs)与[固定tmux control.c](https://raw.githubusercontent.com/tmux/tmux/0b355ae8114511e1ff6359272b164f1cdf718e80/control.c)本次可读取。借鉴消费进度、每client状态与有序输出，不复制源码；上游机制不证明本项目Windows行为。iTerm2沿既有固定源码归档，本次未追加运行或重新核验声明。
+
+本轮仅文档修改，产品／Windows执行测试0条；静态检查结果另录，不重跑全量Go，不连接Windows、不推送或发布。
+
+本轮实际检查：四份文档908个相对链接目标存在；`git diff --check`、`python3 -B tools/ci/check_source_limits.py`、`python3 -B tools/test_catalog.py check --generated`通过。目录仍339条、217 ready／122 needs_decision；长度检查覆盖当前工作区但不验证未提交候选行为。无产品／Windows执行或新性能测量。

@@ -745,7 +745,7 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 2026-12-03 FL-002/005/012/015/016/018：[复制转发审查](testing/results/2026-12-03-copy-frame-forwarding-review.md)固定对照 iTerm2／tmux／WezTerm 本地与 mux 路径；实际私有 macOS PTY/TCP 证明同 pane 共享复制状态、一次 yank 在 response/push 重复记录，实际 slot 函数证明一次性字段／错误可被覆盖。紧凑全量在冻结copy仍约2MB/s，500×200单行更新约5.6MB/s；有限慢读／命令队列与NC分开记录，不宣称Windows反馈或无限积压已复现。ADR-0095 补边界与待修项，本轮只新增诊断／文档，updater与删除修复保留，未提升实现／原生／发布状态。
 
-2026-12-03 FL-002/005/007/012/015/016/018/020：用户接受[ADR-0097目标方案](adr/0097-bounded-terminal-transport-and-independent-health.md)：单一后端VT权威、有界协商传输、可靠事件、消费credit与行delta/checkpoint、独立健康及分阶段验收。仅完成设计和[设计核查](testing/results/2026-12-03-terminal-transport-design.md)，不是产品实现、实测收益或Windows修复；339目录执行基线不提升。保持现有updater、删除和紧凑帧提交，不推送／发布。
+2026-12-03 FL-002/005/007/012/015/016/018/020：用户接受[ADR-0097目标方案](adr/0097-bounded-terminal-transport-and-independent-health.md)：单一后端VT权威、有界协商传输、可靠事件、消费credit与行delta/checkpoint、独立健康及分阶段验收。仅完成设计和[设计核查](testing/results/2026-12-03-terminal-transport-design.md)，不是产品实现、实测收益或Windows修复；339目录执行基线不提升。保持现有updater、删除和紧凑帧提交，不推送／发布。2026-12-04再次确认方案并补输入失败owner／首因隔离合同，见[复核](testing/results/2026-12-04-terminal-transport-design-review.md)；仅文档，不增加实现或Windows通过状态。
 
 2026-12-03 后续实施：ADR-0097 A1 隔离候选按实际 parser revision 缓存可见行／抑制 compact 重复推送；191×69 冻结 copy 约3秒277帧／6.69MB→0重复帧，行构建计数不增加，关闭后缓存归零、原 shell 保留；本地 native PTY 兼容语义通过，见[实施证据](testing/results/2026-12-03-terminal-transport-implementation.md)。完整 writer 预算、v2、delta 和 Windows 门禁未完成，不发布、不提升339设计目录状态。
 
