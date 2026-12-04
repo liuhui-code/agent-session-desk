@@ -257,3 +257,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第4.5节：可靠事件从原语义来源取得，程序OSC52不再依赖可替换Screen；源ID与delivery分开，接管／消费／原Write分别持有额度，策略与生命周期绑定原writer。候选及实际证据见[报告](testing/results/2026-12-04-terminal-program-event-source.md)；Go生产消费、显式yank／Win32副作用去重与完整base未完成，不切runtime或发布。
 
 2026-12-04 ADR-0097第4.6节：Go程序意图的owner生命周期、明确本地消费结果与连续回执前缀分离，和view共用原8MiB预算；64项身份窗口无正文摘要，60＋4本地控制准入及未开始累计回执合并。peer／监督终态同锁提交，UI／host／yank与完整base仍待接入，实际范围见[报告](testing/results/2026-12-04-terminal-event-client.md)。
+
+2026-12-04 ADR-0097第2.6节确认完整方案与当前差额：以1a58c3b为实现核对点，程序事件Go消费已属隔离候选，但完整输入、yank／host、整体预算／公平性、delta及Windows仍有门禁。checkpoint-only须先完成全部基础合同，生产切换要求完整Windows验收；仅精确unsupported可在协商前兼容回退，不以只读API、pong或流量下降宣告现场修复。本轮仅文档，见[复核](testing/results/2026-12-04-terminal-transport-design-review.md)。

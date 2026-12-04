@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的目标设计；A1／A2局部子系统与B信封／JSON／typed view／stateful绑定服务已有隔离候选；生产注册／input/event/health／整体credit／delta及完整Windows验收未完成
+- 状态：已接受的完整目标设计；基线 `1a58c3b` 已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发隔离候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -120,6 +120,28 @@ flowchart LR
 | 关闭／换Run／删除 | 本地代次先撤权，晚到bound／帧／事件／输入结果无权重新开放 | 排空或标不确定；停止进程沿既有删除合同，关闭View不停止Run，不删除外部Agent历史 |
 
 这是实施与故障注入的共同判定表，不新增自动恢复权限。接收循环、编码器、native writer和renderer分别保留进展与首因；不能因为某一线程仍可应答而把整个会话标为可交互。验收必须同时断言用户可见结果、原Session/Run／pane生存期、单次投递、剩余额度及其他client进展；仅比较流量或测试返回码不够。
+
+### 2.6 交付裁决与当前实现差额（基线1a58c3b）
+
+**方案已定案，产品交付尚未完成。** 第3～8节为同一方案的约束，不因某个候选能运行而缩减为只读查看器、仅程序OSC52或仅缩小画面。下表只归并已提交证据，未新增运行结论；旧段落中的“当时未接通”保留为历史实施边界，以本表和所链报告辨认当前差额。
+
+| 交付单元 | 已有可核对证据 | 启用前仍须闭合 |
+| --- | --- | --- |
+| 生成与预算 | [A1及信封](../testing/results/2026-12-03-terminal-transport-implementation.md)、[共享保留](../testing/results/2026-12-04-terminal-shared-memory.md)、[typed生成](../testing/results/2026-12-04-terminal-native-checkpoint-producer.md) | 全部队列／metadata／临时对象计费；正常和压力下实际堆／RSS与OS资源，不能只检查租约归零 |
+| 绑定、控制与期限 | [实际服务](../testing/results/2026-12-04-terminal-stateful-binding-service.md)、[Go监督](../testing/results/2026-12-04-terminal-client-dispatcher.md)、[后端监督](../testing/results/2026-12-04-terminal-backend-deadlines.md)、[首因](../testing/results/2026-12-04-terminal-endpoint-first-cause.md) | 完整慢sink及全部逻辑总限、启动失败／退出回收、UI本地Session/Run与删除代次接入 |
+| 原目标输入 | [native完成凭据](../testing/results/2026-12-04-terminal-native-input-receipts.md)、[payload预算](../testing/results/2026-12-04-terminal-native-payload-budget.md)、[origin隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md) | 实际v2输入dispatcher、整操作与release预留、真实模式下各类按键／paste／鼠标／有序修改、Win32直达分支的完成证据；不能把队列Ok当写入 |
+| 可靠事件与副作用 | [原生程序来源](../testing/results/2026-12-04-terminal-program-event-source.md)、[Go消费owner](../testing/results/2026-12-04-terminal-event-client.md) | 用户yank／鼠标释放来源、host串行调用、UI权限重验、同次后端Win32副作用抑制，以及新旧client混合边界 |
+| 公平与行delta | 第5、6节为已接受合同，未因此形成运行证据 | 输入／事件／view共同饱和、阻塞native对其他pane隔离、基线ACK／缺口恢复及实际语义和流量对照 |
+| 完整Windows候选 | 各报告中的交叉构建只证明相应构建产物 | 固定Go＋psmux／ConPTY整包、旧runtime更新／回退、Windows Terminal／Agent及8小时默认shell闲置，第9节D单独验收 |
+
+发布裁决固定如下：
+
+1. **入口门禁不能靠命名绕过。** 在基础能力全部实现并验收之前，正常端点不注册v2、不宣告base，默认仍走兼容路径；`input-receipt-v1`只在真实支持的所有投递分支均能正确区分written／未执行／uncertain后公布。测试注册及显式API不改变该条件。
+2. **checkpoint-only是完整基础的交付形态。** 它须含真实输入、可靠事件、消费credit、健康和资源合同，不能将“只读checkpoint候选”称为已完成的checkpoint-only产品。行delta独立协商；未启用时仍满足同样正确性要求。
+3. **按A→B→C→D验证，生产切换只在D通过后。** 每次升级保留旧runtime与原Run；协商前仅精确unsupported允许兼容回退，协商后损坏／身份错不得静默降级或重放操作。delta收益不达门槛时不推广delta，完整且已验收的基础仍可保留；若变更任何门槛须另记证据与决定。
+4. **失败归因与修复范围分别交付。** 已证实的冗余帧／事件混装／期限仲裁问题可逐项闭合；Windows纯闲置freeze、宿主滚动条共同迟缓仍保持独立待验。单次pong、流量下降或cross-build不能关闭这些问题，也不能说明Agent已可回答或任务已空闲。
+
+本次只确认设计与差额，不改协议字节、产品行为、依赖或用户环境。后续每个实施单元须给出第9节相应的RED／GREEN及完整故障矩阵；局部通过不能替其他单元签收。
 
 ## 3. 身份、协商与记录边界
 

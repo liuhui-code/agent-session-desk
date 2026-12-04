@@ -1,5 +1,15 @@
 # 终端传输方案完整性复核
 
+## 当前定案快照（基线1a58c3b）
+
+本轮按用户要求确认完整方案，沿用[ADR-0097第2.6节](../../adr/0097-bounded-terminal-transport-and-independent-health.md#26-交付裁决与当前实现差额基线1a58c3b)，不创建平行ADR。新增交付差额表，区分已提交的程序事件收发、控制／期限候选与尚未接通的完整输入、用户复制／host、整体预算／公平性、delta及Windows。正常入口仍关闭，未操作用户环境、不推送／发布。后续各节保留不同历史基线下的复核，不将其中的待实现表述误作当前源码清单。
+
+裁决：完整checkpoint-only产品必须具有真实输入和可靠事件等基础合同；只读API不构成产品交付。先做A、B，再验证独立delta及D整包，生产默认切换要求D通过；delta不推广时可保留已经完整验收的基础。能力公布、兼容回退和输入结果必须依实际路径，不能用enqueue／pong／received替native写入或host完成。
+
+本次使用Context7先resolve xterm.js，再查询`/websites/xtermjs`。官方[flowcontrol](https://xtermjs.org/docs/guides/flowcontrol/)与[hooks执行阶段](https://xtermjs.org/docs/guides/hooks/)区分入队、解析消费和呈现；固定[tmux control.c](https://raw.githubusercontent.com/tmux/tmux/0b355ae8114511e1ff6359272b164f1cdf718e80/control.c)及[WezTerm sessionhandler](https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-mux-server-impl/src/sessionhandler.rs)入口可读取。借鉴每client有序状态、消费反馈与有限工作，不复制实现或套用其具体预算。iTerm2仍沿ADR第11节已归档固定来源，本轮未重新执行或追加其源码核验声明。
+
+本轮实际检查：五份文档的1,118个相对链接目标均存在；`git diff --check`、`python3 -B tools/ci/check_source_limits.py`和`python3 -B tools/test_catalog.py check --generated`通过。目录仍339条（217 ready／122 needs_decision）；产品与Windows执行测试0条，不把此前事件或构建测试计为本轮重跑。
+
 ## 本次定案：可靠消费与饱和时的控制进展（基线7cbfe0e）
 
 用户要求依据ADR和业界实践形成完备方案。本次沿用ADR-0097，补第6.1节，不创建竞争协议；现有14份未提交事件／Rust／Go测试候选原样保留，不修改、构建或将其作为通过证据。当前代码候选仍不等于完整base交付，Windows纯闲置根因继续开放。
