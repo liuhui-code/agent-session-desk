@@ -1,19 +1,19 @@
 # ADR-0097 传输实施记录
 
-起点 `a7654f4`，目标保持 [ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md) 全部阶段。下表于2026-12-04按`98a72ff`及本轮通用按键候选更新；后文保留各次历史来源和结果。已有A1／A2局部及实际v2绑定／控制／事件／text及key候选；**完整UI／输入／host、A2整体预算、公平性、自动推送、行delta、Windows门禁尚未完成**。不是完整目标验收，不推送／发布，不操作用户安装或会话。
+起点 `a7654f4`，目标保持 [ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md) 全部阶段。下表于2026-12-04按`b363d5d`及本轮整次paste候选更新；后文保留各次历史来源和结果。已有A1／A2局部及实际v2绑定／控制／事件／text、key与paste候选；**完整UI／输入／host、A2整体预算、公平性、自动推送、行delta、Windows门禁尚未完成**。不是完整目标验收，不推送／发布，不操作用户安装或会话。
 
 | ADR门禁 | 当前实际状态 | 下一项可验证工作 |
 | --- | --- | --- |
 | A1 可见工作 | 本地实际PTY／短模块／异常slot清理已通过；首次提交a5adb58，后补prune另有源manifest | 最终候选构建摘要及语义保持归档 |
 | A2 兼容writer预算 | [回复](2026-12-04-terminal-writer-budgets.md)与[共享保留／layout缓冲](2026-12-04-terminal-shared-memory.md)及[fast-layout typed](2026-12-04-terminal-snapshot-budget.md)局部实现；32MiB共同capacity池，4视图／4查询、64capture及有限writer批次；[push锁存](2026-12-04-terminal-failure-slots.md)和[reply／writer终止协调](2026-12-04-terminal-outcome-arbitration.md)已实现，全池未闭合 | [fast-layout typed及组合／metadata编码](2026-12-04-terminal-metadata-buffers.md)已接入；继续源格式展开／metadata cache／overlay／其他临时副本与队列／工作预算，实际峰值和慢client隔离 |
 | B 信封／组装 | Go/Rust信封、结构预检、typed view容量及[真实生成](2026-12-04-terminal-native-checkpoint-producer.md)已有证据；[stateful服务](2026-12-04-terminal-stateful-binding-service.md)接原AUTH／Main／实际首屏及同连接checkpoint | UI owner／本地Run及删除代次接入、自动推送、全部消息与资源共同饱和；不能把隔离端点等同生产启用 |
-| B 协商／绑定／输入 | [能力与旧runtime回退](2026-12-04-terminal-capability-binding.md)、原writer身份及完成fence已有候选；[text与退休信用](2026-12-04-terminal-input-credit-client.md)接实际Main／queued writer；[通用按键](2026-12-04-terminal-key-dispatch.md)复用PlanKey及live mode | 接通paste整操作／release预留、Win32直达完成凭据、UI焦点／Run／删除守卫与排空、pointer／copy等有序修改；共同饱和／其他pane隔离；生产入口关闭 |
+| B 协商／绑定／输入 | [能力与旧runtime回退](2026-12-04-terminal-capability-binding.md)、原writer身份及完成fence已有候选；[text与退休信用](2026-12-04-terminal-input-credit-client.md)接实际Main／queued writer；[通用按键](2026-12-04-terminal-key-dispatch.md)复用PlanKey及live mode；[整次paste](2026-12-04-terminal-paste-dispatch.md)预付两块／工作区并沿原路由 | 接通Win32按键直达完成凭据、UI焦点／Run／删除守卫与排空、pointer／copy等有序修改与release预留；共同饱和／其他pane隔离；生产入口关闭 |
 | B 可靠事件／credit | [原live程序来源](2026-12-04-terminal-program-event-source.md)及[Go typed消费／回执](2026-12-04-terminal-event-client.md)已接真实OSC52，有界source／delivery与消费前缀；v1混装限制仍在 | origin yank／鼠标释放、host串行副作用与Win32重复抑制、UI权限及生命周期、快慢client共同饱和 |
 | B 健康 | metadata与LINK投影分离；[Go独立监督](2026-12-04-terminal-client-dispatcher.md)、[后端期限](2026-12-04-terminal-backend-deadlines.md)及[同锁首因](2026-12-04-terminal-endpoint-first-cause.md)已有实际候选 | 完整共同负载下所有阶段／回收和UI呈现接入；控制pong不替native／view／宿主成功，原生Windows另验 |
 | C 行delta | 未开始；A1仍是完整compact画面 | ACK基线／epoch／整行替换、checkpoint对照、缺口恢复及性能资源门槛 |
 | D 完整Windows | 本地PTY及Go／psmux交叉构建，原生未执行 | 最终全包、完整四组合、默认shell8h闲置／Agent返回／实体输入／资源／更新回退 |
 
-下一步先沿同一v2输入完成paste／Win32凭据及UI／host整合，同时闭合A2与B共同预算和公平性，再进入行delta，不以局部输入或事件替代完整三通道协议。只有独立Windows资源／时长门禁真实执行后，才可声称全目标完成；当前仍有不依赖Windows的实现工作，不能把Windows离线当作整体阻塞。
+下一步先沿同一v2输入完成Win32按键凭据及UI／host整合，同时闭合copy／pointer／release、A2与B共同预算和公平性，再进入行delta，不以局部输入或事件替代完整三通道协议。只有独立Windows资源／时长门禁真实执行后，才可声称全目标完成；当前仍有不依赖Windows的实现工作，不能把Windows离线当作整体阻塞。
 
 ## A1：可见行缓存与重复推送
 

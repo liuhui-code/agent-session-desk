@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及首条native text隔离候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste隔离候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -275,6 +275,14 @@ writer轮转必须把未发credit／可继续的队头结果纳入就绪；有�
 输入FIFO、原目标重验、完整预付、原pane-writer fence、退休信用与written／uncertain分型共用第4.7／4.8节。不重发关联Text，不把release伪造成press，也不以宿主逻辑符号猜物理Win32记录。可忽略事件不消耗操作身份；不可表达类别沿原明确拒绝／PossibleLoss。copy等未接入路径保持拒绝，不借新按键入口消费或退出复制UI。
 
 实际隔离Unix PTY已对照普通／应用光标模式及27类输入；固定上游／许可继续沿第11节与ADR-0088，不引入新依赖或上游实现。本轮不是Windows现场通过：直接控制台API可能绕过原队列，缺少原生完成凭据时仍是uncertain，不能伪称written或补发另一通道。paste／Win32完成、UI与host整合、release、全池／共同饱和、delta及阶段D仍待完成。证据及兼容矩阵见[按键实施记录](../testing/results/2026-12-04-terminal-key-dispatch.md)，生产入口继续关闭。
+
+### 4.10 粘贴是整次有序操作，结尾不得临时抢额度
+
+v2 paste沿原live pane模式／换行与Windows路由处理，不从Go生成缓存模式下的标记，不把Ctrl+V逻辑按键与PasteMsg合并。正文≤64KiB，最坏再加12 B标记；执行前一次取得一或两块native Hold和有界scratch，任一失败则完整拒绝，单块上限与原writer总额不提高。不能在发送开始标记后再申请结尾容量，也不借pointer release保留槽弥补它。
+
+工作区由Main及所有在途native部件共享保留，直到最后使用者完成；64KiB覆盖固定pipe scratch及原注入器分块数组，以原Win32记录实际类型在其函数内断言，不增加依赖feature。注入job采用已付容量，原worker负责成功或仅未消费后缀的fallback；原fence和退休信用沿同一操作返回。关闭不等于取消native工作，旧payload未退出前仍计费且不重放。
+
+实际隔离服务已复现旧text预付只递送65,536／65,548 B，新的完整预付形成同条件对照；细节、原source／受控注入和真实Unix证据边界见[报告](../testing/results/2026-12-04-terminal-paste-dispatch.md)。原paste debug正文预览移为结构长度；没有开启原始PTY trace。Windows实际注入／ConPTY与用户Ctrl+V、统一UI／host、按键直达凭据、全池／delta及阶段D仍待验，不注册或启用正常v2。
 
 ## 5. 一致视图、行增量与缺口恢复
 

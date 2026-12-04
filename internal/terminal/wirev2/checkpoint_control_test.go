@@ -109,3 +109,20 @@ func TestEventFailuresUseOnlyFixedSafeStageLabels(t *testing.T) {
 		t.Fatal("untrusted event label escaped local classification")
 	}
 }
+
+func TestInputUncertainFailureRemainsSpecificWithoutTrustingPeerText(t *testing.T) {
+	for _, pair := range [][2]string{{"input", "handler-uncertain"}, {"input", "native-uncertain"}, {"input", "native-unavailable"}, {"input", "native-fence-missing"}, {"input", "producer-ended"}, {"endpoint", "input-assembly-timeout"}, {"endpoint", "input-queue-timeout"}, {"endpoint", "input-main-timeout"}, {"endpoint", "input-native-timeout"}} {
+		body := []byte(fmt.Sprintf(`{"schema":1,"type":"failed","phase":"%s","reason":"%s","declared":0,"read":0}`, pair[0], pair[1]))
+		e, ok := wirev2.DecodeEndpointFailure(body)
+		if !ok || e == nil || !bytes.Contains([]byte(e.Error()), []byte("peer-input: "+pair[1])) {
+			t.Fatal("partial native input evidence collapsed into generic refusal")
+		}
+	}
+	for _, phase := range []string{"input", "other"} {
+		body := []byte(fmt.Sprintf(`{"schema":1,"type":"failed","phase":"%s","reason":"do-not-log-input","declared":0,"read":0}`, phase))
+		e, ok := wirev2.DecodeEndpointFailure(body)
+		if !ok || e == nil || bytes.Contains([]byte(fmt.Sprintf("%v %#v %q", e, e, e)), []byte("do-not-log-input")) {
+			t.Fatal("untrusted input label escaped classification")
+		}
+	}
+}

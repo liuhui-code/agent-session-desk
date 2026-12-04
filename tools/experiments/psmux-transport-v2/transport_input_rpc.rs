@@ -143,7 +143,12 @@ pub fn handle(app: &mut AppState, r: Request) {
         if p.dead || !p.accepts_input() {
             return Ok(Submission::Rejected("input-disabled"));
         }
-        let start = match p.writer.begin_text_delivery(r.input.text.len().max(128)) {
+        let reservation = if matches!(r.input.operation, crate::transport_input::Operation::Paste) {
+            p.writer.begin_paste_delivery(r.input.text.len())
+        } else {
+            p.writer.begin_text_delivery(r.input.text.len().max(128))
+        };
+        let start = match reservation {
             Ok(start) => start,
             Err(crate::delivery_ledger::Refusal::Resource) => {
                 return Ok(Submission::Rejected("native-capacity"))
@@ -161,6 +166,7 @@ pub fn handle(app: &mut AppState, r: Request) {
                 Operation::Text => Native::Text(r.input.text),
                 Operation::Key => Native::Key(r.input.text),
                 Operation::Keys => Native::Keys(vec![r.input.text], false),
+                Operation::Paste => Native::Paste(r.input.text),
             };
             input.perform(app)
         });

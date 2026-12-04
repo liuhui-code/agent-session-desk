@@ -90,6 +90,8 @@ func (c *PSMuxV2View) reserveInputKindLocked(ctx context.Context, operation, tex
 	switch operation {
 	case "text":
 		body, e = wirev2.NewTextInput(id, c.scope.Binding, text, c.budget)
+	case "paste":
+		body, e = wirev2.NewPasteInput(id, c.scope.Binding, text, c.budget)
 	case "key", "keys":
 		body, e = wirev2.NewKeyInput(id, c.scope.Binding, text, operation == "key", c.budget)
 	default:

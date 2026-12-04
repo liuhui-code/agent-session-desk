@@ -1,0 +1,24 @@
+{
+  "diff": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "source_limits": {
+    "exit_code": 0,
+    "output": "Production source size: all files <= 500 lines\n"
+  },
+  "catalog": {
+    "exit_code": 0,
+    "output": "{\"cases\": 339, \"suites\": 5, \"spec_state\": {\"needs_decision\": 122, \"ready\": 217}, \"feature_design_coverage\": 20, \"requirement_design_coverage\": 14, \"product_tests_executed_by_this_tool\": 0}\nCatalog validation only; no product or Windows tests were executed.\n"
+  },
+  "relative_links": {
+    "documents": 10,
+    "targets": 1976,
+    "all_exist": true
+  },
+  "owned_rust": {
+    "files": 92,
+    "max_physical_lines": 473
+  },
+  "existing_evidence_sha_verified": 109
+}

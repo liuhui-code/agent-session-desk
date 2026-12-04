@@ -357,6 +357,10 @@ func TestV2ReadOnlyFactoryDoesNotGrantInputOrSpendRequestIdentity(t *testing.T) 
 	if e == nil || result.State != terminal.InputNotSent || result.RequestID != 0 {
 		t.Fatal("readonly factory granted key input", result, e)
 	}
+	result, e = c.SubmitPaste(context.Background(), "must not paste")
+	if e == nil || result.State != terminal.InputNotSent || result.RequestID != 0 {
+		t.Fatal("readonly factory granted paste input", result, e)
+	}
 	if e = c.Probe(context.Background(), 77); e != nil {
 		t.Fatal(e)
 	}

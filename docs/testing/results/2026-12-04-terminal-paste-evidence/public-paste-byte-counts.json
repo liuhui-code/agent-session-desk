@@ -1,0 +1,66 @@
+{
+  "all": [
+    {
+      "case": "bracket-false-large-false",
+      "content_bytes": 25,
+      "reader_matched_bytes": 24,
+      "native_written_items": 1
+    },
+    {
+      "case": "bracket-false-large-true",
+      "content_bytes": 65536,
+      "reader_matched_bytes": 65536,
+      "native_written_items": 1
+    },
+    {
+      "case": "bracket-true-large-false",
+      "content_bytes": 25,
+      "reader_matched_bytes": 36,
+      "native_written_items": 1
+    },
+    {
+      "case": "bracket-true-large-true",
+      "content_bytes": 65536,
+      "reader_matched_bytes": 65548,
+      "native_written_items": 2
+    },
+    {
+      "case": "normalized-utf8-at-native-boundary",
+      "content_bytes": 65536,
+      "reader_matched_bytes": 65547,
+      "native_written_items": 2
+    }
+  ],
+  "race": [
+    {
+      "case": "bracket-false-large-false",
+      "content_bytes": 25,
+      "reader_matched_bytes": 24,
+      "native_written_items": 1
+    },
+    {
+      "case": "bracket-false-large-true",
+      "content_bytes": 65536,
+      "reader_matched_bytes": 65536,
+      "native_written_items": 1
+    },
+    {
+      "case": "bracket-true-large-false",
+      "content_bytes": 25,
+      "reader_matched_bytes": 36,
+      "native_written_items": 1
+    },
+    {
+      "case": "bracket-true-large-true",
+      "content_bytes": 65536,
+      "reader_matched_bytes": 65548,
+      "native_written_items": 2
+    },
+    {
+      "case": "normalized-utf8-at-native-boundary",
+      "content_bytes": 65536,
+      "reader_matched_bytes": 65547,
+      "native_written_items": 2
+    }
+  ]
+}

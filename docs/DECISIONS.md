@@ -265,3 +265,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第4.8节：[独立退休信用](TERMINAL_TRANSPORT_INPUT.md)在最终结果原Write返回后才发布连续input_seq与累计实际线上字节。Go原Write／peer信用／调用消费分别完成，排队取消不花输入序号，written证据与后续错误分开；96项固定FIFO保留64 control＋32 Input边界。时间片后仍有结果／信用须继续调度。仅显式text候选，不启用生产，见[实际报告](testing/results/2026-12-04-terminal-input-credit-client.md)。
 
 2026-12-04 ADR-0097第4.9节：[通用按键](TERMINAL_TRANSPORT_INPUT.md)复用ADR-0088语义policy，名称按键按原single／plural handler在后端live模式编码；不重发关联文字、不伪造keyup／Win32记录。与text共享原目标、FIFO、预算、native fence及信用；API直达缺证仍uncertain，不补发其他通道。实际Unix及合成范围沿[报告](testing/results/2026-12-04-terminal-key-dispatch.md)，完整paste／UI／host、全池／delta与Windows门禁继续开放，默认入口不变。
+
+2026-12-04 ADR-0097第4.10节：[整次paste](TERMINAL_TRANSPORT_INPUT.md)在原Main执行前预付source_bytes+12、至多两块native payload及共享64KiB工作区，任何一块拒绝则不发开始标记；不提高单块／总池或借release槽。复用原live route／normalizer／partial inject fallback，工作区与在途工作同寿命；known input失败只映射固定诊断常量，不反射任意peer文本。ABI预算断言置于原记录定义旁，不增SDK feature；[实际记录](testing/results/2026-12-04-terminal-paste-dispatch.md)分开Unix、受控注入及交叉构建，完整Windows／UI／host／delta门禁不缩减。

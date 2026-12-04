@@ -82,6 +82,7 @@ pub struct Hold {
     state: Arc<State>,
     bytes: usize,
     memory: Lease,
+    workspace: Option<Arc<Lease>>,
 }
 impl Hold {
     pub fn new(state: &Arc<State>, bytes: usize, metadata: usize) -> Option<Self> {
@@ -105,7 +106,11 @@ impl Hold {
             state: state.clone(),
             bytes,
             memory,
+            workspace: None,
         })
+    }
+    pub fn retain_workspace(&mut self, workspace: Arc<Lease>) {
+        self.workspace = Some(workspace);
     }
     fn grow(&mut self, bytes: usize) -> bool {
         if !self.state.bytes(bytes) {
@@ -137,6 +142,12 @@ pub struct Tracked<T> {
     hold: Hold,
 }
 impl<T> Tracked<T> {
+    pub fn reserved_value(hold: Hold, value: T, capacity: usize) -> Result<Box<Self>, T> {
+        if capacity > hold.bytes {
+            return Err(value);
+        }
+        Ok(Box::new(Self { value, hold }))
+    }
     pub fn adopt(state: &Arc<State>, value: T, capacity: usize) -> Result<Box<Self>, T> {
         match Hold::new(state, capacity, std::mem::size_of::<Self>()) {
             Some(hold) => Ok(Box::new(Self { value, hold })),

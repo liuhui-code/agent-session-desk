@@ -460,6 +460,15 @@
  }
  
  /// Send pasted text to the active pane, wrapping in bracketed-paste
+@@ -3403,7 +3402,7 @@
+             false
+         }
+     };
+-    crate::debug_log::input_log("paste", &format!("use_bracket={} text_len={} text_preview={:?}", use_bracket, text.len(), &text.chars().take(100).collect::<String>()));
++    crate::debug_log::input_log("paste", &format!("use_bracket={} text_len={}", use_bracket, text.len()));
+ 
+     // On Windows, bracketed paste delivery is tricky:
+     //
 @@ -3515,8 +3514,8 @@
          let win = &mut app.windows[app.active_idx];
          if let Some(fi) = win.floating_focus {
@@ -909,7 +918,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,54 @@
+@@ -3,7 +3,55 @@
  #![allow(dead_code)]
  
  mod types;
@@ -953,6 +962,7 @@
 +mod transport_native_scope;
 +mod delivery_ledger;
 +mod native_payload;
++mod native_paste_budget;
 +mod input_observation;
 +mod input_origin;
 +mod input_operation;
@@ -964,7 +974,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5461,10 @@
+@@ -5414,6 +5462,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -977,7 +987,7 @@
              }
 --- a/src/pane.rs
 +++ b/src/pane.rs
-@@ -47,12 +47,32 @@
+@@ -47,12 +47,33 @@
      /// (the rest of a large paste into a pane being killed or respawned) is
      /// discarded instead of being written to a pane that no longer exists,
      /// the way tmux frees a closing pane's bufferevent with its pending output.
@@ -985,6 +995,7 @@
 +    closed: Arc<crate::native_payload::State>,
 +    payload_refused: bool,
 +    prepaid: Option<crate::native_payload::Hold>,
++    paste_prepaid: Option<crate::native_paste_budget::Reservation>,
 +    text_delivery: bool,
 +    delivery: Option<Arc<crate::delivery_ledger::Tracker>>,
 +    identity: Option<crate::transport_identity::Epoch>,
@@ -1011,18 +1022,20 @@
      }
  }
  
-@@ -61,9 +81,23 @@
+@@ -61,9 +82,25 @@
          if buf.is_empty() {
              return Ok(0);
          }
 -        self.tx.send(PaneInput::Bytes(buf.to_vec())).map_err(|_| {
 +        let input = if self.delivery.is_some() {
 +            if self.payload_refused { self.refuse_payload(); return Err(std::io::Error::from(std::io::ErrorKind::WouldBlock)); }
-+            if self.text_delivery && self.prepaid.is_none(){self.refuse_payload();return Err(std::io::ErrorKind::WouldBlock.into());}
-+            let paid=match self.prepaid.take(){
++            if self.text_delivery && self.prepaid.is_none() && self.paste_prepaid.is_none(){self.refuse_payload();return Err(std::io::ErrorKind::WouldBlock.into());}
++            let paid=if let Some(paste)=&mut self.paste_prepaid {
++                paste.take().and_then(|hold|crate::native_payload::Tracked::reserved(hold,buf))
++            } else {match self.prepaid.take(){
 +                Some(hold)=>crate::native_payload::Tracked::reserved(hold,buf),
 +                None=>crate::native_payload::Tracked::copy(&self.closed,buf),
-+            };
++            }};
 +            match paid {
 +                Some(payload) => PaneInput::TrackedBytes(payload),
 +                None => { self.refuse_payload(); return Err(std::io::Error::from(std::io::ErrorKind::WouldBlock)); }
@@ -1036,18 +1049,25 @@
          Ok(buf.len())
      }
  
-@@ -73,11 +107,68 @@
+@@ -73,11 +110,78 @@
  }
  
  impl PaneInputSink for QueuedPaneWriter {
++    fn begin_paste_delivery(&mut self,bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
++        if self.prepaid.is_some() || self.paste_prepaid.is_some() || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
++        let metadata=std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>().max(std::mem::size_of::<crate::native_payload::Tracked<InjectPaste>>());
++        let paid=crate::native_paste_budget::Reservation::new(&self.closed,bytes,metadata).ok_or(crate::delivery_ledger::Refusal::Resource)?;
++        let start=self.begin_delivery()?;
++        self.paste_prepaid=Some(paid);self.text_delivery=true;Ok(start)
++    }
 +    fn begin_text_delivery(&mut self,bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
-+        if bytes>crate::native_payload::MAX_CHUNK || self.prepaid.is_some(){return Err(crate::delivery_ledger::Refusal::Resource);}
++        if bytes>crate::native_payload::MAX_CHUNK || self.prepaid.is_some() || self.paste_prepaid.is_some() || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
 +        let hold=crate::native_payload::Hold::new(&self.closed,bytes,std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>()).ok_or(crate::delivery_ledger::Refusal::Resource)?;
 +        let start=self.begin_delivery()?;
 +        self.prepaid=Some(hold);self.text_delivery=true;Ok(start)
 +    }
 +    fn finish_text_delivery(&mut self,start:crate::delivery_ledger::Start)->Result<crate::delivery_ledger::Ticket,crate::delivery_ledger::Refusal>{
-+        self.prepaid=None;self.text_delivery=false;self.finish_delivery(start)
++        self.prepaid=None;self.paste_prepaid=None;self.text_delivery=false;self.finish_delivery(start)
 +    }
 +
 +    fn transport_event_source(&mut self,scope:crate::transport_scope::Scope,allowed:bool)->Result<Arc<crate::event_source::Source>,crate::wire_record::Error> {
@@ -1091,7 +1111,10 @@
 +                self.refuse_payload(); return Err(job);
 +            }
 +            let capacity = job.text.capacity();
-+            match crate::native_payload::Tracked::adopt(&self.closed, job, capacity) {
++            let paid=if let Some(paste)=&mut self.paste_prepaid {
++                match paste.take(){Some(hold)=>crate::native_payload::Tracked::reserved_value(hold,job,capacity),None=>Err(job)}
++            } else if self.text_delivery {Err(job)} else {crate::native_payload::Tracked::adopt(&self.closed,job,capacity)};
++            match paid {
 +                Ok(payload) => PaneInput::TrackedPaste(payload),
 +                Err(job) => { self.refuse_payload(); return Err(job); }
 +            }
@@ -1108,7 +1131,7 @@
      }
  }
  
-@@ -85,6 +176,11 @@
+@@ -85,6 +189,11 @@
  /// thing that delivers input to the pane child, so whatever reaches the child
  /// reaches it in the order the server queued it, whichever channel carries it.
  pub(crate) enum PaneInput {
@@ -1120,10 +1143,11 @@
      /// Bytes for the ConPTY input pipe.
      Bytes(Vec<u8>),
      /// A bracketed paste to deliver as console `KEY_EVENT` records
-@@ -116,6 +212,32 @@
+@@ -116,6 +225,33 @@
  /// the paste in order with its bytes (a test stand in) hands the job back and
  /// the caller writes the paste to the pipe instead.
  pub trait PaneInputSink: std::io::Write + Send {
++    fn begin_paste_delivery(&mut self,_bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
 +    fn begin_text_delivery(&mut self,_bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
 +    fn finish_text_delivery(&mut self,_start:crate::delivery_ledger::Start)->Result<crate::delivery_ledger::Ticket,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
 +
@@ -1153,7 +1177,7 @@
      /// Queue `job` behind everything already written.  Returns it when this
      /// writer cannot carry it (or its thread is gone).
      fn queue_inject_paste(&mut self, job: InjectPaste) -> Result<(), InjectPaste> {
-@@ -304,12 +426,14 @@
+@@ -304,12 +440,14 @@
      injector: PasteInjector,
  ) -> Box<dyn PaneInputSink> {
      let (tx, rx) = std::sync::mpsc::channel::<PaneInput>();
@@ -1169,17 +1193,18 @@
              // An item taken while coalescing that is not bytes: it is next.
              let mut next: Option<PaneInput> = None;
              loop {
-@@ -320,7 +444,24 @@
+@@ -319,8 +457,25 @@
+                         Ok(item) => item,
                          Err(_) => break,
                      },
-                 };
++                };
 +                // Keep capacity through the native call, including after an
 +                // input scope/receiver is closed. Data drops before the hold.
 +                let (item, mut payload_hold) = match item {
 +                    PaneInput::TrackedBytes(payload) => { let (bytes, hold) = payload.into_parts(); (PaneInput::Bytes(bytes), Some(hold)) }
 +                    PaneInput::TrackedPaste(payload) => { let (job, hold) = payload.into_parts(); (PaneInput::InjectPaste(job), Some(hold)) }
 +                    other => (other, None),
-+                };
+                 };
                  match item {
 +                    PaneInput::TrackedBytes(_) | PaneInput::TrackedPaste(_) => unreachable!("normalized payload"),
 +                    PaneInput::AttachDelivery(delivery) => {
@@ -1194,7 +1219,7 @@
                      PaneInput::Bytes(mut buf) => {
                          // Coalesce whatever else is already queued into one
                          // write, up to a cap: a large paste is queued in
-@@ -330,7 +471,12 @@
+@@ -330,7 +485,12 @@
                          // to inject, which must follow these bytes.
                          while buf.len() < WRITE_COALESCE_MAX {
                              match rx.try_recv() {
@@ -1208,7 +1233,7 @@
                                  Ok(other) => { next = Some(other); break; }
                                  Err(_) => break,
                              }
-@@ -338,11 +484,14 @@
+@@ -338,11 +498,14 @@
                          if broken || closed_rx.load(Ordering::Acquire) {
                              continue;
                          }
@@ -1225,7 +1250,7 @@
                          crate::pty_trace::mark("w", 0, &buf);
                      }
                      PaneInput::InjectPaste(job) => {
-@@ -371,13 +520,14 @@
+@@ -371,13 +534,14 @@
                              continue;
                          }
                          if !crate::input::write_paste_remainder(&mut *inner, &job.text, r.consumed, job.normalize) {
@@ -1237,11 +1262,11 @@
              }
          });
 -    Box::new(QueuedPaneWriter { tx, closed })
-+    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, prepaid: None, text_delivery: false, delivery, identity: None, event_source: None })
++    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, prepaid: None, paste_prepaid: None, text_delivery: false, delivery, identity: None, event_source: None })
  }
  
  /// Cached resolved shell path to avoid repeated `which::which()` PATH scans.
-@@ -4443,7 +4593,7 @@
+@@ -4443,7 +4607,7 @@
                      st.synchronized_output = sync_gate.is_open();
                      decrqm_state = Some(st);
                  }
@@ -1250,7 +1275,7 @@
                      bell_pending.store(true, Ordering::Release);
                  }
                  // Issue #685: mirror the low sixteen OSC 4 entries out for the
-@@ -4570,7 +4720,7 @@
+@@ -4570,7 +4734,7 @@
      fn bell_after(data: &[u8]) -> bool {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(data);
@@ -1259,7 +1284,7 @@
      }
  
      /// Helper: process two chunks sequentially (simulates cross-chunk reads),
-@@ -4579,9 +4729,9 @@
+@@ -4579,9 +4743,9 @@
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(chunk1);
          // Consume any bell from chunk1 so we only test chunk2
@@ -1271,7 +1296,7 @@
      }
  
      #[test]
-@@ -4637,9 +4787,9 @@
+@@ -4637,9 +4801,9 @@
      fn take_clears_flag() {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x07");
@@ -1283,7 +1308,7 @@
      }
  
      #[test]
-@@ -4650,9 +4800,9 @@
+@@ -4650,9 +4814,9 @@
          // correctly (unlike the old stateless scan_standalone_bel).
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x1b]0;title");
@@ -1295,6 +1320,16 @@
      }
  
      #[test]
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -2174,6 +2174,7 @@
+             _padding: u16,
+             event: KEY_EVENT_RECORD,
+         }
++        const _: () = assert!(crate::pane::INJECT_CHUNK * (std::mem::size_of::<u16>() + std::mem::size_of::<usize>() + std::mem::size_of::<KEY_INPUT_RECORD>()) <= crate::native_paste_budget::WORKSPACE);
+         let mut records: Vec<KEY_INPUT_RECORD> = Vec::with_capacity(crate::pane::INJECT_CHUNK);
+         let mut last_err = 0u32;
+         let r = crate::pane::drive_paste_inject(text, abort, crate::pane::INJECT_PAUSE, |units| {
 --- a/src/server/connection.rs
 +++ b/src/server/connection.rs
 @@ -137,6 +137,9 @@

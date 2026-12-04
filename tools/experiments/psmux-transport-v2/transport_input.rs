@@ -31,6 +31,7 @@ pub enum Operation {
     Text,
     Key,
     Keys,
+    Paste,
 }
 // Canonical finite token grammar shared with Go wirev2.ValidInputKey. No CLI
 // reparsing, whitespace, extra command, duplicate or reordered modifiers.
@@ -87,6 +88,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         "text" => Operation::Text,
         "key" => Operation::Key,
         "keys" => Operation::Keys,
+        "paste" => Operation::Paste,
         _ => return Err(error("schema")),
     };
     if r.request_id <= prior
@@ -97,7 +99,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         return Err(error("order-or-binding"));
     }
     let b64 = r.payload_b64.as_bytes();
-    let limit = if matches!(operation, Operation::Text) {
+    let limit = if matches!(operation, Operation::Text | Operation::Paste) {
         87384
     } else {
         88
@@ -132,7 +134,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
     }
     bytes.truncate(used);
     let text = String::from_utf8(bytes).map_err(|_| error("payload"))?;
-    if !matches!(operation, Operation::Text) && !valid_key(&text) {
+    if matches!(operation, Operation::Key | Operation::Keys) && !valid_key(&text) {
         return Err(error("key"));
     }
     Ok(Input {

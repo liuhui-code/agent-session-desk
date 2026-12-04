@@ -130,6 +130,10 @@ func TestV2GoInputExplicitModeRefusalIsNotConnectionFailure(t *testing.T) {
 	if e != nil || result.State != terminal.InputRejected || result.Reason != "mode-refused" || result.Sequence != 2 || !result.CreditReturned {
 		t.Fatal("copy mode key was forwarded or consumed by copy UI", result, e)
 	}
+	result, e = c.SubmitPaste(ctx, "ASD_GO_REFUSED=98\r")
+	if e != nil || result.State != terminal.InputRejected || result.Reason != "mode-refused" || result.Sequence != 3 || !result.CreditReturned {
+		t.Fatal("copy mode paste was forwarded or consumed by copy UI", result, e)
+	}
 	if e = c.Probe(ctx, 885); e != nil {
 		t.Fatal(e)
 	}

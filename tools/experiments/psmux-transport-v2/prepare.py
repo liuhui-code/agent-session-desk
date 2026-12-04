@@ -10,6 +10,8 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "native_paste_budget.rs": "src/native_paste_budget.rs",
+    "native_paste_budget_tests.rs": "src/native_paste_budget_tests.rs",
     "transport_input_tests.rs": "src/transport_input_tests.rs",
     "transport_ingress_tests.rs": "src/transport_ingress_tests.rs",    "transport_ingress.rs": "src/transport_ingress.rs",
     "transport_input.rs": "src/transport_input.rs",

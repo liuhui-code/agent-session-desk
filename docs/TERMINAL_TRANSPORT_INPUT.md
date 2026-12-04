@@ -1,6 +1,6 @@
-# 终端传输 v2 输入：文本与通用按键候选
+# 终端传输 v2 输入：文本、通用按键与整次粘贴候选
 
-权威为[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)，公共信封沿[传输合同](TERMINAL_TRANSPORT.md)。本文固定 `text` 与通用按键实际输入链，不缩减 ADR 的完整键盘／粘贴／鼠标目标。**生产入口、默认 Go Dial 和能力广播仍关闭；Go显式查看API仍只选择base；显式 `OpenPSMuxV2Input`／`SubmitText`／`SubmitKey`候选选择输入feature。** 隔离注册服务可选择 `input-receipt-v1` 验证原 Main／pane-writer，不能据此发布完整能力。
+权威为[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)，公共信封沿[传输合同](TERMINAL_TRANSPORT.md)。本文固定 `text`、通用按键与整次粘贴实际输入链，不缩减 ADR 的完整键盘／粘贴／鼠标目标。**生产入口、默认 Go Dial 和能力广播仍关闭；Go显式查看API仍只选择base；显式 `OpenPSMuxV2Input`／`SubmitText`／`SubmitKey`／`SubmitPaste`候选选择输入feature。** 隔离注册服务可选择 `input-receipt-v1` 验证原 Main／pane-writer，不能据此发布完整能力。
 
 ## 输入信封与准入
 
@@ -16,7 +16,7 @@
 - 必须已协商输入回执且首屏已ACK。真实 Session／pane／backend／writer epoch 与原binding在 Main 执行前再次校验；当前候选尚不代替UI的Run／删除代次守卫。
 - 固定32个未完成owner，编码合计256KiB；普通text最多30项、248KiB。其余2项／8KiB留给已接管手势的release/cancel；该路径尚未实现，普通text不能借用。超额发送违反接收credit并失败该binding，不增加补发队列。
 
-当前接受的执行分支是原pane处于Passthrough、允许输入且未结束；复制／其他后端交互模式、floating focus或sync-input明确拒绝，不偷偷消费复制动作、改投浮窗或广播。后续paste/copy/pointer及Win32完成分支沿ADR-0088接入，完成各自真实模式及写入证据后才扩展支持范围。
+当前接受的执行分支是原pane处于Passthrough、允许输入且未结束；复制／其他后端交互模式、floating focus或sync-input明确拒绝，不偷偷消费复制动作、改投浮窗或广播。后续copy/pointer及Win32按键完成分支沿ADR-0088接入，完成各自真实模式及写入证据后才扩展支持范围。
 
 ## 通用按键与能力边界
 
@@ -34,7 +34,19 @@
 
 普通Tab保留HT，Shift+Tab保留e693066的BTab／ESC[Z；Enter关联CR／LF／CRLF沿原policy归一为单次Enter，不把关联Text再次发送。repeat仅表示宿主已经交付的一次重复事件，不在本层计时合成。keypad等不可表达信息沿原PossibleLoss标示；F13+、独立keyup、Kitty／CSI-u／原始Win32及宿主已截获的快捷键未因此获得支持。
 
-Ctrl+V键事件是原C-v操作，与Windows Terminal接管后交付的PasteMsg分开；这里没有读取剪贴板或将其当作Paste。paste／bracketed-paste整操作预付、原生Windows API直达分支的完成凭据仍待下一步。不能把无queued evidence当written，也不能在未知API结果后补发ETX／Win32记录。普通／应用光标模式下的实际Unix PTY字节对照，不代替Windows ConPTY、Agent或实体IME证据。详见[按键实施报告](testing/results/2026-12-04-terminal-key-dispatch.md)。
+Ctrl+V键事件是原C-v操作，与Windows Terminal接管后交付的PasteMsg分开；这里没有读取剪贴板或将其当作Paste。paste的实际入口见下节，原生Windows按键API直达分支的完成凭据仍待下一步。不能把无queued evidence当written，也不能在未知API结果后补发ETX／Win32记录。普通／应用光标模式下的实际Unix PTY字节对照，不代替Windows ConPTY、Agent或实体IME证据。详见[按键实施报告](testing/results/2026-12-04-terminal-key-dispatch.md)。
+
+## 整次粘贴与原生预算
+
+`SubmitPaste`使用同一Input信封，operation=paste、payload为1..65,536 B的原UTF8，源CR／LF／CRLF及C0不在Go改写。空字符串不发送／不花身份；非法UTF8／超长在本地拒绝。服务从同一paid assembly接通原Main的Paste处理器：live pane决定是否加ESC[200~／ESC[201~，原normalizer把CRLF／LF变为CR，不追加Enter。FIFO、回执、退休信用及取消语义与text/key一致，不读取系统剪贴板。UI PasteMsg接入尚未因此完成。
+
+Main执行前通过原writer预付`source_bytes+12`的最坏payload：一或两份Hold，每块仍≤65,536 B，同时保留64KiB工作区及固定metadata。两份必须全部取得才开始操作；第2份拒绝会回滚第1份及工作区，返回native-capacity，不发送开始标记。未启用bracket／归一后变短的多余预留在Main结束归还，不将实际未写的字节计入native结果。2个release槽是后续pointer的协议额度，不拿来补粘贴结尾；本次粘贴自己的结尾早已预付。
+
+该工作区按固定源的最大pipe scratch计费，也覆盖注入器的2048份u16／usize offset／控制台记录；原注入函数内用其实际KEY_INPUT_RECORD结构作编译期容量断言，无新SDK feature或依赖。pipe与inject互斥，inject数组在fallback前析构；工作区由Main预留和各在途native Hold共同引用，直到最后使用者结束才释放。它是容量准入，不是测得的RSS。64KiB单块、256KiB原writer在途额度及32MiB总池均不提高。
+
+Windows继续原`choose_paste_route`：根据live console模式、宿主build／既有显式设置选择pipe或queued InjectPaste。注入仍在原pane-writer内执行，部分消费只按原UTF8 payload offset补未消费后缀，不重放已注入内容；资源拒绝或writer关闭不能再走未计费fallback。结果fence证明整个既有队列操作的native完成，不能把入队当写完。该平台路由本轮只源码／受控injector验证，Windows真实控制台未执行。
+
+旧单次text预付无法承载64KiB正文＋12 B标记，实际隔离服务曾只递送65,536／65,548 B并报uncertain；新的整次准入与same-pane raw reader形成对照，见[粘贴实施报告](testing/results/2026-12-04-terminal-paste-dispatch.md)。原paste debug正文预览移除，仅保留结构长度；本轮未启用原PTY原始trace。直接Win32按键成功凭据、UI剪贴板权限／PasteMsg路由、copy／pointer与完整公平性仍须后续接通，不以本地粘贴结果宣称用户Windows Ctrl+V或纯闲置故障已修。
 
 ## 分片期间的顺序与时钟
 
@@ -86,4 +98,4 @@ Go选择输入feature后，用32个独立Input owner配合原64个控制owner；
 
 普通legacy／compact路径不改线格式；未选择输入feature的v2连接在Input header拒绝。正常入口仍不注册v2，旧runtime更新／回退合同不变。新增预付字段在原writer中有固定metadata成本，完整资源计量仍需覆盖它，不把保留池归零称为整个进程归零。
 
-剩余完整目标包括Go输入与UI整合、相关Win32直达完成凭据、paste、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。
+剩余完整目标包括Go输入与UI整合、相关Win32按键直达完成凭据、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键／paste沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。

@@ -32,6 +32,13 @@ func NewTextInput(id uint64, binding [16]byte, text string, budget *ViewBudget) 
 	return newInput(id, binding, "text", text, budget)
 }
 
+func NewPasteInput(id uint64, binding [16]byte, text string, budget *ViewBudget) (*OutgoingInput, error) {
+	if len(text) == 0 || len(text) > 65536 || !utf8.ValidString(text) {
+		return nil, inputError("invalid-paste")
+	}
+	return newInput(id, binding, "paste", text, budget)
+}
+
 func newInput(id uint64, binding [16]byte, operation, text string, budget *ViewBudget) (*OutgoingInput, error) {
 	if id == 0 || binding == [16]byte{} {
 		return nil, inputError("identity")

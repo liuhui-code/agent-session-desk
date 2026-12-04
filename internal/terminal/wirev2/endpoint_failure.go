@@ -123,6 +123,24 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 		p, r = "peer-event", "producer-ended"
 	case "event/producer-timeout":
 		p, r = "peer-event", "producer-timeout"
+	case "input/handler-uncertain":
+		p, r = "peer-input", "handler-uncertain"
+	case "input/native-uncertain":
+		p, r = "peer-input", "native-uncertain"
+	case "input/native-unavailable":
+		p, r = "peer-input", "native-unavailable"
+	case "input/native-fence-missing":
+		p, r = "peer-input", "native-fence-missing"
+	case "input/producer-ended":
+		p, r = "peer-input", "producer-ended"
+	case "endpoint/input-assembly-timeout":
+		p, r = "peer-input", "input-assembly-timeout"
+	case "endpoint/input-queue-timeout":
+		p, r = "peer-input", "input-queue-timeout"
+	case "endpoint/input-main-timeout":
+		p, r = "peer-input", "input-main-timeout"
+	case "endpoint/input-native-timeout":
+		p, r = "peer-input", "input-native-timeout"
 	}
 	return NewFailure(p, r, uint32(declared), uint32(read), nil), true
 }

@@ -27,7 +27,7 @@ fn schema_identity_sequence_and_canonical_utf8_are_required_before_native() {
     }
     for (a, b) in [
         ("cHVibGlj", "cHVibGl="),
-        ("\"operation\":\"text\"", "\"operation\":\"paste\""),
+        ("\"operation\":\"text\"", "\"operation\":\"unknown\""),
         ("\"schema\":1", "\"schema\":1,\"schema\":1"),
     ] {
         let bad = String::from_utf8(data.clone()).unwrap().replace(a, b);
@@ -41,6 +41,22 @@ fn named_key_can_reach_the_original_mode_aware_handler() {
         .unwrap()
         .replace("\"operation\":\"text\"", "\"operation\":\"keys\"");
     assert!(parse(data.as_bytes(), [1; 16], 2, 1).is_ok());
+}
+
+#[test]
+fn paste_preserves_source_bytes_for_native_mode_and_newline_selection() {
+    let data = String::from_utf8(payload("public 界🐈\r\nsecond\n".as_bytes()))
+        .unwrap()
+        .replace("\"operation\":\"text\"", "\"operation\":\"paste\"");
+    let input = parse(data.as_bytes(), [1; 16], 2, 1).unwrap();
+    assert_eq!(input.text, "public 界🐈\r\nsecond\n");
+    assert!(matches!(input.operation, Operation::Paste));
+    for n in [65536, 65537] {
+        let raw = String::from_utf8(payload(&vec![b'P'; n]))
+            .unwrap()
+            .replace("\"operation\":\"text\"", "\"operation\":\"paste\"");
+        assert_eq!(parse(raw.as_bytes(), [1; 16], 2, 1).is_ok(), n == 65536);
+    }
 }
 
 #[test]

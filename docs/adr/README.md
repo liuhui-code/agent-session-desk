@@ -196,3 +196,5 @@ ADR-0097[首条实际输入候选](../testing/results/2026-12-04-terminal-native
 ADR-0097[退休信用与Go文本发送端](../testing/results/2026-12-04-terminal-input-credit-client.md)接通连续退休序号／实际字节校验、共享预算typed编码、独立32 Input owner及原Write后完成；实际慢返回信用饿死RED/GREEN与Go合成满载分列。统一键盘／paste／UI、release／全池／delta与Windows仍待完成，正常入口继续关闭。
 
 ADR-0097[通用按键候选](../testing/results/2026-12-04-terminal-key-dispatch.md)沿ADR-0088原PlanKey及live pane handler，不另建映射；text／key／keys共用原有序投递／native fence／信用。Unix前台reader的27类与两种光标模式分列验证，Windows直达完成、paste／UI、全池／delta及阶段D仍待完成，不启用正常入口。
+
+ADR-0097[整次粘贴候选](../testing/results/2026-12-04-terminal-paste-dispatch.md)预付正文＋标记及共享工作区，保留64KiB单块／原总池，原native worker注入与未消费后缀fallback；完整原生输入fence／信用复用。实际65,536／65,548 B断点与Unix／受控注入分列，Windows按键直达／UI／host、全池／delta及阶段D仍开放，不切默认入口。
