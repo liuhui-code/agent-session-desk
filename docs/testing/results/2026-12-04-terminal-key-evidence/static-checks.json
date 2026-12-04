@@ -20,5 +20,10 @@
     "files": 89,
     "max_physical_lines": 473
   },
-  "existing_evidence_sha_verified": 64
+  "existing_evidence_sha_verified": 64,
+  "raw_log_archive": {
+    "files": 2,
+    "compression_round_trip_identical": true,
+    "reason": "preserve original terminal newlines without text-diff whitespace errors"
+  }
 }
