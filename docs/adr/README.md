@@ -180,3 +180,5 @@ ADR-0097后续[控制／画面调度候选](../testing/results/2026-12-04-termin
 ADR-0097后续[Go独立收发／监督候选](../testing/results/2026-12-04-terminal-client-dispatcher.md)实现同连接有界control owner、持续decoder及独立write／view／health时钟；不是完整base或Windows通过，生产入口保持关闭。
 
 ADR-0097后续[后端绝对期限候选](../testing/results/2026-12-04-terminal-backend-deadlines.md)以固定监督避免control忙队列／Write阻塞绕过期限；完整结果接管才退休capture，唯一writer有限报告。实际Unix及受控loopback与Windows交叉构建分开，完整input/event/credit／delta／资源和Windows门禁继续开放。
+
+ADR-0097后续[同锁终态提交候选](../testing/results/2026-12-04-terminal-endpoint-first-cause.md)闭合两项真实reader／writer／supervisor首因覆盖，正常EOF、迟到工作及非终止结果分别验证；不替代可靠event、输入／credit、delta或Windows完整门禁，正常入口不注册。

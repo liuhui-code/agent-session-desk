@@ -92,10 +92,18 @@ fn stop_idle_watcher(s: &Arc<Shared>) {
     std::thread::scope(|scope| {
         let h = scope.spawn(|| transport_endpoint_watch::run(s, &c, &tx));
         std::thread::sleep(Duration::from_millis(15));
+        assert!(
+            !s.state.lock().unwrap().closed,
+            "completed capture was timed out"
+        );
+        assert_eq!(c.0.load(Ordering::Acquire), 0);
         s.finish(None);
         h.join().unwrap();
     });
-    assert_eq!(c.0.load(Ordering::Acquire), 0);
+    assert!(
+        s.state.lock().unwrap().failure.is_none(),
+        "normal close became a failure"
+    );
 }
 fn ack_retires_timer() {
     let s = state();
@@ -112,10 +120,14 @@ fn ack_retires_timer() {
             !s.state.lock().unwrap().closed,
             "old ACK timer terminated idle"
         );
+        assert_eq!(c.0.load(Ordering::Acquire), 0);
         s.finish(None);
         h.join().unwrap();
     });
-    assert_eq!(c.0.load(Ordering::Acquire), 0);
+    assert!(
+        s.state.lock().unwrap().failure.is_none(),
+        "normal close became a failure"
+    );
 }
 fn notify_all_contract() {
     let s = state();

@@ -16,67 +16,70 @@ fn receive(
     allowance: &Allowance,
 ) -> Result<(), Error> {
     loop {
-        let Some(size) = socket.control(None)? else {
-            return Ok(());
+        let size = match socket.control(None) {
+            Ok(Some(size)) => size,
+            Ok(None) => {
+                shared.finish(None);
+                return Ok(());
+            }
+            Err(cause) => {
+                shared.finish(Some(cause.clone()));
+                return Err(cause);
+            }
         };
-        let mut state = shared.state.lock().unwrap();
-        if state.closed {
-            return Ok(());
-        }
-        let command = transport_endpoint_control::parse(
-            socket.payload(size),
-            state.info.scope.binding.bytes(),
-            state.last_request,
-        )?;
-        match command {
-            Control::Ping { id, nonce } => {
-                state.pong(id, nonce)?;
-                state.last_request = id;
-            }
-            Control::Ack { id, epoch, seq } => {
-                if epoch != state.info.epoch
-                    || seq != state.info.seq
-                    || !matches!(state.phase, Phase::Publishing | Phase::AwaitAck(_))
-                {
-                    return Err(error("control-order"));
+        shared.transition(|state| {
+            let command = transport_endpoint_control::parse(
+                socket.payload(size),
+                state.info.scope.binding.bytes(),
+                state.last_request,
+            )?;
+            match command {
+                Control::Ping { id, nonce } => {
+                    state.pong(id, nonce)?;
+                    state.last_request = id;
                 }
-                state.phase = Phase::Idle;
-                state.last_request = id;
-            }
-            Control::Checkpoint { id } => {
-                if !matches!(state.phase, Phase::Idle) {
-                    return Err(error("view-credit"));
+                Control::Ack { id, epoch, seq } => {
+                    if epoch != state.info.epoch
+                        || seq != state.info.seq
+                        || !matches!(state.phase, Phase::Publishing | Phase::AwaitAck(_))
+                    {
+                        return Err(error("control-order"));
+                    }
+                    state.phase = Phase::Idle;
+                    state.last_request = id;
                 }
-                let seq = state
-                    .info
-                    .seq
-                    .checked_add(1)
-                    .ok_or_else(|| error("sequence-exhausted"))?;
-                let (request, receiver, info) = rpc::request(
-                    client,
-                    false,
-                    state.info.epoch,
-                    seq,
-                    Some(state.info.meta),
-                    allowance.clone(),
-                    Some(shared.wake.clone()),
-                )?;
-                state.phase = Phase::Capturing;
-                state.last_request = id;
-                state.pending = Some(Pending {
-                    dispatch: Some(Box::new(request)),
-                    receiver,
-                    info,
-                    request: id,
-                    until: Instant::now() + Duration::from_secs(3),
-                    ready: None,
-                });
-                drop(state);
-                shared.wake.pulse();
-                continue;
+                Control::Checkpoint { id } => {
+                    if !matches!(state.phase, Phase::Idle) {
+                        return Err(error("view-credit"));
+                    }
+                    let seq = state
+                        .info
+                        .seq
+                        .checked_add(1)
+                        .ok_or_else(|| error("sequence-exhausted"))?;
+                    let (request, receiver, info) = rpc::request(
+                        client,
+                        false,
+                        state.info.epoch,
+                        seq,
+                        Some(state.info.meta),
+                        allowance.clone(),
+                        Some(shared.wake.clone()),
+                    )?;
+                    state.phase = Phase::Capturing;
+                    state.last_request = id;
+                    state.pending = Some(Pending {
+                        dispatch: Some(Box::new(request)),
+                        receiver,
+                        info,
+                        request: id,
+                        until: Instant::now() + Duration::from_secs(3),
+                        ready: None,
+                    });
+                }
             }
-        }
-        drop(state);
+            Ok(())
+        })?;
         shared.wake.pulse();
     }
 }
@@ -166,19 +169,13 @@ fn write_loop(
             // ACK can arrive before the last Write returns. Keep the accepted
             // next request as a descriptor until the old wire owner is gone.
             let dispatch = shared
-                .state
-                .lock()
-                .unwrap()
-                .pending
-                .as_mut()
-                .and_then(|p| p.dispatch.take());
+                .transition(|state| Ok(state.pending.as_mut().and_then(|p| p.dispatch.take())))?;
             if let Some(request) = dispatch {
                 tx.send(CtrlReq::TransportEndpoint(request))
                     .map_err(|_| error("producer-ended"))?;
             }
-            let ready = {
-                let mut state = shared.state.lock().unwrap();
-                if let Some(p) = &mut state.pending {
+            let ready = shared.transition(|state| {
+                Ok(if let Some(p) = &mut state.pending {
                     p.poll()?;
                     p.ready.take().map(|(view, info)| (view, info, p.request))
                 } else {
@@ -187,8 +184,8 @@ fn write_loop(
                 .map(|v| {
                     state.pending = None;
                     v
-                })
-            };
+                }))
+            })?;
             if let Some((view, info, request)) = ready {
                 let view = Active::new(view);
                 {
@@ -206,15 +203,19 @@ fn write_loop(
             }
         }
         if let Some(view) = &mut active {
+            // Admit a new physical fragment only while the binding is open.
+            // An already admitted OS Write remains bounded and may finish late.
+            shared.transition(|_| Ok(()))?;
             if view.part(output)? {
                 active = None;
-                let mut state = shared.state.lock().unwrap();
-                state.view_until = None;
-                // An ACK may race the last socket write; never overwrite it.
-                if matches!(state.phase, Phase::Publishing) {
-                    state.phase = Phase::AwaitAck(Instant::now() + Duration::from_secs(5));
-                }
-                drop(state);
+                shared.transition(|state| {
+                    state.view_until = None;
+                    // An ACK may race the last socket write; never overwrite it.
+                    if matches!(state.phase, Phase::Publishing) {
+                        state.phase = Phase::AwaitAck(Instant::now() + Duration::from_secs(5));
+                    }
+                    Ok(())
+                })?;
                 shared.wake.pulse();
             }
             continue;
@@ -257,8 +258,8 @@ pub fn run(
             .spawn_scoped(scope, move || {
                 let shared = writer_shared;
                 let result = write_loop(&mut output, &shared, first, tx);
-                client.close(tx); // revoke before failure output and socket shutdown
                 shared.finish(result.err());
+                client.close(tx); // observe the I/O outcome before external cleanup
                 let failure = shared.state.lock().unwrap().failure.clone();
                 if let Some(e) = failure {
                     output.failure(&e);
@@ -275,8 +276,8 @@ pub fn run(
             }
         };
         let result = receive(socket, &shared, client, allowance);
-        client.close(tx);
         shared.finish(result.err());
+        client.close(tx);
         let writer_failed = writer.join().is_err();
         let watcher_failed = watcher.join().is_err();
         if writer_failed || watcher_failed {

@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--destination", type=Path, required=True)
+    parser.add_argument("--probe", choices=("deadlines", "failure"), default="deadlines")
     args = parser.parse_args()
     source, out = args.source.resolve() / "src", args.destination.resolve()
     if out.exists() or out.is_symlink():
@@ -70,7 +71,8 @@ mod transport_endpoint_rpc {
     }
 }
 '''
-    probe = Path(__file__).with_name("endpoint_deadline_probe.rs")
+    probe = Path(__file__).with_name({"deadlines": "endpoint_deadline_probe.rs",
+                                    "failure": "endpoint_failure_probe.rs"}[args.probe])
     code += probe.read_text()
     harness = out / "probe.rs"
     harness.write_text(code)

@@ -99,6 +99,12 @@ pub struct State {
     count: usize,
 }
 impl State {
+    fn finish(&mut self, failure: Option<Error>) {
+        if !self.closed {
+            self.failure = failure;
+            self.closed = true;
+        }
+    }
     pub fn pong(&mut self, id: u64, nonce: u64) -> Result<(), Error> {
         if self.count == self.controls.len() {
             return Err(error("control-capacity"));
@@ -148,12 +154,31 @@ impl Shared {
         }))
     }
     pub fn finish(&self, failure: Option<Error>) {
-        let mut state = self.state.lock().unwrap();
-        if !state.closed {
-            state.failure = failure;
-            state.closed = true;
-        }
-        drop(state);
+        self.state.lock().unwrap().finish(failure);
         self.wake.pulse();
+    }
+    // Err means a terminal transport failure; ordinary request refusals must
+    // be returned as values. Latch before dropping the same observation lock.
+    // The closure must not perform blocking I/O or re-enter State.
+    pub fn transition<T>(
+        &self,
+        work: impl FnOnce(&mut State) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        let result = {
+            let mut state = self.state.lock().unwrap();
+            if state.closed {
+                Err(state.failure.clone().unwrap_or_else(|| error("closed")))
+            } else {
+                let result = work(&mut state);
+                if let Err(cause) = &result {
+                    state.finish(Some(cause.clone()));
+                }
+                result
+            }
+        };
+        if result.is_err() {
+            self.wake.pulse();
+        }
+        result
     }
 }

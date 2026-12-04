@@ -1836,6 +1836,7 @@
 6. 同连接持续ping并令原Main取屏受控延迟，对照有未消费view、已消费idle及错误binding；检查pong、checkpoint结果各自关联及期限，其他视图与原shell保持。
 7. Go实际连接API并行Probe与checkpoint；在持续decoder的view分片间插入control，构造回应／完整view早于原Write返回、排队未发送回应、取消／关闭和相同时钟tick；另比较10s控制静默与两次5s未回应。
 8. 后端持续单个在途合法ping交接而不ACK首屏；另注入Main4000ms等待、仅Cell就绪而完整结果交接停滞及非读取sink。检查ACK／capture／逻辑view绝对期限、ACK完成退休旧timer、native错误首因、两个等待者唤醒和任务退出；撤权、报告、I/O返回分别记录。
+9. 对同一认证服务分别制造真实旧native生命周期拒绝及合法外来binding拒绝，在原reader/writer收尾和supervisor检查间施加有界调度等待；对照正常EOF、迟到成功及非终止请求拒绝，检查提交首因与原shell/其他client。
 
 #### 预期与不变量
 
@@ -1847,6 +1848,7 @@
 - pong只证明关联的control响应；不得归还view额度、续metadata或掩盖未ACK5s失败。Main等待不阻止有界控制响应；checkpoint_result缺失／错误binding拒绝。物理片之间调度，不在片中插字节；慢socket不冒称无队头阻塞。
 - 固定收发／监督循环与64有界owner：回应、原Write退出、消费分别完成才退休；好回应或view不遮住write期限，control不重置view逻辑时钟。未发送／错scope不接管回应；无输出不发新checkpoint，只有匹配control续控制证据，不续metadata／Agent状态；关闭释放半帧且旧owner只读。Windows原生仍单列。
 - 期限监督不等待控制队列空或原Write返回；无关control不能续ACK／capture／逻辑发送期限，合法完成不能被旧timer误杀。原writer在安全记录边界有界报告，不向半记录并发写错误；真实Write未返回仍持owner。原shell及非失败client保持，候选仍不默认注册。
+- 内存状态操作的终止错误与closed在同一观察临界区提交，后续通道关闭/捕获超时/EOF不能覆盖已提交原因；锁外I/O先提交结果再清理，未开始的迟到工作不执行。普通请求拒绝不关闭binding；不承诺尚未观察的OS事件按物理时间排序，不重放输入或停止原Run。
 
 #### 需要的证据
 

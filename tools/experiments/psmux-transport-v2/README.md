@@ -248,3 +248,11 @@ ASD_V2_CAPTURE_DELAY_BACKEND=/isolated/delay/psmux \
 fixture新增`--control-delay-ms 5`（0..100，原control记录完整写出后暂停）及`--publish-delay-ms 4000`（0..4000，实际Main设置Cell后、结果发送前暂停）；原`--capture-delay-ms 4000`仍只暂停实际Main捕获。没有产品环境开关、不替换原服务／AUTH／VT，各角色独立manifest与产物。设置对应`ASD_V2_CONTROL_DELAY_BACKEND`、`ASD_V2_PUBLISH_DELAY_BACKEND`、`ASD_V2_CAPTURE_TIMEOUT_BACKEND`后运行`TestEndpoint`真实后端回归。
 
 `check_endpoint_deadlines.py --source /isolated/prepared/psmux-alpha.1 --destination /isolated/fresh-deadline-check`链接实际state/watch/IO/Cell及pool，RPC和Reply布局明确为占位；使用真实loopback Output验证阻塞时撤权／限时返回、旧ACK期限退休及所有waiter唤醒。它不是原AUTH／Main／VT或Windows测试，也不是30s完整发送／OS工作集门禁。实际链路与剩余范围见[后端期限报告](../../../docs/testing/results/2026-12-04-terminal-backend-deadlines.md)。
+
+### B 同锁终态提交
+
+`Shared.transition`只接管终止状态操作：在原State锁下观察错误即锁存、closed，再释放／唤醒；closure不做阻塞I/O，普通请求拒绝作为值返回。reader／writer／supervisor统一使用，锁外I/O结果先finish再清理。正常EOF与晚到结果不能覆盖已有终态；每个新view片段的准入也检查closed，已开始Write不冒称已取消。
+
+fixture的`--finish-delay-ms`和`--watch-poll-delay-ms`均0..1000ms，仅扩大原线程交接窗口；实际pane重建／Main capture和原解析器分别产生原错误，不注入伪造错误。设置`ASD_V2_FAILURE_RACE_BACKEND`（900／300ms）与`ASD_V2_INGRESS_RACE_BACKEND`（capture4000ms、finish1000ms、watch100ms）后运行`go test ./internal/terminal -run '^TestEndpoint.*Handoff$' -count=1 -v`。原未注册runtime不含这些延迟。
+
+同一`check_endpoint_deadlines.py`加`--probe failure`改用实际Shared的EOF／首因／迟到操作与非终止结果回归，RPC布局仍是占位，不是native证据。两条实际认证控制连接的RED／GREEN、最终全量及Windows边界见[报告](../../../docs/testing/results/2026-12-04-terminal-endpoint-first-cause.md)。

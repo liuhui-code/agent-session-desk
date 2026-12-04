@@ -44,3 +44,5 @@ Notify改唤醒全部相关waiter，并保留generation检查防丢通知。writ
 仍须完成可靠event与端到端消费credit、v2 input／whole-operation／release与Win32／异步native结果、生产推送／UI及本地代次、off-focus与共享copy、A2全池／公平性、行delta及完整Windows runtime／8小时／30分钟资源门禁。跨writer／supervisor同时观察不同失败的首因竞争、任务启动失败、完整30s发送及全部慢sink边界尚需实际故障注入，不能被单元状态／2s探针替代。Windows默认shell纯闲置、Agent退出和宿主滚动条共同迟缓的现场根因仍开放；未操作用户环境或切换默认runtime。
 
 最终只读进程审计：本轮隔离后端二进制路径匹配0个进程，无强制清理；只证明所列自有路径，不推断用户环境状态。
+
+后续[终态提交记录](2026-12-04-terminal-endpoint-first-cause.md)已对两项真实reader／writer／supervisor交接覆盖分别RED→GREEN；这是后续源码证据，不回填本报告基线。其他输入／事件／额度、完整发送／启动失败、Windows和资源门禁继续开放。

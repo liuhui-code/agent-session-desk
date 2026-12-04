@@ -18,6 +18,8 @@ def main():
     parser.add_argument("--capture-delay-ms", type=int, default=0)
     parser.add_argument("--control-delay-ms", type=int, default=0)
     parser.add_argument("--publish-delay-ms", type=int, default=0)
+    parser.add_argument("--finish-delay-ms", type=int, default=0)
+    parser.add_argument("--watch-poll-delay-ms", type=int, default=0)
     args = parser.parse_args()
     if not 0 <= args.capture_delay_ms <= 5000:
         parser.error("bounded capture delay required")
@@ -25,6 +27,8 @@ def main():
         parser.error("bounded control delay required")
     if not 0 <= args.publish_delay_ms <= 4000:
         parser.error("bounded result handoff delay required")
+    if not 0 <= args.finish_delay_ms <= 1000 or not 0 <= args.watch_poll_delay_ms <= 1000:
+        parser.error("bounded failure handoff delay required")
     source, destination = args.source.resolve(), args.destination.resolve()
     manifest = source.parent / "source-manifest.json"
     record = json.loads(manifest.read_text())
@@ -78,6 +82,26 @@ if line.trim() == crate::transport_capability::START.trim() {
                      "if !r.first { std::thread::sleep(std::time::Duration::from_millis("
                      + str(args.publish_delay_ms) + ")); }\n")
         rpc.write_text(text.replace(marker, marker + injection, 1))
+    if args.finish_delay_ms:
+        runtime = root / "src/transport_endpoint_runtime.rs"
+        text = runtime.read_text()
+        marker = "shared.finish(result.err());"
+        if text.count(marker) != 2:
+            raise ValueError("fixed original reader/writer completion seams differ")
+        injection = ("// TEST ONLY: pause before outer completion, not the native result.\n"
+                     "std::thread::sleep(std::time::Duration::from_millis("
+                     + str(args.finish_delay_ms) + "));\n")
+        runtime.write_text(text.replace(marker, injection + marker))
+    if args.watch_poll_delay_ms:
+        watcher = root / "src/transport_endpoint_watch.rs"
+        text = watcher.read_text()
+        marker = "let generation = shared.wake.generation();"
+        if text.count(marker) != 1:
+            raise ValueError("fixed supervisor scheduling seam differs")
+        injection = ("\n// TEST ONLY: let original writer observe the real result first.\n"
+                     "std::thread::sleep(std::time::Duration::from_millis("
+                     + str(args.watch_poll_delay_ms) + "));\n")
+        watcher.write_text(text.replace(marker, marker + injection, 1))
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     result = {"fixture_only": True, "base_manifest_sha256": sha(manifest),
@@ -87,6 +111,8 @@ if line.trim() == crate::transport_capability::START.trim() {
               "capture_delay_ms": args.capture_delay_ms,
               "control_delay_ms": args.control_delay_ms}
     result["publish_delay_ms"] = args.publish_delay_ms
+    result["finish_delay_ms"] = args.finish_delay_ms
+    result["watch_poll_delay_ms"] = args.watch_poll_delay_ms
     (destination / "source-manifest.json").write_text(json.dumps(result, indent=2) + "\n")
     print(root)
 

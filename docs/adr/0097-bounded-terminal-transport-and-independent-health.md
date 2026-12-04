@@ -341,6 +341,18 @@ writeUntil、control response及view逻辑时钟独立；早到结果或完整vi
 
 单连接的内核队头阻塞仍然存在。监督只能保证本地检测与撤权不被业务忙闲饿死，不能保证阻塞中的socket立即交付控制结果，也不能证明宿主已经显示。完整交付仍按第9节A～D；若片段／credit方案经Windows实测仍达不到控制延迟，再按第10节评估独立控制连接，不预先增加旁路。
 
+### 7.5 终态必须在观察临界区提交
+
+后续[首因交接候选](../testing/results/2026-12-04-terminal-endpoint-first-cause.md)在实际认证服务复现两类覆盖：writer已取得native `stale-scope`后、外层收尾前，supervisor以通道关闭覆盖为`producer-ended`；reader已拒绝外来binding后、收尾前，被稍后的capture期限覆盖。只在最外层`finish`锁存不够，不能把原生错误交接中的空通道当新的根因。
+
+统一合同为：**内存状态操作的终止错误与closed在同一个State临界区提交，释放锁后才唤醒／清理。** `Shared.transition`只接管这种终止失败；普通键不支持或业务请求拒绝须作为结果值返回，不能因为共用入口而关闭binding。reader协议校验、writer结果接管与supervisor期限检查共用此仲裁；不在临界区做阻塞I/O或重入State。
+
+I/O在锁外执行，在结果边界先提交EOF／失败，再做native client关闭与join等外部清理。正常EOF也是原binding终态，但没有凭空生成一个peer错误；之后的I/O错误、迟到成功、旧checkpoint或正常关闭都不能替换已经提交的终态，也不能再次执行受保护工作。仲裁顺序是**第一个在状态锁下提交的终态**，不承诺把不同线程尚未观察的OS错误按墙钟排序。
+
+唯一writer在每个新view片段的准入处重新检查终态，停止未派发descriptor／新片段及旧计时阶段再开放；已经准入的OS Write仍可能有界迟到，不能宣称已取消或提前归还其额度。副作用／输入继续沿原单次投递和不确定合同，不能为错误补发输入或杀原shell。旧v1错误slot与native输入首因仍按各自已接受合同保留，不把本入口当作已完成的跨所有来源全局仲裁。
+
+两项真实Unix交接回归、正常EOF／迟到工作及非终止结果的状态探针分别记录；它们不替代任务启动失败、全部慢sink／逻辑总限、input/event/credit、UI代次或Windows门禁。正常runtime仍不注册v2、不宣布完整base。
+
 ## 8. 恢复、代次与兼容边界
 
 - **正常无输出：**ready保持，不申请checkpoint／不重连。有效ping/pong只证实协议端点可响应。
