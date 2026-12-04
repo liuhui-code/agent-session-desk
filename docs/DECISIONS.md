@@ -241,3 +241,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097方案确认补第4.4节：同步返回、旧路径忽略的enqueue／flush及异步native错误分别取证，以原输入owner隔离失败；已知native首因不被后续容量拒绝覆盖。不确定输入不重投，原shell与其他client的存活／交互须同时验证；未提交候选不提升完成度。沿[设计复核](testing/results/2026-12-04-terminal-transport-design-review.md)，仅文档，不关闭Windows纯闲置问题。
 
 2026-12-04 ADR-0097 [原连接同步输入隔离](testing/results/2026-12-04-terminal-input-origin-isolation.md)：五类旧请求经同一dispatcher与固定TLS观察槽；保留原键盘编码，PERSISTENT owner／TempTarget／准入跟随到执行。预留静态错误，首因不随View替换或writer关闭消失，不用`?`结束backend；正常v1排空与硬失败撤权分开。仅legacy同步入口局部候选，64节点／8MiB非v2 credit，异步native／Win32、whole-operation／release及实际v2端点仍待完成。
+
+2026-12-04 ADR-0097第3.3节：[stateful绑定／checkpoint服务候选](testing/results/2026-12-04-terminal-stateful-binding-service.md)选择在原认证连接和Main完成native绑定、有效几何与同捕获首屏；同decoder、显式view ACK、一个在途checkpoint和有界控制buffer。Go交付owner前停止取消回调并重验context；准入跨错误写出／socket shutdown／Main回收。正常入口及base能力继续关闭，测试构建只注入注册，不替换实际服务；不是input/event/health／整体credit／delta或Windows验收完成。

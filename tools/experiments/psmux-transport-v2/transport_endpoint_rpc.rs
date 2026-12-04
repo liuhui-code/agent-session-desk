@@ -1,0 +1,246 @@
+// ASD original MIT. Main-loop native binding/capture, no socket I/O or input.
+use crate::reply_flow::{Gate, Permit};
+use crate::reply_payload::{self, Allowance, Receiver, Sender};
+use crate::transport_bind;
+use crate::transport_memory::{global, Lease};
+use crate::transport_scope::{Scope, Seed};
+use crate::transport_view::Metadata;
+use crate::types::{AppState, CtrlReq};
+use crate::wire_record::Error;
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    mpsc, Arc, LazyLock, OnceLock,
+};
+use std::time::{Duration, Instant};
+
+static PENDING: LazyLock<Arc<Gate>> = LazyLock::new(|| Gate::new(4));
+fn error(reason: &'static str) -> Error {
+    Error::new("endpoint-bind", reason, 0, 0)
+}
+pub struct Client {
+    id: u64,
+    closed: AtomicBool,
+    session: String,
+    pane: u64,
+    cols: u16,
+    rows: u16,
+    seed: Seed,
+    scope: OnceLock<Scope>,
+    _permit: Permit,
+    _memory: Lease,
+}
+impl Client {
+    pub fn new(
+        id: u64,
+        r: transport_bind::Request<'_>,
+        permit: &mut Option<Permit>,
+    ) -> Result<Arc<Self>, Error> {
+        let memory = global()
+            .take(std::mem::size_of::<Self>() + 2 * std::mem::size_of::<usize>() + r.session.len())
+            .ok_or_else(|| error("resource-limit"))?;
+        let seed = Seed::fresh()?; // OS entropy is on the connection worker.
+        Ok(Arc::new(Self {
+            id,
+            closed: AtomicBool::new(false),
+            session: r.session.to_owned(),
+            pane: r.pane,
+            cols: r.cols,
+            rows: r.rows,
+            seed,
+            scope: OnceLock::new(),
+            _permit: permit.take().ok_or_else(|| error("closed"))?,
+            _memory: memory,
+        }))
+    }
+    pub fn bound_request(
+        &self,
+        id: u64,
+        features: crate::transport_capability::Features,
+        meta: Metadata,
+    ) -> transport_bind::Request<'_> {
+        transport_bind::Request {
+            id,
+            features,
+            session: &self.session,
+            pane: self.pane,
+            cols: meta.cols,
+            rows: meta.rows,
+        }
+    }
+    pub fn close(self: &Arc<Self>, tx: &mpsc::Sender<CtrlReq>) {
+        if !self.closed.swap(true, Ordering::AcqRel) {
+            let _ = tx.send(CtrlReq::TransportEndpointClose(self.clone()));
+        }
+    }
+    pub fn finish_close(&self, app: &mut AppState) {
+        // A view close is not the legacy destroy-unattached operation.
+        if app.session_name == self.session
+            && app.reap_client(self.id)
+            && crate::resize_window::refresh_dynamic_window_sizes(app)
+        {
+            crate::tree::resize_all_panes(app);
+        }
+    }
+}
+#[derive(Clone, Copy)]
+pub struct Info {
+    pub scope: Scope,
+    pub meta: Metadata,
+    pub epoch: u64,
+    pub seq: u64,
+}
+pub struct Cell {
+    value: OnceLock<Result<Info, Error>>,
+    _memory: Lease,
+}
+impl Cell {
+    fn new() -> Result<Arc<Self>, Error> {
+        let memory = global()
+            .take(std::mem::size_of::<Self>() + 2 * std::mem::size_of::<usize>())
+            .ok_or_else(|| error("resource-limit"))?;
+        Ok(Arc::new(Self {
+            value: OnceLock::new(),
+            _memory: memory,
+        }))
+    }
+    pub fn get(&self) -> Result<Info, Error> {
+        self.value
+            .get()
+            .cloned()
+            .unwrap_or_else(|| Err(error("capture-missing")))
+    }
+}
+pub struct Request {
+    client: Arc<Client>,
+    first: bool,
+    epoch: u64,
+    seq: u64,
+    prior: Option<Metadata>,
+    response: Sender,
+    info: Arc<Cell>,
+    until: Instant,
+    _permit: Permit,
+    _memory: Lease,
+}
+pub fn request(
+    client: &Arc<Client>,
+    first: bool,
+    epoch: u64,
+    seq: u64,
+    prior: Option<Metadata>,
+    allowance: Allowance,
+) -> Result<(Request, Receiver, Arc<Cell>), Error> {
+    if client.closed.load(Ordering::Acquire) || epoch == 0 || seq == 0 {
+        return Err(error("closed"));
+    }
+    let permit = PENDING.enter().ok_or_else(|| error("resource-limit"))?;
+    let memory = global()
+        .take(std::mem::size_of::<Request>())
+        .ok_or_else(|| error("resource-limit"))?;
+    let info = Cell::new()?;
+    let (response, receiver) = reply_payload::channel(allowance, None);
+    Ok((
+        Request {
+            client: client.clone(),
+            first,
+            epoch,
+            seq,
+            prior,
+            response,
+            info: info.clone(),
+            until: Instant::now() + Duration::from_secs(3),
+            _permit: permit,
+            _memory: memory,
+        },
+        receiver,
+        info,
+    ))
+}
+pub fn handle(app: &mut AppState, r: Request) -> bool {
+    if r.response.closed() || r.client.closed.load(Ordering::Acquire) {
+        return false;
+    }
+    let result = (|| {
+        if Instant::now() >= r.until {
+            return Err(error("capture-expired"));
+        }
+        let c = &r.client;
+        // Never resize or capture a different active pane by accident. General
+        // off-focus/copy-state projection is a separate endpoint prerequisite.
+        if app.session_name != c.session
+            || app
+                .windows
+                .get(app.active_idx)
+                .and_then(|w| crate::tree::active_pane(&w.root, &w.active_path))
+                .map(|p| p.id as u64)
+                != Some(c.pane)
+        {
+            return Err(error("target-mismatch"));
+        }
+        if r.first {
+            if c.scope.get().is_some() {
+                return Err(error("already-bound"));
+            }
+            app.register_client_with_pid(c.id, false, None);
+            app.client_sizes.insert(c.id, (c.cols, c.rows));
+            app.latest_client_id = Some(c.id);
+            app.latest_size_client_id = Some(c.id);
+            app.client_area = ratatui::layout::Rect::new(0, 0, c.cols, c.rows);
+            if let Some(info) = app.client_registry.get_mut(&c.id) {
+                info.width = c.cols;
+                info.height = c.rows;
+                info.last_activity = Instant::now();
+            }
+            crate::resize_window::refresh_dynamic_window_sizes(app);
+            crate::tree::resize_all_panes(app);
+        }
+        if !r.first {
+            let scope = *c.scope.get().ok_or_else(|| error("not-bound"))?;
+            crate::transport_native_scope::check(app, &c.session, c.pane, c.seed.binding, scope)?;
+        }
+        let captured = crate::transport_capture::capture(app, c.pane)?;
+        let key = |m: Metadata| (m.cols, m.rows, m.alternate, m.copy, m.offset);
+        let epoch = if r.prior.is_some_and(|m| key(m) != key(captured.meta)) {
+            r.epoch
+                .checked_add(1)
+                .ok_or_else(|| error("sequence-exhausted"))?
+        } else {
+            r.epoch
+        };
+        let scope = if r.first {
+            crate::transport_native_scope::establish(app, &c.session, c.pane, c.seed)?
+        } else {
+            *c.scope.get().ok_or_else(|| error("not-bound"))?
+        };
+        crate::transport_native_scope::check(app, &c.session, c.pane, c.seed.binding, scope)?;
+        let encoded = crate::transport_view::encode(&captured.view(
+            scope.binding.bytes(),
+            scope.backend.bytes(),
+            scope.pane.bytes(),
+            epoch,
+            r.seq,
+        ))?;
+        let info = Info {
+            scope,
+            meta: captured.meta,
+            epoch,
+            seq: r.seq,
+        };
+        let shared = encoded.into_shared().map_err(|_| error("resource-limit"))?;
+        if r.first {
+            c.scope.set(scope).map_err(|_| error("already-bound"))?;
+        }
+        Ok((info, shared))
+    })();
+    match result {
+        Ok((info, shared)) => {
+            let _ = r.info.value.set(Ok(info));
+            let _ = r.response.send_shared(shared);
+        }
+        Err(e) => {
+            let _ = r.info.value.set(Err(e));
+            let _ = r.response.send("ASD-ENDPOINT-ERROR".into());
+        }
+    }
+    r.first && app.client_registry.contains_key(&r.client.id)
+}

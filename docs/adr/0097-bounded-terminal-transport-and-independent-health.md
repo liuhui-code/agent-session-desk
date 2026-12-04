@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的目标设计；A1与A2局部子系统、B信封／JSON结构及Go typed view已有隔离候选，完整预算／其他schema／端点／协议／验收／发布未完成
+- 状态：已接受的目标设计；A1／A2局部子系统与B信封／JSON／typed view／stateful绑定服务已有隔离候选；生产注册／input/event/health／整体credit／delta及完整Windows验收未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -147,6 +147,14 @@ v2选择**长度前缀二进制信封＋UTF-8 JSON逻辑payload**，不引入压
 producer先以有界encoder确认完整逻辑长度／必需元数据可表达，才发送其begin／首片；超限发送独立可靠错误，不截断字段或伪造结束。客户端全部收到、验证JSON／UTF8／行格／链接预算／身份后才原子发布，半帧不授予权限。任意损坏、非法长度、错epoch、越界offset、未知必需kind立即结束该View输入；原shell不因此退出。旧v1仍按2 MiB含LF／CRLF／完整记录合同处理。
 
 [结构预检候选](../TERMINAL_TRANSPORT_JSON.md)细化：字段名非空、小写ASCII字母／数字／下划线、≤64B，每对象≤64字段，转义／大小写别名及重复键拒绝，以固定span而非动态map检查；UTF8及代理项成对策略避免跨语言含糊。保留rows_v2／changes／runs集合名与200／500／100,000上限，Row／Run字段先白名单。通用8MiB结构报价曾拒绝编码未超限的密集模型；后续Go [typed view候选](../TERMINAL_TRANSPORT_VIEW.md)已按具体布局预付新旧owner容量，其余schema／真实端点／UI引用和完整资源校准仍待实现／验收，不将报价当实测堆内存。JSON失败清两组装槽并封闭decoder；成功不赋予输入／ACK权限，不应用于旧v1或公布未实现能力。初轮预检／RED和交叉验证见[历史报告](../testing/results/2026-12-04-terminal-json-preflight.md)。
+
+### 3.3 Stateful绑定服务与注册门禁
+
+[服务候选](../testing/results/2026-12-04-terminal-stateful-binding-service.md)将原AUTH／BufReader、Main绑定及native捕获接在一个有状态连接中；Go只读连接API保留同一decoder历史，显式消费ACK后才请求下一完整checkpoint。bind的有效几何、native scope及首屏来自同次捕获，完整编码失败不先发bound；原writer更替后旧scope拒绝，新连接才可重新验证。更新的小控制合同见[绑定文档](../TERMINAL_TRANSPORT_BINDING.md)。
+
+生产prepare只编译模块，不注册selector或公布base。隔离测试副本只在原AUTH成功之后增加入口，服务、VT、scope和I/O代码不替换；这一步验证实际调用链，不构成完整v2能力。当前仍为请求式checkpoint、活动原pane、单worker有界Main等待，缺input／event／health／整体credit／公平调度、off-focus copy及UI本地代次接入；未完成前不走默认Dial或更新runtime profile。
+
+四View准入必须覆盖错误写出、原socket关闭及尚未回收的Main所有权；不能在reader返回时提前腾出仍活着的连接。Go取消回调在成功交付前停止并重验context，即使完整body已缓存也不允许取消后的binding／view重新成功。双方首个终止原因、单次投递及原shell生存期合同不变；6s Unix idle和cross-build不替Windows8h或实体门禁。
 
 ## 4. 三种逻辑通道与单次输入
 

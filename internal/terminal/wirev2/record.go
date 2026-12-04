@@ -129,7 +129,8 @@ func writeAll(w io.Writer, data []byte, phase string) error {
 	return nil
 }
 
-func ReadRecord(r io.Reader) (Record, error) {
+func ReadRecord(r io.Reader) (Record, error) { return readRecord(r, 0) }
+func readRecord(r io.Reader, expected Kind) (Record, error) {
 	var header [HeaderBytes]byte
 	n, err := io.ReadFull(r, header[:4])
 	if n == 0 && err == io.EOF {
@@ -153,6 +154,9 @@ func ReadRecord(r io.Reader) (Record, error) {
 	}
 	if err := validate(value, int(size)-HeaderBytes); err != nil {
 		return Record{}, err
+	}
+	if expected != 0 && value.Kind != expected {
+		return Record{}, &Error{Phase: "header", Reason: "unexpected-kind", Declared: size, Read: HeaderBytes}
 	}
 	value.Data = make([]byte, int(size)-HeaderBytes)
 	n, err = io.ReadFull(r, value.Data)

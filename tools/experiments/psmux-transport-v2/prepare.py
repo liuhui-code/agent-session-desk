@@ -10,6 +10,16 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "transport_endpoint.rs": "src/transport_endpoint.rs",
+    "transport_endpoint_io.rs": "src/transport_endpoint_io.rs",
+    "transport_endpoint_rpc.rs": "src/transport_endpoint_rpc.rs",
+    "transport_bind.rs": "src/transport_bind.rs",
+    "transport_capability.rs": "src/transport_capability.rs",
+    "wire_json.rs": "src/wire_json.rs",
+    "wire_json_text.rs": "src/wire_json_text.rs",
+    "wire_json_tests.rs": "src/wire_json_tests.rs",
+    "wire_message.rs": "src/wire_message.rs",
+    "wire_message_tests.rs": "src/wire_message_tests.rs",
     "input_observation.rs": "src/input_observation.rs",
     "input_observation_tests.rs": "src/input_observation_tests.rs",
     "input_origin.rs": "src/input_origin.rs",

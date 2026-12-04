@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Register the real partial service only in an isolated, fingerprinted test build."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--destination", type=Path, required=True)
+    args = parser.parse_args()
+    source, destination = args.source.resolve(), args.destination.resolve()
+    manifest = source.parent / "source-manifest.json"
+    record = json.loads(manifest.read_text())
+    if destination.exists() or destination.is_symlink():
+        raise ValueError("fresh isolated destination required")
+    for name, digest in record["source_files"].items():
+        path = source / name
+        if path.is_symlink() or sha(path) != digest:
+            raise ValueError("prepared source fingerprint differs")
+    root = destination / "psmux-alpha.1"
+    shutil.copytree(source, root)
+    path = root / "src/server/connection.rs"
+    text = path.read_text()
+    marker = 'let is_subscription = matches!(line.trim(),'
+    if text.count(marker) != 1:
+        raise ValueError("fixed authenticated entry seam differs")
+    injection = '''// TEST REGISTRATION ONLY. Original AUTH has already succeeded.
+if line.trim() == crate::transport_capability::START.trim() {
+    crate::transport_endpoint::serve(r, tx, client_id);
+    return;
+}
+'''
+    path.write_text(text.replace(marker, injection + marker, 1))
+    files = {p.relative_to(root).as_posix(): sha(p)
+             for p in sorted(root.rglob("*")) if p.is_file()}
+    result = {"fixture_only": True, "base_manifest_sha256": sha(manifest),
+              "source_files": files, "original_authentication_retained": True,
+              "capability_advertised": False, "product_entry_registered": False,
+              "service_implementation_replaced": False}
+    (destination / "source-manifest.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(root)
+
+
+if __name__ == "__main__":
+    main()

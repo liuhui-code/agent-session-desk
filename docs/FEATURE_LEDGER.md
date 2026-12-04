@@ -749,6 +749,8 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 2026-12-04 FL-007/015/018：[原连接输入隔离候选](testing/results/2026-12-04-terminal-input-origin-isolation.md)把五类输入dispatcher的同步错误关联原owner，保留原TempTarget及准入容量，硬失败不执行旧owner后续工作，正常v1关闭保留排空；静态错误不被正常画面／reader关闭吞掉。受控实际Unix backend与mixed compact／legacy client验证原shell身份，不是Windows或Agent已接收证明；异步native完成／Win32、v2 input／credit／release及A～D完整验收未完成，不切runtime、不发布。
 
+2026-12-04 FL-007/015/018：[stateful绑定／checkpoint服务候选](testing/results/2026-12-04-terminal-stateful-binding-service.md)在测试构建的原AUTH入口接通实际Main／native scope／同捕获bound+首屏、同连接ACK与后续checkpoint，Go只读连接API不默认启用。真实Unix shell／mixed legacy geometry／6s闲置与关闭／respawn／半帧等本地证据单列；不是v2输入或Windows实机。生产入口／base广播、event／health／整体credit与delta仍未完成，完整A～D目标不缩减。
+
 2026-12-03 后续实施：ADR-0097 A1 隔离候选按实际 parser revision 缓存可见行／抑制 compact 重复推送；191×69 冻结 copy 约3秒277帧／6.69MB→0重复帧，行构建计数不增加，关闭后缓存归零、原 shell 保留；本地 native PTY 兼容语义通过，见[实施证据](testing/results/2026-12-03-terminal-transport-implementation.md)。完整 writer 预算、v2、delta 和 Windows 门禁未完成，不发布、不提升339设计目录状态。
 
 2026-12-04 FL-012/020 健康投影切片：metadata无基线／过期由LINK改为SYNC，真实StreamFailed仍LINK；pending、15秒导航权限和真实读取时间不改。投影／paint老化／字形边界RED→GREEN，未添加轮询或心跳假续期；完整v2健康监督仍待实施，Windows待验，见[记录](testing/results/2026-12-03-terminal-transport-implementation.md)。

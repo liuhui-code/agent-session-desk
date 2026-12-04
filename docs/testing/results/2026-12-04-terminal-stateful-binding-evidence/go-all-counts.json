@@ -1,0 +1,20 @@
+{
+  "tests": {
+    "pass": 2643,
+    "skip": 2
+  },
+  "packages": {
+    "skip": 4,
+    "pass": 23
+  },
+  "skips": [
+    [
+      "github.com/liuhui-code/agent-session-desk/internal/session",
+      "TestWindowsLaunchEnvironmentAndScriptBoundary"
+    ],
+    [
+      "github.com/liuhui-code/agent-session-desk/internal/session",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  ]
+}

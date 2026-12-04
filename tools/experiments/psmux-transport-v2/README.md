@@ -205,3 +205,22 @@ ASD_INPUT_FAULT_BACKEND=/isolated/fault-target/debug/psmux \
 ```
 
 memory／native工具覆盖owner满池、expiry、旧View终止及已知native首因；真实Go测试覆盖五类请求／六种入口×两种同步错误及mixed legacy peer／原shell身份。异步native投递、Win32记录、whole-operation／release、实际v2 input/event/credit仍未接通，不把这些测试当Windows现场验证。见[证据与限制](../../../docs/testing/results/2026-12-04-terminal-input-origin-isolation.md)。
+
+## Stateful绑定／checkpoint服务候选
+
+`transport_endpoint{,_io,_rpc}`在原连接worker和Main上实现有状态native绑定／同捕获首屏、显式ACK与下一checkpoint。正常prepared只编译模块，不接受PERSISTENT v2或公布base；`prepare_endpoint_fixture.py`仅在新测试副本的原AUTH成功后注入注册，不替换任何服务逻辑。Go `OpenPSMuxV2View`未接默认Dial／UI，没有input／Agent readiness／本地Run授权。
+
+```sh
+python3 -B tools/experiments/psmux-transport-v2/prepare_endpoint_fixture.py \
+  --source /isolated/prepared/psmux-alpha.1 --destination /isolated/new-service-fixture
+# 正常与fixture使用不同target；复用相同包的target曾得到错误缓存产物。
+cargo build --offline --locked --bin psmux \
+  --manifest-path /isolated/prepared/psmux-alpha.1/Cargo.toml --target-dir /isolated/normal-target
+cargo build --offline --locked --bin psmux \
+  --manifest-path /isolated/new-service-fixture/psmux-alpha.1/Cargo.toml --target-dir /isolated/service-target
+ASD_V2_NORMAL_BACKEND=/isolated/normal-target/debug/psmux \
+ASD_V2_SESSION_BACKEND=/isolated/service-target/debug/psmux \
+  go test ./internal/terminal -run '^TestEndpoint|^TestV2ViewCancellation' -count=1 -v
+```
+
+必须运行正常包不注册／不宣告和fixture实际bind两个对照，不能只看cargo exit 0／source manifest。当前服务只按请求发完整checkpoint、活动原pane及单worker有界Main等待；无input/event/health、完整credit／公平调度或自动推送／delta。6s实际Unix idle只验证候选路径，不关闭Windows纯闲置；完整证据和兼容边界见[报告](../../../docs/testing/results/2026-12-04-terminal-stateful-binding-service.md)。

@@ -1,6 +1,6 @@
 # v2 完整视图 schema 与保留容量
 
-本合同细化[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)，信封及通用结构政策分别沿[传输合同](TERMINAL_TRANSPORT.md)、[JSON预检](TERMINAL_TRANSPORT_JSON.md)。当前是Go typed解码及独立Rust合成producer候选，**没有接入产品连接、注册runtime或公布v2能力**。不是完整control／input／event schema，也不是ACK、delta应用器或输入授权。
+本合同细化[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)，信封及通用结构政策分别沿[传输合同](TERMINAL_TRANSPORT.md)、[JSON预检](TERMINAL_TRANSPORT_JSON.md)。当前typed解码已用于[真实native服务候选](testing/results/2026-12-04-terminal-stateful-binding-service.md)的同连接checkpoint；**仅测试注册入口，默认产品连接／runtime／v2能力未启用**。本文本身不是完整control／input／event schema、delta应用器或输入授权，显式消费ACK合同另见[绑定](TERMINAL_TRANSPORT_BINDING.md)。
 
 ## 视图 schema 1
 
@@ -59,4 +59,4 @@ sizeof(DecodedView)
 
 任一结构／schema／身份／容量失败清两组装槽、单向封闭该decoder，后续调用不读新字节。最后成功owner仍可只读呈现；关闭／删除／新Run的本地代次和input drain仍需endpoint执行。正常完整记录边界EOF、半header／body和错offset沿已有分型；本模块无新timer、后台轮询、PTY输入、clipboard或文件副作用。
 
-本机证据及实测容量见[typed报告](testing/results/2026-12-04-terminal-typed-views.md)。真实Rust后端producer、实际协商／bind、各通道schema、消费credit与调度、ACKed delta应用及Windows完整包验收仍未完成；该合成producer不是native psmux实现证明。
+早期容量证据见[typed报告](testing/results/2026-12-04-terminal-typed-views.md)，后续[生成链](testing/results/2026-12-04-terminal-native-checkpoint-producer.md)及[stateful服务](testing/results/2026-12-04-terminal-stateful-binding-service.md)分别验证native捕获与测试入口的原认证bind／显式view ACK。完整生产注册、input/event/health、整体消费credit／调度、UI owner／本地代次、ACKed delta及Windows全包仍未完成；不能由合成或Unix测试推导Windows验收。

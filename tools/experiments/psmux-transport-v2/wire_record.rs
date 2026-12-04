@@ -138,7 +138,7 @@ fn read_part(
     Ok(done)
 }
 
-pub fn read_record(r: &mut impl Read) -> Result<Option<Record>, Error> {
+pub fn read_header(r: &mut impl Read) -> Result<Option<Header>, Error> {
     let mut header = [0; HEADER_BYTES];
     let n = read_part(r, &mut header[..4], "header", HEADER_BYTES, 0)?;
     if n == 0 {
@@ -164,8 +164,38 @@ pub fn read_record(r: &mut impl Read) -> Result<Option<Record>, Error> {
     let offset = u32::from_be_bytes(header[16..20].try_into().unwrap());
     let total = u32::from_be_bytes(header[20..24].try_into().unwrap());
     validate(kind, flags, id, offset, total, size - HEADER_BYTES)?;
-    let mut data = vec![0; size - HEADER_BYTES]; // Only after complete header validation.
-    let n = read_part(r, &mut data, "body", size, HEADER_BYTES)?;
+    Ok(Some(Header {
+        kind,
+        flags,
+        id,
+        offset,
+        total,
+        bytes: size - HEADER_BYTES,
+    }))
+}
+#[derive(Clone, Copy, Debug)]
+pub struct Header {
+    pub kind: Kind,
+    pub flags: u16,
+    pub id: u64,
+    pub offset: u32,
+    pub total: u32,
+    pub bytes: usize,
+}
+pub fn read_body(r: &mut impl Read, header: Header, data: &mut [u8]) -> Result<(), Error> {
+    validate(
+        header.kind,
+        header.flags,
+        header.id,
+        header.offset,
+        header.total,
+        header.bytes,
+    )?;
+    if data.len() != header.bytes {
+        return Err(Error::new("body", "buffer-size", header.bytes, 0));
+    }
+    let size = HEADER_BYTES + header.bytes;
+    let n = read_part(r, data, "body", size, HEADER_BYTES)?;
     if n != data.len() {
         return Err(Error::new(
             "body",
@@ -174,12 +204,20 @@ pub fn read_record(r: &mut impl Read) -> Result<Option<Record>, Error> {
             n + HEADER_BYTES,
         ));
     }
+    Ok(())
+}
+pub fn read_record(r: &mut impl Read) -> Result<Option<Record>, Error> {
+    let Some(header) = read_header(r)? else {
+        return Ok(None);
+    };
+    let mut data = vec![0; header.bytes];
+    read_body(r, header, &mut data)?;
     Ok(Some(Record {
-        kind,
-        flags,
-        id,
-        offset,
-        total,
+        kind: header.kind,
+        flags: header.flags,
+        id: header.id,
+        offset: header.offset,
+        total: header.total,
         data,
     }))
 }
@@ -212,7 +250,7 @@ pub fn write_record(w: &mut impl Write, record: &Record) -> Result<(), Error> {
         &record.data,
     )
 }
-fn write_payload(
+pub fn write_payload(
     w: &mut impl Write,
     kind: Kind,
     flags: u16,

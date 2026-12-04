@@ -1,0 +1,102 @@
+package wirev2
+
+import "bytes"
+
+// DecodeEndpointFailure never formats peer strings. Known pairs map to local
+// constant classes; unrecognized peer labels stay a generic refusal. This is
+// structural diagnostic evidence, not proof of process death or input result.
+func DecodeEndpointFailure(data []byte) (error, bool) {
+	if _, e := InspectJSON(Control, data); e != nil {
+		return e, true
+	}
+	var kind jsonSpan
+	e := viewFields(data, jsonSpan{viewSpace(data, 0), len(data)}, func(k []byte, s jsonSpan) error {
+		if bytes.Equal(k, []byte("type")) {
+			kind = s
+		}
+		return nil
+	})
+	if e != nil {
+		return e, true
+	}
+	if kind.end == 0 || !viewLiteral(data, kind, `"failed"`) {
+		return nil, false
+	}
+	names := [...]string{"schema", "type", "phase", "reason", "declared", "read"}
+	var fields [len(names)]jsonSpan
+	e = viewFields(data, jsonSpan{viewSpace(data, 0), len(data)}, func(k []byte, s jsonSpan) error {
+		for i, name := range names {
+			if bytes.Equal(k, []byte(name)) {
+				fields[i] = s
+				return nil
+			}
+		}
+		return controlError("invalid-peer-failure")
+	})
+	if e != nil {
+		return e, true
+	}
+	for _, s := range fields {
+		if s.end == 0 {
+			return controlError("invalid-peer-failure"), true
+		}
+	}
+	schema, e := viewUint(data, fields[0], 1)
+	if e != nil || schema != 1 {
+		return controlError("invalid-peer-failure"), true
+	}
+	phase, e := bindPlain(data, fields[2], 64)
+	if e != nil {
+		return controlError("invalid-peer-failure"), true
+	}
+	reason, e := bindPlain(data, fields[3], 64)
+	if e != nil {
+		return controlError("invalid-peer-failure"), true
+	}
+	declared, e := viewUint(data, fields[4], uint64(^uint32(0)))
+	if e != nil {
+		return controlError("invalid-peer-failure"), true
+	}
+	read, e := viewUint(data, fields[5], uint64(^uint32(0)))
+	if e != nil {
+		return controlError("invalid-peer-failure"), true
+	}
+	p, r := "peer", "refused"
+	switch string(phase) + "/" + string(reason) {
+	case "identity/stale-scope":
+		p, r = "peer-identity", "stale-scope"
+	case "identity/target-missing":
+		p, r = "peer-identity", "target-missing"
+	case "endpoint-bind/target-mismatch":
+		p, r = "peer-bind", "target-mismatch"
+	case "endpoint-bind/capture-expired":
+		p, r = "peer-bind", "capture-expired"
+	case "endpoint-bind/resource-limit":
+		p, r = "peer-bind", "resource-limit"
+	case "endpoint/producer-timeout":
+		p, r = "peer-endpoint", "producer-timeout"
+	case "endpoint/producer-ended":
+		p, r = "peer-endpoint", "producer-ended"
+	case "endpoint/resource-limit":
+		p, r = "peer-endpoint", "resource-limit"
+	case "endpoint/view-credit":
+		p, r = "peer-endpoint", "view-credit"
+	case "endpoint/control-order":
+		p, r = "peer-endpoint", "control-order"
+	case "endpoint/control-schema":
+		p, r = "peer-endpoint", "control-schema"
+	case "endpoint/control-binding":
+		p, r = "peer-endpoint", "control-binding"
+	case "endpoint/unexpected-kind":
+		p, r = "peer-endpoint", "unexpected-kind"
+	case "endpoint/message-id-reused":
+		p, r = "peer-endpoint", "message-id-reused"
+	case "view-capture/resource-limit":
+		p, r = "peer-capture", "resource-limit"
+	case "view-capture/bounds":
+		p, r = "peer-capture", "bounds"
+	case "view-encode/message-limit":
+		p, r = "peer-view", "message-limit"
+	}
+	return NewFailure(p, r, uint32(declared), uint32(read), nil), true
+}

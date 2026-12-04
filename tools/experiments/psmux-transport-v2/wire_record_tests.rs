@@ -150,3 +150,23 @@ fn partial_writes_report_stage_and_never_format_raw_io_error() {
         assert!(!format!("{error:?}").contains("secret"));
     }
 }
+#[test]
+fn header_inspection_and_exact_body_destination_precede_payload_read() {
+    let record = crate::wire_record::Record {
+        kind: crate::wire_record::Kind::Control,
+        flags: crate::wire_record::FIRST | crate::wire_record::LAST,
+        id: 7,offset: 0,total: 2,data: b"{}".to_vec(),
+    };
+    let mut encoded=Vec::new();
+    crate::wire_record::write_record(&mut encoded,&record).unwrap();
+    let mut r=std::io::Cursor::new(encoded);
+    let header=crate::wire_record::read_header(&mut r).unwrap().unwrap();
+    assert_eq!(r.position(),24);
+    assert_eq!(header.bytes,2);
+    assert!(crate::wire_record::read_body(&mut r,header,&mut[0;1]).is_err());
+    assert_eq!(r.position(),24);
+    let mut body=[0;2];
+    crate::wire_record::read_body(&mut r,header,&mut body).unwrap();
+    assert_eq!(&body,b"{}");
+    assert!(crate::wire_record::read_header(&mut r).unwrap().is_none());
+}

@@ -59,12 +59,17 @@ type Decoder struct {
 	failed       error
 }
 
-func (d *Decoder) Next(r io.Reader) (Message, error) {
+func (d *Decoder) Next(r io.Reader) (Message, error) { return d.next(r, 0) }
+
+// NextControl keeps this decoder's history while refusing other kinds before
+// payload allocation. Use only when the protocol phase requires control.
+func (d *Decoder) NextControl(r io.Reader) (Message, error) { return d.next(r, Control) }
+func (d *Decoder) next(r io.Reader, expected Kind) (Message, error) {
 	if d.failed != nil {
 		return Message{}, d.failed
 	}
 	for {
-		record, err := ReadRecord(r)
+		record, err := readRecord(r, expected)
 		if err != nil {
 			if errors.Is(err, io.EOF) && d.view == nil && d.action == nil && err == io.EOF {
 				return Message{}, io.EOF

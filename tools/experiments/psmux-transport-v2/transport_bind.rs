@@ -119,7 +119,7 @@ pub fn parse_request(data: &[u8], offered: Features) -> Result<Request<'_>, Erro
     }
     Ok(r)
 }
-fn id(data: &str) -> Result<[u8; 16], Error> {
+pub(crate) fn id(data: &str) -> Result<[u8; 16], Error> {
     if data.len() != 32 {
         return Err(error("identity"));
     }
