@@ -818,3 +818,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-002/007/015/018：[通用按键候选](testing/results/2026-12-04-terminal-key-dispatch.md)连接既有PlanKey与原pane live模式，27类公开逻辑输入在普通／应用光标两组真实Unix PTY对照，Input identity／native fence／credit及只读／copy拒绝分列。Windows控制台API完成、paste／UI／host、整体资源／共同饱和、delta与完整阶段D未完成；不启用正常v2、不提升339目录或现场修复状态。
 
 2026-12-04 FL-002/007/015/018：[整次paste候选](testing/results/2026-12-04-terminal-paste-dispatch.md)复用原native route／fence／信用，整次预付两块和共享工作区，64KiB加标记真实断点及原shell连续性、部分注入／关闭／额度回滚分别回归。移除paste正文预览，已知输入失败保留安全分型；Windows实际递送、按键直达、UI／host／copy／pointer、全池／delta及D门禁继续开放，旧发布包与339目录状态不提升。
+
+2026-12-04 FL-002/007/015/018：[KEY_EVENT候选](testing/results/2026-12-04-terminal-console-key-delivery.md)将原控制台记录写接原FIFO／fence，预付固定作业；完整pair、部分续写up、未知不补发、关闭／局部失败与独立pipe进展分别验证。函数／API替身与原队列有范围差异，Windows实际VK／console、控制事件／ETX、UI／host／全池／delta与D门禁仍开放，不启用正常v2或改变339目录执行状态。

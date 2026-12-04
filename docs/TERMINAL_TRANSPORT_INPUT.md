@@ -34,7 +34,7 @@
 
 普通Tab保留HT，Shift+Tab保留e693066的BTab／ESC[Z；Enter关联CR／LF／CRLF沿原policy归一为单次Enter，不把关联Text再次发送。repeat仅表示宿主已经交付的一次重复事件，不在本层计时合成。keypad等不可表达信息沿原PossibleLoss标示；F13+、独立keyup、Kitty／CSI-u／原始Win32及宿主已截获的快捷键未因此获得支持。
 
-Ctrl+V键事件是原C-v操作，与Windows Terminal接管后交付的PasteMsg分开；这里没有读取剪贴板或将其当作Paste。paste的实际入口见下节，原生Windows按键API直达分支的完成凭据仍待下一步。不能把无queued evidence当written，也不能在未知API结果后补发ETX／Win32记录。普通／应用光标模式下的实际Unix PTY字节对照，不代替Windows ConPTY、Agent或实体IME证据。详见[按键实施报告](testing/results/2026-12-04-terminal-key-dispatch.md)。
+Ctrl+V键事件是原C-v操作，与Windows Terminal接管后交付的PasteMsg分开；这里没有读取剪贴板或将其当作Paste。paste的实际入口见下节；KEY_EVENT部分后续接入原native worker，见下文。不能把无queued evidence当written，也不能在未知API结果后补发ETX／Win32记录。普通／应用光标模式下的实际Unix PTY字节对照，不代替Windows ConPTY、Agent或实体IME证据。详见[按键实施报告](testing/results/2026-12-04-terminal-key-dispatch.md)。
 
 ## 整次粘贴与原生预算
 
@@ -47,6 +47,16 @@ Main执行前通过原writer预付`source_bytes+12`的最坏payload：一或两�
 Windows继续原`choose_paste_route`：根据live console模式、宿主build／既有显式设置选择pipe或queued InjectPaste。注入仍在原pane-writer内执行，部分消费只按原UTF8 payload offset补未消费后缀，不重放已注入内容；资源拒绝或writer关闭不能再走未计费fallback。结果fence证明整个既有队列操作的native完成，不能把入队当写完。该平台路由本轮只源码／受控injector验证，Windows真实控制台未执行。
 
 旧单次text预付无法承载64KiB正文＋12 B标记，实际隔离服务曾只递送65,536／65,548 B并报uncertain；新的整次准入与same-pane raw reader形成对照，见[粘贴实施报告](testing/results/2026-12-04-terminal-paste-dispatch.md)。原paste debug正文预览移除，仅保留结构长度；本轮未启用原PTY原始trace。直接Win32按键成功凭据、UI剪贴板权限／PasteMsg路由、copy／pointer与完整公平性仍须后续接通，不以本地粘贴结果宣称用户Windows Ctrl+V或纯闲置故障已修。
+
+## 控制台KEY_EVENT作业
+
+原single-key handler中字符／Enter的控制台写入，在v2预付范围内接为原pane-writer上的作业；原handler供应PID、逻辑字符／修饰及既有fallback，客户端没有raw Win32记录入口。KEY_EVENT作业与bytes／paste同FIFO，用128 B及实际类型大小取得容量；成功交接只算queued，原worker调用API并处理结果后原fence才算完成。生产callback是零捕获函数，不新增线程、每键task或回执通道。旧legacy未预付路径沿原调用，不能因此声称混合客户端全部有序。
+
+每个原helper构造两条down／up记录。新observed入口仅在API成功、实际条数有进展时推进剩余offset，最多两次调用；2条都完成才成功。API尚未调用或首次成功0条可用原fallback；失败、非法计数、部分写后零进展均不从头补发、不猜发其他记录。API失败没有零副作用保证，按不确定处理。原legacy bool入口维持一次调用及原有解释，wire schema／InputResult字段均不变。
+
+ConsoleWrite失败由本操作的Reporter锁存，不把可用pipe标坏或污染其他操作；实际pipe失败仍走原共享故障。原queued_items包括该native作业，KEY_EVENT完成为1，不是“伪造一条pipe写”。关闭／期限到达不证明API已退出，原payload／完成owner继续保留到真实调用结束。已确认结果不因后续故障降级，不确定结果不自动重放。
+
+这些只覆盖原按键记录API路径：Ctrl+C的控制事件／ETX、其他同步mode query和原legacy直达尚未变成该作业；完整有序性／公平性、Win32实际进程身份、Agent读入、UI／host及OS输入缓冲资源仍须验收。Windows离线，本轮用原函数＋惰性API替身、原队列和交叉构建分列，见[实际记录](testing/results/2026-12-04-terminal-console-key-delivery.md)，不能据此开启默认v2。
 
 ## 分片期间的顺序与时钟
 
@@ -67,7 +77,7 @@ Control回执均带原binding、request_id及input_seq：
 | type | 语义 |
 | --- | --- |
 | received | Main已取得完整预付与原native队列接管凭据；不表示实际写完、Agent接受或可退回未完成credit |
-| input_written | 原fence观察到实际pipe write／flush成功及queued_items；不表示Agent处理或屏幕显示 |
+| input_written | 原fence观察到实际原生作业完成及queued_items，包括pipe、queued paste或KEY_EVENT；不表示Agent处理或屏幕显示 |
 | input_rejected | 未投递用户文本的明确拒绝，reason为mode-refused、input-disabled、native-capacity、native-unsupported、resource-refused或expired；不等于传输断开 |
 
 当前回执含queued_items（非written时为0）及reason（成功阶段为空）。输入owner须在最终拒绝／写入结果的原socket Write真正返回后才退休；received不退额度。native失败、无法证明的完成、同步handler错误或等待超时终止原binding并保留不确定结果，不允许后续输入从pong恢复权限。统一failed记录按既有脱敏格式报告阶段；调用方仍须保留原pending操作身份，不从缺失回执推导“没有发送”。
@@ -98,4 +108,4 @@ Go选择输入feature后，用32个独立Input owner配合原64个控制owner；
 
 普通legacy／compact路径不改线格式；未选择输入feature的v2连接在Input header拒绝。正常入口仍不注册v2，旧runtime更新／回退合同不变。新增预付字段在原writer中有固定metadata成本，完整资源计量仍需覆盖它，不把保留池归零称为整个进程归零。
 
-剩余完整目标包括Go输入与UI整合、相关Win32按键直达完成凭据、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键／paste沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。
+剩余完整目标包括Go输入与UI整合、控制事件／ETX有序性与其他同步Win32路径、KEY_EVENT原生验收、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键／paste沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。

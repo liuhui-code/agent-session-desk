@@ -66,6 +66,10 @@ impl Pending {
                     Outcome::Written { queued_items } if !self.failed => {
                         ("input_written", queued_items)
                     }
+                    Outcome::Failed {
+                        stage: crate::delivery_ledger::Stage::ConsoleWrite,
+                        ..
+                    } => return Err(error("console-uncertain")),
                     _ => return Err(error("native-uncertain")),
                 });
             }

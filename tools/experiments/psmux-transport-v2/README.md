@@ -297,3 +297,5 @@ checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部regi
 [通用按键后续](../../../docs/testing/results/2026-12-04-terminal-key-dispatch.md)复用PlanKey，通过key／keys单token接原Main与live pane模式；共享text的有界sender／fence／信用。普通／应用光标两组公开raw reader字节对照与合成peer分列；不读取剪贴板、不合成物理Win32记录。Windows直达完成凭据、paste／UI、全池／delta及阶段D仍未完成，正常入口保持关闭。
 
 [整次paste后续](../../../docs/testing/results/2026-12-04-terminal-paste-dispatch.md)通过原Main／Paste handler取得live mode／route，预付至多两块及共享工作区，不抬单块上限。原队列及partial inject fallback用受控替身验证，Windows记录预算在原实际结构旁断言，不新增SDK feature。Go API不读取剪贴板，UI PasteMsg／host与按键直达、全池／delta及Windows仍待接通；正常入口不注册。
+
+[KEY_EVENT后续](../../../docs/testing/results/2026-12-04-terminal-console-key-delivery.md)把已有记录API接原worker／fence，wire不变；只对成功部分写推进未写记录，失败／未知不整键补发。`check_console_input.py --source /isolated/prepared/psmux-alpha.1 --destination /isolated/console-api-check`提取真实helper与记录构建，API／布局查询为惰性替身，不执行Windows；相邻原队列checker才验证作业／receipt。legacy bool、控制事件／ETX与Windows完整门禁单列，不宣称全部原生输入完成。

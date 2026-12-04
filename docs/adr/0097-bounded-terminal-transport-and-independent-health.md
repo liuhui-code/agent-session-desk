@@ -284,6 +284,14 @@ v2 paste沿原live pane模式／换行与Windows路由处理，不从Go生成缓
 
 实际隔离服务已复现旧text预付只递送65,536／65,548 B，新的完整预付形成同条件对照；细节、原source／受控注入和真实Unix证据边界见[报告](../testing/results/2026-12-04-terminal-paste-dispatch.md)。原paste debug正文预览移为结构长度；没有开启原始PTY trace。Windows实际注入／ConPTY与用户Ctrl+V、统一UI／host、按键直达凭据、全池／delta及阶段D仍待验，不注册或启用正常v2。
 
+### 4.11 控制台按键复用原worker与原完成fence
+
+新v2将原handler选择的KEY_EVENT写入封装为原pane-writer上的有界作业，和bytes／paste同FIFO；逻辑字符／修饰／Enter及原fallback由后端既有handler提供，不接收宿主伪造VK／scan／Win32记录，不另建中断连接。预付128 B及真实作业metadata，queued_items继续表示作业数，wire不增加字段。Main只交接作业和fence，不同步执行这些WriteConsoleInputW调用。
+
+仅“API未调用”或成功明确报告0条可走原fallback；失败返回的计数不作为零副作用承诺。成功部分写入只在同一两记录操作内推进未写offset，最多两次API调用，零进展即止，不从头重发keydown；最终不足两条或失败标console-uncertain且不补发管道／另一组记录。该操作的Reporter与原Completion共用owner，错误单向锁存；非pipe错误不污染整个writer，真正pipe错误仍沿原共享失败。关闭／超时不证明native已结束，owner保留到实际退出，不杀原shell或猜发keyup。
+
+原legacy helper保留单次调用与既有bool解释；本轮不宣称旧协议混合客户端获得新FIFO合同。Ctrl+C控制事件／ETX及其他同步console模式查询未改，不能由KEY_EVENT路径扩大成全部Win32完成或公平性已通过。API只证明写入console输入缓冲，不证明Agent读取；其OS缓冲增长另属Windows资源门禁。源码／替身／原队列／构建边界见[报告](../testing/results/2026-12-04-terminal-console-key-delivery.md)，主流方案及许可仍沿第11节，不复制上游实现，正常入口不切换。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

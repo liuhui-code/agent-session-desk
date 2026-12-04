@@ -1,0 +1,11 @@
+{
+  "context7_library": "/websites/learn_microsoft_en-us_windows_win32",
+  "context7_result": "WriteFile, not used as Console contract",
+  "official_console_reference": "https://learn.microsoft.com/en-us/windows/console/writeconsoleinput",
+  "official_source_page": "https://github.com/MicrosoftDocs/Console-Docs/blob/main/docs/writeconsoleinput.md",
+  "retrieved": "2026-12-04",
+  "api_failure_zero_effects_guaranteed": false,
+  "classification_inference": "Conservative: failed API is uncertain irrespective of count",
+  "psmux_license": "MIT, fixed archive and original notice retained",
+  "upstream_terminal_references": "ADR-0097 section 11 fixed commits; no new code reuse"
+}

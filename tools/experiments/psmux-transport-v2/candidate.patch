@@ -522,7 +522,17 @@
                  }
              }
          }
-@@ -4265,14 +4264,14 @@
+@@ -4258,21 +4257,23 @@
+                 #[cfg(windows)]
+                 {
+                     let injected = if let Some(pid) = p.child_pid {
+-                        crate::platform::mouse_inject::send_modified_key_event(pid, c, true, false, true)
++                        crate::native_key::dispatch(&mut *p.writer,
++                            crate::native_key::Job::new(pid,crate::native_key::Key::Character(c),true,false,true,&[ctrl_char]).unwrap(),
++                            ||crate::platform::mouse_inject::send_modified_key_event(pid,c,true,false,true))
+                     } else {
+                         false
+                     };
                      if !injected {
                          // No child pid / injection failed: fall back to the raw
                          // control byte (Shift unrepresentable, but key still arrives).
@@ -539,7 +549,7 @@
                  }
              }
              // Ctrl+Shift+<punctuation/digit> that collapses to a single C0 byte.
-@@ -4297,8 +4296,8 @@
+@@ -4297,8 +4298,8 @@
                      return;
                  }
                  if let Some(byte) = ctrl_char_send_keys_byte(c) {
@@ -550,7 +560,7 @@
                  }
              }
              // Ctrl+Break (issue #454).  The attached client traps the Ctrl+Break
-@@ -4374,8 +4373,8 @@
+@@ -4374,8 +4375,8 @@
                          crate::platform::mouse_inject::send_ctrl_c_event(pid, false);
                      }
                  }
@@ -561,7 +571,30 @@
              }
              s if (s.starts_with("M-") || s.starts_with("m-")) && s.len() == 3 => {
                  let c = s.chars().nth(2).unwrap_or('a');
-@@ -4404,7 +4403,7 @@
+@@ -4383,7 +4384,12 @@
+                 // first.  ConPTY does NOT reassemble ESC+char into Alt+key events, so
+                 // PSReadLine Alt+f/Alt+b/etc. won't work via the VT path.
+                 let injected = if let Some(pid) = p.child_pid {
+-                    crate::platform::mouse_inject::send_alt_key_event(pid, c)
++                    {
++                        let mut bytes=[0u8;5];bytes[0]=0x1b;let n=1+c.encode_utf8(&mut bytes[1..]).len();
++                        crate::native_key::dispatch(&mut *p.writer,
++                            crate::native_key::Job::new(pid,crate::native_key::Key::Character(c),false,true,false,&bytes[..n]).unwrap(),
++                            ||crate::platform::mouse_inject::send_alt_key_event(pid,c))
++                    }
+                 } else {
+                     false
+                 };
+@@ -4398,13 +4404,15 @@
+                 // LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED).  ConPTY does NOT
+                 // reassemble ESC + ctrl-char into Ctrl+Alt+key.
+                 let injected = if let Some(pid) = p.child_pid {
+-                    crate::platform::mouse_inject::send_modified_key_event(pid, c, true, true, false)
++                    crate::native_key::dispatch(&mut *p.writer,
++                        crate::native_key::Job::new(pid,crate::native_key::Key::Character(c),true,true,false,&[0x1b,(c.to_ascii_lowercase() as u8)&0x1f]).unwrap(),
++                        ||crate::platform::mouse_inject::send_modified_key_event(pid,c,true,true,false))
+                 } else {
+                     false
                  };
                  if !injected {
                      let ctrl_char = (c.to_ascii_lowercase() as u8) & 0x1F;
@@ -570,25 +603,47 @@
                  }
              }
              // Modified Enter: for Ctrl combos, try native console injection
-@@ -4436,14 +4435,14 @@
-                 if !injected {
-                     if has_ctrl && !has_shift && !has_alt {
-                         // Fallback: plain Ctrl+Enter is LF, matching WT (#409).
--                        let _ = p.writer.write_all(b"\n");
-+                        let _ = crate::input_observation::io(p.writer.write_all(b"\n"));
-                     } else if (has_shift || has_alt) && !has_ctrl {
-                         // Fallback: ESC + CR for VT-native apps (Claude Code, etc.)
--                        let _ = p.writer.write_all(b"\x1b\r");
-+                        let _ = crate::input_observation::io(p.writer.write_all(b"\x1b\r"));
+@@ -4421,32 +4429,24 @@
+                 let has_shift = upper.contains("S-");
+                 let has_ctrl = upper.contains("C-");
+                 let has_alt = upper.contains("M-");
++                let fallback=if has_ctrl && !has_shift && !has_alt {String::from("\n")}
++                    else if (has_shift || has_alt) && !has_ctrl {String::from("\x1b\r")}
++                    else {parse_modified_special_key(s).unwrap_or_default()};
+                 let injected = if has_ctrl {
+                     // Only use native injection for Ctrl combos.  For plain
+                     // Ctrl+Enter this carries an LF payload (#409); Ctrl+Shift /
+                     // Ctrl+Alt keep CR.
+                     if let Some(pid) = p.child_pid {
+-                        crate::platform::mouse_inject::send_modified_enter_event(pid, has_ctrl, has_alt, has_shift)
++                        crate::native_key::dispatch(&mut *p.writer,
++                            crate::native_key::Job::new(pid,crate::native_key::Key::Enter,has_ctrl,has_alt,has_shift,fallback.as_bytes()).unwrap(),
++                            ||crate::platform::mouse_inject::send_modified_enter_event(pid,has_ctrl,has_alt,has_shift))
                      } else {
-                         // Ctrl+Shift/Ctrl+Alt+Enter and other combos: CSI encoding
-                         if let Some(seq) = parse_modified_special_key(s) {
--                            let _ = p.writer.write_all(seq.as_bytes());
-+                            let _ = crate::input_observation::io(p.writer.write_all(seq.as_bytes()));
-                         }
+                         false
                      }
-                 }
-@@ -4455,7 +4454,7 @@
+                 } else {
+                     false
+                 };
+-                if !injected {
+-                    if has_ctrl && !has_shift && !has_alt {
+-                        // Fallback: plain Ctrl+Enter is LF, matching WT (#409).
+-                        let _ = p.writer.write_all(b"\n");
+-                    } else if (has_shift || has_alt) && !has_ctrl {
+-                        // Fallback: ESC + CR for VT-native apps (Claude Code, etc.)
+-                        let _ = p.writer.write_all(b"\x1b\r");
+-                    } else {
+-                        // Ctrl+Shift/Ctrl+Alt+Enter and other combos: CSI encoding
+-                        if let Some(seq) = parse_modified_special_key(s) {
+-                            let _ = p.writer.write_all(seq.as_bytes());
+-                        }
+-                    }
+-                }
++                if !injected {let _=crate::input_observation::io(p.writer.write_all(fallback.as_bytes()));}
+             }
+             // Modifier + special key combos: C-Left, S-Right, C-S-Up, C-M-Home, etc.
+             s if parse_modified_special_key(s).is_some() => {
+@@ -4455,7 +4455,7 @@
              }
              _ => {}
          }
@@ -918,7 +973,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,55 @@
+@@ -3,7 +3,56 @@
  #![allow(dead_code)]
  
  mod types;
@@ -962,6 +1017,7 @@
 +mod transport_native_scope;
 +mod delivery_ledger;
 +mod native_payload;
++mod native_key;
 +mod native_paste_budget;
 +mod input_observation;
 +mod input_origin;
@@ -974,7 +1030,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5462,10 @@
+@@ -5414,6 +5463,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -987,7 +1043,7 @@
              }
 --- a/src/pane.rs
 +++ b/src/pane.rs
-@@ -47,12 +47,33 @@
+@@ -47,12 +47,34 @@
      /// (the rest of a large paste into a pane being killed or respawned) is
      /// discarded instead of being written to a pane that no longer exists,
      /// the way tmux frees a closing pane's bufferevent with its pending output.
@@ -997,6 +1053,7 @@
 +    prepaid: Option<crate::native_payload::Hold>,
 +    paste_prepaid: Option<crate::native_paste_budget::Reservation>,
 +    text_delivery: bool,
++    key_reporter: Option<crate::delivery_ledger::Reporter>,
 +    delivery: Option<Arc<crate::delivery_ledger::Tracker>>,
 +    identity: Option<crate::transport_identity::Epoch>,
 +    event_source: Option<Arc<crate::event_source::Source>>,
@@ -1022,7 +1079,7 @@
      }
  }
  
-@@ -61,9 +82,25 @@
+@@ -61,9 +83,25 @@
          if buf.is_empty() {
              return Ok(0);
          }
@@ -1049,10 +1106,21 @@
          Ok(buf.len())
      }
  
-@@ -73,11 +110,78 @@
+@@ -73,11 +111,89 @@
  }
  
  impl PaneInputSink for QueuedPaneWriter {
++    fn queue_native_key(&mut self,job:crate::native_key::Job)->Result<(),crate::native_key::Admission>{
++        use crate::native_key::{Admission,Queued};
++        if !self.text_delivery {return Err(Admission::Unsupported);}
++        if self.payload_refused || job.pid==0 {self.refuse_payload();return Err(Admission::Refused);}
++        let (Some(hold),Some(receipt))=(self.prepaid.take(),self.key_reporter.clone()) else {self.refuse_payload();return Err(Admission::Refused);};
++        let payload=crate::native_payload::Tracked::reserved_value(hold,Queued{job,receipt},128).map_err(|_|{self.refuse_payload();Admission::Refused})?;
++        self.tx.send(PaneInput::NativeKey(payload)).map_err(|_|{
++            crate::input_observation::record(crate::input_observation::Phase::Enqueue,std::io::ErrorKind::BrokenPipe);Admission::Refused
++        })?;
++        if let Some(delivery)=&self.delivery {delivery.queued();}Ok(())
++    }
 +    fn begin_paste_delivery(&mut self,bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
 +        if self.prepaid.is_some() || self.paste_prepaid.is_some() || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
 +        let metadata=std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>().max(std::mem::size_of::<crate::native_payload::Tracked<InjectPaste>>());
@@ -1062,12 +1130,12 @@
 +    }
 +    fn begin_text_delivery(&mut self,bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
 +        if bytes>crate::native_payload::MAX_CHUNK || self.prepaid.is_some() || self.paste_prepaid.is_some() || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
-+        let hold=crate::native_payload::Hold::new(&self.closed,bytes,std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>()).ok_or(crate::delivery_ledger::Refusal::Resource)?;
++        let hold=crate::native_payload::Hold::new(&self.closed,bytes,std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>().max(std::mem::size_of::<crate::native_payload::Tracked<crate::native_key::Queued>>())).ok_or(crate::delivery_ledger::Refusal::Resource)?;
 +        let start=self.begin_delivery()?;
-+        self.prepaid=Some(hold);self.text_delivery=true;Ok(start)
++        self.key_reporter=Some(start.reporter());self.prepaid=Some(hold);self.text_delivery=true;Ok(start)
 +    }
 +    fn finish_text_delivery(&mut self,start:crate::delivery_ledger::Start)->Result<crate::delivery_ledger::Ticket,crate::delivery_ledger::Refusal>{
-+        self.prepaid=None;self.paste_prepaid=None;self.text_delivery=false;self.finish_delivery(start)
++        self.prepaid=None;self.paste_prepaid=None;self.key_reporter=None;self.text_delivery=false;self.finish_delivery(start)
 +    }
 +
 +    fn transport_event_source(&mut self,scope:crate::transport_scope::Scope,allowed:bool)->Result<Arc<crate::event_source::Source>,crate::wire_record::Error> {
@@ -1131,10 +1199,11 @@
      }
  }
  
-@@ -85,6 +189,11 @@
+@@ -85,6 +201,12 @@
  /// thing that delivers input to the pane child, so whatever reaches the child
  /// reaches it in the order the server queued it, whichever channel carries it.
  pub(crate) enum PaneInput {
++    NativeKey(Box<crate::native_payload::Tracked<crate::native_key::Queued>>),
 +    TrackedBytes(Box<crate::native_payload::Tracked<Vec<u8>>>),
 +    TrackedPaste(Box<crate::native_payload::Tracked<InjectPaste>>),
 +    AttachDelivery(Arc<crate::delivery_ledger::Tracker>),
@@ -1143,10 +1212,11 @@
      /// Bytes for the ConPTY input pipe.
      Bytes(Vec<u8>),
      /// A bracketed paste to deliver as console `KEY_EVENT` records
-@@ -116,6 +225,33 @@
+@@ -116,6 +238,34 @@
  /// the paste in order with its bytes (a test stand in) hands the job back and
  /// the caller writes the paste to the pipe instead.
  pub trait PaneInputSink: std::io::Write + Send {
++    fn queue_native_key(&mut self,_job:crate::native_key::Job)->Result<(),crate::native_key::Admission>{Err(crate::native_key::Admission::Unsupported)}
 +    fn begin_paste_delivery(&mut self,_bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
 +    fn begin_text_delivery(&mut self,_bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
 +    fn finish_text_delivery(&mut self,_start:crate::delivery_ledger::Start)->Result<crate::delivery_ledger::Ticket,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
@@ -1177,8 +1247,33 @@
      /// Queue `job` behind everything already written.  Returns it when this
      /// writer cannot carry it (or its thread is gone).
      fn queue_inject_paste(&mut self, job: InjectPaste) -> Result<(), InjectPaste> {
-@@ -304,12 +440,14 @@
+@@ -266,6 +416,13 @@
+ }
+ 
+ /// The real injector: the pane child's console, through `WriteConsoleInputW`.
++fn console_key_injector(job:&crate::native_key::Job)->crate::native_key::Attempt {
++    match job.key {
++        crate::native_key::Key::Character(c)=>crate::platform::mouse_inject::observe_modified_key(job.pid,c,job.ctrl,job.alt,job.shift),
++        crate::native_key::Key::Enter=>crate::platform::mouse_inject::observe_modified_enter(job.pid,job.ctrl,job.alt,job.shift),
++    }
++}
++
+ fn console_paste_injector() -> PasteInjector {
+     Arc::new(|pid, text, abort| crate::platform::mouse_inject::inject_paste(pid, text, abort))
+ }
+@@ -300,16 +457,25 @@
+ /// HERE, in place, for exactly the part the console did not take, so the
+ /// fallback keeps the same position in the queue and nothing is duplicated.
+ pub(crate) fn spawn_pane_write_queue_with(
++    inner: Box<dyn std::io::Write + Send>,
++    injector: PasteInjector,
++) -> Box<dyn PaneInputSink> {
++    spawn_pane_write_queue_with_console(inner,injector,console_key_injector)
++}
++pub(crate) fn spawn_pane_write_queue_with_console(
+     mut inner: Box<dyn std::io::Write + Send>,
      injector: PasteInjector,
++    console:impl Fn(&crate::native_key::Job)->crate::native_key::Attempt+Send+'static,
  ) -> Box<dyn PaneInputSink> {
      let (tx, rx) = std::sync::mpsc::channel::<PaneInput>();
 -    let closed = Arc::new(AtomicBool::new(false));
@@ -1193,19 +1288,33 @@
              // An item taken while coalescing that is not bytes: it is next.
              let mut next: Option<PaneInput> = None;
              loop {
-@@ -319,8 +457,25 @@
-                         Ok(item) => item,
+@@ -320,7 +486,39 @@
                          Err(_) => break,
                      },
-+                };
+                 };
 +                // Keep capacity through the native call, including after an
 +                // input scope/receiver is closed. Data drops before the hold.
 +                let (item, mut payload_hold) = match item {
 +                    PaneInput::TrackedBytes(payload) => { let (bytes, hold) = payload.into_parts(); (PaneInput::Bytes(bytes), Some(hold)) }
 +                    PaneInput::TrackedPaste(payload) => { let (job, hold) = payload.into_parts(); (PaneInput::InjectPaste(job), Some(hold)) }
 +                    other => (other, None),
-                 };
++                };
                  match item {
++                    PaneInput::NativeKey(payload) => {
++                        let (queued,_hold)=payload.into_parts();
++                        if closed_rx.load(Ordering::Acquire) {continue;}
++                        if broken {queued.receipt.fail(crate::delivery_ledger::Stage::PipeWrite,std::io::ErrorKind::BrokenPipe);continue;}
++                        match console(&queued.job).classify() {
++                            crate::native_key::Decision::Complete=>{},
++                            crate::native_key::Decision::Uncertain=>queued.receipt.fail(crate::delivery_ledger::Stage::ConsoleWrite,std::io::ErrorKind::Other),
++                            crate::native_key::Decision::Empty=>{
++                                if queued.job.fallback().is_empty(){queued.receipt.fail(crate::delivery_ledger::Stage::ConsoleWrite,std::io::ErrorKind::WriteZero);continue;}
++                                if let Err(e)=inner.write_all(queued.job.fallback()).and_then(|_|inner.flush()){
++                                    closed_rx.fail_native(delivery_rx.as_ref(),crate::delivery_ledger::Stage::PipeWrite,e.kind());broken=true;
++                                }
++                            }
++                        }
++                    }
 +                    PaneInput::TrackedBytes(_) | PaneInput::TrackedPaste(_) => unreachable!("normalized payload"),
 +                    PaneInput::AttachDelivery(delivery) => {
 +                        closed_rx.inherit_failure(&delivery);
@@ -1219,7 +1328,7 @@
                      PaneInput::Bytes(mut buf) => {
                          // Coalesce whatever else is already queued into one
                          // write, up to a cap: a large paste is queued in
-@@ -330,7 +485,12 @@
+@@ -330,7 +528,12 @@
                          // to inject, which must follow these bytes.
                          while buf.len() < WRITE_COALESCE_MAX {
                              match rx.try_recv() {
@@ -1233,7 +1342,7 @@
                                  Ok(other) => { next = Some(other); break; }
                                  Err(_) => break,
                              }
-@@ -338,11 +498,14 @@
+@@ -338,11 +541,14 @@
                          if broken || closed_rx.load(Ordering::Acquire) {
                              continue;
                          }
@@ -1250,7 +1359,7 @@
                          crate::pty_trace::mark("w", 0, &buf);
                      }
                      PaneInput::InjectPaste(job) => {
-@@ -371,13 +534,14 @@
+@@ -371,13 +577,14 @@
                              continue;
                          }
                          if !crate::input::write_paste_remainder(&mut *inner, &job.text, r.consumed, job.normalize) {
@@ -1262,11 +1371,11 @@
              }
          });
 -    Box::new(QueuedPaneWriter { tx, closed })
-+    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, prepaid: None, paste_prepaid: None, text_delivery: false, delivery, identity: None, event_source: None })
++    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, prepaid: None, paste_prepaid: None, text_delivery: false, key_reporter: None, delivery, identity: None, event_source: None })
  }
  
  /// Cached resolved shell path to avoid repeated `which::which()` PATH scans.
-@@ -4443,7 +4607,7 @@
+@@ -4443,7 +4650,7 @@
                      st.synchronized_output = sync_gate.is_open();
                      decrqm_state = Some(st);
                  }
@@ -1275,7 +1384,7 @@
                      bell_pending.store(true, Ordering::Release);
                  }
                  // Issue #685: mirror the low sixteen OSC 4 entries out for the
-@@ -4570,7 +4734,7 @@
+@@ -4570,7 +4777,7 @@
      fn bell_after(data: &[u8]) -> bool {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(data);
@@ -1284,7 +1393,7 @@
      }
  
      /// Helper: process two chunks sequentially (simulates cross-chunk reads),
-@@ -4579,9 +4743,9 @@
+@@ -4579,9 +4786,9 @@
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(chunk1);
          // Consume any bell from chunk1 so we only test chunk2
@@ -1296,7 +1405,7 @@
      }
  
      #[test]
-@@ -4637,9 +4801,9 @@
+@@ -4637,9 +4844,9 @@
      fn take_clears_flag() {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x07");
@@ -1308,7 +1417,7 @@
      }
  
      #[test]
-@@ -4650,9 +4814,9 @@
+@@ -4650,9 +4857,9 @@
          // correctly (unlike the old stateless scan_standalone_bel).
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x1b]0;title");
@@ -1330,6 +1439,140 @@
          let mut records: Vec<KEY_INPUT_RECORD> = Vec::with_capacity(crate::pane::INJECT_CHUNK);
          let mut last_err = 0u32;
          let r = crate::pane::drive_paste_inject(text, abort, crate::pane::INJECT_PAUSE, |units| {
+@@ -2832,12 +2833,18 @@
+     /// `u_char` = the plain char; for Ctrl+Alt: `u_char` = control character.
+     /// Sends both key-down and key-up events for proper event pairing.
+     pub fn send_modified_key_event(child_pid: u32, ch: char, ctrl: bool, alt: bool, shift: bool) -> bool {
++        modified_key_attempt(child_pid, ch, ctrl, alt, shift, false).legacy()
++    }
++    pub fn observe_modified_key(child_pid: u32, ch: char, ctrl: bool, alt: bool, shift: bool) -> crate::native_key::Attempt {
++        modified_key_attempt(child_pid, ch, ctrl, alt, shift, true)
++    }
++    fn modified_key_attempt(child_pid: u32, ch: char, ctrl: bool, alt: bool, shift: bool, complete:bool) -> crate::native_key::Attempt {
+         let _console_guard = portable_pty::console_state_lock();
+         unsafe {
+             let had_console = GetConsoleWindow() != 0;
+             if !free_and_attach(child_pid, "send_modified_key_event") {
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return crate::native_key::Attempt::not_called();
+             }
+ 
+             let conin: [u16; 7] = [
+@@ -2858,7 +2865,7 @@
+                 debug_log(&format!("send_modified_key_event: CreateFileW(CONIN$) FAILED"));
+                 FreeConsole();
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return crate::native_key::Attempt::not_called();
+             }
+ 
+             const KEY_EVENT: u16 = 0x0001;
+@@ -2928,16 +2935,14 @@
+                 },
+             ];
+ 
+-            let mut written: u32 = 0;
+-            let result = WriteConsoleInputW(
+-                handle,
+-                records.as_ptr() as *const INPUT_RECORD,
+-                2,
+-                &mut written,
+-            );
++            let mut write=|offset:usize,length:u32| {
++                let mut written=0;
++                let result=WriteConsoleInputW(handle,records.as_ptr().add(offset) as *const INPUT_RECORD,length,&mut written);
++                crate::native_key::Attempt{called:true,success:result!=0,records:written}
++            };
++            let outcome=if complete {crate::native_key::write_pair(&mut write)} else {write(0,2)};
+ 
+-            debug_log(&format!("send_modified_key_event: pid={} char='{}' ctrl={} alt={} shift={} vk=0x{:02X} scan=0x{:02X} u_char=0x{:04X} flags=0x{:04X} => ok={} written={}",
+-                child_pid, ch, ctrl, alt, shift, vk, scan, u_char_value, flags, result != 0, written));
++            debug_log(&format!("send_modified_key_event: pid={} requested=2 ok={} written={}",child_pid,outcome.success,outcome.records));
+ 
+             CloseHandle(handle);
+             FreeConsole();
+@@ -2945,7 +2950,7 @@
+                 reattach_parent_console();
+             }
+ 
+-            result != 0 && written >= 1
++            outcome
+         }
+     }
+ 
+@@ -2961,12 +2966,18 @@
+     /// KEY_EVENT_RECORD with the correct modifier flags, so PSReadLine and
+     /// other console-API-based readers see the true Shift/Ctrl/Alt+Enter.
+     pub fn send_modified_enter_event(child_pid: u32, ctrl: bool, alt: bool, shift: bool) -> bool {
++        modified_enter_attempt(child_pid, ctrl, alt, shift, false).legacy()
++    }
++    pub fn observe_modified_enter(child_pid: u32, ctrl: bool, alt: bool, shift: bool) -> crate::native_key::Attempt {
++        modified_enter_attempt(child_pid, ctrl, alt, shift, true)
++    }
++    fn modified_enter_attempt(child_pid: u32, ctrl: bool, alt: bool, shift: bool, complete:bool) -> crate::native_key::Attempt {
+         let _console_guard = portable_pty::console_state_lock();
+         unsafe {
+             let had_console = GetConsoleWindow() != 0;
+             if !free_and_attach(child_pid, "send_modified_enter_event") {
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return crate::native_key::Attempt::not_called();
+             }
+ 
+             let conin: [u16; 7] = [
+@@ -2987,7 +2998,7 @@
+                 debug_log(&format!("send_modified_enter_event: CreateFileW(CONIN$) FAILED"));
+                 FreeConsole();
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return crate::native_key::Attempt::not_called();
+             }
+ 
+             const KEY_EVENT: u16 = 0x0001;
+@@ -3062,16 +3073,14 @@
+                 },
+             ];
+ 
+-            let mut written: u32 = 0;
+-            let result = WriteConsoleInputW(
+-                handle,
+-                records.as_ptr() as *const INPUT_RECORD,
+-                2,
+-                &mut written,
+-            );
++            let mut write=|offset:usize,length:u32| {
++                let mut written=0;
++                let result=WriteConsoleInputW(handle,records.as_ptr().add(offset) as *const INPUT_RECORD,length,&mut written);
++                crate::native_key::Attempt{called:true,success:result!=0,records:written}
++            };
++            let outcome=if complete {crate::native_key::write_pair(&mut write)} else {write(0,2)};
+ 
+-            debug_log(&format!("send_modified_enter_event: pid={} ctrl={} alt={} shift={} scan=0x{:02X} u_char=0x{:04X} flags=0x{:04X} => ok={} written={}",
+-                child_pid, ctrl, alt, shift, scan, u_char, flags, result != 0, written));
++            debug_log(&format!("send_modified_enter_event: pid={} requested=2 ok={} written={}",child_pid,outcome.success,outcome.records));
+ 
+             CloseHandle(handle);
+             FreeConsole();
+@@ -3079,7 +3088,7 @@
+                 reattach_parent_console();
+             }
+ 
+-            result != 0 && written >= 1
++            outcome
+         }
+     }
+ }
+@@ -3110,6 +3119,9 @@
+     pub fn send_vt_reply(_pid: u32, _text: &str) -> bool { false }
+     pub fn log_lost_reply(_pid: Option<u32>, _kind: &str, _len: usize) {}
+     pub fn send_modified_key_event(_pid: u32, _ch: char, _ctrl: bool, _alt: bool, _shift: bool) -> bool { false }
++    pub fn observe_modified_key(_pid:u32,_ch:char,_ctrl:bool,_alt:bool,_shift:bool)->crate::native_key::Attempt {crate::native_key::Attempt::not_called()}
++    pub fn observe_modified_enter(_pid:u32,_ctrl:bool,_alt:bool,_shift:bool)->crate::native_key::Attempt {crate::native_key::Attempt::not_called()}
++
+     pub fn send_alt_key_event(_pid: u32, _ch: char) -> bool { false }
+     pub fn send_modified_enter_event(_pid: u32, _ctrl: bool, _alt: bool, _shift: bool) -> bool { false }
+     pub fn char_to_vk(_ch: char) -> u16 { 0 }
 --- a/src/server/connection.rs
 +++ b/src/server/connection.rs
 @@ -137,6 +137,9 @@

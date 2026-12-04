@@ -21,6 +21,7 @@ pub enum Stage {
     PasteRemainder,
     Abandoned,
     Sequence,
+    ConsoleWrite,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
@@ -64,6 +65,25 @@ pub struct Fence {
 }
 pub struct Ticket {
     completion: Arc<Completion>,
+}
+// A failure of this operation's console call does not break the pipe or
+// poison another binding's receipts. No new completion allocation is made.
+pub struct Reporter {
+    completion: Arc<Completion>,
+}
+impl Clone for Reporter {
+    fn clone(&self) -> Self {
+        Self {
+            completion: self.completion.clone(),
+        }
+    }
+}
+impl Reporter {
+    pub fn fail(&self, stage: Stage, kind: ErrorKind) {
+        let owner = lock(&self.completion.owner.progress);
+        self.completion
+            .publish(owner.terminal.unwrap_or(Outcome::Failed { stage, kind }));
+    }
 }
 
 fn lock<T>(value: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -165,6 +185,11 @@ impl Completion {
     }
 }
 impl Start {
+    pub fn reporter(&self) -> Reporter {
+        Reporter {
+            completion: self.completion.clone(),
+        }
+    }
     pub fn notify(&self, wake: Arc<dyn CompletionWake>) {
         *lock(&self.completion.wake) = Some(wake);
     }

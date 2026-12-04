@@ -1,0 +1,10 @@
+{
+  "source_sha256": {
+    "LICENSE": "08da43448469783a5b56d903e29c071383d7c201b9644287f98531e76083b959",
+    "src/platform.rs": "70a99627627c7b1cbf8e299aa5cd224814f0eb361f0d552a6f8676d5657728a5",
+    "src/native_key.rs": "7ce4d481bcaac8eac7757e07d47d37e7b1318e0028164167880c96baba7dd270",
+    "src/native_key_tests.rs": "4cd76d3bbd68c2f54ace6d9457cf9802d489dc11ed78b3f784eb8b619e55ec46"
+  },
+  "scope": "exact platform wrappers plus policy; inert Win32, logical map and receipt stubs; no OS console, binding or queue proof",
+  "raw_user_data": false
+}

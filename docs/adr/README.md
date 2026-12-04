@@ -198,3 +198,5 @@ ADR-0097[退休信用与Go文本发送端](../testing/results/2026-12-04-termina
 ADR-0097[通用按键候选](../testing/results/2026-12-04-terminal-key-dispatch.md)沿ADR-0088原PlanKey及live pane handler，不另建映射；text／key／keys共用原有序投递／native fence／信用。Unix前台reader的27类与两种光标模式分列验证，Windows直达完成、paste／UI、全池／delta及阶段D仍待完成，不启用正常入口。
 
 ADR-0097[整次粘贴候选](../testing/results/2026-12-04-terminal-paste-dispatch.md)预付正文＋标记及共享工作区，保留64KiB单块／原总池，原native worker注入与未消费后缀fallback；完整原生输入fence／信用复用。实际65,536／65,548 B断点与Unix／受控注入分列，Windows按键直达／UI／host、全池／delta及阶段D仍开放，不切默认入口。
+
+ADR-0097[KEY_EVENT作业候选](../testing/results/2026-12-04-terminal-console-key-delivery.md)将原记录API接回原worker FIFO及fence，成功部分写只续原up记录，未知／无进展不整键补发；操作Reporter隔离console失败。74项原队列与7项函数替身有重叠policy，Windows实机、控制事件／ETX、legacy混合语义、UI／host／全池／delta仍开放，正常v2保持关闭。
