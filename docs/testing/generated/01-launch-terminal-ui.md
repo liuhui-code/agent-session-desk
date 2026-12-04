@@ -1527,7 +1527,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)、[FL-018](../COVERAGE.md#fl-018)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0018](../../adr/0018-native-copy-search-and-host-clipboard.md)、[ADR-0019](../../adr/0019-explicit-windows-terminal-bundle.md)、[ADR-0028](../../adr/0028-explicit-visible-pane-copy.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0018](../../adr/0018-native-copy-search-and-host-clipboard.md)、[ADR-0019](../../adr/0019-explicit-windows-terminal-bundle.md)、[ADR-0028](../../adr/0028-explicit-visible-pane-copy.md)、[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：boundary、compatibility
 - 设计 / 执行：`designed / not_run`
@@ -1547,6 +1547,7 @@
 2. 在主屏幕输出独立可核对、短于最窄宽度的连续编号和 Unicode 标记；使用 120×32→94×25→61×18→94×25，先核对首次缩高前后的实时 capture，再在复制／搜索模式中重复缩放。
 3. 快速重复 resize 后停止，检查最终尺寸、光标和交互；分别核对冻结复制画面与背后实时 capture 的编号，不以搜索能找到某一行代替历史完整。
 4. 管理 V 复制所选 B、活动 Tab 保持 A；穿插原生复制事件、切 Tab、原 Run 替换、重复同代次旧完成及超限／C1／损坏文字；观察实际 OSC52 请求与子程序输入。
+5. 显式v2 viewport候选在原native字节写入停滞时提交resize，核对独立control与实际尺寸；再覆盖500×200、Unicode／OSC8、manual尺寸、相同尺寸、结果／credit早到而原Write未退出、旧ACK、未选择能力、过期基线和半消息夹checkpoint。
 
 #### 预期与不变量
 
@@ -1555,6 +1556,7 @@
 - 未达到声明的历史保留上限时，受控编号在实时 capture 中保持顺序、没有缺失或重复；复制快照与实时历史分别核对，主屏幕和 alternate screen 的保留边界分别记录。
 - 每帧尺寸、Session/Run 和原 pane 可核对；若固定后端已丢失数据，报告失败和边界，不通过客户端补写历史或把可见快照的连续性当作完整保留。
 - 新鲜捕获只读原 pane 当前页，不用旧预览、历史或 manager 装饰；空／超限／截断／损坏文字不提交，C1 控制沿源规范化。V 终端焦点保持原文字；两个复制来源最多单 host 提交，独立令牌拒绝旧回执，排队目标重核，未发送旧代次不重放。请求输出不是系统剪贴板已保存，原生桌面另验。
+- viewport等待同连接前序native结果后才执行，applied与input_written分别表达，返回实际尺寸／原native调用数；结果、累计信用、原Write结束和新checkpoint＋ACK分别建立屏障。未知／部分结果不重放，保留原shell；本地Unix／合成验证不替代Windows原生／完整UI验收。
 
 #### 需要的证据
 

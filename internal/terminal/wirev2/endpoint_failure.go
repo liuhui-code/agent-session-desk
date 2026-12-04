@@ -149,6 +149,16 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 		p, r = "peer-input", "input-main-timeout"
 	case "endpoint/input-native-timeout":
 		p, r = "peer-input", "input-native-timeout"
+	case "endpoint/viewport-baseline":
+		p, r = "peer-viewport", "baseline"
+	case "viewport/native-uncertain":
+		p, r = "peer-viewport", "native-uncertain"
+	case "viewport/observer-unavailable":
+		p, r = "peer-viewport", "observer-unavailable"
+	case "viewport/effective-size":
+		p, r = "peer-viewport", "effective-size"
+	case "viewport/client-missing":
+		p, r = "peer-viewport", "client-missing"
 	}
 	return NewFailure(p, r, uint32(declared), uint32(read), nil), true
 }

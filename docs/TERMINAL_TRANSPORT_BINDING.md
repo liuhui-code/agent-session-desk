@@ -8,7 +8,7 @@
 
 1. 已由Manager验证的原端点上新建临时连接，设置最多3秒总预算并受caller context约束；AUTH请求含LF≤512B，完成精确`OK\n`后才发查询。无效options／过长AUTH在dial前拒绝。
 2. 发`ASD-TRANSPORT-CAPABILITIES ; display-message -p ASD-TRANSPORT-UNSUPPORTED\n`；完整回复含LF≤512B。只接受精确前缀`ASD-TRANSPORT-CAPABILITIES 2 2097152 65536 `和规范features；不接受CRLF、版本／限额变化、重复、未知或乱序feature。
-3. features规范顺序为`bounded-control-v1,checkpoint-v1,event-v1,health-v1,input-receipt-v1,line-delta-v1`；前四项全部必需，后两项独立可选。客户端最终选择必须是已offer集合的有效子集；服务端仍须重新验证，不能以客户端自报代替实际实现。
+3. features规范顺序为`bounded-control-v1,checkpoint-v1,event-v1,health-v1,input-receipt-v1,line-delta-v1,viewport-v1`；前四项全部必需，input-receipt／line-delta独立可选，viewport要求input-receipt。客户端最终选择必须是已offer集合的有效子集；服务端仍须重新验证，不能以客户端自报代替实际实现。[viewport合同](TERMINAL_TRANSPORT_VIEWPORT.md)仅显式候选，正常入口仍不公布base。
 4. **仅完整一条`ERROR: unknown command: ASD-TRANSPORT-CAPABILITIES\n`允许回退。** 关闭查询连接，另建认证连接走原compact query；它也仅精确unknown-command允许legacy。超时、取消、鉴权、畸形、半记录、资源拒绝均不猜fallback；`ASD-TRANSPORT-UNSUPPORTED`文本不是许可。
 5. 所有查询连接退出即关闭；不在失败连接上重试／转binary。失败返回Unavailable零值及error，不能把零值误当合法legacy offer。成功offer只证明对端声明，不授予View／输入或证明Agent存活。
 

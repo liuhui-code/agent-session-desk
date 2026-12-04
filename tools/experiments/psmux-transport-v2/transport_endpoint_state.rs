@@ -59,6 +59,8 @@ pub enum Phase {
     AwaitAck(Instant),
     Idle,
     Capturing,
+    Mutating,
+    NeedsView,
 }
 pub struct Pending {
     pub dispatch: Option<Box<crate::transport_endpoint_rpc::Request>>,

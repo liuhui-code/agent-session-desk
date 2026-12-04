@@ -10,6 +10,9 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "resize_observation.rs": "src/resize_observation.rs",
+    "resize_observation_tests.rs": "src/resize_observation_tests.rs",
+    "transport_viewport.rs": "src/transport_viewport.rs",
     "transport_input_prepare.rs": "src/transport_input_prepare.rs",
     "native_mode.rs": "src/native_mode.rs",
     "native_mode_tests.rs": "src/native_mode_tests.rs",

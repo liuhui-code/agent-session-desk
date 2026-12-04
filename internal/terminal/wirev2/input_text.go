@@ -40,6 +40,9 @@ func NewPasteInput(id uint64, binding [16]byte, text string, budget *ViewBudget)
 }
 
 func newInput(id uint64, binding [16]byte, operation, text string, budget *ViewBudget) (*OutgoingInput, error) {
+	return newInputSuffix(id, binding, operation, text, nil, budget)
+}
+func newInputSuffix(id uint64, binding [16]byte, operation, text string, suffix []byte, budget *ViewBudget) (*OutgoingInput, error) {
 	if id == 0 || binding == [16]byte{} {
 		return nil, inputError("identity")
 	}
@@ -52,7 +55,7 @@ func newInput(id uint64, binding [16]byte, operation, text string, budget *ViewB
 	for n := id; n >= 10; n /= 10 {
 		digits++
 	}
-	size := len(prefix) + digits + len(middle) + 32 + len(seq) + 20 + len(payload) + len(operation) + len(data) + base64.StdEncoding.EncodedLen(len(text)) + 2
+	size := len(prefix) + digits + len(middle) + 32 + len(seq) + 20 + len(payload) + len(operation) + len(data) + base64.StdEncoding.EncodedLen(len(text)) + len(suffix) + 2
 	if size > MaxAction {
 		return nil, inputError("capacity")
 	}
@@ -72,7 +75,9 @@ func newInput(id uint64, binding [16]byte, operation, text string, budget *ViewB
 	i.data = append(i.data, operation...)
 	i.data = append(i.data, data...)
 	i.data = base64.StdEncoding.AppendEncode(i.data, []byte(text))
-	i.data = append(i.data, '"', '}')
+	i.data = append(i.data, '"')
+	i.data = append(i.data, suffix...)
+	i.data = append(i.data, '}')
 	return i, nil
 }
 func (i *OutgoingInput) AssignSequence(seq uint64) error {

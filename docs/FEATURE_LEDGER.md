@@ -834,3 +834,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04同轮容量收口：暂停consumer时复现64项已接管buffer与初始化resize争一格，固定64普通＋1初始化进展包络；新普通不能借格，原鼠标63项／释放数量保持。见同份UI排空报告，完整检查按容量修改后的冻结源码重新执行，不提高帧／native额度或宣称A2全部资源完成。
 
 2026-12-05 FL-002/007/015/018：按用户要求在[ADR-0097第2.7节](adr/0097-bounded-terminal-transport-and-independent-health.md#27-完整方案的实施合同与启用清单)定案完整实施合同：输入与有序状态操作、可靠宿主副作用、原身份生命周期及共享copy边界逐项验收；保持A→B→C→D、整体资源与Windows门禁。基线57e65f1的UI排空候选不等于完整产品接入；仅文档及静态检查，不新增实现、339目录执行或现场修复结论，见[定案记录](testing/results/2026-12-05-terminal-transport-solution-contract.md)。
+
+2026-12-05 FL-002/007/015/018：ADR-0097[有序viewport候选](testing/results/2026-12-05-terminal-viewport-ordering.md)加入独立能力与原输入信用、applied有效尺寸及新基线屏障；1500ms原native写停滞明确复现并修复尺寸修改越过前序完成。真实Unix原shell、manual策略、500×200／Unicode／OSC8与合成拒绝／Write owner分别验证。正常v2入口关闭，完整UI／命令、native resize阻塞隔离、host、整体资源、delta及Windows继续待验；不提升339目录执行或现场freeze结论。

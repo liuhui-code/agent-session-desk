@@ -23,6 +23,7 @@ def main():
     parser.add_argument("--mode-query-delay-ms", type=int)
     parser.add_argument("--mode-handoff-delay-ms", type=int, default=0)
     parser.add_argument("--view-return-delay-ms", type=int, default=0)
+    parser.add_argument("--native-write-delay-ms", type=int, default=0)
     args = parser.parse_args()
     if not 0 <= args.capture_delay_ms <= 5000:
         parser.error("bounded capture delay required")
@@ -38,6 +39,8 @@ def main():
         parser.error("bounded handoff/view return delay required")
     if args.mode_handoff_delay_ms and args.mode_query_delay_ms is None:
         parser.error("mode preparation fixture required for handoff delay")
+    if not 0 <= args.native_write_delay_ms <= 4000:
+        parser.error("bounded original native write delay required")
     source, destination = args.source.resolve(), args.destination.resolve()
     manifest = source.parent / "source-manifest.json"
     record = json.loads(manifest.read_text())
@@ -146,6 +149,26 @@ if line.trim() == crate::transport_capability::START.trim() {
                      "        if end == self.view.len() {std::thread::sleep(Duration::from_millis("
                      + str(args.view_return_delay_ms) + "));}\n")
         path.write_text(text.replace(marker, injection + marker, 1))
+    if args.native_write_delay_ms:
+        path = root / "src/pane.rs"
+        text = path.read_text()
+        marker = "                        if let Err(error) = inner.write_all(&buf) {"
+        if text.count(marker) != 1:
+            raise ValueError("fixed original native byte write seam differs")
+        injection = ("                        // TEST ONLY: public one-byte fixture; original write still runs.\n"
+                     "                        if buf.as_slice() == b\"Z\" {\n"
+                     "                            if let Some(path) = std::env::var_os(\"ASD_TEST_NATIVE_WRITE_ENTERED\") { let _ = std::fs::write(path, b\"\"); }\n"
+                     "                            std::thread::sleep(std::time::Duration::from_millis("
+                     + str(args.native_write_delay_ms) + "));\n                        }\n")
+        path.write_text(text.replace(marker, injection + marker, 1))
+        text = path.read_text()
+        marker = '                        crate::pty_trace::mark("w", 0, &buf);'
+        if text.count(marker) != 1:
+            raise ValueError("fixed original native flush completion seam differs")
+        injection = ("                        if buf.as_slice() == b\"Z\" {\n"
+                     "                            if let Some(path) = std::env::var_os(\"ASD_TEST_NATIVE_WRITE_ENTERED\") { let _ = std::fs::write(std::path::PathBuf::from(path).with_extension(\"done\"), b\"\"); }\n"
+                     "                        }\n")
+        path.write_text(text.replace(marker, injection + marker, 1))
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     result = {"fixture_only": True, "base_manifest_sha256": sha(manifest),
@@ -160,6 +183,7 @@ if line.trim() == crate::transport_capability::START.trim() {
     result["mode_query_delay_ms"] = args.mode_query_delay_ms
     result["mode_handoff_delay_ms"] = args.mode_handoff_delay_ms
     result["view_return_delay_ms"] = args.view_return_delay_ms
+    result["native_write_delay_ms"] = args.native_write_delay_ms
     (destination / "source-manifest.json").write_text(json.dumps(result, indent=2) + "\n")
     print(root)
 

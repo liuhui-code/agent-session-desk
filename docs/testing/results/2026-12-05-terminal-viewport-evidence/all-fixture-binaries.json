@@ -1,0 +1,170 @@
+[
+  {
+    "variable": "ASD_COMPACT_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-normal/psmux",
+    "bytes": 23962680,
+    "sha256": "411dfc84cc820210525c7c981e171ad265a5e5d3b092b945b882c645e1276db9",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_COMPACT_PROBE_BACKEND",
+    "file": "/private/tmp/asd-compact-20261203/backend/psmux-alpha.1/target/debug/psmux",
+    "bytes": 23149816,
+    "sha256": "a89e916eb3dbd660ad1c6bc8d94aee4f8cd91a1f42bc1de777f0798d29b924a9",
+    "fresh_role": false
+  },
+  {
+    "variable": "ASD_INPUT_FAULT_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-fault/psmux",
+    "bytes": 23967360,
+    "sha256": "29cd71b4c99e7153dd967a8bc115352774509364c3f226dac30731703a47104d",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_LEGACY_PROBE_BACKEND",
+    "file": "/private/tmp/asd-v2-binding-20261204/legacy-target/debug/psmux",
+    "bytes": 23098176,
+    "sha256": "c67f51e552a89441b9120e318c4e2995891175161e2c6432c29570d73f0e2282",
+    "fresh_role": false
+  },
+  {
+    "variable": "ASD_V2_CAPTURE_DELAY_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-delay/psmux",
+    "bytes": 24622960,
+    "sha256": "e93fd6cba8936f294c5898f5a25a4789f6681861dede85aef78a2a76c7fb12fb",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_CAPTURE_TIMEOUT_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-timeout/psmux",
+    "bytes": 24622992,
+    "sha256": "6375f0aba0919e9ad2cffa8d2bd1ab3fca266ec78de15885ba5a71d82bf9c642",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_CODEC_BINARY",
+    "file": "/private/tmp/asd-v2-endpoint-bind-20261204/wire-peer",
+    "bytes": 474064,
+    "sha256": "aa0ae75c2696de9cb9b2797e5a022964e65c40b1920842eac2a10a1f9d97caf9",
+    "fresh_role": false
+  },
+  {
+    "variable": "ASD_V2_CONTROL_DELAY_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-control/psmux",
+    "bytes": 24622984,
+    "sha256": "021246c1cba158e205225fb3467ffda00334ba1a75c0bb9f950dc822dfb66f70",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_FAILURE_RACE_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-native-race/psmux",
+    "bytes": 24623088,
+    "sha256": "25552057e8c0ccde82c5c77b74f0cefc11baa00757383f9ce3909f35d63b9fa5",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_HANDSHAKE_BINARY",
+    "file": "/private/tmp/asd-v2-viewport-20261205/handshake-target/debug/asd-v2-handshake-probe",
+    "bytes": 1049432,
+    "sha256": "4941668aa05da493aa510345c470a6b51d4972f697acf5616fface0fb9e33980",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_INGRESS_RACE_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-reader-race/psmux",
+    "bytes": 24623048,
+    "sha256": "5f8e221c767e3cd489d3e507b007bc22e945f029d9cda208b88f47372a0372be",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_JSON_BINARY",
+    "file": "/private/tmp/asd-json-guard-20261204/json-peer-final",
+    "bytes": 544736,
+    "sha256": "34fc35acf84ab009bfeeb4237a0b202b35859fbafe36441bd71f3717d3d6e12a",
+    "fresh_role": false
+  },
+  {
+    "variable": "ASD_V2_MODE_FAST_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-mode-fast/psmux",
+    "bytes": 24623024,
+    "sha256": "ca0c607ee9ba2d3eb2eaac96640ce4c25528bca6ef7491af5fbf61cc04740dc6",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_MODE_QUERY_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-mode-query/psmux",
+    "bytes": 24623032,
+    "sha256": "58adc4722bb458fd233b48965caad0942917478a2accbf38a5a51d1d1dbcac01",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_MODE_TIMEOUT_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-mode-timeout/psmux",
+    "bytes": 24623064,
+    "sha256": "b4eb8c430cfe2ed71e073f259e68b679a91289e28694d115671761ebe50f8a35",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_NORMAL_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-normal/psmux",
+    "bytes": 23962680,
+    "sha256": "411dfc84cc820210525c7c981e171ad265a5e5d3b092b945b882c645e1276db9",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_PRODUCER_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-normal/psmux",
+    "bytes": 23962680,
+    "sha256": "411dfc84cc820210525c7c981e171ad265a5e5d3b092b945b882c645e1276db9",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_PUBLISH_DELAY_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-publish/psmux",
+    "bytes": 24622992,
+    "sha256": "f72c78bbcaa3a768c8047203e52828b6fc6327764e40f32cfc01816fab72f91b",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_SESSION_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-service/psmux",
+    "bytes": 24623000,
+    "sha256": "1c6441a1a255a92b3a90da9697dc639400a4d9c501ed4839861805643f55ba33",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_VIEWPORT_DELAY_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-viewport-delay/psmux",
+    "bytes": 24623400,
+    "sha256": "b105ef1be7c78ee51fe08398ecac1f9e74e8918fffcf4c296a9dfa340fe1b8e4",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_VIEW_BINARY",
+    "file": "/private/tmp/asd-v2-producer-20261204/view-peer",
+    "bytes": 504520,
+    "sha256": "4e6e297ec137fd88a98639dd765068faf7a4126799d308c2121125e551bfde9a",
+    "fresh_role": false
+  },
+  {
+    "variable": "ASD_V2_VIEW_RETURN_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-view-return/psmux",
+    "bytes": 24623064,
+    "sha256": "08ab73a224e331eacf64c0e458d562f2a1fa2f426c46f03882d7f37de86f0a45",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_V2_VIEW_STALL_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-view-stall/psmux",
+    "bytes": 24623048,
+    "sha256": "5de0464a3a3199812223b3a9354c14ee7aa9e2270f3f595b498a4ec1aff3a82f",
+    "fresh_role": true
+  },
+  {
+    "variable": "ASD_WRITER_BACKEND",
+    "file": "/private/tmp/asd-v2-viewport-20261205/bin/verified-normal/psmux",
+    "bytes": 23962680,
+    "sha256": "411dfc84cc820210525c7c981e171ad265a5e5d3b092b945b882c645e1276db9",
+    "fresh_role": true
+  }
+]

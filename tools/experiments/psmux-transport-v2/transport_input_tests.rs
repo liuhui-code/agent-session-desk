@@ -108,3 +108,33 @@ fn key_tokens_are_finite_canonical_and_do_not_parse_commands() {
         }
     }
 }
+
+#[test]
+fn viewport_is_an_empty_ordered_operation_not_terminal_text() {
+    let data=br#"{"schema":1,"type":"input","request_id":3,"binding":"01010101010101010101010101010101","input_seq":1,"operation":"resize","payload_b64":"","cols":191,"rows":69,"view_epoch":4,"view_seq":7}"#;
+    let r = parse(data, [1; 16], 2, 1).expect("valid viewport must not be rejected as empty text");
+    assert!(r.text.is_empty());
+    assert_eq!(r.encoded, data.len());
+}
+
+#[test]
+fn viewport_rejects_null_partial_payload_and_non_resize_fields() {
+    let good = r#"{"schema":1,"type":"input","request_id":3,"binding":"01010101010101010101010101010101","input_seq":1,"operation":"resize","payload_b64":"","cols":191,"rows":69,"view_epoch":4,"view_seq":7}"#;
+    for (a, b) in [
+        ("\"cols\":191", "\"cols\":501"),
+        ("\"rows\":69", "\"rows\":0"),
+        ("\"cols\":191", "\"cols\":null"),
+        ("\"view_seq\":7", "\"view_seq\":0"),
+        ("\"payload_b64\":\"\"", "\"payload_b64\":\"eA==\""),
+        ("\"operation\":\"resize\"", "\"operation\":\"text\""),
+    ] {
+        assert!(parse(good.replace(a, b).as_bytes(), [1; 16], 2, 1).is_err());
+    }
+    assert!(parse(
+        good.replace(",\"view_seq\":7", "").as_bytes(),
+        [1; 16],
+        2,
+        1
+    )
+    .is_err());
+}

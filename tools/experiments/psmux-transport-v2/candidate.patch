@@ -977,12 +977,14 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,59 @@
+@@ -3,7 +3,61 @@
  #![allow(dead_code)]
  
  mod types;
 +mod transport_endpoint;
 +mod transport_ingress;
++mod resize_observation;
++mod transport_viewport;
 +mod transport_input;
 +mod transport_input_rpc;
 +mod transport_input_prepare;
@@ -1037,7 +1039,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5466,10 @@
+@@ -5414,6 +5468,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -3194,6 +3196,23 @@
          "command-alias" => {
              // Format: "alias=expansion" e.g. "splitp=split-window"
              if let Some(pos) = value.find('=') {
+--- a/src/tree.rs
++++ b/src/tree.rs
+@@ -370,12 +370,12 @@
+                     let (inner_height, inner_width) = pane_inner_size(*rect, border_rows);
+ 
+                     if pane.last_rows != inner_height || pane.last_cols != inner_width {
+-                        let _ = pane.master.resize(portable_pty::PtySize {
++                        let _ = crate::resize_observation::record(pane.master.resize(portable_pty::PtySize {
+                             rows: inner_height,
+                             cols: inner_width,
+                             pixel_width: 0,
+                             pixel_height: 0
+-                        });
++                        }));
+                         // Both screens: the visible one (a copy-mode snapshot
+                         // while copy mode is up) and the live one behind it.
+                         for term in pane.each_term() {
 --- a/src/types.rs
 +++ b/src/types.rs
 @@ -3049,6 +3049,13 @@

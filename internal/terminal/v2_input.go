@@ -32,7 +32,7 @@ type InputResult struct {
 type v2Inputs struct {
 	count, bytes                  int
 	issued, retired, retiredBytes uint64
-	enabled, draining             bool
+	enabled, draining, viewport   bool
 }
 
 // OpenPSMuxV2Input is an explicit candidate with text/key native receipts. It is
@@ -66,6 +66,9 @@ func (c *PSMuxV2View) reserveInputLocked(ctx context.Context, text string) (*v2O
 	return c.reserveInputKindLocked(ctx, "text", text)
 }
 func (c *PSMuxV2View) reserveInputKindLocked(ctx context.Context, operation, text string) (*v2Operation, error) {
+	return c.reserveInputDataLocked(ctx, operation, text, 0, 0)
+}
+func (c *PSMuxV2View) reserveInputDataLocked(ctx context.Context, operation, text string, cols, rows uint16) (*v2Operation, error) {
 	if c.closed {
 		return nil, c.firstErr
 	}
@@ -74,6 +77,9 @@ func (c *PSMuxV2View) reserveInputKindLocked(ctx context.Context, operation, tex
 	}
 	if !c.inputs.enabled {
 		return nil, wirev2.NewFailure("input", "unavailable", 0, 0, nil)
+	}
+	if operation == "resize" && !c.inputs.viewport {
+		return nil, wirev2.NewFailure("viewport", "unavailable", 0, 0, nil)
 	}
 	if !c.acked || c.pendingView != nil {
 		return nil, wirev2.NewFailure("input", "view-credit", 0, 0, nil)
@@ -94,6 +100,8 @@ func (c *PSMuxV2View) reserveInputKindLocked(ctx context.Context, operation, tex
 		body, e = wirev2.NewPasteInput(id, c.scope.Binding, text, c.budget)
 	case "key", "keys":
 		body, e = wirev2.NewKeyInput(id, c.scope.Binding, text, operation == "key", c.budget)
+	case "resize":
+		body, e = wirev2.NewViewportInput(id, c.scope.Binding, cols, rows, c.epoch, c.seq, c.budget)
 	default:
 		return nil, wirev2.NewFailure("input", "operation", 0, 0, nil)
 	}
@@ -117,6 +125,10 @@ func (c *PSMuxV2View) reserveInputKindLocked(ctx context.Context, operation, tex
 	}
 	now := time.Now()
 	op := &v2Operation{kind: v2Input, id: id, slot: slot, ctx: ctx, input: body, done: make(chan struct{}), deadline: now.Add(3 * time.Second), inputUntil: now.Add(3 * time.Second), phase: "input-queue"}
+	if operation == "resize" {
+		op.viewport = true
+		c.viewportPending, c.needsView, c.acked = op, true, false
+	}
 	c.inputs.count++
 	c.inputs.bytes += body.Capacity()
 	c.requestID = id
@@ -152,6 +164,9 @@ func (c *PSMuxV2View) inputReceiptLocked(r wirev2.InputReply) error {
 	if !c.inputs.enabled || r.Binding != c.scope.Binding || op == nil || op.kind != v2Input || !op.started || op.inputSeq != r.Sequence || op.inputFinal {
 		return wirev2.NewFailure("input", "receipt-order", 0, 0, nil)
 	}
+	if op.viewport && r.Kind != "input_rejected" {
+		return wirev2.NewFailure("viewport", "receipt-order", 0, 0, nil)
+	}
 	switch r.Kind {
 	case "received":
 		if op.inputReceived {
@@ -170,6 +185,9 @@ func (c *PSMuxV2View) inputReceiptLocked(r wirev2.InputReply) error {
 		}
 		op.inputFinal = true
 		op.inputResult = InputResult{State: InputRejected, Reason: r.Reason}
+		if op.viewport {
+			op.viewportResult = ViewportResult{State: ViewportRejected, Reason: r.Reason}
+		}
 	}
 	if op.inputFinal {
 		op.phase = "input-credit"

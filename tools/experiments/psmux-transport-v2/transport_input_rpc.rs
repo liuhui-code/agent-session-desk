@@ -29,6 +29,7 @@ pub enum Submission {
     Preparing(Box<Request>, crate::native_mode::Ticket),
     Rejected(&'static str),
     Native(Ticket, bool),
+    Applied(crate::transport_viewport::Applied),
 }
 pub struct Pending {
     pub dispatch: Option<Box<Request>>,
@@ -42,6 +43,8 @@ pub struct Pending {
     pub until: Instant,
     pub received: bool,
     pub result: Option<(&'static str, u64)>,
+    pub viewport: bool,
+    pub applied: Option<crate::transport_viewport::Applied>,
 }
 impl Pending {
     pub fn poll(&mut self) -> Result<(), Error> {
@@ -52,6 +55,11 @@ impl Pending {
                 }
                 Ok(Submission::Rejected(reason)) => {
                     self.result = Some((reason, 0));
+                    self.receiver = None;
+                }
+                Ok(Submission::Applied(applied)) => {
+                    self.applied = Some(applied);
+                    self.result = Some(("viewport_result", 0));
                     self.receiver = None;
                 }
                 Ok(Submission::Native(ticket, failed)) => {
@@ -139,6 +147,8 @@ pub fn request(client: &Arc<Client>, shared: &Arc<Shared>, input: Input) -> Resu
         until,
         received: false,
         result: None,
+        viewport: input.viewport.is_some(),
+        applied: None,
     };
     if let Some(permit) = rpc::enter_request() {
         pending.dispatch = Some(Box::new(Request {
@@ -241,6 +251,7 @@ fn perform(
                 Operation::Key => Native::Key(text),
                 Operation::Keys => Native::Keys(vec![text], false),
                 Operation::Paste => Native::Paste(text),
+                Operation::Resize => return Err(std::io::ErrorKind::InvalidInput.into()),
             };
             input.perform(app)
         })
@@ -255,6 +266,29 @@ fn perform(
     Ok(Submission::Native(ticket, result.is_err()))
 }
 pub fn handle(app: &mut AppState, mut r: Box<Request>) {
+    if let Some(viewport) = r.input.viewport {
+        let result = (|| {
+            let shared = r.shared.upgrade().ok_or_else(|| error("closed"))?;
+            shared.transition(|_| Ok(()))?;
+            if Instant::now() >= r.until {
+                return Ok(Submission::Rejected("expired"));
+            }
+            r.client
+                .resize_viewport(app, viewport)
+                .map(Submission::Applied)
+        })();
+        match result {
+            Ok(value) => {
+                let _ = r.response.send(value);
+            }
+            Err(e) => {
+                if let Some(shared) = r.shared.upgrade() {
+                    shared.finish(Some(e));
+                }
+            }
+        }
+        return;
+    }
     let phase = prepare(app, &mut r);
     let response = r.response.clone();
     let result = match phase {

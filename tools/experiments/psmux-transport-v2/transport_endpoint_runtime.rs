@@ -61,6 +61,15 @@ fn receive(
                 | Control::Consumed { id, .. } => *id,
             };
             state.inputs.following(incoming_id);
+            if client.features.0 & 64 != 0
+                && state.inputs.barrier.is_some()
+                && matches!(
+                    command,
+                    Control::Checkpoint { .. } | Control::Subscribe { .. }
+                )
+            {
+                return Err(error("viewport-baseline"));
+            }
             match command {
                 Control::Ping { id, nonce } => {
                     state.pong(id, nonce)?;
@@ -77,7 +86,7 @@ fn receive(
                     state.last_request = id;
                 }
                 Control::Checkpoint { id } => {
-                    if !matches!(state.phase, Phase::Idle) {
+                    if !matches!(state.phase, Phase::Idle | Phase::NeedsView) {
                         return Err(error("view-credit"));
                     }
                     let seq = state
@@ -88,9 +97,21 @@ fn receive(
                     let (request, receiver, info) = rpc::request(
                         client,
                         false,
-                        state.info.epoch,
+                        if matches!(state.phase, Phase::NeedsView) {
+                            state
+                                .info
+                                .epoch
+                                .checked_add(1)
+                                .ok_or_else(|| error("sequence-exhausted"))?
+                        } else {
+                            state.info.epoch
+                        },
                         seq,
-                        Some(state.info.meta),
+                        if matches!(state.phase, Phase::NeedsView) {
+                            None
+                        } else {
+                            Some(state.info.meta)
+                        },
                         allowance.clone(),
                         Some(shared.wake.clone()),
                     )?;

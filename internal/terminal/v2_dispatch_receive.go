@@ -50,6 +50,7 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	subscription, se := wirev2.DecodeEventSubscription(data)
 	inputReceipt, ire := wirev2.DecodeInputReceipt(data)
 	inputCredit, ice := wirev2.DecodeInputCredit(data)
+	viewport, ve := wirev2.DecodeViewportResult(data)
 	c.mu.Lock()
 	defer func() {
 		if failure != nil {
@@ -102,6 +103,9 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	if ire == nil {
 		return c.inputReceiptLocked(inputReceipt)
 	}
+	if ve == nil {
+		return c.viewportReceiptLocked(viewport)
+	}
 	if ice == nil {
 		return c.inputCreditLocked(inputCredit)
 	}
@@ -144,11 +148,14 @@ func (c *PSMuxV2View) acceptView(data []byte) (failure error) {
 		v.Release()
 		return c.firstErr
 	}
-	if h.Delta || h.Seq != op.expected.Seq || h.Epoch != op.expected.Epoch || geometry != c.geometry && h.Epoch == c.epoch {
+	if h.Delta || h.Seq != op.expected.Seq || h.Epoch != op.expected.Epoch || geometry != c.geometry && h.Epoch == c.epoch || op.resync && h.Epoch <= c.epoch {
 		v.Release()
 		return wirev2.NewFailure("session", "checkpoint-mismatch", 0, 0, nil)
 	}
 	c.seq, c.epoch, c.geometry = h.Seq, h.Epoch, geometry
+	if op.resync {
+		c.needsView, c.viewportCapture = false, false
+	}
 	c.finishLocked(op, v, nil)
 	c.notify()
 	return nil

@@ -34,6 +34,13 @@ pub struct Client {
     _memory: Lease,
 }
 impl Client {
+    pub fn resize_viewport(
+        &self,
+        app: &mut AppState,
+        v: crate::transport_input::Viewport,
+    ) -> Result<crate::transport_viewport::Applied, Error> {
+        crate::transport_viewport::apply(self, self.id, app, v)
+    }
     pub fn check_input(&self, app: &AppState) -> Result<Scope, Error> {
         if self.closed.load(Ordering::Acquire) {
             return Err(error("closed"));

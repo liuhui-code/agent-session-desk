@@ -310,3 +310,5 @@ checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部regi
 [Go排空观察](../../../docs/testing/results/2026-12-04-terminal-input-drain.md)不更改Rust／wire，复用9d881fa固定fixture与runtime；DrainInputs捕获原Input owner并等最终结果／credit／Write完成，不是server新命令或全局停写。观察者取消与原输入分别处理；UI先停止接管的合同及完整基础／资源／Windows门禁继续。
 
 [UI回执屏障](../../../docs/testing/results/2026-12-04-ui-native-input-drain.md)是Go workspace的可选InputDrainConnection接点，复用原writer和generation，不改变Rust／wire或注册生产v2。Model的copy／mouse等能力替身只验证排空位置，不声称这些原生命令已实现。Go核心／原pane证据分列，完整UI runtime与Windows门禁保持。
+
+[有序viewport后续](../../../docs/testing/results/2026-12-05-terminal-viewport-ordering.md)以独立`viewport-v1`接原client-size／native resize，同一输入seq与credit，结果为applied实际尺寸，下一新epoch checkpoint＋ACK前不接新输入。`prepare_endpoint_fixture.py --native-write-delay-ms 1500`仅在隔离复制源暂停公开Z的原write，并写无正文的开始／完成标记；设置`ASD_V2_VIEWPORT_DELAY_BACKEND`运行前序native屏障回归。无新产品环境开关，原Main同步resize／parser锁与Windows实机门禁仍开放，正常selector／base不启用。

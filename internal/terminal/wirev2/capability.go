@@ -17,11 +17,12 @@ const (
 	Health
 	InputReceipt
 	LineDelta
+	Viewport
 	BaseFeatures = BoundedControl | Checkpoint | ReliableEvent | Health
-	allFeatures  = BaseFeatures | InputReceipt | LineDelta
+	allFeatures  = BaseFeatures | InputReceipt | LineDelta | Viewport
 )
 
-var featureNames = [...]string{"bounded-control-v1", "checkpoint-v1", "event-v1", "health-v1", "input-receipt-v1", "line-delta-v1"}
+var featureNames = [...]string{"bounded-control-v1", "checkpoint-v1", "event-v1", "health-v1", "input-receipt-v1", "line-delta-v1", "viewport-v1"}
 
 // ParseCapability requires the entire LF-terminated record. Only the exact
 // unsupported error permits fallback; success does not imply an authenticated
@@ -42,7 +43,9 @@ func ParseCapability(data []byte) (Features, bool, error) {
 }
 
 func capabilityError(reason string) error { return &Error{Phase: "capability", Reason: reason} }
-func (f Features) Valid() bool            { return f&BaseFeatures == BaseFeatures && f&^allFeatures == 0 }
+func (f Features) Valid() bool {
+	return f&BaseFeatures == BaseFeatures && f&^allFeatures == 0 && (f&Viewport == 0 || f&InputReceipt != 0)
+}
 func (f Features) Supports(selected Features) bool {
 	return f.Valid() && selected.Valid() && selected&^f == 0
 }

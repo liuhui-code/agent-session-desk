@@ -210,3 +210,5 @@ ADR-0097[输入Main调度候选](../testing/results/2026-12-04-terminal-input-sc
 ADR-0097[Go排空观察](../testing/results/2026-12-04-terminal-input-drain.md)复用原Input owner完成信号和调用时快照，等待最终结果／credit／Write退出；一个连接同时至多一个观察者，取消不取消／重发原输入。真实隔离pane与合成peer分列，UI须先停止接管；完整基础／资源／Windows门禁保持。
 
 ADR-0097[UI回执屏障候选](../testing/results/2026-12-04-ui-native-input-drain.md)在原writer等待可选native排空后才回传原generation；接管冻结与已接管buffer执行分开，终止性完成不确定不会退为普通按键拒绝。保留首轮两项缓冲回归及修复；Model替身不算完整v2／Windows验收。
+
+ADR-0097[第4.17节](0097-bounded-terminal-transport-and-independent-health.md#417-viewport操作与重建屏障)及[viewport合同](../TERMINAL_TRANSPORT_VIEWPORT.md)补首个有序状态操作：原输入序号／信用、前序native完成屏障、实际尺寸与applied结果、新epoch checkpoint后恢复。仅显式候选，原Main同步resize隔离／完整UI、其他命令、host、A2／C／D仍开放；[本地证据](../testing/results/2026-12-05-terminal-viewport-ordering.md)不替代Windows现场。

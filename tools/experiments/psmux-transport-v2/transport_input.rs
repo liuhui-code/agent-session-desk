@@ -17,6 +17,24 @@ struct Raw<'a> {
     input_seq: u64,
     operation: &'a str,
     payload_b64: &'a str,
+    #[serde(default, deserialize_with = "integer")]
+    cols: Option<u64>,
+    #[serde(default, deserialize_with = "integer")]
+    rows: Option<u64>,
+    #[serde(default, deserialize_with = "integer")]
+    view_epoch: Option<u64>,
+    #[serde(default, deserialize_with = "integer")]
+    view_seq: Option<u64>,
+}
+fn integer<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u64>, D::Error> {
+    u64::deserialize(d).map(Some)
+}
+#[derive(Clone, Copy)]
+pub struct Viewport {
+    pub cols: u16,
+    pub rows: u16,
+    pub epoch: u64,
+    pub seq: u64,
 }
 pub struct Input {
     pub request: u64,
@@ -24,6 +42,7 @@ pub struct Input {
     pub text: String,
     pub operation: Operation,
     pub encoded: usize,
+    pub viewport: Option<Viewport>,
     _memory: Lease,
 }
 #[derive(Clone, Copy)]
@@ -32,6 +51,7 @@ pub enum Operation {
     Key,
     Keys,
     Paste,
+    Resize,
 }
 // Canonical finite token grammar shared with Go wirev2.ValidInputKey. No CLI
 // reparsing, whitespace, extra command, duplicate or reordered modifiers.
@@ -89,6 +109,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         "key" => Operation::Key,
         "keys" => Operation::Keys,
         "paste" => Operation::Paste,
+        "resize" => Operation::Resize,
         _ => return Err(error("schema")),
     };
     if r.request_id <= prior
@@ -97,6 +118,43 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         || crate::transport_bind::id(r.binding)? != binding
     {
         return Err(error("order-or-binding"));
+    }
+    if matches!(operation, Operation::Resize) {
+        let (Some(cols), Some(rows), Some(epoch), Some(seq)) =
+            (r.cols, r.rows, r.view_epoch, r.view_seq)
+        else {
+            return Err(error("viewport"));
+        };
+        if cols == 0
+            || cols > 500
+            || rows == 0
+            || rows > 200
+            || epoch == 0
+            || seq == 0
+            || !r.payload_b64.is_empty()
+        {
+            return Err(error("viewport"));
+        }
+        let memory = global()
+            .take(std::mem::size_of::<Input>())
+            .ok_or_else(|| error("resource-limit"))?;
+        return Ok(Input {
+            request: r.request_id,
+            seq: r.input_seq,
+            text: String::new(),
+            operation,
+            encoded: data.len(),
+            viewport: Some(Viewport {
+                cols: cols as u16,
+                rows: rows as u16,
+                epoch,
+                seq,
+            }),
+            _memory: memory,
+        });
+    }
+    if r.cols.is_some() || r.rows.is_some() || r.view_epoch.is_some() || r.view_seq.is_some() {
+        return Err(error("viewport"));
     }
     let b64 = r.payload_b64.as_bytes();
     let limit = if matches!(operation, Operation::Text | Operation::Paste) {
@@ -143,6 +201,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         text,
         operation,
         encoded: data.len(),
+        viewport: None,
         _memory: memory,
     })
 }
