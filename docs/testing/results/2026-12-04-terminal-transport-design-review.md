@@ -43,3 +43,13 @@
 验收新增逐故障域的注入／首因／原身份／native输入阶段／资源释放／其他client进展矩阵。Windows纯闲置与实体反馈仍待验；本轮只做文档一致性检查，产品执行测试0条，不重跑全量产品测试、不连接Windows、不推送或发布。检查结果见下方本轮记录。
 
 本轮实际检查：三份文档784个相对链接均存在；`git diff --check`、`check_source_limits.py`、`test_catalog.py check --generated`通过。目录仍为339条设计用例，本轮产品／Windows执行0条。源码长度检查不构成未提交producer候选的行为验收。
+
+## 统一权限判定复核（基线3b9d61b）
+
+本次仍为用户要求的方案确定，保留工作区已有四份未提交identity／scope Rust候选，不改它们或产品行为。ADR第2.5节把第3～8节约束汇成实际dispatcher与测试共用的权限条件和九类转换：连接、静默、suspect、基线变化、额度满、native不确定、观察老化、硬失败及删除／关闭。一次探测失败不直接销毁binding；真正输入不确定也不能被pong恢复。协议、输入、观察和显示分别保持自己的证据。
+
+本次使用Context7 `/xtermjs/xterm.js`查询消费回调与水位；返回master片段，仅作索引，不变更已固定来源。重新读取[xterm.js官方flowcontrol](https://xtermjs.org/docs/guides/flowcontrol/)、[固定WezTerm sessionhandler](https://github.com/wezterm/wezterm/blob/5046fc225992db6ba2ef8812743fadfdfe4b184a/wezterm-mux-server-impl/src/sessionhandler.rs)及[固定tmux control.c原始文件](https://raw.githubusercontent.com/tmux/tmux/0b355ae8114511e1ff6359272b164f1cdf718e80/control.c)成功：消费进展与网络接收分开、每client输出状态／水位／排队顺序均有一手依据。tmux GitHub页面入口本次读取失败，raw固定commit入口成功；iTerm2 ByteBudget的raw入口本次失败，继续沿已归档源码，不追加核验或运行结论。
+
+本项目的权限表、具体预算／期限及ACK合同是独立设计，不称为上游统一标准；也不照搬会丢PTY字节的保护策略。单连接仍有内核队头阻塞，Windows纯闲置／实体反馈仍待证。实施顺序及全部A～D门禁不变，现有局部codec、probe和native凭据不等于完整v2已交付。本次不执行产品／Windows测试、不连接Windows、不推送或发布；只运行文档和仓库静态一致性检查，结果单列如下。
+
+本次实际检查：四份改动文档900个相对链接目标存在；`git diff --check`、`check_source_limits.py`及catalog `check --generated`通过。目录保持339条设计用例、217 ready／122 needs_decision，本次产品与Windows执行0条。检查结果只证明文档／静态一致性，不证明尚未集成的协议或未提交Rust候选行为。

@@ -231,3 +231,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097 [typed view合同](TERMINAL_TRANSPORT_VIEW.md)：完整view schema匹配经认证端点提供的预期身份，packed颜色／flat run数组及共享wire／转义arena按实际目标结构大小预付容量，新旧owner共同受8MiB限额。Go只在私有typed入口替代通用DOM报价，公开guard及2MiB／深度／集合上限不变；尚无实际端点／UI引用接入，不公布v2。独立实现，无unsafe字符串别名／新依赖，证据见[报告](testing/results/2026-12-04-terminal-typed-views.md)。
 
 2026-12-04 ADR-0097 [协商／绑定合同](TERMINAL_TRANSPORT_BINDING.md)：完整base feature集合与选中子集、精确unknown另连接fallback、失败Unavailable和无部分身份；bound报告native有效pane几何，首屏匹配回执而非强制请求尺寸，源于真实largest 120×32→200×60证据。baseline不等于输入授权；默认Dial／真实v2端点及事件／credit不切换。Rust借用schema沿原Serde1.0.229／JSON1.0.151，不升级依赖或复制上游实现，见[报告](testing/results/2026-12-04-terminal-capability-binding.md)。
+
+2026-12-04 ADR-0097第2.5节确定统一交互准入与独立状态轴：认证／真实binding／完整基线／当前代次／非终止／无输入不确定／有额度同时成立才接管输入。一次probe未回不等于终止，metadata过期不等于断线，pong不能清除native输入失败；九类转换作为实际dispatcher与故障注入共同判据。仅方案收口，不增加实现或Windows通过状态。

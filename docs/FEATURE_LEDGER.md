@@ -782,3 +782,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：[typed view候选](testing/results/2026-12-04-terminal-typed-views.md)补Go完整视图schema、原绑定匹配及新旧owner具体容量租约，密集模型从通用报价拒绝到typed解码；独立Rust合成schema经实际信封／分片验证，不等于psmux已实现producer。真实端点、其他消息schema／credit／delta应用及Windows仍未完成，不提升339设计目录执行状态。
 
 2026-12-04 FL-007/015/018：[能力／绑定候选](testing/results/2026-12-04-terminal-capability-binding.md)新增只读AUTH/query／精确fallback、Go/Rust小控制schema及首屏基线状态，三种真实本机旧后端保留原shell／尺寸，native共享几何决定ACK有效尺寸。默认入口／实际v2服务及input/event/credit／Windows仍未完成，339设计执行状态不提升。
+
+2026-12-04 FL-007/015/018：按用户要求收口[ADR-0097第2.5节](adr/0097-bounded-terminal-transport-and-independent-health.md)，固定独立健康／基线／输入／观察状态轴及统一交互准入、九类状态转换。补核官方消费反压与固定tmux／WezTerm来源；本次仅设计与静态一致性检查，保留已有identity／scope候选，未运行产品或Windows测试，不提升完整v2、现场修复或发布状态。见[复核记录](testing/results/2026-12-04-terminal-transport-design-review.md)。
