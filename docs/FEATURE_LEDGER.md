@@ -826,3 +826,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-002/007/015/018继续[ADR-0097 mode准备](testing/results/2026-12-04-terminal-mode-preparation.md)：必要查询接原worker，准备与native交接沿同一Box／payload及3s期限，原队列84项和三个实际Main／PTY探针分别验证。旧选择规则已确实复现后继文本越过原键，新同连接交接屏障修正；查询不冒充received／written，关闭保留实际API owner，scope／PID／鲜度重验。普通Unicode／IME不加无关查询，legacy保留；Windows mode／全局锁、active view调度、UI／host、A2／delta及D继续未验。
 
 2026-12-04 FL-002/007/015/018继续[ADR-0097输入Main调度](testing/results/2026-12-04-terminal-input-scheduling.md)：修复已证实的view Write返回前输入descriptor等待和query早wake／Box晚交接；原固定supervisor每轮8项／2ms、无新执行器。首屏ACK／capture owner／输入屏障保持，原pipe首因与slot序号汇合另验。900/4000ms返回停滞分别记录native与回执，不宣称真实慢socket／Windows现场已修；UI／host、完整公平性／A2／delta及D仍待验。
+
+2026-12-04 FL-002/007/015/018继续[ADR-0097 Go排空观察](testing/results/2026-12-04-terminal-input-drain.md)：显式输入API新增DrainInputs，原固定owner／done信号、至多一个观察者；不新增wire、序号、副本或per-input任务。已确认本地排空取消不污染原输入、后来输入不延伸边界、信用／Write屏障及原shell身份；UI切换／本地generation、完整有序命令、A2／delta及Windows继续待验，不启用默认v2。

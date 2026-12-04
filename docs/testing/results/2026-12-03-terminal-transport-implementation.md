@@ -93,3 +93,5 @@ B Go后续：[独立收发／监督](2026-12-04-terminal-client-dispatcher.md)�
 2026-12-04继续阶段B：[Go严格事件消费与独立回执](2026-12-04-terminal-event-client.md)已实际接程序OSC52、严格schema及有界typed pending；60＋4是本地准入证据，完整输入饱和仍未验。UI host／origin yank／全部credit／公平性、全池／delta及D原生门禁继续，完整base与默认入口不切换。
 
 2026-12-04继续阶段B：[输入Main调度](2026-12-04-terminal-input-scheduling.md)使已授权输入交接独立于view writer，Preparing交接显式通知；capture owner／ACK授权、原请求次序与uncertain不重放保持。真实Main／PTY停滞探针和序号汇合模型分开记录，不替代整体公平性、UI／host、A2、delta和Windows原生门禁；A～D完整目标继续。
+
+2026-12-04继续阶段B：[Go输入排空观察](2026-12-04-terminal-input-drain.md)补调用时快照与单观察者，等原native最终结果／credit及本地Write退出，原输入取消和观察者取消分开；真实Main／PTY使用9d881fa固定runtime复验。不是原子有序命令或UI接管开关，完整UI／host／A2／delta／D继续推进，默认入口关闭。

@@ -141,3 +141,12 @@ Go选择输入feature后，用32个独立Input owner配合原64个控制owner；
 Main把Preparing Box发回后须显式通知，query先完成时不能依赖那次早到wake或尚未Drop的Box。supervisor每批发送后重新读期限／可交接状态；writer不把supervisor-only工作当自己的忙循环条件。输入Pending按原input_seq轮询，固定32项栈排序，无每项任务或新增队列；同writer已知pipe失败不改写成后续query不可用。
 
 受控900ms完整view写出返回停滞时，native输入与回执可分别前进；4s停滞时，即使公开raw reader已见一次输入，Go仍按原3s等待返回uncertain，不能重放或提前退未完成owner。该注入位于完整view字节写出后，尚非真实慢socket／ConPTY／宿主显示验证。[实际RED／GREEN](testing/results/2026-12-04-terminal-input-scheduling.md)与兼容矩阵分列；生产v2默认入口／base继续关闭。
+
+
+## 输入排空观察
+
+`PSMuxV2View.DrainInputs(ctx)`只供已协商输入的显式候选：状态锁中捕获调用时已接管的至多32项输入，复用原done广播等待。一个连接同时至多一个排空观察者，并发调用返回安全常量input-drain/pending。没有wire请求、输入副本或新的per-input任务，不花request／input序号，不消费或改写原Submit结果。
+
+捕获项须已明确未开始而终结，或已取得最终native结果／明确拒绝、精确累计credit及原本地Write退出。仅received、仅written或credit早于Write返回都不够。输入safe rejection允许排空成功，原InputResult仍是rejected；连接失败／缺credit不成功，已经证实written的原结果也不被降成not-sent。观察者取消／超时只结束自己的等待，不关闭、取消、补发原输入；其原操作期限／不确定性规则保持。
+
+后续新输入不扩大本次快照；调用方切View／Run前仍必须在自己的Session／Run／删除generation guard停止新接管。此API不原子冻结Admission、不为resize／copy建立跨client全序，不授予交互／Agent readiness或恢复权限。旧legacy／compact／只读factory保持，未开放默认Dial／UI。真实原pane的900ms返回停滞与观察者60ms期限分别验证，见[报告及兼容矩阵](testing/results/2026-12-04-terminal-input-drain.md)。完整UI切换／排空、原生命令与Windows仍待接通验收。

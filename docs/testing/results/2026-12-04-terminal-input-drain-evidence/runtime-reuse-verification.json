@@ -1,0 +1,185 @@
+{
+  "reused_commit": "9d881faffce71e57b770c7845773e8d12f5ebe8c",
+  "rust_changed": false,
+  "modules": 80,
+  "source_trees": [
+    {
+      "role": "verified-control",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "867f81ec4cba57c985be96fe817dc2948362a83f1cb451616ab0033271e76fcc"
+    },
+    {
+      "role": "verified-delay",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "e3107b97039923e956f312c3a01c1e282b37a619ee61d82794b30266f1879db6"
+    },
+    {
+      "role": "verified-fault",
+      "files": 190,
+      "verified": true,
+      "manifest_sha256": "b50cdde8e42bb095ddc19ff8b04244c6b00923611336f97f8f9fd10ada0d0763"
+    },
+    {
+      "role": "verified-mode-fast",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "c064e414332bd650cb22b499764805364ed8b125eced53d3c2997312822a9b21"
+    },
+    {
+      "role": "verified-mode-query",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "a0b53747ee8b998a39ce7f7650a4ccbcd63a12a770046894df0e621d695103ad"
+    },
+    {
+      "role": "verified-mode-timeout",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "0cc6dc85e29ca039cd5bddb1f372a01cf5e0ad7b59ea353e835b111b9c0999ee"
+    },
+    {
+      "role": "verified-native-race",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "269ca688e92575b96dd239cea3ca7ce671a499c1c5340578dfc468ff2ac93e8e"
+    },
+    {
+      "role": "verified-publish",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "4d58eb381fb3a5f031c07c1e1674634b64a0e36568aeb84ea1c75fb76147334d"
+    },
+    {
+      "role": "verified-reader-race",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "4edfafb9ac48d8dbe21d4c2fe912353f6ad7ce5e060f89974e999a14687a233c"
+    },
+    {
+      "role": "verified-service",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "1c2ef4b4ca7a70083c84addb44fc256c5794e1a9be5ec05526fd1dfd49758cf0"
+    },
+    {
+      "role": "verified-source",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "c3b0c18f8ee5fcd06d8a4c6f5f1fbef592b9309cdbeca39e7e1622223e713ac4"
+    },
+    {
+      "role": "verified-timeout",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "d800f068d2727545e5a4cf741dc05c836207bac187073347532dc54db0c3c0d7"
+    },
+    {
+      "role": "verified-view-return",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "85a91139c307b2da6641e110de3430a53738f0b7d663cd22df63f71fdf5d0219"
+    },
+    {
+      "role": "verified-view-stall",
+      "files": 189,
+      "verified": true,
+      "manifest_sha256": "127184ec3fcac50fa0605a917796292421e8ea86c6022cb529229fc04e039703"
+    }
+  ],
+  "native_roles": [
+    {
+      "role": "mode-fast",
+      "seconds": 41.061,
+      "bytes": 24569376,
+      "sha256": "1cfd4a29f4c3696e2ae8a7324af4c53539b616dbce6652fc6972c8eaf08776f4"
+    },
+    {
+      "role": "view-return",
+      "seconds": 46.286,
+      "bytes": 24569400,
+      "sha256": "daaa58214c4d84b2d5ab9c7918a6655f234651b353f8ef2f80f6d83da7e0201f"
+    },
+    {
+      "role": "view-stall",
+      "seconds": 44.553,
+      "bytes": 24569384,
+      "sha256": "ae93fd4a5847ebf89869e219be37aa9e199b1b7ab71e47be37937e012b9b2e94"
+    },
+    {
+      "role": "mode-query",
+      "seconds": 40.386,
+      "bytes": 24569360,
+      "sha256": "11753aa881e6766d3820b769f2159b40fdad5da47ec3ae123d456b6f895a951a"
+    },
+    {
+      "role": "mode-timeout",
+      "seconds": 37.959,
+      "bytes": 24569392,
+      "sha256": "627fca94404996660046db7447c91fe4769e69bb43c56086845d3ddbf4bbd2d8"
+    },
+    {
+      "role": "service",
+      "seconds": 40.646,
+      "bytes": 24569336,
+      "sha256": "ca831ef13390ae51219c62afc14d12d4ccabddd30ae0b9bf7f2b4621fae59b77"
+    },
+    {
+      "role": "normal",
+      "seconds": 41.222,
+      "bytes": 23947600,
+      "sha256": "e50a0773555b9263c499d64dccf13c1886e45ebe5b1110790e859cb72f6b3a8c"
+    },
+    {
+      "role": "delay",
+      "seconds": 42.077,
+      "bytes": 24569280,
+      "sha256": "6053b2852be919ab6c885afba2f4684de86aa358be9241dfcdc9954873ae2089"
+    },
+    {
+      "role": "timeout",
+      "seconds": 43.044,
+      "bytes": 24569312,
+      "sha256": "5a0afe1694e2a4899c63b217fda95eb70215ef92b27aba23e15ce1dec593c751"
+    },
+    {
+      "role": "control",
+      "seconds": 45.956,
+      "bytes": 24569488,
+      "sha256": "802e877892799a211b56fab1535ad3adb164f686fd0e257636ee74599f1caf40"
+    },
+    {
+      "role": "publish",
+      "seconds": 42.865,
+      "bytes": 24569312,
+      "sha256": "97f3bc3c6e24f7b142426e9ac8baa8a7b94379f3b50160fc376b5b12b5e66a9b"
+    },
+    {
+      "role": "fault",
+      "seconds": 42.833,
+      "bytes": 23952400,
+      "sha256": "8cf10a73645bffd710f1f9ea925308b3ff3ce0c6d5102fce1760235d36f12250"
+    },
+    {
+      "role": "native-race",
+      "seconds": 32.85,
+      "bytes": 24569408,
+      "sha256": "9a1302f7572711ae2244eb717142f86f6fa6d03685532527eaa94bb448320507"
+    },
+    {
+      "role": "reader-race",
+      "seconds": 33.11,
+      "bytes": 24569408,
+      "sha256": "30a88e7e273921ba45ed1d1c3c7f95c0a30304b81b3c2259ccd6e061733c4eb4"
+    }
+  ],
+  "windows_psmux": {
+    "file": "psmux-windows.exe",
+    "bytes": 9804288,
+    "sha256": "f458ac3503be06b4c3d8bda52aa449146958acf5bfa606f1a3810e3b09f28b81",
+    "executed": false
+  },
+  "windows_rebuilt_or_executed_this_turn": false,
+  "user_install_actions": false
+}

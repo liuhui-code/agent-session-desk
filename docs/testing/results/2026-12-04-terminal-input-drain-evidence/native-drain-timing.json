@@ -1,0 +1,26 @@
+[
+  {
+    "Action": "output",
+    "Test": "TestV2NativeInputDrainDeadlineRetainsOriginalInputAndShell",
+    "Output": "    v2_input_drain_backend_test.go:40: native_marker_ms=68 drained_ms=901\n",
+    "suite": "all"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2NativeInputDrainDeadlineRetainsOriginalInputAndShell",
+    "Elapsed": 1.73,
+    "suite": "all"
+  },
+  {
+    "Action": "output",
+    "Test": "TestV2NativeInputDrainDeadlineRetainsOriginalInputAndShell",
+    "Output": "    v2_input_drain_backend_test.go:40: native_marker_ms=76 drained_ms=905\n",
+    "suite": "race"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2NativeInputDrainDeadlineRetainsOriginalInputAndShell",
+    "Elapsed": 1.78,
+    "suite": "race"
+  }
+]

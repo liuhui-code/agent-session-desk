@@ -1847,6 +1847,7 @@
 17. v2原C-c路由受控阻塞时保留前序byte／paste顺序；对照raw TUI、raw／cooked shell、bridge／private console、准备／Generate／恢复失败、pane关闭后返回及独立pane进展。原函数API替身与Windows原生模式／信号处理计数分列，legacy混合client不得推定全FIFO。
 18. 使mode相关键在原pane worker准备900ms／4000ms；跟随后续普通文字、control Probe及关闭，检查原Main再交接、鲜度／PID／scope拒绝、64 native query owner及原3s期限。另以原始协议分别核对后端准备超时和Go API本地总体超时，不要求两个3s时钟固定以peer先到。
 19. 原worker query立即返回但Main延迟150ms交回Preparing Box；另在完整view末次Write返回前暂停900ms／4000ms，输入普通字节并用独立原pane reader检查单次递送。对照不ACK首屏、未组装输入屏障、早capture与复用slot的已知native首因，记录native／回执时点。
+20. 在原输入received、written、credit及本地Write尚未返回的各阶段调用Go DrainInputs；另对照观察者取消／60ms期限、后续新输入、同时第二观察者、明确未开始的队列取消、safe rejection、EOF前有／无written及只读factory。用实际原pane夹具验证原输入与shell身份，不操作host。
 
 #### 预期与不变量
 
@@ -1869,6 +1870,7 @@
 - v2原router及其ETX在同worker有序执行，已确认路由才开始一次ETX；API／恢复不确定不补发，closed后不开始迟到ETX，未结束owner持续计费。原shell Generate＋ETX不等于单一OS信号，实际模式／计数和Win32全局锁须单独验证，legacy原调用／bool保持。
 - query不计输入回执或退信用，原Request／payload不复制，后继同连接输入不得越过未交接准备；过期／错PID拒绝，晚到不回退更新cache，关闭不早退未结束API owner、不迟到写入。Go与后端各自期限有界且不重置，原shell身份保留；源码／Unix隔离证明不升级Windows模式／锁公平性或完整base验收。
 - Preparing交接显式唤醒，输入Main dispatch不等待view writer；capture仍等旧owner且后继不越序。不ACK不获输入权限；回执受阻仍uncertain，不因native已见字节重放或早退额度。固定supervisor／有界批次、无每项任务或writer忙转；Pending按seq汇合首因，原shell保留。完整字节后的受控返回停滞不充作真实Windows慢socket／宿主证据。
+- 排空只观察调用时已接管输入，必须等原最终结果／credit／本地Write完成，或明确未开始终结；不消费原Submit结果、不发wire或花序号。观察者取消不取消／重放原输入，不延伸到后来输入；并发观察有界，失败保留首因和已证实written而非伪造成功。UI仍须先关本地接管权限，API不替代有序resize/copy或Windows实机门禁。
 
 #### 需要的证据
 

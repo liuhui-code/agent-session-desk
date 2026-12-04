@@ -32,7 +32,7 @@ type InputResult struct {
 type v2Inputs struct {
 	count, bytes                  int
 	issued, retired, retiredBytes uint64
-	enabled                       bool
+	enabled, draining             bool
 }
 
 // OpenPSMuxV2Input is an explicit candidate with text/key native receipts. It is
