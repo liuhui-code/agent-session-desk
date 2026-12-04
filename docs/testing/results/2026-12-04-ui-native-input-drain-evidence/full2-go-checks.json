@@ -1,0 +1,42 @@
+{
+  "all": {
+    "exit_code": 0,
+    "seconds": 188.005,
+    "tests": {
+      "pass": 2828,
+      "skip": 2
+    },
+    "packages": {
+      "skip": 4,
+      "pass": 23
+    },
+    "skips": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "race": {
+    "exit_code": 0,
+    "seconds": 220.737,
+    "tests": {
+      "pass": 2828,
+      "skip": 2
+    },
+    "packages": {
+      "skip": 4,
+      "pass": 23
+    },
+    "skips": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ]
+  },
+  "vet": {
+    "exit_code": 0,
+    "seconds": 2.765
+  },
+  "modules": {
+    "exit_code": 0,
+    "seconds": 2.633
+  }
+}

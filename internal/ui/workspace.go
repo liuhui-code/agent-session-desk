@@ -371,7 +371,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 			m.activity.layoutKey = ""
 			m.activityViewport(msg.width, msg.height)
 			m.rememberWorkspace()
-			w.inputs = make(chan workspaceInput, workspaceInputCapacity)
+			w.inputs = make(chan workspaceInput, workspaceInputCapacity+workspaceInputProgressSlots)
 			startWorkspaceWriter(w.ctx, w.conn, w.inputs)
 			if w.transition == workspaceSwitch {
 				w.transition = workspaceIdle
@@ -388,7 +388,8 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 			}
 			commands = append(commands, m.readWorkspaceClipboard())
 			for _, action := range buffered {
-				commands = append(commands, m.workspaceWrite(action))
+				cmd, _ := m.enqueueWorkspaceInput(action)
+				commands = append(commands, cmd)
 			}
 			if m.launch != nil && w.pending == 0 {
 				w.disconnect()

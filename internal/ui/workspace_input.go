@@ -8,7 +8,10 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
-const workspaceInputCapacity = 64 // defensive input bound, not an agent queue
+const workspaceInputCapacity = 64 // ordinary buffered/queued inputs, not an agent queue
+// A successful Open may already own all 64 buffered inputs plus one resize.
+// New ordinary admission cannot borrow this fixed progress slot.
+const workspaceInputProgressSlots = 1
 
 type workspaceInput struct {
 	clipboard        func(context.Context) (string, error)
@@ -41,6 +44,10 @@ func (m *Model) queueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 		m.status = "Terminal input exceeds byte limit; not sent"
 		return nil, false
 	}
+	if w.transition != workspaceIdle && w.transition != workspaceSwitch && terminalInputKind(action.kind) {
+		m.status = "Navigation is finishing input; input not sent"
+		return nil, false
+	}
 	if (w.busy || w.transition == workspaceSwitch) && terminalInputKind(action.kind) {
 		if len(w.buffered) >= workspaceInputCapacity {
 			m.status = "Connecting input buffer full; input not sent"
@@ -49,13 +56,28 @@ func (m *Model) queueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 		w.buffered = append(w.buffered, action)
 		return nil, false
 	}
+	if w.inputs != nil && len(w.inputs) >= workspaceInputCapacity && !workspaceReleaseInput(action) && w.programPointer == nil && w.copyPointer == nil {
+		m.status = "Terminal input queue full; input not sent"
+		return nil, false
+	}
+	return m.enqueueWorkspaceInput(action)
+}
+
+// Dispatch is distinct from new admission. A matching workspaceOpened may
+// flush its original bounded buffer after navigation has stopped new input.
+func (m *Model) enqueueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
+	w := m.workspace
+	if len(action.text) > terminal.MaxInputBytes || len(action.key.Text) > terminal.MaxInputBytes {
+		m.status = "Terminal input exceeds byte limit; not sent"
+		return nil, false
+	}
 	if w.conn == nil || w.inputs == nil || w.err != nil || w.busy {
 		m.status = "Terminal disconnected; input not sent"
 		return nil, false
 	}
 	action.reply = make(chan error, 1)
-	releasing := (action.kind == "pointer" || action.kind == "program-mouse") && action.text == "up"
-	if !releasing && (w.programPointer != nil || w.copyPointer != nil) && len(w.inputs) >= cap(w.inputs)-1 {
+	releasing := workspaceReleaseInput(action)
+	if !releasing && (w.programPointer != nil || w.copyPointer != nil) && len(w.inputs) >= workspaceInputCapacity-1 {
 		m.status = "Mouse input queue full; release position reserved for the original target"
 		return nil, true
 	}
@@ -140,6 +162,9 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 				default:
 					err = fmt.Errorf("Unknown terminal input type")
 				}
+				if err == nil {
+					err = drainWorkspaceInput(ctx, conn)
+				}
 				action.reply <- err
 				if err != nil && !recoverableInputError(err) {
 					return
@@ -172,4 +197,8 @@ func terminalInputKind(kind string) bool {
 		return true
 	}
 	return false
+}
+
+func workspaceReleaseInput(action workspaceInput) bool {
+	return (action.kind == "pointer" || action.kind == "program-mouse") && action.text == "up"
 }

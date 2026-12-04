@@ -277,3 +277,7 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第4.14节：[输入Main调度](testing/results/2026-12-04-terminal-input-scheduling.md)复用固定supervisor，不再等待view writer才能派发已授权输入；capture继续等待原wire owner并守请求次序。Preparing交接显式通知，固定slot按input_seq汇合已知native首因。真实Main／PTY与惰性模型分列，回执受阻仍uncertain，不补发；Windows与完整A～D继续未验，默认入口不变。
 
 2026-12-04 ADR-0097第4.15节：[输入排空观察](testing/results/2026-12-04-terminal-input-drain.md)固定调用时原owner快照、单观察者、原最终结果／credit／Write完成；取消只影响观察，不取消或重发原输入。明确未开始与safe rejection可终结，失联保留首因及已证实written；UI仍须停止新接管并重验本地身份，完整命令／UI／A2／delta／D未完成。
+
+2026-12-04 ADR-0097第4.16节：[UI回执屏障](testing/results/2026-12-04-ui-native-input-drain.md)复用原workspace writer／pending／generation，有能力连接先排空再回执；不新增执行器。新接管与原buffer执行分开，避免导航冻结丢弃已接管输入。排空不确定优先于可恢复键拒绝，typed cause与安全格式分开；legacy原合同、完整v2适配／有序命令和Windows门禁保持。
+
+2026-12-04 ADR-0097第4.16节补初始化进展容量：64项已接管buffer＋resize在consumer暂停时须同时容纳。只增加一个固定进展格，普通新输入仍64，原鼠标63项／释放规则不变；该决定依据隔离实际queue RED，整体metadata／RSS仍沿A2验证，不以放大普通队列解决卡顿。

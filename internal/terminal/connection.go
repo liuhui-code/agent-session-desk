@@ -22,3 +22,12 @@ type Connection interface {
 type CopyModeConnection interface {
 	EnterCopyMode(context.Context) error
 }
+
+// InputDrainConnection opts a validated input connection into native completion
+// barriers. All terminal mutations must be admitted before their method returns.
+// Drain observes only that connection's prior inputs, respects ctx and reports
+// uncertainty; it never retries input or grants Session/Run/focus authority.
+// Legacy connections without this capability retain their original contract.
+type InputDrainConnection interface {
+	DrainInputs(context.Context) error
+}

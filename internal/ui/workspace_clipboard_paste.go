@@ -33,9 +33,13 @@ func writeClipboardPaste(ctx context.Context, conn terminal.Connection, read fun
 	return conn.Paste(ctx, text)
 }
 func recoverableInputError(err error) bool {
-	return errors.Is(err, errClipboardPaste) || errors.Is(err, terminal.ErrUnsupportedKey)
+	return !nativeDrainFailed(err) && (errors.Is(err, errClipboardPaste) || errors.Is(err, terminal.ErrUnsupportedKey))
 }
 func (m *Model) failWorkspaceInput(err error) bool {
+	if !recoverableInputError(err) {
+		m.failWorkspace(err)
+		return true
+	}
 	if errors.Is(err, terminal.ErrUnsupportedKey) {
 		m.status = "Key combination unsupported; not sent"
 		return false
@@ -44,6 +48,5 @@ func (m *Model) failWorkspaceInput(err error) bool {
 		m.status = errClipboardPaste.Error()
 		return false
 	}
-	m.failWorkspace(err)
-	return true
+	return false
 }

@@ -150,3 +150,15 @@ Main把Preparing Box发回后须显式通知，query先完成时不能依赖那�
 捕获项须已明确未开始而终结，或已取得最终native结果／明确拒绝、精确累计credit及原本地Write退出。仅received、仅written或credit早于Write返回都不够。输入safe rejection允许排空成功，原InputResult仍是rejected；连接失败／缺credit不成功，已经证实written的原结果也不被降成not-sent。观察者取消／超时只结束自己的等待，不关闭、取消、补发原输入；其原操作期限／不确定性规则保持。
 
 后续新输入不扩大本次快照；调用方切View／Run前仍必须在自己的Session／Run／删除generation guard停止新接管。此API不原子冻结Admission、不为resize／copy建立跨client全序，不授予交互／Agent readiness或恢复权限。旧legacy／compact／只读factory保持，未开放默认Dial／UI。真实原pane的900ms返回停滞与观察者60ms期限分别验证，见[报告及兼容矩阵](testing/results/2026-12-04-terminal-input-drain.md)。完整UI切换／排空、原生命令与Windows仍待接通验收。
+
+
+## UI回执与原目标屏障
+
+完整终端适配器可显式实现`InputDrainConnection`。workspace固定writer在每个成功操作后调用DrainInputs再回传原generation的InputDone，UI既有pending屏障才前进；失败方法不自动排空／重发，无能力legacy不升级原合同。Go局部v2核心已在编译时核对接口签名，完整Connection和typed Screen适配仍未注册到默认路径。
+
+排空失败优先作为终止性完成不确定，即使其typed cause也匹配普通可恢复按键／clipboard错误。fmt／UI只输出安全常量，Unwrap保留typed cause；不把它误报为not-sent、继续队列或切换目标。正常Switch保留下一目标有界缓冲，其他导航冻结新终端输入及clipboard读取；已在连接前接管的原目标buffer由匹配generation的成功Open通过共同执行入口排空，不经新接管的冻结规则。关闭／删除／硬失败的旧回执不能改变新代次。
+
+[UI实际模型回归与边界](testing/results/2026-12-04-ui-native-input-drain.md)不等于真实v2完整命令、host、Windows或生产能力验收。没有新增wire、队列、goroutine或Agent就绪推断；原有序resize／copy／pointer与release及完整A2／C／D继续推进。
+
+
+初始化进展另留一格：UI连接缓冲64项在成功Open时可能还须排一条resize，原64格channel在consumer暂停时会拒绝最后一项。固定channel为64普通＋1进展，新普通输入仍最多64项；原鼠标队列63项＋释放规则不变。该格只解决已经接管batch与初始化进展的资源同时存在，不增加每条文本／native信用／帧上限，也不代表全部UI完成metadata／工作集已闭合；暂停consumer与普通输入不能借格的回归另列。

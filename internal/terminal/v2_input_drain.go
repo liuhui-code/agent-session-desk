@@ -6,6 +6,8 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
+var _ InputDrainConnection = (*PSMuxV2View)(nil)
+
 // DrainInputs observes the inputs already admitted at this call's state-lock
 // boundary. It sends nothing and does not freeze admission. A caller switching
 // views must first stop new input in its own Session/Run/generation guard.

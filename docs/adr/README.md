@@ -208,3 +208,5 @@ ADR-0097[mode准备候选](../testing/results/2026-12-04-terminal-mode-preparati
 ADR-0097[输入Main调度候选](../testing/results/2026-12-04-terminal-input-scheduling.md)将Main descriptor交接复用原supervisor，输入不等待旧view Write返回；capture与首屏ACK权限保持。Preparing显式通知与按序首因汇合有独立回归，实际native和回执时点分列；同方向socket阻塞及Windows／完整base未验，正常入口关闭。
 
 ADR-0097[Go排空观察](../testing/results/2026-12-04-terminal-input-drain.md)复用原Input owner完成信号和调用时快照，等待最终结果／credit／Write退出；一个连接同时至多一个观察者，取消不取消／重发原输入。真实隔离pane与合成peer分列，UI须先停止接管；完整基础／资源／Windows门禁保持。
+
+ADR-0097[UI回执屏障候选](../testing/results/2026-12-04-ui-native-input-drain.md)在原writer等待可选native排空后才回传原generation；接管冻结与已接管buffer执行分开，终止性完成不确定不会退为普通按键拒绝。保留首轮两项缓冲回归及修复；Model替身不算完整v2／Windows验收。

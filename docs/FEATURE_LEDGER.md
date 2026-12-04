@@ -828,3 +828,7 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-002/007/015/018继续[ADR-0097输入Main调度](testing/results/2026-12-04-terminal-input-scheduling.md)：修复已证实的view Write返回前输入descriptor等待和query早wake／Box晚交接；原固定supervisor每轮8项／2ms、无新执行器。首屏ACK／capture owner／输入屏障保持，原pipe首因与slot序号汇合另验。900/4000ms返回停滞分别记录native与回执，不宣称真实慢socket／Windows现场已修；UI／host、完整公平性／A2／delta及D仍待验。
 
 2026-12-04 FL-002/007/015/018继续[ADR-0097 Go排空观察](testing/results/2026-12-04-terminal-input-drain.md)：显式输入API新增DrainInputs，原固定owner／done信号、至多一个观察者；不新增wire、序号、副本或per-input任务。已确认本地排空取消不污染原输入、后来输入不延伸边界、信用／Write屏障及原shell身份；UI切换／本地generation、完整有序命令、A2／delta及Windows继续待验，不启用默认v2。
+
+2026-12-04 FL-002/007/015/018继续[ADR-0097 UI回执屏障](testing/results/2026-12-04-ui-native-input-drain.md)：原固定writer成功操作后可选排空，原generation回执与pending保护切换／关闭／退出；12类Model动作及旧删除回执独立验证。新导航冻结不丢原有界buffer，排空错误不按普通unsupported恢复。完整Connection／Screen、native命令／host、A2／delta及Windows继续待验，不开放默认v2。
+
+2026-12-04同轮容量收口：暂停consumer时复现64项已接管buffer与初始化resize争一格，固定64普通＋1初始化进展包络；新普通不能借格，原鼠标63项／释放数量保持。见同份UI排空报告，完整检查按容量修改后的冻结源码重新执行，不提高帧／native额度或宣称A2全部资源完成。

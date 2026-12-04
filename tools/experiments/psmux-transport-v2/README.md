@@ -308,3 +308,5 @@ checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部regi
 [输入调度后续](../../../docs/testing/results/2026-12-04-terminal-input-scheduling.md)：原固定supervisor独立交接Main descriptor，writer不负责dispatch；capture仍等旧view owner，首屏ACK／输入屏障与同连接顺序保持。`prepare_endpoint_fixture.py --mode-query-delay-ms 0 --mode-handoff-delay-ms 150`复现早query／晚Box；`--view-return-delay-ms 900`或`4000`在完整view字节后暂停原Write调用返回，不伪装为真实socket慢写。所有注入仅限新测试副本。`check_input_poll.py`验证原方法按seq汇合；`check_input_dispatch.py`验证原选择／take函数的owner与顺序，惰性布局替身不作native或认证证据。正常服务、base及默认Go/UI不因此开放。
 
 [Go排空观察](../../../docs/testing/results/2026-12-04-terminal-input-drain.md)不更改Rust／wire，复用9d881fa固定fixture与runtime；DrainInputs捕获原Input owner并等最终结果／credit／Write完成，不是server新命令或全局停写。观察者取消与原输入分别处理；UI先停止接管的合同及完整基础／资源／Windows门禁继续。
+
+[UI回执屏障](../../../docs/testing/results/2026-12-04-ui-native-input-drain.md)是Go workspace的可选InputDrainConnection接点，复用原writer和generation，不改变Rust／wire或注册生产v2。Model的copy／mouse等能力替身只验证排空位置，不声称这些原生命令已实现。Go核心／原pane证据分列，完整UI runtime与Windows门禁保持。

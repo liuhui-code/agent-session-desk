@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备、Main交接及排空观察候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备、Main交接、排空观察及UI回执屏障候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -121,7 +121,7 @@ flowchart LR
 
 这是实施与故障注入的共同判定表，不新增自动恢复权限。接收循环、编码器、native writer和renderer分别保留进展与首因；不能因为某一线程仍可应答而把整个会话标为可交互。验收必须同时断言用户可见结果、原Session/Run／pane生存期、单次投递、剩余额度及其他client进展；仅比较流量或测试返回码不够。
 
-### 2.6 交付裁决与当前实现差额（基线9d881fa及第4.15节候选）
+### 2.6 交付裁决与当前实现差额（基线041ad2b及第4.16节候选）
 
 **方案已定案，产品交付尚未完成。** 第3～8节为同一方案的约束，不因某个候选能运行而缩减为只读查看器、仅程序OSC52或仅缩小画面。下表只归并已提交证据，未新增运行结论；旧段落中的“当时未接通”保留为历史实施边界，以本表和所链报告辨认当前差额。
 
@@ -129,7 +129,7 @@ flowchart LR
 | --- | --- | --- |
 | 生成与预算 | [A1及信封](../testing/results/2026-12-03-terminal-transport-implementation.md)、[共享保留](../testing/results/2026-12-04-terminal-shared-memory.md)、[typed生成](../testing/results/2026-12-04-terminal-native-checkpoint-producer.md) | 全部队列／metadata／临时对象计费；正常和压力下实际堆／RSS与OS资源，不能只检查租约归零 |
 | 绑定、控制与期限 | [实际服务](../testing/results/2026-12-04-terminal-stateful-binding-service.md)、[Go监督](../testing/results/2026-12-04-terminal-client-dispatcher.md)、[后端监督](../testing/results/2026-12-04-terminal-backend-deadlines.md)、[首因](../testing/results/2026-12-04-terminal-endpoint-first-cause.md) | 完整慢sink及全部逻辑总限、启动失败／退出回收、UI本地Session/Run与删除代次接入 |
-| 原目标输入 | [native完成凭据](../testing/results/2026-12-04-terminal-native-input-receipts.md)、[payload预算](../testing/results/2026-12-04-terminal-native-payload-budget.md)、[origin隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md)、[text及退休credit](../testing/results/2026-12-04-terminal-input-credit-client.md)、[通用按键](../testing/results/2026-12-04-terminal-key-dispatch.md)、[整次paste](../testing/results/2026-12-04-terminal-paste-dispatch.md)、[KEY_EVENT](../testing/results/2026-12-04-terminal-console-key-delivery.md)及[原中断作业](../testing/results/2026-12-04-terminal-interrupt-delivery.md)及[mode准备](../testing/results/2026-12-04-terminal-mode-preparation.md)、[Main交接](../testing/results/2026-12-04-terminal-input-scheduling.md)和[Go排空观察](../testing/results/2026-12-04-terminal-input-drain.md) | 真实慢socket及整体调度、鼠标等其余同步query、有序鼠标／copy／resize／search与release预留、UI身份／排空、Windows实际模式／信号和API完成、混合client及整体公平性；队列Ok仍不等于写入 |
+| 原目标输入 | [native完成凭据](../testing/results/2026-12-04-terminal-native-input-receipts.md)、[payload预算](../testing/results/2026-12-04-terminal-native-payload-budget.md)、[origin隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md)、[text及退休credit](../testing/results/2026-12-04-terminal-input-credit-client.md)、[通用按键](../testing/results/2026-12-04-terminal-key-dispatch.md)、[整次paste](../testing/results/2026-12-04-terminal-paste-dispatch.md)、[KEY_EVENT](../testing/results/2026-12-04-terminal-console-key-delivery.md)及[原中断作业](../testing/results/2026-12-04-terminal-interrupt-delivery.md)及[mode准备](../testing/results/2026-12-04-terminal-mode-preparation.md)、[Main交接](../testing/results/2026-12-04-terminal-input-scheduling.md)、[Go排空观察](../testing/results/2026-12-04-terminal-input-drain.md)和[UI回执屏障](../testing/results/2026-12-04-ui-native-input-drain.md) | 真实慢socket及整体调度、鼠标等其余同步query、有序鼠标／copy／resize／search与release预留、UI身份／排空、Windows实际模式／信号和API完成、混合client及整体公平性；队列Ok仍不等于写入 |
 | 可靠事件与副作用 | [原生程序来源](../testing/results/2026-12-04-terminal-program-event-source.md)、[Go消费owner](../testing/results/2026-12-04-terminal-event-client.md) | 用户yank／鼠标释放来源、host串行调用、UI权限重验、同次后端Win32副作用抑制，以及新旧client混合边界 |
 | 公平与行delta | 第5、6节为已接受合同；原队列受控pipe／paste／KEY_EVENT／router停滞与独立pane字节进展有局部证据 | 输入／事件／view共同饱和、Windows全局console锁及原生调用对其他pane隔离、基线ACK／缺口恢复及实际语义和流量对照；未开始行delta |
 | 完整Windows候选 | 各报告中的交叉构建只证明相应构建产物 | 固定Go＋psmux／ConPTY整包、旧runtime更新／回退、Windows Terminal／Agent及8小时默认shell闲置，第9节D单独验收 |
@@ -333,6 +333,20 @@ Go显式v2输入客户端提供`DrainInputs(ctx)`：在同一个状态锁边界�
 排空指针可延长至多32个操作及其done通知的metadata生存期，不复制或延长已释放正文；其固定上限和调用方栈仍须计入A2实际资源测量，不把无新channel说成整个进程零分配。
 
 原Submit／receiver／writer共用的完成信号已经区分received、final、credit和Write真正返回；以受控peer逐段确认等待、取消不污染原输入、前序快照不随新输入增长、正常／拒绝／关闭及原pane身份。[原始反馈环和完整本地检查](../testing/results/2026-12-04-terminal-input-drain.md)单列；Windows实体操作与完整UI排空另验，不从API单元证据提升产品完整度。
+
+### 4.16 UI回执在原writer上等待，接管与执行分开
+
+UI沿原固定workspace writer、64项普通输入上限、pending计数和generation回执，不新增排空队列、执行器、per-input任务或计时器。连接显式具备可选`InputDrainConnection`时，每个成功的终端操作先完成原方法，再在同一writer调用`DrainInputs(ctx)`，之后才发布原操作回执。接管相关异步输入必须在方法返回前完成；未被输入凭据覆盖的其他命令仍须自己验证应用结果，不能用这个接口冒充完整resize／copy／mouse原生支持。
+
+现有切Tab、关闭View、导航、退出等继续等待pending归零；有能力连接的旧方法提前返回不再等于UI输入完成。切换目标的新文本保留原有界缓冲，只在原目标完成且新generation成功打开后送入新目标；新回执不授予Agent readiness或显示成功。无此能力的legacy连接保持原写入合同，不能由接口存在给它补出native强凭据。Go局部v2核心的签名在编译时核对；完整Connection／typed Screen适配与对InputResult rejected／uncertain的忠实映射、默认协商仍是启用门禁，不借此开放正常v2。
+
+**新接管和已接管执行必须区分。** 非idle、非switch的导航意图停止新终端text／key／paste／clipboard接管，且不读取其clipboard。连接中或切换中的旧有界buffer已经在原时点接管；只由匹配generation的成功workspaceOpened通过共同执行入口排空，继续验证连接、错误、容量和字节边界。不得为了冻结新输入而丢弃原目标已接管缓冲，亦不在错误／删除后把它重放到新Run。鼠标移动合并、按下／松开与保留释放槽仍沿原有规则，不因额外回执阶段重排。
+
+重建时还必须支付初始化进展：新Open可能已拥有64条原缓冲，并须先排一条resize。暂停consumer的实测证明原64格channel会丢最后一条已接管输入。因此channel固定为64普通格＋1初始化进展格，新普通接管仍限64，不能借最后一格；只有原成功Open的受限buffer可通过执行入口占用既有进展包络。原鼠标普通队列63项／释放规则保持，不随cap变化放大。没有提高每条文本／帧上限、增加队列或放宽native／protocol信用；多一格metadata及整体UI完成消息仍须计入A2实测，不用局部容量证明代替全资源门禁。
+
+任何排空失败都表示原操作完成未确认，包装为独立终止类别，优先于普通unsupported-key／clipboard-read等可恢复拒绝。typed cause可供检查，但错误文本和各种fmt格式只输出固定安全说明，不展示任意endpoint私有错误。不重新发键、继续排后续输入或切到缓存目标；原generation撤权、缓冲清空并保留只读观察。普通方法本身的明确未发送拒绝仍保持原可恢复语义，不进入排空。
+
+硬失败／删除／关闭沿原disconnect取消原上下文并推进generation；迟到排空成功或失败只能属于旧回执，不能改变新Session/Run或恢复已删除来源。普通焦点变化不迁移原writer。该边界的12类操作／导航／关闭／退出／删除回归是Model与能力替身证据；原Go v2排空与真实原pane证据独立，不能拼成已经完成的runtime／UI端到端或Windows验收。[实际RED／GREEN与完整检查](../testing/results/2026-12-04-ui-native-input-drain.md)保留首轮缓冲回归和修复依据。
 
 ## 5. 一致视图、行增量与缺口恢复
 
