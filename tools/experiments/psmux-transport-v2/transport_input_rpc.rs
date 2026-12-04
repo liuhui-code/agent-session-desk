@@ -18,6 +18,7 @@ pub struct Request {
     shared: Weak<Shared>,
     input: Input,
     response: mpsc::Sender<Submission>,
+    mode: Option<crate::native_mode::Observation>,
     until: Instant,
     _permit: Permit,
     _memory: Lease,
@@ -25,6 +26,7 @@ pub struct Request {
     _state: Arc<Lease>,
 }
 pub enum Submission {
+    Preparing(Box<Request>, crate::native_mode::Ticket),
     Rejected(&'static str),
     Native(Ticket, bool),
 }
@@ -32,6 +34,7 @@ pub struct Pending {
     pub dispatch: Option<Box<Request>>,
     receiver: Option<mpsc::Receiver<Submission>>,
     ticket: Option<Ticket>,
+    preparing: Option<(Box<Request>, crate::native_mode::Ticket)>,
     failed: bool,
     pub request: u64,
     pub seq: u64,
@@ -44,6 +47,9 @@ impl Pending {
     pub fn poll(&mut self) -> Result<(), Error> {
         if let Some(rx) = &self.receiver {
             match rx.try_recv() {
+                Ok(Submission::Preparing(request, ticket)) => {
+                    self.preparing = Some((request, ticket));
+                }
                 Ok(Submission::Rejected(reason)) => {
                     self.result = Some((reason, 0));
                     self.receiver = None;
@@ -59,6 +65,16 @@ impl Pending {
                 Err(mpsc::TryRecvError::Disconnected) => return Err(error("producer-ended")),
                 Err(mpsc::TryRecvError::Empty) => {}
             }
+        }
+        if let Some(result) = self
+            .preparing
+            .as_ref()
+            .and_then(|(_, ticket)| ticket.poll())
+        {
+            let mode = result.map_err(|_| error("mode-query-unavailable"))?;
+            let (mut request, _ticket) = self.preparing.take().unwrap();
+            request.mode = Some(mode);
+            self.dispatch = Some(request);
         }
         if self.result.is_none() {
             if let Some(outcome) = self.ticket.as_ref().and_then(|t| t.try_result()) {
@@ -81,13 +97,18 @@ impl Pending {
         Ok(())
     }
     pub fn timeout_reason(&self) -> &'static str {
-        if self.dispatch.is_some() {
+        if self.preparing.is_some() {
+            "input-mode-timeout"
+        } else if self.dispatch.is_some() {
             "input-queue-timeout"
         } else if self.receiver.is_some() {
             "input-main-timeout"
         } else {
             "input-native-timeout"
         }
+    }
+    pub fn blocks_following(&self) -> bool {
+        self.result.is_none() && self.ticket.is_none()
     }
     pub fn admitted(&self) -> bool {
         self.ticket.is_some()
@@ -103,6 +124,7 @@ pub fn request(client: &Arc<Client>, shared: &Arc<Shared>, input: Input) -> Resu
         dispatch: None,
         receiver: Some(rx),
         ticket: None,
+        preparing: None,
         failed: false,
         request: input.request,
         seq: input.seq,
@@ -117,6 +139,7 @@ pub fn request(client: &Arc<Client>, shared: &Arc<Shared>, input: Input) -> Resu
             shared: Arc::downgrade(shared),
             input,
             response: tx,
+            mode: None,
             until,
             _permit: permit,
             _memory: memory,
@@ -129,72 +152,121 @@ pub fn request(client: &Arc<Client>, shared: &Arc<Shared>, input: Input) -> Resu
     }
     Ok(pending)
 }
-pub fn handle(app: &mut AppState, r: Request) {
-    let result = (|| -> Result<Submission, Error> {
-        if Instant::now() >= r.until {
-            return Ok(Submission::Rejected("expired"));
-        }
-        let shared = r.shared.upgrade().ok_or_else(|| error("closed"))?;
-        r.client.check_input(app)?;
-        shared.transition(|_| Ok(()))?;
-        // These old routes consume copy UI, float-focus or broadcast. Until
-        // their own ordered contracts are connected, do not retarget the text.
-        if !matches!(app.mode, Mode::Passthrough)
-            || app.sync_input
-            || app.windows[app.active_idx].floating_focus.is_some()
-        {
-            return Ok(Submission::Rejected("mode-refused"));
-        }
-        let win = &mut app.windows[app.active_idx];
-        let p = crate::tree::active_pane_mut(&mut win.root, &win.active_path)
-            .ok_or_else(|| error("target-missing"))?;
-        if p.dead || !p.accepts_input() {
-            return Ok(Submission::Rejected("input-disabled"));
-        }
-        let reservation = if matches!(r.input.operation, crate::transport_input::Operation::Paste) {
-            p.writer.begin_paste_delivery(r.input.text.len())
-        } else {
-            p.writer.begin_text_delivery(r.input.text.len().max(128))
-        };
-        let start = match reservation {
-            Ok(start) => start,
-            Err(crate::delivery_ledger::Refusal::Resource) => {
-                return Ok(Submission::Rejected("native-capacity"))
+enum StartPhase {
+    Ready(Option<Option<u32>>),
+    Query(crate::native_mode::Ticket),
+    Rejected(&'static str),
+}
+fn prepare(app: &mut AppState, r: &mut Request) -> Result<StartPhase, Error> {
+    if Instant::now() >= r.until {
+        return Ok(StartPhase::Rejected("expired"));
+    }
+    let shared = r.shared.upgrade().ok_or_else(|| error("closed"))?;
+    r.client.check_input(app)?;
+    shared.transition(|_| Ok(()))?;
+    if !matches!(app.mode, Mode::Passthrough)
+        || app.sync_input
+        || app.windows[app.active_idx].floating_focus.is_some()
+    {
+        return Ok(StartPhase::Rejected("mode-refused"));
+    }
+    let win = &mut app.windows[app.active_idx];
+    let p = crate::tree::active_pane_mut(&mut win.root, &win.active_path)
+        .ok_or_else(|| error("target-missing"))?;
+    if p.dead || !p.accepts_input() {
+        return Ok(StartPhase::Rejected("input-disabled"));
+    }
+    Ok(
+        match crate::transport_input_prepare::prepare(
+            p,
+            &r.input,
+            r.mode.take(),
+            shared.wake.clone(),
+        ) {
+            Ok(crate::transport_input_prepare::Prepared::Ready(snapshot)) => {
+                StartPhase::Ready(snapshot)
             }
-            Err(crate::delivery_ledger::Refusal::Unavailable) => {
-                return Ok(Submission::Rejected("native-unsupported"))
+            Ok(crate::transport_input_prepare::Prepared::Query(ticket)) => {
+                StartPhase::Query(ticket)
             }
-            Err(_) => return Err(error("native-unavailable")),
-        };
-        start.notify(shared.wake.clone());
-        let result = crate::input_observation::run(|| {
+            Err(reason) => StartPhase::Rejected(reason),
+        },
+    )
+}
+fn perform(
+    app: &mut AppState,
+    r: &mut Request,
+    snapshot: Option<Option<u32>>,
+) -> Result<Submission, Error> {
+    let shared = r.shared.upgrade().ok_or_else(|| error("closed"))?;
+    // No Main request interleaves preparation and this synchronous handoff.
+    r.client.check_input(app)?;
+    shared.transition(|_| Ok(()))?;
+    if Instant::now() >= r.until {
+        return Ok(Submission::Rejected("expired"));
+    }
+    let win = &mut app.windows[app.active_idx];
+    let p = crate::tree::active_pane_mut(&mut win.root, &win.active_path)
+        .ok_or_else(|| error("target-missing"))?;
+    let reservation = if matches!(r.input.operation, crate::transport_input::Operation::Paste) {
+        p.writer.begin_paste_delivery(r.input.text.len())
+    } else {
+        p.writer.begin_text_delivery(r.input.text.len().max(128))
+    };
+    let start = match reservation {
+        Ok(start) => start,
+        Err(crate::delivery_ledger::Refusal::Resource) => {
+            return Ok(Submission::Rejected("native-capacity"))
+        }
+        Err(crate::delivery_ledger::Refusal::Unavailable) => {
+            return Ok(Submission::Rejected("native-unsupported"))
+        }
+        Err(_) => return Err(error("native-unavailable")),
+    };
+    start.notify(shared.wake.clone());
+    let text = std::mem::take(&mut r.input.text);
+    let result = crate::input_observation::run(|| {
+        crate::native_mode::with_snapshot(snapshot, || {
             use crate::input_operation::Input as Native;
             use crate::transport_input::Operation;
             let input = match r.input.operation {
-                Operation::Text => Native::Text(r.input.text),
-                Operation::Key => Native::Key(r.input.text),
-                Operation::Keys => Native::Keys(vec![r.input.text], false),
-                Operation::Paste => Native::Paste(r.input.text),
+                Operation::Text => Native::Text(text),
+                Operation::Key => Native::Key(text),
+                Operation::Keys => Native::Keys(vec![text], false),
+                Operation::Paste => Native::Paste(text),
             };
             input.perform(app)
-        });
-        let win = &mut app.windows[app.active_idx];
-        let p = crate::tree::active_pane_mut(&mut win.root, &win.active_path)
-            .ok_or_else(|| error("target-missing"))?;
-        let ticket = p
-            .writer
-            .finish_text_delivery(start)
-            .map_err(|_| error("native-fence-missing"))?;
-        Ok(Submission::Native(ticket, result.is_err()))
-    })();
-    let response = match result {
-        Ok(value) => value,
-        Err(e) => {
-            if let Some(s) = r.shared.upgrade() {
-                s.finish(Some(e));
-            }
+        })
+    });
+    let win = &mut app.windows[app.active_idx];
+    let p = crate::tree::active_pane_mut(&mut win.root, &win.active_path)
+        .ok_or_else(|| error("target-missing"))?;
+    let ticket = p
+        .writer
+        .finish_text_delivery(start)
+        .map_err(|_| error("native-fence-missing"))?;
+    Ok(Submission::Native(ticket, result.is_err()))
+}
+pub fn handle(app: &mut AppState, mut r: Box<Request>) {
+    let phase = prepare(app, &mut r);
+    let response = r.response.clone();
+    let result = match phase {
+        Ok(StartPhase::Query(ticket)) => {
+            let _ = response.send(Submission::Preparing(r, ticket));
             return;
         }
+        Ok(StartPhase::Rejected(reason)) => Ok(Submission::Rejected(reason)),
+        Ok(StartPhase::Ready(snapshot)) => perform(app, &mut r, snapshot),
+        Err(e) => Err(e),
     };
-    let _ = r.response.send(response);
+    match result {
+        Ok(value) => {
+            let _ = response.send(value);
+        }
+        Err(e) => {
+            if let Some(shared) = r.shared.upgrade() {
+                shared.finish(Some(e));
+            }
+        }
+    }
 }

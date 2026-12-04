@@ -202,3 +202,5 @@ ADR-0097[整次粘贴候选](../testing/results/2026-12-04-terminal-paste-dispat
 ADR-0097[KEY_EVENT作业候选](../testing/results/2026-12-04-terminal-console-key-delivery.md)将原记录API接回原worker FIFO及fence，成功部分写只续原up记录，未知／无进展不整键补发；操作Reporter隔离console失败。74项原队列与7项函数替身有重叠policy，Windows实机、控制事件／ETX、legacy混合语义、UI／host／全池／delta仍开放，正常v2保持关闭。
 
 ADR-0097[原中断作业候选](../testing/results/2026-12-04-terminal-interrupt-delivery.md)把原router／ETX接回原worker FIFO，观察准备／Generate／恢复结果，closed后不开始迟到ETX；legacy行为保持，实际Windows信号计数／全局console锁与其余同步query仍待验。78项原队列与6项函数替身有共享policy，不相加；完整base及默认入口保持关闭。
+
+ADR-0097[mode准备候选](../testing/results/2026-12-04-terminal-mode-preparation.md)把输入所需console query移至原pane worker，Main用经重验的scope快照继续原handler；同连接后继不能越过准备，3s期限不重置、不早退输入信用。84项原队列及三个真实Main／PTY探针通过，客户端与后端计时器分列；Windows／完整base未验，默认入口保持关闭。

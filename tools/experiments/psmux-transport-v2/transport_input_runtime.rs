@@ -86,12 +86,13 @@ impl Inputs {
         if self.barrier.is_some() {
             return None;
         }
-        self.slots
+        let first = self
+            .slots
             .iter()
             .flatten()
-            .filter(|p| p.dispatch.is_some())
-            .map(|p| p.request)
-            .min()
+            .filter(|p| p.blocks_following())
+            .min_by_key(|p| p.seq)?;
+        first.dispatch.as_ref().map(|_| first.request)
     }
     pub fn take_dispatch(&mut self, id: u64) -> Option<Box<transport_input_rpc::Request>> {
         self.slots
@@ -154,6 +155,7 @@ impl Inputs {
     }
     pub fn has_work(&self) -> bool {
         self.credit().is_some()
+            || self.next_dispatch().is_some()
             || self
                 .slots
                 .iter()

@@ -206,6 +206,10 @@ func TestV2OutOfOrderLocalCompletionOnlyConsumesContinuousPrefix(t *testing.T) {
 }
 
 func TestV2DuplicateDeliveryCannotAliasAnotherSourceEvent(t *testing.T) {
+	consumerReady := make(chan struct{})
+	var readyOnce sync.Once
+	allowInvalid := func() { readyOnce.Do(func() { close(consumerReady) }) }
+	defer allowInvalid()
 	c, v := openSyntheticV2(t, nil, func(peer net.Conn, d *wirev2.Decoder, r *bufio.Reader) error {
 		if e := eventSubscriptionPeer(peer, d, r); e != nil {
 			return e
@@ -224,6 +228,9 @@ func TestV2DuplicateDeliveryCannotAliasAnotherSourceEvent(t *testing.T) {
 				break
 			}
 		}
+		// event_received is automatic transport custody, not evidence that the
+		// subscription waiter or the test's ordered consumer has advanced.
+		<-consumerReady
 		if e := writeSyntheticV2(peer, wirev2.Event, 6, syntheticEvent(1, 9, "public mismatched source")); e != nil {
 			return e
 		}
@@ -239,6 +246,7 @@ func TestV2DuplicateDeliveryCannotAliasAnotherSourceEvent(t *testing.T) {
 		}
 		value.Release()
 	}
+	allowInvalid()
 	value, e := c.NextEvent(ctx)
 	if value != nil {
 		value.Release()

@@ -36,7 +36,8 @@ def main():
     queue += coalesce + "\nfn console_paste_injector() -> PasteInjector { Arc::new(|_,_,_|PasteInjectResult{consumed:0,complete:false}) }\n" + worker
     queue += '\nfn console_key_injector(_: &crate::native_key::Job)->crate::native_key::Attempt {panic!("console source outside native queue probe")}\n'
     queue += '\nfn console_interrupt_router(_:u32)->crate::native_interrupt::Attempt {panic!("interrupt source outside native queue probe")}\n'
-    modules = ("reply_flow", "reply_payload", "view_slot", "reply_line", "transport_memory", "native_paste_budget", "native_key", "native_interrupt",
+    queue += '\nfn console_mode_query(_:u32)->Option<u32> {panic!("mode query outside native queue probe")}\n'
+    modules = ("reply_flow", "reply_payload", "view_slot", "reply_line", "transport_memory", "native_paste_budget", "native_key", "native_interrupt", "native_mode",
                "delivery_ledger", "wire_record", "transport_identity", "native_payload", "input_observation", "transport_scope")
     lib = '#![allow(dead_code)]\n'
     lib += ''.join('#[path=' + json.dumps(str(source / "src" / (m + ".rs"))) + ']\nmod ' + m + ';\n' for m in modules)
@@ -64,6 +65,7 @@ mod event_source {
     lib += '#[cfg(test)]\nmod native_paste_contract_tests;\n'
     lib += '#[cfg(test)]\nmod native_key_contract_tests;\n'
     lib += '#[cfg(test)]\nmod native_interrupt_contract_tests;\n'
+    lib += '#[cfg(test)]\nmod native_mode_contract_tests;\n'
     lib += '#[cfg(all(test,unix))]\nmod native_pty_delivery_tests;\n'
     out.mkdir()
     (out / "src").mkdir()
@@ -80,6 +82,7 @@ mod event_source {
     shutil.copyfile(HERE / "native_paste_contract_tests.rs", out / "src/native_paste_contract_tests.rs")
     shutil.copyfile(HERE / "native_key_contract_tests.rs", out / "src/native_key_contract_tests.rs")
     shutil.copyfile(HERE / "native_interrupt_contract_tests.rs", out / "src/native_interrupt_contract_tests.rs")
+    shutil.copyfile(HERE / "native_mode_contract_tests.rs", out / "src/native_mode_contract_tests.rs")
     shutil.copyfile(HERE / "native_pty_delivery_tests.rs", out / "src/native_pty_delivery_tests.rs")
     paths = [source / "src/pane.rs", source / "src/input.rs"]
     paths += [source / "src" / (m + ".rs") for m in modules]
@@ -91,6 +94,7 @@ mod event_source {
               "paste_fixture_sha256": hashlib.sha256((HERE / "native_paste_contract_tests.rs").read_bytes()).hexdigest(),
               "key_fixture_sha256": hashlib.sha256((HERE / "native_key_contract_tests.rs").read_bytes()).hexdigest(),
               "interrupt_fixture_sha256": hashlib.sha256((HERE / "native_interrupt_contract_tests.rs").read_bytes()).hexdigest(),
+              "mode_fixture_sha256": hashlib.sha256((HERE / "native_mode_contract_tests.rs").read_bytes()).hexdigest(),
               "scope": "exact queue/remainder; controlled Write/injector plus owned Unix shell PTY; no Windows API; event source explicitly not exercised", "raw_terminal_data": False}
     (out / "sources.json").write_text(json.dumps(record, indent=2) + "\n")
     subprocess.run(["cargo", "generate-lockfile", "--offline", "--manifest-path", str(out / "Cargo.toml")], check=True, timeout=60)

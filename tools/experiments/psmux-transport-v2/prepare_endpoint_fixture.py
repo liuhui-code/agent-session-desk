@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--publish-delay-ms", type=int, default=0)
     parser.add_argument("--finish-delay-ms", type=int, default=0)
     parser.add_argument("--watch-poll-delay-ms", type=int, default=0)
+    parser.add_argument("--mode-query-delay-ms", type=int)
     args = parser.parse_args()
     if not 0 <= args.capture_delay_ms <= 5000:
         parser.error("bounded capture delay required")
@@ -29,6 +30,8 @@ def main():
         parser.error("bounded result handoff delay required")
     if not 0 <= args.finish_delay_ms <= 1000 or not 0 <= args.watch_poll_delay_ms <= 1000:
         parser.error("bounded failure handoff delay required")
+    if args.mode_query_delay_ms is not None and not 0 <= args.mode_query_delay_ms <= 4000:
+        parser.error("bounded mode query delay required")
     source, destination = args.source.resolve(), args.destination.resolve()
     manifest = source.parent / "source-manifest.json"
     record = json.loads(manifest.read_text())
@@ -102,6 +105,21 @@ if line.trim() == crate::transport_capability::START.trim() {
                      "std::thread::sleep(std::time::Duration::from_millis("
                      + str(args.watch_poll_delay_ms) + "));\n")
         watcher.write_text(text.replace(marker, marker + injection, 1))
+    if args.mode_query_delay_ms is not None:
+        planner = root / "src/transport_input_prepare.rs"
+        text = planner.read_text()
+        if text.count("cfg!(windows)") != 1:
+            raise ValueError("fixed mode preparation gate differs")
+        planner.write_text(text.replace("cfg!(windows)", "true", 1))
+        pane = root / "src/pane.rs"
+        text = pane.read_text()
+        marker = "fn console_mode_query(pid:u32)->Option<u32> {"
+        if text.count(marker) != 1:
+            raise ValueError("fixed original mode query seam differs")
+        injection = ("\n// TEST ONLY: original worker waits; actual API is unchanged.\n"
+                     "std::thread::sleep(std::time::Duration::from_millis("
+                     + str(args.mode_query_delay_ms) + "));\n")
+        pane.write_text(text.replace(marker, marker + injection, 1))
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     result = {"fixture_only": True, "base_manifest_sha256": sha(manifest),
@@ -113,6 +131,7 @@ if line.trim() == crate::transport_capability::START.trim() {
     result["publish_delay_ms"] = args.publish_delay_ms
     result["finish_delay_ms"] = args.finish_delay_ms
     result["watch_poll_delay_ms"] = args.watch_poll_delay_ms
+    result["mode_query_delay_ms"] = args.mode_query_delay_ms
     (destination / "source-manifest.json").write_text(json.dumps(result, indent=2) + "\n")
     print(root)
 

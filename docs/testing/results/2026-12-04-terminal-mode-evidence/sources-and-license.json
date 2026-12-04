@@ -1,0 +1,11 @@
+{
+  "baseline_commit": "be366d929e9522996712f4091f6ff77b694529de",
+  "fixed_archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "query_api": "original platform::mouse_inject::query_console_input_mode; unchanged OS helper",
+  "pid_api": "original Windows Child::process_id takes WinChild proc mutex and calls GetProcessId; Unix uses std Child::id. Not a pure field read or PID/FILETIME proof.",
+  "console_references": "ADR-0097 section 4.12 and 11; prior official Console documents retained",
+  "upstream_references": "fixed iTerm2/tmux/WezTerm/xterm sources in ADR-0097; no new upstream code reuse",
+  "license": "MIT fixed psmux archive; original notices retained",
+  "windows_executed": false,
+  "raw_user_data": false
+}

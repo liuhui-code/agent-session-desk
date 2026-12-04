@@ -1845,6 +1845,7 @@
 15. 同一v2输入链以Paste操作投递源UTF8／换行，启闭live bracket并核对64KiB正文＋12B标记、CRLF／非BMP跨块；对照第二块额度不足时零开始标记、partial inject消费offset、关闭后在途预算／原shell身份与安全的具体输入错误分型。
 16. 将后端既有KEY_EVENT操作置于原pane-writer FIFO：阻塞前序bytes、完整／零／部分／失败API结果、只续up记录、原fence／关闭及独立pane进展分别验证；原platform函数API替身与Windows实际调用分列，并保留控制事件／ETX及legacy混合路径待验。
 17. v2原C-c路由受控阻塞时保留前序byte／paste顺序；对照raw TUI、raw／cooked shell、bridge／private console、准备／Generate／恢复失败、pane关闭后返回及独立pane进展。原函数API替身与Windows原生模式／信号处理计数分列，legacy混合client不得推定全FIFO。
+18. 使mode相关键在原pane worker准备900ms／4000ms；跟随后续普通文字、control Probe及关闭，检查原Main再交接、鲜度／PID／scope拒绝、64 native query owner及原3s期限。另以原始协议分别核对后端准备超时和Go API本地总体超时，不要求两个3s时钟固定以peer先到。
 
 #### 预期与不变量
 
@@ -1865,6 +1866,7 @@
 - paste必须整次预付正文／标记及scratch，不借release槽、不抬单块／总池；只补未消费后缀，不追加Enter或重放。Unix raw reader／受控注入不替代Windows真实ConPTY、宿主PasteMsg、Agent及实体剪贴板证据。
 - API失败计数不授权fallback；成功部分写只推进原记录offset，最多两次且零进展即止；console操作错误不得伪造written、整键补发、污染正常pipe或因迟到成功重新授权。控制台输入缓冲接受不等于Agent已读取／完成。
 - v2原router及其ETX在同worker有序执行，已确认路由才开始一次ETX；API／恢复不确定不补发，closed后不开始迟到ETX，未结束owner持续计费。原shell Generate＋ETX不等于单一OS信号，实际模式／计数和Win32全局锁须单独验证，legacy原调用／bool保持。
+- query不计输入回执或退信用，原Request／payload不复制，后继同连接输入不得越过未交接准备；过期／错PID拒绝，晚到不回退更新cache，关闭不早退未结束API owner、不迟到写入。Go与后端各自期限有界且不重置，原shell身份保留；源码／Unix隔离证明不升级Windows模式／锁公平性或完整base验收。
 
 #### 需要的证据
 

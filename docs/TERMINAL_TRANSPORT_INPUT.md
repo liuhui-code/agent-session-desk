@@ -66,6 +66,21 @@ observed helper区分原策略刻意byte-only、Generate成功与API／mode／�
 
 路由开始后关闭不能取消API，owner／额度继续持有；原pane关闭后的返回不恢复权限，ETX开始前再次复核native closed。已经开始的调用可能完成，不承诺原子撤销。原shell分支仍保留一次Generate＋一次ETX，不能由调用次数推断Windows只有一次信号；raw TUI／bridge仍沿原skip逻辑。完整Windows模式／信号计数、PID生存期、全局console锁、混合client及其他同步query门禁继续开放。[实际记录与固定API依据](testing/results/2026-12-04-terminal-interrupt-delivery.md)区分源码替身与实机。
 
+## 输入mode准备
+
+Windows候选的mode相关键／paste与已识别named-key文本先沿原2s cache准备；过期时将原console查询排在原pane-writer，Main不等待它。普通Unicode／IME文字不新增query。一个request跨准备和native交接移动同一Box／原payload，沿原3s总体期限；query本身不算received／written、不归还输入信用。原Main permit只跟随仍活跃的请求，API job独立持有native slot与metadata直到结束。
+
+准备结果回Main后重验binding／原writer、PID、模式、input-off与期限。超过2s或PID不匹配明确拒绝`mode-stale`，不自动重查；较旧结果不能覆盖更新有效cache。None仍表示原未知策略。一次原handler执行使用可嵌套且unwind恢复的快照，避免执行中再次同步query；它不是OS模式租约，worker和legacy不受scope覆盖。相同连接的后续输入在该request完成Main交接前不得越过；不同client仍按实际native交接顺序进入原FIFO，不承诺网络到达全序。
+
+连接关闭／owner丢弃可跳过未开始query，不能取消已开始API；晚到结果不能重新授权或自动重放。单次API context取消继续原uncertain语义，并不等于远端取消。Go总体3s可能先报`input-result: timeout`；后端准备3s独立报`input-mode-timeout`，不能混同或重置期限。[实际Main／PTY与原队列证据](testing/results/2026-12-04-terminal-mode-preparation.md)另列Windows API／实体门禁。
+
+| 路径 | 兼容范围 |
+| --- | --- |
+| 显式新v2 Windows候选 | 原query worker准备＋Main重验＋原输入fence；未启用默认入口 |
+| Unix生产候选 | 准备gate关闭，保留原PTY路径；测试fixture明确强制准备以验证实际Main状态机 |
+| legacy／旧发布前端 | 不进入新准备器，原query／cache及线格式保持，混合client不因此全有序 |
+| 旧实验v2消费者 | 未发布协议的`mode-stale`新常量可能导致旧decoder安全拒绝；不降级重放，须配套源码，不冒充已发布兼容门禁 |
+
 ## 分片期间的顺序与时钟
 
 物理header确认Input后建立唯一paid assembly，再通知状态机记录首片前的request下界；完整payload验证前不执行native操作。分片间可完成control：ping／ACK可前进，后继checkpoint／订阅保留为有界描述，待输入完整后按request ID进入原Main。
@@ -116,4 +131,4 @@ Go选择输入feature后，用32个独立Input owner配合原64个控制owner；
 
 普通legacy／compact路径不改线格式；未选择输入feature的v2连接在Input header拒绝。正常入口仍不注册v2，旧runtime更新／回退合同不变。新增预付字段在原writer中有固定metadata成本，完整资源计量仍需覆盖它，不把保留池归零称为整个进程归零。
 
-剩余完整目标包括Go输入与UI整合、中断实际模式／信号计数及其他同步Win32路径、KEY_EVENT原生验收、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键／paste沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。
+剩余完整目标包括Go输入与UI整合、active view期间的输入dispatch／baseline许可、鼠标等其他同步Win32路径、中断实际模式／信号计数、KEY_EVENT原生验收、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键／paste沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。

@@ -1,0 +1,14 @@
+[
+  {
+    "test": "TestV2ModePreparationKeepsFollowingInputBehindOriginalKey",
+    "output": "v2_mode_backend_test.go:111: controlled query input_ms=910 probe_ms=0"
+  },
+  {
+    "test": "TestV2ModeQueryTimeoutDoesNotWriteLateInputOrRestartOriginalShell",
+    "output": "v2_mode_backend_test.go:158: first observed timeout input_ms=3002: terminal v2 input-result: timeout (declared=0 read=0)"
+  },
+  {
+    "test": "TestV2ModeQueryBackendReportsItsOwnDeadlineBeforeNativeInput",
+    "output": "v2_mode_backend_test.go:215: backend mode deadline_ms=3003"
+  }
+]

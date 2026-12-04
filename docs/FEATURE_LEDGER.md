@@ -822,3 +822,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-002/007/015/018：[KEY_EVENT候选](testing/results/2026-12-04-terminal-console-key-delivery.md)将原控制台记录写接原FIFO／fence，预付固定作业；完整pair、部分续写up、未知不补发、关闭／局部失败与独立pipe进展分别验证。函数／API替身与原队列有范围差异，Windows实际VK／console、控制事件／ETX、UI／host／全池／delta与D门禁仍开放，不启用正常v2或改变339目录执行状态。
 
 2026-12-04 FL-002/007/015/018继续[ADR-0097中断隔离](testing/results/2026-12-04-terminal-interrupt-delivery.md)：原C-c router与ETX成为同一原worker作业，已确认路由才开始一次ETX；控制API不确定保持局部失败，closed后不新增写入、未结束owner不退费。78项原队列合同与6项原函数API替身分别取证，不证明Windows实际模式／信号计数或所有Win32路径；UI／host、全池、公平、delta及D继续未完成，默认v2关闭。
+
+2026-12-04 FL-002/007/015/018继续[ADR-0097 mode准备](testing/results/2026-12-04-terminal-mode-preparation.md)：必要查询接原worker，准备与native交接沿同一Box／payload及3s期限，原队列84项和三个实际Main／PTY探针分别验证。旧选择规则已确实复现后继文本越过原键，新同连接交接屏障修正；查询不冒充received／written，关闭保留实际API owner，scope／PID／鲜度重验。普通Unicode／IME不加无关查询，legacy保留；Windows mode／全局锁、active view调度、UI／host、A2／delta及D继续未验。

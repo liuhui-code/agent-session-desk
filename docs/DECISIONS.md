@@ -271,3 +271,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第4.11节：[KEY_EVENT作业](testing/results/2026-12-04-terminal-console-key-delivery.md)沿原后端handler提供逻辑键／fallback，接原pane-writer与fence；API成功有进展才推进记录offset，最多两次，不重发down。known-empty才fallback，未知／部分停滞报告console-uncertain，local Reporter不毒化正常pipe；legacy bool与控制事件／ETX未改。原函数API替身／原队列／交叉构建分别取证，不增wire／依赖／执行线程，不把局部完成当全部Win32或Windows验收。
 
 2026-12-04 ADR-0097第4.12节：[中断作业](testing/results/2026-12-04-terminal-interrupt-delivery.md)将原router及单次ETX接回原pane FIFO，不新增执行器／信号；API或准备／恢复失败不补ETX，迟到router不能在closed后开始写入，owner持续保留。legacy原调用与bool不改；原Generate＋ETX的最终OS信号计数仍待Windows，不把本轮当现场Ctrl+C修复或base验收。
+
+2026-12-04 ADR-0097第4.13节：[输入mode准备](testing/results/2026-12-04-terminal-mode-preparation.md)沿原pane-writer做必要console query，原Request跨阶段移动、不重置3s或提前退信用；同连接后继输入不得越过未交接准备。Main复核原scope／PID／期限，scope快照避免二次同步query，None及旧2s策略保持，晚到结果不回退更新cache。Go本地与后端总体期限分开验证；legacy和默认v2 gate保持，Windows不据此通过。
