@@ -138,6 +138,18 @@ producer先以有界encoder确认完整逻辑长度／必需元数据可表达�
 
 同一连接的尺寸、输入、copy、pointer按受控命令序号执行；更新画面可等输入batch后取最新状态，但不得重排会改变语义的输入／按下松开。响应以request ID关联，不为每个refresh再复制一份整屏；refresh回控制结果和对应view revision，视图只走视图通道。断连后不在新binding重发输入；原生写入若无法取消，记录可能迟到完成，不起第二个writer／不杀shell“补偿”。
 
+### 4.2 原生输入队列的完成证据
+
+固定psmux的`QueuedPaneWriter.write/flush`返回成功只说明入队；原队列线程才调用实际pipe writer或粘贴注入器。线程在pipe失败后保留inner句柄以免给原shell发送EOF，同时可能跳过后续字节，不能把上层Ok升级为`input_written`。原生Ctrl／Alt等部分路径还会同步调用控制台API而绕过此队列，不能用排空marker统一冒充它们的完成。
+
+候选在**原有pane-writer**中增加同序完成fence：原生操作开始前预留凭据，只有同一writer能结束它；fence到达实际消费位置、此前native写／flush或有序注入／精确后缀回退完成后，才产生`Written`。没有任何queued item时返回`NoQueuedEvidence`，它既不证明未发送，也不证明同步Win32记录成功；后端copy已消费、直接Win32API成功等须由实际dispatcher分别提供证据。凭据不授权Session/Run，不作为Agent接收／执行／完成回执，不得单凭该模块公布`input-receipt-v1`。
+
+每跟踪范围最多32个凭据owner，元数据及Arc／Gate纳入共同capacity池；未完成fence或慢消费者仍持有额度。调用方超时不取消原native调用、不重新发送；writer关闭只把未完成结果标不确定，原操作可能继续完成。首个native错误／关闭原因锁存，后续fence丢失不覆盖；已接管输入失去fence时撤销该跟踪范围的可验证回执服务，不能伪造成功或将guard交给另一writer。实际v2仍须按binding／本地删除代次拒绝晚到结果，完成原输入／release额度与恢复合同。
+
+跟踪按需建立，不在普通pane启动时常驻新tracker；停止最后一个跟踪使用者时，先撤销旧范围，再在原输入FIFO中detach，之后的attach位于旧工作之后。旧guard不能在新范围结束；新范围复用同一inner，不重启shell，不重放。真正native I/O首因由原worker保存，新范围不得将其清空为健康。未完成旧范围仍在共同池计费；这是范围生命周期，不放宽所有binding合计的输入／release／连接准入预算，后者仍须实际dispatcher闭合。无跟踪消费者及遗留工作时须释放tracker，普通旧客户端路径不为未使用的回执增加常驻对象。
+
+本轮只完成原生完成证据层，**不是已实现输入payload的全局有界队列**：旧native mpsc仍有未闭合预算，32个凭据不替代每连接32项／256KiB及release保留额度。部分原生写入失败／Win32直达、原生队列资源耗尽和完整端点恢复仍须接通后单列验证。源码／真实Unix PTY和受控错误证据见[报告](../testing/results/2026-12-04-terminal-native-input-receipts.md)，Windows不得由此视为通过。
+
 ### 4.1 剪贴板与其他副作用
 
 显式yank／鼠标释放复制带origin binding、input/request ID、pane epoch和单调event ID。只投递原发起者一次；客户端在校验、进入有界自身队列后ACK接管，再按既有串行host clipboard写入器执行。同一ID的重复只重复回执，不重复host请求；高水位／有限窗口去重，不保留无限ID集合。ACK只说明事件被接管；`request_sent`也不证明Windows剪贴板接受，不能报全局exactly-once。
@@ -153,6 +165,8 @@ payload边界仍为64 KiB、UTF8、无NUL；无原始OSC8/OSC52穿透、剪贴�
 后端将live parser变化、当前可见行、cursor／mode、copy装饰、metadata分开修订。复制冻结时，live PTY输出不自动将冻结rows判dirty；clock/status等metadata不要求重新扫描全部格。初次／resize／复制页变化仍完整校验对应坐标。不得用不可靠整行宽度猜wrap，不去掉OSC8目标、复制装饰或真实模式换性能。
 
 在后端主循环／parser临界区取得一致、不可变、带revision的视图描述，编码和socket I/O在锁外。一个backend最多一个有界view编码worker；等待期间只保留最新构建请求，不每帧起goroutine/thread。源状态必须在同一一致捕获中确定，不能分别读取行和新光标后拼成从未存在的画面。native输入可能阻塞时复用或设一个固定串行input执行器，原生API不可取消的限制明确记录；不可用每键新线程逃避阻塞。
+
+固定源复核补充：旧psmux已经有每pane的专用writer线程，不能误认所有`write`都阻塞在server主循环。本方案优先复用它们，第6节“native输入执行器≤1”是**新增执行器**上限，不是承诺把既有runtime全部writer收成一个全局线程；当前候选新增0个native执行线程。同步控制台API仍须逐条核对，原有线程／输入队列及OS资源仍纳入完整基线与阶段D计量，不能用这一文义修正降低总资源门槛。
 
 ### 5.2 行delta合同
 

@@ -1,0 +1,16 @@
+{
+  "source_sha256": {
+    "src/pane.rs": "b35401c8fd50bd2767851bf50ec463b52cb87140196eb49d0f1000734bdc47ee",
+    "src/input.rs": "db457f1d87ce041df80bf7df822281d6bebee6d40a26c0129eabae9dbbd08708",
+    "src/reply_flow.rs": "f4fab081bc2669f17fed61fc726e96525995b67bab587e533b5b40bb30b92580",
+    "src/reply_payload.rs": "a50a7c9d7f2ca948f30b3b383eb6f35beff96c41ee056e83b93101e7e50ec930",
+    "src/view_slot.rs": "151581b1aee592b89b8aa3e19bcd28142d6f5050fb50ab96131253561c7b9a58",
+    "src/reply_line.rs": "205de3de5bc234aea4daec181bed05d7362a4b559be0cdfdb900b02524d13a85",
+    "src/transport_memory.rs": "7b75e812d715dd23afc814a2aae6efc0b81fe7f63f89fdadc76cec3c25aff624",
+    "src/delivery_ledger.rs": "c6b7a9862ed08914a376a5638dcb0526edbd2da319659442488456bef68889c8"
+  },
+  "fixture_sha256": "78ae9be24b6112c0fc6e43c6c84ec7d97da5c992fd7955e8214162aff5564670",
+  "pty_fixture_sha256": "9b6a4e24b4612b5e325325fae73dedf456ad4ba92f4482143e25ddbf0a08e0c7",
+  "scope": "exact queue/remainder; controlled Write/injector plus owned Unix shell PTY; no Windows API",
+  "raw_terminal_data": false
+}

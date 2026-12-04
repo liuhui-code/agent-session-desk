@@ -1173,7 +1173,7 @@
 
 - 功能：[FL-008](../COVERAGE.md#fl-008)、[FL-013](../COVERAGE.md#fl-013)
 - 需求：[FR-07](../COVERAGE.md#fr-07)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0045](../../adr/0045-explicit-message-outbox-and-owned-paste.md)
+- 决策：[ADR-0003](../../adr/0003-bounded-resources-and-background-work.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0045](../../adr/0045-explicit-message-outbox-and-owned-paste.md)、[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)
 - 优先级 / 阶段 / 层次：P0 / M3 / integration
 - 类型：recovery、boundary
 - 设计 / 执行：`designed / not_run`
@@ -1190,11 +1190,13 @@
 
 1. 发送有唯一前后标记的正文，在中途关闭写入通道
 2. 恢复连接并查询状态但不执行人工重发
+3. 在原生异步writer层分别注入入队后停滞、部分write/flush失败、原owner关闭及旧凭据跨writer/跟踪范围；保持原shell身份，另一个目标同时取得进展。
 
 #### 预期与不变量
 
 - 不报告完整 input_written/accepted/completed
 - 保留部分写入或 unknown 的可核对证据；不自动重新发送整段造成重复前缀
+- 应用队列接管／发送成功不升级为实际native写入；无queued证据不伪造Win32或Agent接收。关闭、取消及重新绑定不重放，首个native原因不被后续关闭覆盖。
 
 #### 需要的证据
 
@@ -1205,6 +1207,8 @@
 #### 参数变体
 
 - fault_position：`["首字节后", "UTF-8 分块边界", "最后一个正文块前"]`
+
+说明：按发送、原生writer、协议回执和持久化分别记证据；仅受控sink或Unix PTY通过不得将本条完整Host/Windows集成判为通过。既有designed/not_run状态保持。
 
 
 ### TC-SEND-016

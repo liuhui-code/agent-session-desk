@@ -1543,7 +1543,8 @@
       "adrs": [
         "ADR-0003",
         "ADR-0004",
-        "ADR-0045"
+        "ADR-0045",
+        "ADR-0097"
       ],
       "priority": "P0",
       "stage": "M3",
@@ -1569,11 +1570,13 @@
       ],
       "steps": [
         "发送有唯一前后标记的正文，在中途关闭写入通道",
-        "恢复连接并查询状态但不执行人工重发"
+        "恢复连接并查询状态但不执行人工重发",
+        "在原生异步writer层分别注入入队后停滞、部分write/flush失败、原owner关闭及旧凭据跨writer/跟踪范围；保持原shell身份，另一个目标同时取得进展。"
       ],
       "expected": [
         "不报告完整 input_written/accepted/completed",
-        "保留部分写入或 unknown 的可核对证据；不自动重新发送整段造成重复前缀"
+        "保留部分写入或 unknown 的可核对证据；不自动重新发送整段造成重复前缀",
+        "应用队列接管／发送成功不升级为实际native写入；无queued证据不伪造Win32或Agent接收。关闭、取消及重新绑定不重放，首个native原因不被后续关闭覆盖。"
       ],
       "evidence": [
         "产品提交、Windows/终端/后端/fixture 版本与测试参数",
@@ -1589,7 +1592,8 @@
             "最后一个正文块前"
           ]
         }
-      ]
+      ],
+      "notes": "按发送、原生writer、协议回执和持久化分别记证据；仅受控sink或Unix PTY通过不得将本条完整Host/Windows集成判为通过。既有designed/not_run状态保持。"
     },
     {
       "id": "TC-SEND-016",

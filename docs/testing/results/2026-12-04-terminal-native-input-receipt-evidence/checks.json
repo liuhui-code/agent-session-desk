@@ -1,0 +1,114 @@
+{
+  "baseline": "3935343",
+  "scope": "ADR-0097 native writer completion evidence; actual v2 endpoint not implemented/advertised",
+  "go_all": {
+    "test_actions": {
+      "run": 2610,
+      "output": 5342,
+      "pass": 2608,
+      "skip": 2
+    },
+    "failures": [],
+    "test_skips": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ],
+    "packages_without_tests": [
+      "github.com/liuhui-code/agent-session-desk/cmd/asd",
+      "github.com/liuhui-code/agent-session-desk/cmd/asd-launch",
+      "github.com/liuhui-code/agent-session-desk/cmd/asd-pet",
+      "github.com/liuhui-code/agent-session-desk/internal/hotkey"
+    ],
+    "packages_pass": 23,
+    "exit_code": 0
+  },
+  "go_race": {
+    "test_actions": {
+      "run": 2610,
+      "output": 5342,
+      "pass": 2608,
+      "skip": 2
+    },
+    "failures": [],
+    "test_skips": [
+      "TestWindowsLaunchEnvironmentAndScriptBoundary",
+      "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+    ],
+    "packages_without_tests": [
+      "github.com/liuhui-code/agent-session-desk/cmd/asd",
+      "github.com/liuhui-code/agent-session-desk/cmd/asd-launch",
+      "github.com/liuhui-code/agent-session-desk/cmd/asd-pet",
+      "github.com/liuhui-code/agent-session-desk/internal/hotkey"
+    ],
+    "packages_pass": 23,
+    "exit_code": 0
+  },
+  "memory_harness": {
+    "passed": 62,
+    "exit_code": 0
+  },
+  "native_queue_and_owned_unix_pty_harness": {
+    "passed": 34,
+    "exit_code": 0,
+    "windows_executed": false
+  },
+  "view_release_original_gate": {
+    "passed": true,
+    "test_source_unchanged": true,
+    "previous_residual_transport_bytes": 128,
+    "final_unused_tracker_retention_bytes": 0
+  },
+  "go_vet": {
+    "passed": true,
+    "log_bytes": 0
+  },
+  "go_mod_verify": {
+    "passed": true
+  },
+  "native_psmux_build": {
+    "exit_code": 0,
+    "source": "accepted-source-manifest.json"
+  },
+  "windows_psmux_cross_build": {
+    "exit_code": 0,
+    "source": "accepted-source-manifest.json",
+    "windows_executed": false
+  },
+  "windows_go_cross_build": {
+    "exit_code": 0,
+    "windows_executed": false
+  },
+  "source_inputs_unchanged": 814,
+  "source_limits": {
+    "product_max_physical_lines": 500,
+    "owned_rust_modules": 52,
+    "owned_rust_max_lines": 473,
+    "passed": true
+  },
+  "catalog": {
+    "cases": 339,
+    "status": "designed/not_run",
+    "product_tests_executed_by_tool": 0,
+    "refined_case": "TC-SEND-015"
+  },
+  "known_failed_pty_trial": {
+    "forced_owned_test_cleanup": true,
+    "owned_child_and_harness_pid_audit_remaining": 0,
+    "owned_fixture_bytes_removed": 166,
+    "product_or_user_session_killed": false
+  },
+  "not_achieved": [
+    "actual v2 endpoint and runtime binding/epochs",
+    "wire input/control/event schemas and receipts",
+    "direct Win32 API completion evidence",
+    "input payload/release/global admission and full pool accounting",
+    "credit/health/fairness/delta",
+    "native Windows/UI/8h idle/resources/complete runtime bundle and rollback"
+  ],
+  "pushed_or_published": false,
+  "raw_user_terminal_data": false,
+  "documentation": {
+    "relative_links_checked": 972,
+    "missing": 0
+  }
+}

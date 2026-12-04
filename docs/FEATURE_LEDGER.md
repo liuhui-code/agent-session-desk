@@ -777,6 +777,8 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 2026-12-04 FL-007/015/018：ADR-0097 [native checkpoint生成链候选](testing/results/2026-12-04-terminal-native-checkpoint-producer.md)将实际AppState／VT／copy经有界编码及分片送到Go typed decoder，真实原shell、Unicode／OSC8、选区／搜索与500×200语义对照通过；真实接入发现并保留native unset cursor=255，Go／Rust先RED后GREEN。仅显式隔离probe，不是实际PERSISTENT v2／输入／事件／credit已完成；Windows现场、行delta及完整资源／runtime门禁仍开放，不提升发布或339设计目录执行状态。
 
+2026-12-04 FL-007/015/018：[native输入完成凭据](testing/results/2026-12-04-terminal-native-input-receipts.md)在原pane-writer加入有界元数据、同序fence与首因保护，受控阻塞／错误、部分注入及真实Unix PTY验证；修复paste回退flush错误误成功。原无视图零保留检查捕获128B常驻tracker后改为按需attach／有序detach，未削弱门禁。未由v2 dispatcher调用，不把旧write的入队Ok升级为input_written；Windows直达API、完整credit／队列预算／绑定与实际端点仍待完成，发布及设计目录执行状态不提升。
+
 2026-12-04 FL-007/015/018：[typed view候选](testing/results/2026-12-04-terminal-typed-views.md)补Go完整视图schema、原绑定匹配及新旧owner具体容量租约，密集模型从通用报价拒绝到typed解码；独立Rust合成schema经实际信封／分片验证，不等于psmux已实现producer。真实端点、其他消息schema／credit／delta应用及Windows仍未完成，不提升339设计目录执行状态。
 
 2026-12-04 FL-007/015/018：[能力／绑定候选](testing/results/2026-12-04-terminal-capability-binding.md)新增只读AUTH/query／精确fallback、Go/Rust小控制schema及首屏基线状态，三种真实本机旧后端保留原shell／尺寸，native共享几何决定ACK有效尺寸。默认入口／实际v2服务及input/event/credit／Windows仍未完成，339设计执行状态不提升。

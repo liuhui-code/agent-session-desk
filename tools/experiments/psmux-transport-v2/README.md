@@ -154,3 +154,17 @@ native编译与Windows交叉构建均不建立新runtime能力；输入／事件
 `transport_capability.rs`固定feature白名单及完整base；`transport_bind.rs`借用式typed小控制schema沿固定Serde1.0.229／JSON1.0.151，`handshake_probe.rs`只作stdio合成peer。未由prepare注册到psmux，无AUTH服务／PTY或新能力广播；不能把formatter输出当runtime已实现。Go只读probe也未接默认Dial。
 
 独立crate须复制这些源、wire_record/message/json及对应text／tests模块，并按原Cargo.lock的版本校验依赖；本次冻结Cargo.toml／lock和完整命令范围见[报告及证据](../../../docs/testing/results/2026-12-04-terminal-capability-binding.md)。`ASD_V2_HANDSHAKE_BINARY`启用Go真实进程互通；Rust tests含allocator统计，使用`--test-threads=1`。规范沿[绑定合同](../../../docs/TERMINAL_TRANSPORT_BINDING.md)，不是新bundle或Windows验收。
+
+## Native writer完成凭据（未由v2 dispatcher调用）
+
+`delivery_ledger`只证明原pane writer消费位置和native结果。`PaneInputSink.begin_delivery`预留凭据，结束同一串行操作时`finish_delivery`在原队列放fence；零queued item不冒充Win32直达成功。每跟踪范围32项，慢消费者及尚未消费的fence都保留额度；超时不重放或取消native调用。原主循环只可非阻塞读取ticket结果，不能同步等待或每键起任务。
+
+Tracker首次使用才创建；`end_delivery_tracking`仅由最后一个跟踪使用者调用，撤销旧guard并有序detach。后续范围在原FIFO排空后沿同一inner继续，native真实错误不会被清空。旧客户端不为未使用的回执常驻新tracker；原mpsc payload／完整credit预算仍未闭合，不能宣告input-receipt能力。
+
+```sh
+python3 -B tools/experiments/psmux-transport-v2/check_native_delivery.py \
+  --source /isolated/new-source/psmux-alpha.1 \
+  --destination /isolated/new-delivery-check --target-dir /isolated/cargo-target
+```
+
+该测试工具会在Unix创建一个测试自有`/bin/sh -i` PTY，持续排空输出、验证原PID／非export变量和正常退出；另用受控sink／injector驱动实际队列及paste回退函数。不是Windows API／实体终端证据，不操作用户会话。harness registry依赖须逐个匹配固定Cargo.lock，产品依赖不改。初次退出／空间失败、强制清理及最终通过分别保留，见[报告](../../../docs/testing/results/2026-12-04-terminal-native-input-receipts.md)。

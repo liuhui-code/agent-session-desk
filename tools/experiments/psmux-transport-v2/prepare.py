@@ -10,6 +10,8 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "delivery_ledger.rs": "src/delivery_ledger.rs",
+    "delivery_ledger_tests.rs": "src/delivery_ledger_tests.rs",
     "view_slot.rs": "src/view_slot.rs",
     "view_slot_tests.rs": "src/view_slot_tests.rs",
     "frame_json.rs": "src/frame_json.rs",

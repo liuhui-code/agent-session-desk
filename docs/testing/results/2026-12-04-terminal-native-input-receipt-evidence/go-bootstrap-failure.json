@@ -1,0 +1,7 @@
+{
+  "phase": "shell-before-go-execution",
+  "reason": "temporary disk exhaustion prevented env file and output redirection",
+  "product_tests_executed": 0,
+  "subsequent_evidence": "go-accepted-all/race and go-final-vet/mod/windows-build",
+  "raw_private_data": false
+}

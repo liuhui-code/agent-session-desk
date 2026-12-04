@@ -6,6 +6,8 @@
 
 [真实pane生成候选](testing/results/2026-12-04-terminal-native-checkpoint-producer.md)后续通过显式环境开关的隔离one-shot探针连接AppState／native VT／copy、bounded encoder、物理View与Go typed。保留native cursor-shape未设置值255，行／metadata共用8MiB owner，完整长度确认后才写首片；fixture epochs不是runtime身份，不公布基础v2能力或改变默认Dial。
 
+[native输入完成凭据](testing/results/2026-12-04-terminal-native-input-receipts.md)随后接原pane-writer的同序fence，区分入队、实际消费、无queued证据及失败／关闭；按需attach／有序detach，未使用时不常驻新tracker。直接Win32API及backend消费须另有证据，原mpsc payload和完整输入／release额度仍未闭合；尚无实际协议dispatcher或input-receipt能力广播。
+
 ## 完成的层与调用边界
 
 Go [wirev2](../internal/terminal/wirev2/) 和 Rust [wire_record](../tools/experiments/psmux-transport-v2/wire_record.rs)／[wire_message](../tools/experiments/psmux-transport-v2/wire_message.rs) 独立实现相同信封。`ReadRecord`／`read_record` 只接收完整物理记录，`Decoder` 在固定槽内组装完整逻辑消息；未完成消息不发布。codec 本身不授予 pane 输入权限、不处理剪贴板、不推断 Agent 状态。

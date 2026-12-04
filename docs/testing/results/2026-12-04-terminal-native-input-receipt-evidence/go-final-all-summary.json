@@ -1,0 +1,25 @@
+{
+  "test_actions": {
+    "run": 2610,
+    "output": 5343,
+    "pass": 2607,
+    "skip": 2,
+    "fail": 1
+  },
+  "failures": [
+    "TestWriterBackendViewCloseReleasesAdmissionWithoutNewRun",
+    "github.com/liuhui-code/agent-session-desk/internal/terminal"
+  ],
+  "test_skips": [
+    "TestWindowsLaunchEnvironmentAndScriptBoundary",
+    "TestWindowsCommandPATHEXTOrderAndMissingPATH"
+  ],
+  "packages_without_tests": [
+    "github.com/liuhui-code/agent-session-desk/cmd/asd",
+    "github.com/liuhui-code/agent-session-desk/cmd/asd-launch",
+    "github.com/liuhui-code/agent-session-desk/cmd/asd-pet",
+    "github.com/liuhui-code/agent-session-desk/internal/hotkey"
+  ],
+  "packages_pass": 22,
+  "exit_code": 1
+}
