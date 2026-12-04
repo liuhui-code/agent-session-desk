@@ -977,7 +977,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,63 @@
+@@ -3,7 +3,65 @@
  #![allow(dead_code)]
  
  mod types;
@@ -1026,6 +1026,8 @@
 +mod transport_native_scope;
 +mod delivery_ledger;
 +mod native_payload;
++mod native_mouse;
++mod native_mouse_budget;
 +mod native_key;
 +mod native_interrupt;
 +mod native_mode;
@@ -1041,7 +1043,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5470,10 @@
+@@ -5414,6 +5472,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -1054,7 +1056,7 @@
              }
 --- a/src/pane.rs
 +++ b/src/pane.rs
-@@ -47,12 +47,34 @@
+@@ -47,12 +47,35 @@
      /// (the rest of a large paste into a pane being killed or respawned) is
      /// discarded instead of being written to a pane that no longer exists,
      /// the way tmux frees a closing pane's bufferevent with its pending output.
@@ -1063,6 +1065,7 @@
 +    payload_refused: bool,
 +    prepaid: Option<crate::native_payload::Hold>,
 +    paste_prepaid: Option<crate::native_paste_budget::Reservation>,
++    mouse_prepaid: Option<crate::native_mouse_budget::Reservation>,
 +    text_delivery: bool,
 +    key_reporter: Option<crate::delivery_ledger::Reporter>,
 +    delivery: Option<Arc<crate::delivery_ledger::Tracker>>,
@@ -1090,15 +1093,17 @@
      }
  }
  
-@@ -61,9 +83,25 @@
+@@ -61,9 +84,27 @@
          if buf.is_empty() {
              return Ok(0);
          }
 -        self.tx.send(PaneInput::Bytes(buf.to_vec())).map_err(|_| {
 +        let input = if self.delivery.is_some() {
 +            if self.payload_refused { self.refuse_payload(); return Err(std::io::Error::from(std::io::ErrorKind::WouldBlock)); }
-+            if self.text_delivery && self.prepaid.is_none() && self.paste_prepaid.is_none(){self.refuse_payload();return Err(std::io::ErrorKind::WouldBlock.into());}
-+            let paid=if let Some(paste)=&mut self.paste_prepaid {
++            if self.text_delivery && self.prepaid.is_none() && self.paste_prepaid.is_none() && self.mouse_prepaid.is_none(){self.refuse_payload();return Err(std::io::ErrorKind::WouldBlock.into());}
++            let paid=if let Some(mouse)=&mut self.mouse_prepaid {
++                mouse.take().and_then(|hold|crate::native_payload::Tracked::reserved(hold,buf))
++            } else if let Some(paste)=&mut self.paste_prepaid {
 +                paste.take().and_then(|hold|crate::native_payload::Tracked::reserved(hold,buf))
 +            } else {match self.prepaid.take(){
 +                Some(hold)=>crate::native_payload::Tracked::reserved(hold,buf),
@@ -1117,14 +1122,14 @@
          Ok(buf.len())
      }
  
-@@ -73,11 +111,110 @@
+@@ -73,11 +114,129 @@
  }
  
  impl PaneInputSink for QueuedPaneWriter {
 +    fn query_console_mode(&mut self,pid:u32,wake:Arc<dyn crate::delivery_ledger::CompletionWake>)->Result<crate::native_mode::Ticket,crate::delivery_ledger::Refusal>{
 +        use crate::delivery_ledger::Refusal;
 +        if self.identity.is_none(){return Err(Refusal::Unavailable);}
-+        if self.text_delivery || self.prepaid.is_some() || self.paste_prepaid.is_some(){return Err(Refusal::Resource);}
++        if self.text_delivery || self.prepaid.is_some() || (self.paste_prepaid.is_some() || self.mouse_prepaid.is_some()){return Err(Refusal::Resource);}
 +        let (ticket,job)=crate::native_mode::request(&self.closed,pid,wake)?;
 +        self.tx.send(PaneInput::ModeQuery(job)).map_err(|_|Refusal::Closed)?;
 +        Ok(ticket)
@@ -1153,21 +1158,40 @@
 +        })?;
 +        if let Some(delivery)=&self.delivery {delivery.queued();}Ok(())
 +    }
++    fn queue_native_mouse(&mut self,job:crate::native_mouse::Job)->Result<(),crate::native_key::Admission>{
++        use crate::native_key::Admission;
++        if self.mouse_prepaid.is_none() {return Err(if self.text_delivery {self.refuse_payload();Admission::Refused} else {Admission::Unsupported});}
++        if self.payload_refused || job.pid==0 {self.refuse_payload();return Err(Admission::Refused);}
++        let hold=self.mouse_prepaid.as_mut().and_then(|p|p.take());
++        let (Some(hold),Some(receipt))=(hold,self.key_reporter.clone()) else {self.refuse_payload();return Err(Admission::Refused);};
++        let payload=crate::native_payload::Tracked::reserved_value(hold,crate::native_mouse::Queued{job,receipt},128).map_err(|_|{self.refuse_payload();Admission::Refused})?;
++        self.tx.send(PaneInput::NativeMouse(payload)).map_err(|_|{
++            crate::input_observation::record(crate::input_observation::Phase::Enqueue,std::io::ErrorKind::BrokenPipe);Admission::Refused
++        })?;
++        if let Some(delivery)=&self.delivery {delivery.queued();}Ok(())
++    }
++    fn begin_mouse_delivery(&mut self)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
++        if self.prepaid.is_some() || self.paste_prepaid.is_some() || self.mouse_prepaid.is_some() || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
++        let metadata=std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>().max(std::mem::size_of::<crate::native_payload::Tracked<crate::native_mouse::Queued>>());
++        let paid=crate::native_mouse_budget::Reservation::new(&self.closed,metadata).ok_or(crate::delivery_ledger::Refusal::Resource)?;
++        let start=self.begin_delivery()?;
++        self.key_reporter=Some(start.reporter());self.mouse_prepaid=Some(paid);self.text_delivery=true;Ok(start)
++    }
 +    fn begin_paste_delivery(&mut self,bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
-+        if self.prepaid.is_some() || self.paste_prepaid.is_some() || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
++        if self.prepaid.is_some() || (self.paste_prepaid.is_some() || self.mouse_prepaid.is_some()) || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
 +        let metadata=std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>().max(std::mem::size_of::<crate::native_payload::Tracked<InjectPaste>>());
 +        let paid=crate::native_paste_budget::Reservation::new(&self.closed,bytes,metadata).ok_or(crate::delivery_ledger::Refusal::Resource)?;
 +        let start=self.begin_delivery()?;
 +        self.paste_prepaid=Some(paid);self.text_delivery=true;Ok(start)
 +    }
 +    fn begin_text_delivery(&mut self,bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
-+        if bytes>crate::native_payload::MAX_CHUNK || self.prepaid.is_some() || self.paste_prepaid.is_some() || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
++        if bytes>crate::native_payload::MAX_CHUNK || self.prepaid.is_some() || (self.paste_prepaid.is_some() || self.mouse_prepaid.is_some()) || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
 +        let hold=crate::native_payload::Hold::new(&self.closed,bytes,std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>().max(std::mem::size_of::<crate::native_payload::Tracked<crate::native_key::Queued>>().max(std::mem::size_of::<crate::native_payload::Tracked<crate::native_interrupt::Queued>>()))).ok_or(crate::delivery_ledger::Refusal::Resource)?;
 +        let start=self.begin_delivery()?;
 +        self.key_reporter=Some(start.reporter());self.prepaid=Some(hold);self.text_delivery=true;Ok(start)
 +    }
 +    fn finish_text_delivery(&mut self,start:crate::delivery_ledger::Start)->Result<crate::delivery_ledger::Ticket,crate::delivery_ledger::Refusal>{
-+        self.prepaid=None;self.paste_prepaid=None;self.key_reporter=None;self.text_delivery=false;self.finish_delivery(start)
++        self.prepaid=None;self.paste_prepaid=None;self.mouse_prepaid=None;self.key_reporter=None;self.text_delivery=false;self.finish_delivery(start)
 +    }
 +
 +    fn transport_event_source(&mut self,scope:crate::transport_scope::Scope,allowed:bool)->Result<Arc<crate::event_source::Source>,crate::wire_record::Error> {
@@ -1231,13 +1255,14 @@
      }
  }
  
-@@ -85,6 +222,14 @@
+@@ -85,6 +244,15 @@
  /// thing that delivers input to the pane child, so whatever reaches the child
  /// reaches it in the order the server queued it, whichever channel carries it.
  pub(crate) enum PaneInput {
 +    ModeQuery(Box<crate::native_mode::Job>),
 +    Interrupt(Box<crate::native_payload::Tracked<crate::native_interrupt::Queued>>),
 +    NativeKey(Box<crate::native_payload::Tracked<crate::native_key::Queued>>),
++    NativeMouse(Box<crate::native_payload::Tracked<crate::native_mouse::Queued>>),
 +    TrackedBytes(Box<crate::native_payload::Tracked<Vec<u8>>>),
 +    TrackedPaste(Box<crate::native_payload::Tracked<InjectPaste>>),
 +    AttachDelivery(Arc<crate::delivery_ledger::Tracker>),
@@ -1246,10 +1271,12 @@
      /// Bytes for the ConPTY input pipe.
      Bytes(Vec<u8>),
      /// A bracketed paste to deliver as console `KEY_EVENT` records
-@@ -116,6 +261,36 @@
+@@ -116,6 +284,38 @@
  /// the paste in order with its bytes (a test stand in) hands the job back and
  /// the caller writes the paste to the pipe instead.
  pub trait PaneInputSink: std::io::Write + Send {
++    fn begin_mouse_delivery(&mut self)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
++    fn queue_native_mouse(&mut self,_job:crate::native_mouse::Job)->Result<(),crate::native_key::Admission>{Err(crate::native_key::Admission::Unsupported)}
 +    fn query_console_mode(&mut self,_pid:u32,_wake:Arc<dyn crate::delivery_ledger::CompletionWake>)->Result<crate::native_mode::Ticket,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
 +    fn queue_interrupt(&mut self,_pid:u32)->Result<(),crate::native_key::Admission>{Err(crate::native_key::Admission::Unsupported)}
 +    fn queue_native_key(&mut self,_job:crate::native_key::Job)->Result<(),crate::native_key::Admission>{Err(crate::native_key::Admission::Unsupported)}
@@ -1283,7 +1310,7 @@
      /// Queue `job` behind everything already written.  Returns it when this
      /// writer cannot carry it (or its thread is gone).
      fn queue_inject_paste(&mut self, job: InjectPaste) -> Result<(), InjectPaste> {
-@@ -266,6 +441,19 @@
+@@ -266,6 +466,25 @@
  }
  
  /// The real injector: the pane child's console, through `WriteConsoleInputW`.
@@ -1292,6 +1319,12 @@
 +}
 +fn console_interrupt_router(pid:u32)->crate::native_interrupt::Attempt {
 +    crate::platform::mouse_inject::observe_ctrl_c(pid)
++}
++fn console_mouse_injector(job:&crate::native_mouse::Job)->crate::native_mouse::Attempt {
++    match &job.input {
++        crate::native_mouse::Input::Record{col,row,buttons,flags}=>crate::platform::mouse_inject::observe_mouse_event(job.pid,*col,*row,*buttons,*flags,false),
++        crate::native_mouse::Input::Sequence{..}=>crate::platform::mouse_inject::observe_vt_sequence(job.pid,job.sequence_bytes().unwrap()),
++    }
 +}
 +fn console_key_injector(job:&crate::native_key::Job)->crate::native_key::Attempt {
 +    match job.key {
@@ -1303,7 +1336,7 @@
  fn console_paste_injector() -> PasteInjector {
      Arc::new(|pid, text, abort| crate::platform::mouse_inject::inject_paste(pid, text, abort))
  }
-@@ -300,16 +488,42 @@
+@@ -300,16 +519,52 @@
  /// HERE, in place, for exactly the part the console did not take, so the
  /// fallback keeps the same position in the queue and nothing is duplicated.
  pub(crate) fn spawn_pane_write_queue_with(
@@ -1328,11 +1361,21 @@
 +    spawn_pane_write_queue_with_mode(inner,injector,console,interrupt,console_mode_query)
 +}
 +pub(crate) fn spawn_pane_write_queue_with_mode(
++    inner: Box<dyn std::io::Write + Send>,
++    injector: PasteInjector,
++    console:impl Fn(&crate::native_key::Job)->crate::native_key::Attempt+Send+'static,
++    interrupt:impl Fn(u32)->crate::native_interrupt::Attempt+Send+'static,
++    query:impl Fn(u32)->Option<u32>+Send+'static,
++) -> Box<dyn PaneInputSink> {
++    spawn_pane_write_queue_with_mouse(inner,injector,console,interrupt,query,console_mouse_injector)
++}
++pub(crate) fn spawn_pane_write_queue_with_mouse(
      mut inner: Box<dyn std::io::Write + Send>,
      injector: PasteInjector,
 +    console:impl Fn(&crate::native_key::Job)->crate::native_key::Attempt+Send+'static,
 +    interrupt:impl Fn(u32)->crate::native_interrupt::Attempt+Send+'static,
 +    query:impl Fn(u32)->Option<u32>+Send+'static,
++    mouse:impl Fn(&crate::native_mouse::Job)->crate::native_mouse::Attempt+Send+'static,
  ) -> Box<dyn PaneInputSink> {
      let (tx, rx) = std::sync::mpsc::channel::<PaneInput>();
 -    let closed = Arc::new(AtomicBool::new(false));
@@ -1347,17 +1390,18 @@
              // An item taken while coalescing that is not bytes: it is next.
              let mut next: Option<PaneInput> = None;
              loop {
-@@ -320,7 +534,55 @@
+@@ -319,8 +574,64 @@
+                         Ok(item) => item,
                          Err(_) => break,
                      },
-                 };
++                };
 +                // Keep capacity through the native call, including after an
 +                // input scope/receiver is closed. Data drops before the hold.
 +                let (item, mut payload_hold) = match item {
 +                    PaneInput::TrackedBytes(payload) => { let (bytes, hold) = payload.into_parts(); (PaneInput::Bytes(bytes), Some(hold)) }
 +                    PaneInput::TrackedPaste(payload) => { let (job, hold) = payload.into_parts(); (PaneInput::InjectPaste(job), Some(hold)) }
 +                    other => (other, None),
-+                };
+                 };
                  match item {
 +                    PaneInput::ModeQuery(job) => {
 +                        if broken {job.unavailable();} else {job.run(&query);}
@@ -1373,6 +1417,14 @@
 +                        if closed_rx.load(Ordering::Acquire) {continue;}
 +                        if let Err(e)=inner.write_all(b"\x03").and_then(|_|inner.flush()) {
 +                            closed_rx.fail_native(delivery_rx.as_ref(),crate::delivery_ledger::Stage::PipeWrite,e.kind());broken=true;
++                        }
++                    }
++                    PaneInput::NativeMouse(payload) => {
++                        let (queued,_hold)=payload.into_parts();
++                        if closed_rx.load(Ordering::Acquire) {continue;}
++                        if broken {queued.receipt.fail(crate::delivery_ledger::Stage::PipeWrite,std::io::ErrorKind::BrokenPipe);continue;}
++                        if !mouse(&queued.job).complete(queued.job.expected()) {
++                            queued.receipt.fail(crate::delivery_ledger::Stage::ConsoleWrite,std::io::ErrorKind::Other);
 +                        }
 +                    }
 +                    PaneInput::NativeKey(payload) => {
@@ -1403,7 +1455,7 @@
                      PaneInput::Bytes(mut buf) => {
                          // Coalesce whatever else is already queued into one
                          // write, up to a cap: a large paste is queued in
-@@ -330,7 +592,12 @@
+@@ -330,7 +641,12 @@
                          // to inject, which must follow these bytes.
                          while buf.len() < WRITE_COALESCE_MAX {
                              match rx.try_recv() {
@@ -1417,7 +1469,7 @@
                                  Ok(other) => { next = Some(other); break; }
                                  Err(_) => break,
                              }
-@@ -338,11 +605,14 @@
+@@ -338,11 +654,14 @@
                          if broken || closed_rx.load(Ordering::Acquire) {
                              continue;
                          }
@@ -1434,7 +1486,7 @@
                          crate::pty_trace::mark("w", 0, &buf);
                      }
                      PaneInput::InjectPaste(job) => {
-@@ -371,13 +641,14 @@
+@@ -371,13 +690,14 @@
                              continue;
                          }
                          if !crate::input::write_paste_remainder(&mut *inner, &job.text, r.consumed, job.normalize) {
@@ -1446,11 +1498,11 @@
              }
          });
 -    Box::new(QueuedPaneWriter { tx, closed })
-+    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, prepaid: None, paste_prepaid: None, text_delivery: false, key_reporter: None, delivery, identity: None, event_source: None })
++    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, prepaid: None, paste_prepaid: None, mouse_prepaid: None, text_delivery: false, key_reporter: None, delivery, identity: None, event_source: None })
  }
  
  /// Cached resolved shell path to avoid repeated `which::which()` PATH scans.
-@@ -4443,7 +4714,7 @@
+@@ -4443,7 +4763,7 @@
                      st.synchronized_output = sync_gate.is_open();
                      decrqm_state = Some(st);
                  }
@@ -1459,7 +1511,7 @@
                      bell_pending.store(true, Ordering::Release);
                  }
                  // Issue #685: mirror the low sixteen OSC 4 entries out for the
-@@ -4570,7 +4841,7 @@
+@@ -4570,7 +4890,7 @@
      fn bell_after(data: &[u8]) -> bool {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(data);
@@ -1468,7 +1520,7 @@
      }
  
      /// Helper: process two chunks sequentially (simulates cross-chunk reads),
-@@ -4579,9 +4850,9 @@
+@@ -4579,9 +4899,9 @@
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(chunk1);
          // Consume any bell from chunk1 so we only test chunk2
@@ -1480,7 +1532,7 @@
      }
  
      #[test]
-@@ -4637,9 +4908,9 @@
+@@ -4637,9 +4957,9 @@
      fn take_clears_flag() {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x07");
@@ -1492,7 +1544,7 @@
      }
  
      #[test]
-@@ -4650,9 +4921,9 @@
+@@ -4650,9 +4970,9 @@
          // correctly (unlike the old stateless scan_standalone_bel).
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x1b]0;title");
@@ -1506,7 +1558,105 @@
      #[test]
 --- a/src/platform.rs
 +++ b/src/platform.rs
-@@ -2174,6 +2174,7 @@
+@@ -1588,20 +1588,23 @@
+     /// `reattach`: if true, re-attaches to original console after injection
+     /// (needed for app/standalone mode where crossterm uses the console).
+     /// Server mode should pass false to avoid conhost cycling.
+-    pub fn send_mouse_event(
++    pub fn send_mouse_event(child_pid: u32,col: i16,row: i16,button_state: u32,event_flags: u32,reattach: bool)->bool { observe_mouse_event_impl(child_pid,col,row,button_state,event_flags,reattach,false).legacy() }
++    pub fn observe_mouse_event(child_pid: u32,col: i16,row: i16,button_state: u32,event_flags: u32,reattach: bool)->crate::native_mouse::Attempt { observe_mouse_event_impl(child_pid,col,row,button_state,event_flags,reattach,true) }
++    fn observe_mouse_event_impl(
+         child_pid: u32,
+         col: i16,
+         row: i16,
+         button_state: u32,
+         event_flags: u32,
+         reattach: bool,
+-    ) -> bool {
++        ordered: bool,
++    ) -> crate::native_mouse::Attempt {
+         // Throttle drag events to ~60fps to avoid excessive console attach/detach cycling
+-        if event_flags & MOUSE_MOVED != 0 {
++        if !ordered && event_flags & MOUSE_MOVED != 0 {
+             if let Ok(mut guard) = LAST_DRAG_INJECT.lock() {
+                 if let Some(t) = *guard {
+                     if t.elapsed() < DRAG_THROTTLE {
+-                        return false;
++                        return crate::native_mouse::Attempt::not_called();
+                     }
+                 }
+                 *guard = Some(Instant::now());
+@@ -1616,7 +1619,7 @@
+             // Detach from the current console and attach to the child's.
+             if !free_and_attach(child_pid, "send_mouse_event") {
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return crate::native_mouse::Attempt::not_called();
+             }
+ 
+             // Open the console input buffer
+@@ -1639,7 +1642,7 @@
+                 debug_log(&format!("send_mouse_event: CreateFileW(CONIN$) FAILED err={}", err));
+                 FreeConsole();
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return crate::native_mouse::Attempt::not_called();
+             }
+ 
+             // Temporarily ensure ENABLE_MOUSE_INPUT is set on the console so
+@@ -1692,7 +1695,7 @@
+                 reattach_parent_console();
+             }
+ 
+-            result != 0
++            crate::native_mouse::Attempt {called:true,success:result!=0,records:written}
+         }
+     }
+ 
+@@ -1781,13 +1784,14 @@
+     /// This is more reliable than writing to the PTY master pipe because
+     /// ConPTY's input engine may not correctly handle SGR mouse sequences
+     /// written to hInput.
+-    pub fn send_vt_sequence(child_pid: u32, sequence: &[u8]) -> bool {
++    pub fn send_vt_sequence(child_pid:u32,sequence:&[u8])->bool {observe_vt_sequence(child_pid,sequence).legacy()}
++    pub fn observe_vt_sequence(child_pid: u32, sequence: &[u8]) -> crate::native_mouse::Attempt {
+         let _console_guard = portable_pty::console_state_lock();
+         unsafe {
+             let had_console = GetConsoleWindow() != 0;
+             if !free_and_attach(child_pid, "send_vt_sequence") {
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return crate::native_mouse::Attempt::not_called();
+             }
+ 
+             let conin: [u16; 7] = [
+@@ -1807,7 +1811,7 @@
+             if handle == INVALID_HANDLE || handle == 0 {
+                 FreeConsole();
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return crate::native_mouse::Attempt::not_called();
+             }
+ 
+             // Save original console mode, temporarily set VTI for injection,
+@@ -1876,6 +1880,7 @@
+                 event: KEY_EVENT_RECORD,
+             }
+ 
++            const _: () = assert!(std::mem::size_of::<KEY_INPUT_RECORD>()*crate::native_mouse::MAX_SEQUENCE <= crate::native_mouse_budget::WORKSPACE);
+             // Build the array of input records
+             let mut records: Vec<KEY_INPUT_RECORD> = Vec::with_capacity(sequence.len());
+             for &byte in sequence {
+@@ -1914,7 +1919,7 @@
+                 reattach_parent_console();
+             }
+ 
+-            result != 0
++            crate::native_mouse::Attempt {called:true,success:result!=0,records:written}
+         }
+     }
+ 
+@@ -2174,6 +2179,7 @@
              _padding: u16,
              event: KEY_EVENT_RECORD,
          }
@@ -1514,7 +1664,7 @@
          let mut records: Vec<KEY_INPUT_RECORD> = Vec::with_capacity(crate::pane::INJECT_CHUNK);
          let mut last_err = 0u32;
          let r = crate::pane::drive_paste_inject(text, abort, crate::pane::INJECT_PAUSE, |units| {
-@@ -2285,6 +2286,14 @@
+@@ -2285,6 +2291,14 @@
      /// this function; the skip behavior is correct regardless of that ordering.)
      /// See `process_info::foreground_is_shell`.
      pub fn send_ctrl_c_event(child_pid: u32, reattach: bool) -> bool {
@@ -1529,7 +1679,7 @@
          const CTRL_C_EVENT: u32 = 0;
          const ENABLE_PROCESSED_INPUT: u32 = 0x0001;
  
-@@ -2348,7 +2357,7 @@
+@@ -2348,7 +2362,7 @@
          // an input record instead; the bridge's relay reads it once attached.
          // No restore: the shell re-arms its own mode at the next prompt, and
          // the bridge sets its own mode when it takes the console.
@@ -1538,7 +1688,7 @@
              const ENABLE_PROCESSED_INPUT: u32 = 0x0001;
              #[link(name = "kernel32")]
              extern "system" {
-@@ -2356,12 +2365,13 @@
+@@ -2356,12 +2370,13 @@
                  fn SetConsoleMode(h: *mut c_void, mode: u32) -> i32;
                  fn GetConsoleProcessList(list: *mut u32, count: u32) -> u32;
              }
@@ -1553,7 +1703,7 @@
                  }
                  // A plain native app on the console (ping under Git Bash) is
                  // the legitimate recipient of conhost's Ctrl+C conversion —
-@@ -2370,9 +2380,9 @@
+@@ -2370,9 +2385,9 @@
                  let n = GetConsoleProcessList(pids.as_mut_ptr(), 64) as usize;
                  if n > 0 && crate::platform::process_info::console_has_plain_native_app(&pids[..n.min(64)]) {
                      log("plain native app on pane console: keep PROCESSED_INPUT so its interrupt still fires");
@@ -1565,7 +1715,7 @@
                  }
                  let conin: [u16; 7] = [
                      'C' as u16, 'O' as u16, 'N' as u16,
-@@ -2389,23 +2399,25 @@
+@@ -2389,23 +2404,25 @@
                  );
                  if handle != INVALID_HANDLE && handle != 0 {
                      let mut mode: u32 = 0;
@@ -1598,7 +1748,7 @@
          }
  
          // Issue #579, third guard: a bridge ANYWHERE in the pane's process
-@@ -2420,8 +2432,8 @@
+@@ -2420,8 +2437,8 @@
          // redundant for it and fatal to it.
          if crate::platform::process_info::has_vt_bridge_descendant(child_pid) {
              log(&format!("vt-bridge descendant under pid={}: deliver raw 0x03 only, skip CTRL_C_EVENT", child_pid));
@@ -1609,7 +1759,7 @@
          }
  
          // Issue #579, boot-window guard (the reproduced kill): while the WSL
-@@ -2462,8 +2474,8 @@
+@@ -2462,8 +2479,8 @@
                  )
              {
                  log(&format!("childless foreground fallback with a just-started system bridge (pid={} bridge={} age={}ms): deliver raw 0x03 only, skip CTRL_C_EVENT", child_pid, bridge_pid, age.as_millis()));
@@ -1620,7 +1770,7 @@
              }
              log(&format!("childless foreground fallback, no bridge started within {}s: CTRL_C_EVENT broadcast allowed (pid={})", crate::platform::process_info::BRIDGE_BOOT_WINDOW.as_secs(), child_pid));
          }
-@@ -2476,7 +2488,7 @@
+@@ -2476,7 +2493,7 @@
  
              if !free_and_attach(child_pid, "ctrl_c") {
                  if had_console { reattach_parent_console(); }
@@ -1629,7 +1779,7 @@
              }
  
              // Issue #579: GenerateConsoleCtrlEvent(_, 0) broadcasts to EVERY
-@@ -2530,18 +2542,18 @@
+@@ -2530,18 +2547,18 @@
                      );
                      if h != INVALID_HANDLE && h != 0 {
                          let mut mode: u32 = 0;
@@ -1655,7 +1805,7 @@
              }
  
              // Issue #638: the broadcast must be able to REACH the process that
-@@ -2579,9 +2591,9 @@
+@@ -2579,9 +2596,9 @@
                      "foreground leaf pid={:?} is not on the pane console (root={}): a non-shell app hosts its own terminal, deliver raw 0x03 only, skip CTRL_C_EVENT broadcast",
                      fg_leaf_pid, child_pid
                  ));
@@ -1667,7 +1817,7 @@
              }
  
              // Open the console input buffer to check / fix ENABLE_PROCESSED_INPUT
-@@ -2629,9 +2641,9 @@
+@@ -2629,9 +2646,9 @@
                              // ignore-handler yet, so there is nothing to restore.)
                              log(&format!("raw-mode non-shell foreground pid={}: deliver raw 0x03, skip CTRL_C_EVENT", child_pid));
                              CloseHandle(handle);
@@ -1679,7 +1829,7 @@
                          }
                          // Raw-mode shell prompt (e.g. PSReadLine).  Flip
                          // PROCESSED_INPUT on *only* for the duration of the
-@@ -2639,23 +2651,27 @@
+@@ -2639,23 +2656,27 @@
                          // NEXT Ctrl+C is still delivered to the shell as a key
                          // event.  Keep the handle open until the restore.
                          log(&format!("re-enabling ENABLE_PROCESSED_INPUT (temporary) for pid={}", child_pid));
@@ -1711,7 +1861,7 @@
              let err = GetLastError();
  
              log(&format!("GenerateConsoleCtrlEvent => ok={} err={}", ok, err));
-@@ -2673,7 +2689,7 @@
+@@ -2673,7 +2694,7 @@
              // Leaving it cooked makes every Ctrl+C after the first a silent
              // no-op at a bare prompt.
              if let Some((h, orig)) = restore_mode {
@@ -1720,7 +1870,7 @@
                  CloseHandle(h);
              }
  
-@@ -2681,16 +2697,18 @@
+@@ -2681,16 +2702,18 @@
              // If we restore the default handler while still attached, the async
              // handler thread might terminate psmux.  Detaching first ensures the
              // event only targets processes that remain on the console.
@@ -1743,7 +1893,7 @@
          }
      }
  
-@@ -2832,12 +2850,18 @@
+@@ -2832,12 +2855,18 @@
      /// `u_char` = the plain char; for Ctrl+Alt: `u_char` = control character.
      /// Sends both key-down and key-up events for proper event pairing.
      pub fn send_modified_key_event(child_pid: u32, ch: char, ctrl: bool, alt: bool, shift: bool) -> bool {
@@ -1763,7 +1913,7 @@
              }
  
              let conin: [u16; 7] = [
-@@ -2858,7 +2882,7 @@
+@@ -2858,7 +2887,7 @@
                  debug_log(&format!("send_modified_key_event: CreateFileW(CONIN$) FAILED"));
                  FreeConsole();
                  if had_console { reattach_parent_console(); }
@@ -1772,7 +1922,7 @@
              }
  
              const KEY_EVENT: u16 = 0x0001;
-@@ -2928,16 +2952,14 @@
+@@ -2928,16 +2957,14 @@
                  },
              ];
  
@@ -1796,7 +1946,7 @@
  
              CloseHandle(handle);
              FreeConsole();
-@@ -2945,7 +2967,7 @@
+@@ -2945,7 +2972,7 @@
                  reattach_parent_console();
              }
  
@@ -1805,7 +1955,7 @@
          }
      }
  
-@@ -2961,12 +2983,18 @@
+@@ -2961,12 +2988,18 @@
      /// KEY_EVENT_RECORD with the correct modifier flags, so PSReadLine and
      /// other console-API-based readers see the true Shift/Ctrl/Alt+Enter.
      pub fn send_modified_enter_event(child_pid: u32, ctrl: bool, alt: bool, shift: bool) -> bool {
@@ -1825,7 +1975,7 @@
              }
  
              let conin: [u16; 7] = [
-@@ -2987,7 +3015,7 @@
+@@ -2987,7 +3020,7 @@
                  debug_log(&format!("send_modified_enter_event: CreateFileW(CONIN$) FAILED"));
                  FreeConsole();
                  if had_console { reattach_parent_console(); }
@@ -1834,7 +1984,7 @@
              }
  
              const KEY_EVENT: u16 = 0x0001;
-@@ -3062,16 +3090,14 @@
+@@ -3062,16 +3095,14 @@
                  },
              ];
  
@@ -1858,7 +2008,7 @@
  
              CloseHandle(handle);
              FreeConsole();
-@@ -3079,7 +3105,7 @@
+@@ -3079,7 +3110,7 @@
                  reattach_parent_console();
              }
  
@@ -1867,7 +2017,13 @@
          }
      }
  }
-@@ -3100,6 +3126,7 @@
+@@ -3097,9 +3128,13 @@
+     pub fn get_child_pid(_child: &dyn portable_pty::Child) -> Option<u32> { None }
+     pub fn send_mouse_event(_pid: u32, _col: i16, _row: i16, _btn: u32, _flags: u32, _reattach: bool) -> bool { false }
+     pub fn send_vt_sequence(_pid: u32, _sequence: &[u8]) -> bool { false }
++    pub fn observe_mouse_event(_pid:u32,_col:i16,_row:i16,_buttons:u32,_flags:u32,_reattach:bool)->crate::native_mouse::Attempt {crate::native_mouse::Attempt::not_called()}
++    pub fn observe_vt_sequence(_pid:u32,_sequence:&[u8])->crate::native_mouse::Attempt {crate::native_mouse::Attempt::not_called()}
++
      pub fn query_vti_enabled(_pid: u32) -> Option<bool> { None }
      pub fn ensure_vti_enabled(_pid: u32) -> bool { false }
      pub fn send_ctrl_c_event(_pid: u32, _reattach: bool) -> bool { false }
@@ -1875,7 +2031,7 @@
      pub fn send_ctrl_break_event(_pid: u32, _reattach: bool) -> bool { false }
      pub fn query_mouse_input_enabled(_pid: u32) -> Option<bool> { None }
      pub fn query_console_input_mode(_pid: u32) -> Option<u32> { None }
-@@ -3110,6 +3137,9 @@
+@@ -3110,6 +3145,9 @@
      pub fn send_vt_reply(_pid: u32, _text: &str) -> bool { false }
      pub fn log_lost_reply(_pid: Option<u32>, _kind: &str, _len: usize) {}
      pub fn send_modified_key_event(_pid: u32, _ch: char, _ctrl: bool, _alt: bool, _shift: bool) -> bool { false }
@@ -3370,7 +3526,19 @@
  /// Per-client directive channels (queued, not overwritten like frame slots).
 --- a/src/window_ops.rs
 +++ b/src/window_ops.rs
-@@ -538,6 +538,7 @@
+@@ -156,7 +156,10 @@
+         pane.child_pid = mouse_inject::get_child_pid(&*pane.child);
+     }
+     if let Some(pid) = pane.child_pid {
+-        mouse_inject::send_mouse_event(pid, col, row, button_state, event_flags, false)
++        match crate::native_mouse::Job::record(pid,col,row,button_state,event_flags) {
++            Some(job)=>crate::native_mouse::dispatch(&mut *pane.writer,job,||mouse_inject::send_mouse_event(pid,col,row,button_state,event_flags,false)),
++            None=>false,
++        }
+     } else {
+         false
+     }
+@@ -538,6 +541,7 @@
  /// One probe answers both mouse questions below, and the AttachConsole /
  /// CreateFileW dance behind it is expensive enough to be worth sharing.
  fn console_input_mode(pane: &mut Pane) -> Option<u32> {
@@ -3378,7 +3546,19 @@
      if let Some((ts, cached)) = pane.mouse_input_cache {
          if ts.elapsed().as_secs() < 2 {
              return cached;
-@@ -3600,7 +3601,9 @@
+@@ -828,7 +832,10 @@
+         pane.child_pid = mouse_inject::get_child_pid(&*pane.child);
+     }
+     if let Some(pid) = pane.child_pid {
+-        let ok = mouse_inject::send_vt_sequence(pid, sgr_seq.as_bytes());
++        let ok = match crate::native_mouse::Job::sequence(pid,sgr_seq.as_bytes()) {
++            Some(job)=>crate::native_mouse::dispatch(&mut *pane.writer,job,||mouse_inject::send_vt_sequence(pid,sgr_seq.as_bytes())),
++            None=>mouse_inject::send_vt_sequence(pid,sgr_seq.as_bytes()),
++        };
+         mouse_log(&format!("  -> Console VT inject result: {}", ok));
+         ok
+     } else {
+@@ -3600,7 +3607,9 @@
      if let Some(p) = active_pane_mut(&mut win.root, &win.active_path) {
          p.leave_copy_snapshot();
          if let Ok(mut parser) = p.term.lock() {

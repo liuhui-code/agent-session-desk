@@ -164,3 +164,10 @@ Main把Preparing Box发回后须显式通知，query先完成时不能依赖那�
 
 
 初始化进展另留一格：UI连接缓冲64项在成功Open时可能还须排一条resize，原64格channel在consumer暂停时会拒绝最后一项。固定channel为64普通＋1进展，新普通输入仍最多64项；原鼠标队列63项＋释放规则不变。该格只解决已经接管batch与初始化进展的资源同时存在，不增加每条文本／native信用／帧上限，也不代表全部UI完成metadata／工作集已闭合；暂停consumer与普通输入不能借格的回归另列。
+
+
+## 程序鼠标的原生前置候选
+
+原pane-writer新增有限mouse作业及整次双路预付，原Win32 helper的BOOL／actual written分别观察；legacy解释保持。有序入口保留已接管移动，不用原全局16ms节流伪造完成；失败／部分结果不换路重发。详见[ADR-0097第4.19节](adr/0097-bounded-terminal-transport-and-independent-health.md#419-原生鼠标调用先取得同序完成证据)与[证据范围](testing/results/2026-12-05-terminal-native-mouse-delivery.md)。
+
+没有新增wire mouse能力；本机队列／惰性API替身不等于Windows实际记录、完整button／modifier、同binding手势、release保留、模式准备、copy释放／yank或UI已完成。默认v2入口继续关闭，不能回退legacy补发同一次失败操作。

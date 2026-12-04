@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备、Main交接、排空观察、UI回执屏障及有序viewport／copy-state候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备、Main交接、排空观察、UI回执屏障及有序viewport／copy-state及原生mouse作业候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -123,7 +123,7 @@ flowchart LR
 
 ### 2.6 交付裁决与当前实现差额
 
-当前核对基线为`7073ee7`及第4.18节本地复制状态候选；第4.16节的UI回执屏障已提交，但完整v2产品尚未交付。
+当前核对基线为`412123a`及第4.19节本地原生mouse候选；第4.18节有限copy-state与既有UI回执屏障已提交，但完整v2产品尚未交付。
 
 **方案已定案，产品交付尚未完成。** 第3～8节为同一方案的约束，不因某个候选能运行而缩减为只读查看器、仅程序OSC52或仅缩小画面。下表只归并已提交证据，未新增运行结论；旧段落中的“当时未接通”保留为历史实施边界，以本表和所链报告辨认当前差额。
 
@@ -131,7 +131,7 @@ flowchart LR
 | --- | --- | --- |
 | 生成与预算 | [A1及信封](../testing/results/2026-12-03-terminal-transport-implementation.md)、[共享保留](../testing/results/2026-12-04-terminal-shared-memory.md)、[typed生成](../testing/results/2026-12-04-terminal-native-checkpoint-producer.md) | 全部队列／metadata／临时对象计费；正常和压力下实际堆／RSS与OS资源，不能只检查租约归零 |
 | 绑定、控制与期限 | [实际服务](../testing/results/2026-12-04-terminal-stateful-binding-service.md)、[Go监督](../testing/results/2026-12-04-terminal-client-dispatcher.md)、[后端监督](../testing/results/2026-12-04-terminal-backend-deadlines.md)、[首因](../testing/results/2026-12-04-terminal-endpoint-first-cause.md) | 完整慢sink及全部逻辑总限、启动失败／退出回收、UI本地Session/Run与删除代次接入 |
-| 原目标输入 | [native完成凭据](../testing/results/2026-12-04-terminal-native-input-receipts.md)、[payload预算](../testing/results/2026-12-04-terminal-native-payload-budget.md)、[origin隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md)、[text及退休credit](../testing/results/2026-12-04-terminal-input-credit-client.md)、[通用按键](../testing/results/2026-12-04-terminal-key-dispatch.md)、[整次paste](../testing/results/2026-12-04-terminal-paste-dispatch.md)、[KEY_EVENT](../testing/results/2026-12-04-terminal-console-key-delivery.md)及[原中断作业](../testing/results/2026-12-04-terminal-interrupt-delivery.md)及[mode准备](../testing/results/2026-12-04-terminal-mode-preparation.md)、[Main交接](../testing/results/2026-12-04-terminal-input-scheduling.md)、[Go排空观察](../testing/results/2026-12-04-terminal-input-drain.md)和[UI回执屏障](../testing/results/2026-12-04-ui-native-input-drain.md) | [viewport](../testing/results/2026-12-05-terminal-viewport-ordering.md)及[复制状态](../testing/results/2026-12-05-terminal-copy-state.md)主链已有候选；真实慢socket及整体调度、鼠标等其余同步query、完整copy键位／prompt、通用wheel／mouse与release预留、resize／copy阻塞隔离、完整UI身份／排空、Windows实际模式／信号和API完成、混合client及整体公平性仍待验；队列Ok仍不等于写入 |
+| 原目标输入 | [native完成凭据](../testing/results/2026-12-04-terminal-native-input-receipts.md)、[payload预算](../testing/results/2026-12-04-terminal-native-payload-budget.md)、[origin隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md)、[text及退休credit](../testing/results/2026-12-04-terminal-input-credit-client.md)、[通用按键](../testing/results/2026-12-04-terminal-key-dispatch.md)、[整次paste](../testing/results/2026-12-04-terminal-paste-dispatch.md)、[KEY_EVENT](../testing/results/2026-12-04-terminal-console-key-delivery.md)及[原中断作业](../testing/results/2026-12-04-terminal-interrupt-delivery.md)及[mode准备](../testing/results/2026-12-04-terminal-mode-preparation.md)、[Main交接](../testing/results/2026-12-04-terminal-input-scheduling.md)、[Go排空观察](../testing/results/2026-12-04-terminal-input-drain.md)和[UI回执屏障](../testing/results/2026-12-04-ui-native-input-drain.md) | [viewport](../testing/results/2026-12-05-terminal-viewport-ordering.md)及[复制状态](../testing/results/2026-12-05-terminal-copy-state.md)主链已有候选；[原生mouse作业前置](../testing/results/2026-12-05-terminal-native-mouse-delivery.md)已有候选，完整wire／手势release未接通；真实慢socket及整体调度、鼠标等其余同步query、完整copy键位／prompt、通用wheel／mouse与release预留、resize／copy阻塞隔离、完整UI身份／排空、Windows实际模式／信号和API完成、混合client及整体公平性仍待验；队列Ok仍不等于写入 |
 | 可靠事件与副作用 | [原生程序来源](../testing/results/2026-12-04-terminal-program-event-source.md)、[Go消费owner](../testing/results/2026-12-04-terminal-event-client.md) | 用户yank／鼠标释放来源、host串行调用、UI权限重验、同次后端Win32副作用抑制，以及新旧client混合边界 |
 | 公平与行delta | 第5、6节为已接受合同；原队列受控pipe／paste／KEY_EVENT／router停滞与独立pane字节进展有局部证据 | 输入／事件／view共同饱和、Windows全局console锁及原生调用对其他pane隔离、基线ACK／缺口恢复及实际语义和流量对照；未开始行delta |
 | 完整Windows候选 | 各报告中的交叉构建只证明相应构建产物 | 固定Go＋psmux／ConPTY整包、旧runtime更新／回退、Windows Terminal／Agent及8小时默认shell闲置，第9节D单独验收 |
@@ -412,6 +412,18 @@ kind=2的`operation=copy`保留原request_id／input_seq／累计信用及原生
 **copy-state scroll仅浏览已经进入的复制历史，不等于通用pane wheel。** 程序鼠标／滚轮、坐标手势与release、复制键绑定／交互搜索prompt、用户yank及可靠host调用仍须独立完成；不能用这12个原语替换原键位、把TUI滚轮变成复制滚动，或通过原yank入口绕开可靠事件而再次写系统剪贴板。当前显式API不授予这些权限，不宣告完整输入或完整Connection／UI完成。
 
 逐命令完整checkpoint是B候选的保守基线；C仍须以受控合并／行delta、完整末项语义与第9节的延迟／流量／资源对照证明可用，不能将这一路径直接用作高频拖选的最终方案。native copy snapshot／search继续使用原有有界history，其原生扫描、临时对象和持久复制状态须计入实际进程资源验证，不冒充全部进入额外32MiB传输池。Main／parser锁停滞、跨pane公平性及Windows门禁未关闭。[本地实施与回归](../testing/results/2026-12-05-terminal-copy-state.md)分列真实Unix、合成peer和Windows构建，不推送或部署。
+
+### 4.19 原生鼠标调用先取得同序完成证据
+
+程序鼠标／wheel继续以原后端实时模式和路由为权威，不先把legacy文本命令解释为通用输入成功。原`inject_mouse`／`inject_sgr_mouse`在Main直调控制台API，原BOOL没有记录条数，也不受pane-writer fence约束；因此接v2前必须有独立原生作业入口，不把排队或BOOL直接称为written。本地候选为原writer增加有限mouse作业与`begin_mouse_delivery`，与bytes／paste／key／中断共用原FIFO和完成tracker，不新增执行器。
+
+作业只携原路由已选择的PID与一条MOUSE_EVENT的原字段，或≤32 B的内部SGR序列（不是客户端raw Win32入口）。原helper观察API是否调用、BOOL与实际written；一条mouse记录或序列全部字节对应的KEY_EVENT条数准确完成才有native完成证据。0条、部分／过量、API失败或未调用均不能冒充成功，不重试、不补第二路输入；原legacy公开bool仍保留固定源的BOOL解释。这个证据只证明原API报告接管记录，不证明Agent读取、模式恢复或用户已看到反馈。
+
+一次原mouse操作的pipe与record两部分在任何一部分开始前共同预付：每部分128 B及实际Tracked metadata，另共享2 KiB native工作区（覆盖≤32个原KEY_INPUT_RECORD的Vec，以真实类型作编译期断言）。任一额度失败整次拒绝，旧／新owner和workspace持续到原调用真实结束；未使用部分在Main结束归还。关闭／丢ticket或调用方超时不取消已开始API，不提前退其额度，不把鼠标调用迁到新pane。原pane的已开始API返回后仍可能有副作用，不承诺原子撤销。
+
+严格有序观察入口不使用原全局16ms drag丢弃门槛：它不能把已经接管但被节流的移动伪装成native完成，也不能在此盲丢Agent需要的轨迹。legacy入口保留原节流；上游事件安全合并仍须遵守同手势／同pane及最终位置、press/release规则。本候选不新增GUI全局hook或宿主设置。
+
+**这是完整鼠标链的原生前置，不是mouse feature交付。** 新wire／同binding手势与release两项／8KiB保留、mode准备、完整button／modifier策略、copy release／yank可靠事件、UI身份及实际鼠标绑定仍须接通；没有新增或公布v2鼠标能力，默认selector关闭。原ensure_vti／foreground等Main同步查询、Windows全局console锁／PID生存期、双渠道是否重复、其他pane公平性与D实机门禁继续开放。实际scope外legacy原调用不改变；受控callback与Unix队列不能签收Windows API，见[本地报告](../testing/results/2026-12-05-terminal-native-mouse-delivery.md)。
 
 ## 5. 一致视图、行增量与缺口恢复
 

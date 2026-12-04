@@ -214,3 +214,5 @@ ADR-0097[UI回执屏障候选](../testing/results/2026-12-04-ui-native-input-dra
 ADR-0097[第4.17节](0097-bounded-terminal-transport-and-independent-health.md#417-viewport操作与重建屏障)及[viewport合同](../TERMINAL_TRANSPORT_VIEWPORT.md)补首个有序状态操作：原输入序号／信用、前序native完成屏障、实际尺寸与applied结果、新epoch checkpoint后恢复。仅显式候选，原Main同步resize隔离／完整UI、其他命令、host、A2／C／D仍开放；[本地证据](../testing/results/2026-12-05-terminal-viewport-ordering.md)不替代Windows现场。
 
 ADR-0097[第4.18节](0097-bounded-terminal-transport-and-independent-health.md#418-有序复制状态操作及副作用边界)加入有限`copy-state-v1`：12类原生复制状态、原输入seq／credit／前序完成及统一Mutation重建屏障；旧legacy共享观察及取消／丢信用／错误结果分别验证。不是通用wheel、键绑定或yank／host，完整UI／整体资源／delta／Windows继续待验；见[实际记录](../testing/results/2026-12-05-terminal-copy-state.md)。
+
+ADR-0097[第4.19节](0097-bounded-terminal-transport-and-independent-health.md#419-原生鼠标调用先取得同序完成证据)补原生mouse作业及整次双路预付；原helper观察实际记录计数，fence不再冒充API完成。仅显式原生前置，完整wire／手势释放／mode／yank／UI及Windows继续待验，见[本地记录](../testing/results/2026-12-05-terminal-native-mouse-delivery.md)。
