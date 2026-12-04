@@ -1,0 +1,39 @@
+{
+  "baseline": "3bfb17da98cebbcf4ef8c76c23b78920d337172b",
+  "source_archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "roles": {
+    "handoff-source": {
+      "members": 170,
+      "manifest_sha256": "042c36fed9f672992588792a2938038dc3e7c0fb6c51a807edd5bf8fd556e54f"
+    },
+    "handoff-service": {
+      "members": 170,
+      "manifest_sha256": "3c9f4b247abfba356df5d734787330f7e057504393e7a7bfd0771283cbc9a865"
+    },
+    "handoff-delay": {
+      "members": 170,
+      "manifest_sha256": "3f7828e548a07a8eb714972396892366585be96606bb9cab976d0ce519b60da2"
+    },
+    "handoff-timeout": {
+      "members": 170,
+      "manifest_sha256": "568cc18512ab1d52bb1facb7b71d6ddbd316bfdb6812f7eb078a15cf89a9c6b7"
+    },
+    "handoff-control": {
+      "members": 170,
+      "manifest_sha256": "65a1da2fb55bf3c2b6d45d639314c02fd45a312b1131f489c1cb8c257ffcc5cd"
+    },
+    "handoff-publish-fixed": {
+      "members": 170,
+      "manifest_sha256": "c283b9d00209f78a49d69dcb0cc54f568f79635e5c7593019d1195837027e0be"
+    },
+    "handoff-fault": {
+      "members": 171,
+      "manifest_sha256": "cae0f5c9fa50d16c4b1aff96c48cadde17d0d34b44aba61f8f88903d5d10403a"
+    }
+  },
+  "production_entry_registered": false,
+  "runtime_profile_changed": false,
+  "native_windows_executed": false,
+  "user_environment_modified": false,
+  "go_input_count": 792
+}

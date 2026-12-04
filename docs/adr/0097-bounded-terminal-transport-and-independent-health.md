@@ -316,7 +316,9 @@ writeUntil、control response及view逻辑时钟独立；早到结果或完整vi
 
 ### 7.4 后端期限监督必须独立于忙闲和写出
 
-基线`bd8695b`的只读服务候选仍有实施缺口：`transport_endpoint_runtime.rs:215–235`在`has_controls()`为真时直接继续循环，ACK期限检查位于其后；因此“每轮控制有批次上限”不等于“绝对期限一定执行”。这是代码层活性风险，不是已确认的Windows纯闲置根因；工作区后续探针及修补未完成验收，不计为本节已实现。
+基线`bd8695b`的只读服务候选有实施缺口：`transport_endpoint_runtime.rs:215–235`在`has_controls()`为真时直接继续循环，ACK期限检查位于其后；因此“每轮控制有批次上限”不等于“绝对期限一定执行”。这是代码层活性风险，不是已确认的Windows纯闲置根因；后续局部实现与证据见下，完整门禁尚未验收。
+
+[后续局部候选](../testing/results/2026-12-04-terminal-backend-deadlines.md)采用原reader／唯一writer加固定监督，统一State锁内仲裁和notify_all；capture以真实结果通道中的完整Reply／Info接管作为阶段完成证据，单独Cell元数据就绪不能退休期限。接管后的原有有界Reply owner留在Pending.ready，writer取走后才转Publishing，不增加整帧副本。原writer仅把不可延长的view截止点传给插入control写，不复制可能已被合法ACK撤销的阶段期限；到期撤权和I/O退出／报告分别验证。实际Unix控制交接RED→GREEN及受控loopback证据不替代完整base、30s全部发送边界、生产入口或Windows验收。
 
 正式实现必须遵守以下合同，第7.1节的数值和起算点保持不变：
 

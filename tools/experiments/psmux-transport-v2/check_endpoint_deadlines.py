@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Run actual deadline/state/IO modules with explicit RPC layout stand-ins."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--destination", type=Path, required=True)
+    args = parser.parse_args()
+    source, out = args.source.resolve() / "src", args.destination.resolve()
+    if out.exists() or out.is_symlink():
+        parser.error("fresh owned destination required")
+    out.mkdir(parents=True)
+    names = ["transport_memory", "wire_record", "transport_endpoint_state",
+             "transport_endpoint_watch", "transport_endpoint_io"]
+    hashes = {name: sha(source / (name + ".rs")) for name in names}
+    rpc = source / "transport_endpoint_rpc.rs"
+    rpc_sha = sha(rpc)
+    # Include the real OnceLock Cell implementation; only the unrelated native
+    # Client/Request/Info and reply layouts are placeholders. No AUTH/VT simulated.
+    cell = rpc.read_text().split("pub struct Cell {", 1)[1].split("pub struct Request {", 1)[0]
+    code = "#![allow(dead_code)]\n"
+    for name in names:
+        code += "#[path=" + json.dumps(str(source / (name + ".rs"))) + "]\nmod " + name + ";\n"
+    code += '''
+mod reply_payload {
+    pub struct Reply;
+    impl Reply {
+        pub fn failed(&self)->bool { false }
+        pub fn starts_with(&self,_:char)->bool { true }
+    }
+    pub struct Receiver(std::sync::mpsc::Receiver<Reply>,std::sync::mpsc::Sender<Reply>);
+    impl Receiver {
+        pub fn try_recv(&self)->Result<Reply,std::sync::mpsc::TryRecvError> {self.0.try_recv()}
+    }
+    pub fn receiver(ready:bool)->Receiver {
+        let (tx,rx)=std::sync::mpsc::channel();
+        if ready {tx.send(Reply).unwrap();} Receiver(rx,tx)
+    }
+}
+mod types { pub struct CtrlReq; }
+mod transport_capability { pub const ACK:&str="ASD-TRANSPORT 2 2097152 65536\\n"; }
+mod transport_endpoint_rpc {
+    use crate::transport_memory::{global,Lease};
+    use crate::wire_record::Error;
+    use std::sync::{Arc,OnceLock,mpsc,atomic::{AtomicUsize,Ordering}};
+    fn error(r:&'static str)->Error { Error::new("endpoint-bind",r,0,0) }
+    #[derive(Clone,Copy)] pub struct Info;
+    pub struct Request;
+    pub struct Client(pub AtomicUsize);
+    impl Client { pub fn close(&self,_:&mpsc::Sender<crate::types::CtrlReq>) {
+        self.0.fetch_add(1,Ordering::AcqRel);
+    } }
+    pub struct Cell {
+'''
+    code += cell + '''
+    pub fn test_cell(value:Option<Result<Info,Error>>)->Arc<Cell> {
+        let c=Cell::new().unwrap();
+        if let Some(v)=value { let _=c.value.set(v); }
+        c
+    }
+}
+'''
+    probe = Path(__file__).with_name("endpoint_deadline_probe.rs")
+    code += probe.read_text()
+    harness = out / "probe.rs"
+    harness.write_text(code)
+    record = {"modules": hashes, "rpc_sha256": rpc_sha,
+              "probe_sha256": sha(probe), "harness_sha256": sha(harness),
+              "scope": "actual deadline/state/IO/Cell, stand-in RPC layouts; no AUTH/VT"}
+    (out / "sources.json").write_text(json.dumps(record, indent=2) + "\n")
+    subprocess.run(["rustc", "--edition", "2021", str(harness), "-o", str(out / "probe")], check=True)
+    subprocess.run([str(out / "probe")], check=True, timeout=15)
+    if sha(rpc) != rpc_sha or any(sha(source / (n + ".rs")) != h for n, h in hashes.items()):
+        raise ValueError("source changed during probe")
+
+
+if __name__ == "__main__":
+    main()

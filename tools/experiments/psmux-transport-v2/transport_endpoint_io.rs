@@ -280,6 +280,13 @@ impl Output {
         result
     }
     pub fn control(&mut self, data: &[u8]) -> Result<(), Error> {
+        self.control_until(data, None)
+    }
+    pub fn control_until(&mut self, data: &[u8], view_until: Option<Instant>) -> Result<(), Error> {
+        let now = Instant::now();
+        if view_until.is_some_and(|at| at <= now) {
+            return Err(error("view-send-timeout"));
+        }
         let id = self.id()?;
         self.part(
             Kind::Control,
@@ -287,7 +294,9 @@ impl Output {
             0,
             data.len(),
             data,
-            Instant::now() + Duration::from_secs(5),
+            view_until.map_or(now + Duration::from_secs(5), |at| {
+                at.min(now + Duration::from_secs(5))
+            }),
         )
     }
     pub fn failure(&mut self, e: &Error) {

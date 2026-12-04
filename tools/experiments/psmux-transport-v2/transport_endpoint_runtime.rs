@@ -1,4 +1,4 @@
-// ASD original MIT. One existing reader + one fixed writer, no per-message worker.
+// ASD original MIT. Fixed reader/writer/supervisor, no per-message worker.
 use crate::reply_payload::{Allowance, Reply};
 use crate::transport_endpoint_control::{self, Control};
 use crate::transport_endpoint_io::{Output, Socket};
@@ -69,6 +69,7 @@ fn receive(
                     info,
                     request: id,
                     until: Instant::now() + Duration::from_secs(3),
+                    ready: None,
                 });
                 drop(state);
                 shared.wake.pulse();
@@ -123,6 +124,8 @@ fn write_loop(
     tx: &mpsc::Sender<CtrlReq>,
 ) -> Result<(), Error> {
     let mut active = Some(Active::new(first));
+    shared.state.lock().unwrap().view_until = active.as_ref().map(|v| v.end);
+    shared.wake.pulse();
     let binding = format!(
         "{:032x}",
         u128::from_be_bytes(shared.state.lock().unwrap().info.scope.binding.bytes())
@@ -138,16 +141,22 @@ fn write_loop(
         // Control work is bounded, then at least one view fragment gets a turn.
         let round = Instant::now();
         for _ in 0..8 {
-            let pong = shared.state.lock().unwrap().next_pong();
+            let (pong, view_until) = {
+                let mut state = shared.state.lock().unwrap();
+                if state.closed {
+                    return state.failure.clone().map_or(Ok(()), Err);
+                }
+                (state.next_pong(), state.view_until)
+            };
             let Some((request, nonce)) = pong else {
                 break;
             };
-            output.control(
+            output.control_until(
                 format!(
                     "{{\"schema\":1,\"type\":\"pong\",\"request_id\":{},\"nonce\":{},\"binding\":\"{}\"}}",
                     request, nonce, binding
                 )
-                .as_bytes(),
+                .as_bytes(),view_until,
             )?;
             if round.elapsed() >= Duration::from_millis(2) {
                 break;
@@ -169,17 +178,9 @@ fn write_loop(
             }
             let ready = {
                 let mut state = shared.state.lock().unwrap();
-                if let Some(p) = &state.pending {
-                    match p.receiver.try_recv() {
-                        Ok(view) => Some((view, p.info.get()?, p.request)),
-                        Err(mpsc::TryRecvError::Disconnected) => {
-                            return Err(error("producer-ended"))
-                        }
-                        Err(mpsc::TryRecvError::Empty) if Instant::now() >= p.until => {
-                            return Err(error("producer-timeout"))
-                        }
-                        Err(mpsc::TryRecvError::Empty) => None,
-                    }
+                if let Some(p) = &mut state.pending {
+                    p.poll()?;
+                    p.ready.take().map(|(view, info)| (view, info, p.request))
                 } else {
                     None
                 }
@@ -189,54 +190,44 @@ fn write_loop(
                 })
             };
             if let Some((view, info, request)) = ready {
-                if view.failed() || !view.starts_with('{') {
-                    return Err(error("resource-limit"));
-                }
+                let view = Active::new(view);
                 {
                     let mut state = shared.state.lock().unwrap();
+                    if state.closed {
+                        return state.failure.clone().map_or(Ok(()), Err);
+                    }
                     state.info = info;
                     state.phase = Phase::Publishing;
+                    state.view_until = Some(view.end);
                 }
-                output.control(format!("{{\"schema\":1,\"type\":\"checkpoint_result\",\"request_id\":{},\"view_epoch\":{},\"seq\":{},\"binding\":\"{}\"}}",request,info.epoch,info.seq,binding).as_bytes())?;
-                active = Some(Active::new(view));
+                shared.wake.pulse();
+                output.control_until(format!("{{\"schema\":1,\"type\":\"checkpoint_result\",\"request_id\":{},\"view_epoch\":{},\"seq\":{},\"binding\":\"{}\"}}",request,info.epoch,info.seq,binding).as_bytes(),Some(view.end))?;
+                active = Some(view);
             }
         }
         if let Some(view) = &mut active {
             if view.part(output)? {
                 active = None;
                 let mut state = shared.state.lock().unwrap();
+                state.view_until = None;
                 // An ACK may race the last socket write; never overwrite it.
                 if matches!(state.phase, Phase::Publishing) {
                     state.phase = Phase::AwaitAck(Instant::now() + Duration::from_secs(5));
                 }
+                drop(state);
+                shared.wake.pulse();
             }
             continue;
         }
-        let wait = {
+        {
             let state = shared.state.lock().unwrap();
             if state.has_controls() {
                 continue;
             }
-            let due = match state.phase {
-                Phase::AwaitAck(end) => Some(end),
-                Phase::Capturing => state.pending.as_ref().map(|p| p.until),
-                _ => None,
-            };
-            match due {
-                Some(end) => end
-                    .checked_duration_since(Instant::now())
-                    .filter(|v| !v.is_zero())
-                    .ok_or_else(|| {
-                        error(if matches!(state.phase, Phase::Capturing) {
-                            "producer-timeout"
-                        } else {
-                            "consumer-stalled"
-                        })
-                    })?,
-                None => Duration::from_secs(3600),
-            }
-        };
-        shared.wake.wait(generation, wait);
+        }
+        // The supervisor owns mutable operation deadlines. Rechecking a copied
+        // ACK/capture timer here could expire a stage that has already completed.
+        shared.wake.wait(generation, Duration::from_secs(3600));
     }
 }
 pub fn run(
@@ -251,6 +242,14 @@ pub fn run(
     let shared = Shared::new(info, request)?;
     let mut output = socket.output()?;
     std::thread::scope(|scope| {
+        let watch_shared = shared.clone();
+        let watcher = std::thread::Builder::new()
+            .name("asd-v2-watch".into())
+            .stack_size(256 * 1024)
+            .spawn_scoped(scope, move || {
+                crate::transport_endpoint_watch::run(&watch_shared, client, tx)
+            })
+            .map_err(|_| error("supervisor-start"))?;
         let writer_shared = shared.clone();
         let writer = std::thread::Builder::new()
             .name("asd-v2-write".into())
@@ -265,13 +264,23 @@ pub fn run(
                     output.failure(&e);
                 }
                 output.shutdown(); // wake the original reader, then release admission
-            })
-            .map_err(|_| error("writer-start"))?;
+            });
+        let writer = match writer {
+            Ok(writer) => writer,
+            Err(_) => {
+                client.close(tx);
+                shared.finish(Some(error("writer-start")));
+                let _ = watcher.join();
+                return Err(error("writer-start"));
+            }
+        };
         let result = receive(socket, &shared, client, allowance);
         client.close(tx);
         shared.finish(result.err());
-        if writer.join().is_err() {
-            return Err(error("writer-ended"));
+        let writer_failed = writer.join().is_err();
+        let watcher_failed = watcher.join().is_err();
+        if writer_failed || watcher_failed {
+            return Err(error("worker-ended"));
         }
         Ok(())
     })

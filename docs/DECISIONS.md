@@ -249,3 +249,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097 [Go独立dispatcher](testing/results/2026-12-04-terminal-client-dispatcher.md)采用三个固定循环、63＋1有界owner、原Write／回应／消费独立完成与独立时钟；10s控制静默才单ping、两次5s回应失败才终止。匹配计数不借paint／metadata续期，未发送及旧身份不接管回应。实际Unix与合成peer证明范围分开；生产入口／完整base／input/event/credit及Windows未完成，不推送发布。
 
 2026-12-04 ADR-0097第7.4节收口期限活性：监督不依赖空队列／Main／Write返回，按操作代次仲裁到期与完成；到期撤权、writer有限报告和真实I/O／资源回收分别证明。增加持续control、ACK／capture竞态、半记录与退出门禁；单连接队头阻塞及Windows现场根因保持开放，仅完善方案，不更改未提交产品候选或发布状态。见[复核记录](testing/results/2026-12-04-terminal-transport-design-review.md)。
+
+2026-12-04 ADR-0097[后端绝对期限局部候选](testing/results/2026-12-04-terminal-backend-deadlines.md)采用固定监督／唯一writer、State内接管真实Reply并保留原租约；Cell元数据不是完成凭据，不将可退休ACK期限夹入原Write。单个在途ping交接的实际RED→GREEN、Main／publication超时与正常idle分别验证；2s loopback不替代全部30s边界，首因并发／整体input/event/credit／delta及Windows完整门禁仍待完成。正常入口不注册，不推送发布。

@@ -1835,6 +1835,7 @@
 5. 新协商传输另用原认证连接注入预读的bind、半header／body、错kind及旧ID；对照ACK后无输出、view credit未归还、末字节取消、坏目标和同pane legacy client，保留原shell及各阶段结构字节。
 6. 同连接持续ping并令原Main取屏受控延迟，对照有未消费view、已消费idle及错误binding；检查pong、checkpoint结果各自关联及期限，其他视图与原shell保持。
 7. Go实际连接API并行Probe与checkpoint；在持续decoder的view分片间插入control，构造回应／完整view早于原Write返回、排队未发送回应、取消／关闭和相同时钟tick；另比较10s控制静默与两次5s未回应。
+8. 后端持续单个在途合法ping交接而不ACK首屏；另注入Main4000ms等待、仅Cell就绪而完整结果交接停滞及非读取sink。检查ACK／capture／逻辑view绝对期限、ACK完成退休旧timer、native错误首因、两个等待者唤醒和任务退出；撤权、报告、I/O返回分别记录。
 
 #### 预期与不变量
 
@@ -1845,6 +1846,7 @@
 - 首屏只在完整bound／同捕获checkpoint校验后建立基线；无输出不触发screen静默超时，半帧不伪装EOF或超限。未消费view不生产下一帧，取消／旧native lifetime不重新成功，错误只隔离原连接，正常包不得宣告尚未完成的base能力；本机fixture／cross-build不计完整Windows门禁。
 - pong只证明关联的control响应；不得归还view额度、续metadata或掩盖未ACK5s失败。Main等待不阻止有界控制响应；checkpoint_result缺失／错误binding拒绝。物理片之间调度，不在片中插字节；慢socket不冒称无队头阻塞。
 - 固定收发／监督循环与64有界owner：回应、原Write退出、消费分别完成才退休；好回应或view不遮住write期限，control不重置view逻辑时钟。未发送／错scope不接管回应；无输出不发新checkpoint，只有匹配control续控制证据，不续metadata／Agent状态；关闭释放半帧且旧owner只读。Windows原生仍单列。
+- 期限监督不等待控制队列空或原Write返回；无关control不能续ACK／capture／逻辑发送期限，合法完成不能被旧timer误杀。原writer在安全记录边界有界报告，不向半记录并发写错误；真实Write未返回仍持owner。原shell及非失败client保持，候选仍不默认注册。
 
 #### 需要的证据
 

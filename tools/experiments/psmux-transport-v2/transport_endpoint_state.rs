@@ -27,7 +27,7 @@ impl Notify {
     pub fn pulse(&self) {
         let mut n = self.generation.lock().unwrap();
         *n = n.wrapping_add(1);
-        self.changed.notify_one();
+        self.changed.notify_all();
     }
     pub fn generation(&self) -> u64 {
         *self.generation.lock().unwrap()
@@ -61,6 +61,30 @@ pub struct Pending {
     pub info: Arc<Cell>,
     pub request: u64,
     pub until: Instant,
+    pub ready: Option<(crate::reply_payload::Reply, Info)>,
+}
+impl Pending {
+    // Both writer and supervisor call this under State's short mutex. Only a
+    // complete result actually transferred to this owner retires capture time;
+    // publishing Cell metadata alone is not a completed handoff.
+    pub fn poll(&mut self) -> Result<(), Error> {
+        if self.ready.is_none() {
+            match self.receiver.try_recv() {
+                Ok(view) => {
+                    let info = self.info.get()?;
+                    if view.failed() || !view.starts_with('{') {
+                        return Err(error("resource-limit"));
+                    }
+                    self.ready = Some((view, info));
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    return Err(error("producer-ended"));
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            }
+        }
+        Ok(())
+    }
 }
 pub struct State {
     pub closed: bool,
@@ -69,6 +93,7 @@ pub struct State {
     pub info: Info,
     pub last_request: u64,
     pub pending: Option<Pending>,
+    pub view_until: Option<Instant>,
     controls: [Option<(u64, u64)>; 64],
     head: usize,
     count: usize,
@@ -113,6 +138,7 @@ impl Shared {
                 info,
                 last_request: request,
                 pending: None,
+                view_until: Some(Instant::now() + Duration::from_secs(30)),
                 controls: [None; 64],
                 head: 0,
                 count: 0,

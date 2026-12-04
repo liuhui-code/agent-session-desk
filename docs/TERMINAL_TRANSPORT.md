@@ -81,3 +81,5 @@ pipe peer只读写合成stdin/stdout，不使用socket、用户文件、终端�
 [后续终止协调](testing/results/2026-12-04-terminal-outcome-arbitration.md)补齐PERSISTENT reply的canonical终止类型：与push及writer队列错误共用首因，在唤醒前发布，writer只写一条后关闭。Allowance Weak只绑定一次，原owner失效保持closed；v1拒绝预留8KiB含LF，超额／多行不复制。普通native请求ERROR及one-shot／CONTROL不改；仍无v2能力、事件FIFO或消费credit。
 
 Go后续[独立只读dispatcher](testing/results/2026-12-04-terminal-client-dispatcher.md)把原网络读取、FIFO发送和健康监督分开，保留同decoder／严格关联及取消／owner生命周期。正常runtime／完整base仍未启用；输入、事件、整体credit、行delta与Windows门禁保持开放。
+
+后端[绝对期限候选](testing/results/2026-12-04-terminal-backend-deadlines.md)增加固定监督，ACK／capture／逻辑发送不依赖队列空或Write返回。完整结果通道接管才退休capture期限，Cell元数据不作完成证明；唯一writer负责记录边界及有限错误输出，撤权与实际I/O／资源回收分开。受控loopback／Unix证据不是30s全部发送门禁、完整base或Windows验收，不改变默认入口。

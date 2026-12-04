@@ -10,6 +10,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "transport_endpoint_watch.rs": "src/transport_endpoint_watch.rs",
     "transport_endpoint_control.rs": "src/transport_endpoint_control.rs",
     "transport_endpoint_state.rs": "src/transport_endpoint_state.rs",
     "transport_endpoint_runtime.rs": "src/transport_endpoint_runtime.rs",

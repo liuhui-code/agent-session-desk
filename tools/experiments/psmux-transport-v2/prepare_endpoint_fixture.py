@@ -16,9 +16,15 @@ def main():
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--destination", type=Path, required=True)
     parser.add_argument("--capture-delay-ms", type=int, default=0)
+    parser.add_argument("--control-delay-ms", type=int, default=0)
+    parser.add_argument("--publish-delay-ms", type=int, default=0)
     args = parser.parse_args()
     if not 0 <= args.capture_delay_ms <= 5000:
         parser.error("bounded capture delay required")
+    if not 0 <= args.control_delay_ms <= 100:
+        parser.error("bounded control delay required")
+    if not 0 <= args.publish_delay_ms <= 4000:
+        parser.error("bounded result handoff delay required")
     source, destination = args.source.resolve(), args.destination.resolve()
     manifest = source.parent / "source-manifest.json"
     record = json.loads(manifest.read_text())
@@ -52,13 +58,35 @@ if line.trim() == crate::transport_capability::START.trim() {
                      "if !r.first { std::thread::sleep(std::time::Duration::from_millis("
                      + str(args.capture_delay_ms) + ")); }\n")
         rpc.write_text(text.replace(marker, marker + injection, 1))
+    if args.control_delay_ms:
+        io_source = root / "src/transport_endpoint_io.rs"
+        text = io_source.read_text()
+        marker = "        if result.is_err() {"
+        if text.count(marker) != 1:
+            raise ValueError("fixed output seam differs")
+        injection = ("        // TEST ONLY: delay the original control writer after a full record.\n"
+                     "        if kind == Kind::Control && result.is_ok() { std::thread::sleep("
+                     "Duration::from_millis(" + str(args.control_delay_ms) + ")); }\n")
+        io_source.write_text(text.replace(marker, injection + marker, 1))
+    if args.publish_delay_ms:
+        rpc = root / "src/transport_endpoint_rpc.rs"
+        text = rpc.read_text()
+        marker = "let _ = r.info.value.set(Ok(info));"
+        if text.count(marker) != 1:
+            raise ValueError("fixed metadata/result handoff seam differs")
+        injection = ("\n// TEST ONLY: Cell alone must not retire the capture timer.\n"
+                     "if !r.first { std::thread::sleep(std::time::Duration::from_millis("
+                     + str(args.publish_delay_ms) + ")); }\n")
+        rpc.write_text(text.replace(marker, marker + injection, 1))
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     result = {"fixture_only": True, "base_manifest_sha256": sha(manifest),
               "source_files": files, "original_authentication_retained": True,
               "capability_advertised": False, "product_entry_registered": False,
               "service_implementation_replaced": False,
-              "capture_delay_ms": args.capture_delay_ms}
+              "capture_delay_ms": args.capture_delay_ms,
+              "control_delay_ms": args.control_delay_ms}
+    result["publish_delay_ms"] = args.publish_delay_ms
     (destination / "source-manifest.json").write_text(json.dumps(result, indent=2) + "\n")
     print(root)
 

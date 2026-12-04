@@ -824,11 +824,12 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,44 @@
+@@ -3,7 +3,45 @@
  #![allow(dead_code)]
 
  mod types;
 +mod transport_endpoint;
++mod transport_endpoint_watch;
 +mod transport_endpoint_control;
 +mod transport_endpoint_state;
 +mod transport_endpoint_runtime;
@@ -869,7 +870,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5451,10 @@
+@@ -5414,6 +5452,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;

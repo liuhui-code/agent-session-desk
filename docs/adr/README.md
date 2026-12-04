@@ -178,3 +178,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 ADR-0097后续[控制／画面调度候选](../testing/results/2026-12-04-terminal-control-view-scheduling.md)将同连接reader／writer及Main等待拆开，pong不替代view／native成功；独立Go监督和完整base仍待完成。
 
 ADR-0097后续[Go独立收发／监督候选](../testing/results/2026-12-04-terminal-client-dispatcher.md)实现同连接有界control owner、持续decoder及独立write／view／health时钟；不是完整base或Windows通过，生产入口保持关闭。
+
+ADR-0097后续[后端绝对期限候选](../testing/results/2026-12-04-terminal-backend-deadlines.md)以固定监督避免control忙队列／Write阻塞绕过期限；完整结果接管才退休capture，唯一writer有限报告。实际Unix及受控loopback与Windows交叉构建分开，完整input/event/credit／delta／资源和Windows门禁继续开放。

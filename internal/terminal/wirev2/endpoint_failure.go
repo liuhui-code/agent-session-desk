@@ -79,6 +79,8 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 		p, r = "peer-endpoint", "producer-ended"
 	case "endpoint/resource-limit":
 		p, r = "peer-endpoint", "resource-limit"
+	case "endpoint/view-send-timeout":
+		p, r = "peer-endpoint", "view-send-timeout"
 	case "endpoint/consumer-stalled":
 		p, r = "peer-endpoint", "consumer-stalled"
 	case "endpoint/control-capacity":

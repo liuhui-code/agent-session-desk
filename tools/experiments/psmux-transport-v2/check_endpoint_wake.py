@@ -28,10 +28,25 @@ def main():
     # Placeholder layout dependencies only. Test invokes real Shared/Notify and
     # the real global pool. No authentication, capture, RPC or PTY is simulated.
     code += """
-mod reply_payload { pub struct Receiver; }
+mod reply_payload {
+    pub struct Receiver;
+    pub struct Reply;
+    impl Reply {
+        pub fn failed(&self)->bool { false }
+        pub fn starts_with(&self,_:char)->bool {true}
+    }
+    impl Receiver {
+        pub fn try_recv(&self)->Result<Reply,std::sync::mpsc::TryRecvError> {
+            Err(std::sync::mpsc::TryRecvError::Empty)
+        }
+    }
+}
 mod transport_endpoint_rpc {
     #[derive(Clone,Copy)] pub struct Info;
     pub struct Cell;
+    impl Cell {pub fn get(&self)->Result<Info,crate::wire_record::Error> {
+        Err(crate::wire_record::Error::new("probe","unused-rpc",0,0))
+    }}
     pub struct Request;
 }
 use std::sync::atomic::Ordering;

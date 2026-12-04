@@ -86,3 +86,11 @@ func TestCheckpointResultRequiresBindingIdentity(t *testing.T) {
 		t.Fatal("unscoped result accepted")
 	}
 }
+
+func TestEndpointViewSendDeadlineKeepsSafeSpecificPhase(t *testing.T) {
+	body := []byte(`{"schema":1,"type":"failed","phase":"endpoint","reason":"view-send-timeout","declared":0,"read":0}`)
+	e, ok := wirev2.DecodeEndpointFailure(body)
+	if !ok || e == nil || !bytes.Contains([]byte(e.Error()), []byte("peer-endpoint: view-send-timeout")) {
+		t.Fatal("logical view send expiry collapsed into a generic refusal")
+	}
+}

@@ -223,11 +223,11 @@ ASD_V2_SESSION_BACKEND=/isolated/service-target/debug/psmux \
   go test ./internal/terminal -run '^TestEndpoint|^TestV2ViewCancellation' -count=1 -v
 ```
 
-必须运行正常包不注册／不宣告和fixture实际bind两个对照，不能只看cargo exit 0／source manifest。当前服务只按请求发完整checkpoint、活动原pane及单worker有界Main等待；无input/event/health、完整credit／公平调度或自动推送／delta。6s实际Unix idle只验证候选路径，不关闭Windows纯闲置；完整证据和兼容边界见[报告](../../../docs/testing/results/2026-12-04-terminal-stateful-binding-service.md)。
+必须运行正常包不注册／不宣告和fixture实际bind两个对照，不能只看cargo exit 0／source manifest。当前服务只按请求发完整checkpoint、活动原pane及有界Main等待；control／健康监督已有局部候选，input/event、完整credit／公平调度与自动推送／delta仍未接通。6s实际Unix idle只验证候选路径，不关闭Windows纯闲置；完整证据和兼容边界见[报告](../../../docs/testing/results/2026-12-04-terminal-stateful-binding-service.md)。
 
 ### B 控制／画面实际调度（仍不注册生产入口）
 
-`transport_endpoint_runtime`在原认证socket保留reader并启动一个固定writer，异步等待原Main的capture结果；64固定小控制槽与单个view按物理片轮转。新`ping/pong`验证binding／request／nonce，不归还view额度或延长ACK；checkpoint_result必须含binding。Go显式Probe仍串行，不是完整自动监督器，正常base／selector仍关闭。
+`transport_endpoint_runtime`在原认证socket保留reader并启动一个固定writer，异步等待原Main的capture结果；64固定小控制槽与单个view按物理片轮转。新`ping/pong`验证binding／request／nonce，不归还view额度或延长ACK；checkpoint_result必须含binding。Go已有固定收发及控制监督候选；正常base／selector仍关闭。
 
 测试工具可额外指定`--capture-delay-ms 900`（0..5000），只在fixture的实际Main后续capture入口注入等待。它不替换VT／服务／scope、不开产品环境开关；必须保存source manifest并与无延迟service／正常包分别构建。先等待构建终态，复制完成再清理package；有依赖的复制／clean不得并行。可复用依赖缓存但不同fixture必须明确clean psmux package，保持可执行文件basename `psmux`。
 
@@ -240,3 +240,11 @@ ASD_V2_CAPTURE_DELAY_BACKEND=/isolated/delay/psmux \
 原样本／分阶段范围见[调度报告](../../../docs/testing/results/2026-12-04-terminal-control-view-scheduling.md)。它证明Main等待不堵住控制，不证明慢socket无队头阻塞、全部input/event公平性或Windows原生稳定。
 
 `check_endpoint_wake.py --source /isolated/prepared/psmux-alpha.1 --destination /isolated/fresh-wake-check`仅链接实际state/wake、pool与wire模块，检查迟到通知引用的额度生命周期；RPC布局是明确占位，不测试原认证／VT／RPC。早期旧state可复现RED，修复版最后通知引用销毁才归还额度，不用连接关闭冒充释放完毕。
+
+### B 后端绝对期限（仍不注册生产入口）
+
+`transport_endpoint_watch`为每活动候选连接增加一个固定监督任务，ACK／capture／逻辑view期限不等待空control队列或阻塞Write返回。真实结果通道的完整Reply先接管到State才退休capture期限，Cell元数据单独就绪不算完成；原Reply租约转移，不复制整帧。所有socket输出仍由原writer执行，按记录边界尽力报告首因；撤权、对端获知、原I/O退出和资源回收分别核对。
+
+fixture新增`--control-delay-ms 5`（0..100，原control记录完整写出后暂停）及`--publish-delay-ms 4000`（0..4000，实际Main设置Cell后、结果发送前暂停）；原`--capture-delay-ms 4000`仍只暂停实际Main捕获。没有产品环境开关、不替换原服务／AUTH／VT，各角色独立manifest与产物。设置对应`ASD_V2_CONTROL_DELAY_BACKEND`、`ASD_V2_PUBLISH_DELAY_BACKEND`、`ASD_V2_CAPTURE_TIMEOUT_BACKEND`后运行`TestEndpoint`真实后端回归。
+
+`check_endpoint_deadlines.py --source /isolated/prepared/psmux-alpha.1 --destination /isolated/fresh-deadline-check`链接实际state/watch/IO/Cell及pool，RPC和Reply布局明确为占位；使用真实loopback Output验证阻塞时撤权／限时返回、旧ACK期限退休及所有waiter唤醒。它不是原AUTH／Main／VT或Windows测试，也不是30s完整发送／OS工作集门禁。实际链路与剩余范围见[后端期限报告](../../../docs/testing/results/2026-12-04-terminal-backend-deadlines.md)。
