@@ -57,3 +57,21 @@ fn merge_failure_leaves_both_buffers_and_native_accounting_unchanged() {
     drop(hold);
     assert_eq!(state.bytes.load(Ordering::Acquire), 0);
 }
+
+#[test]
+fn whole_text_reservation_is_not_charged_twice_and_survives_original_owner() {
+    let state = Arc::new(State::new());
+    let hold = Hold::new(&state, 128, std::mem::size_of::<Tracked<Vec<u8>>>()).unwrap();
+    assert_eq!(state.bytes.load(Ordering::Acquire), 128);
+    assert_eq!(state.items.load(Ordering::Acquire), 1);
+    let queued = Tracked::reserved(hold, b"\x03").unwrap();
+    assert_eq!(queued.value, b"\x03");
+    assert_eq!(state.bytes.load(Ordering::Acquire), 128);
+    drop(queued);
+    assert_eq!(state.bytes.load(Ordering::Acquire), 0);
+    assert_eq!(state.items.load(Ordering::Acquire), 0);
+    let refused = Hold::new(&state, 2, 64).unwrap();
+    assert!(Tracked::reserved(refused, b"too large").is_none());
+    assert_eq!(state.bytes.load(Ordering::Acquire), 0);
+    assert_eq!(state.items.load(Ordering::Acquire), 0);
+}

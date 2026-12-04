@@ -38,7 +38,7 @@ pub fn deadline(state: &State) -> Option<(Instant, &'static str)> {
         .filter(|p| p.ready.is_none())
         .map(|p| (p.until, "producer-timeout"));
     earlier(
-        earlier(events, subscription),
+        earlier(state.inputs.deadline(), earlier(events, subscription)),
         earlier(
             state.view_until.map(|at| (at, "view-send-timeout")),
             operation,
@@ -57,6 +57,7 @@ pub fn run(shared: &Arc<Shared>, client: &Arc<Client>, tx: &mpsc::Sender<CtrlReq
             if let Some(p) = &mut state.subscription {
                 p.poll()?;
             }
+            state.inputs.poll()?;
             let next = deadline(state);
             if let Some((_, reason)) = next.filter(|(at, _)| Instant::now() >= *at) {
                 return Err(error(reason));

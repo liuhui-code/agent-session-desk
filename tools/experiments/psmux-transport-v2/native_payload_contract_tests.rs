@@ -383,3 +383,38 @@ fn dropping_writer_and_receipt_cannot_refund_a_native_call_still_in_progress() {
         0
     );
 }
+
+#[test]
+fn prepaid_text_is_one_write_and_cannot_report_success_for_an_extra_write() {
+    let mut f = Fixture::new();
+    let start = f.writer.as_mut().unwrap().begin_text_delivery(128).unwrap();
+    f.writer
+        .as_mut()
+        .unwrap()
+        .write_all(b"public first")
+        .unwrap();
+    f.entered.recv_timeout(Duration::from_secs(2)).unwrap();
+    assert!(f
+        .writer
+        .as_mut()
+        .unwrap()
+        .write_all(b"must not write")
+        .is_err());
+    let ticket = f
+        .writer
+        .as_mut()
+        .unwrap()
+        .finish_text_delivery(start)
+        .unwrap();
+    assert!(matches!(
+        ticket.try_result(),
+        Some(Outcome::Failed {
+            stage: Stage::QueueAdmission,
+            ..
+        })
+    ));
+    f.release();
+    assert_eq!(f.progress.recv_timeout(Duration::from_secs(2)).unwrap(), 12);
+    drop(f.writer.take());
+    assert_eq!(f.ended.recv_timeout(Duration::from_secs(2)).unwrap(), 12);
+}

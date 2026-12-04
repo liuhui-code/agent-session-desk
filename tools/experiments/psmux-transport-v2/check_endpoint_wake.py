@@ -29,6 +29,17 @@ def main():
     # Placeholder layout dependencies only. Test invokes real Shared/Notify and
     # the real global pool. No authentication, capture, RPC or PTY is simulated.
     code += """
+
+// Explicit layout-only dependencies: these probes do not execute input.
+mod delivery_ledger {pub trait CompletionWake:Send+Sync {fn wake(&self);}}
+mod transport_input_runtime {
+    pub struct Inputs;
+    impl Inputs {
+        pub fn new()->Self{Self}
+        pub fn poll(&mut self)->Result<(),crate::wire_record::Error>{Ok(())}
+        pub fn deadline(&self)->Option<(std::time::Instant,&'static str)>{None}
+    }
+}
 mod event_rpc {
     pub struct Pending { pub ready: Option<bool>, pub until: std::time::Instant }
     impl Pending {pub fn poll(&mut self)->Result<(),crate::wire_record::Error> { Ok(()) }}
@@ -82,7 +93,7 @@ fn main() {
     harness = out / "probe.rs"
     harness.write_text(code)
     (out / "sources.json").write_text(json.dumps({"modules": hashes,
-        "harness_sha256": sha(harness), "scope": "actual wake/pool/event slot layout; placeholder RPC layouts only"}, indent=2) + "\n")
+        "harness_sha256": sha(harness), "scope": "actual wake/pool/event slot layout; placeholder RPC/input layouts only; input not exercised"}, indent=2) + "\n")
     subprocess.run(["rustc", "--edition", "2021", str(harness), "-o", str(out / "probe")], check=True)
     subprocess.run([str(out / "probe")], check=True, timeout=10)
     if any(sha(source / (name + ".rs")) != digest for name, digest in hashes.items()):

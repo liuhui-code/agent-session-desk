@@ -259,3 +259,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第4.6节：Go程序意图的owner生命周期、明确本地消费结果与连续回执前缀分离，和view共用原8MiB预算；64项身份窗口无正文摘要，60＋4本地控制准入及未开始累计回执合并。peer／监督终态同锁提交，UI／host／yank与完整base仍待接入，实际范围见[报告](testing/results/2026-12-04-terminal-event-client.md)。
 
 2026-12-04 ADR-0097第2.6节确认完整方案与当前差额：以1a58c3b为实现核对点，程序事件Go消费已属隔离候选，但完整输入、yank／host、整体预算／公平性、delta及Windows仍有门禁。checkpoint-only须先完成全部基础合同，生产切换要求完整Windows验收；仅精确unsupported可在协商前兼容回退，不以只读API、pong或流量下降宣告现场修复。本轮仅文档，见[复核](testing/results/2026-12-04-terminal-transport-design-review.md)。
+
+2026-12-04 ADR-0097第4.7节：[v2实际text输入](TERMINAL_TRANSPORT_INPUT.md)保留原目标、Main路由、整操作预付与native fence；InputStart不重启原物理／逻辑时钟，控制可插片但后继有序capture不越过输入。received、written和原Write退休分开，完整sender信用及统一输入／UI仍未闭合。实际Unix／模块RED/GREEN与Windows交叉构建分列，见[报告](testing/results/2026-12-04-terminal-native-input-dispatch.md)，正常入口及发布不变。

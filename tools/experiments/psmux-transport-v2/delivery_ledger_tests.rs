@@ -106,3 +106,32 @@ fn first_native_failure_survives_owner_close_and_later_fence_loss() {
         );
     }
 }
+
+#[test]
+fn native_fence_wakes_once_without_a_per_input_waiter() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    struct Wake(AtomicUsize);
+    impl CompletionWake for Wake {
+        fn wake(&self) {
+            self.0.fetch_add(1, Ordering::AcqRel);
+        }
+    }
+    let wake = Arc::new(Wake(AtomicUsize::new(0)));
+    let tracker = Tracker::new().unwrap();
+    let start = tracker.begin().unwrap();
+    start.notify(wake.clone());
+    tracker.queued();
+    let (fence, ticket) = tracker.finish(start).unwrap();
+    assert_eq!(ticket.try_result(), None);
+    assert_eq!(wake.0.load(Ordering::Acquire), 0);
+    fence.complete();
+    assert_eq!(
+        ticket.try_result(),
+        Some(Outcome::Written { queued_items: 1 })
+    );
+    assert_eq!(
+        ticket.try_result(),
+        Some(Outcome::Written { queued_items: 1 })
+    );
+    assert_eq!(wake.0.load(Ordering::Acquire), 1);
+}

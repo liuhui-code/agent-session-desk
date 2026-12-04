@@ -10,6 +10,11 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "transport_input_tests.rs": "src/transport_input_tests.rs",
+    "transport_ingress_tests.rs": "src/transport_ingress_tests.rs",    "transport_ingress.rs": "src/transport_ingress.rs",
+    "transport_input.rs": "src/transport_input.rs",
+    "transport_input_rpc.rs": "src/transport_input_rpc.rs",
+    "transport_input_runtime.rs": "src/transport_input_runtime.rs",
     "event_payload.rs": "src/event_payload.rs",
     "event_slots.rs": "src/event_slots.rs",
     "event_source.rs": "src/event_source.rs",

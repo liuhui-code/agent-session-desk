@@ -260,9 +260,62 @@ fn blocked_output_does_not_block_revocation() {
         );
     });
 }
+fn input_start_keeps_original_physical_record_deadline() {
+    use std::io::Write;
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let producer = std::thread::spawn(move || {
+        let mut stream = TcpStream::connect(address).unwrap();
+        let mut bytes = Vec::new();
+        wire_record::write_record(
+            &mut bytes,
+            &wire_record::Record {
+                kind: wire_record::Kind::Input,
+                flags: 3,
+                id: 3,
+                offset: 0,
+                total: 2,
+                data: b"{}".to_vec(),
+            },
+        )
+        .unwrap();
+        stream.write_all(&bytes[..1]).unwrap();
+        std::thread::sleep(Duration::from_millis(4000));
+        stream.write_all(&bytes[1..2]).unwrap();
+        std::thread::sleep(Duration::from_millis(4500));
+        stream.write_all(&bytes[2..25]).unwrap();
+        std::thread::sleep(Duration::from_millis(1800));
+        // Expiry may have closed the read side; never retry this record.
+        let _ = stream.write_all(&bytes[25..]);
+    });
+    let (stream, _) = listener.accept().unwrap();
+    let mut socket = transport_endpoint_io::Socket::new(BufReader::new(stream)).unwrap();
+    let started = Instant::now();
+    assert!(matches!(
+        socket.message(None, true).unwrap(),
+        Some(transport_ingress::Incoming::InputStart)
+    ));
+    let result = socket.message(None, true);
+    let elapsed = started.elapsed();
+    drop(socket);
+    producer.join().unwrap();
+    let e = result
+        .err()
+        .expect("input-start reset the original physical deadline");
+    assert_eq!(
+        (e.phase, e.reason, e.declared, e.read),
+        ("body", "read-failed", 26, 25)
+    );
+    assert!(matches!(
+        e.io_kind,
+        Some(std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock)
+    ));
+    println!("physical input-start boundary: elapsed_ms={} declared={} read={} original_10s_deadline=true",elapsed.as_millis(),e.declared,e.read);
+}
 fn main() {
     let pool = transport_memory::global();
     let before = pool.used.load(Ordering::Acquire);
+    input_start_keeps_original_physical_record_deadline();
     state_contracts();
     ack_retires_timer();
     notify_all_contract();

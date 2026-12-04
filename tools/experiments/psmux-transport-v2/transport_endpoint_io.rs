@@ -9,11 +9,10 @@ pub struct Socket {
     reader: BufReader<TcpStream>,
     record_start: Option<Instant>,
     read_end: Option<Instant>,
-    highest: u64,
+    ingress: Option<crate::transport_ingress::Ingress>,
     next_output: u64,
     failed_output: bool,
     binary: bool,
-    data: Option<Box<[u8; MAX_CONTROL]>>,
     _memory: Lease,
 }
 fn error(reason: &'static str) -> Error {
@@ -34,11 +33,10 @@ impl Socket {
             reader,
             record_start: None,
             read_end: None,
-            highest: 0,
+            ingress: Some(crate::transport_ingress::Ingress::new()),
             next_output: 1,
             failed_output: false,
             binary: false,
-            data: Some(Box::new([0; MAX_CONTROL])),
             _memory: memory,
         })
     }
@@ -64,35 +62,33 @@ impl Socket {
         Ok(())
     }
     pub fn control(&mut self, end: Option<Instant>) -> Result<Option<usize>, Error> {
-        self.record_start = None;
-        self.read_end = end;
-        let Some(header) = wire_record::read_header(self)? else {
-            return Ok(None);
+        match self.message(end, false)? {
+            Some(crate::transport_ingress::Incoming::Control(n)) => Ok(Some(n)),
+            None => Ok(None),
+            _ => Err(error("unexpected-kind")),
+        }
+    }
+    pub fn message(
+        &mut self,
+        end: Option<Instant>,
+        inputs: bool,
+    ) -> Result<Option<crate::transport_ingress::Incoming>, Error> {
+        // Ingress resets only before a NEW header. InputStart hands the SAME
+        // record back to this reader; preserve its first-byte physical clock.
+        let mut ingress = self.ingress.take().ok_or_else(|| error("buffer-state"))?;
+        self.read_end = match (end, ingress.end()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
         };
-        // Refuse kind/sequence before touching its body or allocating by length.
-        if header.kind != Kind::Control {
-            return Err(Error::new(
-                "endpoint",
-                "unexpected-kind",
-                HEADER_BYTES + header.bytes,
-                HEADER_BYTES,
-            ));
-        }
-        if header.id <= self.highest {
-            return Err(Error::new(
-                "endpoint",
-                "message-id-reused",
-                HEADER_BYTES + header.bytes,
-                HEADER_BYTES,
-            ));
-        }
-        let mut data = self.data.take().ok_or_else(|| error("buffer-state"))?;
-        // Move the one paid buffer out temporarily; no per-control allocation.
-        let result = wire_record::read_body(self, header, &mut data[..header.bytes]);
-        self.data = Some(data);
-        result?;
-        self.highest = header.id;
-        Ok(Some(header.bytes))
+        let result = ingress.next(self, inputs);
+        self.ingress = Some(ingress);
+        result
+    }
+    pub fn input_until(&self) -> Option<Instant> {
+        self.ingress.as_ref().and_then(|i| i.end())
+    }
+    pub fn input_payload(&self) -> &[u8] {
+        self.ingress.as_ref().unwrap().input()
     }
     pub fn output(&mut self) -> Result<Output, Error> {
         let memory = global()
@@ -112,7 +108,7 @@ impl Socket {
         })
     }
     pub fn payload(&self, size: usize) -> &[u8] {
-        &self.data.as_ref().unwrap()[..size]
+        self.ingress.as_ref().unwrap().payload(size)
     }
     pub fn send(&mut self, kind: Kind, data: &[u8]) -> Result<(), Error> {
         if self.failed_output
@@ -168,6 +164,14 @@ impl Socket {
         // Only trusted static classes and numbers; no raw IO error or payload.
         let text=format!("{{\"schema\":1,\"type\":\"failed\",\"phase\":\"{}\",\"reason\":\"{}\",\"declared\":{},\"read\":{}}}",e.phase,e.reason,e.declared,e.read);
         let _ = self.send(Kind::Control, text.as_bytes());
+    }
+}
+impl crate::transport_ingress::Reader for Socket {
+    fn begin_record(&mut self) {
+        self.record_start = None;
+    }
+    fn record_started(&self) -> Option<Instant> {
+        self.record_start
     }
 }
 impl Read for Socket {

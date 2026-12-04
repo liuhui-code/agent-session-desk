@@ -35,10 +35,25 @@ def main():
     queue = "use std::sync::{Arc,atomic::{AtomicBool,Ordering}};\n" + declarations
     queue += coalesce + "\nfn console_paste_injector() -> PasteInjector { Arc::new(|_,_,_|PasteInjectResult{consumed:0,complete:false}) }\n" + worker
     modules = ("reply_flow", "reply_payload", "view_slot", "reply_line", "transport_memory",
-               "delivery_ledger", "wire_record", "transport_identity", "native_payload", "input_observation")
+               "delivery_ledger", "wire_record", "transport_identity", "native_payload", "input_observation", "transport_scope")
     lib = '#![allow(dead_code)]\n'
     lib += ''.join('#[path=' + json.dumps(str(source / "src" / (m + ".rs"))) + ']\nmod ' + m + ';\n' for m in modules)
     lib += 'mod pane;\nmod input;\n'
+    # Queue tests leave event_source=None. Refuse any accidental source use,
+    # rather than simulating a successful event subscription or publication.
+    lib += """
+mod event_source {
+    pub struct Source;
+    impl Source {
+        pub fn new(_:crate::transport_scope::Scope,_:bool)->Result<std::sync::Arc<Self>,crate::wire_record::Error>{
+            Err(crate::wire_record::Error::new("probe","event-not-exercised",0,0))
+        }
+        pub fn policy(&self,_:bool){panic!("event outside native-input probe");}
+        pub fn retire(&self){panic!("event outside native-input probe");}
+        pub fn unsubscribe(&self,_:crate::transport_identity::Epoch){panic!("event outside native-input probe");}
+    }
+}
+"""
     lib += 'mod pty_trace {pub fn mark(_: &str,_:usize,_:&[u8]){}}\n'
     lib += 'mod debug_log {pub fn input_log(_: &str,_:&str){}}\n'
     lib += '#[cfg(test)]\nmod native_queue_contract_tests;\n'
@@ -65,7 +80,7 @@ def main():
               "pty_fixture_sha256": hashlib.sha256((HERE / "native_pty_delivery_tests.rs").read_bytes()).hexdigest(),
               "epoch_fixture_sha256": hashlib.sha256((HERE / "native_epoch_contract_tests.rs").read_bytes()).hexdigest(),
               "payload_fixture_sha256": hashlib.sha256((HERE / "native_payload_contract_tests.rs").read_bytes()).hexdigest(),
-              "scope": "exact queue/remainder; controlled Write/injector plus owned Unix shell PTY; no Windows API", "raw_terminal_data": False}
+              "scope": "exact queue/remainder; controlled Write/injector plus owned Unix shell PTY; no Windows API; event source explicitly not exercised", "raw_terminal_data": False}
     (out / "sources.json").write_text(json.dumps(record, indent=2) + "\n")
     subprocess.run(["cargo", "generate-lockfile", "--offline", "--manifest-path", str(out / "Cargo.toml")], check=True, timeout=60)
     def registry_versions(path):

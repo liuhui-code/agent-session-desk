@@ -29,10 +29,25 @@ pub struct Client {
     rows: u16,
     seed: Seed,
     scope: OnceLock<Scope>,
+    pub features: crate::transport_capability::Features,
     _permit: Permit,
     _memory: Lease,
 }
 impl Client {
+    pub fn check_input(&self, app: &AppState) -> Result<Scope, Error> {
+        if self.closed.load(Ordering::Acquire) {
+            return Err(error("closed"));
+        }
+        let scope = *self.scope.get().ok_or_else(|| error("not-bound"))?;
+        crate::transport_native_scope::check(
+            app,
+            &self.session,
+            self.pane,
+            self.seed.binding,
+            scope,
+        )?;
+        Ok(scope)
+    }
     pub fn subscribe_events(
         &self,
         app: &mut AppState,
@@ -85,6 +100,7 @@ impl Client {
             rows: r.rows,
             seed,
             scope: OnceLock::new(),
+            features: r.features,
             _permit: permit.take().ok_or_else(|| error("closed"))?,
             _memory: memory,
         }))

@@ -1839,6 +1839,7 @@
 9. 对同一认证服务分别制造真实旧native生命周期拒绝及合法外来binding拒绝，在原reader/writer收尾和supervisor检查间施加有界调度等待；对照正常EOF、迟到成功及非终止请求拒绝，检查提交首因与原shell/其他client。
 10. 在原live pane实际发出OSC52单项／64项突发／64KiB文本，比较冻结copy、双订阅、received与consumed、早回执但原Write未结束、未来／重复回执；再做策略off→on、live parser重建、writer替换与关闭重绑，全部使用合成内容和拒绝host动作的替身。
 11. Go显式API接通真实pane的订阅／typed event／明确拒绝消费；另用合成peer注入重复／错配source与delivery、乱序完成、回执原Write未退出、分片夹control和64项／编码256KiB满载；在实际owner准入层占满60普通项再验证四类保留槽，区分完整输入饱和与局部准入。
+12. 隔离v2选择输入回执：通过原Main／pane-writer执行一次text，验证received与native fence；再比较64KiB分片夹ping及后继checkpoint、重复input_seq、copy／sync拒绝与native PTY受控停滞。另用持续有进展的慢header/body验证InputStart交接仍守原10s物理期限与首字节逻辑期限。
 
 #### 预期与不变量
 
@@ -1853,6 +1854,7 @@
 - 内存状态操作的终止错误与closed在同一观察临界区提交，后续通道关闭/捕获超时/EOF不能覆盖已提交原因；锁外I/O先提交结果再清理，未开始的迟到工作不执行。普通请求拒绝不关闭binding；不承诺尚未观察的OS事件按物理时间排序，不重放输入或停止原Run。
 - 程序事件在原解析语义处取得scope及独立序列，不经latest画面槽；原Write与消费分别持有额度，64项／256KiB耗尽仅失败慢binding。非法padding／UTF8／NUL不发布，事件ACK期限不被pong续期；无host剪贴板动作、历史重放或原shell误杀。策略关闭的订阅可沿原binding显式重试；Go/UI完整消费、yank来源及Windows仍另验，不提前公布base。
 - 严格事件scope／schema与来源校验后才接管，未订阅Event或服务端Input在header拒绝；owner释放不等于消费，消费只前进连续前缀，原Write退出才退休回执。重复只补回执不重复交付，错配撤权；固定身份窗口无正文摘要。Go终态在观察锁内提交，旧清理不覆盖；UI权限、真实host、yank和Windows全链路仍另验，不提升base能力。
+- 只有原native完成凭据可产生input_written；重复序号不重投，模式／容量拒绝不擅自改目标或关闭合法control，native不确定只撤销原binding并保留原shell及其他连接。分片期间控制能前进、有序修改不越过输入；物理与逻辑时钟不因状态机交接重置。text切片不等于完整键盘／paste／release／UI或Windows验收，不公布生产能力。
 
 #### 需要的证据
 

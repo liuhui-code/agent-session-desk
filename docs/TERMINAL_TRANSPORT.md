@@ -87,3 +87,5 @@ Go后续[独立只读dispatcher](testing/results/2026-12-04-terminal-client-disp
 [终态提交后续](testing/results/2026-12-04-terminal-endpoint-first-cause.md)把状态操作的终止Err和closed放在同一临界区，先发布再清理，阻止已知native／协议拒绝被后续channel关闭／超时覆盖。正常EOF、迟到工作及非终止请求值不混用；仲裁是首个锁内提交，不按尚未观察的OS事件排序。没有新wire／能力声明，可靠事件和完整输入仍待接通。
 
 后续[Go事件消费候选](testing/results/2026-12-04-terminal-event-client.md)在实际认证服务订阅后接严格程序Event、独立有限pending及累计接管／消费回执，typed对象与view共享既有8MiB。正常入口未注册；UI／host／yank／输入与整体credit、delta和Windows门禁继续开放。
+
+[首条实际输入候选](TERMINAL_TRANSPORT_INPUT.md)随后以显式隔离服务接通text／native完成fence及严格序号；统一键盘／paste／copy／release／UI仍待接，正常入口不注册。received、native完成与实际回执Write分别持owner；分片控制交接不重置原记录／逻辑时钟。

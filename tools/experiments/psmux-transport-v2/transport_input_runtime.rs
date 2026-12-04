@@ -1,0 +1,215 @@
+// ASD original MIT. Fixed request owners; no native wait or socket under state.
+use crate::transport_endpoint_io::Output;
+use crate::transport_endpoint_rpc::Client;
+use crate::transport_endpoint_state::{error, Shared, State};
+use crate::transport_input_rpc::{self, Pending};
+use crate::wire_record::Error;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+pub struct Barrier {
+    pub prior: u64,
+    pub following: Option<u64>,
+    pub until: Instant,
+}
+pub struct Inputs {
+    slots: [Option<Pending>; 32],
+    bytes: usize,
+    pub next: u64,
+    pub barrier: Option<Barrier>,
+}
+impl Inputs {
+    pub fn new() -> Self {
+        Self {
+            slots: std::array::from_fn(|_| None),
+            bytes: 0,
+            next: 1,
+            barrier: None,
+        }
+    }
+    pub fn begin(&mut self, prior: u64, until: Instant) -> Result<(), Error> {
+        if self.barrier.is_some() {
+            return Err(error("input-order"));
+        }
+        self.barrier = Some(Barrier {
+            prior,
+            following: None,
+            until,
+        });
+        Ok(())
+    }
+    pub fn following(&mut self, id: u64) {
+        if let Some(b) = &mut self.barrier {
+            b.following.get_or_insert(id);
+        }
+    }
+    pub fn accept(
+        &mut self,
+        client: &Arc<Client>,
+        shared: &Arc<Shared>,
+        data: &[u8],
+        binding: [u8; 16],
+    ) -> Result<u64, Error> {
+        let barrier = self.barrier.as_ref().ok_or_else(|| error("input-order"))?;
+        let input = crate::transport_input::parse(data, binding, barrier.prior, self.next)?;
+        if barrier.following.is_some_and(|id| input.request >= id) {
+            return Err(error("input-order"));
+        }
+        // A peer cannot spend credits reserved for an accepted gesture's release.
+        if self.slots.iter().filter(|s| s.is_some()).count() >= 30
+            || self.bytes + input.encoded > 256 * 1024 - 8192
+        {
+            return Err(error("input-credit"));
+        }
+        let id = input.request;
+        let pending = transport_input_rpc::request(client, shared, input)?;
+        self.bytes += pending.encoded;
+        self.slots
+            .iter_mut()
+            .find(|p| p.is_none())
+            .unwrap()
+            .replace(pending);
+        self.next = self
+            .next
+            .checked_add(1)
+            .ok_or_else(|| error("sequence-exhausted"))?;
+        self.barrier = None;
+        Ok(id)
+    }
+    pub fn next_dispatch(&self) -> Option<u64> {
+        if self.barrier.is_some() {
+            return None;
+        }
+        self.slots
+            .iter()
+            .flatten()
+            .filter(|p| p.dispatch.is_some())
+            .map(|p| p.request)
+            .min()
+    }
+    pub fn take_dispatch(&mut self, id: u64) -> Option<Box<transport_input_rpc::Request>> {
+        self.slots
+            .iter_mut()
+            .flatten()
+            .find(|p| p.request == id)?
+            .dispatch
+            .take()
+    }
+    pub fn poll(&mut self) -> Result<(), Error> {
+        for p in self.slots.iter_mut().flatten() {
+            p.poll()?;
+        }
+        Ok(())
+    }
+    pub fn deadline(&self) -> Option<(Instant, &'static str)> {
+        self.slots
+            .iter()
+            .flatten()
+            .filter(|p| p.result.is_none())
+            .map(|p| (p.until, p.timeout_reason()))
+            .chain(
+                self.barrier
+                    .as_ref()
+                    .map(|b| (b.until, "input-assembly-timeout")),
+            )
+            .min()
+    }
+    pub fn next_result(&mut self) -> Option<(u64, u64, &'static str, u64)> {
+        let p = self
+            .slots
+            .iter_mut()
+            .flatten()
+            .filter(|p| p.result.is_some() || p.admitted() && !p.received)
+            .min_by_key(|p| p.request)?;
+        if p.admitted() && !p.received {
+            p.received = true;
+            return Some((p.request, p.seq, "received", 0));
+        }
+        let (reason, items) = p.result?;
+        Some((p.request, p.seq, reason, items))
+    }
+    pub fn sent(&mut self, id: u64, stage: &str) {
+        if stage == "received" {
+            return;
+        }
+        if let Some(slot) = self
+            .slots
+            .iter_mut()
+            .find(|p| p.as_ref().is_some_and(|p| p.request == id))
+        {
+            let p = slot.take().unwrap();
+            self.bytes -= p.encoded;
+        }
+    }
+}
+pub fn receive(shared: &Arc<Shared>, client: &Arc<Client>, data: &[u8]) -> Result<(), Error> {
+    shared.transition(|s| {
+        let id = s
+            .inputs
+            .accept(client, shared, data, s.info.scope.binding.bytes())?;
+        s.last_request = s.last_request.max(id);
+        Ok(())
+    })
+}
+pub fn write(output: &mut Output, shared: &Arc<Shared>, binding: &str) -> Result<(), Error> {
+    let round = Instant::now();
+    for _ in 0..8 {
+        let next = shared.transition(|s| {
+            s.inputs.poll()?;
+            Ok(s.inputs.next_result())
+        })?;
+        let Some((id, seq, stage, items)) = next else {
+            break;
+        };
+        let kind = if stage == "received" || stage == "input_written" {
+            stage
+        } else {
+            "input_rejected"
+        };
+        output.control(format!("{{\"schema\":1,\"type\":\"{}\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"queued_items\":{},\"reason\":\"{}\"}}",kind,id,seq,binding,items,if kind=="input_rejected"{stage}else{""}).as_bytes())?;
+        shared.transition(|s| {
+            s.inputs.sent(id, stage);
+            Ok(())
+        })?;
+        if round.elapsed() >= Duration::from_millis(2) {
+            break;
+        }
+    }
+    Ok(())
+}
+pub fn dispatch(s: &mut State) -> Option<crate::types::CtrlReq> {
+    if s.inputs.barrier.is_some() {
+        return None;
+    }
+    let capture = s
+        .pending
+        .as_ref()
+        .filter(|p| p.dispatch.is_some())
+        .map(|p| p.request);
+    let subscribe = s
+        .subscription
+        .as_ref()
+        .filter(|p| p.dispatch.is_some())
+        .map(|p| p.request);
+    let input = s.inputs.next_dispatch();
+    let next = capture.into_iter().chain(subscribe).chain(input).min()?;
+    if input == Some(next) {
+        return s
+            .inputs
+            .take_dispatch(next)
+            .map(crate::types::CtrlReq::TransportInput);
+    }
+    if capture == Some(next) {
+        return s
+            .pending
+            .as_mut()?
+            .dispatch
+            .take()
+            .map(crate::types::CtrlReq::TransportEndpoint);
+    }
+    s.subscription
+        .as_mut()?
+        .dispatch
+        .take()
+        .map(crate::types::CtrlReq::TransportEventSubscribe)
+}

@@ -190,3 +190,5 @@ ADR-0097后续[原生程序事件来源](../testing/results/2026-12-04-terminal-
 ADR-0097后续[Go严格事件消费](../testing/results/2026-12-04-terminal-event-client.md)接通真实程序来源的显式API、typed owner与独立回执，原Write／消费／数据保留分别验证；完整UI／host／yank／输入／credit／delta及Windows仍未完成，正常入口关闭。
 
 ADR-0097[第2.6节](0097-bounded-terminal-transport-and-independent-health.md#26-交付裁决与当前实现差额基线1a58c3b)归并基线1a58c3b的设计／实现差额和启用裁决：完整checkpoint-only含真实输入及可靠事件，不将只读候选视为交付；正常入口与Windows门禁保持关闭／待验，仅文档收口。
+
+ADR-0097[首条实际输入候选](../testing/results/2026-12-04-terminal-native-input-dispatch.md)接原Main／pane-writer、整text预付与native fence，分片保序并保留原首字节期限；仅text及隔离入口，完整sender credit／按键／paste／UI／Windows仍待完成，不启用正常v2。

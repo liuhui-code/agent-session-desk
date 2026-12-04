@@ -84,7 +84,7 @@ pub struct Hold {
     memory: Lease,
 }
 impl Hold {
-    fn new(state: &Arc<State>, bytes: usize, metadata: usize) -> Option<Self> {
+    pub fn new(state: &Arc<State>, bytes: usize, metadata: usize) -> Option<Self> {
         let cost = bytes.checked_add(metadata)?;
         if !state.bytes(bytes) {
             return None;
@@ -149,6 +149,17 @@ impl<T> Tracked<T> {
     }
 }
 impl Tracked<Vec<u8>> {
+    pub fn reserved(hold: Hold, bytes: &[u8]) -> Option<Box<Self>> {
+        if bytes.len() > hold.bytes || bytes.len() > MAX_CHUNK {
+            return None;
+        }
+        let mut value = Vec::with_capacity(bytes.len());
+        if value.capacity() != bytes.len() {
+            return None;
+        }
+        value.extend_from_slice(bytes);
+        Some(Box::new(Self { value, hold }))
+    }
     pub fn copy(state: &Arc<State>, bytes: &[u8]) -> Option<Box<Self>> {
         if bytes.len() > MAX_CHUNK {
             return None;

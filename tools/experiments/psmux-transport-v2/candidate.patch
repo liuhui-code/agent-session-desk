@@ -909,11 +909,15 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,50 @@
+@@ -3,7 +3,54 @@
  #![allow(dead_code)]
  
  mod types;
 +mod transport_endpoint;
++mod transport_ingress;
++mod transport_input;
++mod transport_input_rpc;
++mod transport_input_runtime;
 +mod event_payload;
 +mod event_slots;
 +mod event_source;
@@ -960,7 +964,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5457,10 @@
+@@ -5414,6 +5461,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -973,13 +977,15 @@
              }
 --- a/src/pane.rs
 +++ b/src/pane.rs
-@@ -47,12 +47,30 @@
+@@ -47,12 +47,32 @@
      /// (the rest of a large paste into a pane being killed or respawned) is
      /// discarded instead of being written to a pane that no longer exists,
      /// the way tmux frees a closing pane's bufferevent with its pending output.
 -    closed: Arc<AtomicBool>,
 +    closed: Arc<crate::native_payload::State>,
 +    payload_refused: bool,
++    prepaid: Option<crate::native_payload::Hold>,
++    text_delivery: bool,
 +    delivery: Option<Arc<crate::delivery_ledger::Tracker>>,
 +    identity: Option<crate::transport_identity::Epoch>,
 +    event_source: Option<Arc<crate::event_source::Source>>,
@@ -1005,14 +1011,19 @@
      }
  }
  
-@@ -61,9 +79,18 @@
+@@ -61,9 +81,23 @@
          if buf.is_empty() {
              return Ok(0);
          }
 -        self.tx.send(PaneInput::Bytes(buf.to_vec())).map_err(|_| {
 +        let input = if self.delivery.is_some() {
 +            if self.payload_refused { self.refuse_payload(); return Err(std::io::Error::from(std::io::ErrorKind::WouldBlock)); }
-+            match crate::native_payload::Tracked::copy(&self.closed, buf) {
++            if self.text_delivery && self.prepaid.is_none(){self.refuse_payload();return Err(std::io::ErrorKind::WouldBlock.into());}
++            let paid=match self.prepaid.take(){
++                Some(hold)=>crate::native_payload::Tracked::reserved(hold,buf),
++                None=>crate::native_payload::Tracked::copy(&self.closed,buf),
++            };
++            match paid {
 +                Some(payload) => PaneInput::TrackedBytes(payload),
 +                None => { self.refuse_payload(); return Err(std::io::Error::from(std::io::ErrorKind::WouldBlock)); }
 +            }
@@ -1025,10 +1036,20 @@
          Ok(buf.len())
      }
  
-@@ -73,11 +100,58 @@
+@@ -73,11 +107,68 @@
  }
  
  impl PaneInputSink for QueuedPaneWriter {
++    fn begin_text_delivery(&mut self,bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
++        if bytes>crate::native_payload::MAX_CHUNK || self.prepaid.is_some(){return Err(crate::delivery_ledger::Refusal::Resource);}
++        let hold=crate::native_payload::Hold::new(&self.closed,bytes,std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>()).ok_or(crate::delivery_ledger::Refusal::Resource)?;
++        let start=self.begin_delivery()?;
++        self.prepaid=Some(hold);self.text_delivery=true;Ok(start)
++    }
++    fn finish_text_delivery(&mut self,start:crate::delivery_ledger::Start)->Result<crate::delivery_ledger::Ticket,crate::delivery_ledger::Refusal>{
++        self.prepaid=None;self.text_delivery=false;self.finish_delivery(start)
++    }
++
 +    fn transport_event_source(&mut self,scope:crate::transport_scope::Scope,allowed:bool)->Result<Arc<crate::event_source::Source>,crate::wire_record::Error> {
 +        if self.identity != Some(scope.pane) {return Err(crate::wire_record::Error::new("identity","stale-scope",0,0));}
 +        if self.event_source.is_none() {self.event_source=Some(crate::event_source::Source::new(scope,allowed)?);}
@@ -1087,7 +1108,7 @@
      }
  }
  
-@@ -85,6 +159,11 @@
+@@ -85,6 +176,11 @@
  /// thing that delivers input to the pane child, so whatever reaches the child
  /// reaches it in the order the server queued it, whichever channel carries it.
  pub(crate) enum PaneInput {
@@ -1099,10 +1120,13 @@
      /// Bytes for the ConPTY input pipe.
      Bytes(Vec<u8>),
      /// A bracketed paste to deliver as console `KEY_EVENT` records
-@@ -116,6 +195,29 @@
+@@ -116,6 +212,32 @@
  /// the paste in order with its bytes (a test stand in) hands the job back and
  /// the caller writes the paste to the pipe instead.
  pub trait PaneInputSink: std::io::Write + Send {
++    fn begin_text_delivery(&mut self,_bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
++    fn finish_text_delivery(&mut self,_start:crate::delivery_ledger::Start)->Result<crate::delivery_ledger::Ticket,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
++
 +    fn transport_event_source(&mut self,_scope:crate::transport_scope::Scope,_allowed:bool)->Result<Arc<crate::event_source::Source>,crate::wire_record::Error> {
 +        Err(crate::wire_record::Error::new("identity","not-native-owner",0,0))
 +    }
@@ -1129,7 +1153,7 @@
      /// Queue `job` behind everything already written.  Returns it when this
      /// writer cannot carry it (or its thread is gone).
      fn queue_inject_paste(&mut self, job: InjectPaste) -> Result<(), InjectPaste> {
-@@ -304,12 +406,14 @@
+@@ -304,12 +426,14 @@
      injector: PasteInjector,
  ) -> Box<dyn PaneInputSink> {
      let (tx, rx) = std::sync::mpsc::channel::<PaneInput>();
@@ -1145,7 +1169,7 @@
              // An item taken while coalescing that is not bytes: it is next.
              let mut next: Option<PaneInput> = None;
              loop {
-@@ -320,7 +424,24 @@
+@@ -320,7 +444,24 @@
                          Err(_) => break,
                      },
                  };
@@ -1170,7 +1194,7 @@
                      PaneInput::Bytes(mut buf) => {
                          // Coalesce whatever else is already queued into one
                          // write, up to a cap: a large paste is queued in
-@@ -330,7 +451,12 @@
+@@ -330,7 +471,12 @@
                          // to inject, which must follow these bytes.
                          while buf.len() < WRITE_COALESCE_MAX {
                              match rx.try_recv() {
@@ -1184,7 +1208,7 @@
                                  Ok(other) => { next = Some(other); break; }
                                  Err(_) => break,
                              }
-@@ -338,11 +464,14 @@
+@@ -338,11 +484,14 @@
                          if broken || closed_rx.load(Ordering::Acquire) {
                              continue;
                          }
@@ -1201,7 +1225,7 @@
                          crate::pty_trace::mark("w", 0, &buf);
                      }
                      PaneInput::InjectPaste(job) => {
-@@ -371,13 +500,14 @@
+@@ -371,13 +520,14 @@
                              continue;
                          }
                          if !crate::input::write_paste_remainder(&mut *inner, &job.text, r.consumed, job.normalize) {
@@ -1213,11 +1237,11 @@
              }
          });
 -    Box::new(QueuedPaneWriter { tx, closed })
-+    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, delivery, identity: None, event_source: None })
++    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, prepaid: None, text_delivery: false, delivery, identity: None, event_source: None })
  }
  
  /// Cached resolved shell path to avoid repeated `which::which()` PATH scans.
-@@ -4443,7 +4573,7 @@
+@@ -4443,7 +4593,7 @@
                      st.synchronized_output = sync_gate.is_open();
                      decrqm_state = Some(st);
                  }
@@ -1226,7 +1250,7 @@
                      bell_pending.store(true, Ordering::Release);
                  }
                  // Issue #685: mirror the low sixteen OSC 4 entries out for the
-@@ -4570,7 +4700,7 @@
+@@ -4570,7 +4720,7 @@
      fn bell_after(data: &[u8]) -> bool {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(data);
@@ -1235,7 +1259,7 @@
      }
  
      /// Helper: process two chunks sequentially (simulates cross-chunk reads),
-@@ -4579,9 +4709,9 @@
+@@ -4579,9 +4729,9 @@
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(chunk1);
          // Consume any bell from chunk1 so we only test chunk2
@@ -1247,7 +1271,7 @@
      }
  
      #[test]
-@@ -4637,9 +4767,9 @@
+@@ -4637,9 +4787,9 @@
      fn take_clears_flag() {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x07");
@@ -1259,7 +1283,7 @@
      }
  
      #[test]
-@@ -4650,9 +4780,9 @@
+@@ -4650,9 +4800,9 @@
          // correctly (unlike the old stateless scan_standalone_bel).
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x1b]0;title");
@@ -1861,7 +1885,7 @@
                  // the screen, reducing stale-frame responses.
                  pending.sort_by_key(|r| match r {
 -                    CtrlReq::DumpState(..) => 1,
-+                    CtrlReq::DumpState(..) | CtrlReq::TransportCapture(..) | CtrlReq::TransportEndpoint(..) | CtrlReq::TransportEventSubscribe(..) => 1,
++                    CtrlReq::DumpState(..) | CtrlReq::TransportCapture(..) | CtrlReq::TransportEndpoint(..) | CtrlReq::TransportEventSubscribe(..) | CtrlReq::TransportInput(..) => 1,
                      CtrlReq::DumpLayout(_) => 1,
                      CtrlReq::WindowDump(..) => 1,
                      _ => 0,
@@ -1889,7 +1913,7 @@
 +                    let mutates_state = if let CtrlReq::Input(input) = &req {input.mutates()} else { !matches!(&req,
                          CtrlReq::DumpState(..)
 +                        | CtrlReq::TransportCapture(..)
-+                        | CtrlReq::TransportEndpoint(..) | CtrlReq::TransportEventSubscribe(..)
++                        | CtrlReq::TransportEndpoint(..) | CtrlReq::TransportEventSubscribe(..) | CtrlReq::TransportInput(..)
                          | CtrlReq::SendText(_)
                          | CtrlReq::SendKey(_)
                          | CtrlReq::SendPaste(_)
@@ -1902,7 +1926,7 @@
                      let mut hook_event: Option<&str> = None;
                      // Notification hooks (issue #691). `hook_event` is the ONE
                      // `after-<command>` a request may fire, the #690 rule; the
-@@ -3615,7 +3620,21 @@
+@@ -3615,7 +3620,22 @@
                      let json = dump_layout_json(&mut app)?;
                      let _ = resp.send(json);
                  }
@@ -1916,6 +1940,7 @@
 +                }
 +                CtrlReq::TransportEndpointClose(client) => {client.finish_close(&mut app);}
 +                CtrlReq::TransportEventSubscribe(request) => {crate::event_rpc::handle(&mut app,*request);}
++                CtrlReq::TransportInput(request)=>{crate::transport_input_rpc::handle(&mut app,*request);}
 +
                  CtrlReq::DumpState(resp, allow_nc, dump_client_id) => {
 +                    // A disconnected view cannot keep pure capture requests
@@ -1924,7 +1949,7 @@
                      // ── Activity / bell / silence detection ──
                      let alert_hooks = helpers::check_window_activity(&mut app);
                      for event in &alert_hooks {
-@@ -3732,7 +3751,7 @@
+@@ -3732,7 +3752,7 @@
                          meta_dirty,
                          bell_forward: app.bell_forward,
                          has_squelch,
@@ -1933,7 +1958,7 @@
                          version_matches: cached_data_version == combined_data_version(&app),
                          seen_full_frame: dump_state_seen_full.contains(&dump_client_id),
                      }) {
-@@ -3753,9 +3772,22 @@
+@@ -3753,9 +3773,22 @@
                      }
                      let _t_layout = std::time::Instant::now();
                      let compact_view = crate::compact_view::has_compact();
@@ -1958,7 +1983,7 @@
                      } else { None };
                      let _layout_ms = _t_layout.elapsed().as_micros();
                      combined_buf.clear();
-@@ -3771,23 +3803,23 @@
+@@ -3771,23 +3804,23 @@
                      // synchronously (see format.rs) without anything to remember
                      // here.
                      let sf = helpers::expand_status_formats(&app, &cached_status_style);
@@ -1997,7 +2022,7 @@
                      let status_format_json = &sf.status_format_json;
                      let cursor_style_code = crate::rendering::configured_cursor_code();
                      // The blink on its own, for a `cursor-style` that names no
-@@ -3822,6 +3854,7 @@
+@@ -3822,6 +3855,7 @@
                          &mut combined_buf,
                          &sf.client_render_options,
                      ) {
@@ -2005,7 +2030,7 @@
                          if crate::debug_log::server_log_enabled() {
                              crate::debug_log::server_log(
                                  "render",
-@@ -3844,7 +3877,7 @@
+@@ -3844,7 +3878,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"clock_colour\":\"");
@@ -2014,7 +2039,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3853,11 +3886,11 @@
+@@ -3853,11 +3887,11 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"pane_border_status\":\"");
@@ -2028,7 +2053,7 @@
                                      combined_buf.push('"');
                                  }
                                  combined_buf.push('}');
-@@ -3869,7 +3902,7 @@
+@@ -3869,7 +3903,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"pane_border_lines\":\"");
@@ -2037,7 +2062,7 @@
                                  combined_buf.push('"');
                                  combined_buf.push('}');
                              }
-@@ -3885,7 +3918,7 @@
+@@ -3885,7 +3919,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"host_title\":\"");
@@ -2046,7 +2071,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3896,7 +3929,7 @@
+@@ -3896,7 +3930,7 @@
                              if let Some((s, v)) = helpers::active_pane_progress(&app) {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"host_progress\":\"");
@@ -2055,7 +2080,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3907,8 +3940,7 @@
+@@ -3907,8 +3941,7 @@
                              combined_buf.push('}');
                          }
                      }
@@ -2065,7 +2090,7 @@
                      // Ingest OSC 52 from pane child processes (e.g. Claude
                      // Code's `/copy`): paste buffer add plus staging for the
                      // dump-state injection below, which re-emits it as OSC 52
-@@ -3917,7 +3949,7 @@
+@@ -3917,7 +3950,7 @@
                      crate::server::helpers::drain_osc52(&mut app);
                      // Inject one-shot clipboard data for OSC 52 delivery to
                      // the client.  Only the *response* includes this field;
@@ -2074,7 +2099,7 @@
                      // re-trigger clipboard emission on the client.
                      if let Some(clip_text) = app.clipboard_osc52.take() {
                          let clip_b64 = base64_encode(&clip_text);
-@@ -3937,6 +3969,8 @@
+@@ -3937,6 +3970,8 @@
                              combined_buf.push_str(",\"bell\":true}");
                          }
                      }
@@ -2083,7 +2108,7 @@
                      cached_data_version = combined_data_version(&app);
                      state_dirty = false;
                      // Timing log: dump-state build time
-@@ -3961,37 +3995,26 @@
+@@ -3961,37 +3996,26 @@
                      // Without this, the DumpState handler clears state_dirty,
                      // and the bottom-of-loop push section never fires for frames
                      // already served to the requesting client.
@@ -2132,7 +2157,7 @@
                  CtrlReq::ClientActivity(cid) => {
                      // `#{client_activity}` is the last input from THIS client
                      // (tmux c->activity_time), not its last resize (#724).
-@@ -4009,20 +4032,6 @@
+@@ -4009,20 +4033,6 @@
                  }
                  CtrlReq::PtyWake => { /* the wake itself is the whole point; the
                      PTY_DATA_READY swap above already set state_dirty. */ }
@@ -2153,11 +2178,10 @@
                  CtrlReq::PasteBuffer(pb, resp) => {
                      // No `?` here on purpose: a write that fails because the
                      // target pane died a moment ago is a routine failure of one
-@@ -4284,267 +4293,6 @@
-                         }
+@@ -4285,267 +4295,6 @@
                      }
                      meta_dirty = true;
--                }
+                 }
 -                CtrlReq::SendBytes(bytes) => {
 -                    send_bytes_to_active(&mut app, &bytes)?;
 -                }
@@ -2418,10 +2442,11 @@
 -                        }
 -                    }
 -                    echo_pending_until = Some(Instant::now());
-                 }
+-                }
                  CtrlReq::SendKeysX(cmd) => {
                      // A copy-mode key binding's `send-keys -X` (queued by
-@@ -8355,9 +8103,23 @@
+                     // input::run_copy_mode_binding, so the pane is in copy mode).
+@@ -8355,9 +8104,23 @@
                  meta_dirty = false;
              }
              let compact_view = crate::compact_view::has_compact();
@@ -2447,7 +2472,7 @@
              } else { None };
              combined_buf.clear();
              // #372: style options must be format-expanded too (see persistent
-@@ -8367,23 +8129,23 @@
+@@ -8367,23 +8130,23 @@
              // carry its own copy of the list WITHOUT the async guard, which is
              // what made every keystroke wait on a status-bar #() spawn.
              let sf = helpers::expand_status_formats(&app, &cached_status_style);
@@ -2486,7 +2511,7 @@
              let status_format_json = &sf.status_format_json;
              let cursor_style_code = crate::rendering::configured_cursor_code();
              // The blink on its own, for a `cursor-style` that names no shape.
-@@ -8416,7 +8178,8 @@
+@@ -8416,7 +8179,8 @@
                  &mut combined_buf,
                  &sf.client_render_options,
              ) {
@@ -2496,7 +2521,7 @@
                      crate::debug_log::server_log(
                          "render",
                          &format!("client render options omitted: {e}"),
-@@ -8435,7 +8198,7 @@
+@@ -8435,7 +8199,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"clock_colour\":\"");
@@ -2505,7 +2530,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8444,11 +8207,11 @@
+@@ -8444,11 +8208,11 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_status\":\"");
@@ -2519,7 +2544,7 @@
                              combined_buf.push('"');
                          }
                          combined_buf.push('}');
-@@ -8460,7 +8223,7 @@
+@@ -8460,7 +8224,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_lines\":\"");
@@ -2528,7 +2553,7 @@
                          combined_buf.push('"');
                          combined_buf.push('}');
                      }
-@@ -8475,7 +8238,7 @@
+@@ -8475,7 +8239,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_title\":\"");
@@ -2537,7 +2562,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8484,7 +8247,7 @@
+@@ -8484,7 +8248,7 @@
                      if let Some((s, v)) = helpers::active_pane_progress(&app) {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_progress\":\"");
@@ -2546,7 +2571,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8509,9 +8272,8 @@
+@@ -8509,9 +8273,8 @@
                      combined_buf.push_str("\"}");
                  }
              }
@@ -2558,7 +2583,7 @@
              if app.bell_forward {
                  app.bell_forward = false;
                  if combined_buf.ends_with('}') {
-@@ -8519,10 +8281,12 @@
+@@ -8519,10 +8282,12 @@
                      combined_buf.push_str(",\"bell\":true}");
                  }
              }
@@ -2585,7 +2610,7 @@
              if let Some(pos) = value.find('=') {
 --- a/src/types.rs
 +++ b/src/types.rs
-@@ -3049,6 +3049,12 @@
+@@ -3049,6 +3049,13 @@
  }
  
  pub enum CtrlReq {
@@ -2593,12 +2618,13 @@
 +    OwnedInput(Box<crate::input_request::Request>),
 +    TransportCapture(crate::transport_capture_probe::Request),
 +    TransportEndpoint(Box<crate::transport_endpoint_rpc::Request>),
++    TransportInput(Box<crate::transport_input_rpc::Request>),
 +    TransportEndpointClose(std::sync::Arc<crate::transport_endpoint_rpc::Client>),
 +    TransportEventSubscribe(Box<crate::event_rpc::Request>),
      /// A pane parser thread published new screen state.
      ///
      /// Carries nothing: the data itself travels through `PTY_DATA_READY` and
-@@ -3171,7 +3177,7 @@
+@@ -3171,7 +3178,7 @@
      ClientAttach(u64, Option<u32>),
      ClientDetach(u64),
      DumpLayout(mpsc::Sender<String>),
@@ -2607,7 +2633,7 @@
      SendText(String),
      SendKey(String),
      SendPaste(String),
-@@ -4313,20 +4319,18 @@
+@@ -4313,20 +4320,18 @@
              }
          });
      }
@@ -2632,7 +2658,7 @@
  /// `push_frame`) locks, replaces, unlocks. The consumer (writer thread)
  /// locks, takes, unlocks, then writes to TCP *outside* the lock. Neither
  /// side ever holds the lock across blocking I/O, so a slow client cannot
-@@ -4345,7 +4349,7 @@
+@@ -4345,7 +4350,7 @@
  ///     `AtomicPtr<String>` would require `unsafe` ownership management.
  ///     `arc-swap` would be lock-free but adds a third-party dependency
  ///     for a path that is not measured-hot.
@@ -2641,7 +2667,7 @@
  
  /// What can wake a persistent connection's writer thread.
  ///
-@@ -4360,13 +4364,7 @@
+@@ -4360,13 +4365,7 @@
  /// writer putting the frame on the socket (`t`): 3.20ms median before (n=3,
  /// because before this change almost nothing took the push path at all),
  /// 0.068ms median after (n=49).
@@ -2656,7 +2682,7 @@
  
  static FRAME_PUSH_SLOTS: std::sync::Mutex<Vec<(u64, FrameSlot, mpsc::Sender<WriterWake>)>> =
      std::sync::Mutex::new(Vec::new());
-@@ -4376,39 +4374,34 @@
+@@ -4376,39 +4375,34 @@
  /// `poke` is the writer's own wake channel, used to tell it a frame landed.
  /// Returns the slot Arc for the writer thread to consume from.
  pub fn register_frame_channel(client_id: u64, poke: mpsc::Sender<WriterWake>) -> FrameSlot {
@@ -2710,7 +2736,7 @@
              }
          });
      }
-@@ -4423,9 +4416,12 @@
+@@ -4423,9 +4417,12 @@
  /// on exit so the server stops pushing to dead slots and has_frame_receivers()
  /// returns false when no live clients remain.
  pub fn deregister_frame_channel(client_id: u64) {

@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；基线 `1a58c3b` 已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发隔离候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及首条native text隔离候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -251,6 +251,14 @@ Go候选只在匹配已发送订阅请求的合法确认之后接收程序Event�
 重复交付校验有限source/delivery身份窗口，只补累计回执，不再次交给host。窗口只保留64项序号对，更旧前缀须与最早已知source顺序一致；不记录正文或正文摘要。接管／消费各占第6.1节独立保留槽，未开始回执可合并，已开始记录不可改写；原writer FIFO保持request ID顺序，不宣称可抢占阻塞OS Write或已通过完整输入饱和验收。
 
 这些是显式Go API候选，正常Dial／runtime注册继续关闭。显式yank／鼠标释放、后端Win32同次副作用、真正host串行写入及UI权限尚未接通；同连接分片事件与control互通也不替代完整30s／慢sink／Windows门禁。后续仍按阶段B／C／D完成，不以程序Event API作为完整base交付。
+
+### 4.7 第一条v2实际输入必须保留原生完成边界
+
+[输入候选合同](../TERMINAL_TRANSPORT_INPUT.md)接原认证binding／完整ACK基线、唯一paid Input assembly、Main与原pane-writer fence。控制可在输入分片间前进，后继有序capture／订阅不能越过它；首片记录request下界与第一条后继control上界，完整后严格校验，不能把更新后的last_request直接套到较早开始的输入。
+
+text String／native副本分别预付；正常text最多30项／248KiB，不借2项／8KiB release/cancel。当前仅原正常单pane文本分支有实际端点证据，copy／浮窗／sync明确拒绝，统一key／paste／pointer及真实Win32等继续实现，不能以这条切片缩减目标或公布完整input-receipt。received只证明原队列接管，input_written只在实际fence；未知／部分写／超时终止原binding且不重投，原进程与其他连接保持。
+
+同一记录从header交接到body不得重新开始物理时钟；逻辑组装及supervisor沿原首字节的绝对截止点。等待排队、Main与native分别分型，期限撤权不意味着底层I/O已退出；native payload／fence及实际回执Write仍各持自己的owner。实际RED／GREEN、隔离Unix证据、构建和未完成项见[本轮记录](../testing/results/2026-12-04-terminal-native-input-dispatch.md)，不是Windows现场关闭证据。正常注册／默认Dial继续关闭。发送端信用仍须覆盖“最终结果早到、原Write尚未返回”的重叠，不能靠receiver本地计数宣告端到端credit；后续Go输入dispatcher须一起验证饱和与release保留。
 
 ## 5. 一致视图、行增量与缺口恢复
 

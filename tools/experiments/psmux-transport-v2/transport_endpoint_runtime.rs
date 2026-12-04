@@ -16,7 +16,7 @@ fn receive(
     allowance: &Allowance,
 ) -> Result<(), Error> {
     loop {
-        let size = match socket.control(None) {
+        let size = match socket.message(None, client.features.0 & 16 != 0) {
             Ok(Some(size)) => size,
             Ok(None) => {
                 shared.finish(None);
@@ -27,12 +27,40 @@ fn receive(
                 return Err(cause);
             }
         };
+        let size = match size {
+            crate::transport_ingress::Incoming::InputStart => {
+                let until = socket.input_until().ok_or_else(|| error("input-order"))?;
+                shared.transition(|s| {
+                    if !matches!(s.phase, Phase::Idle) {
+                        return Err(error("input-baseline"));
+                    }
+                    s.inputs.begin(s.last_request, until)
+                })?;
+                shared.wake.pulse();
+                continue;
+            }
+            crate::transport_ingress::Incoming::Input(_) => {
+                crate::transport_input_runtime::receive(shared, client, socket.input_payload())?;
+                shared.wake.pulse();
+                continue;
+            }
+            crate::transport_ingress::Incoming::Control(n) => n,
+        };
         shared.transition(|state| {
             let command = transport_endpoint_control::parse(
                 socket.payload(size),
                 state.info.scope.binding.bytes(),
                 state.last_request,
             )?;
+            let incoming_id = match &command {
+                Control::Ping { id, .. }
+                | Control::Ack { id, .. }
+                | Control::Checkpoint { id }
+                | Control::Subscribe { id }
+                | Control::Received { id, .. }
+                | Control::Consumed { id, .. } => *id,
+            };
+            state.inputs.following(incoming_id);
             match command {
                 Control::Ping { id, nonce } => {
                     state.pong(id, nonce)?;
@@ -192,37 +220,9 @@ fn write_loop(
         if active.is_none() {
             // ACK can arrive before the last Write returns. Keep the accepted
             // next request as a descriptor until the old wire owner is gone.
-            for _ in 0..2 {
-                let dispatch = shared.transition(|s| {
-                    let capture = s
-                        .pending
-                        .as_ref()
-                        .filter(|p| p.dispatch.is_some())
-                        .map(|p| p.request);
-                    let subscribe = s
-                        .subscription
-                        .as_ref()
-                        .filter(|p| p.dispatch.is_some())
-                        .map(|p| p.request);
-                    Ok(match (capture, subscribe) {
-                        (Some(a), Some(b)) if a < b => s
-                            .pending
-                            .as_mut()
-                            .and_then(|p| p.dispatch.take())
-                            .map(CtrlReq::TransportEndpoint),
-                        (_, Some(_)) => s
-                            .subscription
-                            .as_mut()
-                            .and_then(|p| p.dispatch.take())
-                            .map(CtrlReq::TransportEventSubscribe),
-                        (Some(_), None) => s
-                            .pending
-                            .as_mut()
-                            .and_then(|p| p.dispatch.take())
-                            .map(CtrlReq::TransportEndpoint),
-                        _ => None,
-                    })
-                })?;
+            for _ in 0..8 {
+                let dispatch =
+                    shared.transition(|s| Ok(crate::transport_input_runtime::dispatch(s)))?;
                 if let Some(request) = dispatch {
                     tx.send(request).map_err(|_| error("producer-ended"))?;
                 } else {
@@ -280,6 +280,7 @@ fn write_loop(
                 active = Some(view);
             }
         }
+        crate::transport_input_runtime::write(output, shared, &binding)?;
         if initial_sent {
             let round = Instant::now();
             for _ in 0..8 {

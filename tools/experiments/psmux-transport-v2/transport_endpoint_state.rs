@@ -40,6 +40,11 @@ impl Notify {
             .unwrap();
     }
 }
+impl crate::delivery_ledger::CompletionWake for Notify {
+    fn wake(&self) {
+        self.pulse();
+    }
+}
 pub struct WakeOnDrop(pub Option<Arc<Notify>>);
 impl Drop for WakeOnDrop {
     fn drop(&mut self) {
@@ -92,6 +97,7 @@ pub struct State {
     pub phase: Phase,
     pub info: Info,
     pub last_request: u64,
+    pub inputs: crate::transport_input_runtime::Inputs,
     pub pending: Option<Pending>,
     pub view_until: Option<Instant>,
     pub subscription: Option<crate::event_rpc::Pending>,
@@ -153,6 +159,7 @@ impl Shared {
                 phase: Phase::Publishing,
                 info,
                 last_request: request,
+                inputs: crate::transport_input_runtime::Inputs::new(),
                 pending: None,
                 view_until: Some(Instant::now() + Duration::from_secs(30)),
                 subscription: None,

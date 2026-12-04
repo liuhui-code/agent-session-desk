@@ -278,3 +278,16 @@ ASD_V2_SESSION_BACKEND=/isolated/private-entry-build/psmux \
 ```
 
 6206b30阶段仅通用decoder可在测试接收Event；后续Go候选已接SubscribeProgramClipboard／NextEvent／ConsumeEvent、严格typed owner和60＋4本地准入，仍不调用host剪贴板。UI代次、显式yank及Win32副作用、完整v2输入／credit／慢sink／delta与Windows门禁仍未完成，正常runtime入口继续关闭。
+
+
+## 首条v2实际text投递
+
+[协议及未完成门禁](../../../docs/TERMINAL_TRANSPORT_INPUT.md)固定paid assembly、分片控制交接、原Main／pane-writer及native fence；原首字节期限不得因InputStart重置。只在隔离注册入口选择input feature；正常能力广播与Go默认Dial仍关闭，Go现有View API只选base。完整sender credit、统一输入／UI／host／delta／Windows继续推进。
+
+```sh
+python3 -B tools/experiments/psmux-transport-v2/check_input.py \
+  --source /isolated/prepared/psmux-alpha.1 \
+  --destination /isolated/input-check --target-dir /isolated/cargo-target
+```
+
+checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部registry name/version/checksum；实际schema／assembly／ledger／payload用合成reader，不模拟AUTH或PTY。`check_native_delivery.py`继续抽取原队列／remainder，事件来源显式不执行（意外访问失败），不是完整runtime模拟；Go原生服务用例另沿真实AUTH／Main／VT。`check_endpoint_deadlines.py`的10s首片交接回归使用真实Socket/loopback，RPC/input布局占位不作生产尺寸或输入执行证据。

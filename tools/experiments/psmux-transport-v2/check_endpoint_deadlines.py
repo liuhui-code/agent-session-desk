@@ -23,7 +23,7 @@ def main():
     out.mkdir(parents=True)
     names = ["transport_memory", "wire_record", "transport_endpoint_state",
              "transport_endpoint_watch", "transport_endpoint_io", "transport_identity",
-             "transport_scope", "capture_text", "event_payload", "event_slots"]
+             "transport_scope", "capture_text", "event_payload", "event_slots", "transport_ingress"]
     hashes = {name: sha(source / (name + ".rs")) for name in names}
     rpc = source / "transport_endpoint_rpc.rs"
     rpc_sha = sha(rpc)
@@ -34,6 +34,17 @@ def main():
     for name in names:
         code += "#[path=" + json.dumps(str(source / (name + ".rs"))) + "]\nmod " + name + ";\n"
     code += '''
+
+// Explicit layout-only dependencies: these probes do not execute input.
+mod delivery_ledger {pub trait CompletionWake:Send+Sync {fn wake(&self);}}
+mod transport_input_runtime {
+    pub struct Inputs;
+    impl Inputs {
+        pub fn new()->Self{Self}
+        pub fn poll(&mut self)->Result<(),crate::wire_record::Error>{Ok(())}
+        pub fn deadline(&self)->Option<(std::time::Instant,&'static str)>{None}
+    }
+}
 mod event_rpc {
     pub struct Pending { pub ready: Option<bool>, pub until: std::time::Instant }
     impl Pending {pub fn poll(&mut self)->Result<(),crate::wire_record::Error> { Ok(()) }}
@@ -83,7 +94,7 @@ mod transport_endpoint_rpc {
     harness.write_text(code)
     record = {"modules": hashes, "rpc_sha256": rpc_sha,
               "probe_sha256": sha(probe), "harness_sha256": sha(harness),
-              "scope": "actual deadline/state/IO/Cell/event slot layout, stand-in RPC layouts; no AUTH/VT"}
+              "scope": "actual deadline/state/IO/Cell/event slot layout, stand-in RPC/input layouts; input not exercised; no AUTH/VT"}
     (out / "sources.json").write_text(json.dumps(record, indent=2) + "\n")
     subprocess.run(["rustc", "--edition", "2021", str(harness), "-o", str(out / "probe")], check=True)
     subprocess.run([str(out / "probe")], check=True, timeout=15)

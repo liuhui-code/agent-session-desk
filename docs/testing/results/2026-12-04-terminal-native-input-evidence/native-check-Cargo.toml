@@ -1,0 +1,8 @@
+[package]
+name="asd-native-delivery"
+version="0.0.0"
+edition="2021"
+[target.'cfg(unix)'.dependencies]
+portable_pty={package="portable-pty-psmux",path="/private/tmp/asd-v2-input-20261204/final3-source/psmux-alpha.1/crates/portable-pty-psmux"}
+[target.'cfg(windows)'.dependencies]
+windows-sys={version="=0.61.2",features=["Win32_Foundation","Win32_Security_Cryptography"]}

@@ -42,10 +42,14 @@ pub struct Tracker {
 struct Completion {
     result: Mutex<Option<Outcome>>,
     changed: Condvar,
+    wake: Mutex<Option<Arc<dyn CompletionWake>>>,
     _permit: Permit,
     // The permit also retains the Gate paid for by owner. Drop it first.
     owner: Arc<Tracker>,
     _memory: Lease,
+}
+pub trait CompletionWake: Send + Sync {
+    fn wake(&self);
 }
 pub struct Start {
     completion: Arc<Completion>,
@@ -93,6 +97,7 @@ impl Tracker {
         let completion = Arc::new(Completion {
             result: Mutex::new(None),
             changed: Condvar::new(),
+            wake: Mutex::new(None),
             owner: self.clone(),
             _permit: permit,
             _memory: memory,
@@ -152,7 +157,16 @@ impl Completion {
         if result.is_none() {
             *result = Some(outcome);
             self.changed.notify_all();
+            drop(result);
+            if let Some(wake) = lock(&self.wake).as_ref() {
+                wake.wake();
+            }
         }
+    }
+}
+impl Start {
+    pub fn notify(&self, wake: Arc<dyn CompletionWake>) {
+        *lock(&self.completion.wake) = Some(wake);
     }
 }
 impl Drop for Start {

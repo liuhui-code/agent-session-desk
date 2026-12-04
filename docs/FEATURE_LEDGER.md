@@ -810,3 +810,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：[Go事件消费候选](testing/results/2026-12-04-terminal-event-client.md)接实际原pane程序意图、严格typed owner／有界pending、接管／消费及原Write归属；重复漏回执、source/delivery错配、Go终态提交RED→GREEN。普通／race各2723 pass、2 Windows条件skip，807 Go输入冻结，Windows只交叉构建；UI host／origin yank／整体输入与credit／delta／原生门禁仍开放，不注册或发布。
 
 2026-12-04 FL-007/015/018：收口[ADR-0097第2.6节](adr/0097-bounded-terminal-transport-and-independent-health.md#26-交付裁决与当前实现差额基线1a58c3b)的设计／实现差额与启用裁决；已有事件收发候选和未完成的完整输入／host／公平性／delta／Windows逐项分开。仅文档确认，不增加功能实现、339目录执行或Windows通过状态，不推送发布。
+
+2026-12-04 FL-007/015/018：ADR-0097[原生输入dispatcher候选](testing/results/2026-12-04-terminal-native-input-dispatch.md)把显式隔离服务text接到原Main／pane-writer fence，预付／重复／模式拒绝／native等待及分片时钟回归分别验证；完整Go sender credit、统一key／paste／pointer／release、UI／host／delta和Windows仍未完成。默认Dial／正常注册关闭，不提升339目录或Windows现场状态。

@@ -159,9 +159,14 @@ func sendEndpointMessage(t *testing.T, c net.Conn, id uint64, payload []byte) {
 
 func bindEndpoint(t *testing.T, f writerFixture, c net.Conn, r *bufio.Reader) (*wirev2.Decoder, wirev2.Bound, *wirev2.DecodedView, *wirev2.ViewBudget) {
 	t.Helper()
-	request := wirev2.BindRequest{RequestID: 1, Features: wirev2.BaseFeatures,
+	return bindEndpointFeatures(t, f, c, r, wirev2.BaseFeatures)
+}
+
+func bindEndpointFeatures(t *testing.T, f writerFixture, c net.Conn, r *bufio.Reader, features wirev2.Features) (*wirev2.Decoder, wirev2.Bound, *wirev2.DecodedView, *wirev2.ViewBudget) {
+	t.Helper()
+	request := wirev2.BindRequest{RequestID: 1, Features: features,
 		Session: f.options.Session, PaneID: uint64(f.options.Pane), Cols: 120, Rows: 32}
-	binding, e := wirev2.NewBinding(request, wirev2.BaseFeatures)
+	binding, e := wirev2.NewBinding(request, features)
 	if e != nil {
 		t.Fatal(e)
 	}
