@@ -836,3 +836,7 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 FL-002/007/015/018：按用户要求在[ADR-0097第2.7节](adr/0097-bounded-terminal-transport-and-independent-health.md#27-完整方案的实施合同与启用清单)定案完整实施合同：输入与有序状态操作、可靠宿主副作用、原身份生命周期及共享copy边界逐项验收；保持A→B→C→D、整体资源与Windows门禁。基线57e65f1的UI排空候选不等于完整产品接入；仅文档及静态检查，不新增实现、339目录执行或现场修复结论，见[定案记录](testing/results/2026-12-05-terminal-transport-solution-contract.md)。
 
 2026-12-05 FL-002/007/015/018：ADR-0097[有序viewport候选](testing/results/2026-12-05-terminal-viewport-ordering.md)加入独立能力与原输入信用、applied有效尺寸及新基线屏障；1500ms原native写停滞明确复现并修复尺寸修改越过前序完成。真实Unix原shell、manual策略、500×200／Unicode／OSC8与合成拒绝／Write owner分别验证。正常v2入口关闭，完整UI／命令、native resize阻塞隔离、host、整体资源、delta及Windows继续待验；不提升339目录执行或现场freeze结论。
+
+2026-12-05 FL-002/007/015/018：ADR-0097[复制状态候选](testing/results/2026-12-05-terminal-copy-state.md)接12类原copy引擎原语，统一viewport／copy的序号、结果、信用及重建屏障；共享legacy观察／退出、排队取消、500×200 copy resize及Unicode／OSC8分别验证。copy屏障负控RED／原逻辑GREEN与真实Unix分列，不称为发布版现场复现；普通wheel／mouse、copy键／prompt、yank／host、完整UI、A2／C／D保持开放，默认v2不启用，339设计目录执行基线不变。
+
+2026-12-05 FL-002/007/015/018：补齐[ADR-0097第2.7节](adr/0097-bounded-terminal-transport-and-independent-health.md#27-完整方案的实施合同与启用清单)的启用与失败裁决：A／B未过保持关闭、C收益不足保留经D验收的checkpoint基础、native未退出继续计费、单连接瓶颈需证据再作隔离决定、活runtime升级／回退保持原Run。仅设计复核，既有产品候选保持；Windows默认shell纯闲置与Agent退出场景分开验收，不提升实现、339目录执行或发布状态，见[记录](testing/results/2026-12-05-terminal-transport-solution-contract.md)。

@@ -108,6 +108,9 @@ func openSyntheticV2Features(t *testing.T, wrap func(net.Conn) net.Conn, feature
 	if features&wirev2.Viewport != 0 {
 		open = terminal.OpenPSMuxV2Viewport
 	}
+	if features&wirev2.CopyState != 0 {
+		open = terminal.OpenPSMuxV2CopyState
+	}
 	c, v, e := open(ctx, conn, terminal.PSMuxOptions{Key: "synthetic", Session: "owned", Pane: 0, Width: 1, Height: 1}, features)
 	cancel()
 	if e != nil {

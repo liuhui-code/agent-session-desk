@@ -15,7 +15,7 @@ pub fn enabled() -> bool {
 }
 fn needs(input: &Input) -> bool {
     match input.operation {
-        Operation::Resize => false,
+        Operation::Resize | Operation::Copy => false,
         Operation::Key | Operation::Keys | Operation::Paste => true,
         Operation::Text => {
             #[cfg(windows)]

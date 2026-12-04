@@ -1548,6 +1548,7 @@
 3. 快速重复 resize 后停止，检查最终尺寸、光标和交互；分别核对冻结复制画面与背后实时 capture 的编号，不以搜索能找到某一行代替历史完整。
 4. 管理 V 复制所选 B、活动 Tab 保持 A；穿插原生复制事件、切 Tab、原 Run 替换、重复同代次旧完成及超限／C1／损坏文字；观察实际 OSC52 请求与子程序输入。
 5. 显式v2 viewport候选在原native字节写入停滞时提交resize，核对独立control与实际尺寸；再覆盖500×200、Unicode／OSC8、manual尺寸、相同尺寸、结果／credit早到而原Write未退出、旧ACK、未选择能力、过期基线和半消息夹checkpoint。
+6. copy-state显式候选按原input_seq执行12类复制状态原语，再重建新epoch；对照原native写1500ms停滞、只豁免copy屏障的负控、queued取消、模式拒绝、丢信用、错误结果类型、旧协议观察／退出及500×200 copy中resize／Unicode搜索。
 
 #### 预期与不变量
 
@@ -1557,6 +1558,7 @@
 - 每帧尺寸、Session/Run 和原 pane 可核对；若固定后端已丢失数据，报告失败和边界，不通过客户端补写历史或把可见快照的连续性当作完整保留。
 - 新鲜捕获只读原 pane 当前页，不用旧预览、历史或 manager 装饰；空／超限／截断／损坏文字不提交，C1 控制沿源规范化。V 终端焦点保持原文字；两个复制来源最多单 host 提交，独立令牌拒绝旧回执，排队目标重核，未发送旧代次不重放。请求输出不是系统剪贴板已保存，原生桌面另验。
 - viewport等待同连接前序native结果后才执行，applied与input_written分别表达，返回实际尺寸／原native调用数；结果、累计信用、原Write结束和新checkpoint＋ACK分别建立屏障。未知／部分结果不重放，保留原shell；本地Unix／合成验证不替代Windows原生／完整UI验收。
+- 复制原语与PTY字节回执、通用wheel／mouse和yank／host分开；原native前序结果、信用和原Write结束均不可被早到applied代替。保持共享pane复制合同，不注入查询或改变原paste buffer，不将Unix／合成／交叉构建提升为Windows或高频拖选验收。
 
 #### 需要的证据
 

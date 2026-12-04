@@ -1,6 +1,6 @@
 # 终端传输 v2 输入：文本、通用按键与整次粘贴候选
 
-有序resize另见[viewport合同](TERMINAL_TRANSPORT_VIEWPORT.md)：共用本输入序号／信用，但applied与written分开，结果后须重建基线；不因它宣告其他终端命令已支持。
+有序复制原语见[copy-state合同](TERMINAL_TRANSPORT_COPY.md)，不包含键绑定／yank／通用滚轮。有序resize另见[viewport合同](TERMINAL_TRANSPORT_VIEWPORT.md)：共用本输入序号／信用，但applied与written分开，结果后须重建基线；不因它宣告其他终端命令已支持。
 
 权威为[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)，公共信封沿[传输合同](TERMINAL_TRANSPORT.md)。本文固定 `text`、通用按键与整次粘贴实际输入链，不缩减 ADR 的完整键盘／粘贴／鼠标目标。**生产入口、默认 Go Dial 和能力广播仍关闭；Go显式查看API仍只选择base；显式 `OpenPSMuxV2Input`／`SubmitText`／`SubmitKey`／`SubmitPaste`候选选择输入feature。** 隔离注册服务可选择 `input-receipt-v1` 验证原 Main／pane-writer，不能据此发布完整能力。
 

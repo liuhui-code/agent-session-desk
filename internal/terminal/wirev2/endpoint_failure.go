@@ -159,6 +159,20 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 		p, r = "peer-viewport", "effective-size"
 	case "viewport/client-missing":
 		p, r = "peer-viewport", "client-missing"
+	case "endpoint/copy-baseline":
+		p, r = "peer-copy-state", "baseline"
+	case "endpoint/mutation-baseline":
+		p, r = "peer-mutation", "baseline"
+	case "copy-state/parser-unavailable":
+		p, r = "peer-copy-state", "parser-unavailable"
+	case "copy-state/target-missing":
+		p, r = "peer-copy-state", "target-missing"
+	case "copy-state/bounds":
+		p, r = "peer-copy-state", "bounds"
+	case "copy-state/state-uncertain":
+		p, r = "peer-copy-state", "state-uncertain"
+	case "input/copy-command":
+		p, r = "peer-copy-state", "invalid-command"
 	}
 	return NewFailure(p, r, uint32(declared), uint32(read), nil), true
 }

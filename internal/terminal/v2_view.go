@@ -41,8 +41,8 @@ type PSMuxV2View struct {
 	retiredNext                                uint8
 	events                                     v2Events
 	inputs                                     v2Inputs
-	viewportPending                            *v2Operation
-	needsView, viewportCapture                 bool
+	mutationPending                            *v2Operation
+	needsView, mutationCapture                 bool
 }
 type v2Geometry struct {
 	cols, rows      uint16
@@ -77,6 +77,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 	c.binding = b
 	c.inputs.enabled = selected&wirev2.InputReceipt != 0
 	c.inputs.viewport = selected&wirev2.Viewport != 0
+	c.inputs.copyState = selected&wirev2.CopyState != 0
 	if e := ctx.Err(); e != nil {
 		return refuse(e)
 	}

@@ -977,7 +977,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,61 @@
+@@ -3,7 +3,63 @@
  #![allow(dead_code)]
  
  mod types;
@@ -985,6 +985,8 @@
 +mod transport_ingress;
 +mod resize_observation;
 +mod transport_viewport;
++mod transport_copy_schema;
++mod transport_copy;
 +mod transport_input;
 +mod transport_input_rpc;
 +mod transport_input_prepare;
@@ -1039,7 +1041,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5468,10 @@
+@@ -5414,6 +5470,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -2514,10 +2516,11 @@
                      let mut hook_event: Option<&str> = None;
                      // Notification hooks (issue #691). `hook_event` is the ONE
                      // `after-<command>` a request may fire, the #690 rule; the
-@@ -3615,7 +3620,22 @@
+@@ -3614,8 +3619,31 @@
+                 CtrlReq::DumpLayout(resp) => {
                      let json = dump_layout_json(&mut app)?;
                      let _ = resp.send(json);
-                 }
++                }
 +                CtrlReq::TransportCapture(request) => { crate::transport_capture_probe::handle(&mut app, request); }
 +                CtrlReq::TransportEndpoint(request) => {
 +                    if crate::transport_endpoint_rpc::handle(&mut app, *request) {
@@ -2528,7 +2531,15 @@
 +                }
 +                CtrlReq::TransportEndpointClose(client) => {client.finish_close(&mut app);}
 +                CtrlReq::TransportEventSubscribe(request) => {crate::event_rpc::handle(&mut app,*request);}
-+                CtrlReq::TransportInput(request)=>{crate::transport_input_rpc::handle(&mut app,request);}
++                CtrlReq::TransportInput(request) => {
++                    let changes_copy = request.changes_copy();
++                    let was_copy = app.mode.in_copy();
++                    crate::transport_input_rpc::handle(&mut app, request);
++                    if changes_copy {
++                        state_dirty = true; meta_dirty = true;
++                        if was_copy != app.mode.in_copy() { hook_event = Some("pane-mode-changed"); }
++                    }
+                 }
 +
                  CtrlReq::DumpState(resp, allow_nc, dump_client_id) => {
 +                    // A disconnected view cannot keep pure capture requests
@@ -2537,7 +2548,7 @@
                      // ── Activity / bell / silence detection ──
                      let alert_hooks = helpers::check_window_activity(&mut app);
                      for event in &alert_hooks {
-@@ -3732,7 +3752,7 @@
+@@ -3732,7 +3760,7 @@
                          meta_dirty,
                          bell_forward: app.bell_forward,
                          has_squelch,
@@ -2546,7 +2557,7 @@
                          version_matches: cached_data_version == combined_data_version(&app),
                          seen_full_frame: dump_state_seen_full.contains(&dump_client_id),
                      }) {
-@@ -3753,9 +3773,22 @@
+@@ -3753,9 +3781,22 @@
                      }
                      let _t_layout = std::time::Instant::now();
                      let compact_view = crate::compact_view::has_compact();
@@ -2571,7 +2582,7 @@
                      } else { None };
                      let _layout_ms = _t_layout.elapsed().as_micros();
                      combined_buf.clear();
-@@ -3771,23 +3804,23 @@
+@@ -3771,23 +3812,23 @@
                      // synchronously (see format.rs) without anything to remember
                      // here.
                      let sf = helpers::expand_status_formats(&app, &cached_status_style);
@@ -2610,7 +2621,7 @@
                      let status_format_json = &sf.status_format_json;
                      let cursor_style_code = crate::rendering::configured_cursor_code();
                      // The blink on its own, for a `cursor-style` that names no
-@@ -3822,6 +3855,7 @@
+@@ -3822,6 +3863,7 @@
                          &mut combined_buf,
                          &sf.client_render_options,
                      ) {
@@ -2618,7 +2629,7 @@
                          if crate::debug_log::server_log_enabled() {
                              crate::debug_log::server_log(
                                  "render",
-@@ -3844,7 +3878,7 @@
+@@ -3844,7 +3886,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"clock_colour\":\"");
@@ -2627,7 +2638,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3853,11 +3887,11 @@
+@@ -3853,11 +3895,11 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"pane_border_status\":\"");
@@ -2641,7 +2652,7 @@
                                      combined_buf.push('"');
                                  }
                                  combined_buf.push('}');
-@@ -3869,7 +3903,7 @@
+@@ -3869,7 +3911,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"pane_border_lines\":\"");
@@ -2650,7 +2661,7 @@
                                  combined_buf.push('"');
                                  combined_buf.push('}');
                              }
-@@ -3885,7 +3919,7 @@
+@@ -3885,7 +3927,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"host_title\":\"");
@@ -2659,7 +2670,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3896,7 +3930,7 @@
+@@ -3896,7 +3938,7 @@
                              if let Some((s, v)) = helpers::active_pane_progress(&app) {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"host_progress\":\"");
@@ -2668,7 +2679,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3907,8 +3941,7 @@
+@@ -3907,8 +3949,7 @@
                              combined_buf.push('}');
                          }
                      }
@@ -2678,7 +2689,7 @@
                      // Ingest OSC 52 from pane child processes (e.g. Claude
                      // Code's `/copy`): paste buffer add plus staging for the
                      // dump-state injection below, which re-emits it as OSC 52
-@@ -3917,7 +3950,7 @@
+@@ -3917,7 +3958,7 @@
                      crate::server::helpers::drain_osc52(&mut app);
                      // Inject one-shot clipboard data for OSC 52 delivery to
                      // the client.  Only the *response* includes this field;
@@ -2687,7 +2698,7 @@
                      // re-trigger clipboard emission on the client.
                      if let Some(clip_text) = app.clipboard_osc52.take() {
                          let clip_b64 = base64_encode(&clip_text);
-@@ -3937,6 +3970,8 @@
+@@ -3937,6 +3978,8 @@
                              combined_buf.push_str(",\"bell\":true}");
                          }
                      }
@@ -2696,7 +2707,7 @@
                      cached_data_version = combined_data_version(&app);
                      state_dirty = false;
                      // Timing log: dump-state build time
-@@ -3961,37 +3996,26 @@
+@@ -3961,37 +4004,26 @@
                      // Without this, the DumpState handler clears state_dirty,
                      // and the bottom-of-loop push section never fires for frames
                      // already served to the requesting client.
@@ -2734,18 +2745,19 @@
 -                    send_text_to_active(&mut app, &s)?;
 -                    if prompt_before || crate::copy_mode::copy_prompt_text(&app.mode).is_some() {
 -                        state_dirty = true;
+-                    }
+-                    echo_pending_until = Some(Instant::now());
 +                CtrlReq::Input(input) => {
 +                    match crate::input_request::execute(&mut app, input) {
 +                        Ok(effects) => { state_dirty |= effects.dirty; if effects.echo {echo_pending_until = Some(Instant::now());} }
 +                        Err(failure) => { crate::input_request::fail(input_context.as_ref(), failure, &mut app); state_dirty = true; }
-                     }
--                    echo_pending_until = Some(Instant::now());
++                    }
                  }
 +                CtrlReq::OwnedInput(_) | CtrlReq::SendText(_) | CtrlReq::SendKey(_) | CtrlReq::SendPaste(_) | CtrlReq::SendBytes(_) | CtrlReq::SendKeys(..) => unreachable!("normalized input"),
                  CtrlReq::ClientActivity(cid) => {
                      // `#{client_activity}` is the last input from THIS client
                      // (tmux c->activity_time), not its last resize (#724).
-@@ -4009,20 +4033,6 @@
+@@ -4009,20 +4041,6 @@
                  }
                  CtrlReq::PtyWake => { /* the wake itself is the whole point; the
                      PTY_DATA_READY swap above already set state_dirty. */ }
@@ -2766,7 +2778,7 @@
                  CtrlReq::PasteBuffer(pb, resp) => {
                      // No `?` here on purpose: a write that fails because the
                      // target pane died a moment ago is a routine failure of one
-@@ -4285,267 +4295,6 @@
+@@ -4285,267 +4303,6 @@
                      }
                      meta_dirty = true;
                  }
@@ -3034,7 +3046,7 @@
                  CtrlReq::SendKeysX(cmd) => {
                      // A copy-mode key binding's `send-keys -X` (queued by
                      // input::run_copy_mode_binding, so the pane is in copy mode).
-@@ -8355,9 +8104,23 @@
+@@ -8355,9 +8112,23 @@
                  meta_dirty = false;
              }
              let compact_view = crate::compact_view::has_compact();
@@ -3060,7 +3072,7 @@
              } else { None };
              combined_buf.clear();
              // #372: style options must be format-expanded too (see persistent
-@@ -8367,23 +8130,23 @@
+@@ -8367,23 +8138,23 @@
              // carry its own copy of the list WITHOUT the async guard, which is
              // what made every keystroke wait on a status-bar #() spawn.
              let sf = helpers::expand_status_formats(&app, &cached_status_style);
@@ -3099,7 +3111,7 @@
              let status_format_json = &sf.status_format_json;
              let cursor_style_code = crate::rendering::configured_cursor_code();
              // The blink on its own, for a `cursor-style` that names no shape.
-@@ -8416,7 +8179,8 @@
+@@ -8416,7 +8187,8 @@
                  &mut combined_buf,
                  &sf.client_render_options,
              ) {
@@ -3109,7 +3121,7 @@
                      crate::debug_log::server_log(
                          "render",
                          &format!("client render options omitted: {e}"),
-@@ -8435,7 +8199,7 @@
+@@ -8435,7 +8207,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"clock_colour\":\"");
@@ -3118,7 +3130,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8444,11 +8208,11 @@
+@@ -8444,11 +8216,11 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_status\":\"");
@@ -3132,7 +3144,7 @@
                              combined_buf.push('"');
                          }
                          combined_buf.push('}');
-@@ -8460,7 +8224,7 @@
+@@ -8460,7 +8232,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_lines\":\"");
@@ -3141,7 +3153,7 @@
                          combined_buf.push('"');
                          combined_buf.push('}');
                      }
-@@ -8475,7 +8239,7 @@
+@@ -8475,7 +8247,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_title\":\"");
@@ -3150,7 +3162,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8484,7 +8248,7 @@
+@@ -8484,7 +8256,7 @@
                      if let Some((s, v)) = helpers::active_pane_progress(&app) {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_progress\":\"");
@@ -3159,7 +3171,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8509,9 +8273,8 @@
+@@ -8509,9 +8281,8 @@
                      combined_buf.push_str("\"}");
                  }
              }
@@ -3171,7 +3183,7 @@
              if app.bell_forward {
                  app.bell_forward = false;
                  if combined_buf.ends_with('}') {
-@@ -8519,10 +8282,12 @@
+@@ -8519,10 +8290,12 @@
                      combined_buf.push_str(",\"bell\":true}");
                  }
              }

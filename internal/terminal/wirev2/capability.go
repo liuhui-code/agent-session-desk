@@ -8,7 +8,7 @@ const TransportStart = "PERSISTENT ASD-TRANSPORT-2\n"
 const TransportAck = "ASD-TRANSPORT 2 2097152 65536\n"
 const MaxCapabilityBytes = 512
 
-type Features uint8
+type Features uint16
 
 const (
 	BoundedControl Features = 1 << iota
@@ -18,11 +18,12 @@ const (
 	InputReceipt
 	LineDelta
 	Viewport
+	CopyState
 	BaseFeatures = BoundedControl | Checkpoint | ReliableEvent | Health
-	allFeatures  = BaseFeatures | InputReceipt | LineDelta | Viewport
+	allFeatures  = BaseFeatures | InputReceipt | LineDelta | Viewport | CopyState
 )
 
-var featureNames = [...]string{"bounded-control-v1", "checkpoint-v1", "event-v1", "health-v1", "input-receipt-v1", "line-delta-v1", "viewport-v1"}
+var featureNames = [...]string{"bounded-control-v1", "checkpoint-v1", "event-v1", "health-v1", "input-receipt-v1", "line-delta-v1", "viewport-v1", "copy-state-v1"}
 
 // ParseCapability requires the entire LF-terminated record. Only the exact
 // unsupported error permits fallback; success does not imply an authenticated
@@ -44,7 +45,7 @@ func ParseCapability(data []byte) (Features, bool, error) {
 
 func capabilityError(reason string) error { return &Error{Phase: "capability", Reason: reason} }
 func (f Features) Valid() bool {
-	return f&BaseFeatures == BaseFeatures && f&^allFeatures == 0 && (f&Viewport == 0 || f&InputReceipt != 0)
+	return f&BaseFeatures == BaseFeatures && f&^allFeatures == 0 && (f&(Viewport|CopyState) == 0 || f&InputReceipt != 0)
 }
 func (f Features) Supports(selected Features) bool {
 	return f.Valid() && selected.Valid() && selected&^f == 0

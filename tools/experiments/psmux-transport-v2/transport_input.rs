@@ -25,6 +25,27 @@ struct Raw<'a> {
     view_epoch: Option<u64>,
     #[serde(default, deserialize_with = "integer")]
     view_seq: Option<u64>,
+    #[serde(borrow, default, deserialize_with = "plain")]
+    copy_action: Option<&'a str>,
+    #[serde(default, deserialize_with = "signed")]
+    copy_dx: Option<i64>,
+    #[serde(default, deserialize_with = "signed")]
+    copy_dy: Option<i64>,
+    #[serde(default, deserialize_with = "integer")]
+    copy_lines: Option<u64>,
+    #[serde(default, deserialize_with = "boolean")]
+    copy_up: Option<bool>,
+    #[serde(default, deserialize_with = "boolean")]
+    copy_forward: Option<bool>,
+}
+fn plain<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<&'de str>, D::Error> {
+    <&str>::deserialize(d).map(Some)
+}
+fn signed<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<i64>, D::Error> {
+    i64::deserialize(d).map(Some)
+}
+fn boolean<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<bool>, D::Error> {
+    bool::deserialize(d).map(Some)
 }
 fn integer<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u64>, D::Error> {
     u64::deserialize(d).map(Some)
@@ -43,6 +64,7 @@ pub struct Input {
     pub operation: Operation,
     pub encoded: usize,
     pub viewport: Option<Viewport>,
+    pub copy: Option<crate::transport_copy_schema::Copy>,
     _memory: Lease,
 }
 #[derive(Clone, Copy)]
@@ -52,6 +74,7 @@ pub enum Operation {
     Keys,
     Paste,
     Resize,
+    Copy,
 }
 // Canonical finite token grammar shared with Go wirev2.ValidInputKey. No CLI
 // reparsing, whitespace, extra command, duplicate or reordered modifiers.
@@ -110,6 +133,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         "keys" => Operation::Keys,
         "paste" => Operation::Paste,
         "resize" => Operation::Resize,
+        "copy" => Operation::Copy,
         _ => return Err(error("schema")),
     };
     if r.request_id <= prior
@@ -118,6 +142,54 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         || crate::transport_bind::id(r.binding)? != binding
     {
         return Err(error("order-or-binding"));
+    }
+    let copy = if matches!(operation, Operation::Copy) {
+        let (Some(action), Some(epoch), Some(seq)) = (r.copy_action, r.view_epoch, r.view_seq)
+        else {
+            return Err(error("copy-command"));
+        };
+        if r.cols.is_some() || r.rows.is_some() || epoch == 0 || seq == 0 {
+            return Err(error("copy-command"));
+        }
+        let action = crate::transport_copy_schema::parse(
+            action,
+            r.copy_dx,
+            r.copy_dy,
+            r.copy_lines,
+            r.copy_up,
+            r.copy_forward,
+        )?;
+        Some(crate::transport_copy_schema::Copy { action, epoch, seq })
+    } else {
+        if r.copy_action.is_some()
+            || r.copy_dx.is_some()
+            || r.copy_dy.is_some()
+            || r.copy_lines.is_some()
+            || r.copy_up.is_some()
+            || r.copy_forward.is_some()
+        {
+            return Err(error("copy-command"));
+        }
+        None
+    };
+    if let Some(copy) = copy {
+        if !matches!(copy.action, crate::transport_copy_schema::Action::Search(_)) {
+            if !r.payload_b64.is_empty() {
+                return Err(error("copy-command"));
+            }
+            return Ok(Input {
+                request: r.request_id,
+                seq: r.input_seq,
+                text: String::new(),
+                operation,
+                encoded: data.len(),
+                viewport: None,
+                copy: Some(copy),
+                _memory: global()
+                    .take(std::mem::size_of::<Input>())
+                    .ok_or_else(|| error("resource-limit"))?,
+            });
+        }
     }
     if matches!(operation, Operation::Resize) {
         let (Some(cols), Some(rows), Some(epoch), Some(seq)) =
@@ -150,14 +222,20 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
                 epoch,
                 seq,
             }),
+            copy: None,
             _memory: memory,
         });
     }
-    if r.cols.is_some() || r.rows.is_some() || r.view_epoch.is_some() || r.view_seq.is_some() {
+    if copy.is_none()
+        && (r.cols.is_some() || r.rows.is_some() || r.view_epoch.is_some() || r.view_seq.is_some())
+    {
         return Err(error("viewport"));
     }
     let b64 = r.payload_b64.as_bytes();
-    let limit = if matches!(operation, Operation::Text | Operation::Paste) {
+    let limit = if matches!(
+        operation,
+        Operation::Text | Operation::Paste | Operation::Copy
+    ) {
         87384
     } else {
         88
@@ -202,6 +280,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         operation,
         encoded: data.len(),
         viewport: None,
+        copy,
         _memory: memory,
     })
 }

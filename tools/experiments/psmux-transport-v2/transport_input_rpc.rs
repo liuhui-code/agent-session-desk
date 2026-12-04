@@ -29,7 +29,17 @@ pub enum Submission {
     Preparing(Box<Request>, crate::native_mode::Ticket),
     Rejected(&'static str),
     Native(Ticket, bool),
-    Applied(crate::transport_viewport::Applied),
+    Applied(StateApplied),
+}
+#[derive(Clone, Copy)]
+pub enum StateApplied {
+    Viewport(crate::transport_viewport::Applied),
+    Copy(crate::transport_copy::Applied),
+}
+impl Request {
+    pub fn changes_copy(&self) -> bool {
+        self.input.copy.is_some()
+    }
 }
 pub struct Pending {
     pub dispatch: Option<Box<Request>>,
@@ -43,8 +53,8 @@ pub struct Pending {
     pub until: Instant,
     pub received: bool,
     pub result: Option<(&'static str, u64)>,
-    pub viewport: bool,
-    pub applied: Option<crate::transport_viewport::Applied>,
+    pub mutation: bool,
+    pub applied: Option<StateApplied>,
 }
 impl Pending {
     pub fn poll(&mut self) -> Result<(), Error> {
@@ -59,7 +69,13 @@ impl Pending {
                 }
                 Ok(Submission::Applied(applied)) => {
                     self.applied = Some(applied);
-                    self.result = Some(("viewport_result", 0));
+                    self.result = Some((
+                        match applied {
+                            StateApplied::Viewport(_) => "viewport_result",
+                            StateApplied::Copy(_) => "copy_state_result",
+                        },
+                        0,
+                    ));
                     self.receiver = None;
                 }
                 Ok(Submission::Native(ticket, failed)) => {
@@ -147,7 +163,7 @@ pub fn request(client: &Arc<Client>, shared: &Arc<Shared>, input: Input) -> Resu
         until,
         received: false,
         result: None,
-        viewport: input.viewport.is_some(),
+        mutation: input.viewport.is_some() || input.copy.is_some(),
         applied: None,
     };
     if let Some(permit) = rpc::enter_request() {
@@ -251,7 +267,9 @@ fn perform(
                 Operation::Key => Native::Key(text),
                 Operation::Keys => Native::Keys(vec![text], false),
                 Operation::Paste => Native::Paste(text),
-                Operation::Resize => return Err(std::io::ErrorKind::InvalidInput.into()),
+                Operation::Resize | Operation::Copy => {
+                    return Err(std::io::ErrorKind::InvalidInput.into())
+                }
             };
             input.perform(app)
         })
@@ -266,16 +284,28 @@ fn perform(
     Ok(Submission::Native(ticket, result.is_err()))
 }
 pub fn handle(app: &mut AppState, mut r: Box<Request>) {
-    if let Some(viewport) = r.input.viewport {
+    if r.input.viewport.is_some() || r.input.copy.is_some() {
         let result = (|| {
             let shared = r.shared.upgrade().ok_or_else(|| error("closed"))?;
             shared.transition(|_| Ok(()))?;
             if Instant::now() >= r.until {
                 return Ok(Submission::Rejected("expired"));
             }
-            r.client
-                .resize_viewport(app, viewport)
-                .map(Submission::Applied)
+            if let Some(viewport) = r.input.viewport {
+                return r
+                    .client
+                    .resize_viewport(app, viewport)
+                    .map(|value| Submission::Applied(StateApplied::Viewport(value)));
+            }
+            match crate::transport_copy::apply(
+                &r.client,
+                app,
+                r.input.copy.ok_or_else(|| error("operation"))?,
+                &r.input.text,
+            )? {
+                Ok(value) => Ok(Submission::Applied(StateApplied::Copy(value))),
+                Err(reason) => Ok(Submission::Rejected(reason)),
+            }
         })();
         match result {
             Ok(value) => {

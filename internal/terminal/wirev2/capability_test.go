@@ -46,7 +46,7 @@ func TestCapabilityCanonicalMatrixAndFallback(t *testing.T) {
 			}
 		})
 	}
-	for _, f := range []wirev2.Features{0, wirev2.Checkpoint, 255} {
+	for _, f := range []wirev2.Features{0, wirev2.Checkpoint, 511} {
 		if _, e := f.Capability(); e == nil {
 			t.Fatal("invalid implemented mask formatted")
 		}

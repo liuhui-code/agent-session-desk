@@ -4,9 +4,9 @@ pub const QUERY: &str = "ASD-TRANSPORT-CAPABILITIES ; display-message -p ASD-TRA
 pub const UNSUPPORTED: &str = "ERROR: unknown command: ASD-TRANSPORT-CAPABILITIES\n";
 pub const START: &str = "PERSISTENT ASD-TRANSPORT-2\n";
 pub const ACK: &str = "ASD-TRANSPORT 2 2097152 65536\n";
-pub const BASE: u8 = 15;
-pub const ALL: u8 = 127;
-const NAMES: [&str; 7] = [
+pub const BASE: u16 = 15;
+pub const ALL: u16 = 255;
+const NAMES: [&str; 8] = [
     "bounded-control-v1",
     "checkpoint-v1",
     "event-v1",
@@ -14,15 +14,18 @@ const NAMES: [&str; 7] = [
     "input-receipt-v1",
     "line-delta-v1",
     "viewport-v1",
+    "copy-state-v1",
 ];
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Features(pub u8);
+pub struct Features(pub u16);
 fn error(reason: &'static str) -> Error {
     Error::new("capability", reason, 0, 0)
 }
 impl Features {
     pub fn valid(self) -> bool {
-        self.0 & BASE == BASE && self.0 & !ALL == 0 && (self.0 & 64 == 0 || self.0 & 16 != 0)
+        self.0 & BASE == BASE
+            && self.0 & !ALL == 0
+            && (self.0 & (64 | 128) == 0 || self.0 & 16 != 0)
     }
     pub fn supports(self, selected: Self) -> bool {
         self.valid() && selected.valid() && selected.0 & !self.0 == 0
@@ -31,7 +34,7 @@ impl Features {
         if data.is_empty() {
             return Err(error("missing-base-features"));
         }
-        let mut result = 0u8;
+        let mut result = 0u16;
         let mut last: Option<usize> = None;
         for name in data.split(|&b| b == b',') {
             let i = NAMES

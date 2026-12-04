@@ -138,3 +138,10 @@ fn viewport_rejects_null_partial_payload_and_non_resize_fields() {
     )
     .is_err());
 }
+
+#[test]
+fn copy_state_enter_is_empty_payload_and_uses_current_baseline() {
+    let raw=br#"{"schema":1,"type":"input","request_id":3,"binding":"01010101010101010101010101010101","input_seq":1,"operation":"copy","payload_b64":"","copy_action":"enter","view_epoch":1,"view_seq":7}"#;
+    let input = parse(raw, [1; 16], 2, 1).expect("valid copy state operation rejected");
+    assert!(input.text.is_empty());
+}

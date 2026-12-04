@@ -61,14 +61,14 @@ fn receive(
                 | Control::Consumed { id, .. } => *id,
             };
             state.inputs.following(incoming_id);
-            if client.features.0 & 64 != 0
+            if client.features.0 & (64 | 128) != 0
                 && state.inputs.barrier.is_some()
                 && matches!(
                     command,
                     Control::Checkpoint { .. } | Control::Subscribe { .. }
                 )
             {
-                return Err(error("viewport-baseline"));
+                return Err(error("mutation-baseline"));
             }
             match command {
                 Control::Ping { id, nonce } => {

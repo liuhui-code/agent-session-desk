@@ -55,15 +55,22 @@ impl Inputs {
         shared: &Arc<Shared>,
         data: &[u8],
         binding: [u8; 16],
-        viewport: Option<(u64, u64)>,
+        features: crate::transport_capability::Features,
+        baseline: (u64, u64),
     ) -> Result<(u64, bool), Error> {
         let barrier = self.barrier.as_ref().ok_or_else(|| error("input-order"))?;
         let input = crate::transport_input::parse(data, binding, barrier.prior, self.next)?;
         if input
             .viewport
-            .is_some_and(|v| viewport != Some((v.epoch, v.seq)))
+            .is_some_and(|v| features.0 & 64 == 0 || baseline != (v.epoch, v.seq))
         {
             return Err(error("viewport-baseline"));
+        }
+        if input
+            .copy
+            .is_some_and(|v| features.0 & 128 == 0 || baseline != (v.epoch, v.seq))
+        {
+            return Err(error("copy-baseline"));
         }
         if barrier.following.is_some_and(|id| input.request >= id) {
             return Err(error("input-order"));
@@ -75,7 +82,7 @@ impl Inputs {
             return Err(error("input-credit"));
         }
         let id = input.request;
-        let resizing = input.viewport.is_some();
+        let mutating = input.viewport.is_some() || input.copy.is_some();
         let pending = transport_input_rpc::request(client, shared, input)?;
         self.bytes += pending.encoded;
         self.slots
@@ -88,7 +95,7 @@ impl Inputs {
             .checked_add(1)
             .ok_or_else(|| error("sequence-exhausted"))?;
         self.barrier = None;
-        Ok((id, resizing))
+        Ok((id, mutating))
     }
     pub fn next_dispatch(&self) -> Option<u64> {
         if self.barrier.is_some() {
@@ -103,7 +110,7 @@ impl Inputs {
         // A state mutation cannot use a native queue handoff as completion of
         // its prefix. Text/key/paste keep pipelining on the original FIFO;
         // resize waits actual known results (or already-retired predecessors).
-        if first.viewport
+        if first.mutation
             && self
                 .slots
                 .iter()
@@ -154,7 +161,7 @@ impl Inputs {
         u64,
         &'static str,
         u64,
-        Option<crate::transport_viewport::Applied>,
+        Option<crate::transport_input_rpc::StateApplied>,
     )> {
         let p = self.slots.iter_mut().flatten().min_by_key(|p| p.seq)?;
         if p.admitted() && !p.received {
@@ -209,11 +216,15 @@ impl Inputs {
 }
 pub fn receive(shared: &Arc<Shared>, client: &Arc<Client>, data: &[u8]) -> Result<(), Error> {
     shared.transition(|s| {
-        let viewport = (client.features.0 & 64 != 0).then_some((s.info.epoch, s.info.seq));
-        let (id, resizing) =
-            s.inputs
-                .accept(client, shared, data, s.info.scope.binding.bytes(), viewport)?;
-        if resizing {
+        let (id, mutating) = s.inputs.accept(
+            client,
+            shared,
+            data,
+            s.info.scope.binding.bytes(),
+            client.features,
+            (s.info.epoch, s.info.seq),
+        )?;
+        if mutating {
             s.phase = crate::transport_endpoint_state::Phase::Mutating;
         }
         s.last_request = s.last_request.max(id);
@@ -236,7 +247,7 @@ pub fn write(output: &mut Output, shared: &Arc<Shared>, binding: &str) -> Result
             s.inputs.poll()?;
             Ok(s.inputs.next_result())
         })?;
-        let Some((id, seq, stage, items, viewport)) = next else {
+        let Some((id, seq, stage, items, applied)) = next else {
             break;
         };
         let kind = if stage == "received" || stage == "input_written" {
@@ -244,20 +255,26 @@ pub fn write(output: &mut Output, shared: &Arc<Shared>, binding: &str) -> Result
         } else {
             "input_rejected"
         };
-        if let Some(v) = viewport {
-            output.control(format!("{{\"schema\":1,\"type\":\"viewport_result\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"cols\":{},\"rows\":{},\"native_calls\":{}}}",id,seq,binding,v.cols,v.rows,v.native_calls).as_bytes())?;
-        } else {
-            output.control(format!("{{\"schema\":1,\"type\":\"{}\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"queued_items\":{},\"reason\":\"{}\"}}",kind,id,seq,binding,items,if kind=="input_rejected"{stage}else{""}).as_bytes())?;
+        match applied {
+            Some(transport_input_rpc::StateApplied::Viewport(v)) => {
+                output.control(format!("{{\"schema\":1,\"type\":\"viewport_result\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"cols\":{},\"rows\":{},\"native_calls\":{}}}",id,seq,binding,v.cols,v.rows,v.native_calls).as_bytes())?;
+            }
+            Some(transport_input_rpc::StateApplied::Copy(v)) => {
+                output.control(format!("{{\"schema\":1,\"type\":\"copy_state_result\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"cols\":{},\"rows\":{},\"copy_mode\":{},\"scroll_offset\":{}}}",id,seq,binding,v.cols,v.rows,v.copy,v.offset).as_bytes())?;
+            }
+            None => {
+                output.control(format!("{{\"schema\":1,\"type\":\"{}\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"queued_items\":{},\"reason\":\"{}\"}}",kind,id,seq,binding,items,if kind=="input_rejected"{stage}else{""}).as_bytes())?;
+            }
         }
         shared.transition(|s| {
-            let resizing = s
+            let mutating = s
                 .inputs
                 .slots
                 .iter()
                 .flatten()
-                .any(|p| p.request == id && p.viewport);
+                .any(|p| p.request == id && p.mutation);
             s.inputs.sent(id, stage)?;
-            if resizing && stage != "received" {
+            if mutating && stage != "received" {
                 s.phase = crate::transport_endpoint_state::Phase::NeedsView;
             }
             Ok(())

@@ -34,7 +34,9 @@ type v2Operation struct {
 	inputReceived, inputFinal, inputCredited       bool
 	inputResult                                    InputResult
 	viewportResult                                 ViewportResult
-	viewport, resync                               bool
+	copyResult                                     CopyStateResult
+	mutation                                       v2Mutation
+	resync                                         bool
 	inputUntil                                     time.Time
 	kind                                           v2OpKind
 	id, nonce, epoch, seq                          uint64
@@ -100,8 +102,8 @@ func (c *PSMuxV2View) finishLocked(op *v2Operation, v *wirev2.DecodedView, e err
 }
 func (c *PSMuxV2View) deliverLocked(op *v2Operation) {
 	if op.finished && !op.signalled && (!op.started || op.writeEnded) {
-		if c.viewportPending == op {
-			c.viewportPending = nil
+		if c.mutationPending == op {
+			c.mutationPending = nil
 			if !op.started {
 				c.needsView, c.acked = false, true
 			}
@@ -183,8 +185,8 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 		return nil, e
 	}
 	if kind == v2Ack {
-		if c.needsView || c.viewportPending != nil {
-			return nil, wirev2.NewFailure("viewport", "baseline", 0, 0, nil)
+		if c.needsView || c.mutationPending != nil {
+			return nil, wirev2.NewFailure("mutation", "baseline", 0, 0, nil)
 		}
 		if epoch != c.epoch || seq != c.seq {
 			return nil, wirev2.NewFailure("session", "stale-ack", 0, 0, nil)
@@ -196,7 +198,7 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 			return nil, wirev2.NewFailure("session", "ack-pending", 0, 0, nil)
 		}
 	}
-	if kind == v2Checkpoint && ((!c.acked && !(c.needsView && !c.viewportCapture)) || c.pendingView != nil || c.viewportPending != nil) {
+	if kind == v2Checkpoint && ((!c.acked && !(c.needsView && !c.mutationCapture)) || c.pendingView != nil || c.mutationPending != nil) {
 		return nil, wirev2.NewFailure("session", "view-credit", 0, 0, nil)
 	}
 	if kind == v2Probe && c.probe != nil {
@@ -291,7 +293,7 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	c.requestID = id
 	if kind == v2Checkpoint {
 		op.resync = c.needsView
-		c.viewportCapture = op.resync
+		c.mutationCapture = op.resync
 		c.acked = false
 		c.pendingView = op
 	}
@@ -307,7 +309,7 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 func (c *PSMuxV2View) cancelQueuedLocked(op *v2Operation, e error) {
 	if c.pendingView == op {
 		c.pendingView = nil
-		c.viewportCapture = false
+		c.mutationCapture = false
 		c.acked = !op.resync
 	}
 	c.finishLocked(op, nil, e)

@@ -8,7 +8,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
-type ViewportState uint8
+type ViewportState = CommandState
 
 const (
 	ViewportNotSent ViewportState = iota
@@ -56,7 +56,7 @@ func (c *PSMuxV2View) ResizeViewport(ctx context.Context, cols, rows uint16) (Vi
 
 func (c *PSMuxV2View) viewportReceiptLocked(r wirev2.ViewportReply) error {
 	op := c.opLocked(r.RequestID)
-	if !c.inputs.viewport || r.Binding != c.scope.Binding || op == nil || !op.viewport || !op.started || op.inputSeq != r.Sequence || op.inputFinal || op.inputReceived {
+	if !c.inputs.viewport || r.Binding != c.scope.Binding || op == nil || op.mutation != v2ViewportMutation || !op.started || op.inputSeq != r.Sequence || op.inputFinal || op.inputReceived {
 		return wirev2.NewFailure("viewport", "receipt-order", 0, 0, nil)
 	}
 	op.inputFinal = true

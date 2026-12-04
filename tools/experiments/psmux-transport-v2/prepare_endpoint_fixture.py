@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--mode-handoff-delay-ms", type=int, default=0)
     parser.add_argument("--view-return-delay-ms", type=int, default=0)
     parser.add_argument("--native-write-delay-ms", type=int, default=0)
+    parser.add_argument("--copy-prefix-bypass", action="store_true")
     args = parser.parse_args()
     if not 0 <= args.capture_delay_ms <= 5000:
         parser.error("bounded capture delay required")
@@ -169,6 +170,14 @@ if line.trim() == crate::transport_capability::START.trim() {
                      "                            if let Some(path) = std::env::var_os(\"ASD_TEST_NATIVE_WRITE_ENTERED\") { let _ = std::fs::write(std::path::PathBuf::from(path).with_extension(\"done\"), b\"\"); }\n"
                      "                        }\n")
         path.write_text(text.replace(marker, injection + marker, 1))
+    if args.copy_prefix_bypass:
+        path = root / "src/transport_input_runtime.rs"
+        text = path.read_text()
+        marker = "        if first.mutation\n"
+        if text.count(marker) != 1:
+            raise ValueError("fixed mutation prefix seam differs")
+        injection = "            && !first.dispatch.as_ref().is_some_and(|r| r.changes_copy())\n"
+        path.write_text(text.replace(marker, marker + injection, 1))
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     result = {"fixture_only": True, "base_manifest_sha256": sha(manifest),
@@ -184,6 +193,7 @@ if line.trim() == crate::transport_capability::START.trim() {
     result["mode_handoff_delay_ms"] = args.mode_handoff_delay_ms
     result["view_return_delay_ms"] = args.view_return_delay_ms
     result["native_write_delay_ms"] = args.native_write_delay_ms
+    result["copy_prefix_bypass"] = args.copy_prefix_bypass
     (destination / "source-manifest.json").write_text(json.dumps(result, indent=2) + "\n")
     print(root)
 

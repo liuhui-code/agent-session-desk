@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备、Main交接、排空观察、UI回执屏障及有序viewport候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备、Main交接、排空观察、UI回执屏障及有序viewport／copy-state候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -123,7 +123,7 @@ flowchart LR
 
 ### 2.6 交付裁决与当前实现差额
 
-当前核对基线为`b397699`及第4.17节本地viewport候选；第4.16节的UI回执屏障已提交，但完整v2产品尚未交付。
+当前核对基线为`7073ee7`及第4.18节本地复制状态候选；第4.16节的UI回执屏障已提交，但完整v2产品尚未交付。
 
 **方案已定案，产品交付尚未完成。** 第3～8节为同一方案的约束，不因某个候选能运行而缩减为只读查看器、仅程序OSC52或仅缩小画面。下表只归并已提交证据，未新增运行结论；旧段落中的“当时未接通”保留为历史实施边界，以本表和所链报告辨认当前差额。
 
@@ -131,7 +131,7 @@ flowchart LR
 | --- | --- | --- |
 | 生成与预算 | [A1及信封](../testing/results/2026-12-03-terminal-transport-implementation.md)、[共享保留](../testing/results/2026-12-04-terminal-shared-memory.md)、[typed生成](../testing/results/2026-12-04-terminal-native-checkpoint-producer.md) | 全部队列／metadata／临时对象计费；正常和压力下实际堆／RSS与OS资源，不能只检查租约归零 |
 | 绑定、控制与期限 | [实际服务](../testing/results/2026-12-04-terminal-stateful-binding-service.md)、[Go监督](../testing/results/2026-12-04-terminal-client-dispatcher.md)、[后端监督](../testing/results/2026-12-04-terminal-backend-deadlines.md)、[首因](../testing/results/2026-12-04-terminal-endpoint-first-cause.md) | 完整慢sink及全部逻辑总限、启动失败／退出回收、UI本地Session/Run与删除代次接入 |
-| 原目标输入 | [native完成凭据](../testing/results/2026-12-04-terminal-native-input-receipts.md)、[payload预算](../testing/results/2026-12-04-terminal-native-payload-budget.md)、[origin隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md)、[text及退休credit](../testing/results/2026-12-04-terminal-input-credit-client.md)、[通用按键](../testing/results/2026-12-04-terminal-key-dispatch.md)、[整次paste](../testing/results/2026-12-04-terminal-paste-dispatch.md)、[KEY_EVENT](../testing/results/2026-12-04-terminal-console-key-delivery.md)及[原中断作业](../testing/results/2026-12-04-terminal-interrupt-delivery.md)及[mode准备](../testing/results/2026-12-04-terminal-mode-preparation.md)、[Main交接](../testing/results/2026-12-04-terminal-input-scheduling.md)、[Go排空观察](../testing/results/2026-12-04-terminal-input-drain.md)和[UI回执屏障](../testing/results/2026-12-04-ui-native-input-drain.md) | [viewport主链](../testing/results/2026-12-05-terminal-viewport-ordering.md)已有候选；真实慢socket及整体调度、鼠标等其余同步query、有序鼠标／copy／search与release预留、resize阻塞隔离、完整UI身份／排空、Windows实际模式／信号和API完成、混合client及整体公平性仍待验；队列Ok仍不等于写入 |
+| 原目标输入 | [native完成凭据](../testing/results/2026-12-04-terminal-native-input-receipts.md)、[payload预算](../testing/results/2026-12-04-terminal-native-payload-budget.md)、[origin隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md)、[text及退休credit](../testing/results/2026-12-04-terminal-input-credit-client.md)、[通用按键](../testing/results/2026-12-04-terminal-key-dispatch.md)、[整次paste](../testing/results/2026-12-04-terminal-paste-dispatch.md)、[KEY_EVENT](../testing/results/2026-12-04-terminal-console-key-delivery.md)及[原中断作业](../testing/results/2026-12-04-terminal-interrupt-delivery.md)及[mode准备](../testing/results/2026-12-04-terminal-mode-preparation.md)、[Main交接](../testing/results/2026-12-04-terminal-input-scheduling.md)、[Go排空观察](../testing/results/2026-12-04-terminal-input-drain.md)和[UI回执屏障](../testing/results/2026-12-04-ui-native-input-drain.md) | [viewport](../testing/results/2026-12-05-terminal-viewport-ordering.md)及[复制状态](../testing/results/2026-12-05-terminal-copy-state.md)主链已有候选；真实慢socket及整体调度、鼠标等其余同步query、完整copy键位／prompt、通用wheel／mouse与release预留、resize／copy阻塞隔离、完整UI身份／排空、Windows实际模式／信号和API完成、混合client及整体公平性仍待验；队列Ok仍不等于写入 |
 | 可靠事件与副作用 | [原生程序来源](../testing/results/2026-12-04-terminal-program-event-source.md)、[Go消费owner](../testing/results/2026-12-04-terminal-event-client.md) | 用户yank／鼠标释放来源、host串行调用、UI权限重验、同次后端Win32副作用抑制，以及新旧client混合边界 |
 | 公平与行delta | 第5、6节为已接受合同；原队列受控pipe／paste／KEY_EVENT／router停滞与独立pane字节进展有局部证据 | 输入／事件／view共同饱和、Windows全局console锁及原生调用对其他pane隔离、基线ACK／缺口恢复及实际语义和流量对照；未开始行delta |
 | 完整Windows候选 | 各报告中的交叉构建只证明相应构建产物 | 固定Go＋psmux／ConPTY整包、旧runtime更新／回退、Windows Terminal／Agent及8小时默认shell闲置，第9节D单独验收 |
@@ -170,6 +170,18 @@ flowchart LR
 
 每阶段交付同一格式的故障矩阵：注入点、原连接／pane身份、首个失败阶段、声明／实收长度、输入开始／完成／不确定、各owner回收时间、其他client进展、用户可见反馈。只保留有界结构元数据；Windows现场与合成证据分列。阶段B完整基础验收是C的前提，D是生产默认切换门槛；若C收益不足，可以只推广经D验收的完整checkpoint基础，不能推广只读探针。
 
+上线与失败裁决也属于完整方案，不能留给发布时临时选择。以下判断沿第6～9节执行，不增加隐式恢复或第二条输入路径：
+
+| 验收／运行结果 | 确定处置 |
+| --- | --- |
+| A资源账、B完整交互或公平性任一未闭合 | 不公布完整base，不开放默认入口；保留显式隔离候选。局部功能通过不能替代整体准入 |
+| B通过、C收益未达标 | 只可保留完整checkpoint基础；仍须D验收才推广。禁用delta只作用于新连接，不能在既有连接中途改解码或回放操作 |
+| 原native调用不能取消且长期未返回 | 原owner持续计费，停止该binding继续接管输入；不启动替代调用。若其他pane也不能前进，则B失败，须依据阻塞证据另定有界隔离，不能增加无限worker或延长全部期限 |
+| 单连接小片段／credit仍达不到控制延迟 | 保留测量及原目标，关闭推广；只有证实内核或socket队头阻塞后，另作ADR决定是否拆控制连接。不能临时旁路发送键盘或中断 |
+| 新runtime不兼容、升级或回退检查失败 | 沿既有updater合同拒绝切换，保留原目录与承载Run；新旧runtime分开验证。不得覆盖活runtime、自动重启原shell或把旧输入交给新binding |
+
+**修复完成的判据是用户路径闭环。** 普通默认shell自启动起不进入Agent的闲置用例，与Agent退出回原shell分别执行；同一Session/Run／pane仍存活、闲置后新输入确实到达原shell、没有非预期断线，并通过第9节资源与响应门槛。结构诊断须能把真实超限、半记录停流、native阻塞、consumer积压和宿主写阻塞分开。Windows未执行时这些条目保持待验，不能用本机低流量、pong或cross-build签收。
+
 本次设计复核与本地静态结果见[定案记录](../testing/results/2026-12-05-terminal-transport-solution-contract.md)。默认shell纯闲置timeout／freeze及宿主滚动条问题仍独立待验；本方案提供区分和处置机制，不把它们预先归因为同一个已修复的传输缺陷。
 
 ## 3. 身份、协商与记录边界
@@ -177,7 +189,7 @@ flowchart LR
 ### 3.1 建连必须先于输入和推送
 
 1. Manager沿既有作用域／持久删除标记／Run和实际pane校验获得目标。backend绑定只映射经验证的原目标；客户端自报ASD Session/Run字符串不能代替后端身份验证，也不能赋予新Run身份。
-2. 在独立短认证连接查询 `ASD-TRANSPORT-CAPABILITIES ; display-message -p ASD-TRANSPORT-UNSUPPORTED`。新后端整条识别且只读回应 `ASD-TRANSPORT-CAPABILITIES 2 2097152 65536 <features>`（LF结尾、整条≤512 B）；features是规范顺序的逗号分隔白名单，基础集为`bounded-control-v1,checkpoint-v1,event-v1,health-v1`，可另声明`input-receipt-v1,line-delta-v1,viewport-v1`。新后端继续回应ADR-0095原capability。**仅精确 `ERROR: unknown command: ASD-TRANSPORT-CAPABILITIES` 允许再查询compact-v1，仍不支持才legacy；超时／畸形／鉴权失败终止，不向下猜。** 查询与固定旧源明确拒绝的实际fixture须在阶段B先RED/GREEN，未通过不发布能力。
+2. 在独立短认证连接查询 `ASD-TRANSPORT-CAPABILITIES ; display-message -p ASD-TRANSPORT-UNSUPPORTED`。新后端整条识别且只读回应 `ASD-TRANSPORT-CAPABILITIES 2 2097152 65536 <features>`（LF结尾、整条≤512 B）；features是规范顺序的逗号分隔白名单，基础集为`bounded-control-v1,checkpoint-v1,event-v1,health-v1`，可另声明`input-receipt-v1,line-delta-v1,viewport-v1,copy-state-v1`。新后端继续回应ADR-0095原capability。**仅精确 `ERROR: unknown command: ASD-TRANSPORT-CAPABILITIES` 允许再查询compact-v1，仍不支持才legacy；超时／畸形／鉴权失败终止，不向下猜。** 查询与固定旧源明确拒绝的实际fixture须在阶段B先RED/GREEN，未通过不发布能力。
 3. 实际连接AUTH后发 `PERSISTENT ASD-TRANSPORT-2`，收到精确 `ASD-TRANSPORT 2 2097152 65536`＋LF，才切换记录解码器，发送binary控制bind请求，含所选features／原目标／尺寸；server再次验证feature子集。不能把新记录喂给旧Scanner。绑定回执给出后端实例epoch、pane生存期epoch和随机connection/binding ID，客户端本地另绑定Session/Run、workspace generation与删除代次。
 4. 新协议首个完整checkpoint校验完成前不开放输入；旧尺寸首帧不能抢先建立交互权限。不存在“收到任意推送就算ready”。新建Run、换pane、换backend实例均要求新绑定；重用pane数字或Session名称不延续旧权限。
 
@@ -386,6 +398,20 @@ UI沿原固定workspace writer、64项普通输入上限、pending计数和gener
 结果后原基线保持失效，下一次完整checkpoint及ACK才允许新输入；安全拒绝也保守重建，未开始即本地取消才可恢复原基线。旧ACK不能重新授权。viewport连接组装Input期间只允许不改变基线的control前进，checkpoint／订阅不得跨越尚未解析的几何操作；未选择viewport的旧实验输入路径保持原兼容合同。
 
 本切片复用原Main的client-size／动态窗口策略及原native resize，不另造第二次调用；通过有作用域的结构观察记录原调用成功／失败。任何已调用后的错误按uncertain终止原binding，不回滚、重试或杀shell。Main上的同步native resize／parser锁仍可能阻塞，独立监督的撤权不代表调用结束；原生有界完成／取消或隔离、其他pane公平性未证明前，阶段B和默认入口不能签收。旧legacy仍保留原结果解释，所有Windows行为另验。[本地RED／GREEN及完整回归](../testing/results/2026-12-05-terminal-viewport-ordering.md)不构成完整B或生产启用。
+
+### 4.18 有序复制状态操作及副作用边界
+
+新增独立`copy-state-v1`（bit128，依赖input-receipt），只选择实际实现的有限复制状态操作；正常selector／base继续关闭。内部Go／Rust能力位扩为16位以避免下一未知位被截断，线上仍为原规范字符串，不改变记录头或用数字mask替代协商。旧已发布legacy／compact不进入此能力，旧实验v2遇未知feature仍按原严格规则拒绝，不能称为已发布兼容性变化。
+
+kind=2的`operation=copy`保留原request_id／input_seq／累计信用及原生前序屏障，携带已ACK基线epoch／seq。12类动作明确为enter、exit、move、anchor、clear、rectangle、select-line、scroll、page、search、search-next、search-previous；按动作严格校验专属参数，禁止未知／多余／null参数和跨操作字段。move仅±500列／±200行，单scroll为1..200行，search保留原64KiB UTF8／base64预算，其余payload必须为空。协议与集中schema见[复制状态合同](../TERMINAL_TRANSPORT_COPY.md)。
+
+后端在原Main直接委托唯一复制引擎，不将字符串解释为CLI、按键、shell或copy-pipe。结果`copy_state_result`只表达core状态操作applied及当前有效尺寸／copy_mode／offset；不伪造received／input_written、剪贴板成功或Agent接收。安全mode拒绝与不确定失败分开，结果、信用及原Write退出后才开放一次新epoch checkpoint，完整应用＋ACK后恢复输入；即使状态未改变也保守重建。未开始取消恢复旧基线，已开始取消不回滚／重放，已知applied不被后续EOF或丢信用覆盖。
+
+保持pane共享copy／scroll／search的既有合同；同pane旧客户端必须能观察新操作，旧端退出后新端move须拒绝并重新同步。复制操作设置原广播dirty，实际进出copy的mode变化继续走原pane-mode-changed hook；不把原hook尚未结束的其他排队工作当本操作结果。配置的hook仍可执行其原有动作，不从此宣称所有用户配置都无副作用。
+
+**copy-state scroll仅浏览已经进入的复制历史，不等于通用pane wheel。** 程序鼠标／滚轮、坐标手势与release、复制键绑定／交互搜索prompt、用户yank及可靠host调用仍须独立完成；不能用这12个原语替换原键位、把TUI滚轮变成复制滚动，或通过原yank入口绕开可靠事件而再次写系统剪贴板。当前显式API不授予这些权限，不宣告完整输入或完整Connection／UI完成。
+
+逐命令完整checkpoint是B候选的保守基线；C仍须以受控合并／行delta、完整末项语义与第9节的延迟／流量／资源对照证明可用，不能将这一路径直接用作高频拖选的最终方案。native copy snapshot／search继续使用原有有界history，其原生扫描、临时对象和持久复制状态须计入实际进程资源验证，不冒充全部进入额外32MiB传输池。Main／parser锁停滞、跨pane公平性及Windows门禁未关闭。[本地实施与回归](../testing/results/2026-12-05-terminal-copy-state.md)分列真实Unix、合成peer和Windows构建，不推送或部署。
 
 ## 5. 一致视图、行增量与缺口恢复
 

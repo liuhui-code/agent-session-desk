@@ -36,7 +36,7 @@ func handshakePeer(t *testing.T, mode string, input []byte) ([]byte, error) {
 }
 func TestHandshakeGoRustCapabilityMatrix(t *testing.T) {
 	data := []string{baseCapability, wirev2.CapabilityUnsupported, "ASD-TRANSPORT-UNSUPPORTED\n", strings.Replace(baseCapability, ",event-v1", "", 1), strings.Replace(baseCapability, "event-v1,health-v1", "health-v1,event-v1", 1), strings.TrimSuffix(baseCapability, "\n"), strings.TrimSuffix(baseCapability, "bounded-control-v1,checkpoint-v1,event-v1,health-v1\n") + "\n", strings.Repeat("x", 513)}
-	for _, f := range []wirev2.Features{wirev2.BaseFeatures | wirev2.InputReceipt, wirev2.BaseFeatures | wirev2.LineDelta, 63} {
+	for _, f := range []wirev2.Features{wirev2.BaseFeatures | wirev2.InputReceipt, wirev2.BaseFeatures | wirev2.LineDelta, 63, 95, 159, 223, 255} {
 		line, _ := f.Capability()
 		data = append(data, string(line))
 	}
@@ -73,10 +73,10 @@ func TestHandshakeGoRustCapabilityMatrix(t *testing.T) {
 	}
 }
 func TestHandshakeGoRustBindRoundTripAndIdentity(t *testing.T) {
-	for _, features := range []wirev2.Features{wirev2.BaseFeatures, wirev2.BaseFeatures | wirev2.InputReceipt, 63} {
+	for _, features := range []wirev2.Features{wirev2.BaseFeatures, wirev2.BaseFeatures | wirev2.InputReceipt, 63, 95, 159, 223, 255} {
 		req := bindRequest()
 		req.Features = features
-		binding, e := wirev2.NewBinding(req, 63)
+		binding, e := wirev2.NewBinding(req, wirev2.BaseFeatures|wirev2.InputReceipt|wirev2.LineDelta|wirev2.Viewport|wirev2.CopyState)
 		if e != nil {
 			t.Fatal(e)
 		}
