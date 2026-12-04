@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste隔离候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断隔离候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -121,7 +121,7 @@ flowchart LR
 
 这是实施与故障注入的共同判定表，不新增自动恢复权限。接收循环、编码器、native writer和renderer分别保留进展与首因；不能因为某一线程仍可应答而把整个会话标为可交互。验收必须同时断言用户可见结果、原Session/Run／pane生存期、单次投递、剩余额度及其他client进展；仅比较流量或测试返回码不够。
 
-### 2.6 交付裁决与当前实现差额（基线1a58c3b）
+### 2.6 交付裁决与当前实现差额（基线9d7fc71及第4.12节候选）
 
 **方案已定案，产品交付尚未完成。** 第3～8节为同一方案的约束，不因某个候选能运行而缩减为只读查看器、仅程序OSC52或仅缩小画面。下表只归并已提交证据，未新增运行结论；旧段落中的“当时未接通”保留为历史实施边界，以本表和所链报告辨认当前差额。
 
@@ -129,9 +129,9 @@ flowchart LR
 | --- | --- | --- |
 | 生成与预算 | [A1及信封](../testing/results/2026-12-03-terminal-transport-implementation.md)、[共享保留](../testing/results/2026-12-04-terminal-shared-memory.md)、[typed生成](../testing/results/2026-12-04-terminal-native-checkpoint-producer.md) | 全部队列／metadata／临时对象计费；正常和压力下实际堆／RSS与OS资源，不能只检查租约归零 |
 | 绑定、控制与期限 | [实际服务](../testing/results/2026-12-04-terminal-stateful-binding-service.md)、[Go监督](../testing/results/2026-12-04-terminal-client-dispatcher.md)、[后端监督](../testing/results/2026-12-04-terminal-backend-deadlines.md)、[首因](../testing/results/2026-12-04-terminal-endpoint-first-cause.md) | 完整慢sink及全部逻辑总限、启动失败／退出回收、UI本地Session/Run与删除代次接入 |
-| 原目标输入 | [native完成凭据](../testing/results/2026-12-04-terminal-native-input-receipts.md)、[payload预算](../testing/results/2026-12-04-terminal-native-payload-budget.md)、[origin隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md) | 实际v2输入dispatcher、整操作与release预留、真实模式下各类按键／paste／鼠标／有序修改、Win32直达分支的完成证据；不能把队列Ok当写入 |
+| 原目标输入 | [native完成凭据](../testing/results/2026-12-04-terminal-native-input-receipts.md)、[payload预算](../testing/results/2026-12-04-terminal-native-payload-budget.md)、[origin隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md)、[text及退休credit](../testing/results/2026-12-04-terminal-input-credit-client.md)、[通用按键](../testing/results/2026-12-04-terminal-key-dispatch.md)、[整次paste](../testing/results/2026-12-04-terminal-paste-dispatch.md)、[KEY_EVENT](../testing/results/2026-12-04-terminal-console-key-delivery.md)及[原中断作业](../testing/results/2026-12-04-terminal-interrupt-delivery.md) | 其余同步mode query、有序鼠标／copy／resize／search与release预留、UI身份／排空、Windows实际模式／信号和API完成、混合client及整体公平性；队列Ok仍不等于写入 |
 | 可靠事件与副作用 | [原生程序来源](../testing/results/2026-12-04-terminal-program-event-source.md)、[Go消费owner](../testing/results/2026-12-04-terminal-event-client.md) | 用户yank／鼠标释放来源、host串行调用、UI权限重验、同次后端Win32副作用抑制，以及新旧client混合边界 |
-| 公平与行delta | 第5、6节为已接受合同，未因此形成运行证据 | 输入／事件／view共同饱和、阻塞native对其他pane隔离、基线ACK／缺口恢复及实际语义和流量对照 |
+| 公平与行delta | 第5、6节为已接受合同；原队列受控pipe／paste／KEY_EVENT／router停滞与独立pane字节进展有局部证据 | 输入／事件／view共同饱和、Windows全局console锁及原生调用对其他pane隔离、基线ACK／缺口恢复及实际语义和流量对照；未开始行delta |
 | 完整Windows候选 | 各报告中的交叉构建只证明相应构建产物 | 固定Go＋psmux／ConPTY整包、旧runtime更新／回退、Windows Terminal／Agent及8小时默认shell闲置，第9节D单独验收 |
 
 发布裁决固定如下：
@@ -141,7 +141,7 @@ flowchart LR
 3. **按A→B→C→D验证，生产切换只在D通过后。** 每次升级保留旧runtime与原Run；协商前仅精确unsupported允许兼容回退，协商后损坏／身份错不得静默降级或重放操作。delta收益不达门槛时不推广delta，完整且已验收的基础仍可保留；若变更任何门槛须另记证据与决定。
 4. **失败归因与修复范围分别交付。** 已证实的冗余帧／事件混装／期限仲裁问题可逐项闭合；Windows纯闲置freeze、宿主滚动条共同迟缓仍保持独立待验。单次pong、流量下降或cross-build不能关闭这些问题，也不能说明Agent已可回答或任务已空闲。
 
-本次只确认设计与差额，不改协议字节、产品行为、依赖或用户环境。后续每个实施单元须给出第9节相应的RED／GREEN及完整故障矩阵；局部通过不能替其他单元签收。
+本表只归并设计与各报告已有证据，不另增通过结论。后续每个实施单元须给出第9节相应的RED／GREEN及完整故障矩阵；局部通过不能替其他单元签收。
 
 ## 3. 身份、协商与记录边界
 
@@ -291,6 +291,16 @@ v2 paste沿原live pane模式／换行与Windows路由处理，不从Go生成缓
 仅“API未调用”或成功明确报告0条可走原fallback；失败返回的计数不作为零副作用承诺。成功部分写入只在同一两记录操作内推进未写offset，最多两次API调用，零进展即止，不从头重发keydown；最终不足两条或失败标console-uncertain且不补发管道／另一组记录。该操作的Reporter与原Completion共用owner，错误单向锁存；非pipe错误不污染整个writer，真正pipe错误仍沿原共享失败。关闭／超时不证明native已结束，owner保留到实际退出，不杀原shell或猜发keyup。
 
 原legacy helper保留单次调用与既有bool解释；本轮不宣称旧协议混合客户端获得新FIFO合同。Ctrl+C控制事件／ETX及其他同步console模式查询未改，不能由KEY_EVENT路径扩大成全部Win32完成或公平性已通过。API只证明写入console输入缓冲，不证明Agent读取；其OS缓冲增长另属Windows资源门禁。源码／替身／原队列／构建边界见[报告](../testing/results/2026-12-04-terminal-console-key-delivery.md)，主流方案及许可仍沿第11节，不复制上游实现，正常入口不切换。
+
+### 4.12 中断路由与ETX是一个原队列作业
+
+基线`9d7fc71`的v2 KEY_EVENT已沿原worker，但C-c的原foreground／console-mode路由仍在Main同步执行，再把ETX排到pipe；原bool的false混合“刻意跳过广播”和API失败。v2候选把原single-key及plural-keys分支选择的这整次操作交给原pane-writer，预付128 B及实际Tracked类型，不新增信号、raw记录入口、执行器或协议字段；原模式／进程分类仍是后端权威，Main不等待该路由。其他同步mode query尚未全部移出Main，不能据此公布完整公平性或base。
+
+observed helper保留原前台／bridge／console membership判断，但分别返回刻意跳过、Generate调用结果及模式／保护／detach恢复证据。只有已确认的原路由允许同作业写一次ETX；实际API失败或已知准备／恢复失败时报告`control-uncertain`，不补ETX、记录API、信号或整操作重放。保护注册失败不执行新的Generate调用；detach失败不撤销仍附着server的临时保护。legacy bool wrapper保留原调用和原成功解释，不能把它当v2完成凭据；函数替身逐场景对照原源码，不代证OS行为。
+
+路由开始后关闭／超时不证明API已取消。原owner与额度持续保留；原pane关闭后的返回结果不恢复权限，尚未开始的ETX须再检查native closed状态，不能由迟到路由成功继续投递；已经开始的API／pipe仍可能完成，不能承诺原子撤销。局部ConsoleControl错误不毒化正常pipe，真正pipe失败沿原共享首因与fence。`input_written`只证明已选路由及其原生写入步骤完成，不是Agent读取或单个OS信号处理完成。
+
+这一步没有重新选择Ctrl+C的Windows策略：原shell分支仍可能是一次Generate＋一次ETX，raw TUI／bridge分支仍是byte-only。官方`ENABLE_PROCESSED_INPUT`与console-wide语义表明，一个ETX不等于一个最终信号，不能把这两步写成“Windows只产生一次中断”。是否须改变原策略、PID生存期、global console lock与混合legacy顺序，仍须D的实际模式／身份／处理计数验证，未通过不公布强回执能力。用户已纠正Ctrl+C可用、失效为Ctrl+V；本轮是v2隔离与证据补齐，不宣称修复现场Ctrl+C故障。源码／RED／GREEN及官方来源见[中断作业记录](../testing/results/2026-12-04-terminal-interrupt-delivery.md)。
 
 ## 5. 一致视图、行增量与缺口恢复
 

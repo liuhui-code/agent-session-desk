@@ -314,6 +314,7 @@ fn send_keys(mut app: &mut AppState, keys: Vec<String>, literal: bool) -> io::Re
                                 // console-wide CTRL_C_EVENT that aborts a
                                 // booting WSL launch (#579).
                                 if ctrl == 0x03 {
+                                    let mut queued=false;
                                     if let Some(win) = app.windows.get_mut(app.active_idx) {
                                         // The console signal bypasses the pane
                                         // writer, so it needs the input-off gate
@@ -329,13 +330,14 @@ fn send_keys(mut app: &mut AppState, keys: Vec<String>, literal: bool) -> io::Re
                                                     );
                                             }
                                             if let Some(pid) = p.child_pid {
-                                                crate::platform::mouse_inject::send_ctrl_c_event(
-                                                    pid, false,
-                                                );
+                                                queued=crate::native_interrupt::dispatch(&mut *p.writer,pid);
+                                                if !queued {
+                                                    crate::platform::mouse_inject::send_ctrl_c_event(pid,false);
+                                                }
                                             }
                                         }
                                     }
-                                    send_text_to_active(&mut app, &String::from(ctrl as char))?;
+                                    if !queued {send_text_to_active(&mut app, &String::from(ctrl as char))?;}
                                 } else {
                                     let vk = crate::platform::mouse_inject::char_to_vk(c);
                                     let scan = crate::platform::mouse_inject::vk_to_scan(vk);

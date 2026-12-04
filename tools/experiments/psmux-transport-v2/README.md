@@ -299,3 +299,5 @@ checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部regi
 [整次paste后续](../../../docs/testing/results/2026-12-04-terminal-paste-dispatch.md)通过原Main／Paste handler取得live mode／route，预付至多两块及共享工作区，不抬单块上限。原队列及partial inject fallback用受控替身验证，Windows记录预算在原实际结构旁断言，不新增SDK feature。Go API不读取剪贴板，UI PasteMsg／host与按键直达、全池／delta及Windows仍待接通；正常入口不注册。
 
 [KEY_EVENT后续](../../../docs/testing/results/2026-12-04-terminal-console-key-delivery.md)把已有记录API接原worker／fence，wire不变；只对成功部分写推进未写记录，失败／未知不整键补发。`check_console_input.py --source /isolated/prepared/psmux-alpha.1 --destination /isolated/console-api-check`提取真实helper与记录构建，API／布局查询为惰性替身，不执行Windows；相邻原队列checker才验证作业／receipt。legacy bool、控制事件／ETX与Windows完整门禁单列，不宣称全部原生输入完成。
+
+原中断router观察检查：`python3 -B tools/experiments/psmux-transport-v2/check_console_interrupt.py --source FINAL_PREPARED_SOURCE --baseline PREPARED_SOURCE_AT_9d7fc71 --destination FRESH_OUTPUT`。baseline须按该提交的固定ZIP／patch／模块另行prepare，不覆盖当前源。该工具保留原MIT notice，直接抽取原helper与observed helper，以惰性Win32／进程快照替身检查调用／模式分支、legacy差分；不是实际Windows模式、PID、console事件或Agent验证。原队列检查另覆盖路由／ETX FIFO、关闭后不开始ETX和owner回收，详见[报告](../../../docs/testing/results/2026-12-04-terminal-interrupt-delivery.md)。

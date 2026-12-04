@@ -10,6 +10,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "native_interrupt.rs": "src/native_interrupt.rs",
     "native_key.rs": "src/native_key.rs",
     "native_key_tests.rs": "src/native_key_tests.rs",
     "native_paste_budget.rs": "src/native_paste_budget.rs",

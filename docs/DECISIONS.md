@@ -269,3 +269,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第4.10节：[整次paste](TERMINAL_TRANSPORT_INPUT.md)在原Main执行前预付source_bytes+12、至多两块native payload及共享64KiB工作区，任何一块拒绝则不发开始标记；不提高单块／总池或借release槽。复用原live route／normalizer／partial inject fallback，工作区与在途工作同寿命；known input失败只映射固定诊断常量，不反射任意peer文本。ABI预算断言置于原记录定义旁，不增SDK feature；[实际记录](testing/results/2026-12-04-terminal-paste-dispatch.md)分开Unix、受控注入及交叉构建，完整Windows／UI／host／delta门禁不缩减。
 
 2026-12-04 ADR-0097第4.11节：[KEY_EVENT作业](testing/results/2026-12-04-terminal-console-key-delivery.md)沿原后端handler提供逻辑键／fallback，接原pane-writer与fence；API成功有进展才推进记录offset，最多两次，不重发down。known-empty才fallback，未知／部分停滞报告console-uncertain，local Reporter不毒化正常pipe；legacy bool与控制事件／ETX未改。原函数API替身／原队列／交叉构建分别取证，不增wire／依赖／执行线程，不把局部完成当全部Win32或Windows验收。
+
+2026-12-04 ADR-0097第4.12节：[中断作业](testing/results/2026-12-04-terminal-interrupt-delivery.md)将原router及单次ETX接回原pane FIFO，不新增执行器／信号；API或准备／恢复失败不补ETX，迟到router不能在closed后开始写入，owner持续保留。legacy原调用与bool不改；原Generate＋ETX的最终OS信号计数仍待Windows，不把本轮当现场Ctrl+C修复或base验收。

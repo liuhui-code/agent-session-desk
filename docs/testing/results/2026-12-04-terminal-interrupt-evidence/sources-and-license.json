@@ -1,0 +1,15 @@
+{
+  "retrieved": "2026-12-04",
+  "context7_library": "/websites/learn_microsoft_en-us_windows_win32_api",
+  "context7_result": "winsvc service handler, not used as console evidence",
+  "official_references": [
+    "https://learn.microsoft.com/en-us/windows/console/generateconsolectrlevent",
+    "https://learn.microsoft.com/en-us/windows/console/setconsolectrlhandler",
+    "https://learn.microsoft.com/en-us/windows/console/setconsolemode"
+  ],
+  "fixed_psmux_archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "license": "MIT; original notice retained in generated router harness",
+  "baseline_commit": "9d7fc716008b19d4651f9a7f7c0b7ebe08fd5684",
+  "upstream_terminal_references": "ADR-0097 section 11; no new code copied from iTerm2/tmux/WezTerm",
+  "scope": "No physical Windows signal proof; original selected router policy retained; one ETX is not one OS signal"
+}

@@ -56,7 +56,15 @@ Windows继续原`choose_paste_route`：根据live console模式、宿主build／
 
 ConsoleWrite失败由本操作的Reporter锁存，不把可用pipe标坏或污染其他操作；实际pipe失败仍走原共享故障。原queued_items包括该native作业，KEY_EVENT完成为1，不是“伪造一条pipe写”。关闭／期限到达不证明API已退出，原payload／完成owner继续保留到真实调用结束。已确认结果不因后续故障降级，不确定结果不自动重放。
 
-这些只覆盖原按键记录API路径：Ctrl+C的控制事件／ETX、其他同步mode query和原legacy直达尚未变成该作业；完整有序性／公平性、Win32实际进程身份、Agent读入、UI／host及OS输入缓冲资源仍须验收。Windows离线，本轮用原函数＋惰性API替身、原队列和交叉构建分列，见[实际记录](testing/results/2026-12-04-terminal-console-key-delivery.md)，不能据此开启默认v2。
+这些覆盖原按键记录API路径；Ctrl+C的后续队列化见下节。其他同步mode query和legacy直达仍未整体隔离；完整有序性／公平性、Win32实际进程身份、Agent读入、UI／host及OS输入缓冲资源仍须验收。Windows离线，原函数＋惰性API替身、原队列和交叉构建分列，见[KEY_EVENT记录](testing/results/2026-12-04-terminal-console-key-delivery.md)，不能据此开启默认v2。
+
+## 原中断路由作业
+
+v2预付范围内，原single-key与plural-keys的C-c分支将原console router和它之后的ETX作为一个原pane-writer作业；同FIFO、预付128 B及实际Tracked metadata、queued_items=1，经原fence确认，不在Main等待路由。客户端不增加PID、raw记录或信号类型。scope外返回unsupported，保留原legacy直接调用；拒绝不能绕回旧通道。
+
+observed helper区分原策略刻意byte-only、Generate成功与API／mode／保护／detach恢复不确定。已确认原路由才允许同worker开始一次ETX／flush；准备或恢复失败不补发ETX，不重试API／输入。保护注册失败不发Generate，detach失败不解除仍附着server的临时保护。失败沿本操作ConsoleControl Reporter及安全常量`input/control-uncertain`，正常pipe不被局部API失败毒化；真正pipe失败保持原首因合同。
+
+路由开始后关闭不能取消API，owner／额度继续持有；原pane关闭后的返回不恢复权限，ETX开始前再次复核native closed。已经开始的调用可能完成，不承诺原子撤销。原shell分支仍保留一次Generate＋一次ETX，不能由调用次数推断Windows只有一次信号；raw TUI／bridge仍沿原skip逻辑。完整Windows模式／信号计数、PID生存期、全局console锁、混合client及其他同步query门禁继续开放。[实际记录与固定API依据](testing/results/2026-12-04-terminal-interrupt-delivery.md)区分源码替身与实机。
 
 ## 分片期间的顺序与时钟
 
@@ -77,7 +85,7 @@ Control回执均带原binding、request_id及input_seq：
 | type | 语义 |
 | --- | --- |
 | received | Main已取得完整预付与原native队列接管凭据；不表示实际写完、Agent接受或可退回未完成credit |
-| input_written | 原fence观察到实际原生作业完成及queued_items，包括pipe、queued paste或KEY_EVENT；不表示Agent处理或屏幕显示 |
+| input_written | 原fence观察到实际原生作业完成及queued_items，包括pipe、queued paste、KEY_EVENT或已选中断路由／ETX作业；不表示Agent处理或屏幕显示 |
 | input_rejected | 未投递用户文本的明确拒绝，reason为mode-refused、input-disabled、native-capacity、native-unsupported、resource-refused或expired；不等于传输断开 |
 
 当前回执含queued_items（非written时为0）及reason（成功阶段为空）。输入owner须在最终拒绝／写入结果的原socket Write真正返回后才退休；received不退额度。native失败、无法证明的完成、同步handler错误或等待超时终止原binding并保留不确定结果，不允许后续输入从pong恢复权限。统一failed记录按既有脱敏格式报告阶段；调用方仍须保留原pending操作身份，不从缺失回执推导“没有发送”。
@@ -108,4 +116,4 @@ Go选择输入feature后，用32个独立Input owner配合原64个控制owner；
 
 普通legacy／compact路径不改线格式；未选择输入feature的v2连接在Input header拒绝。正常入口仍不注册v2，旧runtime更新／回退合同不变。新增预付字段在原writer中有固定metadata成本，完整资源计量仍需覆盖它，不把保留池归零称为整个进程归零。
 
-剩余完整目标包括Go输入与UI整合、控制事件／ETX有序性与其他同步Win32路径、KEY_EVENT原生验收、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键／paste沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。
+剩余完整目标包括Go输入与UI整合、中断实际模式／信号计数及其他同步Win32路径、KEY_EVENT原生验收、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键／paste沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。

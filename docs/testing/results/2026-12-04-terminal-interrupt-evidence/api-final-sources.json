@@ -1,0 +1,11 @@
+{
+  "source_sha256": {
+    "src/platform.rs": "5b73c67233c22758d294bf96f2e6152f25b1550b6d1989bf45d00ad34048667f",
+    "src/native_interrupt.rs": "1f5cad24c059824ef4636a3f0bdfebc0803061c5b2789bc818de618e34e2f5c6",
+    "LICENSE": "08da43448469783a5b56d903e29c071383d7c201b9644287f98531e76083b959"
+  },
+  "baseline_platform_sha256": "70a99627627c7b1cbf8e299aa5cd224814f0eb361f0d552a6f8676d5657728a5",
+  "fixture_sha256": "9a17015032033770b4c484c48e31762a8e6c1aee4166d36ff120d72d3c9f6754",
+  "scope": "exact original/observed helper; inert Win32 and process-snapshot substitutes; no real OS signals, modes or PID proof",
+  "raw_user_data": false
+}

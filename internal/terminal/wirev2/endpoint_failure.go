@@ -129,6 +129,8 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 		p, r = "peer-input", "native-uncertain"
 	case "input/console-uncertain":
 		p, r = "peer-input", "console-uncertain"
+	case "input/control-uncertain":
+		p, r = "peer-input", "control-uncertain"
 	case "input/native-unavailable":
 		p, r = "peer-input", "native-unavailable"
 	case "input/native-fence-missing":

@@ -67,6 +67,10 @@ impl Pending {
                         ("input_written", queued_items)
                     }
                     Outcome::Failed {
+                        stage: crate::delivery_ledger::Stage::ConsoleControl,
+                        ..
+                    } => return Err(error("control-uncertain")),
+                    Outcome::Failed {
                         stage: crate::delivery_ledger::Stage::ConsoleWrite,
                         ..
                     } => return Err(error("console-uncertain")),

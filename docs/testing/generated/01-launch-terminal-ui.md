@@ -1844,6 +1844,7 @@
 14. Go通用按键API复用PlanKey，对照key／keys／text单次投递、关联CR／CRLF的Enter、Tab／BTab及不可表达／release事件；隔离真实pane前台raw reader分别启闭DECCKM核对27类公开逻辑输入、额外字节、原shell身份；只读factory与copy模式拒绝另验。
 15. 同一v2输入链以Paste操作投递源UTF8／换行，启闭live bracket并核对64KiB正文＋12B标记、CRLF／非BMP跨块；对照第二块额度不足时零开始标记、partial inject消费offset、关闭后在途预算／原shell身份与安全的具体输入错误分型。
 16. 将后端既有KEY_EVENT操作置于原pane-writer FIFO：阻塞前序bytes、完整／零／部分／失败API结果、只续up记录、原fence／关闭及独立pane进展分别验证；原platform函数API替身与Windows实际调用分列，并保留控制事件／ETX及legacy混合路径待验。
+17. v2原C-c路由受控阻塞时保留前序byte／paste顺序；对照raw TUI、raw／cooked shell、bridge／private console、准备／Generate／恢复失败、pane关闭后返回及独立pane进展。原函数API替身与Windows原生模式／信号处理计数分列，legacy混合client不得推定全FIFO。
 
 #### 预期与不变量
 
@@ -1863,6 +1864,7 @@
 - 通用按键不得复制映射或从旧Screen编码模式；忽略／拒绝不花输入身份，合法按键沿同一原native fence／退休信用。Unix字节证据不替代Windows直达控制台API、PasteMsg或实体IME；NoQueuedEvidence不得报written或补发第二通道。
 - paste必须整次预付正文／标记及scratch，不借release槽、不抬单块／总池；只补未消费后缀，不追加Enter或重放。Unix raw reader／受控注入不替代Windows真实ConPTY、宿主PasteMsg、Agent及实体剪贴板证据。
 - API失败计数不授权fallback；成功部分写只推进原记录offset，最多两次且零进展即止；console操作错误不得伪造written、整键补发、污染正常pipe或因迟到成功重新授权。控制台输入缓冲接受不等于Agent已读取／完成。
+- v2原router及其ETX在同worker有序执行，已确认路由才开始一次ETX；API／恢复不确定不补发，closed后不开始迟到ETX，未结束owner持续计费。原shell Generate＋ETX不等于单一OS信号，实际模式／计数和Win32全局锁须单独验证，legacy原调用／bool保持。
 
 #### 需要的证据
 

@@ -200,3 +200,5 @@ ADR-0097[通用按键候选](../testing/results/2026-12-04-terminal-key-dispatch
 ADR-0097[整次粘贴候选](../testing/results/2026-12-04-terminal-paste-dispatch.md)预付正文＋标记及共享工作区，保留64KiB单块／原总池，原native worker注入与未消费后缀fallback；完整原生输入fence／信用复用。实际65,536／65,548 B断点与Unix／受控注入分列，Windows按键直达／UI／host、全池／delta及阶段D仍开放，不切默认入口。
 
 ADR-0097[KEY_EVENT作业候选](../testing/results/2026-12-04-terminal-console-key-delivery.md)将原记录API接回原worker FIFO及fence，成功部分写只续原up记录，未知／无进展不整键补发；操作Reporter隔离console失败。74项原队列与7项函数替身有重叠policy，Windows实机、控制事件／ETX、legacy混合语义、UI／host／全池／delta仍开放，正常v2保持关闭。
+
+ADR-0097[原中断作业候选](../testing/results/2026-12-04-terminal-interrupt-delivery.md)把原router／ETX接回原worker FIFO，观察准备／Generate／恢复结果，closed后不开始迟到ETX；legacy行为保持，实际Windows信号计数／全局console锁与其余同步query仍待验。78项原队列与6项函数替身有共享policy，不相加；完整base及默认入口保持关闭。

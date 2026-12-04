@@ -22,6 +22,7 @@ pub enum Stage {
     Abandoned,
     Sequence,
     ConsoleWrite,
+    ConsoleControl,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {

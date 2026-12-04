@@ -560,7 +560,11 @@
                  }
              }
              // Ctrl+Break (issue #454).  The attached client traps the Ctrl+Break
-@@ -4374,8 +4375,8 @@
+@@ -4371,11 +4372,12 @@
+                 #[cfg(windows)]
+                 if c.eq_ignore_ascii_case(&'c') {
+                     if let Some(pid) = p.child_pid {
++                        if crate::native_interrupt::dispatch(&mut *p.writer,pid) {return;}
                          crate::platform::mouse_inject::send_ctrl_c_event(pid, false);
                      }
                  }
@@ -571,7 +575,7 @@
              }
              s if (s.starts_with("M-") || s.starts_with("m-")) && s.len() == 3 => {
                  let c = s.chars().nth(2).unwrap_or('a');
-@@ -4383,7 +4384,12 @@
+@@ -4383,7 +4385,12 @@
                  // first.  ConPTY does NOT reassemble ESC+char into Alt+key events, so
                  // PSReadLine Alt+f/Alt+b/etc. won't work via the VT path.
                  let injected = if let Some(pid) = p.child_pid {
@@ -585,7 +589,7 @@
                  } else {
                      false
                  };
-@@ -4398,13 +4404,15 @@
+@@ -4398,13 +4405,15 @@
                  // LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED).  ConPTY does NOT
                  // reassemble ESC + ctrl-char into Ctrl+Alt+key.
                  let injected = if let Some(pid) = p.child_pid {
@@ -603,7 +607,7 @@
                  }
              }
              // Modified Enter: for Ctrl combos, try native console injection
-@@ -4421,32 +4429,24 @@
+@@ -4421,32 +4430,24 @@
                  let has_shift = upper.contains("S-");
                  let has_ctrl = upper.contains("C-");
                  let has_alt = upper.contains("M-");
@@ -643,7 +647,7 @@
              }
              // Modifier + special key combos: C-Left, S-Right, C-S-Up, C-M-Home, etc.
              s if parse_modified_special_key(s).is_some() => {
-@@ -4455,7 +4455,7 @@
+@@ -4455,7 +4456,7 @@
              }
              _ => {}
          }
@@ -973,7 +977,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,56 @@
+@@ -3,7 +3,57 @@
  #![allow(dead_code)]
  
  mod types;
@@ -1018,6 +1022,7 @@
 +mod delivery_ledger;
 +mod native_payload;
 +mod native_key;
++mod native_interrupt;
 +mod native_paste_budget;
 +mod input_observation;
 +mod input_origin;
@@ -1030,7 +1035,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5463,10 @@
+@@ -5414,6 +5464,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -1106,10 +1111,22 @@
          Ok(buf.len())
      }
  
-@@ -73,11 +111,89 @@
+@@ -73,11 +111,101 @@
  }
  
  impl PaneInputSink for QueuedPaneWriter {
++    fn queue_interrupt(&mut self,pid:u32)->Result<(),crate::native_key::Admission>{
++        use crate::native_key::Admission;
++        if !self.text_delivery {return Err(Admission::Unsupported);}
++        if self.payload_refused || pid==0 {self.refuse_payload();return Err(Admission::Refused);}
++        let (Some(hold),Some(receipt))=(self.prepaid.take(),self.key_reporter.clone()) else {self.refuse_payload();return Err(Admission::Refused);};
++        let payload=crate::native_payload::Tracked::reserved_value(hold,crate::native_interrupt::Queued{pid,receipt},128).map_err(|_|{self.refuse_payload();Admission::Refused})?;
++        self.tx.send(PaneInput::Interrupt(payload)).map_err(|_|{
++            crate::input_observation::record(crate::input_observation::Phase::Enqueue,std::io::ErrorKind::BrokenPipe);Admission::Refused
++        })?;
++        if let Some(delivery)=&self.delivery {delivery.queued();}Ok(())
++    }
++
 +    fn queue_native_key(&mut self,job:crate::native_key::Job)->Result<(),crate::native_key::Admission>{
 +        use crate::native_key::{Admission,Queued};
 +        if !self.text_delivery {return Err(Admission::Unsupported);}
@@ -1130,7 +1147,7 @@
 +    }
 +    fn begin_text_delivery(&mut self,bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
 +        if bytes>crate::native_payload::MAX_CHUNK || self.prepaid.is_some() || self.paste_prepaid.is_some() || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
-+        let hold=crate::native_payload::Hold::new(&self.closed,bytes,std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>().max(std::mem::size_of::<crate::native_payload::Tracked<crate::native_key::Queued>>())).ok_or(crate::delivery_ledger::Refusal::Resource)?;
++        let hold=crate::native_payload::Hold::new(&self.closed,bytes,std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>().max(std::mem::size_of::<crate::native_payload::Tracked<crate::native_key::Queued>>().max(std::mem::size_of::<crate::native_payload::Tracked<crate::native_interrupt::Queued>>()))).ok_or(crate::delivery_ledger::Refusal::Resource)?;
 +        let start=self.begin_delivery()?;
 +        self.key_reporter=Some(start.reporter());self.prepaid=Some(hold);self.text_delivery=true;Ok(start)
 +    }
@@ -1199,10 +1216,11 @@
      }
  }
  
-@@ -85,6 +201,12 @@
+@@ -85,6 +213,13 @@
  /// thing that delivers input to the pane child, so whatever reaches the child
  /// reaches it in the order the server queued it, whichever channel carries it.
  pub(crate) enum PaneInput {
++    Interrupt(Box<crate::native_payload::Tracked<crate::native_interrupt::Queued>>),
 +    NativeKey(Box<crate::native_payload::Tracked<crate::native_key::Queued>>),
 +    TrackedBytes(Box<crate::native_payload::Tracked<Vec<u8>>>),
 +    TrackedPaste(Box<crate::native_payload::Tracked<InjectPaste>>),
@@ -1212,10 +1230,11 @@
      /// Bytes for the ConPTY input pipe.
      Bytes(Vec<u8>),
      /// A bracketed paste to deliver as console `KEY_EVENT` records
-@@ -116,6 +238,34 @@
+@@ -116,6 +251,35 @@
  /// the paste in order with its bytes (a test stand in) hands the job back and
  /// the caller writes the paste to the pipe instead.
  pub trait PaneInputSink: std::io::Write + Send {
++    fn queue_interrupt(&mut self,_pid:u32)->Result<(),crate::native_key::Admission>{Err(crate::native_key::Admission::Unsupported)}
 +    fn queue_native_key(&mut self,_job:crate::native_key::Job)->Result<(),crate::native_key::Admission>{Err(crate::native_key::Admission::Unsupported)}
 +    fn begin_paste_delivery(&mut self,_bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
 +    fn begin_text_delivery(&mut self,_bytes:usize)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
@@ -1247,10 +1266,13 @@
      /// Queue `job` behind everything already written.  Returns it when this
      /// writer cannot carry it (or its thread is gone).
      fn queue_inject_paste(&mut self, job: InjectPaste) -> Result<(), InjectPaste> {
-@@ -266,6 +416,13 @@
+@@ -266,6 +430,16 @@
  }
  
  /// The real injector: the pane child's console, through `WriteConsoleInputW`.
++fn console_interrupt_router(pid:u32)->crate::native_interrupt::Attempt {
++    crate::platform::mouse_inject::observe_ctrl_c(pid)
++}
 +fn console_key_injector(job:&crate::native_key::Job)->crate::native_key::Attempt {
 +    match job.key {
 +        crate::native_key::Key::Character(c)=>crate::platform::mouse_inject::observe_modified_key(job.pid,c,job.ctrl,job.alt,job.shift),
@@ -1261,7 +1283,7 @@
  fn console_paste_injector() -> PasteInjector {
      Arc::new(|pid, text, abort| crate::platform::mouse_inject::inject_paste(pid, text, abort))
  }
-@@ -300,16 +457,25 @@
+@@ -300,16 +474,33 @@
  /// HERE, in place, for exactly the part the console did not take, so the
  /// fallback keeps the same position in the queue and nothing is duplicated.
  pub(crate) fn spawn_pane_write_queue_with(
@@ -1271,9 +1293,17 @@
 +    spawn_pane_write_queue_with_console(inner,injector,console_key_injector)
 +}
 +pub(crate) fn spawn_pane_write_queue_with_console(
++    inner: Box<dyn std::io::Write + Send>,
++    injector: PasteInjector,
++    console:impl Fn(&crate::native_key::Job)->crate::native_key::Attempt+Send+'static,
++) -> Box<dyn PaneInputSink> {
++    spawn_pane_write_queue_with_routes(inner,injector,console,console_interrupt_router)
++}
++pub(crate) fn spawn_pane_write_queue_with_routes(
      mut inner: Box<dyn std::io::Write + Send>,
      injector: PasteInjector,
 +    console:impl Fn(&crate::native_key::Job)->crate::native_key::Attempt+Send+'static,
++    interrupt:impl Fn(u32)->crate::native_interrupt::Attempt+Send+'static,
  ) -> Box<dyn PaneInputSink> {
      let (tx, rx) = std::sync::mpsc::channel::<PaneInput>();
 -    let closed = Arc::new(AtomicBool::new(false));
@@ -1288,7 +1318,7 @@
              // An item taken while coalescing that is not bytes: it is next.
              let mut next: Option<PaneInput> = None;
              loop {
-@@ -320,7 +486,39 @@
+@@ -320,7 +511,52 @@
                          Err(_) => break,
                      },
                  };
@@ -1300,6 +1330,19 @@
 +                    other => (other, None),
 +                };
                  match item {
++                    PaneInput::Interrupt(payload) => {
++                        let (queued,_hold)=payload.into_parts();
++                        if closed_rx.load(Ordering::Acquire) {continue;}
++                        if broken {queued.receipt.fail(crate::delivery_ledger::Stage::PipeWrite,std::io::ErrorKind::BrokenPipe);continue;}
++                        if !interrupt(queued.pid).may_write_etx() {
++                            queued.receipt.fail(crate::delivery_ledger::Stage::ConsoleControl,std::io::ErrorKind::Other);continue;
++                        }
++                        // A completed router cannot authorize a new pipe write after pane close.
++                        if closed_rx.load(Ordering::Acquire) {continue;}
++                        if let Err(e)=inner.write_all(b"\x03").and_then(|_|inner.flush()) {
++                            closed_rx.fail_native(delivery_rx.as_ref(),crate::delivery_ledger::Stage::PipeWrite,e.kind());broken=true;
++                        }
++                    }
 +                    PaneInput::NativeKey(payload) => {
 +                        let (queued,_hold)=payload.into_parts();
 +                        if closed_rx.load(Ordering::Acquire) {continue;}
@@ -1328,7 +1371,7 @@
                      PaneInput::Bytes(mut buf) => {
                          // Coalesce whatever else is already queued into one
                          // write, up to a cap: a large paste is queued in
-@@ -330,7 +528,12 @@
+@@ -330,7 +566,12 @@
                          // to inject, which must follow these bytes.
                          while buf.len() < WRITE_COALESCE_MAX {
                              match rx.try_recv() {
@@ -1342,7 +1385,7 @@
                                  Ok(other) => { next = Some(other); break; }
                                  Err(_) => break,
                              }
-@@ -338,11 +541,14 @@
+@@ -338,11 +579,14 @@
                          if broken || closed_rx.load(Ordering::Acquire) {
                              continue;
                          }
@@ -1359,7 +1402,7 @@
                          crate::pty_trace::mark("w", 0, &buf);
                      }
                      PaneInput::InjectPaste(job) => {
-@@ -371,13 +577,14 @@
+@@ -371,13 +615,14 @@
                              continue;
                          }
                          if !crate::input::write_paste_remainder(&mut *inner, &job.text, r.consumed, job.normalize) {
@@ -1375,7 +1418,7 @@
  }
  
  /// Cached resolved shell path to avoid repeated `which::which()` PATH scans.
-@@ -4443,7 +4650,7 @@
+@@ -4443,7 +4688,7 @@
                      st.synchronized_output = sync_gate.is_open();
                      decrqm_state = Some(st);
                  }
@@ -1384,7 +1427,7 @@
                      bell_pending.store(true, Ordering::Release);
                  }
                  // Issue #685: mirror the low sixteen OSC 4 entries out for the
-@@ -4570,7 +4777,7 @@
+@@ -4570,7 +4815,7 @@
      fn bell_after(data: &[u8]) -> bool {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(data);
@@ -1393,7 +1436,7 @@
      }
  
      /// Helper: process two chunks sequentially (simulates cross-chunk reads),
-@@ -4579,9 +4786,9 @@
+@@ -4579,9 +4824,9 @@
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(chunk1);
          // Consume any bell from chunk1 so we only test chunk2
@@ -1405,7 +1448,7 @@
      }
  
      #[test]
-@@ -4637,9 +4844,9 @@
+@@ -4637,9 +4882,9 @@
      fn take_clears_flag() {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x07");
@@ -1417,7 +1460,7 @@
      }
  
      #[test]
-@@ -4650,9 +4857,9 @@
+@@ -4650,9 +4895,9 @@
          // correctly (unlike the old stateless scan_standalone_bel).
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x1b]0;title");
@@ -1439,7 +1482,236 @@
          let mut records: Vec<KEY_INPUT_RECORD> = Vec::with_capacity(crate::pane::INJECT_CHUNK);
          let mut last_err = 0u32;
          let r = crate::pane::drive_paste_inject(text, abort, crate::pane::INJECT_PAUSE, |units| {
-@@ -2832,12 +2833,18 @@
+@@ -2285,6 +2286,14 @@
+     /// this function; the skip behavior is correct regardless of that ordering.)
+     /// See `process_info::foreground_is_shell`.
+     pub fn send_ctrl_c_event(child_pid: u32, reattach: bool) -> bool {
++        ctrl_c_attempt(child_pid,reattach,false).legacy()
++    }
++    pub fn observe_ctrl_c(child_pid:u32)->crate::native_interrupt::Attempt {
++        ctrl_c_attempt(child_pid,false,true)
++    }
++    fn ctrl_c_attempt(child_pid:u32,reattach:bool,observed:bool)->crate::native_interrupt::Attempt {
++        use crate::native_interrupt::Attempt;
++        let mut ready=true;
+         const CTRL_C_EVENT: u32 = 0;
+         const ENABLE_PROCESSED_INPUT: u32 = 0x0001;
+ 
+@@ -2348,7 +2357,7 @@
+         // an input record instead; the bridge's relay reads it once attached.
+         // No restore: the shell re-arms its own mode at the next prompt, and
+         // the bridge sets its own mode when it takes the console.
+-        fn strip_processed_input(child_pid: u32, log: &dyn Fn(&str)) {
++        fn strip_processed_input(child_pid: u32, log: &dyn Fn(&str)) -> bool {
+             const ENABLE_PROCESSED_INPUT: u32 = 0x0001;
+             #[link(name = "kernel32")]
+             extern "system" {
+@@ -2356,12 +2365,13 @@
+                 fn SetConsoleMode(h: *mut c_void, mode: u32) -> i32;
+                 fn GetConsoleProcessList(list: *mut u32, count: u32) -> u32;
+             }
++            let mut ready=false;
+             let _console_guard = portable_pty::console_state_lock();
+             unsafe {
+                 let had_console = GetConsoleWindow() != 0;
+                 if !free_and_attach(child_pid, "strip_processed_input") {
+                     if had_console { reattach_parent_console(); }
+-                    return;
++                    return false;
+                 }
+                 // A plain native app on the console (ping under Git Bash) is
+                 // the legitimate recipient of conhost's Ctrl+C conversion —
+@@ -2370,9 +2380,9 @@
+                 let n = GetConsoleProcessList(pids.as_mut_ptr(), 64) as usize;
+                 if n > 0 && crate::platform::process_info::console_has_plain_native_app(&pids[..n.min(64)]) {
+                     log("plain native app on pane console: keep PROCESSED_INPUT so its interrupt still fires");
+-                    FreeConsole();
++                    ready=FreeConsole()!=0;
+                     if had_console { reattach_parent_console(); }
+-                    return;
++                    return ready;
+                 }
+                 let conin: [u16; 7] = [
+                     'C' as u16, 'O' as u16, 'N' as u16,
+@@ -2389,23 +2399,25 @@
+                 );
+                 if handle != INVALID_HANDLE && handle != 0 {
+                     let mut mode: u32 = 0;
+-                    if GetConsoleMode(handle as *mut c_void, &mut mode) != 0
+-                        && mode & ENABLE_PROCESSED_INPUT != 0
+-                    {
+-                        SetConsoleMode(handle as *mut c_void, mode & !ENABLE_PROCESSED_INPUT);
++                    if GetConsoleMode(handle as *mut c_void, &mut mode) != 0 {
++                        ready=true;
++                        if mode & ENABLE_PROCESSED_INPUT != 0 {
++                        ready=SetConsoleMode(handle as *mut c_void, mode & !ENABLE_PROCESSED_INPUT)!=0;
+                         log(&format!("stripped PROCESSED_INPUT (was 0x{:04X}) so the raw 0x03 arrives as input", mode));
+                     }
++                    }
+                     CloseHandle(handle);
+                 }
+-                FreeConsole();
++                ready &= FreeConsole()!=0;
+                 if had_console { reattach_parent_console(); }
+             }
++            ready
+         }
+ 
+         if crate::platform::process_info::foreground_is_vt_bridge(child_pid) {
+             log(&format!("vt-bridge foreground under pid={}: deliver raw 0x03 only, skip CTRL_C_EVENT", child_pid));
+-            strip_processed_input(child_pid, &log);
+-            return false;
++            ready=strip_processed_input(child_pid, &log);
++            return Attempt::skipped(!observed || ready);
+         }
+ 
+         // Issue #579, third guard: a bridge ANYWHERE in the pane's process
+@@ -2420,8 +2432,8 @@
+         // redundant for it and fatal to it.
+         if crate::platform::process_info::has_vt_bridge_descendant(child_pid) {
+             log(&format!("vt-bridge descendant under pid={}: deliver raw 0x03 only, skip CTRL_C_EVENT", child_pid));
+-            strip_processed_input(child_pid, &log);
+-            return false;
++            ready=strip_processed_input(child_pid, &log);
++            return Attempt::skipped(!observed || ready);
+         }
+ 
+         // Issue #579, boot-window guard (the reproduced kill): while the WSL
+@@ -2462,8 +2474,8 @@
+                 )
+             {
+                 log(&format!("childless foreground fallback with a just-started system bridge (pid={} bridge={} age={}ms): deliver raw 0x03 only, skip CTRL_C_EVENT", child_pid, bridge_pid, age.as_millis()));
+-                strip_processed_input(child_pid, &log);
+-                return false;
++                ready=strip_processed_input(child_pid, &log);
++                return Attempt::skipped(!observed || ready);
+             }
+             log(&format!("childless foreground fallback, no bridge started within {}s: CTRL_C_EVENT broadcast allowed (pid={})", crate::platform::process_info::BRIDGE_BOOT_WINDOW.as_secs(), child_pid));
+         }
+@@ -2476,7 +2488,7 @@
+ 
+             if !free_and_attach(child_pid, "ctrl_c") {
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return Attempt::skipped(!observed);
+             }
+ 
+             // Issue #579: GenerateConsoleCtrlEvent(_, 0) broadcasts to EVERY
+@@ -2530,18 +2542,18 @@
+                     );
+                     if h != INVALID_HANDLE && h != 0 {
+                         let mut mode: u32 = 0;
+-                        if GetConsoleMode(h as *mut c_void, &mut mode) != 0
+-                            && mode & ENABLE_PROCESSED_INPUT != 0
+-                        {
+-                            SetConsoleMode(h as *mut c_void, mode & !ENABLE_PROCESSED_INPUT);
++                        let queried=GetConsoleMode(h as *mut c_void, &mut mode)!=0;
++                        ready &= queried;
++                        if queried && mode & ENABLE_PROCESSED_INPUT != 0 {
++                            ready &= SetConsoleMode(h as *mut c_void, mode & !ENABLE_PROCESSED_INPUT)!=0;
+                             log(&format!("stripped PROCESSED_INPUT (was 0x{:04X}) so the raw 0x03 arrives as input", mode));
+                         }
+                         CloseHandle(h);
+-                    }
++                    } else {ready=false;}
+                 }
+-                FreeConsole();
++                ready &= FreeConsole()!=0;
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return Attempt::skipped(!observed || ready);
+             }
+ 
+             // Issue #638: the broadcast must be able to REACH the process that
+@@ -2579,9 +2591,9 @@
+                     "foreground leaf pid={:?} is not on the pane console (root={}): a non-shell app hosts its own terminal, deliver raw 0x03 only, skip CTRL_C_EVENT broadcast",
+                     fg_leaf_pid, child_pid
+                 ));
+-                FreeConsole();
++                ready &= FreeConsole()!=0;
+                 if had_console { reattach_parent_console(); }
+-                return false;
++                return Attempt::skipped(!observed || ready);
+             }
+ 
+             // Open the console input buffer to check / fix ENABLE_PROCESSED_INPUT
+@@ -2629,9 +2641,9 @@
+                             // ignore-handler yet, so there is nothing to restore.)
+                             log(&format!("raw-mode non-shell foreground pid={}: deliver raw 0x03, skip CTRL_C_EVENT", child_pid));
+                             CloseHandle(handle);
+-                            FreeConsole();
++                            ready &= FreeConsole()!=0;
+                             if had_console { reattach_parent_console(); }
+-                            return false;
++                            return Attempt::skipped(!observed || ready);
+                         }
+                         // Raw-mode shell prompt (e.g. PSReadLine).  Flip
+                         // PROCESSED_INPUT on *only* for the duration of the
+@@ -2639,23 +2651,27 @@
+                         // NEXT Ctrl+C is still delivered to the shell as a key
+                         // event.  Keep the handle open until the restore.
+                         log(&format!("re-enabling ENABLE_PROCESSED_INPUT (temporary) for pid={}", child_pid));
+-                        SetConsoleMode(handle as *mut c_void, mode | ENABLE_PROCESSED_INPUT);
++                        ready &= SetConsoleMode(handle as *mut c_void, mode | ENABLE_PROCESSED_INPUT)!=0;
+                         restore_mode = Some((handle, mode));
+                     } else {
+                         CloseHandle(handle);
+                     }
+                 } else {
++                    ready=false;
+                     CloseHandle(handle);
+                 }
+-            }
++            } else {ready=false;}
+ 
+             // Ignore CTRL_C in our own process so GenerateConsoleCtrlEvent
+             // doesn't kill psmux (we're temporarily on the child's console).
+             // Passing None as handler with add=1 tells the system to ignore
+             // Ctrl+C signals in this process.
+-            SetConsoleCtrlHandler(None, 1);
++            ready &= SetConsoleCtrlHandler(None, 1)!=0;
+ 
+-            let ok = GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0);
++            // The observed path never signals without established mode/protection.
++            // Legacy keeps its original calls and bool result.
++            let called=!observed || ready;
++            let ok = if called {GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0)} else {0};
+             let err = GetLastError();
+ 
+             log(&format!("GenerateConsoleCtrlEvent => ok={} err={}", ok, err));
+@@ -2673,7 +2689,7 @@
+             // Leaving it cooked makes every Ctrl+C after the first a silent
+             // no-op at a bare prompt.
+             if let Some((h, orig)) = restore_mode {
+-                SetConsoleMode(h as *mut c_void, orig);
++                ready &= SetConsoleMode(h as *mut c_void, orig)!=0;
+                 CloseHandle(h);
+             }
+ 
+@@ -2681,16 +2697,18 @@
+             // If we restore the default handler while still attached, the async
+             // handler thread might terminate psmux.  Detaching first ensures the
+             // event only targets processes that remain on the console.
+-            FreeConsole();
++            let detached=FreeConsole()!=0;
++            ready &= detached;
+ 
+-            // Restore default Ctrl+C handling now that we're detached
+-            SetConsoleCtrlHandler(None, 0);
++            // A failed observed detach must not unprotect the still-attached server.
++            if !observed || detached {ready &= SetConsoleCtrlHandler(None, 0)!=0;}
+ 
+             if had_console {
+                 reattach_parent_console();
+             }
+ 
+-            ok != 0
++            if called {Attempt::signal(ok!=0,!observed || ready)}
++            else {Attempt::skipped(false)}
+         }
+     }
+ 
+@@ -2832,12 +2850,18 @@
      /// `u_char` = the plain char; for Ctrl+Alt: `u_char` = control character.
      /// Sends both key-down and key-up events for proper event pairing.
      pub fn send_modified_key_event(child_pid: u32, ch: char, ctrl: bool, alt: bool, shift: bool) -> bool {
@@ -1459,7 +1731,7 @@
              }
  
              let conin: [u16; 7] = [
-@@ -2858,7 +2865,7 @@
+@@ -2858,7 +2882,7 @@
                  debug_log(&format!("send_modified_key_event: CreateFileW(CONIN$) FAILED"));
                  FreeConsole();
                  if had_console { reattach_parent_console(); }
@@ -1468,7 +1740,7 @@
              }
  
              const KEY_EVENT: u16 = 0x0001;
-@@ -2928,16 +2935,14 @@
+@@ -2928,16 +2952,14 @@
                  },
              ];
  
@@ -1492,7 +1764,7 @@
  
              CloseHandle(handle);
              FreeConsole();
-@@ -2945,7 +2950,7 @@
+@@ -2945,7 +2967,7 @@
                  reattach_parent_console();
              }
  
@@ -1501,7 +1773,7 @@
          }
      }
  
-@@ -2961,12 +2966,18 @@
+@@ -2961,12 +2983,18 @@
      /// KEY_EVENT_RECORD with the correct modifier flags, so PSReadLine and
      /// other console-API-based readers see the true Shift/Ctrl/Alt+Enter.
      pub fn send_modified_enter_event(child_pid: u32, ctrl: bool, alt: bool, shift: bool) -> bool {
@@ -1521,7 +1793,7 @@
              }
  
              let conin: [u16; 7] = [
-@@ -2987,7 +2998,7 @@
+@@ -2987,7 +3015,7 @@
                  debug_log(&format!("send_modified_enter_event: CreateFileW(CONIN$) FAILED"));
                  FreeConsole();
                  if had_console { reattach_parent_console(); }
@@ -1530,7 +1802,7 @@
              }
  
              const KEY_EVENT: u16 = 0x0001;
-@@ -3062,16 +3073,14 @@
+@@ -3062,16 +3090,14 @@
                  },
              ];
  
@@ -1554,7 +1826,7 @@
  
              CloseHandle(handle);
              FreeConsole();
-@@ -3079,7 +3088,7 @@
+@@ -3079,7 +3105,7 @@
                  reattach_parent_console();
              }
  
@@ -1563,7 +1835,15 @@
          }
      }
  }
-@@ -3110,6 +3119,9 @@
+@@ -3100,6 +3126,7 @@
+     pub fn query_vti_enabled(_pid: u32) -> Option<bool> { None }
+     pub fn ensure_vti_enabled(_pid: u32) -> bool { false }
+     pub fn send_ctrl_c_event(_pid: u32, _reattach: bool) -> bool { false }
++    pub fn observe_ctrl_c(_pid:u32)->crate::native_interrupt::Attempt {crate::native_interrupt::Attempt::skipped(true)}
+     pub fn send_ctrl_break_event(_pid: u32, _reattach: bool) -> bool { false }
+     pub fn query_mouse_input_enabled(_pid: u32) -> Option<bool> { None }
+     pub fn query_console_input_mode(_pid: u32) -> Option<u32> { None }
+@@ -3110,6 +3137,9 @@
      pub fn send_vt_reply(_pid: u32, _text: &str) -> bool { false }
      pub fn log_lost_reply(_pid: Option<u32>, _kind: &str, _len: usize) {}
      pub fn send_modified_key_event(_pid: u32, _ch: char, _ctrl: bool, _alt: bool, _shift: bool) -> bool { false }
