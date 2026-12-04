@@ -139,6 +139,9 @@ func TestEndpointMixedLegacyClientRetainsNativeLargestGeometryAndScope(t *testin
 	}
 	defer legacy.Close()
 	old, e := legacy.Next(ctx)
+	for e == nil && (old.Width != opts.Width || old.Height != opts.Height) {
+		old, e = legacy.Next(ctx)
+	}
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -154,7 +157,7 @@ func TestEndpointMixedLegacyClientRetainsNativeLargestGeometryAndScope(t *testin
 	defer v.Release()
 	h := v.Header()
 	if int(h.Cols) != old.Width || int(h.Rows) != old.Height || h.Cols < 200 {
-		t.Fatal("bound echoed requested size instead of native largest geometry")
+		t.Fatalf("native largest geometry mismatch: legacy=%dx%d bound=%dx%d", old.Width, old.Height, h.Cols, h.Rows)
 	}
 	if e := c.Acknowledge(ctx, h.Epoch, h.Seq); e != nil {
 		t.Fatal(e)

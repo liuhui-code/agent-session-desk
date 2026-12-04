@@ -69,7 +69,7 @@ new → requested → bound → baseline
 | --- | --- | --- |
 | `view_ack` | `request_id,binding,view_epoch,seq` | 必须是当前完整view的epoch／seq；整数，不接受null；只归还单个view额度，不代表宿主显示或Agent接受 |
 | `checkpoint` | `request_id,binding` | 不允许view_epoch／seq，包括显式null；当前view未ACK则终止原连接，不再生产下一帧 |
-| `checkpoint_result` | `request_id,view_epoch,seq` | 与请求及随后完整checkpoint关联；geometry／alternate／copy／offset变化由同次Main捕获决定新epoch |
+| `checkpoint_result` | `request_id,binding,view_epoch,seq` | 与请求及随后完整checkpoint关联；geometry／alternate／copy／offset变化由同次Main捕获决定新epoch |
 | `failed` | `phase,reason,declared,read` | 终止记录，只含结构类别和数字；Go将已知对映映射为本地常量，未知label保留通用拒绝，绝不回显peer字段 |
 
 上述request均含schema/type；ACK／checkpoint含binding，result/failure不授予新scope。服务只有一个在途完整view；发送完成后才起5s ACK预算，ACK后不重复发旧帧。Go必须由消费者显式ACK，重复本地ACK不重复发送；仍存活的旧owner独立保留，Close只禁止新owner。取消在最后字节到达／typed解码期间发生时，停止取消回调后再次验context，不能交付成功连接或新画面。
@@ -87,3 +87,9 @@ LF回复没有长度声明，`Declared=0`；`Read`是该次行读取已消耗的
 Rust借用解码沿固定Serde1.0.229／serde_json1.0.151，无新runtime依赖；通用JSON guard先限8KiB／字段／深度，拒绝转义后才进行typed borrowed反序列化，不先构建任意Value。原服务端auth读取、其他队列等A2仍须整体计费，不能因新API有界就关闭全局预算门禁。
 
 [早期报告](testing/results/2026-12-04-terminal-capability-binding.md)分别记录三种真实旧后端回退、共享几何和schema pipe；[stateful后续](testing/results/2026-12-04-terminal-stateful-binding-service.md)记录原AUTH／Main／native捕获／同连接ACK与checkpoint及正常入口关闭。仍没有完整生产v2端点、Windows执行、事件可靠性、input_written、整体credit／独立健康或ACKed delta完成证据；不宣布解决现场timeout／freeze或推广新runtime。
+
+## 控制／画面调度后续候选
+
+`ping`／`pong`均含`schema=1,type,request_id,binding,nonce`；request与nonce为非零整数，binding为本连接非零canonical hex。pong必须逐项匹配请求；不把旧回应、任意字节或view当成功，不给view credit、不更新metadata／输入结果。variant禁止字段包括null均拒绝。未发布checkpoint_result现也必须包含binding，不能因request序号相同接受另一目标结果。
+
+同连接实际reader／固定writer分离，异步等待Main，物理view片间最多8条／2ms小control后给view一次机会。64固定control槽耗尽明确失败，只失败原连接。正常已消费idle无屏幕deadline；未消费view的5s不因ping续期。Go只读API的显式`Probe`仍串行，不是完整独立监督器，能力广播／默认Dial继续关闭。实际证据与剩余门禁见[调度报告](testing/results/2026-12-04-terminal-control-view-scheduling.md)。

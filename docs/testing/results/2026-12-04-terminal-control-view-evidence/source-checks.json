@@ -1,0 +1,42 @@
+{
+  "frozen_inputs": 856,
+  "same_source": true,
+  "normal_members": 169,
+  "fixtures": {
+    "owner-source": {
+      "members": 169,
+      "changed_from_normal": [],
+      "lock_unchanged": true
+    },
+    "owner-fixture": {
+      "members": 169,
+      "changed_from_normal": [
+        "src/server/connection.rs"
+      ],
+      "lock_unchanged": true
+    },
+    "owner-delay-fixture": {
+      "members": 169,
+      "changed_from_normal": [
+        "src/server/connection.rs",
+        "src/transport_endpoint_rpc.rs"
+      ],
+      "lock_unchanged": true
+    },
+    "owner-input-fault": {
+      "members": 170,
+      "changed_from_normal": [
+        "src/input.rs",
+        "src/main.rs",
+        "src/pane.rs"
+      ],
+      "lock_unchanged": true
+    }
+  },
+  "normal_registered": false,
+  "base_advertised": false,
+  "full_health": false,
+  "input_events_delta": false,
+  "windows_executed": false,
+  "push_release": false
+}

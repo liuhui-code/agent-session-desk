@@ -94,6 +94,23 @@ impl Socket {
         self.highest = header.id;
         Ok(Some(header.bytes))
     }
+    pub fn output(&mut self) -> Result<Output, Error> {
+        let memory = global()
+            .take(std::mem::size_of::<Output>() + 512)
+            .ok_or_else(|| error("resource-limit"))?;
+        let socket = self
+            .reader
+            .get_ref()
+            .try_clone()
+            .map_err(|_| error("writer-start"))?;
+        self.failed_output = true; // all later output belongs to the one writer
+        Ok(Output {
+            socket,
+            next: self.next_output,
+            failed: false,
+            _memory: memory,
+        })
+    }
     pub fn payload(&self, size: usize) -> &[u8] {
         &self.data.as_ref().unwrap()[..size]
     }
@@ -206,5 +223,86 @@ impl Write for BoundedWriter<'_> {
     }
     fn flush(&mut self) -> io::Result<()> {
         Ok(())
+    }
+}
+
+// One socket handle, not a second connection or input path. Only the fixed
+// writer uses it. Queue/state locks are never held across these writes.
+pub struct Output {
+    socket: TcpStream,
+    next: u64,
+    failed: bool,
+    _memory: Lease,
+}
+impl Output {
+    pub fn id(&mut self) -> Result<u64, Error> {
+        if self.failed || self.next == u64::MAX {
+            return Err(error("output-state"));
+        }
+        let id = self.next;
+        self.next += 1;
+        Ok(id)
+    }
+    pub fn part(
+        &mut self,
+        kind: Kind,
+        id: u64,
+        offset: usize,
+        total: usize,
+        data: &[u8],
+        end: Instant,
+    ) -> Result<(), Error> {
+        if self.failed {
+            return Err(error("output-state"));
+        }
+        let flags = if offset == 0 { wire_record::FIRST } else { 0 }
+            | if offset + data.len() == total {
+                wire_record::LAST
+            } else {
+                0
+            };
+        let mut writer = BoundedWriter {
+            socket: &self.socket,
+            end: end.min(Instant::now() + Duration::from_secs(10)),
+        };
+        let result = wire_record::write_payload(
+            &mut writer,
+            kind,
+            flags,
+            id,
+            offset as u32,
+            total as u32,
+            data,
+        );
+        if result.is_err() {
+            self.failed = true;
+        }
+        result
+    }
+    pub fn control(&mut self, data: &[u8]) -> Result<(), Error> {
+        let id = self.id()?;
+        self.part(
+            Kind::Control,
+            id,
+            0,
+            data.len(),
+            data,
+            Instant::now() + Duration::from_secs(5),
+        )
+    }
+    pub fn failure(&mut self, e: &Error) {
+        if self.failed {
+            return;
+        }
+        let text = format!("{{\"schema\":1,\"type\":\"failed\",\"phase\":\"{}\",\"reason\":\"{}\",\"declared\":{},\"read\":{}}}",e.phase,e.reason,e.declared,e.read);
+        let _ = self.control(text.as_bytes());
+    }
+    pub fn shutdown(&self) {
+        let _ = self.socket.shutdown(Shutdown::Both);
+    }
+}
+impl Drop for Output {
+    fn drop(&mut self) {
+        self.shutdown();
     }
 }

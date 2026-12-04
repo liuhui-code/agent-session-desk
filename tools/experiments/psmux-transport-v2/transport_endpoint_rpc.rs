@@ -121,6 +121,7 @@ pub struct Request {
     until: Instant,
     _permit: Permit,
     _memory: Lease,
+    _wake: crate::transport_endpoint_state::WakeOnDrop,
 }
 pub fn request(
     client: &Arc<Client>,
@@ -129,6 +130,7 @@ pub fn request(
     seq: u64,
     prior: Option<Metadata>,
     allowance: Allowance,
+    wake: Option<Arc<crate::transport_endpoint_state::Notify>>,
 ) -> Result<(Request, Receiver, Arc<Cell>), Error> {
     if client.closed.load(Ordering::Acquire) || epoch == 0 || seq == 0 {
         return Err(error("closed"));
@@ -151,6 +153,7 @@ pub fn request(
             until: Instant::now() + Duration::from_secs(3),
             _permit: permit,
             _memory: memory,
+            _wake: crate::transport_endpoint_state::WakeOnDrop(wake),
         },
         receiver,
         info,

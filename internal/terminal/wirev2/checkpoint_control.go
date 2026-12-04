@@ -35,14 +35,17 @@ func EncodeCheckpointRequest(id uint64, binding [16]byte) ([]byte, error) {
 	return append(data, '}'), nil
 }
 
-type CheckpointResult struct{ RequestID, Epoch, Seq uint64 }
+type CheckpointResult struct {
+	RequestID, Epoch, Seq uint64
+	Binding               [16]byte
+}
 
 func DecodeCheckpointResult(data []byte) (CheckpointResult, error) {
 	var zero CheckpointResult
 	if _, e := InspectJSON(Control, data); e != nil {
 		return zero, e
 	}
-	names := [...]string{"schema", "type", "request_id", "view_epoch", "seq"}
+	names := [...]string{"schema", "type", "request_id", "view_epoch", "seq", "binding"}
 	var fields [len(names)]jsonSpan
 	e := viewFields(data, jsonSpan{viewSpace(data, 0), len(data)}, func(k []byte, value jsonSpan) error {
 		for i, name := range names {
@@ -73,5 +76,9 @@ func DecodeCheckpointResult(data []byte) (CheckpointResult, error) {
 		}
 		values[i] = v
 	}
-	return CheckpointResult{values[0], values[1], values[2]}, nil
+	binding, e := controlBinding(data, fields[5])
+	if e != nil {
+		return zero, e
+	}
+	return CheckpointResult{values[0], values[1], values[2], binding}, nil
 }

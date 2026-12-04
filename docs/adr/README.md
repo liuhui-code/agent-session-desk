@@ -174,3 +174,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
   B后续[原连接同步输入隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md)统一五类handler与origin／目标／准入，保留原键盘语义和旧正常排空，静态首因与硬失败撤权；异步native、whole-operation／release及正式v2仍待接通。
 
   B后续[stateful服务候选](../testing/results/2026-12-04-terminal-stateful-binding-service.md)在测试注册入口串起原AUTH／Main／native bound及同连接checkpoint／ACK，Go只读API与正常不注册门禁分别验证；input/event/health、公平调度、整体credit、delta及Windows仍待完成。
+
+ADR-0097后续[控制／画面调度候选](../testing/results/2026-12-04-terminal-control-view-scheduling.md)将同连接reader／writer及Main等待拆开，pong不替代view／native成功；独立Go监督和完整base仍待完成。

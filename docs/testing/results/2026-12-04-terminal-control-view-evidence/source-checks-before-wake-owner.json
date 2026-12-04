@@ -1,0 +1,36 @@
+{
+  "frozen_inputs": 855,
+  "same_source": true,
+  "normal_members": 169,
+  "fixtures": {
+    "final-source": {
+      "members": 169,
+      "changed_from_normal": [],
+      "cargo_lock_same": true
+    },
+    "final-fixture": {
+      "members": 169,
+      "changed_from_normal": [
+        "src/server/connection.rs"
+      ],
+      "cargo_lock_same": true
+    },
+    "final-delay-fixture": {
+      "members": 169,
+      "changed_from_normal": [
+        "src/server/connection.rs",
+        "src/transport_endpoint_rpc.rs"
+      ],
+      "cargo_lock_same": true
+    },
+    "final-input-fault": {
+      "members": 170,
+      "changed_from_normal": [
+        "src/input.rs",
+        "src/main.rs",
+        "src/pane.rs"
+      ],
+      "cargo_lock_same": true
+    }
+  }
+}

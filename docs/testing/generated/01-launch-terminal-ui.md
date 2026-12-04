@@ -1812,7 +1812,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0081](../../adr/0081-terminal-stream-failures-and-record-boundaries.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0081](../../adr/0081-terminal-stream-failures-and-record-boundaries.md)、[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)
 - 优先级 / 阶段 / 层次：P1 / M0 / windows_e2e
 - 类型：negative、boundary、stability
 - 设计 / 执行：`designed / not_run`
@@ -1833,6 +1833,7 @@
 3. 尝试 detach/重入并检查管理器终端恢复
 4. 协议层另注入完整 LF／CRLF、分段、EOF 缺 LF、最大合法行与超限行、真实读取 timeout／reset；与子终端 VT 样本分开记录。
 5. 新协商传输另用原认证连接注入预读的bind、半header／body、错kind及旧ID；对照ACK后无输出、view credit未归还、末字节取消、坏目标和同pane legacy client，保留原shell及各阶段结构字节。
+6. 同连接持续ping并令原Main取屏受控延迟，对照有未消费view、已消费idle及错误binding；检查pong、checkpoint结果各自关联及期限，其他视图与原shell保持。
 
 #### 预期与不变量
 
@@ -1841,6 +1842,7 @@
 - 异常字节按已声明策略处理，不伪造完整解析成功
 - 诊断区分 EOF／真实超限／读取超时／OS 码，不泄露正文、端点或密钥；未完成定界的帧不得授予交互权限，真实故障保留最后画面只读，不自动重连／重播输入。
 - 首屏只在完整bound／同捕获checkpoint校验后建立基线；无输出不触发screen静默超时，半帧不伪装EOF或超限。未消费view不生产下一帧，取消／旧native lifetime不重新成功，错误只隔离原连接，正常包不得宣告尚未完成的base能力；本机fixture／cross-build不计完整Windows门禁。
+- pong只证明关联的control响应；不得归还view额度、续metadata或掩盖未ACK5s失败。Main等待不阻止有界控制响应；checkpoint_result缺失／错误binding拒绝。物理片之间调度，不在片中插字节；慢socket不冒称无队头阻塞。
 
 #### 需要的证据
 

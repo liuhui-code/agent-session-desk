@@ -792,3 +792,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：[运行身份候选](testing/results/2026-12-04-terminal-runtime-identities.md)以OS随机backend／binding epoch与原native writer的pane生命周期取代fixture身份，copy／resize／View／delivery detach保持、respawn／换backend失效；同认证连接独立scope再验typed view。只扩展原opt-in桥，默认Sink拒绝，容量先计费；已有windows-sys仅开Crypto feature、锁未改。实际v2 bind/input/event/credit/health／delta与Windows原生仍未完成，不提升发布、现场修复或339目录执行状态。
 
 2026-12-04 FL-007/015/018：[native payload预算候选](testing/results/2026-12-04-terminal-native-payload-budget.md)在已启用delivery tracking的原queue接管前计费，queued／native在途同owner，旧新范围共享256KiB／64 payload防御包络；合并支付峰值、String不克隆、关闭不提前返还，资源拒绝不fallback重发。受控真实queue还修复新范围QueueAdmission掩盖旧PipeWrite的首因交错；旧未追踪mpsc／whole-operation及release、origin失败隔离和完整端点仍开放，不提升v2／Windows或发布状态。
+
+2026-12-04 FL-007/015/018：[控制／view调度候选](testing/results/2026-12-04-terminal-control-view-scheduling.md)在真实认证连接异步等待Main，固定控制槽／按片轮转；Main900ms注入时pong先行，持续pong未掩盖未ACK5s失败。Go显式Probe只验控制关联，不是生产监督或Agent可用证明；缺binding结果先RED后拒绝。完整v2／Windows门禁与339设计执行状态不提升，不推送发布。

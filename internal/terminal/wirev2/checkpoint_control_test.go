@@ -51,7 +51,7 @@ func TestCheckpointControlStrictSchemaAndSafeFailureLabels(t *testing.T) {
 	if e != nil || !bytes.Contains(request, []byte(`"type":"checkpoint"`)) {
 		t.Fatal("canonical checkpoint not encoded")
 	}
-	valid := []byte(`{"schema":1,"type":"checkpoint_result","request_id":3,"view_epoch":1,"seq":2}`)
+	valid := []byte(`{"schema":1,"type":"checkpoint_result","request_id":3,"view_epoch":1,"seq":2,"binding":"01000000000000000000000000000000"}`)
 	if result, e := wirev2.DecodeCheckpointResult(valid); e != nil || result.RequestID != 3 || result.Seq != 2 {
 		t.Fatal("valid result rejected")
 	}
@@ -77,5 +77,12 @@ func TestCheckpointControlStrictSchemaAndSafeFailureLabels(t *testing.T) {
 		if bytes.Contains([]byte(fmt.Sprintf("%v %#v %q", e, e, e)), []byte("private-source")) || bytes.Contains([]byte(e.Error()), []byte("do-not-log")) {
 			t.Fatal("peer text leaked into safe diagnostic")
 		}
+	}
+}
+
+func TestCheckpointResultRequiresBindingIdentity(t *testing.T) {
+	unscoped := []byte(`{"schema":1,"type":"checkpoint_result","request_id":3,"view_epoch":1,"seq":2}`)
+	if _, e := wirev2.DecodeCheckpointResult(unscoped); e == nil {
+		t.Fatal("unscoped result accepted")
 	}
 }

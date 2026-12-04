@@ -1,0 +1,23 @@
+{
+  "all_builds_terminal": true,
+  "regenerable_cache_only": [
+    {
+      "cache": "/private/tmp/asd-v2-endpoint-bind-20261204/normal-target",
+      "artifact_sha256": "921feb66e8edf420d4643291a14845ee6c16575bf5ace5c6e5e59083a5bc2113",
+      "retained": "/private/tmp/asd-v2-endpoint-scheduling-20261204/bin/normal/psmux",
+      "no_open_handle": true
+    },
+    {
+      "cache": "/private/tmp/asd-v2-input-origin-20261204/fault-target",
+      "artifact_sha256": "dac001355dbc6bb728ca05fcb859990e0bd20261faaef89593b3fd30fab34a50",
+      "retained": "/private/tmp/asd-v2-endpoint-bind-20261204/accepted-binaries/native_input_fault_fixture",
+      "no_open_handle": true
+    },
+    {
+      "cache": "/private/tmp/asd-v2-endpoint-bind-20261204/windows-target",
+      "artifact_sha256": "2bb0e9fd823e52d4bc9d117c8460e8b3d411e3fe98bef51d7b1ada5302a3dbcf",
+      "retained": "/private/tmp/asd-v2-endpoint-scheduling-20261204/psmux-windows.exe",
+      "no_open_handle": true
+    }
+  ]
+}

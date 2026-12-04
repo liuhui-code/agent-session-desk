@@ -156,6 +156,8 @@ producer先以有界encoder确认完整逻辑长度／必需元数据可表达�
 
 四View准入必须覆盖错误写出、原socket关闭及尚未回收的Main所有权；不能在reader返回时提前腾出仍活着的连接。Go取消回调在成功交付前停止并重验context，即使完整body已缓存也不允许取消后的binding／view重新成功。双方首个终止原因、单次投递及原shell生存期合同不变；6s Unix idle和cross-build不替Windows8h或实体门禁。
 
+[控制／画面调度后续](../testing/results/2026-12-04-terminal-control-view-scheduling.md)在同一认证socket分开原reader与一个固定writer；capture描述异步到原Main，合并wake通知完成，64个固定control槽按8条／2ms与单个view物理片轮转，不在锁内写socket。合并wake的容量跟随其最后引用，不能在连接状态销毁而Main仍持它时提前归还。ACK与最后Write返回竞态不许触发第二个并行编码；旧wire owner结束后才派发下一capture。ping/pong带request／binding／nonce，不能归还view额度、延长未ACK5s或续metadata；checkpoint_result也补齐binding并严格拒绝缺失。测试注册候选已证明Main900ms等待不阻塞pong，但Go显式Probe仍串行，独立监督／三通道整体credit与慢sink公平性未完成，不能公布health-v1或完整base。
+
 ## 4. 三种逻辑通道与单次输入
 
 | 类别 | 内容与顺序 | 满载／失败规则 |

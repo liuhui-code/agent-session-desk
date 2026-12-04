@@ -241,7 +241,7 @@ func (c *PSMuxV2View) Checkpoint(ctx context.Context) (*wirev2.DecodedView, erro
 	if e != nil {
 		return nil, c.fail(e)
 	}
-	if result.RequestID != c.requestID || result.Seq <= c.seq || result.Epoch < c.epoch {
+	if result.Binding != c.scope.Binding || result.RequestID != c.requestID || result.Seq <= c.seq || result.Epoch < c.epoch {
 		return nil, c.fail(wirev2.NewFailure("session", "checkpoint-order", 0, 0, nil))
 	}
 	v, e := c.view(ctx)

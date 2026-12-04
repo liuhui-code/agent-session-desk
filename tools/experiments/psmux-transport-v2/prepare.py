@@ -10,6 +10,9 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "transport_endpoint_control.rs": "src/transport_endpoint_control.rs",
+    "transport_endpoint_state.rs": "src/transport_endpoint_state.rs",
+    "transport_endpoint_runtime.rs": "src/transport_endpoint_runtime.rs",
     "transport_endpoint.rs": "src/transport_endpoint.rs",
     "transport_endpoint_io.rs": "src/transport_endpoint_io.rs",
     "transport_endpoint_rpc.rs": "src/transport_endpoint_rpc.rs",
@@ -103,7 +106,7 @@ def prepare(archive, destination):
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
-        "phase": "ADR-0097-A1/A2 and B native checkpoint/runtime identity candidate; isolated probe only, v2 endpoint not advertised or implemented",
+        "phase": "ADR-0097-A1/A2 and B stateful view/control service candidate; production entry/base/input/events/full health not enabled",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),
