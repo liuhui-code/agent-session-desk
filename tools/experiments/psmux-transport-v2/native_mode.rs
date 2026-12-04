@@ -48,6 +48,9 @@ pub struct Job {
     _hold: Hold,
 }
 impl Ticket {
+    pub fn native_failure(&self) -> Option<(crate::delivery_ledger::Stage, std::io::ErrorKind)> {
+        self.data.closed.native_failure()
+    }
     pub fn poll(&self) -> Option<Result<Observation, Refusal>> {
         if self.data.closed.load(Ordering::Acquire) {
             return Some(Err(Refusal::Closed));

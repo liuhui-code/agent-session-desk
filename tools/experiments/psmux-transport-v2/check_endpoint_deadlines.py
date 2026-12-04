@@ -38,6 +38,8 @@ def main():
 // Explicit layout-only dependencies: these probes do not execute input.
 mod delivery_ledger {pub trait CompletionWake:Send+Sync {fn wake(&self);}}
 mod transport_input_runtime {
+    pub fn dispatch(_: &mut crate::transport_endpoint_state::State)->Option<crate::types::CtrlReq>{None}
+    pub fn dispatchable(_: &crate::transport_endpoint_state::State)->bool{false}
     pub struct Inputs;
     impl Inputs {
         pub fn new()->Self{Self}

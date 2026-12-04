@@ -303,3 +303,6 @@ checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部regi
 原中断router观察检查：`python3 -B tools/experiments/psmux-transport-v2/check_console_interrupt.py --source FINAL_PREPARED_SOURCE --baseline PREPARED_SOURCE_AT_9d7fc71 --destination FRESH_OUTPUT`。baseline须按该提交的固定ZIP／patch／模块另行prepare，不覆盖当前源。该工具保留原MIT notice，直接抽取原helper与observed helper，以惰性Win32／进程快照替身检查调用／模式分支、legacy差分；不是实际Windows模式、PID、console事件或Agent验证。原队列检查另覆盖路由／ETX FIFO、关闭后不开始ETX和owner回收，详见[报告](../../../docs/testing/results/2026-12-04-terminal-interrupt-delivery.md)。
 
 [mode准备后续](../../../docs/testing/results/2026-12-04-terminal-mode-preparation.md)经原worker query、同一个Request Box回Main重验再native交接，不新增线程／socket。`prepare_endpoint_fixture.py --mode-query-delay-ms 900`或`4000`仅在隔离复制源强制准备gate并延迟原worker API，Unix仍返回原平台None；测试真实AUTH／Main／FIFO与Go期限，不模拟Windows模式／信号。正常源Windows gate只作用显式v2候选，legacy及正常注册规则不变。
+
+
+[输入调度后续](../../../docs/testing/results/2026-12-04-terminal-input-scheduling.md)：原固定supervisor独立交接Main descriptor，writer不负责dispatch；capture仍等旧view owner，首屏ACK／输入屏障与同连接顺序保持。`prepare_endpoint_fixture.py --mode-query-delay-ms 0 --mode-handoff-delay-ms 150`复现早query／晚Box；`--view-return-delay-ms 900`或`4000`在完整view字节后暂停原Write调用返回，不伪装为真实socket慢写。所有注入仅限新测试副本。`check_input_poll.py`验证原方法按seq汇合；`check_input_dispatch.py`验证原选择／take函数的owner与顺序，惰性布局替身不作native或认证证据。正常服务、base及默认Go/UI不因此开放。

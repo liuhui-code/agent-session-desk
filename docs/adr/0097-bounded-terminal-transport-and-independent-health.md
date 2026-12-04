@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断及mode准备隔离候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备及Main交接隔离候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -311,6 +311,16 @@ observed helper保留原前台／bridge／console membership判断，但分别�
 查询结果绑定原writer／PID，回Main后再次检查原binding、mode、输入开关、native身份与期限；结果已超过原2s鲜度则明确拒绝，不自动循环重查或写入。尚新结果也不能回退同pane更新、更鲜的cache。观察到None保留原“mode未知”的选择，不伪造raw／cooked状态。该次输入以有作用域且可嵌套恢复的快照调用原handler，避免执行中cache过期又同步query；此为观察时点，绝非OS模式租约或Agent readiness。旧legacy入口继续原query与cache规则。准备阶段尚未完成native输入接管，不为不同client建立按网络到达的全局次序；跨client按实际native交接顺序进入原FIFO，不提升legacy混合语义。
 
 正常入口保持关闭；须以原队列、真实Main隔离fixture及Go端到端验证顺序、probe等待时control／其他pane进展、超时／关闭不重放、晚到结果不能恢复旧权限。Windows API与全局锁公平性、真实模式变更／IME／Agent及D门禁仍单列。此节仅定实现合同，不预先记录通过结果。
+
+### 4.14 Main输入交接独立于画面writer，准备结果显式通知
+
+基线`bb1ac98`的原Main请求仍由writer在active view为空时dispatch；因此即使reader收到合法ACK／输入，画面Write未返回也可能延误native交接。候选复用现有固定supervisor作为单一Main descriptor交接者，不新增执行器：短状态锁内poll／检查期限并取走有限请求，锁外发送原Main channel，每轮至多8项并在每项后检查2ms让步预算；这不是可抢占单项调用的实时上限。capture仍等待旧view owner释放，不能并行再编码；最早待交接项若为受阻capture，后续descriptor不能绕过它。输入与无view分配的订阅不随画面Write等待。保持原request次序、输入序号、同连接准备屏障和原Main/native身份复核，不绕过InputStart的Idle／ACK基线授权。当前在可交接descriptor中按request ID选择；只读capture可以在native准备尚未完成时观察较早状态，不能当输入完成屏障。未来resize／copy等有序修改命令仍须另外沿第4节完整合同接通。
+
+writer仅处理物理记录和实际完成后的回执，不能因有待supervisor交接的descriptor空转。supervisor发送后必须重新读取期限／可交接状态再等通知；native query准备快于Main回交时，Preparing消息本身须显式pulse，不能只依赖更早的query结果通知或含Box的Request Drop。取消、关闭及原总期限保持，准备通知不授予received／written。
+
+同一方向的socket Write阻塞仍会延迟回执／pong／画面；独立native交接不证明这些记录已送达，更不证明宿主显示。已有输入可能written但前端因收不到回执而uncertain，不能因此重放。通过受控Write返回停滞与独立原pane reader验证执行与回执各自时点，Windows实际阻塞及宿主反馈仍分列。
+
+native pipe首因不得变成后续query-unavailable：query保留同一原writer的已知native失败，Pending汇合按输入序号而不是物理slot遍历；回卷slot不能让后继错误抢先。沿原首因／单向终态与局部console失败隔离，不把任何失败改成成功或重试。本节是实施合同，[原始RED／GREEN及全量门禁](../testing/results/2026-12-04-terminal-input-scheduling.md)另记，不预先提升base能力。
 
 ## 5. 一致视图、行增量与缺口恢复
 

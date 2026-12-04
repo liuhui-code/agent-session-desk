@@ -1,0 +1,48 @@
+{
+  "sources": [
+    {
+      "role": "green-source",
+      "source_files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-source",
+      "source_files": 189,
+      "verified": true
+    },
+    {
+      "role": "fast-mode-red",
+      "source_files": 189,
+      "verified": true
+    },
+    {
+      "role": "view-return-red",
+      "source_files": 189,
+      "verified": true
+    },
+    {
+      "role": "green-mode-fast",
+      "source_files": 189,
+      "verified": true
+    },
+    {
+      "role": "green-view-return",
+      "source_files": 189,
+      "verified": true
+    },
+    {
+      "role": "green-view-stall",
+      "source_files": 189,
+      "verified": true
+    }
+  ],
+  "green_final_identical": true,
+  "final_modules": 80,
+  "patch_sha256": "1d1a93c36ba37264a48fd0e34a63aa607a188194987993220bf3992da88503f5",
+  "base_source_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767",
+  "owned_rust_files": 102,
+  "longest_owned": [
+    473,
+    "native_queue_contract_tests.rs"
+  ]
+}

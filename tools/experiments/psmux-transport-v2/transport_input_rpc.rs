@@ -66,6 +66,13 @@ impl Pending {
                 Err(mpsc::TryRecvError::Empty) => {}
             }
         }
+        if self
+            .preparing
+            .as_ref()
+            .is_some_and(|(_, ticket)| ticket.native_failure().is_some())
+        {
+            return Err(error("native-uncertain"));
+        }
         if let Some(result) = self
             .preparing
             .as_ref()
@@ -252,7 +259,12 @@ pub fn handle(app: &mut AppState, mut r: Box<Request>) {
     let response = r.response.clone();
     let result = match phase {
         Ok(StartPhase::Query(ticket)) => {
-            let _ = response.send(Submission::Preparing(r, ticket));
+            let wake = r.shared.upgrade().map(|shared| shared.wake.clone());
+            if response.send(Submission::Preparing(r, ticket)).is_ok() {
+                if let Some(wake) = wake {
+                    wake.pulse();
+                }
+            }
             return;
         }
         Ok(StartPhase::Rejected(reason)) => Ok(Submission::Rejected(reason)),

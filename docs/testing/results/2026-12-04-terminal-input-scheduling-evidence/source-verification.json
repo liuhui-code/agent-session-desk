@@ -1,0 +1,114 @@
+{
+  "source_trees": [
+    {
+      "role": "fast-mode-red",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "green-mode-fast",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "green-source",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "green-view-return",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "green-view-stall",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-control",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-delay",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-fault",
+      "files": 190,
+      "verified": true
+    },
+    {
+      "role": "verified-mode-fast",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-mode-query",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-mode-timeout",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-native-race",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-publish",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-reader-race",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-service",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-source",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-timeout",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-view-return",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "verified-view-stall",
+      "files": 189,
+      "verified": true
+    },
+    {
+      "role": "view-return-red",
+      "files": 189,
+      "verified": true
+    }
+  ],
+  "final_modules": 80,
+  "all_source_fingerprints_match": true,
+  "green_final_identical": true,
+  "owned_rust_files": 102,
+  "longest_owned": [
+    473,
+    "native_queue_contract_tests.rs"
+  ],
+  "patch_sha256": "1d1a93c36ba37264a48fd0e34a63aa607a188194987993220bf3992da88503f5",
+  "base_source_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767"
+}

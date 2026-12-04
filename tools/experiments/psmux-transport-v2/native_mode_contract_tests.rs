@@ -224,3 +224,62 @@ fn blocked_queries_are_bounded_and_closing_keeps_unfinished_api_ownership() {
     assert_eq!(calls.load(Ordering::Relaxed), 1);
     assert_eq!(pool.used.load(Ordering::Acquire), baseline);
 }
+
+#[test]
+fn later_query_unavailability_keeps_the_original_pipe_failure_even_after_close() {
+    struct Broken(mpsc::Sender<()>);
+    impl Write for Broken {
+        fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+            Err(io::ErrorKind::BrokenPipe.into())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    impl Drop for Broken {
+        fn drop(&mut self) {
+            let _ = self.0.send(());
+        }
+    }
+    let (done, ended) = mpsc::channel();
+    let mut writer = spawn_pane_write_queue_with_mode(
+        Box::new(Broken(done)),
+        Arc::new(paste),
+        |_| panic!("key"),
+        |_| panic!("interrupt"),
+        |_| panic!("query must not run on a broken writer"),
+    );
+    writer
+        .establish_transport_epoch(crate::transport_identity::Epoch::fresh().unwrap())
+        .unwrap();
+    let start = writer.begin_text_delivery(128).unwrap();
+    writer.write_all(b"B").unwrap();
+    let prior = writer.finish_text_delivery(start).unwrap();
+    assert!(matches!(
+        prior.wait_timeout(Duration::from_secs(2)),
+        Some(Outcome::Failed { .. })
+    ));
+    let query = writer
+        .query_console_mode(17, Arc::new(Wake(AtomicUsize::new(0))))
+        .unwrap();
+    assert_eq!(
+        query.native_failure(),
+        Some((
+            crate::delivery_ledger::Stage::PipeWrite,
+            io::ErrorKind::BrokenPipe
+        ))
+    );
+    drop(writer);
+    ended.recv_timeout(Duration::from_secs(2)).unwrap();
+    assert!(matches!(
+        query.poll(),
+        Some(Err(crate::delivery_ledger::Refusal::Closed))
+    ));
+    assert_eq!(
+        query.native_failure(),
+        Some((
+            crate::delivery_ledger::Stage::PipeWrite,
+            io::ErrorKind::BrokenPipe
+        ))
+    );
+}

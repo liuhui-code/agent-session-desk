@@ -131,4 +131,13 @@ Go选择输入feature后，用32个独立Input owner配合原64个控制owner；
 
 普通legacy／compact路径不改线格式；未选择输入feature的v2连接在Input header拒绝。正常入口仍不注册v2，旧runtime更新／回退合同不变。新增预付字段在原writer中有固定metadata成本，完整资源计量仍需覆盖它，不把保留池归零称为整个进程归零。
 
-剩余完整目标包括Go输入与UI整合、active view期间的输入dispatch／baseline许可、鼠标等其他同步Win32路径、中断实际模式／信号计数、KEY_EVENT原生验收、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键／paste沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。
+剩余完整目标包括Go输入与UI整合、真实慢socket与整体调度公平性、鼠标等其他同步Win32路径、中断实际模式／信号计数、KEY_EVENT原生验收、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键／paste沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。
+
+
+## Main交接与画面写出独立
+
+[ADR-0097 §4.14](adr/0097-bounded-terminal-transport-and-independent-health.md)复用原固定supervisor，单独poll／取走Main descriptor，每轮至多8项／2ms，锁外发送原channel；writer只负责线上记录。原InputStart仍须Idle（完整首帧已校验且ACK），不因独立dispatch获得新权限。输入与不分配view的订阅可在旧view Write尚未返回时交接；capture仍等原wire owner释放。最早请求若为受阻capture，后续descriptor不越过它；未组装完输入的屏障仍保留。这里在当前可交接descriptor中排序；只读capture仍可在native准备期取得较早画面，不是输入完成屏障；未来resize／copy有序修改另守完整合同。
+
+Main把Preparing Box发回后须显式通知，query先完成时不能依赖那次早到wake或尚未Drop的Box。supervisor每批发送后重新读期限／可交接状态；writer不把supervisor-only工作当自己的忙循环条件。输入Pending按原input_seq轮询，固定32项栈排序，无每项任务或新增队列；同writer已知pipe失败不改写成后续query不可用。
+
+受控900ms完整view写出返回停滞时，native输入与回执可分别前进；4s停滞时，即使公开raw reader已见一次输入，Go仍按原3s等待返回uncertain，不能重放或提前退未完成owner。该注入位于完整view字节写出后，尚非真实慢socket／ConPTY／宿主显示验证。[实际RED／GREEN](testing/results/2026-12-04-terminal-input-scheduling.md)与兼容矩阵分列；生产v2默认入口／base继续关闭。

@@ -103,8 +103,14 @@ impl Inputs {
             .take()
     }
     pub fn poll(&mut self) -> Result<(), Error> {
-        for p in self.slots.iter_mut().flatten() {
-            p.poll()?;
+        // Slots are reused after retirement; physical position is not input
+        // order. Keep the first observed native cause in original sequence.
+        let mut order: [usize; 32] = std::array::from_fn(|i| i);
+        order.sort_unstable_by_key(|i| self.slots[*i].as_ref().map(|p| p.seq));
+        for i in order {
+            if let Some(p) = &mut self.slots[i] {
+                p.poll()?;
+            }
         }
         Ok(())
     }
@@ -155,7 +161,6 @@ impl Inputs {
     }
     pub fn has_work(&self) -> bool {
         self.credit().is_some()
-            || self.next_dispatch().is_some()
             || self
                 .slots
                 .iter()
@@ -215,7 +220,9 @@ pub fn write(output: &mut Output, shared: &Arc<Shared>, binding: &str) -> Result
     }
     Ok(())
 }
-pub fn dispatch(s: &mut State) -> Option<crate::types::CtrlReq> {
+// A capture must not allocate the next view while the prior wire owner lives.
+// Input/subscription need no new view; an early valid ACK can authorize them.
+fn next_dispatch(s: &State) -> Option<u64> {
     if s.inputs.barrier.is_some() {
         return None;
     }
@@ -229,15 +236,28 @@ pub fn dispatch(s: &mut State) -> Option<crate::types::CtrlReq> {
         .as_ref()
         .filter(|p| p.dispatch.is_some())
         .map(|p| p.request);
-    let input = s.inputs.next_dispatch();
-    let next = capture.into_iter().chain(subscribe).chain(input).min()?;
-    if input == Some(next) {
+    let next = capture
+        .into_iter()
+        .chain(subscribe)
+        .chain(s.inputs.next_dispatch())
+        .min()?;
+    if capture == Some(next) && s.view_until.is_some() {
+        return None;
+    }
+    Some(next)
+}
+pub fn dispatchable(s: &State) -> bool {
+    next_dispatch(s).is_some()
+}
+pub fn dispatch(s: &mut State) -> Option<crate::types::CtrlReq> {
+    let next = next_dispatch(s)?;
+    if s.inputs.next_dispatch() == Some(next) {
         return s
             .inputs
             .take_dispatch(next)
             .map(crate::types::CtrlReq::TransportInput);
     }
-    if capture == Some(next) {
+    if s.pending.as_ref().is_some_and(|p| p.request == next) {
         return s
             .pending
             .as_mut()?

@@ -217,3 +217,24 @@ func TestV2ModeQueryBackendReportsItsOwnDeadlineBeforeNativeInput(t *testing.T) 
 	waitPublicMarker(t, f, "MODE_NO_INPUT")
 	endpointShellMarker(t, f, `test "$$" = "$ASD_MODE_PID" && printf '\033[HMODE_BACKEND_AFTER_KEPT\n'`, "MODE_BACKEND_AFTER_KEPT")
 }
+
+func TestV2FastModeQueryStillNotifiesAfterPreparingBoxHandoff(t *testing.T) {
+	binary := os.Getenv("ASD_V2_MODE_FAST_BACKEND")
+	if binary == "" {
+		t.Skip("set ASD_V2_MODE_FAST_BACKEND to zero-query/150ms Main-handoff fixture")
+	}
+	t.Setenv("ASD_V2_SESSION_BACKEND", binary)
+	f := endpointFixture(t)
+	modeReader(t, f, `    got=sys.stdin.buffer.read(1)
+    print("MODE_FAST_OK" if got==b"\t" else "MODE_FAST_BAD",flush=True)`)
+	c, _ := modeClient(t, f)
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	defer cancel()
+	started := time.Now()
+	r, e := c.SubmitKey(ctx, terminal.KeyEvent{Identity: terminal.IdentityTab})
+	if e != nil || r.State != terminal.InputWritten || !r.CreditReturned || time.Since(started) > 1500*time.Millisecond {
+		t.Fatal("preparing handoff lost earlier native completion wake", r, e)
+	}
+	t.Logf("fast query plus delayed Box handoff input_ms=%d", time.Since(started).Milliseconds())
+	waitPublicMarker(t, f, "MODE_FAST_OK")
+}

@@ -164,12 +164,7 @@ impl Active {
         Ok(end == self.view.len())
     }
 }
-fn write_loop(
-    output: &mut Output,
-    shared: &Arc<Shared>,
-    first: Reply,
-    tx: &mpsc::Sender<CtrlReq>,
-) -> Result<(), Error> {
+fn write_loop(output: &mut Output, shared: &Arc<Shared>, first: Reply) -> Result<(), Error> {
     let mut active = Some(Active::new(first));
     let mut event: Option<crate::event_send::Active> = None;
     let mut initial_sent = false;
@@ -218,17 +213,8 @@ fn write_loop(
             }
         }
         if active.is_none() {
-            // ACK can arrive before the last Write returns. Keep the accepted
-            // next request as a descriptor until the old wire owner is gone.
-            for _ in 0..8 {
-                let dispatch =
-                    shared.transition(|s| Ok(crate::transport_input_runtime::dispatch(s)))?;
-                if let Some(request) = dispatch {
-                    tx.send(request).map_err(|_| error("producer-ended"))?;
-                } else {
-                    break;
-                }
-            }
+            // The supervisor alone dispatches Main descriptors. This writer
+            // only publishes results after the previous wire owner is gone.
             let subscribed = shared.transition(|s| {
                 if let Some(p) = &mut s.subscription {
                     p.poll()?;
@@ -367,7 +353,7 @@ pub fn run(
             .stack_size(512 * 1024)
             .spawn_scoped(scope, move || {
                 let shared = writer_shared;
-                let result = write_loop(&mut output, &shared, first, tx);
+                let result = write_loop(&mut output, &shared, first);
                 shared.finish(result.err());
                 client.close(tx); // observe the I/O outcome before external cleanup
                 let failure = shared.state.lock().unwrap().failure.clone();

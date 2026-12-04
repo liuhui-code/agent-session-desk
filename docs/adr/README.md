@@ -204,3 +204,5 @@ ADR-0097[KEY_EVENT作业候选](../testing/results/2026-12-04-terminal-console-k
 ADR-0097[原中断作业候选](../testing/results/2026-12-04-terminal-interrupt-delivery.md)把原router／ETX接回原worker FIFO，观察准备／Generate／恢复结果，closed后不开始迟到ETX；legacy行为保持，实际Windows信号计数／全局console锁与其余同步query仍待验。78项原队列与6项函数替身有共享policy，不相加；完整base及默认入口保持关闭。
 
 ADR-0097[mode准备候选](../testing/results/2026-12-04-terminal-mode-preparation.md)把输入所需console query移至原pane worker，Main用经重验的scope快照继续原handler；同连接后继不能越过准备，3s期限不重置、不早退输入信用。84项原队列及三个真实Main／PTY探针通过，客户端与后端计时器分列；Windows／完整base未验，默认入口保持关闭。
+
+ADR-0097[输入Main调度候选](../testing/results/2026-12-04-terminal-input-scheduling.md)将Main descriptor交接复用原supervisor，输入不等待旧view Write返回；capture与首屏ACK权限保持。Preparing显式通知与按序首因汇合有独立回归，实际native和回执时点分列；同方向socket阻塞及Windows／完整base未验，正常入口关闭。

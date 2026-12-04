@@ -50,6 +50,12 @@ impl State {
             tracker.failed(stage, kind);
         }
     }
+    pub fn native_failure(&self) -> Option<(Stage, ErrorKind)> {
+        *self
+            .failure
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
     pub fn fail_native(&self, tracker: Option<&Arc<Tracker>>, stage: Stage, kind: ErrorKind) {
         let mut prior = self
             .failure

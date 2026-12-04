@@ -1,0 +1,86 @@
+[
+  {
+    "Action": "output",
+    "Test": "TestV2InputReachesOriginalReaderBeforeViewWriteReturns",
+    "Output": "    v2_input_view_backpressure_test.go:80: native_marker_ms=75 receipt_ms=909\n",
+    "suite": "all"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2InputReachesOriginalReaderBeforeViewWriteReturns",
+    "Elapsed": 2.85,
+    "suite": "all"
+  },
+  {
+    "Action": "output",
+    "Test": "TestV2StalledViewReceiptCannotAuthorizeInputReplay",
+    "Output": "    v2_input_view_backpressure_test.go:98: native_marker_ms=72 uncertain_receipt_ms=3001\n",
+    "suite": "all"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2StalledViewReceiptCannotAuthorizeInputReplay",
+    "Elapsed": 5.08,
+    "suite": "all"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2IndependentDispatchStillRequiresBaselineAcknowledgement",
+    "Elapsed": 1.38,
+    "suite": "all"
+  },
+  {
+    "Action": "output",
+    "Test": "TestV2FastModeQueryStillNotifiesAfterPreparingBoxHandoff",
+    "Output": "    v2_mode_backend_test.go:238: fast query plus delayed Box handoff input_ms=157\n",
+    "suite": "all"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2FastModeQueryStillNotifiesAfterPreparingBoxHandoff",
+    "Elapsed": 2.28,
+    "suite": "all"
+  },
+  {
+    "Action": "output",
+    "Test": "TestV2InputReachesOriginalReaderBeforeViewWriteReturns",
+    "Output": "    v2_input_view_backpressure_test.go:80: native_marker_ms=64 receipt_ms=905\n",
+    "suite": "race"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2InputReachesOriginalReaderBeforeViewWriteReturns",
+    "Elapsed": 2.2,
+    "suite": "race"
+  },
+  {
+    "Action": "output",
+    "Test": "TestV2StalledViewReceiptCannotAuthorizeInputReplay",
+    "Output": "    v2_input_view_backpressure_test.go:98: native_marker_ms=58 uncertain_receipt_ms=3001\n",
+    "suite": "race"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2StalledViewReceiptCannotAuthorizeInputReplay",
+    "Elapsed": 4.18,
+    "suite": "race"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2IndependentDispatchStillRequiresBaselineAcknowledgement",
+    "Elapsed": 1.44,
+    "suite": "race"
+  },
+  {
+    "Action": "output",
+    "Test": "TestV2FastModeQueryStillNotifiesAfterPreparingBoxHandoff",
+    "Output": "    v2_mode_backend_test.go:238: fast query plus delayed Box handoff input_ms=161\n",
+    "suite": "race"
+  },
+  {
+    "Action": "pass",
+    "Test": "TestV2FastModeQueryStillNotifiesAfterPreparingBoxHandoff",
+    "Elapsed": 1.16,
+    "suite": "race"
+  }
+]

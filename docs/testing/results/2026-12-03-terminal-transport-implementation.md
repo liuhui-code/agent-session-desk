@@ -91,3 +91,5 @@ B Go后续：[独立收发／监督](2026-12-04-terminal-client-dispatcher.md)�
 2026-12-04继续阶段B：[原live程序事件来源与独立信用候选](2026-12-04-terminal-program-event-source.md)，不缩减A～D目标。隔离认证服务取得真实OSC52，保留burst／copy、64KiB分片与逐binding消费额度；严格Go事件消费／UI／origin yank／60＋4与整体base仍未完成，生产入口关闭，Windows纯闲置和完整资源／runtime门禁仍开放。
 
 2026-12-04继续阶段B：[Go严格事件消费与独立回执](2026-12-04-terminal-event-client.md)已实际接程序OSC52、严格schema及有界typed pending；60＋4是本地准入证据，完整输入饱和仍未验。UI host／origin yank／全部credit／公平性、全池／delta及D原生门禁继续，完整base与默认入口不切换。
+
+2026-12-04继续阶段B：[输入Main调度](2026-12-04-terminal-input-scheduling.md)使已授权输入交接独立于view writer，Preparing交接显式通知；capture owner／ACK授权、原请求次序与uncertain不重放保持。真实Main／PTY停滞探针和序号汇合模型分开记录，不替代整体公平性、UI／host、A2、delta和Windows原生门禁；A～D完整目标继续。
