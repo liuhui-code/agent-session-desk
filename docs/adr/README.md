@@ -163,7 +163,7 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 
 - [ADR-0096：删除持久标记同步撤销工作台引用](0096-deletion-revokes-workbench-references.md) — 本地实现与验证，Windows 原生待验；保留只读历史与外部 Agent 文件。
 
-- [ADR-0097：有界终端传输、行增量与独立健康状态](0097-bounded-terminal-transport-and-independent-health.md) — 已接受目标设计；A1、A2局部子系统与B信封／JSON结构／Go typed view容量校准已有隔离候选；实际端点／其他schema／UI owner接入／事件／credit／delta未完成，Windows纯闲置根因未关闭。
+- [ADR-0097：有界终端传输、行增量与独立健康状态](0097-bounded-terminal-transport-and-independent-health.md) — 已接受完整目标设计；基线57e65f1已有局部native输入、事件、独立监督及UI排空候选；完整命令／产品接入、host、整体预算／公平性、delta及Windows仍待完成。[实施合同](0097-bounded-terminal-transport-and-independent-health.md#27-完整方案的实施合同与启用清单)固定启用门禁。
 
 ADR-0097第6.1节补齐可靠消费与饱和控制进展：64项内预留view／event回执及health容量，累计前缀与原Write完成分别校验；仅方案定案，未将事件候选或Windows现场提升为通过。
 
@@ -189,7 +189,7 @@ ADR-0097后续[原生程序事件来源](../testing/results/2026-12-04-terminal-
 
 ADR-0097后续[Go严格事件消费](../testing/results/2026-12-04-terminal-event-client.md)接通真实程序来源的显式API、typed owner与独立回执，原Write／消费／数据保留分别验证；完整UI／host／yank／输入／credit／delta及Windows仍未完成，正常入口关闭。
 
-ADR-0097[第2.6节](0097-bounded-terminal-transport-and-independent-health.md#26-交付裁决与当前实现差额基线1a58c3b)归并基线1a58c3b的设计／实现差额和启用裁决：完整checkpoint-only含真实输入及可靠事件，不将只读候选视为交付；正常入口与Windows门禁保持关闭／待验，仅文档收口。
+ADR-0097[第2.6节](0097-bounded-terminal-transport-and-independent-health.md#26-交付裁决与当前实现差额)归并基线1a58c3b的设计／实现差额和启用裁决：完整checkpoint-only含真实输入及可靠事件，不将只读候选视为交付；正常入口与Windows门禁保持关闭／待验，仅文档收口。
 
 ADR-0097[首条实际输入候选](../testing/results/2026-12-04-terminal-native-input-dispatch.md)接原Main／pane-writer、整text预付与native fence，分片保序并保留原首字节期限；仅text及隔离入口，完整sender credit／按键／paste／UI／Windows仍待完成，不启用正常v2。
 
