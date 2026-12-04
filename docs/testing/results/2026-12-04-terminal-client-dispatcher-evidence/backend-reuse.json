@@ -1,0 +1,27 @@
+{
+  "source_commit": "37bd6d7",
+  "backend_unchanged": true,
+  "windows_runtime_not_rebuilt_or_executed": true,
+  "artifacts": {
+    "normal": {
+      "path": "/private/tmp/asd-v2-endpoint-scheduling-20261204/bin/normal/psmux",
+      "bytes": 23794728,
+      "sha256": "3c07a89b9cac955d84128249cccc75d27ff425633e2c2a7ce12cfede521c75e4"
+    },
+    "service": {
+      "path": "/private/tmp/asd-v2-endpoint-scheduling-20261204/bin/service/psmux",
+      "bytes": 24086056,
+      "sha256": "eb31820b4149aaa06e3d844063ec7321df6f9820510fc3bc69ddcc92c8504068"
+    },
+    "delay": {
+      "path": "/private/tmp/asd-v2-endpoint-scheduling-20261204/bin/delay/psmux",
+      "bytes": 24087552,
+      "sha256": "e614d1e8c7316872127e4151615233aadcf845269472a77037d00f507e439d04"
+    },
+    "fault": {
+      "path": "/private/tmp/asd-v2-endpoint-scheduling-20261204/bin/fault/psmux",
+      "bytes": 23796688,
+      "sha256": "598aa7d6eba060608e48ddb3fefdafd8136a2efac815d58e45734f39c2aec743"
+    }
+  }
+}

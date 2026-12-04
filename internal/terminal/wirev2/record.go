@@ -20,6 +20,8 @@ const (
 
 type Kind uint8
 
+const presentationKinds Kind = 255 // private phase mask; never a wire kind
+
 const (
 	Control Kind = iota + 1
 	Input
@@ -155,7 +157,7 @@ func readRecord(r io.Reader, expected Kind) (Record, error) {
 	if err := validate(value, int(size)-HeaderBytes); err != nil {
 		return Record{}, err
 	}
-	if expected != 0 && value.Kind != expected {
+	if expected != 0 && value.Kind != expected && !(expected == presentationKinds && (value.Kind == Control || value.Kind == View)) {
 		return Record{}, &Error{Phase: "header", Reason: "unexpected-kind", Declared: size, Read: HeaderBytes}
 	}
 	value.Data = make([]byte, int(size)-HeaderBytes)

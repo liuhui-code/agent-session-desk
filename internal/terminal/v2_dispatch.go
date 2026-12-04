@@ -1,0 +1,298 @@
+package terminal
+
+import (
+	"context"
+	"time"
+
+	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
+)
+
+type v2OpKind uint8
+
+const (
+	v2Ack v2OpKind = iota
+	v2Checkpoint
+	v2Probe
+)
+
+type v2Operation struct {
+	kind                                           v2OpKind
+	id, nonce, epoch, seq                          uint64
+	slot                                           int
+	ctx                                            context.Context
+	payload                                        []byte
+	done                                           chan struct{}
+	deadline                                       time.Time
+	phase                                          string
+	expected                                       wirev2.CheckpointResult
+	value                                          *wirev2.DecodedView
+	err                                            error
+	started, written, dequeued, finished, consumed bool
+	writeEnded                                     bool
+	automatic                                      bool
+	issuedAt                                       time.Time
+	evidence                                       uint64
+	signalled                                      bool
+	writeUntil                                     time.Time
+}
+
+func (c *PSMuxV2View) startDispatcher() {
+	c.outgoing = make(chan *v2Operation, len(c.ops))
+	c.done = make(chan struct{})
+	c.wake = make(chan struct{}, 1)
+	c.readDone = make(chan struct{})
+	c.writeDone = make(chan struct{})
+	c.watchDone = make(chan struct{})
+	if c.lastControl.IsZero() {
+		c.lastControl = time.Now()
+	}
+	c.healthState = "ready"
+	c.responses = 1
+	c.healthWake = make(chan struct{}, 1)
+	go c.receiveLoop()
+	go c.sendLoop()
+	go c.watchLoop()
+}
+func (c *PSMuxV2View) notify() {
+	select {
+	case c.wake <- struct{}{}:
+	default:
+	}
+}
+func (c *PSMuxV2View) finishLocked(op *v2Operation, v *wirev2.DecodedView, e error) {
+	if op.finished {
+		if v != nil {
+			v.Release()
+		}
+		return
+	}
+	op.value, op.err, op.finished = v, e, true
+	if c.probe == op {
+		c.probe = nil
+	}
+	if c.pendingAck == op {
+		c.pendingAck = nil
+	}
+	c.deliverLocked(op)
+	c.releaseLocked(op)
+}
+func (c *PSMuxV2View) deliverLocked(op *v2Operation) {
+	if op.finished && !op.signalled && (!op.started || op.writeEnded) {
+		op.signalled = true
+		close(op.done)
+	}
+}
+func (c *PSMuxV2View) releaseLocked(op *v2Operation) {
+	if op.finished && op.consumed && op.dequeued && (!op.started || op.writeEnded) && c.ops[op.slot] == op {
+		c.ops[op.slot] = nil
+	}
+}
+func (c *PSMuxV2View) fail(e error) error {
+	c.mu.Lock()
+	if !c.closed {
+		c.closed = true
+		c.firstErr = e
+		c.setHealthLocked("failed")
+		if c.binding != nil {
+			c.binding.Close()
+		}
+		c.budget.Close()
+		if c.done != nil {
+			close(c.done)
+		} else {
+			c.decoder.Close()
+		}
+		for _, op := range c.ops {
+			if op != nil {
+				if op.value != nil {
+					op.value.Release()
+					op.value = nil
+				}
+				if op.finished {
+					op.err = e
+				} else {
+					c.finishLocked(op, nil, e)
+				}
+			}
+		}
+	}
+	cause := c.firstErr
+	c.mu.Unlock()
+	_ = c.conn.Close()
+	c.notify()
+	return cause
+}
+func (c *PSMuxV2View) reserve(ctx context.Context, kind v2OpKind, nonce, epoch, seq uint64) (*v2Operation, error) {
+	return c.reserveOperation(ctx, kind, nonce, epoch, seq, false)
+}
+func (c *PSMuxV2View) reserveOperation(ctx context.Context, kind v2OpKind, nonce, epoch, seq uint64, automatic bool) (*v2Operation, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.closed {
+		return nil, c.firstErr
+	}
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	if kind == v2Ack {
+		if epoch != c.epoch || seq != c.seq {
+			return nil, wirev2.NewFailure("session", "stale-ack", 0, 0, nil)
+		}
+		if c.acked {
+			return nil, nil
+		}
+		if c.pendingAck != nil {
+			return nil, wirev2.NewFailure("session", "ack-pending", 0, 0, nil)
+		}
+	}
+	if kind == v2Checkpoint && (!c.acked || c.pendingView != nil) {
+		return nil, wirev2.NewFailure("session", "view-credit", 0, 0, nil)
+	}
+	if kind == v2Probe && c.probe != nil {
+		return nil, wirev2.NewFailure("health", "probe-pending", 0, 0, nil)
+	}
+	if automatic && c.probeMisses == 0 && time.Now().Before(c.lastControl.Add(10*time.Second)) {
+		return nil, nil
+	}
+	if kind == v2Probe && nonce == 0 && !automatic {
+		return nil, wirev2.NewFailure("control", "invalid-request", 0, 0, nil)
+	}
+	slot := -1
+	if automatic {
+		if c.ops[len(c.ops)-1] == nil {
+			slot = len(c.ops) - 1
+		}
+	} else {
+		for i := 0; i < len(c.ops)-1; i++ {
+			if c.ops[i] == nil {
+				slot = i
+				break
+			}
+		}
+	}
+	if slot < 0 {
+		return nil, wirev2.NewFailure("control", "capacity", 0, 0, nil)
+	}
+	if c.requestID == ^uint64(0) {
+		return nil, wirev2.NewFailure("session", "sequence-exhausted", 0, 0, nil)
+	}
+	id := c.requestID + 1
+	if automatic {
+		nonce = id
+	}
+	var payload []byte
+	var e error
+	switch kind {
+	case v2Ack:
+		payload, e = wirev2.EncodeViewAcknowledgement(id, c.scope.Binding, epoch, seq)
+	case v2Checkpoint:
+		payload, e = wirev2.EncodeCheckpointRequest(id, c.scope.Binding)
+	case v2Probe:
+		payload, e = wirev2.EncodePing(id, c.scope.Binding, nonce)
+	}
+	if e != nil {
+		return nil, e
+	}
+	if len(payload) > 512 {
+		return nil, wirev2.NewFailure("control", "capacity", 0, 0, nil)
+	}
+	op := &v2Operation{kind: kind, id: id, nonce: nonce, epoch: epoch, seq: seq, slot: slot, ctx: ctx, payload: payload, done: make(chan struct{}), deadline: time.Now().Add(3 * time.Second), phase: "queue"}
+	op.automatic = automatic
+	op.consumed = automatic
+	op.issuedAt = time.Now()
+	op.evidence = c.responses
+	c.ops[slot] = op
+	if kind == v2Probe {
+		c.probe = op
+	}
+	c.requestID = id
+	if kind == v2Checkpoint {
+		c.acked = false
+		c.pendingView = op
+	}
+	if kind == v2Ack {
+		c.pendingAck = op
+	}
+	// The 64 fixed owners include queued, executing and completed/unconsumed work.
+	// Queue insertion shares the state lock, hence request/wire order is stable.
+	c.outgoing <- op
+	c.notify()
+	return op, nil
+}
+func (c *PSMuxV2View) cancelQueuedLocked(op *v2Operation, e error) {
+	if c.pendingView == op {
+		c.pendingView = nil
+		c.acked = true
+	}
+	c.finishLocked(op, nil, e)
+}
+func (c *PSMuxV2View) wait(ctx context.Context, op *v2Operation) (*wirev2.DecodedView, error) {
+	if op == nil {
+		return nil, nil
+	}
+	select {
+	case <-op.done:
+	case <-ctx.Done():
+	case <-c.done:
+	}
+	// Cancellation can race an already signalled reply. Recheck it before
+	// handing an owner to the caller, never only in one select branch.
+	if ctx.Err() != nil {
+		c.mu.Lock()
+		started := op.started
+		if !started && !op.finished {
+			c.cancelQueuedLocked(op, ctx.Err())
+		}
+		c.mu.Unlock()
+		if started {
+			c.fail(wirev2.NewFailure("operation", "cancelled", 0, 0, ctx.Err()))
+		}
+	}
+	c.mu.Lock()
+	v, e := op.value, op.err
+	op.value = nil
+	if ctx.Err() != nil {
+		e = ctx.Err()
+	}
+	if c.closed && e == nil {
+		e = c.firstErr
+	}
+	op.consumed = true
+	if c.pendingView == op {
+		c.pendingView = nil
+	}
+	c.releaseLocked(op)
+	c.mu.Unlock()
+	if e != nil && v != nil {
+		v.Release()
+		v = nil
+	}
+	return v, e
+}
+
+// Acknowledge means the consumer applied a complete view, not that the host
+// displayed it. Duplicate completed ACKs are local and send no second record.
+func (c *PSMuxV2View) Acknowledge(ctx context.Context, epoch, seq uint64) error {
+	op, e := c.reserve(ctx, v2Ack, 0, epoch, seq)
+	if e != nil {
+		return e
+	}
+	_, e = c.wait(ctx, op)
+	return e
+}
+func (c *PSMuxV2View) Checkpoint(ctx context.Context) (*wirev2.DecodedView, error) {
+	op, e := c.reserve(ctx, v2Checkpoint, 0, 0, 0)
+	if e != nil {
+		return nil, e
+	}
+	return c.wait(ctx, op)
+}
+func (c *PSMuxV2View) Close() error {
+	c.fail(wirev2.NewFailure("session", "closed", 0, 0, nil))
+	if c.readDone != nil {
+		<-c.readDone
+		<-c.writeDone
+		<-c.watchDone
+	}
+	return nil
+}

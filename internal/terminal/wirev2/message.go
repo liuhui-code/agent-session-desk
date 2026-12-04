@@ -61,6 +61,10 @@ type Decoder struct {
 
 func (d *Decoder) Next(r io.Reader) (Message, error) { return d.next(r, 0) }
 
+// NextPresentation allows only the two implemented read-only service kinds.
+// Reject input/events at the header before allocating their payload.
+func (d *Decoder) NextPresentation(r io.Reader) (Message, error) { return d.next(r, presentationKinds) }
+
 // NextControl keeps this decoder's history while refusing other kinds before
 // payload allocation. Use only when the protocol phase requires control.
 func (d *Decoder) NextControl(r io.Reader) (Message, error) { return d.next(r, Control) }
@@ -86,6 +90,15 @@ func (d *Decoder) next(r io.Reader, expected Kind) (Message, error) {
 		if complete {
 			return message, nil
 		}
+	}
+}
+
+// Close is called by the sole decoder owner after its I/O loop ends. Retained
+// incomplete assemblies are discarded; a closed decoder never resumes reads.
+func (d *Decoder) Close() {
+	d.view, d.action = nil, nil
+	if d.failed == nil {
+		d.failed = &Error{Phase: "message", Reason: "closed"}
 	}
 }
 

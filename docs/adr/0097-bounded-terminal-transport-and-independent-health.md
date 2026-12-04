@@ -304,6 +304,16 @@ A2兼容实现细化：共享画面／行cache／去重签名与回复使用共�
 
 桌宠自己的paint老化只能改变观察鲜度，不可合成transport failed。健康监督可报告网络／解码状态，不能把heartbeat当metadata读取或自动延长待办权限；Model.Update、renderer stdout、宿主显示分别诊断。若TUI输出write阻塞，本机健康证据可保持ready同时显示“UI落后”；不通过修改Windows Terminal设置掩盖。
 
+### 7.3 Go候选的独立收发与控制监督
+
+[实际Go dispatcher候选](../testing/results/2026-12-04-terminal-client-dispatcher.md)用同一认证socket的固定reader／writer／supervisor替代API持锁读写。最多63普通＋1保留health owner，排队／执行／完成未消费都计入，网络I/O不持状态锁；取消排队未开始的请求不扩为别的请求失败，已开始而取消则撤销原binding、不重放。回应完成、原Write退出、调用方消费分别成立才归还owner；API成功也等待原Write返回，成功返回后不遗留能关闭连接的caller取消回调。
+
+writeUntil、control response及view逻辑时钟独立；早到结果或完整view不能抹掉原writer期限，插入control／Next返回不重置持续decoder的view期限。匹配control用计数判据，不能因同tick丢证据；未开始的请求不能接管回应。退出后唯一reader释放半帧组装，已交付不可变owner保留原生命周期。
+
+10s无匹配control才单个ping，完整写出后5s未回先suspect；第二次连续失败且无新control才终止。queue／write阶段失败独立，不报成pong丢失；最近两个超时probe有限去重迟到回应。只状态变化合并通知，普通pong不造成UI重绘或续metadata。ControlHealth中的ready只说明控制证据，binding终止仍保留view／write等首因；不能升级为输入／Agent可用。
+
+真实Main900ms、实际10s idle及合成20s两次失联已有局部证据；完整慢sink／全部总限、后端调度、input/event/整体credit／UI本地代次及Windows门禁仍未闭合。正常入口与完整base继续关闭，不把客户端独立监督替代整个协议交付。
+
 ## 8. 恢复、代次与兼容边界
 
 - **正常无输出：**ready保持，不申请checkpoint／不重连。有效ping/pong只证实协议端点可响应。

@@ -12,20 +12,33 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
-// PSMuxV2View is a serial, read-only checkpoint client candidate. It grants no
+// PSMuxV2View is a read-only checkpoint/control dispatcher candidate. It grants no
 // native input/Agent readiness or local Run/deletion authority. Default Dial
 // does not call it; real base services must finish before runtime registration.
 type PSMuxV2View struct {
-	mu                               sync.Mutex
-	conn                             net.Conn
-	reader                           *bufio.Reader
-	decoder                          wirev2.Decoder
-	binding                          *wirev2.Binding
-	budget                           *wirev2.ViewBudget
-	scope                            wirev2.ViewScope
-	requestID, messageID, epoch, seq uint64
-	geometry                         v2Geometry
-	acked, closed                    bool
+	mu                                         sync.Mutex
+	conn                                       net.Conn
+	reader                                     *bufio.Reader
+	decoder                                    wirev2.Decoder
+	binding                                    *wirev2.Binding
+	budget                                     *wirev2.ViewBudget
+	scope                                      wirev2.ViewScope
+	requestID, messageID, epoch, seq           uint64
+	geometry                                   v2Geometry
+	acked, closed                              bool
+	firstErr                                   error
+	ops                                        [64]*v2Operation
+	pendingView, pendingAck                    *v2Operation
+	outgoing                                   chan *v2Operation
+	done, wake, readDone, writeDone, watchDone chan struct{}
+	lastControl                                time.Time
+	probe                                      *v2Operation
+	healthWake                                 chan struct{}
+	healthState                                string
+	responses                                  uint64
+	probeMisses                                uint8
+	retired                                    [2]v2ExpiredProbe
+	retiredNext                                uint8
 }
 type v2Geometry struct {
 	cols, rows      uint16
@@ -97,6 +110,7 @@ func OpenPSMuxV2View(ctx context.Context, conn net.Conn, opts PSMuxOptions, offe
 	if e := b.AcceptBound(m.Data); e != nil {
 		return refuse(e)
 	}
+	c.lastControl = time.Now() // actual validated bound, not later view decode/paint
 	c.scope, _ = b.ExpectedScope()
 	v, e := c.view(ctx)
 	if e != nil {
@@ -113,16 +127,8 @@ func OpenPSMuxV2View(ctx context.Context, conn net.Conn, opts PSMuxOptions, offe
 	}
 	h := v.Header()
 	c.epoch, c.seq, c.geometry = h.Epoch, h.Seq, v2GeometryOf(h)
+	c.startDispatcher()
 	return c, v, nil
-}
-func (c *PSMuxV2View) fail(e error) error {
-	c.closed = true
-	if c.binding != nil {
-		c.binding.Close()
-	}
-	c.budget.Close()
-	_ = c.conn.Close()
-	return e
 }
 func (c *PSMuxV2View) send(ctx context.Context, data []byte) error {
 	if c.messageID == ^uint64(0) {
@@ -169,105 +175,4 @@ func (c *PSMuxV2View) view(ctx context.Context) (*wirev2.DecodedView, error) {
 		return nil, wirev2.NewFailure("view-read", "unexpected-message", 0, 0, nil)
 	}
 	return wirev2.DecodeView(m.Data, c.scope, c.budget)
-}
-
-// Acknowledge means the consumer applied this complete view, not that its host
-// displayed it. It does not release the caller's immutable owner reference.
-func (c *PSMuxV2View) Acknowledge(ctx context.Context, epoch, seq uint64) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.closed {
-		return wirev2.NewFailure("session", "closed", 0, 0, nil)
-	}
-	if epoch != c.epoch || seq != c.seq {
-		return wirev2.NewFailure("session", "stale-ack", 0, 0, nil)
-	}
-	if c.acked {
-		return nil
-	}
-	if e := ctx.Err(); e != nil {
-		return e
-	}
-	if c.requestID == ^uint64(0) {
-		return c.fail(wirev2.NewFailure("session", "sequence-exhausted", 0, 0, nil))
-	}
-	c.requestID++
-	data, e := wirev2.EncodeViewAcknowledgement(c.requestID, c.scope.Binding, epoch, seq)
-	if e != nil {
-		return c.fail(e)
-	}
-	stop := context.AfterFunc(ctx, func() { _ = c.conn.Close() })
-	defer stop()
-	if e := c.send(ctx, data); e != nil {
-		return c.fail(e)
-	}
-	stop()
-	if e := ctx.Err(); e != nil {
-		return c.fail(e)
-	}
-	c.acked = true
-	return nil
-}
-func (c *PSMuxV2View) Checkpoint(ctx context.Context) (*wirev2.DecodedView, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.closed {
-		return nil, wirev2.NewFailure("session", "closed", 0, 0, nil)
-	}
-	if !c.acked {
-		return nil, wirev2.NewFailure("session", "view-credit", 0, 0, nil)
-	}
-	if e := ctx.Err(); e != nil {
-		return nil, e
-	}
-	if c.requestID == ^uint64(0) {
-		return nil, c.fail(wirev2.NewFailure("session", "sequence-exhausted", 0, 0, nil))
-	}
-	c.requestID++
-	data, e := wirev2.EncodeCheckpointRequest(c.requestID, c.scope.Binding)
-	if e != nil {
-		return nil, c.fail(e)
-	}
-	stop := context.AfterFunc(ctx, func() { _ = c.conn.Close() })
-	defer stop()
-	if e := c.send(ctx, data); e != nil {
-		return nil, c.fail(e)
-	}
-	m, e := c.control(ctx, 5*time.Second)
-	if e != nil {
-		return nil, c.fail(e)
-	}
-	result, e := wirev2.DecodeCheckpointResult(m.Data)
-	if e != nil {
-		return nil, c.fail(e)
-	}
-	if result.Binding != c.scope.Binding || result.RequestID != c.requestID || result.Seq <= c.seq || result.Epoch < c.epoch {
-		return nil, c.fail(wirev2.NewFailure("session", "checkpoint-order", 0, 0, nil))
-	}
-	v, e := c.view(ctx)
-	if e != nil {
-		return nil, c.fail(e)
-	}
-	h := v.Header()
-	geometry := v2GeometryOf(h)
-	if h.Delta || h.Seq != result.Seq || h.Epoch != result.Epoch || geometry != c.geometry && h.Epoch == c.epoch {
-		v.Release()
-		return nil, c.fail(wirev2.NewFailure("session", "checkpoint-mismatch", 0, 0, nil))
-	}
-	stop()
-	if e := ctx.Err(); e != nil {
-		v.Release()
-		return nil, c.fail(e)
-	}
-	c.seq, c.epoch, c.geometry, c.acked = h.Seq, h.Epoch, geometry, false
-	return v, nil
-}
-func (c *PSMuxV2View) Close() error {
-	// Interrupt I/O before waiting for its serial owner; never wait for a read
-	// deadline merely to close. No terminal process is stopped or input replayed.
-	_ = c.conn.Close()
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.fail(wirev2.NewFailure("session", "closed", 0, 0, nil))
-	return nil
 }

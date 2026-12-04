@@ -85,3 +85,5 @@ Cow候选固定源的Windows x64 MSVC release交叉构建通过，psmux.exe为9,
 STAB-018 纯默认 shell 长时闲置 timeout 根因仍未复现。Windows 默认 shell 无 Agent、Agent 退出回 shell、实体输入／IME／粘贴、最右侧宿主滚动条、慢 host、资源／8小时闲置，以及完整 runtime 的更新／回退均待验。不因本地流量下降关闭现场问题；既有 updater 和删除撤销提交保留。
 
 B调度后续：[实际控制／view候选](2026-12-04-terminal-control-view-scheduling.md)把原AUTH连接reader、固定writer与Main capture异步完成接通；单次Probe、binding结果严格校验及未ACK期限独立性已有局部证据。自动监督／input/event/整体credit及完整三通道、生产入口和A～D全部门禁不缩减。
+
+B Go后续：[独立收发／监督](2026-12-04-terminal-client-dispatcher.md)候选已接原认证及native首屏，固定三个循环、控制回应穿过Main／view等待、有限失联与owner生命周期均有局部证据；实际后端复用37bd6d7。后端多路绝对期限、input/event／整体credit、UI本地代次、delta与D门禁继续，不把局部模块当完整交付。

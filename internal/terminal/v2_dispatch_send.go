@@ -1,0 +1,90 @@
+package terminal
+
+import (
+	"time"
+
+	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
+)
+
+func (c *PSMuxV2View) sendLoop() {
+	defer close(c.writeDone)
+	defer func() {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		for {
+			select {
+			case op := <-c.outgoing:
+				op.dequeued = true
+				c.releaseLocked(op)
+			default:
+				return
+			}
+		}
+	}()
+	for {
+		select {
+		case <-c.done:
+			return
+		case op := <-c.outgoing:
+			c.mu.Lock()
+			op.dequeued = true
+			c.releaseLocked(op)
+			if c.closed {
+				c.mu.Unlock()
+				return
+			}
+			if op.finished {
+				c.mu.Unlock()
+				continue
+			}
+			if e := op.ctx.Err(); e != nil {
+				c.cancelQueuedLocked(op, e)
+				c.mu.Unlock()
+				continue
+			}
+			op.started = true
+			op.phase = "control-write"
+			op.deadline = time.Time{}
+			op.writeUntil = time.Now().Add(5 * time.Second)
+			c.mu.Unlock()
+			if !c.writeOperation(op) {
+				return
+			}
+
+		}
+	}
+}
+
+func (c *PSMuxV2View) writeOperation(op *v2Operation) bool {
+	defer func() { c.mu.Lock(); op.writeEnded = true; c.deliverLocked(op); c.releaseLocked(op); c.mu.Unlock() }()
+	e := c.send(op.ctx, op.payload)
+	if e != nil {
+		c.fail(e)
+		return false
+	}
+	if e = op.ctx.Err(); e != nil {
+		c.fail(wirev2.NewFailure("operation", "cancelled", 0, 0, e))
+		return false
+	}
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return false
+	}
+	op.written = true
+	op.payload = nil
+	if !op.finished {
+		if op.kind == v2Ack {
+			c.acked = true
+			c.finishLocked(op, nil, nil)
+		} else if op.expected.Seq == 0 {
+			// The receiver can already have a result and partial view before
+			// Write returns. Never replace its logical view clock with 5s.
+			op.phase = "control-response"
+			op.deadline = time.Now().Add(5 * time.Second)
+		}
+	}
+	c.mu.Unlock()
+	c.notify()
+	return true
+}

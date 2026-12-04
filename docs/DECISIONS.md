@@ -245,3 +245,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第3.3节：[stateful绑定／checkpoint服务候选](testing/results/2026-12-04-terminal-stateful-binding-service.md)选择在原认证连接和Main完成native绑定、有效几何与同捕获首屏；同decoder、显式view ACK、一个在途checkpoint和有界控制buffer。Go交付owner前停止取消回调并重验context；准入跨错误写出／socket shutdown／Main回收。正常入口及base能力继续关闭，测试构建只注入注册，不替换实际服务；不是input/event/health／整体credit／delta或Windows验收完成。
 
 2026-12-04 ADR-0097 [控制与view调度候选](testing/results/2026-12-04-terminal-control-view-scheduling.md)使用同socket原reader＋固定writer、异步Main描述／合并wake与物理片轮转；pong关联binding／nonce，不能延长view ACK或metadata。前候选checkpoint_result补binding，不影响已发布legacy。独立Go监督／输入／可靠event及整体credit未完成，仍不注册生产入口或宣告base；Windows与现场纯闲置故障保持开放。
+
+2026-12-04 ADR-0097 [Go独立dispatcher](testing/results/2026-12-04-terminal-client-dispatcher.md)采用三个固定循环、63＋1有界owner、原Write／回应／消费独立完成与独立时钟；10s控制静默才单ping、两次5s回应失败才终止。匹配计数不借paint／metadata续期，未发送及旧身份不接管回应。实际Unix与合成peer证明范围分开；生产入口／完整base／input/event/credit及Windows未完成，不推送发布。

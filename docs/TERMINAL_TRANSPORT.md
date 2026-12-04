@@ -79,3 +79,5 @@ pipe peer只读写合成stdin/stdout，不使用socket、用户文件、终端�
 [push拒绝槽](testing/results/2026-12-04-terminal-failure-slots.md)将producer终止错误从普通latest替换语义中分开：首因锁存、记录边界优先写出、仅关闭失败client；取出后仍封闭。旧clipboard混装、reply其他终止类型与跨来源首因仲裁仍待推进；不是v2事件ACK／credit，也没有能力广播。
 
 [后续终止协调](testing/results/2026-12-04-terminal-outcome-arbitration.md)补齐PERSISTENT reply的canonical终止类型：与push及writer队列错误共用首因，在唤醒前发布，writer只写一条后关闭。Allowance Weak只绑定一次，原owner失效保持closed；v1拒绝预留8KiB含LF，超额／多行不复制。普通native请求ERROR及one-shot／CONTROL不改；仍无v2能力、事件FIFO或消费credit。
+
+Go后续[独立只读dispatcher](testing/results/2026-12-04-terminal-client-dispatcher.md)把原网络读取、FIFO发送和健康监督分开，保留同decoder／严格关联及取消／owner生命周期。正常runtime／完整base仍未启用；输入、事件、整体credit、行delta与Windows门禁保持开放。
