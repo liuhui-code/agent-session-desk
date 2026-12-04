@@ -10,6 +10,12 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "input_observation.rs": "src/input_observation.rs",
+    "input_observation_tests.rs": "src/input_observation_tests.rs",
+    "input_origin.rs": "src/input_origin.rs",
+    "input_origin_tests.rs": "src/input_origin_tests.rs",
+    "input_operation.rs": "src/input_operation.rs",
+    "input_request.rs": "src/input_request.rs",
     "native_payload.rs": "src/native_payload.rs",
     "native_payload_tests.rs": "src/native_payload_tests.rs",
     "transport_identity.rs": "src/transport_identity.rs",

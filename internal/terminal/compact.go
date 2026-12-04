@@ -91,6 +91,14 @@ func producerViewError(line []byte) error {
 		return errors.New("terminal reply wait expired; Run state is unknown")
 	case "ASD-VIEW-ERROR reply-ended":
 		return errors.New("terminal reply producer ended; Run state is unknown")
+	case "ASD-VIEW-ERROR input-write-failed":
+		return errors.New("terminal input write failed; result is uncertain, do not replay automatically")
+	case "ASD-VIEW-ERROR input-queue-limit":
+		return errors.New("terminal input queue budget exhausted; result is uncertain, do not replay automatically")
+	case "ASD-VIEW-ERROR input-queue-timeout":
+		return errors.New("terminal input queue wait expired; result is uncertain, do not replay automatically")
+	case "ASD-VIEW-ERROR input-target-changed":
+		return errors.New("terminal input target changed; input permission revoked")
 	}
 	fields := strings.Fields(string(line))
 	if len(fields) != 4 || fields[0] != "ASD-VIEW-ERROR" || fields[1] != "frame-limit" || fields[3] != "2097152" {

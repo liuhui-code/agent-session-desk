@@ -170,3 +170,5 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
   B后续[native运行身份](../testing/results/2026-12-04-terminal-runtime-identities.md)以OS随机实例／连接epoch与原writer生存期提供真实scope；仅原opt-in桥验证，不等于正式认证bind、输入／事件／credit、Windows或完整v2完成。
 
   B后续[native payload所有权](../testing/results/2026-12-04-terminal-native-payload-budget.md)覆盖追踪路径的在途容量与旧native首因；不替代整条输入／legacy／release／事件／credit及Windows门禁，不公布v2。
+
+  B后续[原连接同步输入隔离](../testing/results/2026-12-04-terminal-input-origin-isolation.md)统一五类handler与origin／目标／准入，保留原键盘语义和旧正常排空，静态首因与硬失败撤权；异步native、whole-operation／release及正式v2仍待接通。

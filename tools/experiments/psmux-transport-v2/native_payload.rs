@@ -60,7 +60,7 @@ impl State {
             tracker.failed(stage, kind)
         }
     }
-    pub fn refuse(&self, tracker: &Tracker) {
+    pub fn refuse(&self, tracker: &Tracker) -> (Stage, ErrorKind) {
         // Serialize publication with native errors. A new scope's admission
         // failure cannot mask a native failure already known to this writer.
         let prior = self
@@ -69,6 +69,7 @@ impl State {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let (stage, kind) = prior.unwrap_or((Stage::QueueAdmission, ErrorKind::WouldBlock));
         tracker.failed(stage, kind);
+        (stage, kind)
     }
 }
 impl Deref for State {

@@ -189,3 +189,19 @@ python3 -B tools/experiments/psmux-transport-v2/check_native_delivery.py \
 `native_payload`在原queue的delivery tracking启用时，为字节副本／移交String预付全局池容量；含queued与实际native调用，原writer共享64 payload owner／256KiB防御包络。Box与buffer一同保留，旧／新范围不能重复使用尚在native调用中的额度；coalesce先付峰值，失败保序分开写。拒绝后封闭本范围fallback，新范围必须显式建立，不自动重发。原native首因存在同writer共享slot，较晚的QueueAdmission不能掩盖它。
 
 仍用上述memory／native工具，包含blocked write、paste与fallback、scope更替、另一writer进展、关闭／丢ticket及真实Unix PTY。它不是实际v2请求credit或release保留；未追踪legacy、channel／上游分配与原handler I/O错误隔离仍待完成。原closed allocation扩展固定metadata，有增加的常驻字节，不能因pool归零宣称整个Run归零。见[本轮证据及上线门禁](../../../docs/testing/results/2026-12-04-terminal-native-payload-budget.md)；不启用服务／默认入口或发布。
+
+## 原连接同步输入隔离候选
+
+`input_operation`沿固定psmux MIT路径整理五类输入，不改键编码；`input_observation`只记录当前dispatch的静态同步首因；`input_origin/request`按原PERSISTENT owner保留目标与准入。64节点／3s／原8MiB共享份额只是legacy ingress防御，不是v2 credit或native完成。正常关闭保留旧排空，硬失败锁存撤权；只读取屏的资源拒绝也必须先发布再关闭。
+
+正常prepare不含故障开关。只在测试自有source／backend里用以下工具复制、校验全部源成员，并注入单次真实mpsc SendError或受控handler BrokenPipe；它不替换原native writer，不进入runtime profile，不能对用户会话运行。
+
+```sh
+python3 -B tools/experiments/psmux-transport-v2/prepare_input_fault.py \
+  --source /isolated/prepared/psmux-alpha.1 --destination /isolated/new-input-fault
+# 在新目录按固定lock离线构建psmux；然后仅供测试环境启用：
+ASD_INPUT_FAULT_BACKEND=/isolated/fault-target/debug/psmux \
+  go test ./internal/terminal -run '^TestInputOriginFailureIsVisibleAndKeepsOriginalShell$' -count=1 -v
+```
+
+memory／native工具覆盖owner满池、expiry、旧View终止及已知native首因；真实Go测试覆盖五类请求／六种入口×两种同步错误及mixed legacy peer／原shell身份。异步native投递、Win32记录、whole-operation／release、实际v2 input/event/credit仍未接通，不把这些测试当Windows现场验证。见[证据与限制](../../../docs/testing/results/2026-12-04-terminal-input-origin-isolation.md)。

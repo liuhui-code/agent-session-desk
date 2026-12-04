@@ -13,6 +13,11 @@ func TestProducerReplyFailuresHaveDistinctSafeReasonsAndRevokeInput(t *testing.T
 		{"ASD-VIEW-ERROR resource-limit", "resource budget exhausted"},
 		{"ASD-VIEW-ERROR reply-timeout", "reply wait expired"},
 		{"ASD-VIEW-ERROR reply-ended", "reply producer ended"},
+		{"ASD-VIEW-ERROR input-write-failed", "input write failed"},
+		{"ASD-VIEW-ERROR input-queue-limit", "input queue budget exhausted"},
+		{"ASD-VIEW-ERROR input-queue-timeout", "input queue wait expired"},
+		{"ASD-VIEW-ERROR input-target-changed", "input target changed"},
+		{"ASD-VIEW-ERROR input-write-failed private-fixture-suffix", "invalid terminal view error"},
 		{"ASD-VIEW-ERROR resource-limit private-fixture-suffix", "invalid terminal view error"},
 	} {
 		t.Run(tc.record, func(t *testing.T) {

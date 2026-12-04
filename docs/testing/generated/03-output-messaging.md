@@ -1192,6 +1192,7 @@
 2. 恢复连接并查询状态但不执行人工重发
 3. 在原生异步writer层分别注入入队后停滞、部分write/flush失败、原owner关闭及旧凭据跨writer/跟踪范围；保持原shell身份，另一个目标同时取得进展。
 4. 在已启用native跟踪的路径令第一份64KiB停在实际write，再填满256KiB并触发下一次接管拒绝；交错detach／新范围、paste fallback、丢ticket和关闭writer，另以旧native故障＋新范围额度拒绝验证首因。
+5. 在同一原pane建立compact与legacy两个client，对五类输入请求分别注入同步enqueue与handler错误；随后提交旧owner输入，观察原连接错误、其他client交互、原PID与非export变量，并交错共享View终止／writer关闭。
 
 #### 预期与不变量
 
@@ -1199,6 +1200,7 @@
 - 保留部分写入或 unknown 的可核对证据；不自动重新发送整段造成重复前缀
 - 应用队列接管／发送成功不升级为实际native写入；无queued证据不伪造Win32或Agent接收。关闭、取消及重新绑定不重放，首个native原因不被后续关闭覆盖。
 - queued与native在途payload均持有容量；拒绝前不复制额外正文，关闭／换范围不提前退款，另一writer能前进；不由缓冲合并返还协议credit，失败范围不自动fallback重发，旧native首因不被新QueueAdmission覆盖。整体legacy／whole-operation／release及完整端点门禁分别验证。
+- 错误只撤销原输入owner且静态脱敏；已知native首因不被较晚准入错误覆盖。原shell／其他client可继续使用，硬失败的旧owner排队工作不执行，正常关闭仍保持旧排空合同；不把此同步探针当作异步native、Win32或完整v2输入验收。
 
 #### 需要的证据
 

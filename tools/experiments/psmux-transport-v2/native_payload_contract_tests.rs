@@ -329,7 +329,15 @@ fn older_native_failure_wins_over_new_scope_admission_failure_before_worker_rebi
         .is_ok());
     seen.recv_timeout(Duration::from_secs(2)).unwrap();
     let fresh = writer.begin_delivery().unwrap();
-    assert!(writer.write_all(&vec![0; 64 * 1024 + 1]).is_err());
+    let observed = crate::input_observation::run(|| writer.write_all(&vec![0; 64 * 1024 + 1]));
+    assert_eq!(
+        observed.unwrap_err(),
+        crate::input_observation::Failure {
+            phase: crate::input_observation::Phase::Native,
+            kind: io::ErrorKind::BrokenPipe,
+        },
+        "source connection lost the known native first cause"
+    );
     let ticket = writer.finish_delivery(fresh).unwrap();
     assert!(
         matches!(

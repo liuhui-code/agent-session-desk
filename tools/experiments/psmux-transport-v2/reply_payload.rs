@@ -13,7 +13,7 @@ static REFUSALS: AtomicUsize = AtomicUsize::new(0);
 
 use crate::transport_memory::{Lease as Reservation, Pool as Bytes, SharedText};
 
-struct Charge {
+pub(crate) struct Charge {
     _global: Reservation,
     _local: Reservation,
     _transport: Reservation,
@@ -47,6 +47,12 @@ impl Allowance {
     }
     pub fn failed(&self) -> bool {
         self.failed.load(Ordering::Acquire)
+    }
+    pub(crate) fn input_charge(&self, size: usize) -> Option<Charge> {
+        if self.failed() || self.view_failed() {
+            return None;
+        }
+        self.take(size, size)
     }
     pub fn bind_view(&self, slot: &Arc<Mutex<crate::view_slot::Slot>>) -> bool {
         self.terminal.set(Arc::downgrade(slot)).is_ok()

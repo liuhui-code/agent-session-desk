@@ -35,7 +35,7 @@ def main():
     queue = "use std::sync::{Arc,atomic::{AtomicBool,Ordering}};\n" + declarations
     queue += coalesce + "\nfn console_paste_injector() -> PasteInjector { Arc::new(|_,_,_|PasteInjectResult{consumed:0,complete:false}) }\n" + worker
     modules = ("reply_flow", "reply_payload", "view_slot", "reply_line", "transport_memory",
-               "delivery_ledger", "wire_record", "transport_identity", "native_payload")
+               "delivery_ledger", "wire_record", "transport_identity", "native_payload", "input_observation")
     lib = '#![allow(dead_code)]\n'
     lib += ''.join('#[path=' + json.dumps(str(source / "src" / (m + ".rs"))) + ']\nmod ' + m + ';\n' for m in modules)
     lib += 'mod pane;\nmod input;\n'

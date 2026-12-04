@@ -747,6 +747,8 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 2026-12-03 FL-002/005/007/012/015/016/018/020：用户接受[ADR-0097目标方案](adr/0097-bounded-terminal-transport-and-independent-health.md)：单一后端VT权威、有界协商传输、可靠事件、消费credit与行delta/checkpoint、独立健康及分阶段验收。仅完成设计和[设计核查](testing/results/2026-12-03-terminal-transport-design.md)，不是产品实现、实测收益或Windows修复；339目录执行基线不提升。保持现有updater、删除和紧凑帧提交，不推送／发布。2026-12-04再次确认方案并补输入失败owner／首因隔离合同，见[复核](testing/results/2026-12-04-terminal-transport-design-review.md)；仅文档，不增加实现或Windows通过状态。
 
+2026-12-04 FL-007/015/018：[原连接输入隔离候选](testing/results/2026-12-04-terminal-input-origin-isolation.md)把五类输入dispatcher的同步错误关联原owner，保留原TempTarget及准入容量，硬失败不执行旧owner后续工作，正常v1关闭保留排空；静态错误不被正常画面／reader关闭吞掉。受控实际Unix backend与mixed compact／legacy client验证原shell身份，不是Windows或Agent已接收证明；异步native完成／Win32、v2 input／credit／release及A～D完整验收未完成，不切runtime、不发布。
+
 2026-12-03 后续实施：ADR-0097 A1 隔离候选按实际 parser revision 缓存可见行／抑制 compact 重复推送；191×69 冻结 copy 约3秒277帧／6.69MB→0重复帧，行构建计数不增加，关闭后缓存归零、原 shell 保留；本地 native PTY 兼容语义通过，见[实施证据](testing/results/2026-12-03-terminal-transport-implementation.md)。完整 writer 预算、v2、delta 和 Windows 门禁未完成，不发布、不提升339设计目录状态。
 
 2026-12-04 FL-012/020 健康投影切片：metadata无基线／过期由LINK改为SYNC，真实StreamFailed仍LINK；pending、15秒导航权限和真实读取时间不改。投影／paint老化／字形边界RED→GREEN，未添加轮询或心跳假续期；完整v2健康监督仍待实施，Windows待验，见[记录](testing/results/2026-12-03-terminal-transport-implementation.md)。

@@ -182,7 +182,7 @@ producer先以有界encoder确认完整逻辑长度／必需元数据可表达�
 
 真实native首因存原writer共享slot，worker记录与新范围的容量拒绝串行发布；旧pipe错误不能被更晚的QueueAdmission掩盖。原closed allocation扩为固定计数／首因状态，没有每输入新线程；增加的固定metadata与Box owner均须在资源测量中如实计入，不把capacity池归零说成整个Run内存归零。
 
-当前只在已有delivery tracking启用时使用这些owner；默认v1未开启该范围，原无追踪mpsc及上游分配仍未整体计费。尤其固定server的SendText／SendKey／SendPaste部分handler仍用`?`传播I/O错误，接入有界输入前必须按原连接owner隔离失败，避免资源拒绝结束backend／原shell。不能仅在旧队列加硬帽后开放能力。代码、RED/GREEN及Unix／Windows构建边界见[实际记录](../testing/results/2026-12-04-terminal-native-payload-budget.md)；不关闭A2/B或Windows现场问题。
+当前只在已有delivery tracking启用时使用这些owner；默认v1未开启该范围，原无追踪mpsc及上游分配仍未整体计费。该阶段基线固定server的SendText／SendKey／SendPaste部分handler用`?`传播I/O错误，不能仅在旧队列加硬帽后开放能力；后续原连接隔离见第4.4节，异步native及完整输入门禁仍待接通。代码、RED/GREEN及Unix／Windows构建边界见[实际记录](../testing/results/2026-12-04-terminal-native-payload-budget.md)；不关闭A2/B或Windows现场问题。
 
 ### 4.4 输入失败隔离是协议启用前置条件
 
@@ -191,6 +191,8 @@ producer先以有界encoder确认完整逻辑长度／必需元数据可表达�
 准入前的明确拒绝不升级为已发送；已经接管后不能证实未执行的操作记为不确定，撤销该binding继续交互权限，不自动重投或换目标。硬失败后原owner的后续排队工作不再取得执行权限；已进入不可取消native调用的工作仍保留其额度与迟到结果。正常关闭的排空合同、管理焦点和旧客户端行为单独兼容验证，不能把所有关闭都当成可安全取消。
 
 隔离验收必须同时检查：发起者收到有限且脱敏的阶段原因、同pane其他合法client和其他pane仍可用、原shell身份与非导出状态保留、后续旧owner工作不执行、资源最终释放且无重复输入。单项合成enqueue探针只证明对应同步分支；不能替代异步native错误、Win32直达记录、release预留与完整dispatcher验收。工作区未提交候选不作为已交付证据。
+
+[原连接同步隔离候选](../testing/results/2026-12-04-terminal-input-origin-isolation.md)随后将五类原输入handler统一分派，固定TLS首因观察旧忽略错误，并把PERSISTENT owner／目标／准入随请求保留；硬View终止先发布再关闭，避免只读取屏拒绝被reader关闭吞掉。legacy ingress的64节点／3s／原8MiB共享份额不是v2 credit或完整native结果；不广播新能力，不把受控错误和Unix PTY通过写成Windows现场已解决。
 
 ### 4.1 剪贴板与其他副作用
 
