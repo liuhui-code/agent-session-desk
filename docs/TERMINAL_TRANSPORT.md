@@ -85,3 +85,5 @@ Go后续[独立只读dispatcher](testing/results/2026-12-04-terminal-client-disp
 后端[绝对期限候选](testing/results/2026-12-04-terminal-backend-deadlines.md)增加固定监督，ACK／capture／逻辑发送不依赖队列空或Write返回。完整结果通道接管才退休capture期限，Cell元数据不作完成证明；唯一writer负责记录边界及有限错误输出，撤权与实际I/O／资源回收分开。受控loopback／Unix证据不是30s全部发送门禁、完整base或Windows验收，不改变默认入口。
 
 [终态提交后续](testing/results/2026-12-04-terminal-endpoint-first-cause.md)把状态操作的终止Err和closed放在同一临界区，先发布再清理，阻止已知native／协议拒绝被后续channel关闭／超时覆盖。正常EOF、迟到工作及非终止请求值不混用；仲裁是首个锁内提交，不按尚未观察的OS事件排序。没有新wire／能力声明，可靠事件和完整输入仍待接通。
+
+后续[Go事件消费候选](testing/results/2026-12-04-terminal-event-client.md)在实际认证服务订阅后接严格程序Event、独立有限pending及累计接管／消费回执，typed对象与view共享既有8MiB。正常入口未注册；UI／host／yank／输入与整体credit、delta和Windows门禁继续开放。

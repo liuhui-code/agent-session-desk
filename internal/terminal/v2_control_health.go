@@ -110,8 +110,12 @@ func (c *PSMuxV2View) watchLoop() {
 			}
 			if !op.deadline.After(now) {
 				if !op.started {
-					if op.automatic {
-						fatal = wirev2.NewFailure("health", "queue-timeout", 0, 0, nil)
+					if op.automatic || op.internal {
+						phase := "health"
+						if op.internal {
+							phase = "event-control"
+						}
+						fatal = wirev2.NewFailure(phase, "queue-timeout", 0, 0, nil)
 						break
 					}
 					c.cancelQueuedLocked(op, wirev2.NewFailure("control", "queue-timeout", 0, 0, nil))
@@ -141,6 +145,9 @@ func (c *PSMuxV2View) watchLoop() {
 			} else if due.Before(next) {
 				next = due
 			}
+		}
+		if fatal != nil {
+			fatal = c.failStateLocked(fatal)
 		}
 		c.mu.Unlock()
 		if fatal != nil {

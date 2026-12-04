@@ -1,0 +1,13 @@
+=== RUN   TestV2UnsentRequestCannotAcquireResponseEvidence
+=== RUN   TestV2UnsentRequestCannotAcquireResponseEvidence/2
+    v2_dispatch_policy_test.go:54: rejected response changed delivery state
+=== RUN   TestV2UnsentRequestCannotAcquireResponseEvidence/1
+    v2_dispatch_policy_test.go:54: rejected response changed delivery state
+--- FAIL: TestV2UnsentRequestCannotAcquireResponseEvidence (0.00s)
+    --- FAIL: TestV2UnsentRequestCannotAcquireResponseEvidence/2 (0.00s)
+    --- FAIL: TestV2UnsentRequestCannotAcquireResponseEvidence/1 (0.00s)
+=== RUN   TestV2RejectedEventCommitsFailureBeforeOuterCleanup
+--- PASS: TestV2RejectedEventCommitsFailureBeforeOuterCleanup (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	0.655s
+FAIL

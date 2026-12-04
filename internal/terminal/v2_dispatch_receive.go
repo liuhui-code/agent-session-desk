@@ -12,13 +12,18 @@ func (c *PSMuxV2View) receiveLoop() {
 	defer c.decoder.Close()
 	stream := &v2StreamReader{client: c}
 	for {
-		m, e := c.decoder.NextPresentation(stream)
+		c.mu.Lock()
+		events := c.events.enabled
+		c.mu.Unlock()
+		m, e := c.decoder.NextOutput(stream, events)
 		if e != nil {
 			c.fail(v2Failure(context.Background(), "stream-read", e))
 			return
 		}
 		if m.Kind == wirev2.Control {
 			e = c.acceptControl(m.Data)
+		} else if m.Kind == wirev2.Event {
+			e = c.acceptEvent(m.Data)
 		} else {
 			e = c.acceptView(m.Data)
 		}
@@ -36,14 +41,20 @@ func (c *PSMuxV2View) opLocked(id uint64) *v2Operation {
 	}
 	return nil
 }
-func (c *PSMuxV2View) acceptControl(data []byte) error {
+func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	if e, ok := wirev2.DecodeEndpointFailure(data); ok {
-		return e
+		return c.rejectPeer(e)
 	}
 	pong, pe := wirev2.DecodePong(data)
 	result, re := wirev2.DecodeCheckpointResult(data)
+	subscription, se := wirev2.DecodeEventSubscription(data)
 	c.mu.Lock()
-	defer c.mu.Unlock()
+	defer func() {
+		if failure != nil {
+			failure = c.failStateLocked(failure)
+		}
+		c.mu.Unlock()
+	}()
 	if c.closed {
 		return c.firstErr
 	}
@@ -72,6 +83,20 @@ func (c *PSMuxV2View) acceptControl(data []byte) error {
 		c.notify()
 		return nil
 	}
+	if se == nil {
+		op := c.opLocked(subscription.RequestID)
+		if op == nil || !op.started || op.finished || op.kind != v2Subscribe || subscription.Binding != c.scope.Binding {
+			return wirev2.NewFailure("event", "subscription-mismatch", 0, 0, nil)
+		}
+		op.eventEnabled = subscription.Enabled
+		c.events.enabled = subscription.Enabled
+		c.events.ready = subscription.Enabled && op.writeEnded
+		c.controlEvidenceLocked(time.Now())
+		c.finishLocked(op, nil, nil)
+		c.notifyEventsLocked()
+		c.notify()
+		return nil
+	}
 	return wirev2.NewFailure("control", "unexpected-message", 0, 0, nil)
 }
 func (c *PSMuxV2View) viewStarted() {
@@ -84,22 +109,29 @@ func (c *PSMuxV2View) viewStarted() {
 	}
 	c.notify()
 }
-func (c *PSMuxV2View) acceptView(data []byte) error {
+func (c *PSMuxV2View) acceptView(data []byte) (failure error) {
 	c.mu.Lock()
 	op := c.pendingView
 	valid := !c.closed && op != nil && !op.finished && op.expected.Seq != 0
-	c.mu.Unlock()
 	if !valid {
-		return wirev2.NewFailure("view-read", "unexpected-message", 0, 0, nil)
+		cause := c.failStateLocked(wirev2.NewFailure("view-read", "unexpected-message", 0, 0, nil))
+		c.mu.Unlock()
+		return cause
 	}
+	c.mu.Unlock()
 	v, e := wirev2.DecodeView(data, c.scope, c.budget)
 	if e != nil {
-		return e
+		return c.rejectPeer(e)
 	}
 	h := v.Header()
 	geometry := v2GeometryOf(h)
 	c.mu.Lock()
-	defer c.mu.Unlock()
+	defer func() {
+		if failure != nil {
+			failure = c.failStateLocked(failure)
+		}
+		c.mu.Unlock()
+	}()
 	if c.closed || op.finished {
 		v.Release()
 		return c.firstErr

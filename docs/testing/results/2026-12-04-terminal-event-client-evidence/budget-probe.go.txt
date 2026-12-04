@@ -1,0 +1,16 @@
+package main
+import("bytes";"encoding/base64";"encoding/json";"fmt";"os";"runtime";"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2")
+func main(){
+ scope:=wirev2.ViewScope{Binding:[16]byte{1},BackendEpoch:[16]byte{2},PaneEpoch:[16]byte{3},Session:"public"}
+ var rows []map[string]int
+ for _,n:=range []int{0,16,32768,65536}{
+  encoded:=base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{'A'},n))
+  raw:=fmt.Sprintf(`{"schema":1,"type":"clipboard","binding":"%x","backend_epoch":"%x","pane_epoch":"%x","event_id":1,"delivery_seq":1,"source":"program_osc52","audience":"pane_subscribers","request_id":0,"selector":"c","text_b64":"%s"}`,scope.Binding,scope.BackendEpoch,scope.PaneEpoch,encoded)
+  data:=make([]byte,len(raw));copy(data,raw)
+  budget:=new(wirev2.ViewBudget);event,e:=wirev2.DecodeClipboardEvent(data,scope,budget);if e!=nil{panic("public fixture refused")}
+  charge:=int(budget.Used());event.Retain();budget.Close();event.Release()
+  if int(budget.Used())!=charge{panic("live owner returned charge")};event.Release();if budget.Used()!=0{panic("final owner leaked")}
+  rows=append(rows,map[string]int{"decoded_text_bytes":n,"wire_bytes":len(data),"wire_capacity":cap(data),"charged_owner_bytes":charge,"final_budget_bytes":int(budget.Used())})
+ }
+ json.NewEncoder(os.Stdout).Encode(map[string]any{"go":runtime.Version(),"os":runtime.GOOS,"arch":runtime.GOARCH,"scope":"typed owner capacity only; not heap/RSS or queue/decoder metadata","samples":rows})
+}

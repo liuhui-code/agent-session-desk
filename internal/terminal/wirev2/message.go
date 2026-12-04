@@ -65,6 +65,15 @@ func (d *Decoder) Next(r io.Reader) (Message, error) { return d.next(r, 0) }
 // Reject input/events at the header before allocating their payload.
 func (d *Decoder) NextPresentation(r io.Reader) (Message, error) { return d.next(r, presentationKinds) }
 
+// NextOutput admits Event only after the endpoint validated its subscription.
+// Input is always refused at the header, before allocating its payload.
+func (d *Decoder) NextOutput(r io.Reader, events bool) (Message, error) {
+	if events {
+		return d.next(r, eventOutputKinds)
+	}
+	return d.NextPresentation(r)
+}
+
 // NextControl keeps this decoder's history while refusing other kinds before
 // payload allocation. Use only when the protocol phase requires control.
 func (d *Decoder) NextControl(r io.Reader) (Message, error) { return d.next(r, Control) }

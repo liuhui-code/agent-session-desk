@@ -1,0 +1,6 @@
+=== RUN   TestV2RejectedEventCommitsFailureBeforeOuterCleanup
+    v2_event_policy_test.go:91: observed state rejection returned before terminal state commit terminal v2 event: sequence (declared=0 read=0)
+--- FAIL: TestV2RejectedEventCommitsFailureBeforeOuterCleanup (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	0.981s
+FAIL

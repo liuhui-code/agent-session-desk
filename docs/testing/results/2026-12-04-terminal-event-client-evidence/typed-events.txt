@@ -1,0 +1,52 @@
+=== RUN   TestClipboardTypedEventStrictSchemaAndOwnedBudget
+--- PASS: TestClipboardTypedEventStrictSchemaAndOwnedBudget (0.00s)
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YWJj?===
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/limit
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/unknown
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/duplicate
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/missing
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/request
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/null
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/nul
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/utf8
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/scope
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/upper-hex
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/selector
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/unknown-source
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/audience
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/escaped
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YQ=
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YQ==AA==
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/decimal
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/zero
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YR==
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YQ
+=== RUN   TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YQ==\n
+--- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YWJj?=== (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/limit (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/unknown (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/duplicate (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/missing (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/request (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/null (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/nul (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/utf8 (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/scope (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/upper-hex (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/selector (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/unknown-source (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/audience (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/escaped (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YQ= (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YQ==AA== (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/decimal (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/zero (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YR== (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YQ (0.00s)
+    --- PASS: TestClipboardTypedEventRejectsMalformedOrUnsupportedWithoutRetention/base64-YQ==\n (0.00s)
+=== RUN   TestOutputKindGateRejectsUnsubscribedEventAndInputAtHeader
+--- PASS: TestOutputKindGateRejectsUnsubscribedEventAndInputAtHeader (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2	0.952s

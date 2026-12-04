@@ -277,4 +277,4 @@ ASD_V2_SESSION_BACKEND=/isolated/private-entry-build/psmux \
   go test ./internal/terminal -run '^TestEndpoint(ProgramClipboard|Event)' -count=1 -v
 ```
 
-Go生产只读API仍拒绝Event；上述测试只用通用decoder和拒绝host动作的替身。严格Go消费／UI代次、显式yank及Win32副作用去重、60＋4保留进展、完整v2输入／credit／delta与Windows门禁仍未完成，正常runtime入口继续关闭。
+6206b30阶段仅通用decoder可在测试接收Event；后续Go候选已接SubscribeProgramClipboard／NextEvent／ConsumeEvent、严格typed owner和60＋4本地准入，仍不调用host剪贴板。UI代次、显式yank及Win32副作用、完整v2输入／credit／慢sink／delta与Windows门禁仍未完成，正常runtime入口继续关闭。

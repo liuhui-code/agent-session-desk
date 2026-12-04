@@ -1,0 +1,6 @@
+=== RUN   TestV2DuplicateEventOnlyRepeatsReceipts
+    v2_event_peer_test.go:114: duplicate event did not repeat bounded receipts
+--- FAIL: TestV2DuplicateEventOnlyRepeatsReceipts (2.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	2.958s
+FAIL

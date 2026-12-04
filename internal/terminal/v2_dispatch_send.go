@@ -56,7 +56,18 @@ func (c *PSMuxV2View) sendLoop() {
 }
 
 func (c *PSMuxV2View) writeOperation(op *v2Operation) bool {
-	defer func() { c.mu.Lock(); op.writeEnded = true; c.deliverLocked(op); c.releaseLocked(op); c.mu.Unlock() }()
+	defer func() {
+		c.mu.Lock()
+		op.writeEnded = true
+		c.eventWriteEndedLocked(op)
+		c.deliverLocked(op)
+		c.releaseLocked(op)
+		e := c.scheduleEventReceiptsLocked()
+		c.mu.Unlock()
+		if e != nil {
+			c.fail(e)
+		}
+	}()
 	e := c.send(op.ctx, op.payload)
 	if e != nil {
 		c.fail(e)
@@ -74,8 +85,10 @@ func (c *PSMuxV2View) writeOperation(op *v2Operation) bool {
 	op.written = true
 	op.payload = nil
 	if !op.finished {
-		if op.kind == v2Ack {
-			c.acked = true
+		if op.kind == v2Ack || op.internal {
+			if op.kind == v2Ack {
+				c.acked = true
+			}
 			c.finishLocked(op, nil, nil)
 		} else if op.expected.Seq == 0 {
 			// The receiver can already have a result and partial view before

@@ -1,0 +1,9 @@
+# github.com/liuhui-code/agent-session-desk/internal/terminal_test [github.com/liuhui-code/agent-session-desk/internal/terminal.test]
+internal/terminal/v2_event_client_backend_test.go:35:20: c.SubscribeProgramClipboard undefined (type *terminal.PSMuxV2View has no field or method SubscribeProgramClipboard)
+internal/terminal/v2_event_client_backend_test.go:41:18: c.NextEvent undefined (type *terminal.PSMuxV2View has no field or method NextEvent)
+internal/terminal/v2_event_client_backend_test.go:54:13: c.ConsumeEvent undefined (type *terminal.PSMuxV2View has no field or method ConsumeEvent)
+internal/terminal/v2_event_client_backend_test.go:54:47: undefined: terminal.EventRejected
+internal/terminal/v2_event_client_backend_test.go:57:13: c.ConsumeEvent undefined (type *terminal.PSMuxV2View has no field or method ConsumeEvent)
+internal/terminal/v2_event_client_backend_test.go:57:47: undefined: terminal.EventRejected
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal [build failed]
+FAIL

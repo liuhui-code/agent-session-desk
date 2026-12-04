@@ -50,8 +50,11 @@ func TestV2UnsentRequestCannotAcquireResponseEvidence(t *testing.T) {
 			if e := c.acceptControl(data); e == nil {
 				t.Fatal("queued but unsent request accepted response evidence")
 			}
-			if c.responses != 0 || op.finished || op.expected.Seq != 0 {
-				t.Fatal("rejected response changed delivery state")
+			if c.responses != 0 || op.expected.Seq != 0 || op.value != nil {
+				t.Fatal("rejected response acquired delivery evidence")
+			}
+			if !c.closed || c.firstErr == nil || !op.finished || op.err == nil || c.ops[0] != op {
+				t.Fatal("protocol refusal did not fail the request while retaining its unretired owner")
 			}
 		})
 	}

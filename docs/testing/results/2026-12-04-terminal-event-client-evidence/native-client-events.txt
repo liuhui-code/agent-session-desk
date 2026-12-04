@@ -1,0 +1,8 @@
+=== RUN   TestV2GoClientReceivesNativeIntentAndConsumesWithoutHostAction
+--- PASS: TestV2GoClientReceivesNativeIntentAndConsumesWithoutHostAction (0.51s)
+=== RUN   TestV2GoClientNativeBurstSeparatesCustodyFromConsumption
+--- PASS: TestV2GoClientNativeBurstSeparatesCustodyFromConsumption (0.54s)
+=== RUN   TestV2GoClientNativeLargeEventAndPolicyRetryKeepOriginalBinding
+--- PASS: TestV2GoClientNativeLargeEventAndPolicyRetryKeepOriginalBinding (0.69s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	2.641s

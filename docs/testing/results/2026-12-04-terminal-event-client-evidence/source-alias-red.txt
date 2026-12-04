@@ -1,0 +1,6 @@
+=== RUN   TestV2DuplicateDeliveryCannotAliasAnotherSourceEvent
+    v2_event_peer_test.go:246: duplicate delivery reused another source identity without revoking binding context deadline exceeded
+--- FAIL: TestV2DuplicateDeliveryCannotAliasAnotherSourceEvent (1.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.962s
+FAIL

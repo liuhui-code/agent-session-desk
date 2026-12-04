@@ -7,12 +7,24 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
+const (
+	v2OrdinaryOwners    = 60
+	v2ViewProgressSlot  = 60
+	v2EventReceivedSlot = 61
+	v2EventConsumedSlot = 62
+	v2HealthSlot        = 63
+	v2OwnerSlots        = 64
+)
+
 type v2OpKind uint8
 
 const (
 	v2Ack v2OpKind = iota
 	v2Checkpoint
 	v2Probe
+	v2Subscribe
+	v2EventReceived
+	v2EventConsumed
 )
 
 type v2Operation struct {
@@ -34,6 +46,7 @@ type v2Operation struct {
 	evidence                                       uint64
 	signalled                                      bool
 	writeUntil                                     time.Time
+	internal, eventEnabled                         bool
 }
 
 func (c *PSMuxV2View) startDispatcher() {
@@ -49,6 +62,7 @@ func (c *PSMuxV2View) startDispatcher() {
 	c.healthState = "ready"
 	c.responses = 1
 	c.healthWake = make(chan struct{}, 1)
+	c.events.wake = make(chan struct{}, 1)
 	go c.receiveLoop()
 	go c.sendLoop()
 	go c.watchLoop()
@@ -87,8 +101,9 @@ func (c *PSMuxV2View) releaseLocked(op *v2Operation) {
 		c.ops[op.slot] = nil
 	}
 }
-func (c *PSMuxV2View) fail(e error) error {
-	c.mu.Lock()
+
+// Caller holds c.mu: observed terminal state must precede outer cleanup.
+func (c *PSMuxV2View) failStateLocked(e error) error {
 	if !c.closed {
 		c.closed = true
 		c.firstErr = e
@@ -96,7 +111,10 @@ func (c *PSMuxV2View) fail(e error) error {
 		if c.binding != nil {
 			c.binding.Close()
 		}
-		c.budget.Close()
+		if c.budget != nil {
+			c.budget.Close()
+		}
+		c.closeEventsLocked()
 		if c.done != nil {
 			close(c.done)
 		} else {
@@ -116,9 +134,19 @@ func (c *PSMuxV2View) fail(e error) error {
 			}
 		}
 	}
-	cause := c.firstErr
+	return c.firstErr
+}
+func (c *PSMuxV2View) rejectPeer(e error) error {
+	c.mu.Lock()
+	cause := c.failStateLocked(e)
 	c.mu.Unlock()
-	_ = c.conn.Close()
+	return cause
+}
+func (c *PSMuxV2View) fail(e error) error {
+	cause := c.rejectPeer(e)
+	if c.conn != nil {
+		_ = c.conn.Close()
+	}
 	c.notify()
 	return cause
 }
@@ -128,6 +156,9 @@ func (c *PSMuxV2View) reserve(ctx context.Context, kind v2OpKind, nonce, epoch, 
 func (c *PSMuxV2View) reserveOperation(ctx context.Context, kind v2OpKind, nonce, epoch, seq uint64, automatic bool) (*v2Operation, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	return c.reserveOperationLocked(ctx, kind, nonce, epoch, seq, automatic)
+}
+func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind, nonce, epoch, seq uint64, automatic bool) (*v2Operation, error) {
 	if c.closed {
 		return nil, c.firstErr
 	}
@@ -157,19 +188,43 @@ func (c *PSMuxV2View) reserveOperation(ctx context.Context, kind v2OpKind, nonce
 	if kind == v2Probe && nonce == 0 && !automatic {
 		return nil, wirev2.NewFailure("control", "invalid-request", 0, 0, nil)
 	}
+	if kind == v2Subscribe {
+		if c.events.ready {
+			return nil, nil
+		}
+		if !c.acked || c.pendingView != nil {
+			return nil, wirev2.NewFailure("event", "view-credit", 0, 0, nil)
+		}
+		if c.events.subscribing != nil {
+			return nil, wirev2.NewFailure("event", "subscription-pending", 0, 0, nil)
+		}
+	}
 	slot := -1
+	reserved := -1
+	switch kind {
+	case v2Ack:
+		reserved = v2ViewProgressSlot
+	case v2EventReceived:
+		reserved = v2EventReceivedSlot
+	case v2EventConsumed:
+		reserved = v2EventConsumedSlot
+	}
 	if automatic {
-		if c.ops[len(c.ops)-1] == nil {
-			slot = len(c.ops) - 1
+		reserved = v2HealthSlot
+	}
+	if reserved >= 0 {
+		if c.ops[reserved] == nil {
+			slot = reserved
 		}
 	} else {
-		for i := 0; i < len(c.ops)-1; i++ {
+		for i := 0; i < v2OrdinaryOwners; i++ {
 			if c.ops[i] == nil {
 				slot = i
 				break
 			}
 		}
 	}
+
 	if slot < 0 {
 		return nil, wirev2.NewFailure("control", "capacity", 0, 0, nil)
 	}
@@ -189,6 +244,10 @@ func (c *PSMuxV2View) reserveOperation(ctx context.Context, kind v2OpKind, nonce
 		payload, e = wirev2.EncodeCheckpointRequest(id, c.scope.Binding)
 	case v2Probe:
 		payload, e = wirev2.EncodePing(id, c.scope.Binding, nonce)
+	case v2Subscribe:
+		payload, e = wirev2.EncodeEventSubscription(id, c.scope.Binding)
+	case v2EventReceived, v2EventConsumed:
+		payload, e = wirev2.EncodeEventReceipt(id, c.scope.Binding, seq, kind == v2EventConsumed)
 	}
 	if e != nil {
 		return nil, e
@@ -198,10 +257,14 @@ func (c *PSMuxV2View) reserveOperation(ctx context.Context, kind v2OpKind, nonce
 	}
 	op := &v2Operation{kind: kind, id: id, nonce: nonce, epoch: epoch, seq: seq, slot: slot, ctx: ctx, payload: payload, done: make(chan struct{}), deadline: time.Now().Add(3 * time.Second), phase: "queue"}
 	op.automatic = automatic
-	op.consumed = automatic
+	op.internal = kind == v2EventReceived || kind == v2EventConsumed
+	op.consumed = automatic || op.internal
 	op.issuedAt = time.Now()
 	op.evidence = c.responses
 	c.ops[slot] = op
+	if kind == v2Subscribe {
+		c.events.subscribing = op
+	}
 	if kind == v2Probe {
 		c.probe = op
 	}
@@ -243,6 +306,9 @@ func (c *PSMuxV2View) wait(ctx context.Context, op *v2Operation) (*wirev2.Decode
 		if !started && !op.finished {
 			c.cancelQueuedLocked(op, ctx.Err())
 		}
+		if started {
+			c.failStateLocked(wirev2.NewFailure("operation", "cancelled", 0, 0, ctx.Err()))
+		}
 		c.mu.Unlock()
 		if started {
 			c.fail(wirev2.NewFailure("operation", "cancelled", 0, 0, ctx.Err()))
@@ -260,6 +326,9 @@ func (c *PSMuxV2View) wait(ctx context.Context, op *v2Operation) (*wirev2.Decode
 	op.consumed = true
 	if c.pendingView == op {
 		c.pendingView = nil
+	}
+	if c.events.subscribing == op {
+		c.events.subscribing = nil
 	}
 	c.releaseLocked(op)
 	c.mu.Unlock()

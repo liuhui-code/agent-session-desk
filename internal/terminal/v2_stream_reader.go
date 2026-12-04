@@ -10,10 +10,10 @@ import (
 // One reader survives every returned control and partial view. Ordinary idle
 // has no deadline; interleaved pongs cannot renew a view's absolute deadline.
 type v2StreamReader struct {
-	client               *PSMuxV2View
-	recordStart, viewEnd time.Time
-	header               [wirev2.HeaderBytes]byte
-	read, declared       int
+	client                         *PSMuxV2View
+	recordStart, viewEnd, eventEnd time.Time
+	header                         [wirev2.HeaderBytes]byte
+	read, declared                 int
 }
 
 func earlier(a, b time.Time) time.Time {
@@ -24,7 +24,7 @@ func earlier(a, b time.Time) time.Time {
 }
 func (r *v2StreamReader) Read(p []byte) (int, error) {
 	now := time.Now()
-	end := r.viewEnd
+	end := earlier(r.viewEnd, r.eventEnd)
 	if !r.recordStart.IsZero() {
 		end = earlier(end, r.recordStart.Add(10*time.Second))
 		end = earlier(end, now.Add(5*time.Second))
@@ -50,9 +50,15 @@ func (r *v2StreamReader) Read(p []byte) (int, error) {
 				r.client.viewStarted()
 			}
 		}
+		if r.read == len(r.header) && r.header[5] == byte(wirev2.Event) && binary.BigEndian.Uint16(r.header[6:8])&wirev2.First != 0 && r.eventEnd.IsZero() {
+			r.eventEnd = r.recordStart.Add(30 * time.Second)
+		}
 		if r.read == r.declared {
 			if r.header[5] == byte(wirev2.View) && binary.BigEndian.Uint16(r.header[6:8])&wirev2.Last != 0 {
 				r.viewEnd = time.Time{}
+			}
+			if r.header[5] == byte(wirev2.Event) && binary.BigEndian.Uint16(r.header[6:8])&wirev2.Last != 0 {
+				r.eventEnd = time.Time{}
 			}
 			r.recordStart = time.Time{}
 			r.read = 0

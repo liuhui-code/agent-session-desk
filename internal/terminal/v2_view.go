@@ -27,7 +27,7 @@ type PSMuxV2View struct {
 	geometry                                   v2Geometry
 	acked, closed                              bool
 	firstErr                                   error
-	ops                                        [64]*v2Operation
+	ops                                        [v2OwnerSlots]*v2Operation
 	pendingView, pendingAck                    *v2Operation
 	outgoing                                   chan *v2Operation
 	done, wake, readDone, writeDone, watchDone chan struct{}
@@ -39,6 +39,7 @@ type PSMuxV2View struct {
 	probeMisses                                uint8
 	retired                                    [2]v2ExpiredProbe
 	retiredNext                                uint8
+	events                                     v2Events
 }
 type v2Geometry struct {
 	cols, rows      uint16

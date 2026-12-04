@@ -1,0 +1,8 @@
+=== RUN   TestV2DuplicateEventOnlyRepeatsReceipts
+--- PASS: TestV2DuplicateEventOnlyRepeatsReceipts (0.05s)
+=== RUN   TestV2OutOfOrderLocalCompletionOnlyConsumesContinuousPrefix
+--- PASS: TestV2OutOfOrderLocalCompletionOnlyConsumesContinuousPrefix (0.05s)
+=== RUN   TestV2DuplicateDeliveryCannotAliasAnotherSourceEvent
+--- PASS: TestV2DuplicateDeliveryCannotAliasAnotherSourceEvent (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	0.761s

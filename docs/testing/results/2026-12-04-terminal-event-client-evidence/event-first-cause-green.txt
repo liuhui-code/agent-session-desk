@@ -1,0 +1,32 @@
+=== RUN   TestV2UnsentRequestCannotAcquireResponseEvidence
+=== RUN   TestV2UnsentRequestCannotAcquireResponseEvidence/2
+=== RUN   TestV2UnsentRequestCannotAcquireResponseEvidence/1
+--- PASS: TestV2UnsentRequestCannotAcquireResponseEvidence (0.00s)
+    --- PASS: TestV2UnsentRequestCannotAcquireResponseEvidence/2 (0.00s)
+    --- PASS: TestV2UnsentRequestCannotAcquireResponseEvidence/1 (0.00s)
+=== RUN   TestV2SaturatedOrdinaryOwnersLeaveFourProgressClasses
+--- PASS: TestV2SaturatedOrdinaryOwnersLeaveFourProgressClasses (0.00s)
+=== RUN   TestV2EventReceiptCoalescesOnlyUnstartedCumulativeWork
+--- PASS: TestV2EventReceiptCoalescesOnlyUnstartedCumulativeWork (0.00s)
+=== RUN   TestV2RejectedEventCommitsFailureBeforeOuterCleanup
+--- PASS: TestV2RejectedEventCommitsFailureBeforeOuterCleanup (0.00s)
+=== RUN   TestV2EventPendingQueueBoundsCountAndEncodedBytes
+=== RUN   TestV2EventPendingQueueBoundsCountAndEncodedBytes/count
+=== RUN   TestV2EventPendingQueueBoundsCountAndEncodedBytes/bytes
+--- PASS: TestV2EventPendingQueueBoundsCountAndEncodedBytes (0.00s)
+    --- PASS: TestV2EventPendingQueueBoundsCountAndEncodedBytes/count (0.00s)
+    --- PASS: TestV2EventPendingQueueBoundsCountAndEncodedBytes/bytes (0.00s)
+=== RUN   TestV2DuplicateEventOnlyRepeatsReceipts
+--- PASS: TestV2DuplicateEventOnlyRepeatsReceipts (0.05s)
+=== RUN   TestV2OutOfOrderLocalCompletionOnlyConsumesContinuousPrefix
+--- PASS: TestV2OutOfOrderLocalCompletionOnlyConsumesContinuousPrefix (0.05s)
+=== RUN   TestV2DuplicateDeliveryCannotAliasAnotherSourceEvent
+--- PASS: TestV2DuplicateDeliveryCannotAliasAnotherSourceEvent (0.00s)
+=== RUN   TestV2EventReceiptsRequireActualWriteCompletion
+=== RUN   TestV2EventReceiptsRequireActualWriteCompletion/event_received
+=== RUN   TestV2EventReceiptsRequireActualWriteCompletion/event_consumed
+--- PASS: TestV2EventReceiptsRequireActualWriteCompletion (0.10s)
+    --- PASS: TestV2EventReceiptsRequireActualWriteCompletion/event_received (0.05s)
+    --- PASS: TestV2EventReceiptsRequireActualWriteCompletion/event_consumed (0.05s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	0.883s

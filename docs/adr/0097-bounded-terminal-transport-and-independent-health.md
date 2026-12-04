@@ -220,6 +220,16 @@ payload边界仍为64 KiB、UTF8、无NUL；无原始OSC8/OSC52穿透、剪贴�
 
 仅接通程序来源不构成完整event-v1。显式yank／鼠标释放的origin/request来源、同次复制后端Win32与前端副作用去重、Go严格解码及消费owner、UI代次／策略与第6.1节60＋4控制进展都必须另验；旧client继续旧语义，不承诺混合版本的全局OS恰好一次。实际证据与未完成项沿第9节实施矩阵，不因隔离探针可接收Event就注册生产base。
 
+### 4.6 Go侧接管、消费与保留分别建模
+
+Go候选只在匹配已发送订阅请求的合法确认之后接收程序Event；首屏／未订阅时的Event及所有服务端Input在物理header拒绝。schema、三个真实epoch、source/audience/request、selector、规范base64／UTF8／NUL与序号先验证，才进入固定64项／编码256KiB队列。事件typed owner与旧／新view共用既有8MiB解码预算，收费含保留wire容量、临时解码bytes、不可变文本及typed对象；未提高预算。固定队列／控制metadata和其他传输池仍须完成A2整体计费／RSS校准，不能由此宣告完整内存门禁通过。
+
+`NextEvent`只交付不可变owner，不执行host动作；`Retain/Release`只管理数据存活。显式`ConsumeEvent`接收request_sent／rejected／failed／cancelled本地结果，只确认连续已处理前缀，并等累计回执的原Write真正返回。等待取消不撤销已经接管的本地结果，不授权重复host动作；关闭后仅保留调用方仍持有的只读owner，不跨binding重放。UI真实执行前的Session/Run／删除／焦点代次和host策略仍须单独接入。
+
+重复交付校验有限source/delivery身份窗口，只补累计回执，不再次交给host。窗口只保留64项序号对，更旧前缀须与最早已知source顺序一致；不记录正文或正文摘要。接管／消费各占第6.1节独立保留槽，未开始回执可合并，已开始记录不可改写；原writer FIFO保持request ID顺序，不宣称可抢占阻塞OS Write或已通过完整输入饱和验收。
+
+这些是显式Go API候选，正常Dial／runtime注册继续关闭。显式yank／鼠标释放、后端Win32同次副作用、真正host串行写入及UI权限尚未接通；同连接分片事件与control互通也不替代完整30s／慢sink／Windows门禁。后续仍按阶段B／C／D完成，不以程序Event API作为完整base交付。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作
