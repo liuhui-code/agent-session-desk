@@ -16,6 +16,9 @@ pub struct Inputs {
     slots: [Option<Pending>; 32],
     bytes: usize,
     pub next: u64,
+    retired: u64,
+    retired_bytes: u64,
+    credit_sent: u64,
     pub barrier: Option<Barrier>,
 }
 impl Inputs {
@@ -24,6 +27,9 @@ impl Inputs {
             slots: std::array::from_fn(|_| None),
             bytes: 0,
             next: 1,
+            retired: 0,
+            retired_bytes: 0,
+            credit_sent: 0,
             barrier: None,
         }
     }
@@ -115,12 +121,7 @@ impl Inputs {
             .min()
     }
     pub fn next_result(&mut self) -> Option<(u64, u64, &'static str, u64)> {
-        let p = self
-            .slots
-            .iter_mut()
-            .flatten()
-            .filter(|p| p.result.is_some() || p.admitted() && !p.received)
-            .min_by_key(|p| p.request)?;
+        let p = self.slots.iter_mut().flatten().min_by_key(|p| p.seq)?;
         if p.admitted() && !p.received {
             p.received = true;
             return Some((p.request, p.seq, "received", 0));
@@ -128,18 +129,47 @@ impl Inputs {
         let (reason, items) = p.result?;
         Some((p.request, p.seq, reason, items))
     }
-    pub fn sent(&mut self, id: u64, stage: &str) {
+    pub fn sent(&mut self, id: u64, stage: &str) -> Result<(), Error> {
         if stage == "received" {
-            return;
+            return Ok(());
         }
-        if let Some(slot) = self
+        let slot = self
             .slots
             .iter_mut()
             .find(|p| p.as_ref().is_some_and(|p| p.request == id))
-        {
-            let p = slot.take().unwrap();
-            self.bytes -= p.encoded;
+            .ok_or_else(|| error("input-result-order"))?;
+        let p = slot.as_ref().unwrap();
+        if p.seq != self.retired + 1 || p.result.is_none() {
+            return Err(error("input-result-order"));
         }
+        let total = self
+            .retired_bytes
+            .checked_add(p.encoded as u64)
+            .ok_or_else(|| error("sequence-exhausted"))?;
+        let p = slot.take().unwrap();
+        self.bytes -= p.encoded;
+        self.retired = p.seq;
+        self.retired_bytes = total;
+        Ok(())
+    }
+    pub fn has_work(&self) -> bool {
+        self.credit().is_some()
+            || self
+                .slots
+                .iter()
+                .flatten()
+                .min_by_key(|p| p.seq)
+                .is_some_and(|p| p.result.is_some() || p.admitted() && !p.received)
+    }
+    pub fn credit(&self) -> Option<(u64, u64)> {
+        (self.retired > self.credit_sent).then_some((self.retired, self.retired_bytes))
+    }
+    pub fn credit_written(&mut self, seq: u64) -> Result<(), Error> {
+        if seq <= self.credit_sent || seq > self.retired {
+            return Err(error("input-credit-order"));
+        }
+        self.credit_sent = seq;
+        Ok(())
     }
 }
 pub fn receive(shared: &Arc<Shared>, client: &Arc<Client>, data: &[u8]) -> Result<(), Error> {
@@ -153,7 +183,16 @@ pub fn receive(shared: &Arc<Shared>, client: &Arc<Client>, data: &[u8]) -> Resul
 }
 pub fn write(output: &mut Output, shared: &Arc<Shared>, binding: &str) -> Result<(), Error> {
     let round = Instant::now();
-    for _ in 0..8 {
+    for _ in 0..4 {
+        let credit = shared.transition(|s| Ok(s.inputs.credit()))?;
+        if let Some((seq, bytes)) = credit {
+            output.control(format!("{{\"schema\":1,\"type\":\"input_credit\",\"binding\":\"{}\",\"through_input_seq\":{},\"released_bytes\":{}}}",binding,seq,bytes).as_bytes())?;
+            shared.transition(|s| s.inputs.credit_written(seq))?;
+            if round.elapsed() >= Duration::from_millis(2) {
+                break;
+            }
+            continue;
+        }
         let next = shared.transition(|s| {
             s.inputs.poll()?;
             Ok(s.inputs.next_result())
@@ -167,10 +206,7 @@ pub fn write(output: &mut Output, shared: &Arc<Shared>, binding: &str) -> Result
             "input_rejected"
         };
         output.control(format!("{{\"schema\":1,\"type\":\"{}\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"queued_items\":{},\"reason\":\"{}\"}}",kind,id,seq,binding,items,if kind=="input_rejected"{stage}else{""}).as_bytes())?;
-        shared.transition(|s| {
-            s.inputs.sent(id, stage);
-            Ok(())
-        })?;
+        shared.transition(|s| s.inputs.sent(id, stage))?;
         if round.elapsed() >= Duration::from_millis(2) {
             break;
         }

@@ -192,3 +192,5 @@ ADR-0097后续[Go严格事件消费](../testing/results/2026-12-04-terminal-even
 ADR-0097[第2.6节](0097-bounded-terminal-transport-and-independent-health.md#26-交付裁决与当前实现差额基线1a58c3b)归并基线1a58c3b的设计／实现差额和启用裁决：完整checkpoint-only含真实输入及可靠事件，不将只读候选视为交付；正常入口与Windows门禁保持关闭／待验，仅文档收口。
 
 ADR-0097[首条实际输入候选](../testing/results/2026-12-04-terminal-native-input-dispatch.md)接原Main／pane-writer、整text预付与native fence，分片保序并保留原首字节期限；仅text及隔离入口，完整sender credit／按键／paste／UI／Windows仍待完成，不启用正常v2。
+
+ADR-0097[退休信用与Go文本发送端](../testing/results/2026-12-04-terminal-input-credit-client.md)接通连续退休序号／实际字节校验、共享预算typed编码、独立32 Input owner及原Write后完成；实际慢返回信用饿死RED/GREEN与Go合成满载分列。统一键盘／paste／UI、release／全池／delta与Windows仍待完成，正常入口继续关闭。

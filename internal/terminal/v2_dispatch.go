@@ -25,9 +25,15 @@ const (
 	v2Subscribe
 	v2EventReceived
 	v2EventConsumed
+	v2Input
 )
 
 type v2Operation struct {
+	input                                          *wirev2.OutgoingInput
+	inputSeq                                       uint64
+	inputReceived, inputFinal, inputCredited       bool
+	inputResult                                    InputResult
+	inputUntil                                     time.Time
 	kind                                           v2OpKind
 	id, nonce, epoch, seq                          uint64
 	slot                                           int
@@ -98,6 +104,9 @@ func (c *PSMuxV2View) deliverLocked(op *v2Operation) {
 }
 func (c *PSMuxV2View) releaseLocked(op *v2Operation) {
 	if op.finished && op.consumed && op.dequeued && (!op.started || op.writeEnded) && c.ops[op.slot] == op {
+		if op.kind == v2Input {
+			c.releaseInputLocked(op)
+		}
 		c.ops[op.slot] = nil
 	}
 }

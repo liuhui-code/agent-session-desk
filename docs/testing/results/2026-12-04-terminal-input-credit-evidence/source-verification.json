@@ -1,0 +1,61 @@
+{
+  "roles": [
+    {
+      "role": "service",
+      "source_files": 181,
+      "manifest_matches": true,
+      "binary_matches": true
+    },
+    {
+      "role": "normal",
+      "source_files": 181,
+      "manifest_matches": true,
+      "binary_matches": true
+    },
+    {
+      "role": "delay",
+      "source_files": 181,
+      "manifest_matches": true,
+      "binary_matches": true
+    },
+    {
+      "role": "timeout",
+      "source_files": 181,
+      "manifest_matches": true,
+      "binary_matches": true
+    },
+    {
+      "role": "control",
+      "source_files": 181,
+      "manifest_matches": true,
+      "binary_matches": true
+    },
+    {
+      "role": "publish",
+      "source_files": 181,
+      "manifest_matches": true,
+      "binary_matches": true
+    },
+    {
+      "role": "fault",
+      "source_files": 182,
+      "manifest_matches": true,
+      "binary_matches": true
+    },
+    {
+      "role": "native-race",
+      "source_files": 181,
+      "manifest_matches": true,
+      "binary_matches": true
+    },
+    {
+      "role": "reader-race",
+      "source_files": 181,
+      "manifest_matches": true,
+      "binary_matches": true
+    }
+  ],
+  "owned_modules_match": 72,
+  "patch_matches": true,
+  "base_archive_sha256": "536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767"
+}

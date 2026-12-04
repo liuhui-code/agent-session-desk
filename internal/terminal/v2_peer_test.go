@@ -52,6 +52,9 @@ func readSyntheticV2(d *wirev2.Decoder, r io.Reader) (syntheticV2Control, error)
 	return c, e
 }
 func openSyntheticV2(t *testing.T, wrap func(net.Conn) net.Conn, script func(net.Conn, *wirev2.Decoder, *bufio.Reader) error) (*terminal.PSMuxV2View, *wirev2.DecodedView) {
+	return openSyntheticV2Features(t, wrap, wirev2.BaseFeatures, script)
+}
+func openSyntheticV2Features(t *testing.T, wrap func(net.Conn) net.Conn, features wirev2.Features, script func(net.Conn, *wirev2.Decoder, *bufio.Reader) error) (*terminal.PSMuxV2View, *wirev2.DecodedView) {
 	t.Helper()
 	conn, peer := net.Pipe()
 	done := make(chan error, 1)
@@ -81,7 +84,7 @@ func openSyntheticV2(t *testing.T, wrap func(net.Conn) net.Conn, script func(net
 			if e != nil {
 				return e
 			}
-			b, e := wirev2.EncodeBound(wirev2.Bound{RequestID: request.RequestID, Features: wirev2.BaseFeatures, Scope: syntheticV2Scope, Cols: 1, Rows: 1})
+			b, e := wirev2.EncodeBound(wirev2.Bound{RequestID: request.RequestID, Features: features, Scope: syntheticV2Scope, Cols: 1, Rows: 1})
 			if e != nil {
 				return e
 			}
@@ -98,7 +101,11 @@ func openSyntheticV2(t *testing.T, wrap func(net.Conn) net.Conn, script func(net
 		conn = wrap(conn)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	c, v, e := terminal.OpenPSMuxV2View(ctx, conn, terminal.PSMuxOptions{Key: "synthetic", Session: "owned", Pane: 0, Width: 1, Height: 1}, wirev2.BaseFeatures)
+	open := terminal.OpenPSMuxV2View
+	if features&wirev2.InputReceipt != 0 {
+		open = terminal.OpenPSMuxV2Input
+	}
+	c, v, e := open(ctx, conn, terminal.PSMuxOptions{Key: "synthetic", Session: "owned", Pane: 0, Width: 1, Height: 1}, features)
 	cancel()
 	if e != nil {
 		conn.Close()

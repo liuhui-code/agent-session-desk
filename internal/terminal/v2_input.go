@@ -1,0 +1,213 @@
+package terminal
+
+import (
+	"context"
+	"net"
+	"time"
+
+	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
+)
+
+const v2InputOwners = 32
+const v2InputOrdinary = 30
+const v2InputBytes = 248 * 1024
+
+type InputState uint8
+
+const (
+	InputNotSent InputState = iota
+	InputWritten
+	InputRejected
+	InputUncertain
+)
+
+// InputResult is native transport evidence, never Agent acceptance. Known
+// written/rejected evidence survives a later transport/cancellation error.
+type InputResult struct {
+	State                            InputState
+	RequestID, Sequence, QueuedItems uint64
+	Reason                           string
+	CreditReturned                   bool
+}
+type v2Inputs struct {
+	count, bytes                  int
+	issued, retired, retiredBytes uint64
+	enabled                       bool
+}
+
+// OpenPSMuxV2Input is an explicit candidate with text/native receipts. It is
+// not default Dial, a complete keyboard implementation or local Run authority.
+func OpenPSMuxV2Input(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered wirev2.Features) (*PSMuxV2View, *wirev2.DecodedView, error) {
+	return openPSMuxV2(ctx, conn, opts, offered, wirev2.BaseFeatures|wirev2.InputReceipt)
+}
+func (c *PSMuxV2View) SubmitText(ctx context.Context, text string) (InputResult, error) {
+	c.mu.Lock()
+	op, e := c.reserveInputLocked(ctx, text)
+	c.mu.Unlock()
+	if e != nil {
+		return InputResult{State: InputNotSent}, e
+	}
+	_, e = c.wait(ctx, op)
+	c.mu.Lock()
+	result := op.inputResult
+	result.RequestID = op.id
+	result.Sequence = op.inputSeq
+	result.CreditReturned = op.inputCredited
+	if !op.inputFinal && op.started {
+		result.State = InputUncertain
+	}
+	c.mu.Unlock()
+	return result, e
+}
+func (c *PSMuxV2View) reserveInputLocked(ctx context.Context, text string) (*v2Operation, error) {
+	if c.closed {
+		return nil, c.firstErr
+	}
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	if !c.inputs.enabled {
+		return nil, wirev2.NewFailure("input", "unavailable", 0, 0, nil)
+	}
+	if !c.acked || c.pendingView != nil {
+		return nil, wirev2.NewFailure("input", "view-credit", 0, 0, nil)
+	}
+	if c.inputs.count >= v2InputOrdinary {
+		return nil, wirev2.NewFailure("input", "capacity", 0, 0, nil)
+	}
+	if c.requestID == ^uint64(0) {
+		return nil, wirev2.NewFailure("input", "sequence-exhausted", 0, 0, nil)
+	}
+	id := c.requestID + 1
+	body, e := wirev2.NewTextInput(id, c.scope.Binding, text, c.budget)
+	if e != nil {
+		return nil, e
+	}
+	if body.Capacity() > v2InputBytes-c.inputs.bytes {
+		body.Release()
+		return nil, wirev2.NewFailure("input", "capacity", 0, 0, nil)
+	}
+	slot := -1
+	for i := v2OwnerSlots; i < v2OwnerSlots+v2InputOrdinary; i++ {
+		if c.ops[i] == nil {
+			slot = i
+			break
+		}
+	}
+	if slot < 0 {
+		body.Release()
+		return nil, wirev2.NewFailure("input", "capacity", 0, 0, nil)
+	}
+	now := time.Now()
+	op := &v2Operation{kind: v2Input, id: id, slot: slot, ctx: ctx, input: body, done: make(chan struct{}), deadline: now.Add(3 * time.Second), inputUntil: now.Add(3 * time.Second), phase: "input-queue"}
+	c.inputs.count++
+	c.inputs.bytes += body.Capacity()
+	c.requestID = id
+	c.ops[slot] = op
+	c.outgoing <- op
+	c.notify()
+	return op, nil
+}
+func (c *PSMuxV2View) startInputLocked(op *v2Operation) error {
+	if c.inputs.issued == ^uint64(0) {
+		return wirev2.NewFailure("input", "sequence-exhausted", 0, 0, nil)
+	}
+	seq := c.inputs.issued + 1
+	if e := op.input.AssignSequence(seq); e != nil {
+		return e
+	}
+	op.inputSeq = seq
+	c.inputs.issued = seq
+	op.payload = op.input.Bytes()
+	return nil
+}
+func (c *PSMuxV2View) releaseInputLocked(op *v2Operation) {
+	if op.input == nil {
+		return
+	}
+	c.inputs.count--
+	c.inputs.bytes -= op.input.Capacity()
+	op.input.Release()
+	op.input = nil
+}
+func (c *PSMuxV2View) inputReceiptLocked(r wirev2.InputReply) error {
+	op := c.opLocked(r.RequestID)
+	if !c.inputs.enabled || r.Binding != c.scope.Binding || op == nil || op.kind != v2Input || !op.started || op.inputSeq != r.Sequence || op.inputFinal {
+		return wirev2.NewFailure("input", "receipt-order", 0, 0, nil)
+	}
+	switch r.Kind {
+	case "received":
+		if op.inputReceived {
+			return wirev2.NewFailure("input", "receipt-order", 0, 0, nil)
+		}
+		op.inputReceived = true
+	case "input_written":
+		if !op.inputReceived {
+			return wirev2.NewFailure("input", "receipt-order", 0, 0, nil)
+		}
+		op.inputFinal = true
+		op.inputResult = InputResult{State: InputWritten, QueuedItems: r.QueuedItems}
+	case "input_rejected":
+		if op.inputReceived {
+			return wirev2.NewFailure("input", "receipt-order", 0, 0, nil)
+		}
+		op.inputFinal = true
+		op.inputResult = InputResult{State: InputRejected, Reason: r.Reason}
+	}
+	if op.inputFinal {
+		op.phase = "input-credit"
+		op.deadline = time.Now().Add(5 * time.Second)
+	}
+	c.controlEvidenceLocked(time.Now())
+	c.notify()
+	return nil
+}
+func (c *PSMuxV2View) inputCreditLocked(r wirev2.InputCredit) error {
+	fail := func() error { return wirev2.NewFailure("input", "credit-order", 0, 0, nil) }
+	if !c.inputs.enabled || r.Binding != c.scope.Binding || r.ThroughSequence < c.inputs.retired || r.ThroughSequence > c.inputs.issued {
+		return fail()
+	}
+	if r.ThroughSequence == c.inputs.retired {
+		if r.ReleasedBytes == c.inputs.retiredBytes {
+			return nil
+		}
+		return fail()
+	}
+	if r.ThroughSequence-c.inputs.retired > v2InputOwners {
+		return fail()
+	}
+	var ready [v2InputOwners]*v2Operation
+	count := 0
+	bytes := c.inputs.retiredBytes
+	for seq := c.inputs.retired + 1; seq <= r.ThroughSequence; seq++ {
+		var found *v2Operation
+		for _, op := range c.ops[v2OwnerSlots:] {
+			if op != nil && op.inputSeq == seq {
+				found = op
+				break
+			}
+		}
+		if found == nil || !found.started || !found.inputFinal || found.inputCredited || found.input == nil {
+			return fail()
+		}
+		n := uint64(len(found.input.Bytes()))
+		if n > ^uint64(0)-bytes {
+			return fail()
+		}
+		bytes += n
+		ready[count] = found
+		count++
+	}
+	if bytes != r.ReleasedBytes {
+		return fail()
+	}
+	c.inputs.retired = r.ThroughSequence
+	c.inputs.retiredBytes = bytes
+	for _, op := range ready[:count] {
+		op.inputCredited = true
+		c.finishLocked(op, nil, nil)
+	}
+	c.controlEvidenceLocked(time.Now())
+	c.notify()
+	return nil
+}

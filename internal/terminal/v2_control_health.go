@@ -98,7 +98,11 @@ func (c *PSMuxV2View) watchLoop() {
 					if op.finished {
 						reason = "finalize-timeout"
 					}
-					fatal = wirev2.NewFailure("control-write", reason, 0, 0, nil)
+					phase := "control-write"
+					if op.kind == v2Input {
+						phase = "input-write"
+					}
+					fatal = wirev2.NewFailure(phase, reason, 0, 0, nil)
 					break
 				}
 				if op.writeUntil.Before(next) {

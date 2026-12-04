@@ -42,10 +42,22 @@ func (c *PSMuxV2View) sendLoop() {
 				c.mu.Unlock()
 				continue
 			}
+			if op.kind == v2Input {
+				if e := c.startInputLocked(op); e != nil {
+					c.failStateLocked(e)
+					c.mu.Unlock()
+					c.fail(e)
+					return
+				}
+			}
 			op.started = true
 			op.phase = "control-write"
 			op.deadline = time.Time{}
 			op.writeUntil = time.Now().Add(5 * time.Second)
+			if op.kind == v2Input {
+				op.phase = "input-write"
+				op.writeUntil = op.inputUntil
+			}
 			c.mu.Unlock()
 			if !c.writeOperation(op) {
 				return
@@ -68,7 +80,11 @@ func (c *PSMuxV2View) writeOperation(op *v2Operation) bool {
 			c.fail(e)
 		}
 	}()
-	e := c.send(op.ctx, op.payload)
+	kind := wirev2.Control
+	if op.kind == v2Input {
+		kind = wirev2.Input
+	}
+	e := c.sendKind(op.ctx, kind, op.payload)
 	if e != nil {
 		c.fail(e)
 		return false
@@ -90,6 +106,11 @@ func (c *PSMuxV2View) writeOperation(op *v2Operation) bool {
 				c.acked = true
 			}
 			c.finishLocked(op, nil, nil)
+		} else if op.kind == v2Input {
+			if !op.inputFinal {
+				op.phase = "input-result"
+				op.deadline = op.inputUntil
+			}
 		} else if op.expected.Seq == 0 {
 			// The receiver can already have a result and partial view before
 			// Write returns. Never replace its logical view clock with 5s.

@@ -260,6 +260,14 @@ text String／native副本分别预付；正常text最多30项／248KiB，不借
 
 同一记录从header交接到body不得重新开始物理时钟；逻辑组装及supervisor沿原首字节的绝对截止点。等待排队、Main与native分别分型，期限撤权不意味着底层I/O已退出；native payload／fence及实际回执Write仍各持自己的owner。实际RED／GREEN、隔离Unix证据、构建和未完成项见[本轮记录](../testing/results/2026-12-04-terminal-native-input-dispatch.md)，不是Windows现场关闭证据。正常注册／默认Dial继续关闭。发送端信用仍须覆盖“最终结果早到、原Write尚未返回”的重叠，不能靠receiver本地计数宣告端到端credit；后续Go输入dispatcher须一起验证饱和与release保留。
 
+### 4.8 退休信用不能由提前到达的结果代替
+
+[后续text发送端](../TERMINAL_TRANSPORT_INPUT.md)用独立累计input_credit报告连续退休序号及实际线上字节；服务端最终结果原Write返回后才退休。结果按input_seq完成连续前缀，通知可以合并，不能把received、提前到达的written或TCP可读代作退休证据。Go对binding／已开始操作／最终结果／累计字节逐项验证；相同通知幂等但不刷新虚假进展。原本地Write、peer退休信用和本地调用方消费均完成才释放owner。
+
+Go输入owner32项与控制64项独立、共用固定96项FIFO；普通text30项／248KiB不能借release及control保留。序号在开始发送时分配，排队取消不留input_seq缺口；已开始后的取消／缺失结果不自动重放。typed输入编码与暂存沿原8MiB共享预算预付，尚未据此关闭全部A2／RSS门禁。已证实written／rejected与后续传输错误分开返回，不降级已有证据，也不伪称Agent接受。
+
+writer轮转必须把未发credit／可继续的队头结果纳入就绪；有限时间片不是睡眠授权。控制份额采用2条pong＋4条输入结果／credit＋至多2条原捕获／订阅结果，不改变单连接IO阻塞限制。实际5ms原控制Write返回延迟曾触发credit-timeout，补就绪后前进；完整shared fairness／30分钟负载及Windows仍另验。实际API／原生与合成证据范围见[本轮报告](../testing/results/2026-12-04-terminal-input-credit-client.md)。正常入口／完整能力继续关闭，统一key／paste／pointer／UI及release仍须完成。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

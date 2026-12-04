@@ -1,0 +1,23 @@
+{
+  "source_sha256": {
+    "src/pane.rs": "05d555f27ea1f685a0c879962f4efd23049cf0ae3b61ffd2841c5a0d1cc8ecec",
+    "src/input.rs": "72c56de2556fdb10d661665f8d8319e5cfccc1c2e9b20c18ed4a80f1105b2fc4",
+    "src/reply_flow.rs": "f4fab081bc2669f17fed61fc726e96525995b67bab587e533b5b40bb30b92580",
+    "src/reply_payload.rs": "ea139804ac4415bb9544751809d1becd9c106bd0d3176f040ef6db45cfe0ce4f",
+    "src/view_slot.rs": "151581b1aee592b89b8aa3e19bcd28142d6f5050fb50ab96131253561c7b9a58",
+    "src/reply_line.rs": "205de3de5bc234aea4daec181bed05d7362a4b559be0cdfdb900b02524d13a85",
+    "src/transport_memory.rs": "7b75e812d715dd23afc814a2aae6efc0b81fe7f63f89fdadc76cec3c25aff624",
+    "src/delivery_ledger.rs": "b41b305a8518dee45e089f727cbfbabd5be6be91b506af9a26abe3f4728f0ce9",
+    "src/wire_record.rs": "9208a28385ac5693337731cc876076915ad0e1ad658160cc02d58f23610cc14f",
+    "src/transport_identity.rs": "32f250c847e7e10fe7890529e86f7c06afe79c586855594e06cb3a9c06eac6c0",
+    "src/native_payload.rs": "d7b64611fac26d4f3ae4652155a5ea46bd421a5ff953cf22be80888d57ecc27f",
+    "src/input_observation.rs": "0937cc73e5aeddfac46360ad284fb096dccdb778338a5e68139ed5a41df70a38",
+    "src/transport_scope.rs": "bfd6e2d8af39a8c2633f0c44268571c6fd1d3ca4b053202e2adb3eb6ecae7798"
+  },
+  "fixture_sha256": "78ae9be24b6112c0fc6e43c6c84ec7d97da5c992fd7955e8214162aff5564670",
+  "pty_fixture_sha256": "9b6a4e24b4612b5e325325fae73dedf456ad4ba92f4482143e25ddbf0a08e0c7",
+  "epoch_fixture_sha256": "ada33c44f1bb479723f06c275e0c09bc5fbd01a668c33e0614301cddbf321a7b",
+  "payload_fixture_sha256": "8494d5dfe5b55e5a52e0db8c3766c0306cc209f22bd33e133f92040c7a2669ff",
+  "scope": "exact queue/remainder; controlled Write/injector plus owned Unix shell PTY; no Windows API; event source explicitly not exercised",
+  "raw_terminal_data": false
+}

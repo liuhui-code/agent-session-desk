@@ -261,3 +261,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第2.6节确认完整方案与当前差额：以1a58c3b为实现核对点，程序事件Go消费已属隔离候选，但完整输入、yank／host、整体预算／公平性、delta及Windows仍有门禁。checkpoint-only须先完成全部基础合同，生产切换要求完整Windows验收；仅精确unsupported可在协商前兼容回退，不以只读API、pong或流量下降宣告现场修复。本轮仅文档，见[复核](testing/results/2026-12-04-terminal-transport-design-review.md)。
 
 2026-12-04 ADR-0097第4.7节：[v2实际text输入](TERMINAL_TRANSPORT_INPUT.md)保留原目标、Main路由、整操作预付与native fence；InputStart不重启原物理／逻辑时钟，控制可插片但后继有序capture不越过输入。received、written和原Write退休分开，完整sender信用及统一输入／UI仍未闭合。实际Unix／模块RED/GREEN与Windows交叉构建分列，见[报告](testing/results/2026-12-04-terminal-native-input-dispatch.md)，正常入口及发布不变。
+
+2026-12-04 ADR-0097第4.8节：[独立退休信用](TERMINAL_TRANSPORT_INPUT.md)在最终结果原Write返回后才发布连续input_seq与累计实际线上字节。Go原Write／peer信用／调用消费分别完成，排队取消不花输入序号，written证据与后续错误分开；96项固定FIFO保留64 control＋32 Input边界。时间片后仍有结果／信用须继续调度。仅显式text候选，不启用生产，见[实际报告](testing/results/2026-12-04-terminal-input-credit-client.md)。

@@ -12,9 +12,9 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
-// PSMuxV2View is a read-only checkpoint/control dispatcher candidate. It grants no
-// native input/Agent readiness or local Run/deletion authority. Default Dial
-// does not call it; real base services must finish before runtime registration.
+// PSMuxV2View is a checkpoint/control candidate. OpenPSMuxV2View is read-only;
+// explicit OpenPSMuxV2Input selects the partial native input API. Neither grants
+// Agent readiness or local Run/deletion authority. Default Dial does not use v2.
 type PSMuxV2View struct {
 	mu                                         sync.Mutex
 	conn                                       net.Conn
@@ -27,7 +27,7 @@ type PSMuxV2View struct {
 	geometry                                   v2Geometry
 	acked, closed                              bool
 	firstErr                                   error
-	ops                                        [v2OwnerSlots]*v2Operation
+	ops                                        [v2OwnerSlots + v2InputOwners]*v2Operation
 	pendingView, pendingAck                    *v2Operation
 	outgoing                                   chan *v2Operation
 	done, wake, readDone, writeDone, watchDone chan struct{}
@@ -40,6 +40,7 @@ type PSMuxV2View struct {
 	retired                                    [2]v2ExpiredProbe
 	retiredNext                                uint8
 	events                                     v2Events
+	inputs                                     v2Inputs
 }
 type v2Geometry struct {
 	cols, rows      uint16
@@ -55,6 +56,9 @@ func v2GeometryOf(h wirev2.ViewHeader) v2Geometry {
 // decoder from bound through all checkpoints. offered must come from discovery;
 // passing bits does not prove the peer implements them. Only base is selected.
 func OpenPSMuxV2View(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered wirev2.Features) (*PSMuxV2View, *wirev2.DecodedView, error) {
+	return openPSMuxV2(ctx, conn, opts, offered, wirev2.BaseFeatures)
+}
+func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered, selected wirev2.Features) (*PSMuxV2View, *wirev2.DecodedView, error) {
 	if conn == nil {
 		return nil, nil, errors.New("invalid persistent terminal connection")
 	}
@@ -63,12 +67,13 @@ func OpenPSMuxV2View(ctx context.Context, conn net.Conn, opts PSMuxOptions, offe
 	if !validPSMuxOptions(opts) || len(opts.Key)+6 > 512 {
 		return refuse(errors.New("invalid persistent terminal options"))
 	}
-	request := wirev2.BindRequest{RequestID: 1, Features: wirev2.BaseFeatures, Session: opts.Session, PaneID: uint64(opts.Pane), Cols: uint16(opts.Width), Rows: uint16(opts.Height)}
+	request := wirev2.BindRequest{RequestID: 1, Features: selected, Session: opts.Session, PaneID: uint64(opts.Pane), Cols: uint16(opts.Width), Rows: uint16(opts.Height)}
 	b, e := wirev2.NewBinding(request, offered)
 	if e != nil {
 		return refuse(e)
 	}
 	c.binding = b
+	c.inputs.enabled = selected&wirev2.InputReceipt != 0
 	if e := ctx.Err(); e != nil {
 		return refuse(e)
 	}
@@ -132,10 +137,13 @@ func OpenPSMuxV2View(ctx context.Context, conn net.Conn, opts PSMuxOptions, offe
 	return c, v, nil
 }
 func (c *PSMuxV2View) send(ctx context.Context, data []byte) error {
+	return c.sendKind(ctx, wirev2.Control, data)
+}
+func (c *PSMuxV2View) sendKind(ctx context.Context, kind wirev2.Kind, data []byte) error {
 	if c.messageID == ^uint64(0) {
 		return wirev2.NewFailure("session", "sequence-exhausted", 0, 0, nil)
 	}
-	parts, e := wirev2.NewFragments(wirev2.Message{Kind: wirev2.Control, ID: c.messageID, Data: data})
+	parts, e := wirev2.NewFragments(wirev2.Message{Kind: kind, ID: c.messageID, Data: data})
 	if e != nil {
 		return e
 	}
@@ -151,7 +159,11 @@ func (c *PSMuxV2View) send(ctx context.Context, data []byte) error {
 			recordEnd = end
 		}
 		if e := wirev2.WriteRecord(&v2Writer{c.conn, recordEnd}, part); e != nil {
-			return v2Failure(ctx, "control-write", e)
+			phase := "control-write"
+			if kind == wirev2.Input {
+				phase = "input-write"
+			}
+			return v2Failure(ctx, phase, e)
 		}
 	}
 }

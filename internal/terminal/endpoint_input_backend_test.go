@@ -39,17 +39,25 @@ func TestEndpointInputTextWaitsForNativeFenceAndKeepsOriginalShell(t *testing.T)
 			t.Fatal("input record write", e)
 		}
 	}
-	for _, stage := range []string{"received", "input_written"} {
+	for _, stage := range []string{"received", "input_written", "input_credit"} {
 		m, e := d.Next(r)
 		if e != nil {
-			t.Fatal("native receipt missing", e)
+			t.Fatal("native receipt missing", stage, e)
 		}
 		var got struct {
-			Type    string `json:"type"`
-			Binding string `json:"binding"`
-			Request uint64 `json:"request_id"`
-			Seq     uint64 `json:"input_seq"`
-			Items   uint64 `json:"queued_items"`
+			Type     string `json:"type"`
+			Binding  string `json:"binding"`
+			Request  uint64 `json:"request_id"`
+			Seq      uint64 `json:"input_seq"`
+			Items    uint64 `json:"queued_items"`
+			Through  uint64 `json:"through_input_seq"`
+			Released uint64 `json:"released_bytes"`
+		}
+		if stage == "input_credit" {
+			if m.Kind != wirev2.Control || json.Unmarshal(m.Data, &got) != nil || got.Type != stage || got.Binding != binding || got.Through != 1 || got.Released != uint64(len(payload)) {
+				t.Fatal("retired native input credit missing or mismatched")
+			}
+			continue
 		}
 		if m.Kind != wirev2.Control || json.Unmarshal(m.Data, &got) != nil || got.Type != stage || got.Binding != binding || got.Request != 3 || got.Seq != 1 || stage == "input_written" && got.Items != 1 {
 			t.Fatal("native input stage or identity changed", string(m.Data))
@@ -105,8 +113,8 @@ func TestEndpointInputFragmentsPermitControlWithoutReorderingCapture(t *testing.
 	if e = wirev2.WriteRecord(c, last); e != nil {
 		t.Fatal(e)
 	}
-	received, written, captured, view := false, false, false, false
-	for !(received && written && captured && view) {
+	received, written, captured, view, credited := false, false, false, false, false
+	for !(received && written && captured && view && credited) {
 		m, e = d.Next(r)
 		if e != nil {
 			t.Fatal("input/capture after fragment barrier failed", e)
@@ -138,6 +146,12 @@ func TestEndpointInputFragmentsPermitControlWithoutReorderingCapture(t *testing.
 				t.Fatal("result overtook admission")
 			}
 			written = true
+		case "input_credit":
+			credit, e := wirev2.DecodeInputCredit(m.Data)
+			if e != nil || credit.ThroughSequence != 1 || credit.ReleasedBytes != uint64(len(payload)) {
+				t.Fatal("fragment input credit mismatch", e)
+			}
+			credited = true
 		case "checkpoint_result":
 			if got.ID != 5 {
 				t.Fatal("capture lost sequence")
@@ -198,6 +212,14 @@ func TestEndpointInputDuplicateNeverReplaysAndModeRefusalDoesNotDisconnect(t *te
 				if !strings.Contains(string(m.Data), `"type":"`+[]string{"received", "input_written"}[i]+`"`) {
 					t.Fatal("native input stage lost", string(m.Data))
 				}
+			}
+			message, e := d.Next(r)
+			if e != nil {
+				t.Fatal("post-result credit missing", e)
+			}
+			credit, e := wirev2.DecodeInputCredit(message.Data)
+			if e != nil || credit.ThroughSequence != 1 {
+				t.Fatal("result did not retire input", e)
 			}
 			if mode == "duplicate" {
 				sendRawInput(t, c, 4, 1, binding, command)

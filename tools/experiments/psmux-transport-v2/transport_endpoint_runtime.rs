@@ -189,7 +189,7 @@ fn write_loop(
         }
         // Control work is bounded, then at least one view fragment gets a turn.
         let round = Instant::now();
-        for _ in 0..8 {
+        for _ in 0..2 {
             let (pong, view_until) = {
                 let mut state = shared.state.lock().unwrap();
                 if state.closed {
@@ -329,6 +329,7 @@ fn write_loop(
         {
             let state = shared.state.lock().unwrap();
             if state.has_controls()
+                || state.inputs.has_work()
                 || event.is_some()
                 || state.events_confirmed && state.events.has_queued()
             {

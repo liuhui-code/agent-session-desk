@@ -15,8 +15,8 @@ import (
 func TestV2SaturatedOrdinaryOwnersLeaveFourProgressClasses(t *testing.T) {
 	c := &PSMuxV2View{scope: wirev2.ViewScope{Binding: [16]byte{1}}, epoch: 1, seq: 1, requestID: 60, outgoing: make(chan *v2Operation, 64), lastControl: time.Now().Add(-11 * time.Second)}
 	// Completed ordinary results still owned by their callers cannot be dropped.
-	// Full input/schema dispatch is not available yet: this tests the actual
-	// owner admission seam, not a claim of end-to-end 60-input saturation.
+	// This exercises control-owner admission, not complete native saturation;
+	// Input owners are an independent cohort and must remain unused here.
 	for i := 0; i < 60; i++ {
 		c.ops[i] = &v2Operation{slot: i, id: uint64(i + 1), kind: v2Checkpoint, started: true, written: true, writeEnded: true, dequeued: true, finished: true}
 	}
@@ -43,9 +43,14 @@ func TestV2SaturatedOrdinaryOwnersLeaveFourProgressClasses(t *testing.T) {
 			t.Fatal("reserved work reordered request IDs")
 		}
 	}
-	for i, op := range c.ops {
+	for i, op := range c.ops[:v2OwnerSlots] {
 		if op == nil || op.slot != i {
 			t.Fatal("owner disappeared before consumption and completed Write")
+		}
+	}
+	for _, op := range c.ops[v2OwnerSlots:] {
+		if op != nil {
+			t.Fatal("control progress borrowed input owner capacity")
 		}
 	}
 }

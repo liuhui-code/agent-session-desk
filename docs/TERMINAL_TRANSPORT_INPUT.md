@@ -1,6 +1,6 @@
 # 终端传输 v2 输入：首条实际投递候选
 
-权威为[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)，公共信封沿[传输合同](TERMINAL_TRANSPORT.md)。本文固定首条 `text` 实际输入链，不缩减 ADR 的完整键盘／粘贴／鼠标目标。**生产入口、默认 Go Dial 和能力广播仍关闭；现有 Go 显式查看 API 仍只选择 base。** 隔离注册服务可选择 `input-receipt-v1` 验证原 Main／pane-writer，不能据此发布完整能力。
+权威为[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)，公共信封沿[传输合同](TERMINAL_TRANSPORT.md)。本文固定首条 `text` 实际输入链，不缩减 ADR 的完整键盘／粘贴／鼠标目标。**生产入口、默认 Go Dial 和能力广播仍关闭；Go显式查看API仍只选择base；新增显式 `OpenPSMuxV2Input`／`SubmitText`候选选择输入feature。** 隔离注册服务可选择 `input-receipt-v1` 验证原 Main／pane-writer，不能据此发布完整能力。
 
 ## 输入信封与准入
 
@@ -42,9 +42,25 @@ Control回执均带原binding、request_id及input_seq：
 
 当前回执含queued_items（非written时为0）及reason（成功阶段为空）。输入owner须在最终拒绝／写入结果的原socket Write真正返回后才退休；received不退额度。native失败、无法证明的完成、同步handler错误或等待超时终止原binding并保留不确定结果，不允许后续输入从pong恢复权限。统一failed记录按既有脱敏格式报告阶段；调用方仍须保留原pending操作身份，不从缺失回执推导“没有发送”。
 
-## 发送端信用仍须闭合的边界
+## 累计信用与Go发送端
 
-当前实现的是receiver的固定owner／字节计数及原Write后退休，尚无正式Go输入sender或独立的peer信用归还通知。不能仅因客户端先读到最终结果，就假定服务端原Write已经返回；在30项饱和时提前复用一项会与旧owner重叠。阶段B必须接通可证明退休之后发布的有界累计credit（或同等、经实际探针证明的合同），同时验证发送端与接收端容量、原Write延迟返回、release预留及最终项可达，再启用完整输入能力。这里没有把receiver计数或单项／两项夹具当作端到端credit已完成。
+服务端仅在最终结果的原 `Output.control` 调用返回后退休该Input owner；按input_seq连续前缀释放编码额度，先有结果再有信用。独立控制通知为：
+
+```json
+{"schema":1,"type":"input_credit","binding":"01010101010101010101010101010101","through_input_seq":1,"released_bytes":163}
+```
+
+released_bytes是本binding从序号1到through_input_seq已经退休的完整逻辑Input JSON累计实际字节，不含物理头，不是容量估计。计算溢出终止binding；不回绕。信用只在退休后才可发送，信用通知本身的早到不会让未退休Input获得权限。同一通知可累计／合并；连续结果不越过尚未完成的早先Input。
+
+唯一writer每轮至多2条pong、4条input结果／credit，另最多2条原capture／subscription结果，保留原事件／view片段轮转及2ms让步预算。待发送credit和可继续的队头结果必须进入工作就绪判定，不能因本轮达到时间片就睡到下一次外部事件。IO不可抢占限制与绝对期限保持。
+
+Go选择输入feature后，用32个独立Input owner配合原64个控制owner；共用一个96项有界FIFO、原reader／writer／supervisor，没有每项任务。普通text最多30项／248KiB预留编码容量，其余2项／8KiB仍只留待后续release/cancel。60个普通control及4个进展保留槽不被text占用。
+
+`SubmitText`先验证／预付编码owner（含保守的转换暂存）到原view/event同一个8MiB预算，再入队。序号到唯一writer开始发送时才分配，未开始就取消不消耗序号；request ID允许间隙。Go不自动重试、不跨binding重放。收到精确累计credit前不完成输入等待；本地原Write未退出、调用方未消费时也不释放owner。累计credit须同scope、对应已开始且已收到最终结果的连续操作，并且字节和完全一致。相同累计值幂等且不伪造新control证据；旧值、未来值或错字节拒绝。
+
+`InputResult`区分not-sent／written／rejected／uncertain，并报告request／input序号、queued_items、reason与CreditReturned。已验证written／rejected证据在后续取消或传输错误时保留；error不授权重试，received也不能当written。输入操作3s与原Write监督独立；最终结果后另有5s信用等待，不能把缺信用说成Agent未接收。只读factory不会因新增方法获得输入权限。
+
+这些是text候选的实际合同。队列／UI metadata等全部A2计费与资源计量、真实native共同饱和、release整个手势预付和完整公平性尚须验收；局部准入模型不替代它们。未发布的旧隔离候选可能只有结果没有credit，不与新输入API混用；不得超时后自动降级重放。已发布legacy／compact路径不改变。
 
 ## 取消、兼容与尚未完成
 
@@ -52,4 +68,4 @@ Control回执均带原binding、request_id及input_seq：
 
 普通legacy／compact路径不改线格式；未选择输入feature的v2连接在Input header拒绝。正常入口仍不注册v2，旧runtime更新／回退合同不变。新增预付字段在原writer中有固定metadata成本，完整资源计量仍需覆盖它，不把保留池归零称为整个进程归零。
 
-剩余完整目标包括Go typed输入dispatcher、统一KeyEvent及真实模式编码、paste和相关Win32路径、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。
+剩余完整目标包括Go输入与UI整合、统一KeyEvent及真实模式编码、paste和相关Win32路径、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。

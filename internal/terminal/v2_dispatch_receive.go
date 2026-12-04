@@ -48,6 +48,8 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	pong, pe := wirev2.DecodePong(data)
 	result, re := wirev2.DecodeCheckpointResult(data)
 	subscription, se := wirev2.DecodeEventSubscription(data)
+	inputReceipt, ire := wirev2.DecodeInputReceipt(data)
+	inputCredit, ice := wirev2.DecodeInputCredit(data)
 	c.mu.Lock()
 	defer func() {
 		if failure != nil {
@@ -96,6 +98,12 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 		c.notifyEventsLocked()
 		c.notify()
 		return nil
+	}
+	if ire == nil {
+		return c.inputReceiptLocked(inputReceipt)
+	}
+	if ice == nil {
+		return c.inputCreditLocked(inputCredit)
 	}
 	return wirev2.NewFailure("control", "unexpected-message", 0, 0, nil)
 }
