@@ -268,6 +268,14 @@ Go输入owner32项与控制64项独立、共用固定96项FIFO；普通text30项
 
 writer轮转必须把未发credit／可继续的队头结果纳入就绪；有限时间片不是睡眠授权。控制份额采用2条pong＋4条输入结果／credit＋至多2条原捕获／订阅结果，不改变单连接IO阻塞限制。实际5ms原控制Write返回延迟曾触发credit-timeout，补就绪后前进；完整shared fairness／30分钟负载及Windows仍另验。实际API／原生与合成证据范围见[本轮报告](../testing/results/2026-12-04-terminal-input-credit-client.md)。正常入口／完整能力继续关闭，统一key／paste／pointer／UI及release仍须完成。
 
+### 4.9 统一按键复用语义策略与原模式权威
+
+后续v2按键选择复用ADR-0088的PlanKey，不在新dispatcher复制键位表、在Go缓存终端模式或逐个添加Ctrl／Enter特判。policy生成文字则沿text，生成名称则以keys／key携带一个有限canonical token，调用原Main的Keys／Key处理器。SingleKey差异属于固定后端适配，不代表新增键盘协议；名称经过两端严格准入，不能嵌入CLI或多个按键。
+
+输入FIFO、原目标重验、完整预付、原pane-writer fence、退休信用与written／uncertain分型共用第4.7／4.8节。不重发关联Text，不把release伪造成press，也不以宿主逻辑符号猜物理Win32记录。可忽略事件不消耗操作身份；不可表达类别沿原明确拒绝／PossibleLoss。copy等未接入路径保持拒绝，不借新按键入口消费或退出复制UI。
+
+实际隔离Unix PTY已对照普通／应用光标模式及27类输入；固定上游／许可继续沿第11节与ADR-0088，不引入新依赖或上游实现。本轮不是Windows现场通过：直接控制台API可能绕过原队列，缺少原生完成凭据时仍是uncertain，不能伪称written或补发另一通道。paste／Win32完成、UI与host整合、release、全池／共同饱和、delta及阶段D仍待完成。证据及兼容矩阵见[按键实施记录](../testing/results/2026-12-04-terminal-key-dispatch.md)，生产入口继续关闭。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

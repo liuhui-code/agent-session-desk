@@ -1,6 +1,6 @@
-# 终端传输 v2 输入：首条实际投递候选
+# 终端传输 v2 输入：文本与通用按键候选
 
-权威为[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)，公共信封沿[传输合同](TERMINAL_TRANSPORT.md)。本文固定首条 `text` 实际输入链，不缩减 ADR 的完整键盘／粘贴／鼠标目标。**生产入口、默认 Go Dial 和能力广播仍关闭；Go显式查看API仍只选择base；新增显式 `OpenPSMuxV2Input`／`SubmitText`候选选择输入feature。** 隔离注册服务可选择 `input-receipt-v1` 验证原 Main／pane-writer，不能据此发布完整能力。
+权威为[ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)，公共信封沿[传输合同](TERMINAL_TRANSPORT.md)。本文固定 `text` 与通用按键实际输入链，不缩减 ADR 的完整键盘／粘贴／鼠标目标。**生产入口、默认 Go Dial 和能力广播仍关闭；Go显式查看API仍只选择base；显式 `OpenPSMuxV2Input`／`SubmitText`／`SubmitKey`候选选择输入feature。** 隔离注册服务可选择 `input-receipt-v1` 验证原 Main／pane-writer，不能据此发布完整能力。
 
 ## 输入信封与准入
 
@@ -16,7 +16,25 @@
 - 必须已协商输入回执且首屏已ACK。真实 Session／pane／backend／writer epoch 与原binding在 Main 执行前再次校验；当前候选尚不代替UI的Run／删除代次守卫。
 - 固定32个未完成owner，编码合计256KiB；普通text最多30项、248KiB。其余2项／8KiB留给已接管手势的release/cancel；该路径尚未实现，普通text不能借用。超额发送违反接收credit并失败该binding，不增加补发队列。
 
-当前接受的执行分支是原pane处于Passthrough、允许输入且未结束；复制／其他后端交互模式、floating focus或sync-input明确拒绝，不偷偷消费复制动作、改投浮窗或广播。后续统一key/paste/copy/pointer分支沿ADR-0088接入，完成各自真实模式及写入证据后才扩展支持范围。
+当前接受的执行分支是原pane处于Passthrough、允许输入且未结束；复制／其他后端交互模式、floating focus或sync-input明确拒绝，不偷偷消费复制动作、改投浮窗或广播。后续paste/copy/pointer及Win32完成分支沿ADR-0088接入，完成各自真实模式及写入证据后才扩展支持范围。
+
+## 通用按键与能力边界
+
+`SubmitKey`复用[ADR-0088](adr/0088-semantic-keyboard-policy-per-endpoint.md)的`PlanKey`／`PSMuxInputPolicy`，不维护第二张快捷键映射表，不改变应用绑定、焦点或宿主输入适配。先规范化宿主实际事件，再选择以下一个原后端操作；只投递一次，使用与text完全相同的FIFO、期限、native fence及累计信用。原始宿主逻辑信息只供既有policy使用，不声称payload包含Win32物理键记录或新增了扩展键盘协商。
+
+| policy结果 | operation／payload | 后端权威与限制 |
+| --- | --- | --- |
+| 普通／Unicode／IME提交文字 | text／原UTF8 | 原Text路由；不重新解释为快捷键 |
+| 名称键、Ctrl／Alt／Shift及可表达组合、F1..F12 | keys／canonical名称 | 原单token `Keys(...,false)`；方向键等由live pane模式编码，前端不从旧Screen预编码VT |
+| policy明确要求single handler | key／canonical名称 | 原Key路由；保留Ctrl+Shift字母、Ctrl+Space、Alt+Escape等既有适配差异，不新设特判 |
+| release／单独modifier | 不发送 | 返回not-sent、nil；无request／input序号，无伪造keyup |
+| policy不支持的键／修饰／事件 | 不发送 | 原ErrUnsupportedKey；不降级猜文字 |
+
+两种名称操作共用原Input信封，payload仍为规范base64；解码只允许1..64 B的有限ASCII token。C-／M-／S-只按顺序各出现至多一次，基础名为既有可表达字符或Space／Enter／BSpace／Tab／BTab／Escape／方向／导航／F1..F12。拒绝空格分词、换行命令、多余／倒序prefix和无效UTF8。Go与Rust各自准入；不经CLI字符串重新解析，keys只创建一个已计费token容器。
+
+普通Tab保留HT，Shift+Tab保留e693066的BTab／ESC[Z；Enter关联CR／LF／CRLF沿原policy归一为单次Enter，不把关联Text再次发送。repeat仅表示宿主已经交付的一次重复事件，不在本层计时合成。keypad等不可表达信息沿原PossibleLoss标示；F13+、独立keyup、Kitty／CSI-u／原始Win32及宿主已截获的快捷键未因此获得支持。
+
+Ctrl+V键事件是原C-v操作，与Windows Terminal接管后交付的PasteMsg分开；这里没有读取剪贴板或将其当作Paste。paste／bracketed-paste整操作预付、原生Windows API直达分支的完成凭据仍待下一步。不能把无queued evidence当written，也不能在未知API结果后补发ETX／Win32记录。普通／应用光标模式下的实际Unix PTY字节对照，不代替Windows ConPTY、Agent或实体IME证据。详见[按键实施报告](testing/results/2026-12-04-terminal-key-dispatch.md)。
 
 ## 分片期间的顺序与时钟
 
@@ -30,7 +48,7 @@
 
 Main在原有mode-aware文本路由前，预留一次完整native写所需的容量：`max(text_bytes,128)`（原Windows named-key／lone-ESC转换的空间），单块≤64KiB。该预付owner直接移交原queued payload，不重复收费；没有预付owner的第二次写被拒绝，不默默降级为另一次分配／投递。输入String和native副本同时存在时各自计费。
 
-沿原 `input_operation::Text` 和同步错误观察调用，不另建writer、直接中断旁路或每输入任务。原pane-writer按FIFO处理payload及完成fence；Main通过单个结果通道交接Ticket，不等native I/O。完成凭据用固定通知唤醒既有连接writer／supervisor，不为每项创建等待线程。
+沿原 `input_operation::Text/Key/Keys` 和同步错误观察调用，不另建writer、直接中断旁路或每输入任务。原pane-writer按FIFO处理payload及完成fence；Main通过单个结果通道交接Ticket，不等native I/O。完成凭据用固定通知唤醒既有连接writer／supervisor，不为每项创建等待线程。两种名称操作同样先取得max(payload_bytes,128)原生容量；原处理器若没有产生可证实队列写入，仍不能宣告written。
 
 Control回执均带原binding、request_id及input_seq：
 
@@ -68,4 +86,4 @@ Go选择输入feature后，用32个独立Input owner配合原64个控制owner；
 
 普通legacy／compact路径不改线格式；未选择输入feature的v2连接在Input header拒绝。正常入口仍不注册v2，旧runtime更新／回退合同不变。新增预付字段在原writer中有固定metadata成本，完整资源计量仍需覆盖它，不把保留池归零称为整个进程归零。
 
-剩余完整目标包括Go输入与UI整合、统一KeyEvent及真实模式编码、paste和相关Win32路径、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。
+剩余完整目标包括Go输入与UI整合、相关Win32直达完成凭据、paste、copy／pointer／release预留、UI身份与取消／排空、yank／host事件、公平饱和、A2全池、自动视图推送、行delta、整包及Windows原生门禁。当前通用按键沿已支持的原生模式执行，不宣称全部宿主类别或扩展协议已经实现。代码层或Unix PTY成功不证明用户Windows纯闲置／宿主冻结已经修复；不发布能力，不部署用户安装。

@@ -1,0 +1,6 @@
+--- FAIL: TestV2GoKeysReachOriginalForegroundReaderInLiveCursorModes (0.74s)
+    --- FAIL: TestV2GoKeysReachOriginalForegroundReaderInLiveCursorModes/application-false (0.74s)
+        v2_key_backend_test.go:72: native public key case failed tab {3 3 1 0  false} terminal v2 peer: refused (declared=0 read=0)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.286s
+FAIL

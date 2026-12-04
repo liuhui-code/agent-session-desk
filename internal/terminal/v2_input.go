@@ -35,14 +35,17 @@ type v2Inputs struct {
 	enabled                       bool
 }
 
-// OpenPSMuxV2Input is an explicit candidate with text/native receipts. It is
+// OpenPSMuxV2Input is an explicit candidate with text/key native receipts. It is
 // not default Dial, a complete keyboard implementation or local Run authority.
 func OpenPSMuxV2Input(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered wirev2.Features) (*PSMuxV2View, *wirev2.DecodedView, error) {
 	return openPSMuxV2(ctx, conn, opts, offered, wirev2.BaseFeatures|wirev2.InputReceipt)
 }
 func (c *PSMuxV2View) SubmitText(ctx context.Context, text string) (InputResult, error) {
+	return c.submitInput(ctx, "text", text)
+}
+func (c *PSMuxV2View) submitInput(ctx context.Context, operation, text string) (InputResult, error) {
 	c.mu.Lock()
-	op, e := c.reserveInputLocked(ctx, text)
+	op, e := c.reserveInputKindLocked(ctx, operation, text)
 	c.mu.Unlock()
 	if e != nil {
 		return InputResult{State: InputNotSent}, e
@@ -60,6 +63,9 @@ func (c *PSMuxV2View) SubmitText(ctx context.Context, text string) (InputResult,
 	return result, e
 }
 func (c *PSMuxV2View) reserveInputLocked(ctx context.Context, text string) (*v2Operation, error) {
+	return c.reserveInputKindLocked(ctx, "text", text)
+}
+func (c *PSMuxV2View) reserveInputKindLocked(ctx context.Context, operation, text string) (*v2Operation, error) {
 	if c.closed {
 		return nil, c.firstErr
 	}
@@ -79,7 +85,16 @@ func (c *PSMuxV2View) reserveInputLocked(ctx context.Context, text string) (*v2O
 		return nil, wirev2.NewFailure("input", "sequence-exhausted", 0, 0, nil)
 	}
 	id := c.requestID + 1
-	body, e := wirev2.NewTextInput(id, c.scope.Binding, text, c.budget)
+	var body *wirev2.OutgoingInput
+	var e error
+	switch operation {
+	case "text":
+		body, e = wirev2.NewTextInput(id, c.scope.Binding, text, c.budget)
+	case "key", "keys":
+		body, e = wirev2.NewKeyInput(id, c.scope.Binding, text, operation == "key", c.budget)
+	default:
+		return nil, wirev2.NewFailure("input", "operation", 0, 0, nil)
+	}
 	if e != nil {
 		return nil, e
 	}

@@ -293,3 +293,5 @@ python3 -B tools/experiments/psmux-transport-v2/check_input.py \
 checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部registry name/version/checksum；实际schema／assembly／ledger／payload用合成reader，不模拟AUTH或PTY。`check_native_delivery.py`继续抽取原队列／remainder，事件来源显式不执行（意外访问失败），不是完整runtime模拟；Go原生服务用例另沿真实AUTH／Main／VT。`check_endpoint_deadlines.py`的10s首片交接回归使用真实Socket/loopback，RPC/input布局占位不作生产尺寸或输入执行证据。
 
 后续[Go文本发送／退休信用](../../../docs/testing/results/2026-12-04-terminal-input-credit-client.md)新增显式OpenPSMuxV2Input／SubmitText候选；只读factory仍不授权输入。新实验协议要求独立input_credit，不能与只有结果、没有退休通知的旧隔离构建混用；超时不降级重放。Source／normal入口与完整键盘、UI、release、A2、delta、Windows门禁保持。控制Write5ms延迟的实际服务与Go net.Pipe所有权／30项满载分别复测，不以小规模验证当长时性能或Windows接受。
+
+[通用按键后续](../../../docs/testing/results/2026-12-04-terminal-key-dispatch.md)复用PlanKey，通过key／keys单token接原Main与live pane模式；共享text的有界sender／fence／信用。普通／应用光标两组公开raw reader字节对照与合成peer分列；不读取剪贴板、不合成物理Win32记录。Windows直达完成凭据、paste／UI、全池／delta及阶段D仍未完成，正常入口保持关闭。

@@ -263,3 +263,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第4.7节：[v2实际text输入](TERMINAL_TRANSPORT_INPUT.md)保留原目标、Main路由、整操作预付与native fence；InputStart不重启原物理／逻辑时钟，控制可插片但后继有序capture不越过输入。received、written和原Write退休分开，完整sender信用及统一输入／UI仍未闭合。实际Unix／模块RED/GREEN与Windows交叉构建分列，见[报告](testing/results/2026-12-04-terminal-native-input-dispatch.md)，正常入口及发布不变。
 
 2026-12-04 ADR-0097第4.8节：[独立退休信用](TERMINAL_TRANSPORT_INPUT.md)在最终结果原Write返回后才发布连续input_seq与累计实际线上字节。Go原Write／peer信用／调用消费分别完成，排队取消不花输入序号，written证据与后续错误分开；96项固定FIFO保留64 control＋32 Input边界。时间片后仍有结果／信用须继续调度。仅显式text候选，不启用生产，见[实际报告](testing/results/2026-12-04-terminal-input-credit-client.md)。
+
+2026-12-04 ADR-0097第4.9节：[通用按键](TERMINAL_TRANSPORT_INPUT.md)复用ADR-0088语义policy，名称按键按原single／plural handler在后端live模式编码；不重发关联文字、不伪造keyup／Win32记录。与text共享原目标、FIFO、预算、native fence及信用；API直达缺证仍uncertain，不补发其他通道。实际Unix及合成范围沿[报告](testing/results/2026-12-04-terminal-key-dispatch.md)，完整paste／UI／host、全池／delta与Windows门禁继续开放，默认入口不变。

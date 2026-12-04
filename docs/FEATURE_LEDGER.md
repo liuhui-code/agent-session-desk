@@ -814,3 +814,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：ADR-0097[原生输入dispatcher候选](testing/results/2026-12-04-terminal-native-input-dispatch.md)把显式隔离服务text接到原Main／pane-writer fence，预付／重复／模式拒绝／native等待及分片时钟回归分别验证；完整Go sender credit、统一key／paste／pointer／release、UI／host／delta和Windows仍未完成。默认Dial／正常注册关闭，不提升339目录或Windows现场状态。
 
 2026-12-04 FL-007/015/018：ADR-0097[Go文本发送与退休信用](testing/results/2026-12-04-terminal-input-credit-client.md)连接真实AUTH／原Main／native fence和精确累计credit，原Write／取消／本地预算／只读边界分别回归；慢返回信用调度RED/GREEN、合成30输入满载与原生reader7字节范围分开。完整key／paste／release／UI／host／A2／delta及Windows仍开放，不提升339目录执行或默认v2／发布状态。
+
+2026-12-04 FL-002/007/015/018：[通用按键候选](testing/results/2026-12-04-terminal-key-dispatch.md)连接既有PlanKey与原pane live模式，27类公开逻辑输入在普通／应用光标两组真实Unix PTY对照，Input identity／native fence／credit及只读／copy拒绝分列。Windows控制台API完成、paste／UI／host、整体资源／共同饱和、delta与完整阶段D未完成；不启用正常v2、不提升339目录或现场修复状态。

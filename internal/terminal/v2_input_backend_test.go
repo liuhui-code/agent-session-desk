@@ -126,6 +126,10 @@ func TestV2GoInputExplicitModeRefusalIsNotConnectionFailure(t *testing.T) {
 	if e != nil || result.State != terminal.InputRejected || result.Reason != "mode-refused" || !result.CreditReturned || c.ControlHealth().State != "ready" {
 		t.Fatal("ordinary mode refusal failed transport", result, e)
 	}
+	result, e = c.SubmitKey(ctx, terminal.KeyEvent{Identity: terminal.IdentityEnter})
+	if e != nil || result.State != terminal.InputRejected || result.Reason != "mode-refused" || result.Sequence != 2 || !result.CreditReturned {
+		t.Fatal("copy mode key was forwarded or consumed by copy UI", result, e)
+	}
 	if e = c.Probe(ctx, 885); e != nil {
 		t.Fatal(e)
 	}

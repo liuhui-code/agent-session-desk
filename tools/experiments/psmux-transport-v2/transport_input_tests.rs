@@ -34,3 +34,61 @@ fn schema_identity_sequence_and_canonical_utf8_are_required_before_native() {
         assert!(parse(bad.as_bytes(), [1; 16], 2, 1).is_err());
     }
 }
+
+#[test]
+fn named_key_can_reach_the_original_mode_aware_handler() {
+    let data = String::from_utf8(payload(b"BTab"))
+        .unwrap()
+        .replace("\"operation\":\"text\"", "\"operation\":\"keys\"");
+    assert!(parse(data.as_bytes(), [1; 16], 2, 1).is_ok());
+}
+
+#[test]
+fn key_tokens_are_finite_canonical_and_do_not_parse_commands() {
+    for op in ["key", "keys"] {
+        for name in [
+            "BTab",
+            "Enter",
+            "C-S-c",
+            "C-Space",
+            "M-Escape",
+            "C-M-S-Left",
+            "C-/",
+            "S--",
+            "F12",
+        ] {
+            let data = String::from_utf8(payload(name.as_bytes()))
+                .unwrap()
+                .replace(
+                    "\"operation\":\"text\"",
+                    &format!("\"operation\":\"{}\"", op),
+                );
+            let input = parse(data.as_bytes(), [1; 16], 2, 1).unwrap();
+            assert_eq!(input.text, name);
+            assert!(match input.operation {
+                Operation::Key => op == "key",
+                Operation::Keys => op == "keys",
+                _ => false,
+            });
+        }
+        for name in [
+            "",
+            "Enter\nkill-server",
+            "Enter Tab",
+            "F13",
+            "C-C-c",
+            "M-C-c",
+            "S-M-c",
+            "界",
+            "C-",
+        ] {
+            let data = String::from_utf8(payload(name.as_bytes()))
+                .unwrap()
+                .replace(
+                    "\"operation\":\"text\"",
+                    &format!("\"operation\":\"{}\"", op),
+                );
+            assert!(parse(data.as_bytes(), [1; 16], 2, 1).is_err());
+        }
+    }
+}

@@ -22,15 +22,73 @@ pub struct Input {
     pub request: u64,
     pub seq: u64,
     pub text: String,
+    pub operation: Operation,
     pub encoded: usize,
     _memory: Lease,
+}
+#[derive(Clone, Copy)]
+pub enum Operation {
+    Text,
+    Key,
+    Keys,
+}
+// Canonical finite token grammar shared with Go wirev2.ValidInputKey. No CLI
+// reparsing, whitespace, extra command, duplicate or reordered modifiers.
+fn valid_key(mut name: &str) -> bool {
+    if name.is_empty() || name.len() > 64 {
+        return false;
+    }
+    for prefix in ["C-", "M-", "S-"] {
+        name = name.strip_prefix(prefix).unwrap_or(name);
+    }
+    if name.len() == 1 {
+        let b = name.as_bytes()[0];
+        return b.is_ascii_alphanumeric() || b"@[]\\^_/?-".contains(&b);
+    }
+    matches!(
+        name,
+        "Space"
+            | "Enter"
+            | "BSpace"
+            | "Tab"
+            | "BTab"
+            | "Escape"
+            | "Left"
+            | "Right"
+            | "Up"
+            | "Down"
+            | "Home"
+            | "End"
+            | "PPage"
+            | "NPage"
+            | "DC"
+            | "IC"
+            | "F1"
+            | "F2"
+            | "F3"
+            | "F4"
+            | "F5"
+            | "F6"
+            | "F7"
+            | "F8"
+            | "F9"
+            | "F10"
+            | "F11"
+            | "F12"
+    )
 }
 pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<Input, Error> {
     crate::wire_json::inspect(Kind::Input, data)?;
     let r: Raw<'_> = serde_json::from_slice(data).map_err(|_| error("schema"))?;
-    if r.schema != 1 || r.kind != "input" || r.operation != "text" {
+    if r.schema != 1 || r.kind != "input" {
         return Err(error("schema"));
     }
+    let operation = match r.operation {
+        "text" => Operation::Text,
+        "key" => Operation::Key,
+        "keys" => Operation::Keys,
+        _ => return Err(error("schema")),
+    };
     if r.request_id <= prior
         || r.input_seq != next
         || next == 0
@@ -39,12 +97,24 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         return Err(error("order-or-binding"));
     }
     let b64 = r.payload_b64.as_bytes();
-    if b64.is_empty() || b64.len() > 87384 || b64.len() % 4 != 0 {
+    let limit = if matches!(operation, Operation::Text) {
+        87384
+    } else {
+        88
+    };
+    if b64.is_empty() || b64.len() > limit || b64.len() % 4 != 0 {
         return Err(error("payload"));
     }
     let n = b64.len() / 4 * 3;
     let memory = global()
-        .take(n + std::mem::size_of::<Input>())
+        .take(
+            n + std::mem::size_of::<Input>()
+                + if matches!(operation, Operation::Keys) {
+                    std::mem::size_of::<String>()
+                } else {
+                    0
+                },
+        )
         .ok_or_else(|| error("resource-limit"))?;
     let mut bytes = Vec::new();
     bytes
@@ -62,10 +132,14 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
     }
     bytes.truncate(used);
     let text = String::from_utf8(bytes).map_err(|_| error("payload"))?;
+    if !matches!(operation, Operation::Text) && !valid_key(&text) {
+        return Err(error("key"));
+    }
     Ok(Input {
         request: r.request_id,
         seq: r.input_seq,
         text,
+        operation,
         encoded: data.len(),
         _memory: memory,
     })

@@ -353,6 +353,10 @@ func TestV2ReadOnlyFactoryDoesNotGrantInputOrSpendRequestIdentity(t *testing.T) 
 	if e == nil || result.State != terminal.InputNotSent {
 		t.Fatal("readonly factory granted input", result, e)
 	}
+	result, e = c.SubmitKey(context.Background(), terminal.KeyEvent{Identity: terminal.IdentityEnter})
+	if e == nil || result.State != terminal.InputNotSent || result.RequestID != 0 {
+		t.Fatal("readonly factory granted key input", result, e)
+	}
 	if e = c.Probe(context.Background(), 77); e != nil {
 		t.Fatal(e)
 	}

@@ -26,18 +26,26 @@ func (i *OutgoingInput) Capacity() int              { return cap(i.data) }
 func inputError(reason string) error                { return NewFailure("input", reason, 0, 0, nil) }
 
 func NewTextInput(id uint64, binding [16]byte, text string, budget *ViewBudget) (*OutgoingInput, error) {
-	if id == 0 || binding == [16]byte{} || len(text) == 0 || len(text) > 65536 || !utf8.ValidString(text) {
+	if len(text) == 0 || len(text) > 65536 || !utf8.ValidString(text) {
 		return nil, inputError("invalid-text")
+	}
+	return newInput(id, binding, "text", text, budget)
+}
+
+func newInput(id uint64, binding [16]byte, operation, text string, budget *ViewBudget) (*OutgoingInput, error) {
+	if id == 0 || binding == [16]byte{} {
+		return nil, inputError("identity")
 	}
 	const prefix = `{"schema":1,"type":"input","request_id":`
 	const middle = `,"binding":"`
 	const seq = `","input_seq":`
-	const payload = `,"operation":"text","payload_b64":"`
+	const payload = `,"operation":"`
+	const data = `","payload_b64":"`
 	digits := 1
 	for n := id; n >= 10; n /= 10 {
 		digits++
 	}
-	size := len(prefix) + digits + len(middle) + 32 + len(seq) + 20 + len(payload) + base64.StdEncoding.EncodedLen(len(text)) + 2
+	size := len(prefix) + digits + len(middle) + 32 + len(seq) + 20 + len(payload) + len(operation) + len(data) + base64.StdEncoding.EncodedLen(len(text)) + 2
 	if size > MaxAction {
 		return nil, inputError("capacity")
 	}
@@ -54,6 +62,8 @@ func NewTextInput(id uint64, binding [16]byte, text string, budget *ViewBudget) 
 	i.sequenceOffset = len(i.data)
 	i.data = append(i.data, '0')
 	i.data = append(i.data, payload...)
+	i.data = append(i.data, operation...)
+	i.data = append(i.data, data...)
 	i.data = base64.StdEncoding.AppendEncode(i.data, []byte(text))
 	i.data = append(i.data, '"', '}')
 	return i, nil

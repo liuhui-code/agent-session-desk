@@ -155,7 +155,14 @@ pub fn handle(app: &mut AppState, r: Request) {
         };
         start.notify(shared.wake.clone());
         let result = crate::input_observation::run(|| {
-            crate::input_operation::Input::Text(r.input.text).perform(app)
+            use crate::input_operation::Input as Native;
+            use crate::transport_input::Operation;
+            let input = match r.input.operation {
+                Operation::Text => Native::Text(r.input.text),
+                Operation::Key => Native::Key(r.input.text),
+                Operation::Keys => Native::Keys(vec![r.input.text], false),
+            };
+            input.perform(app)
         });
         let win = &mut app.windows[app.active_idx];
         let p = crate::tree::active_pane_mut(&mut win.root, &win.active_path)
