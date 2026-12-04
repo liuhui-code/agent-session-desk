@@ -1,0 +1,178 @@
+{
+  "files": {
+    "build-products-before-windows.json": {
+      "bytes": 391,
+      "sha256": "2711cd3b92fa7d351e748a9ff88e4e33090897fb9b7d10dbbcc692c82d672ce1"
+    },
+    "build-products.json": {
+      "bytes": 563,
+      "sha256": "0b40324e6e34eb86765d90f424cd6795fa6e2c765952dd43425d12651c43d654"
+    },
+    "catalog-final.txt.gz": {
+      "bytes": 197,
+      "sha256": "0821ee7acf8a6b1f740ac04013128f0a5143ea6ad3845aa9c1a23850bb4b7ba1"
+    },
+    "catalog-render.txt.gz": {
+      "bytes": 225,
+      "sha256": "150e904673190f7cae88412e6f7d60fe1e1cc681a1ef8d5c0d62d154785201f4"
+    },
+    "checks.json": {
+      "bytes": 942,
+      "sha256": "b0a145dbb7738bdab8193cec06d6d2becdeb30091e510a72aeefd545a8006da3"
+    },
+    "epoch-green.txt.gz": {
+      "bytes": 332,
+      "sha256": "be1e18e62433589c6f52330009ba5edccb0c28967490fcd5f27e97b61332dbee"
+    },
+    "epoch-red.txt.gz": {
+      "bytes": 620,
+      "sha256": "e7baf91945c9e9921dfd07ca21e0dd8a45e5862a7e1a5b1119583d1925a5328a"
+    },
+    "final-prepare.txt.gz": {
+      "bytes": 82,
+      "sha256": "f2580e0c540e21866fbc4ff2a9e850a197ddbd1b83b0c6c78956d72c934334b1"
+    },
+    "final-source-manifest.json": {
+      "bytes": 19350,
+      "sha256": "461b9881a6237d1e64d921acd10b694bdce394c82edc656b501eafb157eaae61"
+    },
+    "final-source-verification.json": {
+      "bytes": 278,
+      "sha256": "b8a43c77623f78e9554c997b1282ef18db1019a356938c9347077ca8a21e9734"
+    },
+    "go-all.jsonl.gz": {
+      "bytes": 154229,
+      "sha256": "286be34301b2953ac54ace90c8092c69607456486385627376022fe6d234c424"
+    },
+    "go-mod-verify.txt.gz": {
+      "bytes": 41,
+      "sha256": "4699dce40a065353f016ef7eb2c309ee9dee73281263a6b29287016349618a1b"
+    },
+    "go-race.jsonl.gz": {
+      "bytes": 158996,
+      "sha256": "35294811a5be3cbd75dd6225ab588272ef74dc0bc19ddaef42782c917addf7f3"
+    },
+    "go-vet.txt.gz": {
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    "go-windows-build.txt.gz": {
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    "identity-all-green.txt.gz": {
+      "bytes": 594,
+      "sha256": "03d0bb1db457b77447a6234add34cfaa2bc2cc50d8284fec9a560360ca0cce4a"
+    },
+    "memory-final-cargo-lock.txt.gz": {
+      "bytes": 1210,
+      "sha256": "515ef8eea3217e53401d668a30774ba3e7ffbd5616077185f46dcdc04e71603d"
+    },
+    "memory-final-sources.json": {
+      "bytes": 3626,
+      "sha256": "fc9eb4928be422af066bdaa80e3952d0cbd8eb1245649169084c30a4238ff559"
+    },
+    "memory-final.txt.gz": {
+      "bytes": 2838,
+      "sha256": "94d380c4a380f5615b5481712956aeb082f66006e445433475bfa8d345ec2dd8"
+    },
+    "native-build.txt.gz": {
+      "bytes": 2121,
+      "sha256": "50e12607ff9d270ea3c1ba0e2951d150ce77f2b8ae75a454cff59f1d1f2a068b"
+    },
+    "native-dependencies.json": {
+      "bytes": 91,
+      "sha256": "3bffa88e3b1176ddde5bab7f3aeb5bbea771bb80cd916836272fa2909b4fc01b"
+    },
+    "native-epoch-green.txt.gz": {
+      "bytes": 1994,
+      "sha256": "db7dcc933e48194baf9e3adb572c81ab82b813885b4dffd56378c6c2bb57dd32"
+    },
+    "native-epoch-red.txt.gz": {
+      "bytes": 2412,
+      "sha256": "0b9ada4e54066b4ac314edef21935c44fe04a03f3e15d4dae7df2be8014dc48c"
+    },
+    "native-final-cargo-lock.txt.gz": {
+      "bytes": 1778,
+      "sha256": "6d05d81958f2a3f95624227984b98248d9838549322f581a5fcee592faa2ba55"
+    },
+    "native-final-sources.json": {
+      "bytes": 1378,
+      "sha256": "f51331f25f81ebf6ce636642dd0f0b335aa2143f3865a1e9217b94f6a0d68c29"
+    },
+    "native-final.txt.gz": {
+      "bytes": 2014,
+      "sha256": "970b5ce9b980770b4b64f27836838f62000622a9a64068d6849fa48deee355cc"
+    },
+    "native-red-epoch-fixture.rs.txt.gz": {
+      "bytes": 580,
+      "sha256": "aeffa7c90919eb0d6441acf4a05c9d7340274b2c6835b6d50c76aee1db00db7b"
+    },
+    "native-red-queue-slice.rs.txt.gz": {
+      "bytes": 3948,
+      "sha256": "e8a67993fe9d478f2c57304f6838f3f259d1c7cd7ded4d84314ca391d6301db4"
+    },
+    "native-red-sources.json": {
+      "bytes": 1378,
+      "sha256": "ecbded29ce8f462160b8061d8c1f2b765ac835c25eedb57e0510c1c284a508a3"
+    },
+    "native-version.txt.gz": {
+      "bytes": 52,
+      "sha256": "b1fd7604cf2db0b36aa03644266ff803a237691a36e3e7ee7a2dcfb49391ac81"
+    },
+    "pinned-api.json": {
+      "bytes": 282,
+      "sha256": "1e7978eeb4c79ae10de57abd9bf6abbe1394858ee92e9c16d772e76eccdf1d76"
+    },
+    "prepare.txt.gz": {
+      "bytes": 79,
+      "sha256": "7209d7014df222b1cb1e2ea7fc56a89925d9283d47170c8b7783e756da061244"
+    },
+    "runtime-scope-default-shell.txt.gz": {
+      "bytes": 294,
+      "sha256": "e05c53912eed19dc07528d2cb5d01493a4917435fab382efa4e5b4f6a84467de"
+    },
+    "runtime-scope-final.txt.gz": {
+      "bytes": 656,
+      "sha256": "f7a53ee479355809f16deb1b7ca19d3073af0d9253ed66d043b8499a03a41045"
+    },
+    "runtime-scope-green.txt.gz": {
+      "bytes": 658,
+      "sha256": "640bd7f661b37e547705ec8ea3474a760697ec88291e5363bdb3a5fee69abe30"
+    },
+    "runtime-scope-qualified-final.txt.gz": {
+      "bytes": 660,
+      "sha256": "f1722d09ecdc66a2cc2f3a60e725e364f3912ef98c4dad6d1164e968b07690b7"
+    },
+    "runtime-scope-red.txt.gz": {
+      "bytes": 222,
+      "sha256": "f4db8a23e89783f20db45906f1ecd57582a71290a70863b3082257998f096861"
+    },
+    "runtime-scope-respawn-diagnostic.txt.gz": {
+      "bytes": 253,
+      "sha256": "827d18041e046d617a09620e2dc296a2142604f074891265f4a6115545e0147d"
+    },
+    "source-frozen.json": {
+      "bytes": 90256,
+      "sha256": "6935d00c8aa5487811a0b8a3b9f418382464c06b28cebd0c8301d29ea0fa1645"
+    },
+    "source-limits-final.txt.gz": {
+      "bytes": 67,
+      "sha256": "e95992fefb82ba24fdf0ea5cc75ba7ae09e18cf3ebf2c81d48c97008c6527b4b"
+    },
+    "static-final.json": {
+      "bytes": 188,
+      "sha256": "8d04224418874fb7349f2a2b937c5ea4341de616c2596d4e35aee047db23c744"
+    },
+    "windows-build.txt.gz": {
+      "bytes": 522,
+      "sha256": "d2a8139b3b4f236468b95c50a45971cf2ded9b4b92f23640d97a2ad51275affc"
+    },
+    "windows-import-check.json": {
+      "bytes": 144,
+      "sha256": "e82c5621fe6f36a0db0a7ba9d486f4a3679a34c0e8516ca5667c0bfbc90094ce"
+    }
+  },
+  "raw_user_terminal_data": false,
+  "native_windows_executed": false
+}

@@ -1,6 +1,17 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -94,7 +94,7 @@
+ [target.'cfg(not(windows))'.dependencies]
+ [target.'cfg(windows)'.dependencies]
+ windows-sys = { version = "0.61.2", features = [
+-    "Win32_Foundation",
++    "Win32_Foundation", "Win32_Security_Cryptography",
+     "Win32_System_Memory",
+     "Win32_System_DataExchange",
+     "Win32_Storage_FileSystem",
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -4,6 +4,24 @@
+@@ -4,6 +4,27 @@
 
  mod types;
  mod compact_view;
@@ -17,6 +28,9 @@
 +mod transport_capture;
 +mod transport_capture_meta;
 +mod transport_capture_probe;
++mod transport_identity;
++mod transport_scope;
++mod transport_native_scope;
 +mod delivery_ledger;
 +mod wire_record;
 +
@@ -25,7 +39,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5432,10 @@
+@@ -5414,6 +5435,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -1493,11 +1507,12 @@
              for c in children {
 --- a/src/pane.rs
 +++ b/src/pane.rs
-@@ -48,11 +48,13 @@
+@@ -48,11 +48,14 @@
      /// discarded instead of being written to a pane that no longer exists,
      /// the way tmux frees a closing pane's bufferevent with its pending output.
      closed: Arc<AtomicBool>,
 +    delivery: Option<Arc<crate::delivery_ledger::Tracker>>,
++    identity: Option<crate::transport_identity::Epoch>,
  }
 
  impl Drop for QueuedPaneWriter {
@@ -1507,7 +1522,7 @@
      }
  }
 
-@@ -64,6 +66,7 @@
+@@ -64,6 +67,7 @@
          self.tx.send(PaneInput::Bytes(buf.to_vec())).map_err(|_| {
              std::io::Error::new(std::io::ErrorKind::BrokenPipe, "pane writer thread exited")
          })?;
@@ -1515,10 +1530,14 @@
          Ok(buf.len())
      }
 
-@@ -73,11 +76,34 @@
+@@ -73,11 +77,38 @@
  }
 
  impl PaneInputSink for QueuedPaneWriter {
++    fn transport_epoch(&self) -> Option<crate::transport_identity::Epoch> { self.identity }
++    fn establish_transport_epoch(&mut self, candidate: crate::transport_identity::Epoch) -> Result<crate::transport_identity::Epoch, crate::wire_record::Error> {
++        Ok(*self.identity.get_or_insert(candidate))
++    }
 +    fn end_delivery_tracking(&mut self) -> Result<(), crate::delivery_ledger::Refusal> {
 +        if let Some(delivery) = self.delivery.take() {
 +            delivery.close();
@@ -1553,7 +1572,7 @@
      }
  }
 
-@@ -85,6 +111,9 @@
+@@ -85,6 +116,9 @@
  /// thing that delivers input to the pane child, so whatever reaches the child
  /// reaches it in the order the server queued it, whichever channel carries it.
  pub(crate) enum PaneInput {
@@ -1563,10 +1582,14 @@
      /// Bytes for the ConPTY input pipe.
      Bytes(Vec<u8>),
      /// A bracketed paste to deliver as console `KEY_EVENT` records
-@@ -116,6 +145,19 @@
+@@ -116,6 +150,23 @@
  /// the paste in order with its bytes (a test stand in) hands the job back and
  /// the caller writes the paste to the pipe instead.
  pub trait PaneInputSink: std::io::Write + Send {
++    fn transport_epoch(&self) -> Option<crate::transport_identity::Epoch> { None }
++    fn establish_transport_epoch(&mut self, _candidate: crate::transport_identity::Epoch) -> Result<crate::transport_identity::Epoch, crate::wire_record::Error> {
++        Err(crate::wire_record::Error::new("identity", "not-native-owner", 0, 0))
++    }
 +    /// End the last delivery-tracking scope, not each individual operation.
 +    /// The FIFO detach drains old work before a later scope can attach.
 +    fn end_delivery_tracking(&mut self) -> Result<(), crate::delivery_ledger::Refusal> {
@@ -1583,7 +1606,7 @@
      /// Queue `job` behind everything already written.  Returns it when this
      /// writer cannot carry it (or its thread is gone).
      fn queue_inject_paste(&mut self, job: InjectPaste) -> Result<(), InjectPaste> {
-@@ -304,12 +346,15 @@
+@@ -304,12 +355,15 @@
      injector: PasteInjector,
  ) -> Box<dyn PaneInputSink> {
      let (tx, rx) = std::sync::mpsc::channel::<PaneInput>();
@@ -1599,7 +1622,7 @@
              // An item taken while coalescing that is not bytes: it is next.
              let mut next: Option<PaneInput> = None;
              loop {
-@@ -321,6 +366,15 @@
+@@ -321,6 +375,15 @@
                      },
                  };
                  match item {
@@ -1615,7 +1638,7 @@
                      PaneInput::Bytes(mut buf) => {
                          // Coalesce whatever else is already queued into one
                          // write, up to a cap: a large paste is queued in
-@@ -338,11 +392,16 @@
+@@ -338,11 +401,16 @@
                          if broken || closed_rx.load(Ordering::Acquire) {
                              continue;
                          }
@@ -1634,7 +1657,7 @@
                          crate::pty_trace::mark("w", 0, &buf);
                      }
                      PaneInput::InjectPaste(job) => {
-@@ -371,13 +430,15 @@
+@@ -371,13 +439,15 @@
                              continue;
                          }
                          if !crate::input::write_paste_remainder(&mut *inner, &job.text, r.consumed, job.normalize) {
@@ -1647,11 +1670,11 @@
              }
          });
 -    Box::new(QueuedPaneWriter { tx, closed })
-+    Box::new(QueuedPaneWriter { tx, closed, delivery })
++    Box::new(QueuedPaneWriter { tx, closed, delivery, identity: None })
  }
 
  /// Cached resolved shell path to avoid repeated `which::which()` PATH scans.
-@@ -4443,7 +4504,7 @@
+@@ -4443,7 +4513,7 @@
                      st.synchronized_output = sync_gate.is_open();
                      decrqm_state = Some(st);
                  }
@@ -1660,7 +1683,7 @@
                      bell_pending.store(true, Ordering::Release);
                  }
                  // Issue #685: mirror the low sixteen OSC 4 entries out for the
-@@ -4570,7 +4631,7 @@
+@@ -4570,7 +4640,7 @@
      fn bell_after(data: &[u8]) -> bool {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(data);
@@ -1669,7 +1692,7 @@
      }
 
      /// Helper: process two chunks sequentially (simulates cross-chunk reads),
-@@ -4579,9 +4640,9 @@
+@@ -4579,9 +4649,9 @@
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(chunk1);
          // Consume any bell from chunk1 so we only test chunk2
@@ -1681,7 +1704,7 @@
      }
 
      #[test]
-@@ -4637,9 +4698,9 @@
+@@ -4637,9 +4707,9 @@
      fn take_clears_flag() {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x07");
@@ -1693,7 +1716,7 @@
      }
 
      #[test]
-@@ -4650,9 +4711,9 @@
+@@ -4650,9 +4720,9 @@
          // correctly (unlike the old stateless scan_standalone_bel).
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x1b]0;title");

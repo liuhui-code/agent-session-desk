@@ -35,29 +35,33 @@ def main():
     queue = "use std::sync::{Arc,atomic::{AtomicBool,Ordering}};\n" + declarations
     queue += coalesce + "\nfn console_paste_injector() -> PasteInjector { Arc::new(|_,_,_|PasteInjectResult{consumed:0,complete:false}) }\n" + worker
     modules = ("reply_flow", "reply_payload", "view_slot", "reply_line", "transport_memory",
-               "delivery_ledger")
+               "delivery_ledger", "wire_record", "transport_identity")
     lib = '#![allow(dead_code)]\n'
     lib += ''.join('#[path=' + json.dumps(str(source / "src" / (m + ".rs"))) + ']\nmod ' + m + ';\n' for m in modules)
     lib += 'mod pane;\nmod input;\n'
     lib += 'mod pty_trace {pub fn mark(_: &str,_:usize,_:&[u8]){}}\n'
     lib += 'mod debug_log {pub fn input_log(_: &str,_:&str){}}\n'
     lib += '#[cfg(test)]\nmod native_queue_contract_tests;\n'
+    lib += '#[cfg(test)]\nmod native_epoch_contract_tests;\n'
     lib += '#[cfg(all(test,unix))]\nmod native_pty_delivery_tests;\n'
     out.mkdir()
     (out / "src").mkdir()
     cargo = '[package]\nname="asd-native-delivery"\nversion="0.0.0"\nedition="2021"\n'
     cargo += '[target.\'cfg(unix)\'.dependencies]\nportable_pty={package="portable-pty-psmux",path=' + json.dumps(str(source / "crates/portable-pty-psmux")) + '}\n'
+    cargo += '[target.\'cfg(windows)\'.dependencies]\nwindows-sys={version="=0.61.2",features=["Win32_Foundation","Win32_Security_Cryptography"]}\n'
     (out / "Cargo.toml").write_text(cargo)
     (out / "src/lib.rs").write_text(lib)
     (out / "src/pane.rs").write_text(queue)
     (out / "src/input.rs").write_text(slice_limit + "\n" + remainder)
     shutil.copyfile(HERE / "native_queue_contract_tests.rs", out / "src/native_queue_contract_tests.rs")
+    shutil.copyfile(HERE / "native_epoch_contract_tests.rs", out / "src/native_epoch_contract_tests.rs")
     shutil.copyfile(HERE / "native_pty_delivery_tests.rs", out / "src/native_pty_delivery_tests.rs")
     paths = [source / "src/pane.rs", source / "src/input.rs"]
     paths += [source / "src" / (m + ".rs") for m in modules]
     record = {"source_sha256": {str(p.relative_to(source)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
               "fixture_sha256": hashlib.sha256((HERE / "native_queue_contract_tests.rs").read_bytes()).hexdigest(),
               "pty_fixture_sha256": hashlib.sha256((HERE / "native_pty_delivery_tests.rs").read_bytes()).hexdigest(),
+              "epoch_fixture_sha256": hashlib.sha256((HERE / "native_epoch_contract_tests.rs").read_bytes()).hexdigest(),
               "scope": "exact queue/remainder; controlled Write/injector plus owned Unix shell PTY; no Windows API", "raw_terminal_data": False}
     (out / "sources.json").write_text(json.dumps(record, indent=2) + "\n")
     subprocess.run(["cargo", "generate-lockfile", "--offline", "--manifest-path", str(out / "Cargo.toml")], check=True, timeout=60)

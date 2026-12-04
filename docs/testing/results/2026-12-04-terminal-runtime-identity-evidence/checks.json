@@ -1,0 +1,50 @@
+{
+  "base_commit": "2366791",
+  "native_windows_executed": false,
+  "source_files": 148,
+  "frozen_source_inputs": 822,
+  "rust_memory_tests": 67,
+  "rust_native_contract_tests": 44,
+  "rust_test_sets_overlap": true,
+  "go": {
+    "go-all.jsonl": {
+      "tests": {
+        "pass": 2609,
+        "skip": 2
+      },
+      "packages": {
+        "skip": 4,
+        "pass": 23
+      },
+      "exit_code": 0
+    },
+    "go-race.jsonl": {
+      "tests": {
+        "pass": 2609,
+        "skip": 2
+      },
+      "packages": {
+        "skip": 4,
+        "pass": 23
+      },
+      "exit_code": 0
+    }
+  },
+  "static": {
+    "owned_rust_files": 58,
+    "max_owned_rust_lines": 473
+  },
+  "source_unchanged_after_all_tests": true,
+  "vet": {
+    "exit_code": 0,
+    "log": "go-vet.txt"
+  },
+  "modules": {
+    "exit_code": 0,
+    "log": "go-mod-verify.txt"
+  },
+  "windows_go_cross_build": {
+    "exit_code": 0,
+    "log": "go-windows-build.txt"
+  }
+}

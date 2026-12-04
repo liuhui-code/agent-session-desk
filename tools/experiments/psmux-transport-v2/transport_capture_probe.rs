@@ -3,6 +3,7 @@
 use crate::reply_flow::{Gate, Permit};
 use crate::reply_payload::{Allowance, Sender};
 use crate::transport_memory::Lease;
+use crate::transport_scope::{ScopeCell, Seed};
 use crate::types::{AppState, CtrlReq};
 use std::io::{self, Write};
 use std::net::TcpStream;
@@ -13,6 +14,7 @@ const COMMAND: &str = "ASD-TRANSPORT-SNAPSHOT-PROBE";
 static PENDING: LazyLock<Arc<Gate>> = LazyLock::new(|| Gate::new(4));
 pub struct Request {
     pane: u64,
+    scope: Option<(Seed, Arc<ScopeCell>)>,
     response: Sender,
     _permit: Permit,
     _memory: Lease,
@@ -59,7 +61,7 @@ pub fn serve(
     let out = &mut writer;
     let version = args.next();
     let pane = args.next().and_then(|p| p.parse::<u64>().ok());
-    if version != Some("1") || pane.is_none() || args.next().is_some() {
+    if !matches!(version, Some("1" | "2")) || pane.is_none() || args.next().is_some() {
         record_error(out, "ASD-PROBE-ERROR invalid-request");
         return true;
     }
@@ -72,10 +74,28 @@ pub fn serve(
         record_error(out, "ASD-PROBE-ERROR resource-limit");
         return true;
     };
+    let scope = if version == Some("2") {
+        let Some(cell) = ScopeCell::new() else {
+            record_error(out, "ASD-PROBE-ERROR resource-limit");
+            return true;
+        };
+        let seed = match Seed::fresh() {
+            Ok(seed) => seed,
+            Err(_) => {
+                record_error(out, "ASD-PROBE-ERROR identity-unavailable");
+                return true;
+            }
+        };
+        Some((seed, cell))
+    } else {
+        None
+    };
+    let observed = scope.as_ref().map(|(_, cell)| cell.clone());
     let (response, receiver) = crate::reply_payload::channel(allowance, None);
     if tx
         .send(CtrlReq::TransportCapture(Request {
             pane: pane.unwrap(),
+            scope,
             response,
             _permit: permit,
             _memory: memory,
@@ -87,7 +107,18 @@ pub fn serve(
     }
     match receiver.recv_timeout(Duration::from_secs(3)) {
         Ok(reply) if reply.starts_with('{') => {
-            if crate::reply_line::line(out, "ASD-TRANSPORT-SNAPSHOT-PROBE 1").is_ok() {
+            let header = if let Some(cell) = observed {
+                match cell.get() {
+                    Some(scope) => out.write_all(&scope.probe_header()),
+                    None => {
+                        record_error(out, "ASD-PROBE-ERROR identity-unavailable");
+                        return true;
+                    }
+                }
+            } else {
+                crate::reply_line::line(out, "ASD-TRANSPORT-SNAPSHOT-PROBE 1")
+            };
+            if header.is_ok() {
                 let _ = crate::wire_record::write_message(
                     out,
                     crate::wire_record::Kind::View,
@@ -107,8 +138,41 @@ pub fn handle(app: &mut AppState, request: Request) {
         return;
     }
     let result = crate::transport_capture::capture(app, request.pane).and_then(|captured| {
-        // Public fixture identities cannot be used as actual binding epochs.
-        crate::transport_view::encode(&captured.view([1; 16], [2; 16], [3; 16], 1, 1))
+        if request.response.closed() {
+            return Err(crate::wire_record::Error::new(
+                "identity",
+                "request-cancelled",
+                0,
+                0,
+            ));
+        }
+        if let Some((seed, cell)) = &request.scope {
+            let scope = crate::transport_native_scope::establish(
+                app,
+                &captured.session,
+                request.pane,
+                *seed,
+            )?;
+            crate::transport_native_scope::check(
+                app,
+                &captured.session,
+                request.pane,
+                seed.binding,
+                scope,
+            )?;
+            let encoded = crate::transport_view::encode(&captured.view(
+                scope.binding.bytes(),
+                scope.backend.bytes(),
+                scope.pane.bytes(),
+                1,
+                1,
+            ))?;
+            cell.store(scope)?;
+            Ok(encoded)
+        } else {
+            // Version 1 retains its original public fixture-only identities.
+            crate::transport_view::encode(&captured.view([1; 16], [2; 16], [3; 16], 1, 1))
+        }
     });
     match result {
         Ok(encoded) => match encoded.into_shared() {

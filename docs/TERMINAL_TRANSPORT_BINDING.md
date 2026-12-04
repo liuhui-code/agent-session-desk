@@ -37,6 +37,8 @@ schema API接收的是payload；实际endpoint必须先验证信封kind=control�
 
 未来服务端须在处理bind及client-size后，一致捕获目标身份、有效几何、模式和首个checkpoint，先回bound，再发送同一捕获的首屏；不能ACK旧尺寸再拼另一时刻的行。若需要新的几何／基线变更，按ADR的epoch及有界恢复合同处理，不覆盖在途首屏或丢native PTY字节。此生产端合同尚待实际端点实现。
 
+真实身份来源已有[native候选](testing/results/2026-12-04-terminal-runtime-identities.md)：`transport_identity`在原connection worker取得OS随机binding／backend实例epoch；`transport_native_scope`将pane epoch绑定实际QueuedPaneWriter，copy／resize／View关闭／delivery detach不替换，respawn／heal换writer才替换。默认Sink不能声明native所有权；ScopeCell先计费、完整编码后发布，熵源失败不退回fixture或PID。正式端点仍须复用并核对这些身份，不能把opt-in probe或native epoch本身当成bound、liveness、Session/Run／删除校验或输入许可。
+
 ## 状态、代次与权限
 
 Go `NewBinding(request,offered)`先验证请求／能力子集；`Begin`只产生有界bind payload，**不代表socket已写出或server已执行**。串行endpoint负责发送、期限和失败关闭；核心不新起I/O或goroutine。

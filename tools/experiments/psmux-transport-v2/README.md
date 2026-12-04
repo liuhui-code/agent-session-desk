@@ -1,6 +1,6 @@
 # ADR-0097 隔离传输候选
 
-本目录传输／容量模块为ASD独立MIT实现；snapshot.rs适配固定psmux投影并保留原MIT版权与许可。固定psmux源及许可证沿 [compact-v1](../psmux-compact-view/README.md)。不复制 iTerm2 源码，不修改依赖或用户正在使用的 runtime。
+本目录传输／容量模块为ASD独立MIT实现；snapshot.rs适配固定psmux投影并保留原MIT版权与许可。固定psmux源及许可证沿 [compact-v1](../psmux-compact-view/README.md)。不复制 iTerm2 源码，不改变依赖版本或用户正在使用的 runtime；运行身份候选仅为已有windows-sys启用Cryptography编译feature，Cargo.lock保持。
 
 **当前阶段 A1 已实现**：按实际 parser 身份／保守修订号／尺寸缓存 rows_v2；复制冻结不受背后 live 输出修订影响；非可见通知排空不使格数据失效；compact 接收者按完整可见投影抑制重复推送。旧 legacy 表示、完整错误及 clipboard 不参与重复抑制。仍有 metadata／layout 字符串工作，A2回复子系统已有准入／计费／有限writer批次，完整全池、可靠事件、v2协商与行增量尚未接入，不能因目录名称宣告新协议可用。
 
@@ -71,6 +71,21 @@ ASD_V2_PRODUCER_BACKEND=/isolated/cargo-target/debug/psmux \
 ```
 
 Go夹具只为自己的临时backend设置开关，原shell PID与非export变量用于检验身份连续；无用户会话／编辑器／剪贴板操作。实际证据、完整build边界及Windows待验见[生成链报告](../../../docs/testing/results/2026-12-04-terminal-native-checkpoint-producer.md)。
+
+### B 真实运行身份（服务仍未接通）
+
+同一个opt-in桥支持`ASD-TRANSPORT-SNAPSHOT-PROBE 2 <pane_id>`：OS随机生成binding与backend实例epoch，pane epoch懒绑定原QueuedPaneWriter。copy冻结、resize、View关闭和delivery tracker detach不更换它；respawn／heal换writer才换生存期。候选值在原connection worker生成，不在server主循环调用随机API，也不在普通v1启动时创建新tracker／线程。默认Sink不能声明native身份。
+
+返回固定长度标识行，带三个canonical非零epoch，再送同scope完整View。ScopeCell共用pool、先计费后分配，只有完整编码后才发布；Go从已认证header取得预期身份，不从终端JSON自身学习身份。版本1桥保持原fixture字节；两者都不授予输入权限，不是PERSISTENT v2、base能力或Session/Run／删除校验已完成。
+
+Windows沿已有windows-sys0.61.2直接调用BCryptGenRandom系统provider；Unix本机探针用`/dev/urandom`。失败静态拒绝，不降级时间／PID／固定ID；不把Linux早期启动随机源条件或Windows API调用视为本轮已实测。新prepare manifest分别记录锁未改和新增Windows feature，避免把编译配置变化说成完全没变。
+
+```sh
+ASD_V2_PRODUCER_BACKEND=/isolated/cargo-target/debug/psmux \
+  go test ./internal/terminal -run '^TestProducerNativeRuntimeEpochs' -count=1 -v
+```
+
+真实Unix夹具因固定upstream的string-command respawn走Windows shell查找，使用明确`session:.%pane`、empty→配置default-shell重生路径；不补丁修改该启动器，不把此路径称为Windows respawn验证。身份、旧格式／资源及剩余门禁见[运行身份报告](../../../docs/testing/results/2026-12-04-terminal-runtime-identities.md)。
 
 ## A2 回复子系统（全局预算未闭合）
 

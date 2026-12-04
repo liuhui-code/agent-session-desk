@@ -132,6 +132,10 @@ flowchart LR
 
 ### 3.2 有界物理记录与逻辑消息
 
+运行身份候选细化：实例epoch由原backend进程按需生成并固定；pane生存期绑定实际QueuedPaneWriter，不能绑定会因copy冻结交换的parser、可复用数字pane ID或显示名。View重绑／resize／copy及delivery tracker detach保留native身份，respawn／heal更换writer时失效；默认／proxy sink不能声明native所有权。binding与候选pane epoch在原connection worker取得OS随机值，server主循环只接管／核对，不做熵源I/O；失败不得降级固定值、时间或PID，也不改变普通v1启动。Windows使用已固定windows-sys0.61.2的BCrypt系统provider，仅增加Cryptography编译feature，Cargo.lock不变；Unix诊断用`/dev/urandom`，不因此宣称所有早期启动条件已验。
+
+独立scope元数据与编码buffer同属有界owner；完整编码后才向同一认证连接发布预期身份。该身份只证明native生命周期，仍不是Session/Run／删除代次、liveness或输入授权；显式probe的真实身份通过也不允许广播base能力。[实际源码、RED/GREEN、固定API来源及Windows构建范围](../testing/results/2026-12-04-terminal-runtime-identities.md)单列，正式bound／端点接入与全部第9节门禁继续开放。
+
 [能力／绑定schema细化](../TERMINAL_TRANSPORT_BINDING.md)规定：仅精确unknown允许另连接fallback，失败offer为Unavailable；bind request ID／目标／feature严格匹配，bound的cols/rows为后端有效pane尺寸，首checkpoint须同scope／有效尺寸。真实本机largest实验已证实120×32请求可得200×60，不能强制请求尺寸echo或改其他client策略。Go纯状态核心只建立baseline，不授予输入；认证、local Run／删除generation和credit仍须实际端点守卫。只读probe和Go/Rust schema候选未接默认Dial／未注册v2服务，见[本地证据](../testing/results/2026-12-04-terminal-capability-binding.md)。
 
 v2选择**长度前缀二进制信封＋UTF-8 JSON逻辑payload**，不引入压缩／新依赖。固定24 B头按序为`u32 record_bytes, u8 version=2, u8 kind, u16 flags, u64 message_id, u32 offset, u32 logical_bytes`；多字节整数大端，record_bytes含整个头。kind为1控制、2有序输入/修改、3可靠事件、4视图；flags只允许first/last两位。新message ID在该方向单调增长，同一message后续片段复用ID；尚未完成的消息只占下述固定槽，不能为任意旧ID分配状态。

@@ -10,6 +10,11 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "transport_identity.rs": "src/transport_identity.rs",
+    "transport_identity_tests.rs": "src/transport_identity_tests.rs",
+    "transport_scope.rs": "src/transport_scope.rs",
+    "transport_scope_tests.rs": "src/transport_scope_tests.rs",
+    "transport_native_scope.rs": "src/transport_native_scope.rs",
     "delivery_ledger.rs": "src/delivery_ledger.rs",
     "delivery_ledger_tests.rs": "src/delivery_ledger_tests.rs",
     "view_slot.rs": "src/view_slot.rs",
@@ -80,12 +85,13 @@ def prepare(archive, destination):
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
-        "phase": "ADR-0097-A1/A2 and B native checkpoint producer candidate; isolated probe only, v2 endpoint not advertised or implemented",
+        "phase": "ADR-0097-A1/A2 and B native checkpoint/runtime identity candidate; isolated probe only, v2 endpoint not advertised or implemented",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),
         "modules": {name: sha(HERE / name) for name in MODULES},
-        "dependencies_unchanged": files["Cargo.lock"] == compact["source_files"]["Cargo.lock"],
+        "dependency_lock_unchanged": files["Cargo.lock"] == compact["source_files"]["Cargo.lock"],
+        "windows_features_added": ["Win32_Security_Cryptography"],
         "source_files": files,
         "native_windows_executed": False,
     }

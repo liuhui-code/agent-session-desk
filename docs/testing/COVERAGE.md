@@ -385,6 +385,6 @@
 | [ADR-0094](../adr/0094-bounded-update-retries-and-progress-deadlines.md) | 1 |
 | [ADR-0095](../adr/0095-negotiated-compact-terminal-views.md) | 0 |
 | [ADR-0096](../adr/0096-deletion-revokes-workbench-references.md) | 0 |
-| [ADR-0097](../adr/0097-bounded-terminal-transport-and-independent-health.md) | 1 |
+| [ADR-0097](../adr/0097-bounded-terminal-transport-and-independent-health.md) | 2 |
 
 FL-018 按 ADR-0014 纳入首版计划；沿用原 TC-DEFER 编号，不代表已实现或已验收。

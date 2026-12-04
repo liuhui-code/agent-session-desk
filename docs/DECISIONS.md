@@ -233,3 +233,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097 [协商／绑定合同](TERMINAL_TRANSPORT_BINDING.md)：完整base feature集合与选中子集、精确unknown另连接fallback、失败Unavailable和无部分身份；bound报告native有效pane几何，首屏匹配回执而非强制请求尺寸，源于真实largest 120×32→200×60证据。baseline不等于输入授权；默认Dial／真实v2端点及事件／credit不切换。Rust借用schema沿原Serde1.0.229／JSON1.0.151，不升级依赖或复制上游实现，见[报告](testing/results/2026-12-04-terminal-capability-binding.md)。
 
 2026-12-04 ADR-0097第2.5节确定统一交互准入与独立状态轴：认证／真实binding／完整基线／当前代次／非终止／无输入不确定／有额度同时成立才接管输入。一次probe未回不等于终止，metadata过期不等于断线，pong不能清除native输入失败；九类转换作为实际dispatcher与故障注入共同判据。仅方案收口，不增加实现或Windows通过状态。
+
+2026-12-04 ADR-0097运行身份：epoch属于原backend进程／实际QueuedPaneWriter，不属于parser地址、pane数字、显示名或delivery tracking范围。OS随机在原connection worker取，Main只接管与验证；默认Sink不能声明native所有权，熵源失败不降级。Windows沿固定windows-sys0.61.2启用Crypto feature，prepare明确区分锁未改与配置变化；probe身份不授予输入，正式端点及本地代次／额度仍待接通，见[报告](testing/results/2026-12-04-terminal-runtime-identities.md)。

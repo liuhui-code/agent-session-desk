@@ -784,3 +784,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-04 FL-007/015/018：[能力／绑定候选](testing/results/2026-12-04-terminal-capability-binding.md)新增只读AUTH/query／精确fallback、Go/Rust小控制schema及首屏基线状态，三种真实本机旧后端保留原shell／尺寸，native共享几何决定ACK有效尺寸。默认入口／实际v2服务及input/event/credit／Windows仍未完成，339设计执行状态不提升。
 
 2026-12-04 FL-007/015/018：按用户要求收口[ADR-0097第2.5节](adr/0097-bounded-terminal-transport-and-independent-health.md)，固定独立健康／基线／输入／观察状态轴及统一交互准入、九类状态转换。补核官方消费反压与固定tmux／WezTerm来源；本次仅设计与静态一致性检查，保留已有identity／scope候选，未运行产品或Windows测试，不提升完整v2、现场修复或发布状态。见[复核记录](testing/results/2026-12-04-terminal-transport-design-review.md)。
+
+2026-12-04 FL-007/015/018：[运行身份候选](testing/results/2026-12-04-terminal-runtime-identities.md)以OS随机backend／binding epoch与原native writer的pane生命周期取代fixture身份，copy／resize／View／delivery detach保持、respawn／换backend失效；同认证连接独立scope再验typed view。只扩展原opt-in桥，默认Sink拒绝，容量先计费；已有windows-sys仅开Crypto feature、锁未改。实际v2 bind/input/event/credit/health／delta与Windows原生仍未完成，不提升发布、现场修复或339目录执行状态。

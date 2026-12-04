@@ -21,44 +21,7 @@ import (
 // it is not a negotiated v2 endpoint or a substitute for binding acceptance.
 func producerSnapshot(t *testing.T, f writerFixture, pane int) (*wirev2.DecodedView, int) {
 	t.Helper()
-	ctx, stop := context.WithTimeout(context.Background(), 5*time.Second)
-	defer stop()
-	c, err := f.dial(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer c.Close()
-	_ = c.SetDeadline(time.Now().Add(5 * time.Second))
-	if _, err = fmt.Fprintf(c, "AUTH %s\nASD-TRANSPORT-SNAPSHOT-PROBE 1 %d\n", f.options.Key, pane); err != nil {
-		t.Fatal(err)
-	}
-	r := bufio.NewReader(c)
-	ack, err := r.ReadString('\n')
-	if err != nil || ack != "OK\n" {
-		t.Fatal("probe authentication failed")
-	}
-	line, err := r.ReadString('\n')
-	if err != nil || line != "ASD-TRANSPORT-SNAPSHOT-PROBE 1\n" {
-		if strings.HasPrefix(line, "ASD-PROBE-ERROR ") && len(line) < 128 {
-			t.Fatalf("isolated structural producer refusal: %s", strings.TrimSpace(line))
-		}
-		t.Fatalf("probe response invalid: read_error=%v response_bytes=%d", err, len(line))
-	}
-	var decoder wirev2.Decoder
-	m, err := decoder.Next(r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if m.Kind != wirev2.View || m.ID != 1 {
-		t.Fatal("probe did not send one view")
-	}
-	if _, err = decoder.Next(r); err != io.EOF {
-		t.Fatal("probe did not terminate after complete record", err)
-	}
-	scope := wirev2.ViewScope{Session: f.options.Session, PaneID: uint64(pane)}
-	for i := range scope.Binding {
-		scope.Binding[i], scope.BackendEpoch[i], scope.PaneEpoch[i] = 1, 2, 3
-	}
+	m, scope := producerProbeMessage(t, f, pane, 1)
 	budget := new(wirev2.ViewBudget)
 	v, err := wirev2.DecodeView(m.Data, scope, budget)
 	if err != nil {
