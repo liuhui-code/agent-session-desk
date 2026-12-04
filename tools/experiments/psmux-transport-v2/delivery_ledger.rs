@@ -15,6 +15,7 @@ pub enum Refusal {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
+    QueueAdmission,
     PipeWrite,
     Flush,
     PasteRemainder,

@@ -172,7 +172,17 @@ producer先以有界encoder确认完整逻辑长度／必需元数据可表达�
 
 跟踪按需建立，不在普通pane启动时常驻新tracker；停止最后一个跟踪使用者时，先撤销旧范围，再在原输入FIFO中detach，之后的attach位于旧工作之后。旧guard不能在新范围结束；新范围复用同一inner，不重启shell，不重放。真正native I/O首因由原worker保存，新范围不得将其清空为健康。未完成旧范围仍在共同池计费；这是范围生命周期，不放宽所有binding合计的输入／release／连接准入预算，后者仍须实际dispatcher闭合。无跟踪消费者及遗留工作时须释放tracker，普通旧客户端路径不为未使用的回执增加常驻对象。
 
-本轮只完成原生完成证据层，**不是已实现输入payload的全局有界队列**：旧native mpsc仍有未闭合预算，32个凭据不替代每连接32项／256KiB及release保留额度。部分原生写入失败／Win32直达、原生队列资源耗尽和完整端点恢复仍须接通后单列验证。源码／真实Unix PTY和受控错误证据见[报告](../testing/results/2026-12-04-terminal-native-input-receipts.md)，Windows不得由此视为通过。
+原生完成证据层最初不约束payload；后续第4.3节补追踪范围的数据所有权，**仍不是整个native mpsc或协议输入已全局有界**。旧未追踪路径、channel控制节点、每连接32项／256KiB及release保留额度仍须闭合。部分原生写入失败／Win32直达、原生队列资源耗尽和完整端点恢复仍须接通后单列验证。早期源码／真实Unix PTY和受控错误证据见[报告](../testing/results/2026-12-04-terminal-native-input-receipts.md)，Windows不得由此视为通过。
+
+### 4.3 Native payload所有权与容量拒绝
+
+追踪范围在原native writer接管字节副本／paste String前取得共同池额度，queued与正在执行native调用的数据均计费；单writer额外防御包络为64个payload owner／256KiB容量，单字节chunk≤64KiB。它不是协议的32个request／编码256KiB，也不能替代whole-operation准入和release/cancel保留。正式dispatcher必须联合预留操作所需的native片段与release预算，不能在普通输入耗尽native包络后宣称协议仍可保证release；该门禁未完成不启用实际v2输入。
+
+容量跟随原writer共享状态与payload，而非View、Ticket或tracking范围。关闭、超时、丢ticket或重新跟踪不退还未结束native工作的容量。合并先支付旧／新／来源同时存活的峰值，失败就保留FIFO分开写；不因合并释放协议request credit。已拥有的paste String移交而不克隆；拒绝返还原对象并封闭当前范围后续fallback，防止容量回升后默默再发送。已接管的数据可继续按原队列完成，结果不确定不等于已取消／可重放。
+
+真实native首因存原writer共享slot，worker记录与新范围的容量拒绝串行发布；旧pipe错误不能被更晚的QueueAdmission掩盖。原closed allocation扩为固定计数／首因状态，没有每输入新线程；增加的固定metadata与Box owner均须在资源测量中如实计入，不把capacity池归零说成整个Run内存归零。
+
+当前只在已有delivery tracking启用时使用这些owner；默认v1未开启该范围，原无追踪mpsc及上游分配仍未整体计费。尤其固定server的SendText／SendKey／SendPaste部分handler仍用`?`传播I/O错误，接入有界输入前必须按原连接owner隔离失败，避免资源拒绝结束backend／原shell。不能仅在旧队列加硬帽后开放能力。代码、RED/GREEN及Unix／Windows构建边界见[实际记录](../testing/results/2026-12-04-terminal-native-payload-budget.md)；不关闭A2/B或Windows现场问题。
 
 ### 4.1 剪贴板与其他副作用
 

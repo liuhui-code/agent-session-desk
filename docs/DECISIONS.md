@@ -235,3 +235,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第2.5节确定统一交互准入与独立状态轴：认证／真实binding／完整基线／当前代次／非终止／无输入不确定／有额度同时成立才接管输入。一次probe未回不等于终止，metadata过期不等于断线，pong不能清除native输入失败；九类转换作为实际dispatcher与故障注入共同判据。仅方案收口，不增加实现或Windows通过状态。
 
 2026-12-04 ADR-0097运行身份：epoch属于原backend进程／实际QueuedPaneWriter，不属于parser地址、pane数字、显示名或delivery tracking范围。OS随机在原connection worker取，Main只接管与验证；默认Sink不能声明native所有权，熵源失败不降级。Windows沿固定windows-sys0.61.2启用Crypto feature，prepare明确区分锁未改与配置变化；probe身份不授予输入，正式端点及本地代次／额度仍待接通，见[报告](testing/results/2026-12-04-terminal-runtime-identities.md)。
+
+2026-12-04 ADR-0097第4.3节：native在途payload额度属于原writer与buffer，不属于Ticket或tracking范围；tracked复制／接管先付容量，coalesce失败保序分开写，拒绝后封闭本范围fallback。native首因移到原writer共享slot，与更晚admission拒绝串行发布。额外64 owner／256KiB不是协议32 request／release额度；旧handler仍会传播I/O错误，正式dispatcher需origin隔离与whole-operation预留后才允许启用，见[证据](testing/results/2026-12-04-terminal-native-payload-budget.md)。

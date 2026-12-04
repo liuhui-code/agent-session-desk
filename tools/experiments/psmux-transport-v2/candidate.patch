@@ -11,7 +11,7 @@
      "Win32_Storage_FileSystem",
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -4,6 +4,27 @@
+@@ -4,6 +4,28 @@
 
  mod types;
  mod compact_view;
@@ -32,6 +32,7 @@
 +mod transport_scope;
 +mod transport_native_scope;
 +mod delivery_ledger;
++mod native_payload;
 +mod wire_record;
 +
 +mod snapshot_memory;
@@ -39,7 +40,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5435,10 @@
+@@ -5414,6 +5436,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -1507,14 +1508,27 @@
              for c in children {
 --- a/src/pane.rs
 +++ b/src/pane.rs
-@@ -48,11 +48,14 @@
+@@ -47,12 +47,24 @@
+     /// (the rest of a large paste into a pane being killed or respawned) is
      /// discarded instead of being written to a pane that no longer exists,
      /// the way tmux frees a closing pane's bufferevent with its pending output.
-     closed: Arc<AtomicBool>,
+-    closed: Arc<AtomicBool>,
+-}
+-
++    closed: Arc<crate::native_payload::State>,
++    payload_refused: bool,
 +    delivery: Option<Arc<crate::delivery_ledger::Tracker>>,
 +    identity: Option<crate::transport_identity::Epoch>,
- }
-
++}
++
++impl QueuedPaneWriter {
++    fn refuse_payload(&mut self) {
++        self.payload_refused = true;
++        if let Some(delivery) = &self.delivery {
++            self.closed.refuse(delivery);
++        }
++    }
++}
  impl Drop for QueuedPaneWriter {
      fn drop(&mut self) {
          self.closed.store(true, Ordering::Release);
@@ -1522,15 +1536,26 @@
      }
  }
 
-@@ -64,6 +67,7 @@
-         self.tx.send(PaneInput::Bytes(buf.to_vec())).map_err(|_| {
+@@ -61,9 +73,17 @@
+         if buf.is_empty() {
+             return Ok(0);
+         }
+-        self.tx.send(PaneInput::Bytes(buf.to_vec())).map_err(|_| {
++        let input = if self.delivery.is_some() {
++            if self.payload_refused { return Err(std::io::Error::from(std::io::ErrorKind::WouldBlock)); }
++            match crate::native_payload::Tracked::copy(&self.closed, buf) {
++                Some(payload) => PaneInput::TrackedBytes(payload),
++                None => { self.refuse_payload(); return Err(std::io::Error::from(std::io::ErrorKind::WouldBlock)); }
++            }
++        } else { PaneInput::Bytes(buf.to_vec()) };
++        self.tx.send(input).map_err(|_| {
              std::io::Error::new(std::io::ErrorKind::BrokenPipe, "pane writer thread exited")
          })?;
 +        if let Some(delivery) = &self.delivery { delivery.queued(); }
          Ok(buf.len())
      }
 
-@@ -73,11 +77,38 @@
+@@ -73,11 +93,50 @@
  }
 
  impl PaneInputSink for QueuedPaneWriter {
@@ -1550,6 +1575,7 @@
 +            let delivery = crate::delivery_ledger::Tracker::new().ok_or(crate::delivery_ledger::Refusal::Resource)?;
 +            self.tx.send(PaneInput::AttachDelivery(delivery.clone())).map_err(|_| crate::delivery_ledger::Refusal::Closed)?;
 +            self.delivery = Some(delivery);
++            self.payload_refused = false;
 +        }
 +        self.delivery.as_ref().unwrap().begin()
 +    }
@@ -1561,28 +1587,41 @@
 +    }
      fn queue_inject_paste(&mut self, job: InjectPaste) -> Result<(), InjectPaste> {
 -        self.tx.send(PaneInput::InjectPaste(job)).map_err(|e| match e.0 {
-+        let result = self.tx.send(PaneInput::InjectPaste(job)).map_err(|e| match e.0 {
++        let input = if self.delivery.is_some() {
++            if self.payload_refused || job.text.len() > crate::native_payload::MAX_CHUNK {
++                self.refuse_payload(); return Err(job);
++            }
++            let capacity = job.text.capacity();
++            match crate::native_payload::Tracked::adopt(&self.closed, job, capacity) {
++                Ok(payload) => PaneInput::TrackedPaste(payload),
++                Err(job) => { self.refuse_payload(); return Err(job); }
++            }
++        } else { PaneInput::InjectPaste(job) };
++        let result = self.tx.send(input).map_err(|e| match e.0 {
              PaneInput::InjectPaste(job) => job,
 -            PaneInput::Bytes(_) => unreachable!("sent an InjectPaste"),
 -        })
-+            _ => unreachable!("sent an InjectPaste"),
++            PaneInput::TrackedPaste(payload) => payload.into_parts().0,
++            _ => unreachable!("sent paste"),
 +        });
 +        if result.is_ok() { if let Some(delivery) = &self.delivery { delivery.queued(); } }
 +        result
      }
  }
 
-@@ -85,6 +116,9 @@
+@@ -85,6 +144,11 @@
  /// thing that delivers input to the pane child, so whatever reaches the child
  /// reaches it in the order the server queued it, whichever channel carries it.
  pub(crate) enum PaneInput {
++    TrackedBytes(Box<crate::native_payload::Tracked<Vec<u8>>>),
++    TrackedPaste(Box<crate::native_payload::Tracked<InjectPaste>>),
 +    AttachDelivery(Arc<crate::delivery_ledger::Tracker>),
 +    DetachDelivery(Arc<crate::delivery_ledger::Tracker>),
 +    DeliveryFence(crate::delivery_ledger::Fence),
      /// Bytes for the ConPTY input pipe.
      Bytes(Vec<u8>),
      /// A bracketed paste to deliver as console `KEY_EVENT` records
-@@ -116,6 +150,23 @@
+@@ -116,6 +180,23 @@
  /// the paste in order with its bytes (a test stand in) hands the job back and
  /// the caller writes the paste to the pipe instead.
  pub trait PaneInputSink: std::io::Write + Send {
@@ -1606,28 +1645,37 @@
      /// Queue `job` behind everything already written.  Returns it when this
      /// writer cannot carry it (or its thread is gone).
      fn queue_inject_paste(&mut self, job: InjectPaste) -> Result<(), InjectPaste> {
-@@ -304,12 +355,15 @@
+@@ -304,12 +385,14 @@
      injector: PasteInjector,
  ) -> Box<dyn PaneInputSink> {
      let (tx, rx) = std::sync::mpsc::channel::<PaneInput>();
+-    let closed = Arc::new(AtomicBool::new(false));
 +    let delivery = None;
-     let closed = Arc::new(AtomicBool::new(false));
++    let closed = Arc::new(crate::native_payload::State::new());
      let closed_rx = closed.clone();
      let _ = std::thread::Builder::new()
          .name("pane-writer".to_string())
          .spawn(move || {
              let mut broken = false;
 +            let mut delivery_rx: Option<Arc<crate::delivery_ledger::Tracker>> = None;
-+            let mut delivery_failure = None;
              // An item taken while coalescing that is not bytes: it is next.
              let mut next: Option<PaneInput> = None;
              loop {
-@@ -321,6 +375,15 @@
+@@ -320,7 +403,24 @@
+                         Err(_) => break,
                      },
                  };
++                // Keep capacity through the native call, including after an
++                // input scope/receiver is closed. Data drops before the hold.
++                let (item, mut payload_hold) = match item {
++                    PaneInput::TrackedBytes(payload) => { let (bytes, hold) = payload.into_parts(); (PaneInput::Bytes(bytes), Some(hold)) }
++                    PaneInput::TrackedPaste(payload) => { let (job, hold) = payload.into_parts(); (PaneInput::InjectPaste(job), Some(hold)) }
++                    other => (other, None),
++                };
                  match item {
++                    PaneInput::TrackedBytes(_) | PaneInput::TrackedPaste(_) => unreachable!("normalized payload"),
 +                    PaneInput::AttachDelivery(delivery) => {
-+                        if let Some((stage, kind)) = delivery_failure { delivery.failed(stage, kind); }
++                        closed_rx.inherit_failure(&delivery);
 +                        if closed_rx.load(Ordering::Acquire) { delivery.close(); }
 +                        delivery_rx = Some(delivery);
 +                    }
@@ -1638,31 +1686,42 @@
                      PaneInput::Bytes(mut buf) => {
                          // Coalesce whatever else is already queued into one
                          // write, up to a cap: a large paste is queued in
-@@ -338,11 +401,16 @@
+@@ -330,7 +430,12 @@
+                         // to inject, which must follow these bytes.
+                         while buf.len() < WRITE_COALESCE_MAX {
+                             match rx.try_recv() {
+-                                Ok(PaneInput::Bytes(more)) => buf.extend_from_slice(&more),
++                                Ok(PaneInput::Bytes(more)) if payload_hold.is_none() => buf.extend_from_slice(&more),
++                                Ok(PaneInput::TrackedBytes(more)) => {
++                                    if !payload_hold.as_mut().is_some_and(|hold| crate::native_payload::Tracked::merge_into(&mut buf, hold, &more)) {
++                                        next = Some(PaneInput::TrackedBytes(more)); break;
++                                    }
++                                }
+                                 Ok(other) => { next = Some(other); break; }
+                                 Err(_) => break,
+                             }
+@@ -338,11 +443,14 @@
                          if broken || closed_rx.load(Ordering::Acquire) {
                              continue;
                          }
 -                        if inner.write_all(&buf).is_err() {
 +                        if let Err(error) = inner.write_all(&buf) {
-+                            delivery_failure.get_or_insert((crate::delivery_ledger::Stage::PipeWrite, error.kind()));
-+                            if let Some(delivery) = &delivery_rx { delivery.failed(crate::delivery_ledger::Stage::PipeWrite, error.kind()); }
++                            closed_rx.fail_native(delivery_rx.as_ref(), crate::delivery_ledger::Stage::PipeWrite, error.kind());
                              broken = true;
                              continue;
                          }
 -                        let _ = inner.flush();
 +                        if let Err(error) = inner.flush() {
-+                            delivery_failure.get_or_insert((crate::delivery_ledger::Stage::Flush, error.kind()));
-+                            if let Some(delivery) = &delivery_rx { delivery.failed(crate::delivery_ledger::Stage::Flush, error.kind()); }
++                            closed_rx.fail_native(delivery_rx.as_ref(), crate::delivery_ledger::Stage::Flush, error.kind());
 +                        }
                          crate::pty_trace::mark("w", 0, &buf);
                      }
                      PaneInput::InjectPaste(job) => {
-@@ -371,13 +439,15 @@
+@@ -371,13 +479,14 @@
                              continue;
                          }
                          if !crate::input::write_paste_remainder(&mut *inner, &job.text, r.consumed, job.normalize) {
-+                            delivery_failure.get_or_insert((crate::delivery_ledger::Stage::PasteRemainder, std::io::ErrorKind::Other));
-+                            if let Some(delivery) = &delivery_rx { delivery.failed(crate::delivery_ledger::Stage::PasteRemainder, std::io::ErrorKind::Other); }
++                            closed_rx.fail_native(delivery_rx.as_ref(), crate::delivery_ledger::Stage::PasteRemainder, std::io::ErrorKind::Other);
                              broken = true;
                          }
                      }
@@ -1670,11 +1729,11 @@
              }
          });
 -    Box::new(QueuedPaneWriter { tx, closed })
-+    Box::new(QueuedPaneWriter { tx, closed, delivery, identity: None })
++    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, delivery, identity: None })
  }
 
  /// Cached resolved shell path to avoid repeated `which::which()` PATH scans.
-@@ -4443,7 +4513,7 @@
+@@ -4443,7 +4552,7 @@
                      st.synchronized_output = sync_gate.is_open();
                      decrqm_state = Some(st);
                  }
@@ -1683,7 +1742,7 @@
                      bell_pending.store(true, Ordering::Release);
                  }
                  // Issue #685: mirror the low sixteen OSC 4 entries out for the
-@@ -4570,7 +4640,7 @@
+@@ -4570,7 +4679,7 @@
      fn bell_after(data: &[u8]) -> bool {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(data);
@@ -1692,7 +1751,7 @@
      }
 
      /// Helper: process two chunks sequentially (simulates cross-chunk reads),
-@@ -4579,9 +4649,9 @@
+@@ -4579,9 +4688,9 @@
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(chunk1);
          // Consume any bell from chunk1 so we only test chunk2
@@ -1704,7 +1763,7 @@
      }
 
      #[test]
-@@ -4637,9 +4707,9 @@
+@@ -4637,9 +4746,9 @@
      fn take_clears_flag() {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x07");
@@ -1716,7 +1775,7 @@
      }
 
      #[test]
-@@ -4650,9 +4720,9 @@
+@@ -4650,9 +4759,9 @@
          // correctly (unlike the old stateless scan_standalone_bel).
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x1b]0;title");

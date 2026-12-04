@@ -183,3 +183,9 @@ python3 -B tools/experiments/psmux-transport-v2/check_native_delivery.py \
 ```
 
 该测试工具会在Unix创建一个测试自有`/bin/sh -i` PTY，持续排空输出、验证原PID／非export变量和正常退出；另用受控sink／injector驱动实际队列及paste回退函数。不是Windows API／实体终端证据，不操作用户会话。harness registry依赖须逐个匹配固定Cargo.lock，产品依赖不改。初次退出／空间失败、强制清理及最终通过分别保留，见[报告](../../../docs/testing/results/2026-12-04-terminal-native-input-receipts.md)。
+
+### 跟踪范围的native payload容量
+
+`native_payload`在原queue的delivery tracking启用时，为字节副本／移交String预付全局池容量；含queued与实际native调用，原writer共享64 payload owner／256KiB防御包络。Box与buffer一同保留，旧／新范围不能重复使用尚在native调用中的额度；coalesce先付峰值，失败保序分开写。拒绝后封闭本范围fallback，新范围必须显式建立，不自动重发。原native首因存在同writer共享slot，较晚的QueueAdmission不能掩盖它。
+
+仍用上述memory／native工具，包含blocked write、paste与fallback、scope更替、另一writer进展、关闭／丢ticket及真实Unix PTY。它不是实际v2请求credit或release保留；未追踪legacy、channel／上游分配与原handler I/O错误隔离仍待完成。原closed allocation扩展固定metadata，有增加的常驻字节，不能因pool归零宣称整个Run归零。见[本轮证据及上线门禁](../../../docs/testing/results/2026-12-04-terminal-native-payload-budget.md)；不启用服务／默认入口或发布。

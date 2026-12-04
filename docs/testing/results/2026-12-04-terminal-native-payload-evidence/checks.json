@@ -1,0 +1,39 @@
+{
+  "base_commit": "4687f09",
+  "go": {
+    "go-all.jsonl": {
+      "tests": {
+        "pass": 2609,
+        "skip": 2
+      },
+      "packages": {
+        "skip": 4,
+        "pass": 23
+      },
+      "exit_code": 0
+    },
+    "go-race.jsonl": {
+      "tests": {
+        "pass": 2609,
+        "skip": 2
+      },
+      "packages": {
+        "skip": 4,
+        "pass": 23
+      },
+      "exit_code": 0
+    }
+  },
+  "rust_memory_tests": 70,
+  "rust_native_contract_tests": 52,
+  "rust_sets_overlap": true,
+  "source_files": 150,
+  "frozen_inputs": 825,
+  "native_windows_executed": false,
+  "native_build_exit": 0,
+  "windows_cross_build_exit": 0,
+  "vet_exit": 0,
+  "mod_verify_exit": 0,
+  "windows_go_cross_build_exit": 0,
+  "source_unchanged_after_all_tests": true
+}

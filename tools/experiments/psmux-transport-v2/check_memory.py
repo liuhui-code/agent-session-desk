@@ -9,7 +9,7 @@ import subprocess
 MODULES = ("reply_flow", "reply_payload", "view_work", "compact_view",
            "transport_memory", "capture_text", "snapshot", "snapshot_memory", "frame_json", "frame_text",
            "view_slot", "reply_line", "wire_record", "transport_view", "delivery_ledger",
-           "transport_identity", "transport_scope")
+           "transport_identity", "transport_scope", "native_payload")
 
 
 def main():
@@ -28,7 +28,8 @@ def main():
         "transport_memory_unit.rs", "capture_text_tests.rs", "snapshot_tests.rs", "snapshot_memory_tests.rs", "frame_json_tests.rs", "frame_text_tests.rs",
         "view_slot_tests.rs", "reply_line_tests.rs", "wire_record_tests.rs",
         "transport_view_json.rs", "transport_view_validate.rs", "transport_view_tests.rs",
-        "delivery_ledger_tests.rs", "transport_identity_tests.rs", "transport_scope_tests.rs")]
+        "delivery_ledger_tests.rs", "transport_identity_tests.rs", "transport_scope_tests.rs",
+        "native_payload_tests.rs")]
     fingerprints = {p.relative_to(source).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in files}
     output.mkdir(parents=True)
