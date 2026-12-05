@@ -76,6 +76,9 @@ pub fn handle(app: &mut AppState, r: Request) {
     let _ = r.result.send(result);
 }
 pub fn policy(app: &mut AppState) {
+    // Policy changes revoke old copy authority, including off/on ABA. A fresh
+    // view cannot reauthorize a gesture admitted under the old host policy.
+    app.asd_copy_authority.changed();
     fn visit(node: &mut crate::types::Node, allowed: bool) {
         match node {
             crate::types::Node::Leaf(p) => p.writer.transport_event_policy(allowed),

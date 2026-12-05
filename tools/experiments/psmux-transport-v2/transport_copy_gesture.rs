@@ -14,7 +14,7 @@ fn bad(reason: &'static str) -> Error {
     Error::new("copy-gesture", reason, 0, 0)
 }
 pub struct Prepaid {
-    pub future: Box<YankReservation>,
+    pub future: Option<Box<YankReservation>>,
     pub capture: Lease,
     pub context: Lease,
 }
@@ -33,6 +33,7 @@ impl Reservation {
         scope: Scope,
         gesture: u64,
         stamp: Stamp,
+        host: bool,
     ) -> Result<Box<Self>, Error> {
         let main = input_admission::release().ok_or_else(|| bad("resource-limit"))?;
         let mut memory = global()
@@ -40,10 +41,11 @@ impl Reservation {
             .ok_or_else(|| bad("resource-limit"))?;
         let capture = memory.split(CAPTURE_BYTES).ok_or_else(|| bad("resource-limit"))?;
         let context = memory.split(CONTEXT_BYTES).ok_or_else(|| bad("resource-limit"))?;
-        let future = source.reserve_yank(shared, gesture)?;
-        if !future.matches(shared, scope, gesture) {
-            return Err(bad("scope"));
-        }
+        let future = if host {
+            let future=source.reserve_yank(shared,gesture)?;
+            if !future.matches(shared,scope,gesture){return Err(bad("scope"));}
+            Some(future)
+        }else{None};
         Ok(Box::new(Self {
             scope, gesture, stamp, main: Some(main),
             prepaid: Prepaid { future, capture, context }, _memory: memory,

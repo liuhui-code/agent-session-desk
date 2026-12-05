@@ -29,7 +29,7 @@ type v2Events struct {
 	head, count, bytes                                           int
 	received, lastSource, receivedSent, consumedSent, complete   uint64
 	receiveDemand, receiveReceipt, consumeDemand, consumeReceipt uint64
-	enabled, ready, reading                                      bool
+	enabled, ready, reading, known                               bool
 	subscribing                                                  *v2Operation
 	wake                                                         chan struct{}
 }
@@ -54,6 +54,7 @@ func (c *PSMuxV2View) closeEventsLocked() {
 	c.events.count = 0
 	c.events.bytes = 0
 	c.events.ready = false
+	c.events.known = false
 	c.events.enabled = false
 	c.notifyEventsLocked()
 }
@@ -72,6 +73,9 @@ func (c *PSMuxV2View) SubscribeProgramClipboard(ctx context.Context) (bool, erro
 	if e != nil {
 		return false, e
 	}
+	c.mu.Lock()
+	c.events.known = !c.closed && op.finished && op.err == nil && op.writeEnded
+	c.mu.Unlock()
 	return op.eventEnabled, nil
 }
 

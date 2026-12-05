@@ -58,7 +58,8 @@ func (c *PSMuxV2View) reserveCopyPointerLocked(ctx context.Context, command wire
 	if e := ctx.Err(); e != nil {
 		return nil, e
 	}
-	if !c.inputs.copyPointer || !c.inputs.copyInteraction || !c.inputs.enabled || !c.events.ready || !c.events.enabled || !command.Pointer() || command.Gesture != 0 {
+	subscriptionReady := c.events.ready && c.events.enabled || c.events.known && !c.events.enabled && c.events.subscribing == nil
+	if !c.inputs.copyPointer || !c.inputs.copyInteraction || !c.inputs.enabled || !subscriptionReady || !command.Pointer() || command.Gesture != 0 {
 		return fail("unavailable")
 	}
 	if !c.acked || c.pendingView != nil || c.needsView || c.hasMouseGestureLocked() {

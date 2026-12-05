@@ -872,3 +872,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 ADR-0097 B后续（FL-007／FL-015／FL-018）：显式候选的copy-pointer取消沿原FIFO和未来owner退休，保留共享选区、不合成up；切Run先排空，原Connection／删除代次保护不变。copy键／文本Context执行前满池改为明确拒绝，执行后的不确定结果不放宽。[实际证据](testing/results/2026-12-05-terminal-copy-cancel.md)。未发布1024与默认v2关闭；A完整资源、公平性、其余B、C和Windows D继续待验，不更新为完整交付。
 
 2026-12-05 ADR-0097（FL-007／FL-015／FL-018）语义wheel候选：真实Main分别返回历史状态与native fence，UI保留修饰键、旧页／alternate格拒绝，原Run／删除代次与FIFO保持。本地未准入后继命令不再先丢copy原owner。见[合同／兼容矩阵](TERMINAL_TRANSPORT_WHEEL.md)和[实际证据](testing/results/2026-12-05-terminal-semantic-wheel.md)。新增能力2048正常runtime／默认v2仍关闭；完整A/B、C和Windows D未完成，不把本轮当全部传输交付。
+
+2026-12-05 ADR-0097 §4.35（FL-007／FL-015／FL-018）：clipboard-off的本地复制导航／搜索／手势与host投递分开，负订阅不等于无host权限检查；策略变化撤销旧copy stamp，防off/on ABA。原生替身验证无宿主yank／系统调用、原Run撤权及owner退休，见[报告](testing/results/2026-12-05-terminal-copy-policy.md)。其余绑定、外部命令、A/B资源公平性与自动同步、C/D仍未完成；默认v2及正常1024/2048保持关闭。

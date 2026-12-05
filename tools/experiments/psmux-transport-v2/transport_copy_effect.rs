@@ -14,6 +14,7 @@ struct Context {
     steps: usize,
     failure: Option<Error>,
     reserved: bool,
+    host: bool,
     future: Option<Box<crate::event_source::future::YankReservation>>,
     capture: Option<Lease>,
     _memory: Lease,
@@ -30,6 +31,11 @@ pub fn reject(error: Error) {
             }
         }
     })
+}
+// Restrict only: a disabled original gesture cannot regain host authority when
+// global policy changes before its real release. Legacy helpers stay suppressed.
+pub fn host_policy(enabled:bool) {
+    ACTIVE.with(|v|{if let Some(c)=v.borrow_mut().as_mut(){c.host &= enabled;}});
 }
 pub fn active() -> bool {
     ACTIVE.with(|v| v.borrow().is_some())
@@ -95,7 +101,7 @@ pub fn finish_yank(text: &str) -> Option<std::io::Result<()>> {
             if c.event != 0 {
                 return Err(bad("duplicate-yank"));
             }
-            if text.is_empty() {
+            if text.is_empty() || !c.host {
                 return Ok(());
             }
             let shared = c.shared.upgrade().ok_or_else(|| bad("closed"))?;
@@ -161,10 +167,11 @@ fn run_owned(
         return Err(bad("nested-operation"));
     }
     const _: () = assert!(std::mem::size_of::<Context>() + 1024 <= crate::transport_copy_gesture::CONTEXT_BYTES);
-    let (memory, future, capture, reserved) = if let Some(p) = prepaid {
-        (p.context, Some(p.future), Some(p.capture), true)
+    let (memory, future, capture, reserved, host) = if let Some(p) = prepaid {
+        let host=p.future.is_some();
+        (p.context, p.future, Some(p.capture), true, host)
     } else {
-        (match memory { Some(memory) => memory, None => reserve_context()? }, None, None, false)
+        (match memory { Some(memory) => memory, None => reserve_context()? }, None, None, false, true)
     };
     ACTIVE.with(|v| {
         *v.borrow_mut() = Some(Context {
@@ -175,6 +182,7 @@ fn run_owned(
             steps: 0,
             failure: None,
             reserved,
+            host,
             future,
             capture,
             _memory: memory,

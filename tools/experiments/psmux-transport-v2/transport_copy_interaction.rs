@@ -86,13 +86,13 @@ pub fn apply(
 ) -> Result<Result<u64, &'static str>, Error> {
     let scope = client.check_input(app)?;
     if client.features.0 & 512 == 0
-        || app.set_clipboard == "off"
         || !app.copy_command.is_empty()
         || !bindings_ok(app, action, text)
     {
         return Ok(Err("mode-refused"));
     }
-    if !shared.transition(|s| Ok(s.events_enabled))? {
+    let host=app.set_clipboard!="off";
+    if host && !shared.transition(|s| Ok(s.events_enabled))? {
         return Ok(Err("mode-refused"));
     }
     let in_prompt = matches!(app.mode, Mode::CopySearch { .. } | Mode::CopyGoto { .. });
@@ -129,7 +129,7 @@ pub fn apply(
         }
         _ => {}
     }
-    let source = pane.writer.transport_event_source(scope, true)?;
+    let source = pane.writer.transport_event_source(scope, host)?;
     let starting = matches!(action, Action::Pointer(0, ..) | Action::DragBegin(..));
     let releasing = matches!(action, Action::Pointer(2, ..));
     let context = if !releasing {
@@ -140,7 +140,7 @@ pub fn apply(
     } else { None };
     let owner = if starting {
         shared.transition(|s| { s.copy_gesture.cancel(); Ok(()) })?;
-        match crate::transport_copy_gesture::Reservation::reserve(&source, shared, scope, gesture, stamp) {
+        match crate::transport_copy_gesture::Reservation::reserve(&source, shared, scope, gesture, stamp, host) {
             Ok(value) => Some(value),
             Err(_) => {
                 shared.transition(|_| Ok(()))?;
@@ -156,6 +156,7 @@ pub fn apply(
         return Ok(Err("mode-stale"));
     }
     let work = || {
+        crate::transport_copy_effect::host_policy(host);
         match action {
             Action::Text => crate::input::send_text_to_active(app, text),
             Action::Key => crate::input_operation::Input::Keys(vec![text.to_owned()], false)

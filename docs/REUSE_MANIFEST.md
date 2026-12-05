@@ -228,3 +228,5 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 2026-12-05 copy-pointer取消后续仍为ASD独立MIT实现：仅原binding/G资源退休，不照搬iTerm2或tmux代码；固定psmux ZIP、MIT归属、依赖锁不变。测试脚本新增执行前Context逻辑额度压力，只用于新隔离副本，非Windows／RSS证据。见ADR-0097 §4.33和[报告](testing/results/2026-12-05-terminal-copy-cancel.md)。
 
 2026-12-05 wheel-v1为ASD独立MIT语义协议／类型结果／权限实现。原copy滚轮与mouse encoder/native fence继续调用已固定psmux MIT实现，未复制iTerm2 GPL代码、未引入新依赖或改变Cargo.lock。借鉴机制与固定上游链接沿ADR-0097 §11；执行范围见[报告](testing/results/2026-12-05-terminal-semantic-wheel.md)。
+
+2026-12-05 clipboard-off策略分离、负订阅观察与authority撤权是ASD独立MIT实现；沿固定psmux原copy引擎保留本地缓冲，不复制iTerm2代码、不增加依赖或改锁。实际源／构建／负控及故障门禁见[报告](testing/results/2026-12-05-terminal-copy-policy.md)，不声明Windows验收。

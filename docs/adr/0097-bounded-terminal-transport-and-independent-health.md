@@ -616,6 +616,18 @@ UI不再把Ctrl/Alt/Shift wheel变成无修饰Scroll。新可选接口保留信�
 
 此轮仍是B子项：clipboard-off／external command／binding策略、完整资源／公平性、自动视图同步与C／D门禁保持。mode-ignored不证明完整Win32 record-only、PSReadLine或Windows鼠标兼容；交叉构建不升级为实机证据。
 
+### 4.35 关闭host投递不应关闭本地复制；策略变化撤销旧手势
+
+[策略后续](../testing/results/2026-12-05-terminal-copy-policy.md)细化并替代§4.25对clipboard-off的整段交互拒绝。原生明确`set-clipboard off`时，导航／search／goto、选区、本地paste buffer仍走原copy引擎，scoped Context始终抑制legacy系统clipboard／OSC52／外部命令出口；typed结果的yank id为0，不生成可靠事件，不借它宣称宿主已复制。外部copy-command和未知绑定的其余保守限制不在此放开。
+
+Go单独记住完整写入／合法回复结束后的负订阅观察，不能以未订阅、未完成请求或缺少可观察宿主冒充off。原Connection仍要求当前目标及已注册的host consumer；只有合法backend disabled回复可让本地交互继续。原生当前策略为on却未建立可信订阅时继续明确拒绝，不借Go的旧disabled观察获取host权限。关闭／新binding清除此观察。
+
+真实按下在off下仍先取得原G／scope／authority、未来release帧和Main／提取／Context额度；它不预留不会发布的native未来yank。Context对host权限只能取交集：没有原未来yank的手势不能在真实up时临时申请／取得宿主投递权。Go仍保留有限origin元数据，接受0结果后按原生命周期退休；并未提高8MiB／32MiB／事件队列限额。
+
+策略变更同时递增原copy authority，阻止off/on ABA：同样可见选区和新checkpoint不能恢复旧press。原生回归已复现旧候选在off→on后接受旧up；新候选返回mode-stale／原credit，保留原shell及画面。旧cancel仍只退休自己的owner，不改共享选区；已有事件的消费合同不在此重写。
+
+新旧隔离候选混用时，旧后端可继续保守拒绝off交互，不能失败后经legacy重发。正常runtime／默认入口仍关闭。完整资源、公平性、其余B、C和Windows D继续独立验收，策略修复不代表已解决Windows纯闲置断连。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

@@ -39,10 +39,18 @@ func (c *PSMuxV2Connection) requireStateCapture() {
 
 func (c *PSMuxV2Connection) performCopyInput(ctx context.Context, command wirev2.CopyCommand) (InputResult, error) {
 	if e := c.ensureHostSubscription(ctx); e != nil {
-		if errors.Is(e, ErrHostClipboardUnavailable) {
-			e = &inputNotSentError{reason: "host-clipboard-unavailable"}
+		c.mu.Lock()
+		disabled := errors.Is(e, ErrHostClipboardUnavailable) && c.hostConsumer && c.hostUnavailable && c.checkLocked() == nil
+		c.mu.Unlock()
+		if !disabled {
+			if errors.Is(e, ErrHostClipboardUnavailable) {
+				e = &inputNotSentError{reason: "host-clipboard-unavailable"}
+			}
+			return InputResult{State: InputNotSent}, e
 		}
-		return InputResult{State: InputNotSent}, e
+		// A completed negative subscription is a backend policy decision, not
+		// missing host observability. Main may perform local copy only; it
+		// still refuses enabled-policy yanks without a trusted subscription.
 	}
 	var r CopyStateResult
 	var e error

@@ -1912,7 +1912,7 @@
 - 带用例 ID 与环境清单的执行记录。
 - 目标 fixture 的输入/输出或生命周期事件记录，以及对应界面截图或录屏。
 
-说明：具体替换字形不在此硬编码；判定不崩溃、有界处理和可恢复。 ADR-0097原copy-pointer取消：按下尚未applied/credit时不发送；纯UI取消、修饰变化、焦点/resize/Run切换先seal motion并按原FIFO退休，无合成up/yank，peer ABA后只释放原owner且不清共享选区；66次取消不耗尽64个未来事件槽。执行前Context满池是明确拒绝，副作用开始后的错误不转为not-sent。Windows／A完整资源／公平性／C／D设计门禁保持。 ADR-0097 wheel-v1：宿主修饰/坐标保留，原Main决定历史state或实际mouse native fence；state与received/native_written不可互借，旧alternate/页原点/authority拒绝。无报告不制造方向键/Enter；legacy modified wheel明确拒绝。后继本地准入失败不先毁原copy未来owner，满Go/native池原up可继续。完整A/B自动同步/公平性、C和Windows D门禁保持。
+说明：具体替换字形不在此硬编码；判定不崩溃、有界处理和可恢复。 ADR-0097原copy-pointer取消：按下尚未applied/credit时不发送；纯UI取消、修饰变化、焦点/resize/Run切换先seal motion并按原FIFO退休，无合成up/yank，peer ABA后只释放原owner且不清共享选区；66次取消不耗尽64个未来事件槽。执行前Context满池是明确拒绝，副作用开始后的错误不转为not-sent。Windows／A完整资源／公平性／C／D设计门禁保持。 ADR-0097 wheel-v1：宿主修饰/坐标保留，原Main决定历史state或实际mouse native fence；state与received/native_written不可互借，旧alternate/页原点/authority拒绝。无报告不制造方向键/Enter；legacy modified wheel明确拒绝。后继本地准入失败不先毁原copy未来owner，满Go/native池原up可继续。完整A/B自动同步/公平性、C和Windows D门禁保持。 ADR-0097 clipboard-off：完整负订阅观察后允许本地copy导航/search/手势与内部buffer，host yank=0、同次legacy系统出口抑制；on而未订阅/未注册consumer仍拒绝。off/on策略变化撤销旧手势，即使新view与同选区也不得重授权。Source/Connection原Run及删除代次、owner归零分别回归；不升级Windows或全A/B/C/D验收。
 
 
 ### TC-TRM-022

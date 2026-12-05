@@ -48,7 +48,7 @@ copy-state直接调用原复制引擎，无CLI／绑定求值；原进出复制h
 
 ## 交互与手势身份（仅显式隔离候选）
 
-`copy-interaction-v1`（512）另要求copy-state。`text`的payload为非空、至多64KiB UTF8；`key`只允许现有canonical token（如Enter／BTab），不解释CLI。两类仍进入原复制／Search／Goto引擎，结果增加必填`yank_event_id`（0为无yank），非零须与原request的origin_binding可靠事件匹配，才能进入已有host权限链。当前clipboard-off、外部copy-command和任意绑定的保守限制见ADR-0097 §4.25，不能当作完整键盘体验。
+`copy-interaction-v1`（512）另要求copy-state。`text`的payload为非空、至多64KiB UTF8；`key`只允许现有canonical token（如Enter／BTab），不解释CLI。两类仍进入原复制／Search／Goto引擎，结果增加必填`yank_event_id`（0为无yank），非零须与原request的origin_binding可靠事件匹配，才能进入已有host权限链。clipboard-off已按ADR-0097 §4.35分离本地交互与host投递：负订阅完整观察后可导航／搜索／本地选区，不生成host yank；on而未订阅仍拒绝。外部copy-command和任意绑定的其余保守限制见§4.25，不能当作完整键盘体验。
 
 `copy-pointer-v1`（1024）额外依赖512；原Main、Go专用入口、显式候选Backend及Connection／UI已接通，**正常runtime不广播／不接受1024，默认selector关闭**。实际提供能力、当前身份与未来额度共同决定执行权限：
 
@@ -66,7 +66,7 @@ Go先取得4096B未来release帧、descriptor／signal与未来origin，再允�
 
 ## 未来事件额度（已接原Main候选）
 
-后端Source可先为原binding取得一个不可clone的未来yank owner，含文本与编码frame的原池租约；真实up才用后继request ID发布。opaque队列凭据与整数gesture分别核对，其他队列相同ID不能使用。预留占原64项／256KiB，action仍最多96KiB；未发生不发事件、不花source／delivery序号。取消只退休该owner，不生成up、yank或重入State。
+当当前host策略及可信订阅允许投递时，后端Source可先为原binding取得一个不可clone的未来yank owner，含文本与编码frame的原池租约；真实up才用后继request ID发布。opaque队列凭据与整数gesture分别核对，其他队列相同ID不能使用。预留占原64项／256KiB，action仍最多96KiB；未发生不发事件、不花source／delivery序号。取消只退休该owner，不生成up、yank或重入State。
 
 writer取得一次预付frame owner后按原规范编码／分片，不能先归还额度再重新申请。普通program事件和无预留键盘yank不使用未来槽。真实press已在原Main生成owner；原临时提取／Context和Main准入均先付费，取消或空click不发事件。新的press／有序非pointer操作、显式pointer-cancel和关闭退休旧owner；纯UI取消已通过原FIFO接入，完整B验收仍待其余交互／资源／公平性。
 
@@ -77,3 +77,7 @@ Go在订阅前从原8MiB预付1MiB接收窗口，覆盖64／256KiB队列与一�
 v2当前copy状态／键盘命令还复核原Main的内部authority stamp。另一个原生客户端／旧CONTROL、prompt、鼠标或copy重入改变共享上下文后，旧完整view不得继续操作，即使visible坐标已恢复。已知`mode-stale`不会终止连接；原信用退休后须重新checkpoint并ACK，再接收用户的新操作。stamp不在wire上传输，不修改legacy表示或放宽Session／pane／writer身份；只读capture和冻结页底层输出不自动撤权。
 
 authority是活动AppState的保守上下文代次，不随CopyModeState停放／恢复。当前pointer owner另存自己的stamp；新view不能把被peer修改过的旧gesture重新授权，真实后端已覆盖同坐标ABA。见[authority记录](testing/results/2026-12-05-terminal-copy-authority.md)与[手势接入](testing/results/2026-12-05-terminal-copy-pointer.md)。
+
+## Clipboard关闭与策略代次
+
+正常候选在off下保留原copy导航／prompt／鼠标及本地paste buffer，宿主yank结果为0，legacy系统调用和外部出口继续被scope抑制。完整负订阅观察与“没有host consumer”不同；后者仍明确拒绝。off手势不占native future-event槽，但仍先付原release/Main/提取资源，不能在up临时授予host。策略变更使旧copy stamp失效，包括off/on ABA；新view不能恢复旧press。见[实际验证](testing/results/2026-12-05-terminal-copy-policy.md)。
