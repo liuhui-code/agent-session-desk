@@ -223,11 +223,15 @@ func TestV2ConnectionPrepaysAdapterOwnerAndReturnsUnusedFirstViewOnClose(t *test
 
 func TestV2ConnectionPreservesOriginalCoreFailureWhileWaitingForScreen(t *testing.T) {
 	failed := make(chan struct{})
+	applied := make(chan struct{})
 	core, first := openSyntheticV2Features(t, nil, wirev2.BaseFeatures|wirev2.InputReceipt, func(peer net.Conn, d *wirev2.Decoder, r *bufio.Reader) error {
 		q, e := readSyntheticV2(d, r)
 		if e != nil || q.Type != "view_ack" {
 			return fmt.Errorf("no applied ACK")
 		}
+		// Custody ACK no longer implies Model.Update ran. Inject this test's
+		// post-presentation failure at its actual intended boundary.
+		<-applied
 		if e = writeSyntheticV2(peer, wirev2.Control, 3, []byte(`{"schema":1,"type":"failed","phase":"endpoint","reason":"producer-timeout","declared":123,"read":17}`)); e != nil {
 			return e
 		}
@@ -251,6 +255,7 @@ func TestV2ConnectionPreservesOriginalCoreFailureWhileWaitingForScreen(t *testin
 	if e = c.ApplyViewTarget(s, target); e != nil {
 		t.Fatal(e)
 	}
+	close(applied)
 	waitInputSignal(t, failed)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()

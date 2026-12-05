@@ -874,3 +874,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 ADR-0097（FL-007／FL-015／FL-018）语义wheel候选：真实Main分别返回历史状态与native fence，UI保留修饰键、旧页／alternate格拒绝，原Run／删除代次与FIFO保持。本地未准入后继命令不再先丢copy原owner。见[合同／兼容矩阵](TERMINAL_TRANSPORT_WHEEL.md)和[实际证据](testing/results/2026-12-05-terminal-semantic-wheel.md)。新增能力2048正常runtime／默认v2仍关闭；完整A/B、C和Windows D未完成，不把本轮当全部传输交付。
 
 2026-12-05 ADR-0097 §4.35（FL-007／FL-015／FL-018）：clipboard-off的本地复制导航／搜索／手势与host投递分开，负订阅不等于无host权限检查；策略变化撤销旧copy stamp，防off/on ABA。原生替身验证无宿主yank／系统调用、原Run撤权及owner退休，见[报告](testing/results/2026-12-05-terminal-copy-policy.md)。其余绑定、外部命令、A/B资源公平性与自动同步、C/D仍未完成；默认v2及正常1024/2048保持关闭。
+
+2026-12-05 ADR-0097 §4.36（FL-007／FL-015／FL-018）：显式候选接通[checkpoint自动同步](TERMINAL_TRANSPORT_SYNC.md)，transport接管ACK与UI呈现授权分离；原Main有界通知覆盖可见parser与metadata，不扫描冻结历史、不因慢UI构建中间画面。191×69真实Unix PTY、状态到期、快慢peer、原Run与重复关闭证据见[报告](testing/results/2026-12-05-terminal-automatic-checkpoints.md)。不是行delta或Windows现场修复；完整A/B、C/D及生产默认门禁保持，不提高catalog执行或发布状态。

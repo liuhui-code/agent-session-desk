@@ -1,5 +1,11 @@
 # ADR-0097 隔离传输候选
 
+2026-12-05后续：[自动checkpoint／接管ACK合同](../../../docs/TERMINAL_TRANSPORT_SYNC.md)及[实际记录](../../../docs/testing/results/2026-12-05-terminal-automatic-checkpoints.md)接通可选4096 `view-notify-v1`、metadata到期与无回显输入的取屏边界。正常入口仍不注册；下文历史切片的“当时未接通”保留，不把本轮当完整base／行delta／Windows验收。
+
+`prepare_endpoint_fixture.py --view-notify`要求`--capabilities`，仅私有注册构建才公布该位。对应本机回归使用`ASD_V2_NOTIFY_BACKEND`指向私有产物，运行`TestNativeViewNotification*`／`TestNativeNotifiedNoEchoInput*`。本轮候选使用clipboard spy，未触碰系统剪贴板。
+
+正常source与私有注册fixture必须使用**不同Cargo target目录**并分别冻结产物，不能在两棵mtime不同的相同package源之间共用debug target后直接复制同名psmux。已有一次缓存返回候选产物，被正常入口门禁拒绝；独立重建后验证不广播、不注册v2。旧故障角色保留冻结来源，不能覆盖为一个新产物后称所有故障注入仍有效。
+
 本目录传输／容量模块为ASD独立MIT实现；snapshot.rs适配固定psmux投影并保留原MIT版权与许可。固定psmux源及许可证沿 [compact-v1](../psmux-compact-view/README.md)。不复制 iTerm2 源码，不改变依赖版本或用户正在使用的 runtime；运行身份候选仅为已有windows-sys启用Cryptography编译feature，Cargo.lock保持。
 
 **当前阶段 A1 已实现**：按实际 parser 身份／保守修订号／尺寸缓存 rows_v2；复制冻结不受背后 live 输出修订影响；非可见通知排空不使格数据失效；compact 接收者按完整可见投影抑制重复推送。旧 legacy 表示、完整错误及 clipboard 不参与重复抑制。仍有 metadata／layout 字符串工作，A2回复子系统已有准入／计费／有限writer批次，完整全池、可靠事件、v2协商与行增量尚未接入，不能因目录名称宣告新协议可用。

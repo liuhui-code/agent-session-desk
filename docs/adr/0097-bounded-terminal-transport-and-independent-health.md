@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部和B多项隔离候选，含Connection／Screen／本地身份、真实程序mouse、可靠host输出及copy键盘／prompt／原请求yank；copy指针／交互限制、整体credit／资源预算／公平性、自动同步／delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部和B多项隔离候选，含身份、输入／mouse／wheel、可靠host、copy手势、接管ACK与自动checkpoint同步；交互策略收尾、完整资源／公平性、行delta／resync、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -627,6 +627,18 @@ Go单独记住完整写入／合法回复结束后的负订阅观察，不能以
 策略变更同时递增原copy authority，阻止off/on ABA：同样可见选区和新checkpoint不能恢复旧press。原生回归已复现旧候选在off→on后接受旧up；新候选返回mode-stale／原credit，保留原shell及画面。旧cancel仍只退休自己的owner，不改共享选区；已有事件的消费合同不在此重写。
 
 新旧隔离候选混用时，旧后端可继续保守拒绝off交互，不能失败后经legacy重发。正常runtime／默认入口仍关闭。完整资源、公平性、其余B、C和Windows D继续独立验收，策略修复不代表已解决Windows纯闲置断连。
+
+### 4.36 完整画面接管回执与有界变化通知（实施中）
+
+完整且校验通过的不可变Screen由Connection接管后，沿原预付progress槽排队ACK；不再等待Model.Update或宿主绘制。`ApplyViewTarget`仍逐次核对本地Session/Run、View及删除代次，只有它能开放该画面的输入。ACK不代表宿主显示、Agent接收或native写入；未完成原Write不提前退休owner。
+
+阶段B的checkpoint自动同步采用独立可选`view-notify-v1`（4096）：原Main既有循环比较当前可见parser身份／修订、尺寸、cursor shape、copy authority、页面原点与有界metadata，不扫描／编码rows。与capture共用status／prompt投影并逐字节比较；64KiB metadata buffer先从原32MiB池报价，既有循环观察到期，不另设timer／唤醒。每连接只保留一个dirty描述和一个已通知标记，写出`view_changed`（binding、原view_epoch和seq）后直到下一次一致捕获不再发送；冻结copy背后的live输出不单独使可见parser变更。通知没有终端正文，也不作为health／任务运行证据。
+
+Go原reader校验协商与身份，将通知合并为一个预付信号；原Connection.Next在UI既有读取预算和输入gate内取最新checkpoint，无新增轮询／每帧worker。捕获准入原子消费旧通知，pending capture期间的旧基线通知不创建第二次捕获；该期间后来发生的变化由后端下一次合法基线通知覆盖。原Main同一次捕获刷新通知基线，不能以发送时取一个新revision声称它对应旧画面。旧client不协商4096不收通知，旧runtime不宣告则继续显式Refresh，不重放输入或静默换协议。
+
+新增通知路径不把普通`input_written`等同可见变化；文本、key、paste和程序mouse共用这一判定。真实无回显PTY反例证明原适配器会额外取屏，修复后等实际parser／metadata变化才取；mutation消费原基线、显式Refresh及旧无通知路径继续原合同。由原UI应用授权决定输入资格，不能以减少取屏绕过identity／输入排空。
+
+这是一份在途完整checkpoint与一个待构建描述的自动同步，不是行delta；[集中合同／兼容矩阵](../TERMINAL_TRANSPORT_SYNC.md)与[本地证据](../testing/results/2026-12-05-terminal-automatic-checkpoints.md)分别列明接通和门禁。正常源／私有注册候选使用独立Cargo target并检查入口，拒绝将共享target的缓存产物作为正常runtime。资源／公平性与Windows验收仍分列，默认生产入口保持关闭。
 
 ## 5. 一致视图、行增量与缺口恢复
 

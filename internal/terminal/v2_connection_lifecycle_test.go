@@ -19,7 +19,10 @@ func TestConnectionRejectsUnopenedOrReleasedOwnersWithoutPanic(t *testing.T) {
 }
 func TestNextCancelledBeforeGateDoesNotLoseInitialFrame(t *testing.T) {
 	v, budget := projectionFixture(t)
-	core := &PSMuxV2View{done: make(chan struct{}), scope: v.Header().Scope, budget: budget}
+	// This cancellation-only model has no socket writer. Supply an already
+	// custodied baseline; actual ACK ordering uses the public peer regression.
+	h := v.Header()
+	core := &PSMuxV2View{done: make(chan struct{}), scope: h.Scope, epoch: h.Epoch, seq: h.Seq, acked: true, budget: budget}
 	c := &PSMuxV2Connection{core: core, first: v, session: "s", run: "r", gate: make(chan struct{}, 1), wake: make(chan struct{}, 1), changed: make(chan struct{})}
 	defer c.Close()
 	if err := c.BindViewTarget(ViewTarget{SessionID: "s", RunID: "r", Generation: 1}); err != nil {

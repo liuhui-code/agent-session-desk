@@ -6,6 +6,7 @@ use crate::wire_record::Error;
 use std::sync::atomic::Ordering;
 
 pub struct Captured {
+    pub observed: crate::transport_view_notify::Key,
     pub session: String,
     pub pane: u64,
     pub meta: Metadata,
@@ -68,6 +69,7 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
     let in_copy = app.mode.in_copy();
     crate::copy_mode::sync_copy_snapshot(app);
     crate::layout::sync_copy_freeze(app, in_copy);
+    let copy_stamp = app.asd_copy_authority.stamp();
     let p = app
         .windows
         .get_mut(app.active_idx)
@@ -78,12 +80,14 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
     }
     let (cols, rows) = (p.last_cols, p.last_rows);
     let shape = p.cursor_shape.load(Ordering::Acquire);
+    let mut blank_revision = 0;
+    let mut blank_offset = 0;
     let squelched = if p.squelch_until.is_some() {
-        let arrived = p
-            .term
-            .lock()
-            .map_err(|_| error("parser-unavailable"))?
-            .take_squelch_cleared();
+        let mut parser = p.term.lock().map_err(|_| error("parser-unavailable"))?;
+        blank_revision = parser.view_revision();
+        blank_offset = parser.screen().scrollback() as u64;
+        let arrived = parser.take_squelch_cleared();
+        drop(parser);
         if arrived
             || p.squelch_until
                 .is_some_and(|t| std::time::Instant::now() >= t)
@@ -96,7 +100,7 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
     } else {
         false
     };
-    let (meta, mut cells) = if squelched {
+    let (meta, mut cells, revision) = if squelched {
         (
             Metadata {
                 cols,
@@ -111,6 +115,7 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
                 offset: 0,
             },
             Snapshot::blank_v2(rows, cols).map_err(|_| error("resource-limit"))?,
+            blank_revision,
         )
     } else {
         let parser = p.term.lock().map_err(|_| error("parser-unavailable"))?;
@@ -136,8 +141,32 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
         };
         let cells =
             Snapshot::capture_v2(screen, rows, cols).map_err(|_| error("resource-limit"))?;
-        (meta, cells)
+        (meta, cells, parser.view_revision())
     }; // Parser mutex ends before metadata formatting and view encoding.
+       // Change detection describes the source, including while the published
+       // grid is deliberately blank during respawn squelch. It must not claim
+       // blank cursor/mode metadata is the live parser's source stamp.
+    let observed_meta = Metadata {
+        cursor_shape: shape,
+        copy: in_copy || p.copy_state.is_some(),
+        offset: if squelched {
+            if in_copy {
+                app.copy_scroll_offset as u64
+            } else {
+                blank_offset
+            }
+        } else {
+            meta.offset
+        },
+        ..meta
+    };
+    let observed = crate::transport_view_notify::Key::captured(
+        &p.term,
+        revision,
+        observed_meta,
+        copy_stamp,
+        p.squelch_until,
+    );
     let memory = cells
         .metadata_budget()
         .ok_or_else(|| error("resource-limit"))?;
@@ -159,6 +188,7 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
         Vec::new()
     };
     Ok(Captured {
+        observed,
         session,
         pane: pane_id,
         meta,

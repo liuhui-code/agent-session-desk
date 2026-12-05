@@ -91,14 +91,14 @@
          self.parser.advance(&mut self.screen, bytes);
      }
  
-@@ -82,9 +88,35 @@
+@@ -82,7 +88,33 @@
      /// containing the terminal state.
      #[must_use]
      pub fn screen_mut(&mut self) -> &mut crate::Screen {
 +        self.revision = self.revision.saturating_add(1);
          &mut self.screen.screen
-     }
- 
++    }
++
 +    /// Conservative cache revision; mutable access invalidates before mutation.
 +    /// A saturated revision must never be treated as an unchanged cache key.
 +    #[must_use]
@@ -122,11 +122,9 @@
 +    }
 +    pub fn take_squelch_cleared(&mut self) -> bool {
 +        self.screen.screen.take_squelch_cleared()
-+    }
-+
+     }
+ 
      /// Returns a reference to the [`Callbacks`](crate::callbacks::Callbacks)
-     /// state object passed into the constructor.
-     pub fn callbacks(&self) -> &CB {
 --- a/crates/vt100-psmux/src/perform.rs
 +++ b/crates/vt100-psmux/src/perform.rs
 @@ -5,6 +5,7 @@
@@ -237,13 +235,18 @@
          Self {
              legacy,
              compact: Some(compact_frame),
-+            signature,
-         }
-     }
+-        }
+-    }
 -    fn compact(metadata: &str) -> Arc<str> {
 -        let mut frame = metadata.to_owned();
 -        if frame.pop() != Some('}') {
 -            return Arc::from("ASD-VIEW-ERROR invalid-frame");
+-        }
+-        frame.push_str(",\"asd_view\":\"compact-v1\"}");
+-        let wire_bytes = frame.len() + 1; // Writer appends one LF.
++            signature,
++        }
++    }
 +    pub fn with_legacy_refusal(mut self, refused: bool) -> Self {
 +        if refused { self.legacy = Some(resource_error()); }
 +        self
@@ -254,9 +257,7 @@
 +    fn compact(metadata: &str) -> SharedText {
 +        if !metadata.ends_with('}') {
 +            return crate::transport_memory::copy("ASD-VIEW-ERROR invalid-frame").unwrap_or_else(resource_error);
-         }
--        frame.push_str(",\"asd_view\":\"compact-v1\"}");
--        let wire_bytes = frame.len() + 1; // Writer appends one LF.
++        }
 +        let tag = ",\"asd_view\":\"compact-v1\"}";
 +        let wire_bytes = metadata.len().saturating_sub(1).saturating_add(tag.len()).saturating_add(1);
          if wire_bytes > MAX_WIRE {
@@ -264,9 +265,10 @@
 +            return crate::transport_memory::copy(&format!(
                  "ASD-VIEW-ERROR frame-limit {wire_bytes} {MAX_WIRE}"
 -            ));
-+            )).unwrap_or_else(resource_error);
-         }
+-        }
 -        Arc::from(frame)
++            )).unwrap_or_else(resource_error);
++        }
 +        crate::transport_memory::join(&[&metadata[..metadata.len()-1], tag]).unwrap_or_else(resource_error)
      }
      // A connection that arrived during generation waits for its own dump-state;
@@ -893,12 +895,10 @@
      p.answers.push(typed);
 --- a/src/input.rs
 +++ b/src/input.rs
-@@ -76,6 +76,16 @@
-         .iter()
-         .find(|b| b.key == key_tuple)
+@@ -78,6 +78,16 @@
          .map(|b| b.action.clone())
-+}
-+
+ }
+ 
 +pub(crate) fn copy_mode_binding_ref(app: &AppState, key: (KeyCode, KeyModifiers)) -> Option<&crate::types::Action> {
 +    let table_name = if app.mode_keys == "vi" { "copy-mode-vi" } else { "copy-mode" };
 +    let key_tuple = normalize_key_for_binding(key);
@@ -907,9 +907,11 @@
 +        .iter()
 +        .find(|b| b.key == key_tuple)
 +        .map(|b| &b.action)
- }
- 
++}
++
  /// Run a resolved copy-mode binding.
+ ///
+ /// Returns `true` when the binding was handled and the caller must NOT fall
 @@ -90,6 +100,7 @@
  /// re-enter that arm — see `AppState::control_tx`. Everything else goes through
  /// the normal action executor.
@@ -961,9 +963,8 @@
                              let mut buf = [0u8; 4];
                              let s = c.encode_utf8(&mut buf);
 -                            let _ = pty.writer.write_all(s.as_bytes());
-+                            let _ = crate::input_observation::io(pty.writer.write_all(s.as_bytes()));
-                         }
-                     }
+-                        }
+-                    }
 -                    KeyCode::Enter => { let _ = pty.writer.write_all(b"\r"); }
 -                    KeyCode::Backspace => { let _ = pty.writer.write_all(b"\x7f"); }
 -                    KeyCode::Tab => { let _ = pty.writer.write_all(b"\t"); }
@@ -977,6 +978,9 @@
 -                    KeyCode::PageUp => { let _ = pty.writer.write_all(b"\x1b[5~"); }
 -                    KeyCode::PageDown => { let _ = pty.writer.write_all(b"\x1b[6~"); }
 -                    KeyCode::Delete => { let _ = pty.writer.write_all(b"\x1b[3~"); }
++                            let _ = crate::input_observation::io(pty.writer.write_all(s.as_bytes()));
++                        }
++                    }
 +                    KeyCode::Enter => { let _ = crate::input_observation::io(pty.writer.write_all(b"\r")); }
 +                    KeyCode::Backspace => { let _ = crate::input_observation::io(pty.writer.write_all(b"\x7f")); }
 +                    KeyCode::Tab => { let _ = crate::input_observation::io(pty.writer.write_all(b"\t")); }
@@ -1664,11 +1668,12 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,74 @@
+@@ -3,7 +3,75 @@
  #![allow(dead_code)]
  
  mod types;
 +mod transport_endpoint;
++mod transport_view_notify;
 +mod transport_ingress;
 +mod resize_observation;
 +mod transport_viewport;
@@ -1739,7 +1744,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5481,10 @@
+@@ -5414,6 +5482,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -1757,6 +1762,8 @@
      /// discarded instead of being written to a pane that no longer exists,
      /// the way tmux frees a closing pane's bufferevent with its pending output.
 -    closed: Arc<AtomicBool>,
+-}
+-
 +    closed: Arc<crate::native_payload::State>,
 +    payload_refused: bool,
 +    prepaid: Option<crate::native_payload::Hold>,
@@ -1767,8 +1774,8 @@
 +    delivery: Option<Arc<crate::delivery_ledger::Tracker>>,
 +    identity: Option<crate::transport_identity::Epoch>,
 +    event_source: Option<Arc<crate::event_source::Source>>,
- }
- 
++}
++
 +impl QueuedPaneWriter {
 +    fn refuse_payload(&mut self) {
 +        self.payload_refused = true;
@@ -2447,8 +2454,8 @@
 +                        if mode & ENABLE_PROCESSED_INPUT != 0 {
 +                        ready=SetConsoleMode(handle as *mut c_void, mode & !ENABLE_PROCESSED_INPUT)!=0;
                          log(&format!("stripped PROCESSED_INPUT (was 0x{:04X}) so the raw 0x03 arrives as input", mode));
-                     }
 +                    }
+                     }
                      CloseHandle(handle);
                  }
 -                FreeConsole();
@@ -2570,9 +2577,10 @@
              // Passing None as handler with add=1 tells the system to ignore
              // Ctrl+C signals in this process.
 -            SetConsoleCtrlHandler(None, 1);
-+            ready &= SetConsoleCtrlHandler(None, 1)!=0;
- 
+-
 -            let ok = GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0);
++            ready &= SetConsoleCtrlHandler(None, 1)!=0;
++
 +            // The observed path never signals without established mode/protection.
 +            // Legacy keeps its original calls and bool result.
 +            let called=!observed || ready;
@@ -2594,11 +2602,12 @@
              // handler thread might terminate psmux.  Detaching first ensures the
              // event only targets processes that remain on the console.
 -            FreeConsole();
-+            let detached=FreeConsole()!=0;
-+            ready &= detached;
- 
+-
 -            // Restore default Ctrl+C handling now that we're detached
 -            SetConsoleCtrlHandler(None, 0);
++            let detached=FreeConsole()!=0;
++            ready &= detached;
++
 +            // A failed observed detach must not unprotect the still-attached server.
 +            if !observed || detached {ready &= SetConsoleCtrlHandler(None, 0)!=0;}
  
@@ -2652,15 +2661,16 @@
 -                2,
 -                &mut written,
 -            );
+-
+-            debug_log(&format!("send_modified_key_event: pid={} char='{}' ctrl={} alt={} shift={} vk=0x{:02X} scan=0x{:02X} u_char=0x{:04X} flags=0x{:04X} => ok={} written={}",
+-                child_pid, ch, ctrl, alt, shift, vk, scan, u_char_value, flags, result != 0, written));
 +            let mut write=|offset:usize,length:u32| {
 +                let mut written=0;
 +                let result=WriteConsoleInputW(handle,records.as_ptr().add(offset) as *const INPUT_RECORD,length,&mut written);
 +                crate::native_key::Attempt{called:true,success:result!=0,records:written}
 +            };
 +            let outcome=if complete {crate::native_key::write_pair(&mut write)} else {write(0,2)};
- 
--            debug_log(&format!("send_modified_key_event: pid={} char='{}' ctrl={} alt={} shift={} vk=0x{:02X} scan=0x{:02X} u_char=0x{:04X} flags=0x{:04X} => ok={} written={}",
--                child_pid, ch, ctrl, alt, shift, vk, scan, u_char_value, flags, result != 0, written));
++
 +            debug_log(&format!("send_modified_key_event: pid={} requested=2 ok={} written={}",child_pid,outcome.success,outcome.records));
  
              CloseHandle(handle);
@@ -2714,15 +2724,16 @@
 -                2,
 -                &mut written,
 -            );
+-
+-            debug_log(&format!("send_modified_enter_event: pid={} ctrl={} alt={} shift={} scan=0x{:02X} u_char=0x{:04X} flags=0x{:04X} => ok={} written={}",
+-                child_pid, ctrl, alt, shift, scan, u_char, flags, result != 0, written));
 +            let mut write=|offset:usize,length:u32| {
 +                let mut written=0;
 +                let result=WriteConsoleInputW(handle,records.as_ptr().add(offset) as *const INPUT_RECORD,length,&mut written);
 +                crate::native_key::Attempt{called:true,success:result!=0,records:written}
 +            };
 +            let outcome=if complete {crate::native_key::write_pair(&mut write)} else {write(0,2)};
- 
--            debug_log(&format!("send_modified_enter_event: pid={} ctrl={} alt={} shift={} scan=0x{:02X} u_char=0x{:04X} flags=0x{:04X} => ok={} written={}",
--                child_pid, ctrl, alt, shift, scan, u_char, flags, result != 0, written));
++
 +            debug_log(&format!("send_modified_enter_event: pid={} requested=2 ok={} written={}",child_pid,outcome.success,outcome.records));
  
              CloseHandle(handle);
@@ -2782,9 +2793,11 @@
  impl<'a> TargetedSender<'a> {
      pub(crate) fn new(inner: &'a mpsc::Sender<CtrlReq>, target: Option<crate::types::TempTarget>) -> Self {
 -        TargetedSender { inner, target }
+-    }
+-
 +        TargetedSender { inner, target, input_origin: None }
-     }
- 
++    }
++
 +    pub(crate) fn with_input_origin(mut self, origin: Option<&'a crate::input_origin::Origin>) -> Self { self.input_origin = origin; self }
      pub(crate) fn send(&self, req: CtrlReq) -> Result<(), mpsc::SendError<CtrlReq>> {
 +        let req = if let Some(origin) = self.input_origin {
@@ -2819,11 +2832,10 @@
  let mut global_target_win: Option<usize> = None;
  let mut global_target_win_is_id = false;
  let mut global_target_win_name: Option<String> = None;
-@@ -1246,7 +1265,31 @@
- if r.read_line(&mut line).is_err() {
+@@ -1247,6 +1266,31 @@
      return;
  }
-+
+ 
 +let is_subscription = matches!(line.trim(), "PERSISTENT" | "PERSISTENT ASD-VIEW-1" | "CONTROL" | "CONTROL_NOECHO");
 +let _query_permit = if !is_subscription {
 +    match crate::reply_flow::query() {
@@ -2831,7 +2843,7 @@
 +        None => { let _ = crate::reply_line::line(&mut write_stream, "ERROR: terminal resource limit"); return; }
 +    }
 +} else { None };
- 
++
 +if crate::transport_capture_probe::serve(line.trim(), write_stream.socket(), &tx, reply_pool.clone()) { return; }
 +if line.trim() == "ASD-MEMORY-WORK ; display-message -p ASD-MEMORY-UNSUPPORTED" {
 +    let _ = writeln!(write_stream, "{} {} {}", crate::transport_memory::stats(), crate::capture_text::stats(), crate::snapshot_memory::stats());
@@ -2844,14 +2856,15 @@
 +    return;
 +}
 +if line.trim() == "ASD-VIEW-WORK ; display-message -p ASD-WORK-UNSUPPORTED" {
-+    let _ = writeln!(write_stream, "{}", crate::view_work::stats());
++    let (changes,captures,notices,bytes) = crate::transport_view_notify::stats();
++    let _ = writeln!(write_stream, "{} notify-changes={} notify-captures={} notify-sent={} notify-wire-bytes={}", crate::view_work::stats(), changes,captures,notices,bytes);
 +    let _ = write_stream.flush();
 +    return;
 +}
  // Read-only capability query has no frame slot, attach, resize or terminal input.
  if line.trim() == "ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED" {
      let _ = writeln!(write_stream, "{}", crate::compact_view::CAPABILITIES);
-@@ -1254,13 +1297,23 @@
+@@ -1254,13 +1298,23 @@
      return;
  }
  let compact_view = line.trim() == "PERSISTENT ASD-VIEW-1";
@@ -2876,7 +2889,7 @@
      persistent = true;
      // Enable TCP_NODELAY for low-latency persistent connections
      let _ = r.get_ref().set_nodelay(true);
-@@ -1277,7 +1330,10 @@
+@@ -1277,7 +1331,10 @@
      // waiting for dump-state responses.  The read loop sends oneshot
      // receivers here; the writer thread waits for each response and
      // writes it to TCP in order.
@@ -2888,7 +2901,7 @@
      clear_inherit(&ws_bg);
      // Prevent the writer from blocking indefinitely when the client's TCP
      // receive buffer fills up (e.g. during a slow render). Without a write
-@@ -1288,9 +1344,22 @@
+@@ -1288,9 +1345,22 @@
  
      let view_registration = crate::compact_view::register(client_id, compact_view);
      // Register a frame slot for server-pushed frames (event-driven rendering).
@@ -2913,7 +2926,7 @@
  
      // Register a directive channel for queued directives (e.g. SWITCH).
      // Directives use a separate mpsc channel so they are never affected
-@@ -1308,11 +1377,21 @@
+@@ -1308,11 +1378,21 @@
      // reconnects, which is far better than hanging with no shutdown signal.
      let ws_shutdown = match write_stream.socket().try_clone() {
          Ok(s) => s,
@@ -2936,7 +2949,7 @@
          // Deregister the frame channel and shut down the TCP connection when
          // this thread exits for any reason (write timeout, resp_rx disconnect,
          // etc.). The shutdown causes the client's reader thread to see EOF,
-@@ -1326,9 +1405,10 @@
+@@ -1326,9 +1406,10 @@
          // same `client_id` the second one is a harmless no-op. The client
          // reconnects under a *new* `client_id`, so reaping the old id here does
          // not remove the live reconnected client.
@@ -2948,7 +2961,7 @@
                  let _ = self.shutdown.shutdown(std::net::Shutdown::Both);
                  crate::types::deregister_frame_channel(self.client_id);
                  crate::types::remove_directive_channel(self.client_id);
-@@ -1336,19 +1416,27 @@
+@@ -1336,19 +1417,27 @@
                  let _ = self.tx.send(CtrlReq::ClientDetach(self.client_id));
              }
          }
@@ -2980,7 +2993,7 @@
              }
              // 1. Drain pending command responses.
              //
-@@ -1360,46 +1448,41 @@
+@@ -1360,46 +1449,41 @@
              // dump-state RESPONSE through the arm above rather than through the
              // slot. 5ms stays: 1ms would cost five times the wakeups per
              // attached client to buy noise.
@@ -3000,19 +3013,6 @@
 -                            if ws_bg.flush().is_err() { return; }
 -                        }
 -                        Err(_) => return,
--                    }
--                    while let Ok(next) = resp_rx.try_recv() {
--                        let rrx = match next {
--                            crate::types::WriterWake::Frame => continue,
--                            crate::types::WriterWake::Resp(r) => r,
--                        };
--                        match rrx.recv_timeout(Duration::from_secs(5)) {
--                            Ok(text) => {
--                                if write!(ws_bg, "{}\n", text).is_err() { return; }
--                                if ws_bg.flush().is_err() { return; }
--                            }
--                            Err(_) => return,
--                        }
 +            let first_wake = match resp_rx.recv_timeout(Duration::from_millis(5)) {
 +                Ok(wake) => Some(wake),
 +                Err(mpsc::RecvTimeoutError::Disconnected) => return,
@@ -3026,9 +3026,23 @@
 +                        let _ = crate::view_slot::reject(&frame_slot, &mut ws_bg, crate::reply_flow::RESOURCE_ERROR);
 +                        return;
                      }
-                 }
+-                    while let Ok(next) = resp_rx.try_recv() {
+-                        let rrx = match next {
+-                            crate::types::WriterWake::Frame => continue,
+-                            crate::types::WriterWake::Resp(r) => r,
+-                        };
+-                        match rrx.recv_timeout(Duration::from_secs(5)) {
+-                            Ok(text) => {
+-                                if write!(ws_bg, "{}\n", text).is_err() { return; }
+-                                if ws_bg.flush().is_err() { return; }
+-                            }
+-                            Err(_) => return,
+-                        }
+-                    }
+-                }
 -                Err(mpsc::RecvTimeoutError::Disconnected) => return,
 -                Err(mpsc::RecvTimeoutError::Timeout) => {}
++                }
 +            }
 +            let mut batch = crate::reply_flow::Batch::new();
 +            while batch.next() {
@@ -3057,7 +3071,7 @@
              }
          }
      });
-@@ -1919,6 +2002,10 @@
+@@ -1919,6 +2003,10 @@
  // The 10 ms read timeout above brings the loop back here to release it.
  let mut deferred_chains: Vec<(mpsc::Receiver<()>, Vec<String>)> = Vec::new();
  loop {
@@ -3068,7 +3082,7 @@
      if pending_chain.is_empty() && line.trim().is_empty() && !deferred_chains.is_empty() {
          if let Some(i) = deferred_chains.iter().position(|(done, _)| {
              matches!(done.try_recv(), Err(mpsc::TryRecvError::Disconnected))
-@@ -2278,7 +2365,7 @@
+@@ -2278,7 +2366,7 @@
          }
      }
  }
@@ -3077,7 +3091,7 @@
  {
  let tx = &targeted_tx;
  match cmd {
-@@ -2468,17 +2555,49 @@
+@@ -2468,17 +2556,49 @@
          if !persistent && pending_chain.is_empty() { break; }
      }
      "dump-state" | "dump" => {
@@ -3132,7 +3146,7 @@
              }
              if !persistent && pending_chain.is_empty() { break; }
          }
-@@ -6701,10 +6820,18 @@
+@@ -6701,10 +6821,18 @@
              true
          }
          "dump-state" | "dump" => {
@@ -3399,11 +3413,10 @@
                      let mut hook_event: Option<&str> = None;
                      // Notification hooks (issue #691). `hook_event` is the ONE
                      // `after-<command>` a request may fire, the #690 rule; the
-@@ -3614,8 +3620,31 @@
-                 CtrlReq::DumpLayout(resp) => {
+@@ -3615,7 +3621,30 @@
                      let json = dump_layout_json(&mut app)?;
                      let _ = resp.send(json);
-+                }
+                 }
 +                CtrlReq::TransportCapture(request) => { crate::transport_capture_probe::handle(&mut app, request); }
 +                CtrlReq::TransportEndpoint(request) => {
 +                    if crate::transport_endpoint_rpc::handle(&mut app, *request) {
@@ -3411,7 +3424,7 @@
 +                        crate::warm_pane_sync::apply(&mut app, &*pty_system, sync);
 +                        state_dirty = true; meta_dirty = true;
 +                    }
-                 }
++                }
 +                CtrlReq::TransportEndpointClose(client) => {client.finish_close(&mut app);}
 +                CtrlReq::TransportEventSubscribe(request) => {crate::event_rpc::handle(&mut app,*request);}
 +                CtrlReq::TransportInput(request) => {
@@ -3630,12 +3643,13 @@
 -                        state_dirty = true;
 -                    }
 -                    echo_pending_until = Some(Instant::now());
+-                }
 +                CtrlReq::Input(input) => {
 +                    match crate::input_request::execute(&mut app, input) {
 +                        Ok(effects) => { state_dirty |= effects.dirty; if effects.echo {echo_pending_until = Some(Instant::now());} }
 +                        Err(failure) => { crate::input_request::fail(input_context.as_ref(), failure, &mut app); state_dirty = true; }
 +                    }
-                 }
++                }
 +                CtrlReq::OwnedInput(_) | CtrlReq::SendText(_) | CtrlReq::SendKey(_) | CtrlReq::SendPaste(_) | CtrlReq::SendBytes(_) | CtrlReq::SendKeys(..) => unreachable!("normalized input"),
                  CtrlReq::ClientActivity(cid) => {
                      // `#{client_activity}` is the last input from THIS client
@@ -3938,7 +3952,15 @@
                  }
                  CtrlReq::SendKeysX(cmd) => {
                      // A copy-mode key binding's `send-keys -X` (queued by
-@@ -8355,9 +8113,23 @@
+@@ -8334,6 +8092,7 @@
+         if state_dirty {
+             crate::copy_mode::tick_auto_refresh(&mut app);
+         }
++        crate::transport_view_notify::publish(&app);
+         let owe_push = (state_dirty || meta_dirty) && crate::types::has_frame_receivers();
+         push_deferred = owe_push && pty_batch_pending;
+         if owe_push && !pty_batch_pending {
+@@ -8355,9 +8114,23 @@
                  meta_dirty = false;
              }
              let compact_view = crate::compact_view::has_compact();
@@ -3964,7 +3986,7 @@
              } else { None };
              combined_buf.clear();
              // #372: style options must be format-expanded too (see persistent
-@@ -8367,23 +8139,23 @@
+@@ -8367,23 +8140,23 @@
              // carry its own copy of the list WITHOUT the async guard, which is
              // what made every keystroke wait on a status-bar #() spawn.
              let sf = helpers::expand_status_formats(&app, &cached_status_style);
@@ -4003,7 +4025,7 @@
              let status_format_json = &sf.status_format_json;
              let cursor_style_code = crate::rendering::configured_cursor_code();
              // The blink on its own, for a `cursor-style` that names no shape.
-@@ -8416,7 +8188,8 @@
+@@ -8416,7 +8189,8 @@
                  &mut combined_buf,
                  &sf.client_render_options,
              ) {
@@ -4013,7 +4035,7 @@
                      crate::debug_log::server_log(
                          "render",
                          &format!("client render options omitted: {e}"),
-@@ -8435,7 +8208,7 @@
+@@ -8435,7 +8209,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"clock_colour\":\"");
@@ -4022,7 +4044,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8444,11 +8217,11 @@
+@@ -8444,11 +8218,11 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_status\":\"");
@@ -4036,7 +4058,7 @@
                              combined_buf.push('"');
                          }
                          combined_buf.push('}');
-@@ -8460,7 +8233,7 @@
+@@ -8460,7 +8234,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_lines\":\"");
@@ -4045,7 +4067,7 @@
                          combined_buf.push('"');
                          combined_buf.push('}');
                      }
-@@ -8475,7 +8248,7 @@
+@@ -8475,7 +8249,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_title\":\"");
@@ -4054,7 +4076,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8484,7 +8257,7 @@
+@@ -8484,7 +8258,7 @@
                      if let Some((s, v)) = helpers::active_pane_progress(&app) {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_progress\":\"");
@@ -4063,7 +4085,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8509,9 +8282,8 @@
+@@ -8509,9 +8283,8 @@
                      combined_buf.push_str("\"}");
                  }
              }
@@ -4075,7 +4097,7 @@
              if app.bell_forward {
                  app.bell_forward = false;
                  if combined_buf.ends_with('}') {
-@@ -8519,10 +8291,12 @@
+@@ -8519,10 +8292,12 @@
                      combined_buf.push_str(",\"bell\":true}");
                  }
              }
@@ -4119,23 +4141,25 @@
                          for term in pane.each_term() {
 --- a/src/types.rs
 +++ b/src/types.rs
-@@ -1428,6 +1428,7 @@
+@@ -1428,6 +1428,8 @@
  }
  
  pub struct AppState {
++    pub asd_view_watches: [Option<std::sync::Weak<crate::transport_view_notify::Watch>>; 4],
 +    pub asd_copy_authority: crate::transport_copy_authority::Authority,
      pub windows: Vec<Window>,
      pub active_idx: usize,
      /// While a -t target is applied (a CtrlReq::Targeted request), holds the
-@@ -2721,6 +2722,7 @@
+@@ -2721,6 +2723,8 @@
              status_right: "#{?window_bigger,[#{window_offset_x}#,#{window_offset_y}] ,}\"#{=21:pane_title}\" %H:%M %d-%b-%y".to_string(),
              window_base_index: 0,
              window_indices: Vec::new(),
 +            asd_copy_authority: crate::transport_copy_authority::Authority::new(),
++            asd_view_watches: std::array::from_fn(|_| None),
              copy_anchor: None,
              copy_anchor_scroll_offset: 0,
              copy_pos_scroll_offset: None,
-@@ -3049,6 +3051,13 @@
+@@ -3049,6 +3053,13 @@
  }
  
  pub enum CtrlReq {
@@ -4149,7 +4173,7 @@
      /// A pane parser thread published new screen state.
      ///
      /// Carries nothing: the data itself travels through `PTY_DATA_READY` and
-@@ -3171,7 +3180,7 @@
+@@ -3171,7 +3182,7 @@
      ClientAttach(u64, Option<u32>),
      ClientDetach(u64),
      DumpLayout(mpsc::Sender<String>),
@@ -4158,7 +4182,7 @@
      SendText(String),
      SendKey(String),
      SendPaste(String),
-@@ -4313,20 +4322,18 @@
+@@ -4313,20 +4324,18 @@
              }
          });
      }
@@ -4183,7 +4207,7 @@
  /// `push_frame`) locks, replaces, unlocks. The consumer (writer thread)
  /// locks, takes, unlocks, then writes to TCP *outside* the lock. Neither
  /// side ever holds the lock across blocking I/O, so a slow client cannot
-@@ -4345,7 +4352,7 @@
+@@ -4345,7 +4354,7 @@
  ///     `AtomicPtr<String>` would require `unsafe` ownership management.
  ///     `arc-swap` would be lock-free but adds a third-party dependency
  ///     for a path that is not measured-hot.
@@ -4192,7 +4216,7 @@
  
  /// What can wake a persistent connection's writer thread.
  ///
-@@ -4360,13 +4367,7 @@
+@@ -4360,13 +4369,7 @@
  /// writer putting the frame on the socket (`t`): 3.20ms median before (n=3,
  /// because before this change almost nothing took the push path at all),
  /// 0.068ms median after (n=49).
@@ -4207,7 +4231,7 @@
  
  static FRAME_PUSH_SLOTS: std::sync::Mutex<Vec<(u64, FrameSlot, mpsc::Sender<WriterWake>)>> =
      std::sync::Mutex::new(Vec::new());
-@@ -4376,39 +4377,34 @@
+@@ -4376,39 +4379,34 @@
  /// `poke` is the writer's own wake channel, used to tell it a frame landed.
  /// Returns the slot Arc for the writer thread to consume from.
  pub fn register_frame_channel(client_id: u64, poke: mpsc::Sender<WriterWake>) -> FrameSlot {
@@ -4261,7 +4285,7 @@
              }
          });
      }
-@@ -4423,9 +4419,12 @@
+@@ -4423,9 +4421,12 @@
  /// on exit so the server stops pushing to dead slots and has_frame_receivers()
  /// returns false when no live clients remain.
  pub fn deregister_frame_channel(client_id: u64) {

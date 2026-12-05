@@ -82,6 +82,7 @@ func (c *PSMuxV2View) startDispatcher() {
 	c.responses = 1
 	c.healthWake = make(chan struct{}, 1)
 	c.events.wake = make(chan struct{}, 1)
+	c.viewWake = make(chan struct{}, 1)
 	go c.receiveLoop()
 	go c.sendLoop()
 	go c.watchLoop()
@@ -330,6 +331,12 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	}
 	c.requestID = id
 	if kind == v2Checkpoint {
+		// Same lock as notification admission: an older hint cannot survive
+		// admission of the capture that already includes its source state.
+		select {
+		case <-c.viewWake:
+		default:
+		}
 		op.resync = c.needsView
 		c.mutationCapture = op.resync
 		c.acked = false

@@ -51,6 +51,8 @@ type PSMuxV2View struct {
 	inputs                                     v2Inputs
 	mutationPending                            *v2Operation
 	needsView, mutationCapture                 bool
+	viewNotifications                          bool
+	viewWake                                   chan struct{}
 }
 type v2Geometry struct {
 	cols, rows      uint16
@@ -69,6 +71,11 @@ func OpenPSMuxV2View(ctx context.Context, conn net.Conn, opts PSMuxOptions, offe
 	return openPSMuxV2(ctx, conn, opts, offered, wirev2.BaseFeatures)
 }
 func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered, selected wirev2.Features) (*PSMuxV2View, *wirev2.DecodedView, error) {
+	// Only explicit interactive candidates opt into invalidation-driven
+	// checkpoints. Read-only/manual cores retain their original contract.
+	if selected&wirev2.InputReceipt != 0 {
+		selected |= offered & wirev2.ViewNotify
+	}
 	if conn == nil {
 		return nil, nil, errors.New("invalid persistent terminal connection")
 	}
@@ -88,6 +95,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 		return refuse(e)
 	}
 	c.binding = b
+	c.viewNotifications = selected&wirev2.ViewNotify != 0
 	c.inputs.enabled = selected&wirev2.InputReceipt != 0
 	c.inputs.viewport = selected&wirev2.Viewport != 0
 	c.inputs.copyState = selected&wirev2.CopyState != 0

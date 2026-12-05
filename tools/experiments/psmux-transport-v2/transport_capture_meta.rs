@@ -23,10 +23,33 @@ use crate::wire_record::Error;
 fn error(reason: &'static str) -> Error {
     Error::new("view-capture", reason, 0, 0)
 }
-pub fn status(
-    app: &AppState,
-    memory: &mut Budget,
-) -> Result<(String, Option<(usize, usize)>), Error> {
+// Borrowed bounded metadata shared by capture and change detection. No text
+// allocation, hash, elapsed-clock identity or parser scan is required here.
+pub struct StatusParts<'a> {
+    pub label: &'a str,
+    pub input: &'a str,
+    pub prompt: bool,
+    pub back: usize,
+}
+impl StatusParts<'_> {
+    pub fn len(&self) -> usize {
+        self.label.len().saturating_add(self.input.len())
+    }
+    pub fn cursor(&self) -> Option<(usize, usize)> {
+        if !self.prompt {
+            return None;
+        }
+        let tail: usize = self
+            .input
+            .chars()
+            .rev()
+            .take(self.back)
+            .map(char::len_utf8)
+            .sum();
+        Some((self.label.len(), self.len() - tail))
+    }
+}
+pub fn status_parts(app: &AppState) -> StatusParts<'_> {
     let parts = match &app.mode {
         Mode::CopySearch { input, forward } => Some((
             if *forward {
@@ -46,37 +69,58 @@ pub fn status(
         _ => None,
     };
     if let Some((label, input, back)) = parts {
-        if label.len().saturating_add(input.len()) > 65536
-            || label.chars().chain(input.chars()).any(char::is_control)
-        {
-            return Err(error("status-limit"));
-        }
-        let mut text = memory.text(label).map_err(|_| error("resource-limit"))?;
-        memory
-            .append(&mut text, input)
-            .map_err(|_| error("resource-limit"))?;
-        let mut cursor = text.len();
-        for r in input.chars().rev().take(back) {
-            cursor -= r.len_utf8()
-        }
-        return Ok((text, Some((label.len(), cursor))));
+        return StatusParts {
+            label,
+            input,
+            back,
+            prompt: true,
+        };
     }
     let text = app
         .status_message
         .as_ref()
         .filter(|(_, since, duration)| {
             let n = duration.unwrap_or(app.display_time_ms);
-            n == 0 || since.elapsed().as_millis() < (n as u128)
+            n == 0 || since.elapsed().as_millis() < n as u128
         })
         .map(|(s, _, _)| s.as_str())
         .unwrap_or("");
-    if text.len() > 65536 || text.chars().any(char::is_control) {
+    StatusParts {
+        label: "",
+        input: text,
+        back: 0,
+        prompt: false,
+    }
+}
+pub fn status(
+    app: &AppState,
+    memory: &mut Budget,
+) -> Result<(String, Option<(usize, usize)>), Error> {
+    let parts = status_parts(app);
+    if parts.len() > 65536
+        || parts
+            .label
+            .chars()
+            .chain(parts.input.chars())
+            .any(char::is_control)
+    {
         return Err(error("status-limit"));
     }
-    Ok((
-        memory.text(text).map_err(|_| error("resource-limit"))?,
-        None,
-    ))
+    if !parts.prompt {
+        return Ok((
+            memory
+                .text(parts.input)
+                .map_err(|_| error("resource-limit"))?,
+            None,
+        ));
+    }
+    let mut text = memory
+        .text(parts.label)
+        .map_err(|_| error("resource-limit"))?;
+    memory
+        .append(&mut text, parts.input)
+        .map_err(|_| error("resource-limit"))?;
+    Ok((text, parts.cursor()))
 }
 pub fn selection(app: &AppState, cols: u16, rows: u16) -> Option<Selection> {
     let ((ar, ac), (pr, pc)) = (app.copy_anchor?, app.copy_pos?);

@@ -11,8 +11,8 @@ import (
 )
 
 // PSMuxV2Connection is an explicit checkpoint adapter, not the default selector.
-// It reuses the existing UI refresh cadence; no extra polling task is created.
-// Automatic push and complete copy/fairness gates remain separate prerequisites.
+// It uses the existing UI read budget; negotiated change notifications wake
+// the reader without polling. Complete resource/fairness gates remain open.
 type PSMuxV2Connection struct {
 	hostReading, hostSubscribed, hostUnavailable bool
 	hostConsumer                                 bool
@@ -110,12 +110,6 @@ func (c *PSMuxV2Connection) ApplyViewTarget(s Screen, t ViewTarget) error {
 	if c.applied {
 		return nil
 	}
-	ack, e := c.core.queueAppliedAck(frame.Epoch, frame.Sequence)
-	if e != nil {
-		return e
-	}
-	c.ack = ack
-	c.acked = ack == nil
 	c.applied = true
 	c.pulseLocked()
 	return nil
@@ -257,6 +251,7 @@ func (c *PSMuxV2Connection) Next(ctx context.Context) (Screen, error) {
 		case <-c.core.done:
 			return Screen{}, c.core.connectionFailure()
 		case <-c.wake:
+		case <-c.core.viewWake:
 		}
 	}
 	if e := c.enter(ctx, false); e != nil {
@@ -278,6 +273,10 @@ func (c *PSMuxV2Connection) Next(ctx context.Context) (Screen, error) {
 		if e := c.settle(ctx); e != nil {
 			return Screen{}, e
 		}
+		select {
+		case <-c.wake:
+		default:
+		}
 		var e error
 		first, e = c.core.Checkpoint(ctx)
 		if e != nil {
@@ -293,9 +292,15 @@ func (c *PSMuxV2Connection) Next(ctx context.Context) (Screen, error) {
 	c.mu.Lock()
 	e = c.checkLocked()
 	if e == nil {
+		// ProjectV2Screen has atomically validated and retained a complete
+		// immutable Screen. Its transport ACK is independent of Model.Update
+		// and host paint; local input still requires ApplyViewTarget below.
+		c.ack, e = c.core.queueAppliedAck(frame.Epoch, frame.Sequence)
+	}
+	if e == nil {
 		c.frame = frame
 		c.applied = false
-		c.acked = false
+		c.acked = c.ack == nil
 		c.needsCapture = false
 		c.pulseLocked()
 	}
@@ -355,7 +360,12 @@ func (c *PSMuxV2Connection) input(ctx context.Context, perform func(context.Cont
 	if r.State != InputWritten {
 		return targetError("input-unconfirmed")
 	}
-	c.notify()
+	// Native completion does not prove visible output. A negotiated peer
+	// invalidates its actual parser/metadata; retain explicit refresh only
+	// for old manual cores. Mutations still call requireStateCapture.
+	if !c.core.viewNotifications {
+		c.notify()
+	}
 	return nil
 }
 func (c *PSMuxV2Connection) SendText(ctx context.Context, text string) error {

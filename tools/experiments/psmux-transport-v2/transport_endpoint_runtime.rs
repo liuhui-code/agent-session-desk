@@ -185,7 +185,12 @@ impl Active {
         Ok(end == self.view.len())
     }
 }
-fn write_loop(output: &mut Output, shared: &Arc<Shared>, first: Reply) -> Result<(), Error> {
+fn write_loop(
+    output: &mut Output,
+    shared: &Arc<Shared>,
+    first: Reply,
+    client: &Client,
+) -> Result<(), Error> {
     let mut active = Some(Active::new(first));
     let mut event: Option<crate::event_send::Active> = None;
     let mut initial_sent = false;
@@ -288,6 +293,7 @@ fn write_loop(output: &mut Output, shared: &Arc<Shared>, first: Reply) -> Result
             }
         }
         crate::transport_input_runtime::write(output, shared, &binding)?;
+        crate::transport_view_notify::write(output, shared, client.watch.as_ref(), &binding)?;
         if initial_sent {
             let round = Instant::now();
             for _ in 0..8 {
@@ -358,6 +364,9 @@ pub fn run(
     request: u64,
 ) -> Result<(), Error> {
     let shared = Shared::new(info, request)?;
+    if let Some(watch) = &client.watch {
+        watch.attach(&shared);
+    }
     let mut output = socket.output()?;
     std::thread::scope(|scope| {
         let watch_shared = shared.clone();
@@ -374,7 +383,7 @@ pub fn run(
             .stack_size(512 * 1024)
             .spawn_scoped(scope, move || {
                 let shared = writer_shared;
-                let result = write_loop(&mut output, &shared, first);
+                let result = write_loop(&mut output, &shared, first, client);
                 shared.finish(result.err());
                 client.close(tx); // observe the I/O outcome before external cleanup
                 let failure = shared.state.lock().unwrap().failure.clone();

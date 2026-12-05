@@ -20,6 +20,7 @@ fn error(reason: &'static str) -> Error {
     Error::new("endpoint-bind", reason, 0, 0)
 }
 pub struct Client {
+    pub watch: Option<Arc<crate::transport_view_notify::Watch>>,
     id: u64,
     closed: AtomicBool,
     session: String,
@@ -101,6 +102,11 @@ impl Client {
             .ok_or_else(|| error("resource-limit"))?;
         let seed = Seed::fresh()?; // OS entropy is on the connection worker.
         Ok(Arc::new(Self {
+            watch: if r.features.0 & crate::transport_view_notify::FEATURE != 0 {
+                Some(crate::transport_view_notify::Watch::new(r.pane)?)
+            } else {
+                None
+            },
             id,
             closed: AtomicBool::new(false),
             session: r.session.to_owned(),
@@ -131,10 +137,21 @@ impl Client {
     }
     pub fn close(self: &Arc<Self>, tx: &mpsc::Sender<CtrlReq>) {
         if !self.closed.swap(true, Ordering::AcqRel) {
+            if let Some(watch) = &self.watch {
+                watch.close();
+            }
             let _ = tx.send(CtrlReq::TransportEndpointClose(self.clone()));
         }
     }
     pub fn finish_close(&self, app: &mut AppState) {
+        if let Some(watch) = &self.watch {
+            let weak = Arc::downgrade(watch);
+            for slot in &mut app.asd_view_watches {
+                if slot.as_ref().is_some_and(|v| v.ptr_eq(&weak)) {
+                    *slot = None;
+                }
+            }
+        }
         if let Some(scope) = self.scope.get() {
             crate::event_rpc::unsubscribe(app, self.pane, scope.binding);
         }
@@ -268,6 +285,11 @@ pub fn handle(app: &mut AppState, r: Request) -> bool {
             crate::transport_native_scope::check(app, &c.session, c.pane, c.seed.binding, scope)?;
         }
         let captured = crate::transport_capture::capture(app, c.pane)?;
+        if let Some(watch) = &c.watch {
+            if r.first {
+                crate::transport_view_notify::register(app, watch)?;
+            }
+        }
         let key = |m: Metadata| (m.cols, m.rows, m.alternate, m.copy, m.offset);
         let epoch = if r.prior.is_some_and(|m| key(m) != key(captured.meta)) {
             r.epoch
@@ -297,6 +319,9 @@ pub fn handle(app: &mut AppState, r: Request) -> bool {
             seq: r.seq,
         };
         let shared = encoded.into_shared().map_err(|_| error("resource-limit"))?;
+        if let Some(watch) = &c.watch {
+            watch.captured(captured.observed, &captured.status, captured.prompt);
+        }
         if r.first {
             c.scope.set(scope).map_err(|_| error("already-bound"))?;
         }

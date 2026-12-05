@@ -55,6 +55,7 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	viewport, ve := wirev2.DecodeViewportResult(data)
 	wheelResult, we := wirev2.DecodeWheelResult(data)
 	copyResult, ce := wirev2.DecodeCopyStateResult(data)
+	changed, che := wirev2.DecodeViewChanged(data)
 	c.mu.Lock()
 	defer func() {
 		if failure != nil {
@@ -64,6 +65,18 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	}()
 	if c.closed {
 		return c.firstErr
+	}
+	if che == nil {
+		if !c.viewNotifications || changed.Binding != c.scope.Binding || changed.Seq > c.seq || changed.Epoch > c.epoch {
+			return wirev2.NewFailure("view-notify", "identity-or-order", 0, 0, nil)
+		}
+		if changed.Seq == c.seq && changed.Epoch == c.epoch && c.pendingView == nil {
+			select {
+			case c.viewWake <- struct{}{}:
+			default:
+			}
+		}
+		return nil
 	}
 	if pe == nil {
 		op := c.opLocked(pong.RequestID)
