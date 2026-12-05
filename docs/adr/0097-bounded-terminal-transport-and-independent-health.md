@@ -604,6 +604,18 @@ native只取出匹配原binding/G的预付owner并释放，不调用鼠标／PTY
 
 此为B子项，不关闭通用wheel、clipboard-off／external binding策略、A物理资源／公平性、C行delta或D。Windows实机仍单列。
 
+### 4.34 本地准入成功才转移原owner；语义滚轮分别报告状态与native完成
+
+[实际后续](../testing/results/2026-12-05-terminal-semantic-wheel.md)先复现本地拒绝也提前丢Go copy owner：普通队列／预算满、view-credit不足、新press替换失败均会让原未来帧和origin被释放。现在后继命令全部准入成功才退休原owner；新press先取得自己的未来资源与描述符，再转移。拒绝不花request id、不改原预算或手势；原真实up／cancel仍能在普通预算满时使用原预付资源。native已接管后的明确结果／uncertain继续按原合同，不在Main未执行时伪装已取消。
+
+`wheel-v1`（2048）独立协商，依赖16／128／256，正常支持mask／注册／默认选择继续关闭。采用同一有序Input，保留真实格和修饰键，在原Main按真实copy／VT／已观察console mode决定历史或程序路径。原始Win32记录、进程名猜测、未协商alternate-scroll和多发Enter均不作为fallback。实际历史操作报告state，原native队列完成才报告Written；两类证据不得互借。详情与兼容矩阵在[滚轮合同](../TERMINAL_TRANSPORT_WHEEL.md)。
+
+Main按同一parser快照取得实际几何／copy／offset／alternate，与原binding基线和copy stamp核对；取parser在Shared锁外，防与OSC52 callback反向取锁。旧页／alternate转换后已过时的格返回mode-stale，保持原输入退休信用，下一输入须新checkpoint。普通输出导致的真实模式变化由后端决定，不要求Go猜哪个Agent正在前台；复制仍是pane共享状态。
+
+UI不再把Ctrl/Alt/Shift wheel变成无修饰Scroll。新可选接口保留信号，legacy只能无修饰走原Scroll；无法表达的modified wheel明确拒绝，不断开、不制造按键。Windows Terminal最右侧宿主滚动条仍在宿主层，本轮不改设置或宣称其现场卡顿已修。
+
+此轮仍是B子项：clipboard-off／external command／binding策略、完整资源／公平性、自动视图同步与C／D门禁保持。mode-ignored不证明完整Win32 record-only、PSReadLine或Windows鼠标兼容；交叉构建不升级为实机证据。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

@@ -41,6 +41,7 @@ type v2Operation struct {
 	inputReceived, inputFinal, inputCredited       bool
 	inputResult                                    InputResult
 	viewportResult                                 ViewportResult
+	wheelResult                                    WheelResult
 	copyResult                                     CopyStateResult
 	mutation                                       v2Mutation
 	resync                                         bool

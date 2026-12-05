@@ -15,7 +15,8 @@ pub struct Applied {
 fn error(reason: &'static str) -> Error {
     Error::new("copy-state", reason, 0, 0)
 }
-fn state(app: &AppState) -> Result<Applied, Error> {
+pub(crate) fn state(app:&AppState)->Result<Applied,Error>{state_with_alternate(app).map(|v|v.0)}
+pub(crate) fn state_with_alternate(app: &AppState) -> Result<(Applied,bool), Error> {
     let p = app
         .windows
         .get(app.active_idx)
@@ -24,22 +25,20 @@ fn state(app: &AppState) -> Result<Applied, Error> {
     if p.last_cols == 0 || p.last_cols > 500 || p.last_rows == 0 || p.last_rows > 200 {
         return Err(error("bounds"));
     }
-    let offset = p
-        .term
-        .lock()
-        .map_err(|_| error("parser-unavailable"))?
-        .screen()
-        .scrollback() as u64;
+    let parser=p.term.lock().map_err(|_|error("parser-unavailable"))?;
+    let offset=parser.screen().scrollback() as u64;
+    let alternate=parser.screen().alternate_screen();
+    drop(parser);
     if app.mode.in_copy() && offset != app.copy_scroll_offset as u64 {
         return Err(error("state-uncertain"));
     }
-    Ok(Applied {
+    Ok((Applied {
         cols: p.last_cols,
         rows: p.last_rows,
         copy: app.mode.in_copy(),
         offset,
         yank: None,
-    })
+    },alternate))
 }
 pub fn apply(
     client: &Client,

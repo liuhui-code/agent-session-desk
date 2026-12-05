@@ -19,6 +19,7 @@ const (
 	v2NoMutation v2Mutation = iota
 	v2ViewportMutation
 	v2CopyMutation
+	v2WheelMutation
 )
 
 type v2InputSpec struct {
@@ -26,4 +27,5 @@ type v2InputSpec struct {
 	cols, rows       uint16
 	copyCommand      wirev2.CopyCommand
 	copyPointerOwner bool
+	wheel            wirev2.MouseCommand
 }

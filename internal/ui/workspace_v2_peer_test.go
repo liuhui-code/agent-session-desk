@@ -24,6 +24,8 @@ type uiV2Input struct{ run, operation, text string }
 type uiV2Service struct {
 	inputGate           <-chan struct{}
 	inputStarted        chan<- struct{}
+	wheel               bool
+	wheelModifiers      []uint8
 	copy                bool
 	copyPointer         bool
 	subscribeOnly, yank bool
@@ -111,6 +113,7 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 	epoch := uint64(1)
 	mutated := false
 	inCopy := s.copy
+	scrollOffset := uint64(0)
 	send := func(kind wirev2.Kind, p []byte) error { e := writeUIV2(peer, kind, message, p); message++; return e }
 	for {
 		m, e = d.Next(r)
@@ -129,7 +132,8 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 			Operation  string
 			Payload    string `json:"payload_b64"`
 			Mouse      struct {
-				Action string `json:"action"`
+				Action    string `json:"action"`
+				Modifiers uint8  `json:"modifiers"`
 			} `json:"mouse"`
 			Nonce uint64
 		}
@@ -162,7 +166,29 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 			}
 			s.seen = append(s.seen, uiV2Input{run, operation, value})
 			s.mu.Unlock()
-			if q.Operation == "copy" {
+			if q.Operation == "wheel" {
+				s.mu.Lock()
+				s.wheelModifiers = append(s.wheelModifiers, q.Mouse.Modifiers)
+				s.mu.Unlock()
+				mutated = true
+				native := !inCopy
+				queued := 0
+				if native {
+					queued = 1
+					if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"received","request_id":%d,"input_seq":%d,"binding":"%x","queued_items":0,"reason":""}`, q.ID, q.Seq, scope.Binding))); e != nil {
+						return e
+					}
+				} else {
+					if q.Mouse.Action == "wheel-up" {
+						scrollOffset += 3
+					} else {
+						scrollOffset = 0
+					}
+				}
+				if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"wheel_result","request_id":%d,"input_seq":%d,"binding":"%x","cols":%d,"rows":1,"copy_mode":%t,"scroll_offset":%d,"native_written":%t,"queued_items":%d}`, q.ID, q.Seq, scope.Binding, cols, inCopy, scrollOffset, native, queued))); e != nil {
+					return e
+				}
+			} else if q.Operation == "copy" {
 				mutated = true
 				yankID := 0
 				if s.yank && q.CopyAction == "key" && value == "Enter" {
@@ -202,6 +228,7 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 				return e
 			}
 			frame := strings.Replace(string(uiV2FeatureScreen(scope, seq, features)), `"view_epoch":1`, fmt.Sprintf(`"view_epoch":%d`, epoch), 1)
+			frame = strings.Replace(frame, `"scroll_offset":0`, fmt.Sprintf(`"scroll_offset":%d`, scrollOffset), 1)
 			if !inCopy {
 				frame = strings.Replace(frame, `"copy_mode":true`, `"copy_mode":false`, 1)
 			}
@@ -252,6 +279,9 @@ func (s *uiV2Service) OpenTerminal(ctx context.Context, target session.Session, 
 	if s.copy {
 		features |= wirev2.CopyState | wirev2.CopyInteraction
 	}
+	if s.wheel {
+		features |= wirev2.CopyState | wirev2.ProgramMouse | wirev2.Wheel
+	}
 	if s.copyPointer {
 		features |= wirev2.CopyState | wirev2.CopyInteraction | wirev2.CopyPointer
 	}
@@ -268,6 +298,10 @@ func (s *uiV2Service) OpenTerminal(ctx context.Context, target session.Session, 
 	}
 	if s.copyPointer {
 		open, cols = terminal.OpenPSMuxV2CopyPointer, 4
+	}
+	if s.wheel {
+		open = terminal.OpenPSMuxV2Wheel
+		cols = 4
 	}
 	core, first, e := open(ctx, conn, terminal.PSMuxOptions{Key: "synthetic", Session: "owned", Pane: 0, Width: cols, Height: 1}, features)
 	if e != nil {

@@ -104,6 +104,14 @@ func nativeCopyYankFullBudget(t *testing.T, receipt string) {
 		t.Fatal("ordinary quota not full")
 	}
 	defer pressure.Release()
+	rejected, e := c.SubmitText(ctx, "PUBLIC_MUST_NOT_REACH_NATIVE")
+	if e == nil || rejected.State != terminal.InputNotSent || rejected.RequestID != 0 || budget.Used() != wirev2.MaxJSONBudget {
+		t.Fatal("refused text changed original prepaid owners", e)
+	}
+	replaced, e := c.CopyPointerCommand(ctx, wirev2.CopyCommand{Action: wirev2.CopyPointerDown, X: 2, Y: 1})
+	if e == nil || replaced.State != terminal.CommandNotSent || replaced.RequestID != 0 || budget.Used() != wirev2.MaxJSONBudget {
+		t.Fatal("refused replacement changed original prepaid owners", e)
+	}
 	r, e := c.CopyPointerCommand(ctx, wirev2.CopyCommand{Action: wirev2.CopyPointerUp, X: 189, Y: 40})
 	if e != nil || r.State != terminal.CommandApplied {
 		t.Fatal("prepaid release or reliable reception failed", r.State, e)

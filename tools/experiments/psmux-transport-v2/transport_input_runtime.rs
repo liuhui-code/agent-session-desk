@@ -77,6 +77,7 @@ impl Inputs {
         {
             return Err(error("mouse-baseline"));
         }
+        if matches!(input.operation,crate::transport_input::Operation::Wheel) && features.0&2048==0 {return Err(error("wheel-unavailable"));}
         let copy_releasing = input.copy.is_some_and(|v| matches!(v.action,
             crate::transport_copy_schema::Action::Pointer(2 | 3, _, _)));
         let releasing = copy_releasing || input
@@ -114,7 +115,7 @@ impl Inputs {
             return Err(error("input-credit"));
         }
         let id = input.request;
-        let mutating = input.viewport.is_some() || input.copy.is_some();
+        let mutating = input.viewport.is_some() || input.copy.is_some() || matches!(input.operation,crate::transport_input::Operation::Wheel);
         let release = if releasing && !copy_releasing {
             let m = input.mouse.unwrap();
             let scope =
@@ -319,6 +320,9 @@ pub fn write(output: &mut Output, shared: &Arc<Shared>, binding: &str) -> Result
                     .map(|id| format!(",\"yank_event_id\":{}", id))
                     .unwrap_or_default();
                 output.control(format!("{{\"schema\":1,\"type\":\"copy_state_result\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"cols\":{},\"rows\":{},\"copy_mode\":{},\"scroll_offset\":{}{}}}",id,seq,binding,v.cols,v.rows,v.copy,v.offset,suffix).as_bytes())?;
+            }
+            Some(transport_input_rpc::StateApplied::Wheel(v)) => {
+                output.control(format!("{{\"schema\":1,\"type\":\"wheel_result\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"cols\":{},\"rows\":{},\"copy_mode\":{},\"scroll_offset\":{},\"native_written\":{},\"queued_items\":{}}}",id,seq,binding,v.state.cols,v.state.rows,v.state.copy,v.state.offset,v.native,v.queued).as_bytes())?;
             }
             None => {
                 output.control(format!("{{\"schema\":1,\"type\":\"{}\",\"request_id\":{},\"input_seq\":{},\"binding\":\"{}\",\"queued_items\":{},\"reason\":\"{}\"}}",kind,id,seq,binding,items,if kind=="input_rejected"{stage}else{""}).as_bytes())?;

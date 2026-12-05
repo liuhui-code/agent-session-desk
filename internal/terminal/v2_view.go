@@ -93,6 +93,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 	c.inputs.copyState = selected&wirev2.CopyState != 0
 	c.inputs.copyInteraction = selected&wirev2.CopyInteraction != 0
 	c.inputs.copyPointer = selected&wirev2.CopyPointer != 0
+	c.inputs.wheel = selected&wirev2.Wheel != 0
 	c.inputs.mouse = selected&wirev2.ProgramMouse != 0
 	if e := ctx.Err(); e != nil {
 		return refuse(e)

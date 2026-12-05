@@ -30,11 +30,11 @@ type InputResult struct {
 	CreditReturned                   bool
 }
 type v2Inputs struct {
-	count, bytes                  int
-	issued, retired, retiredBytes uint64
-	enabled, draining, viewport   bool
-	copyState, mouse              bool
-	copyInteraction, copyPointer  bool
+	count, bytes                        int
+	issued, retired, retiredBytes       uint64
+	enabled, draining, viewport         bool
+	copyState, mouse                    bool
+	copyInteraction, copyPointer, wheel bool
 }
 
 // OpenPSMuxV2Input is an explicit candidate with text/key native receipts. It is
@@ -84,6 +84,9 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 	if operation == "copy" && spec.copyCommand.Pointer() && !spec.copyPointerOwner {
 		return nil, wirev2.NewFailure("copy-state", "gesture-owner-required", 0, 0, nil)
 	}
+	if operation == "wheel" && (!c.inputs.wheel || spec.wheel.X >= c.geometry.cols || spec.wheel.Y >= c.geometry.rows) {
+		return nil, wirev2.NewFailure("input", "unavailable", 0, 0, nil)
+	}
 	if !c.inputs.enabled {
 		return nil, wirev2.NewFailure("input", "unavailable", 0, 0, nil)
 	}
@@ -101,11 +104,8 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 			return nil, wirev2.NewFailure("copy-state", "capacity", 0, 0, nil)
 		}
 	}
-	if (operation == "resize" || operation == "copy") && c.hasMouseGestureLocked() {
+	if (operation == "resize" || operation == "copy" || operation == "wheel") && c.hasMouseGestureLocked() {
 		return nil, wirev2.NewFailure("input", "gesture-active", 0, 0, nil)
-	}
-	if !spec.copyPointerOwner {
-		c.cancelCopyPointerLocked()
 	}
 	if !c.acked || c.pendingView != nil {
 		return nil, wirev2.NewFailure("input", "view-credit", 0, 0, nil)
@@ -137,6 +137,8 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 		body, e = wirev2.NewKeyInput(id, c.scope.Binding, text, operation == "key", c.budget)
 	case "resize":
 		body, e = wirev2.NewViewportInput(id, c.scope.Binding, cols, rows, c.epoch, c.seq, c.budget)
+	case "wheel":
+		body, e = wirev2.NewWheelInput(id, c.scope.Binding, spec.wheel, c.epoch, c.seq, c.budget)
 	case "copy":
 		body, e = wirev2.NewCopyInput(id, c.scope.Binding, spec.copyCommand, c.epoch, c.seq, c.budget)
 	default:
@@ -160,6 +162,11 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 		body.Release()
 		return nil, wirev2.NewFailure("input", "capacity", 0, 0, nil)
 	}
+	// A refused successor never reached Main and cannot retire its original
+	// gesture. Transfer authority only after all local admission has succeeded.
+	if !spec.copyPointerOwner {
+		c.cancelCopyPointerLocked()
+	}
 	transferred = true
 	return c.enqueueInputLocked(ctx, id, slot, body, spec, memory), nil
 }
@@ -176,6 +183,10 @@ func (c *PSMuxV2View) enqueueInputLocked(ctx context.Context, id uint64, slot in
 		if op.copyInteraction && c.originLocked(id) == nil {
 			c.reserveOriginLocked(id)
 		}
+	}
+	if operation == "wheel" {
+		op.mutation = v2WheelMutation
+		op.mouseAction = spec.wheel.Action
 	}
 	if op.mutation != v2NoMutation {
 		c.mutationPending, c.needsView, c.acked = op, true, false
@@ -221,7 +232,7 @@ func (c *PSMuxV2View) inputReceiptLocked(r wirev2.InputReply) error {
 	if !c.inputs.enabled || r.Binding != c.scope.Binding || op == nil || op.kind != v2Input || !op.started || op.inputSeq != r.Sequence || op.inputFinal {
 		return wirev2.NewFailure("input", "receipt-order", 0, 0, nil)
 	}
-	if op.mutation != v2NoMutation && r.Kind != "input_rejected" {
+	if op.mutation != v2NoMutation && !(op.mutation == v2WheelMutation && r.Kind == "received") && r.Kind != "input_rejected" {
 		return wirev2.NewFailure("mutation", "receipt-order", 0, 0, nil)
 	}
 	switch r.Kind {
@@ -247,6 +258,9 @@ func (c *PSMuxV2View) inputReceiptLocked(r wirev2.InputReply) error {
 		op.inputResult = InputResult{State: InputRejected, Reason: r.Reason}
 		if op.mutation == v2ViewportMutation {
 			op.viewportResult = ViewportResult{State: ViewportRejected, Reason: r.Reason}
+		}
+		if op.mutation == v2WheelMutation {
+			op.wheelResult = WheelResult{CopyStateResult: CopyStateResult{State: CommandRejected, Reason: r.Reason}}
 		}
 		if op.mutation == v2CopyMutation {
 			op.copyResult = CopyStateResult{State: CommandRejected, Reason: r.Reason}

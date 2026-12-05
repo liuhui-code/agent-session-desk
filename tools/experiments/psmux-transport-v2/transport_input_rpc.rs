@@ -14,6 +14,8 @@ use std::time::{Duration, Instant};
 
 #[path = "transport_mouse_rpc.rs"]
 mod mouse;
+#[path = "transport_wheel.rs"]
+mod wheel;
 fn error(reason: &'static str) -> Error {
     Error::new("input", reason, 0, 0)
 }
@@ -46,12 +48,14 @@ pub enum Submission {
     PreparingRelease(Box<Request>),
     Rejected(&'static str),
     Native(Ticket, bool),
+    Wheel(Ticket,bool,crate::transport_copy::Applied),
     Applied(StateApplied),
 }
 #[derive(Clone, Copy)]
 pub enum StateApplied {
     Viewport(crate::transport_viewport::Applied),
     Copy(crate::transport_copy::Applied),
+    Wheel(wheel::Applied),
 }
 impl Request {
     pub fn changes_copy(&self) -> bool {
@@ -63,6 +67,7 @@ pub struct Pending {
     pub dispatch: Option<Box<Request>>,
     receiver: Option<mpsc::Receiver<Submission>>,
     ticket: Option<Ticket>,
+    wheel: Option<crate::transport_copy::Applied>,
     preparing: Option<(Box<Request>, crate::native_mode::Ticket)>,
     preparing_release: Option<Box<Request>>,
     gesture: Option<(
@@ -101,10 +106,15 @@ impl Pending {
                         match applied {
                             StateApplied::Viewport(_) => "viewport_result",
                             StateApplied::Copy(_) => "copy_state_result",
+                            StateApplied::Wheel(_) => "wheel_result",
                         },
                         0,
                     ));
                     self.receiver = None;
+                }
+                Ok(Submission::Wheel(ticket,failed,state))=>{
+                    self.wheel=Some(state);self.ticket=Some(ticket);self.failed=failed;self.receiver=None;
+                    if failed {return Err(error("handler-uncertain"));}
                 }
                 Ok(Submission::Native(ticket, failed)) => {
                     self.ticket = Some(ticket);
@@ -150,7 +160,11 @@ impl Pending {
         }
         if self.result.is_none() {
             if let Some(outcome) = self.ticket.as_ref().and_then(|t| t.try_result()) {
-                self.result = Some(outcome::classify(outcome, self.failed, self.mouse)?);
+                let result=outcome::classify(outcome,self.failed,self.mouse)?;
+                if result.0=="input_written" {
+                    if let Some(state)=self.wheel.take(){self.applied=Some(StateApplied::Wheel(wheel::Applied{state,native:true,queued:result.1}));}
+                }
+                self.result = Some(result);
             }
         }
         Ok(())
@@ -236,6 +250,7 @@ pub fn request(
         dispatch: None,
         receiver: Some(rx),
         ticket: None,
+        wheel:None,
         preparing: None,
         preparing_release: None,
         gesture,
@@ -248,7 +263,7 @@ pub fn request(
         until,
         received: false,
         result: None,
-        mutation: input.viewport.is_some() || input.copy.is_some(),
+        mutation: input.viewport.is_some() || input.copy.is_some() || matches!(input.operation,crate::transport_input::Operation::Wheel),
         applied: None,
     };
     if let Some(permit) = permit {
@@ -286,7 +301,8 @@ fn prepare(app: &mut AppState, r: &mut Request) -> Result<StartPhase, Error> {
     let shared = r.shared.upgrade().ok_or_else(|| error("closed"))?;
     r.client.check_input(app)?;
     shared.transition(|_| Ok(()))?;
-    if !matches!(app.mode, Mode::Passthrough)
+    let wheel=matches!(r.input.operation,crate::transport_input::Operation::Wheel);
+    if !(matches!(app.mode, Mode::Passthrough) || wheel&&app.mode.in_copy())
         || app.sync_input
         || app.windows[app.active_idx].floating_focus.is_some()
     {
@@ -298,6 +314,8 @@ fn prepare(app: &mut AppState, r: &mut Request) -> Result<StartPhase, Error> {
     if p.dead || !p.accepts_input() {
         return Ok(StartPhase::Rejected("input-disabled"));
     }
+    if wheel && shared.transition(|s|Ok(s.gestures.is_open()))? {return Ok(StartPhase::Rejected("mode-refused"));}
+    if wheel && app.mode.in_copy() {return Ok(StartPhase::Ready(None));}
     if r.release.is_some() {
         return mouse::prepare_release(p, r);
     }
@@ -330,6 +348,7 @@ fn perform(
     if Instant::now() >= r.until {
         return Ok(Submission::Rejected("expired"));
     }
+    if matches!(r.input.operation,crate::transport_input::Operation::Wheel){return wheel::perform(app,r,&shared,snapshot);}
     let win = &mut app.windows[app.active_idx];
     let p = crate::tree::active_pane_mut(&mut win.root, &win.active_path)
         .ok_or_else(|| error("target-missing"))?;
@@ -362,7 +381,7 @@ fn perform(
                 Operation::Key => Native::Key(text),
                 Operation::Keys => Native::Keys(vec![text], false),
                 Operation::Paste => Native::Paste(text),
-                Operation::Resize | Operation::Copy | Operation::Mouse => {
+                Operation::Resize | Operation::Copy | Operation::Mouse | Operation::Wheel => {
                     return Err(std::io::ErrorKind::InvalidInput.into())
                 }
             };

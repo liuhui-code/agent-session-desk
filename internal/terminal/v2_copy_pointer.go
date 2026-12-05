@@ -96,7 +96,6 @@ func (c *PSMuxV2View) reserveCopyPointerLocked(ctx context.Context, command wire
 		if e := c.owned.ReserveEventWindow(); e != nil {
 			return fail("budget-limit")
 		}
-		c.cancelCopyPointerLocked()
 		release, e := wirev2.ReserveCopyRelease(c.budget)
 		if e != nil {
 			return nil, e
@@ -121,6 +120,7 @@ func (c *PSMuxV2View) reserveCopyPointerLocked(ctx context.Context, command wire
 		}
 		op.copyAction, op.gesture = command.Action, command.Gesture
 		if starting {
+			c.cancelCopyPointerLocked()
 			g.press = op
 			c.copyGesture = g
 		}

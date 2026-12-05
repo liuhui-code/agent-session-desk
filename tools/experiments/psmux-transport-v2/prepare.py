@@ -20,6 +20,7 @@ MODULES = {
     "transport_input_outcome.rs": "src/transport_input_outcome.rs",
     "transport_input_outcome_tests.rs": "src/transport_input_outcome_tests.rs",
     "input_capacity.rs": "src/input_capacity.rs",
+    "transport_wheel.rs": "src/transport_wheel.rs",
     "transport_mouse_rpc.rs": "src/transport_mouse_rpc.rs",
     "transport_mouse_schema.rs": "src/transport_mouse_schema.rs",
     "transport_mouse_encoding.rs": "src/transport_mouse_encoding.rs",

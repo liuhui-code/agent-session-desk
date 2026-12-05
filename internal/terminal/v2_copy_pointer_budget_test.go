@@ -2,6 +2,7 @@ package terminal
 
 import (
 	"context"
+	"errors"
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 	"testing"
 	"unsafe"
@@ -22,10 +23,15 @@ func TestGenericCopyCommandCannotBypassGestureReservation(t *testing.T) {
 // state. It does not execute a socket, native Main, PTY or host output.
 func TestCopyReleaseUsesOriginalFrameOriginAndDescriptorAtFullBudget(t *testing.T) {
 	for _, action := range []wirev2.CopyAction{wirev2.CopyPointerUp, wirev2.CopyPointerCancel} {
-		t.Run(string(rune('A'+action)), func(t *testing.T) { copyReleaseUsesOriginalAtFullBudget(t, action) })
+		t.Run(string(rune('A'+action)), func(t *testing.T) { copyReleaseUsesOriginalAtFullBudget(t, action, "") })
 	}
 }
-func copyReleaseUsesOriginalAtFullBudget(t *testing.T, action wirev2.CopyAction) {
+func TestRefusedSuccessorKeepsOriginalCopyReleaseReservation(t *testing.T) {
+	for _, refusal := range []string{"ordinary-capacity", "ordinary-budget", "view-credit", "replacement-press"} {
+		t.Run(refusal, func(t *testing.T) { copyReleaseUsesOriginalAtFullBudget(t, wirev2.CopyPointerCancel, refusal) })
+	}
+}
+func copyReleaseUsesOriginalAtFullBudget(t *testing.T, action wirev2.CopyAction, refusal string) {
 	c := inputPolicyClient()
 	var decoder wirev2.Decoder
 	var err error
@@ -69,6 +75,39 @@ func copyReleaseUsesOriginalAtFullBudget(t *testing.T, action wirev2.CopyAction)
 	pressure := c.budget.Reserve(left - uint64(unsafe.Sizeof(wirev2.ViewLease{})))
 	if pressure == nil || c.budget.Used() != wirev2.MaxJSONBudget {
 		t.Fatal("controlled quota not full")
+	}
+	if refusal != "" {
+		original, used, id := c.copyGesture, c.budget.Used(), c.requestID
+		count := c.inputs.count
+		var e error
+		switch refusal {
+		case "replacement-press":
+			_, e = c.reserveCopyPointerLocked(context.Background(), wirev2.CopyCommand{Action: wirev2.CopyPointerDown, X: 2, Y: 1})
+		default:
+			if refusal == "ordinary-budget" {
+				c.inputs.count--
+			} // controlled local model: expose the quota branch
+			if refusal == "view-credit" {
+				c.acked = false
+			}
+			_, e = c.reserveInputKindLocked(context.Background(), "text", "public")
+			c.inputs.count = count
+			c.acked = true
+		}
+		var failure *wirev2.Error
+		want := "capacity"
+		if refusal == "view-credit" {
+			want = "view-credit"
+		}
+		if refusal == "ordinary-budget" || refusal == "replacement-press" {
+			want = "budget-limit"
+		}
+		if !errors.As(e, &failure) || failure.Reason != want {
+			t.Fatal("wrong admission branch", e, want)
+		}
+		if e == nil || c.copyGesture != original || c.budget.Used() != used || c.requestID != id {
+			t.Fatal("unaccepted successor destroyed original release owners", e, c.budget.Used(), used)
+		}
 	}
 	up, e := c.reserveCopyPointerLocked(context.Background(), wirev2.CopyCommand{Action: action})
 	if e != nil {

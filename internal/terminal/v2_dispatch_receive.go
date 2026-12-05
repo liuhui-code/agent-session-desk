@@ -53,6 +53,7 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	inputReceipt, ire := wirev2.DecodeInputReceipt(data)
 	inputCredit, ice := wirev2.DecodeInputCredit(data)
 	viewport, ve := wirev2.DecodeViewportResult(data)
+	wheelResult, we := wirev2.DecodeWheelResult(data)
 	copyResult, ce := wirev2.DecodeCopyStateResult(data)
 	c.mu.Lock()
 	defer func() {
@@ -111,6 +112,9 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	}
 	if ce == nil {
 		return c.copyReceiptLocked(copyResult)
+	}
+	if we == nil {
+		return c.wheelReceiptLocked(wheelResult)
 	}
 	if ice == nil {
 		return c.inputCreditLocked(inputCredit)

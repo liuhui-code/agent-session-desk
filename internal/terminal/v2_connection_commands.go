@@ -64,8 +64,7 @@ func (c *PSMuxV2Connection) EnterCopyMode(ctx context.Context) error {
 	})
 }
 func (c *PSMuxV2Connection) Scroll(ctx context.Context, x, y int, up bool) error {
-	// Program wheel must use actual mouse delivery, never fake arrow input.
-	return &inputNotSentError{reason: "mouse-unavailable"}
+	return c.Wheel(ctx, x, y, up, 0)
 }
 
 func (c *PSMuxV2Connection) beginWriting() error {

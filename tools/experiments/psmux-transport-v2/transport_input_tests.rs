@@ -230,3 +230,14 @@ fn connection_prepaid_payload_and_metadata_work_without_new_global_quota() {
         baseline
     );
 }
+
+#[test]
+fn wheel_reuses_real_coordinates_and_modifiers_but_is_not_a_press() {
+    let raw=r#"{"schema":1,"type":"input","request_id":3,"binding":"01010101010101010101010101010101","input_seq":1,"operation":"wheel","payload_b64":"","view_epoch":1,"view_seq":2,"mouse":{"action":"wheel-up","button":3,"modifiers":7,"x":4,"y":2,"gesture":0}}"#;
+    let input=parse(raw.as_bytes(),[1;16],2,1).unwrap();
+    assert!(matches!(input.operation,Operation::Wheel));
+    let mouse=input.mouse.unwrap();assert_eq!(mouse.event.modifiers,7);assert_eq!(mouse.event.x,4);
+    for bad in [raw.replace("wheel-up","press"),raw.replace("\"gesture\":0","\"gesture\":3"),raw.replace("\"payload_b64\":\"\"","\"payload_b64\":\"WA==\"")] {
+        assert!(parse(bad.as_bytes(),[1;16],2,1).is_err());
+    }
+}

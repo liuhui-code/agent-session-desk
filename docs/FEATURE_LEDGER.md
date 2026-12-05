@@ -870,3 +870,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 FL-007/015/018：ADR-0097 [copy pointer候选链路](testing/results/2026-12-05-terminal-copy-pointer.md)接原Main未来yank／提取／Main预付、Go未来origin、显式Backend／Connection／UI，真实新checkpoint不恢复peer替换的旧gesture；64事件满时按下前拒绝，原shell与单次host替身Write保持。补原8MiB内的1MiB可靠接收窗口与16KiB四类control进展额度，32MiB／8MiB逻辑双满及负控分列。正常1024／base仍关闭；显式cancel／wheel／policy收尾、物理资源／完整公平性／C／D与Windows待验不提升为通过。
 
 2026-12-05 ADR-0097 B后续（FL-007／FL-015／FL-018）：显式候选的copy-pointer取消沿原FIFO和未来owner退休，保留共享选区、不合成up；切Run先排空，原Connection／删除代次保护不变。copy键／文本Context执行前满池改为明确拒绝，执行后的不确定结果不放宽。[实际证据](testing/results/2026-12-05-terminal-copy-cancel.md)。未发布1024与默认v2关闭；A完整资源、公平性、其余B、C和Windows D继续待验，不更新为完整交付。
+
+2026-12-05 ADR-0097（FL-007／FL-015／FL-018）语义wheel候选：真实Main分别返回历史状态与native fence，UI保留修饰键、旧页／alternate格拒绝，原Run／删除代次与FIFO保持。本地未准入后继命令不再先丢copy原owner。见[合同／兼容矩阵](TERMINAL_TRANSPORT_WHEEL.md)和[实际证据](testing/results/2026-12-05-terminal-semantic-wheel.md)。新增能力2048正常runtime／默认v2仍关闭；完整A/B、C和Windows D未完成，不把本轮当全部传输交付。

@@ -114,6 +114,26 @@ func TestPSMuxCandidateBackendOnOwnedUnixPTY(t *testing.T) {
 		t.Fatal("fresh typed Screen lost native shell output")
 	}
 
+	if os.Getenv("ASD_WHEEL_EXPECT") == "1" {
+		for _, up := range []bool{true, false} {
+			if e = conn.Scroll(ctx, 2, 1, up); e != nil {
+				t.Fatal("candidate did not select semantic wheel", e)
+			}
+			next, e := conn.Next(ctx)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = authority.ApplyViewTarget(next, local); e != nil {
+				next.Release()
+				t.Fatal(e)
+			}
+			latest.Release()
+			latest = next
+			if latest.CopyMode != up {
+				t.Fatal("actual backend wheel state absent")
+			}
+		}
+	}
 	if os.Getenv("ASD_COPY_INTERACTION_EXPECT") == "1" {
 		source := conn.(terminal.HostClipboardSource)
 		read, stop := context.WithTimeout(ctx, 3*time.Second)

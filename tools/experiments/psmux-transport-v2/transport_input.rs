@@ -89,6 +89,7 @@ pub enum Operation {
     Resize,
     Copy,
     Mouse,
+    Wheel,
 }
 // Canonical finite token grammar shared with Go wirev2.ValidInputKey. No CLI
 // reparsing, whitespace, extra command, duplicate or reordered modifiers.
@@ -167,6 +168,7 @@ fn parse_owned(
         "resize" => Operation::Resize,
         "copy" => Operation::Copy,
         "mouse" => Operation::Mouse,
+        "wheel" => Operation::Wheel,
         _ => return Err(error("schema")),
     };
     if r.request_id <= prior
@@ -177,7 +179,7 @@ fn parse_owned(
         return Err(error("order-or-binding"));
     }
     if let Some(event) = r.mouse {
-        if !matches!(operation, Operation::Mouse)
+        if !matches!(operation, Operation::Mouse | Operation::Wheel)
             || !r.payload_b64.is_empty()
             || r.cols.is_some()
             || r.rows.is_some()
@@ -194,6 +196,7 @@ fn parse_owned(
             return Err(error("mouse-command"));
         }
         let mouse = mouse::parse(event, r.request_id, r.view_epoch, r.view_seq)?;
+        if matches!(operation,Operation::Wheel) && !matches!(mouse.event.action,mouse::Action::WheelUp|mouse::Action::WheelDown){return Err(error("wheel-command"));}
         return Ok(Input {
             request: r.request_id,
             seq: r.input_seq,
@@ -206,7 +209,7 @@ fn parse_owned(
             _memory: capacity::fund(0, std::mem::size_of::<Input>(), pool)?,
         });
     }
-    if matches!(operation, Operation::Mouse) {
+    if matches!(operation, Operation::Mouse | Operation::Wheel) {
         return Err(error("mouse-command"));
     }
     let copy = if matches!(operation, Operation::Copy) {

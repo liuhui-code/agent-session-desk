@@ -41,5 +41,10 @@ func (m *Model) workspaceWheelNow(msg tea.MouseWheelMsg) tea.Cmd {
 	if w.conn == nil || w.busy || w.err != nil || msg.X < g.x || msg.X >= g.x+width || msg.Y < g.y || msg.Y >= g.y+height {
 		return nil
 	}
-	return m.workspaceWrite(workspaceInput{kind: "scroll", x: msg.X - g.x, y: msg.Y - g.y, up: delta < 0})
+	modifiers, valid := programMouseModifiers(msg.Mod)
+	if !valid {
+		m.status = "Wheel modifiers unsupported; not sent"
+		return nil
+	}
+	return m.workspaceWrite(workspaceInput{kind: "scroll", modifiers: modifiers, x: msg.X - g.x, y: msg.Y - g.y, up: delta < 0})
 }

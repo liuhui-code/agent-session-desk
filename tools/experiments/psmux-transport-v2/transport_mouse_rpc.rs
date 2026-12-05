@@ -32,7 +32,7 @@ pub(super) fn prepare_release(p: &mut Pane, r: &mut Request) -> Result<StartPhas
     r.release_queried = true;
     Ok(StartPhase::ReleaseQuery)
 }
-fn modes(p: &Pane) -> Result<(Tracking, Encoding), Error> {
+pub(super) fn modes(p: &Pane) -> Result<(Tracking, Encoding), Error> {
     let parser = p.live_parser();
     let guard = parser.lock().map_err(|_| error("parser-unavailable"))?;
     let screen = guard.screen();

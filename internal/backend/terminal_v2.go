@@ -41,6 +41,9 @@ func (b *Backend) OpenTerminalV2Candidate(ctx context.Context, s session.Session
 	if offer.Features&wirev2.CopyPointer != 0 {
 		open = terminal.OpenPSMuxV2CopyPointer
 	}
+	if offer.Features&wirev2.Wheel != 0 {
+		open = terminal.OpenPSMuxV2Wheel
+	}
 	core, first, e := open(ctx, conn, options, offer.Features)
 	if e != nil {
 		return nil, e

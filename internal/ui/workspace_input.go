@@ -132,7 +132,13 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 				case "refresh":
 					err = conn.Refresh(ctx)
 				case "scroll":
-					err = conn.Scroll(ctx, action.x, action.y, action.up)
+					if native, ok := conn.(terminal.WheelConnection); ok {
+						err = native.Wheel(ctx, action.x, action.y, action.up, action.modifiers)
+					} else if action.modifiers == 0 {
+						err = conn.Scroll(ctx, action.x, action.y, action.up)
+					} else {
+						err = fmt.Errorf("Modified wheel unsupported; %w", terminal.ErrInputNotSent)
+					}
 				case "program-mouse":
 					if native, ok := conn.(terminal.ProgramMouseConnection); ok {
 						err = native.Mouse(ctx, action.text, action.button, action.modifiers, action.x, action.y)
