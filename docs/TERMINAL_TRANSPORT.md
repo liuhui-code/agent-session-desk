@@ -97,3 +97,7 @@ Go后续[独立只读dispatcher](testing/results/2026-12-04-terminal-client-disp
 Screen的统一行访问使用`RowCount/RowAt/RunCount/RunAt`，managed native画面不保证填充legacy `Rows`字段；持有者须Retain／Release，遍历借用不延长生命周期。渲染与copy overlay保留packed颜色；快照深拷贝且不携带实时frame身份。稀疏delta须C重建后才能成为Screen，不能直接投影。此为internal包合同，没有新的终端正文／原始输入日志。
 
 当前能力、实际Go／Rust／UI／PTY范围及Windows限制见[逐项记录](testing/results/2026-12-05-terminal-connection-and-mouse.md)，不得将完整Connection接口或交叉构建当作所有交互、可靠host事件、自动推送、delta或生产启用已完成。
+
+## 可靠宿主权限与输出 fence（2026-12-05）
+
+[ADR-0097 §4.24](adr/0097-bounded-terminal-transport-and-independent-health.md#424-可靠宿主请求的本地权限与物理输出完成实施中)接通程序 OSC52 的独立事件与工作台唯一 output；`NextHostClipboard` 不授予 host 权限，`Claim` 须匹配本地目标，`Complete` 不重放。`Model.ObserveHostOutput` 必须在 Program.Run 前安装，Run 返回后 Close；保留原 Fd 与终端模式。只把 Write 返回称为 request_sent，不查询剪贴板／宣称已接受。实际范围及未完成门禁见[本地记录](testing/results/2026-12-05-terminal-reliable-host-output.md)。

@@ -97,3 +97,5 @@ B Go后续：[独立收发／监督](2026-12-04-terminal-client-dispatcher.md)�
 2026-12-04继续阶段B：[Go输入排空观察](2026-12-04-terminal-input-drain.md)补调用时快照与单观察者，等原native最终结果／credit及本地Write退出，原输入取消和观察者取消分开；真实Main／PTY使用9d881fa固定runtime复验。不是原子有序命令或UI接管开关，完整UI／host／A2／delta／D继续推进，默认入口关闭。
 
 2026-12-04继续阶段B：[UI native排空回执屏障](2026-12-04-ui-native-input-drain.md)复用原writer／队列／pending／generation，接管新输入与排空已有buffer分开。排空失败固定安全文本且优先终止，旧删除回执拒绝；完整Connection／typed Screen、native有序命令、A2／host／delta与D继续，正常入口关闭。
+
+2026-12-05继续阶段B：[Connection／程序鼠标](2026-12-05-terminal-connection-and-mouse.md)和[可靠宿主输出](2026-12-05-terminal-reliable-host-output.md)已接显式入口、UI本地代次、packed Screen和单次host请求／物理Write fence；详细原生／替身／完整Go检查分别记录。copy键／prompt、origin yank、整体资源公平性、自动同步、C和D仍未完成，生产启用保持关闭；当前仍有不依赖Windows的实施工作。

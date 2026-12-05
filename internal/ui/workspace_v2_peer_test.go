@@ -22,7 +22,9 @@ import (
 
 type uiV2Input struct{ run, operation, text string }
 type uiV2Service struct {
-	mouse bool
+	clipboard bool
+	receipts  []string
+	mouse     bool
 	*workspaceFixture
 	t       *testing.T
 	mu      sync.Mutex
@@ -105,6 +107,7 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 			return e
 		}
 		var q struct {
+			Delivery  uint64 `json:"delivery_seq"`
 			Type      string
 			ID        uint64 `json:"request_id"`
 			Seq       uint64 `json:"input_seq"`
@@ -155,6 +158,25 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 			if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"pong","request_id":%d,"binding":"%x","nonce":%d}`, q.ID, scope.Binding, q.Nonce))); e != nil {
 				return e
 			}
+		} else if q.Type == "event_subscribe" {
+			if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"event_subscription","request_id":%d,"binding":"%x","enabled":%t}`, q.ID, scope.Binding, s.clipboard))); e != nil {
+				return e
+			}
+			if s.clipboard {
+				payload := []byte(fmt.Sprintf(`{"schema":1,"type":"clipboard","binding":"%x","backend_epoch":"%x","pane_epoch":"%x","event_id":7,"delivery_seq":1,"source":"program_osc52","audience":"pane_subscribers","request_id":0,"selector":"c","text_b64":"%s"}`, scope.Binding, scope.BackendEpoch, scope.PaneEpoch, base64.StdEncoding.EncodeToString([]byte("public reliable 中文"))))
+				for n := 0; n < 2; n++ {
+					if e = send(wirev2.Event, payload); e != nil {
+						return e
+					}
+				}
+			}
+		} else if q.Type == "event_received" || q.Type == "event_consumed" {
+			if q.Delivery != 1 {
+				return errors.New("fixture event receipt order")
+			}
+			s.mu.Lock()
+			s.receipts = append(s.receipts, q.Type)
+			s.mu.Unlock()
 		} else if q.Type != "view_ack" {
 			return fmt.Errorf("unexpected fixture control")
 		}

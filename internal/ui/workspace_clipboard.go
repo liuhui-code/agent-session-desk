@@ -2,8 +2,11 @@ package ui
 
 import (
 	"fmt"
+	"github.com/liuhui-code/agent-session-desk/internal/hostclipboard"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 	"math"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
@@ -15,12 +18,21 @@ type workspaceClipboard struct {
 	text       string
 	err        error
 }
-type workspaceClipboardSent struct{ token uint64 }
+type workspaceClipboardSent struct {
+	token uint64
+	err   error
+}
 type hostClipboardRequest struct {
+	once              sync.Once
+	ticket            *hostclipboard.OutputTicket
+	intent            *terminal.HostClipboardIntent
+	memory            *wirev2.ViewLease
+	err               error
 	token, generation uint64
 	notice            string
 }
 type hostClipboardState struct {
+	output   *hostclipboard.Output
 	serial   uint64
 	inflight *hostClipboardRequest
 }
@@ -29,6 +41,9 @@ func (m *Model) readWorkspaceClipboard() tea.Cmd {
 	w := m.workspace
 	if m.clipboard.inflight != nil || w.clipboardReading || w.visibleCopy != nil {
 		return nil
+	}
+	if source, ok := w.conn.(terminal.HostClipboardSource); ok {
+		return m.readWorkspaceHostClipboard(source)
 	}
 	source, ok := w.conn.(terminal.ClipboardSource)
 	if !ok {
@@ -45,9 +60,19 @@ func (m *Model) submitHostClipboard(text string, generation uint64, notice strin
 	}
 	m.clipboard.serial++
 	token := m.clipboard.serial
-	m.clipboard.inflight = &hostClipboardRequest{token, generation, notice}
+	m.clipboard.inflight = &hostClipboardRequest{token: token, generation: generation, notice: notice}
+	if out := m.clipboard.output; out != nil {
+		r := m.clipboard.inflight
+		ticket, e := out.Prepare(text)
+		if e != nil {
+			r.err = hostclipboard.ErrOutput
+			return r.finishMessage
+		}
+		r.ticket = ticket
+		return tea.Sequence(tea.Raw(ticket.Sequence()), r.finishMessage)
+	}
 	m.status = "Sending copy request…"
-	return tea.Sequence(tea.SetClipboard(text), func() tea.Msg { return workspaceClipboardSent{token} })
+	return tea.Sequence(tea.SetClipboard(text), func() tea.Msg { return workspaceClipboardSent{token: token} })
 }
 func (m *Model) drainWorkspaceClipboard() tea.Cmd {
 	w := m.workspace
@@ -68,9 +93,18 @@ func (m *Model) drainWorkspaceClipboard() tea.Cmd {
 			return m.submitHostClipboard(pending.text, pending.generation, "Copy request sent to the terminal")
 		}
 	}
+	if i := w.pendingHost; i != nil {
+		w.pendingHost = nil
+		if i.Target() == w.target {
+			return m.submitReliableClipboard(i)
+		}
+	}
 	return m.readWorkspaceClipboard()
 }
 func (m *Model) workspaceClipboardEvent(msg tea.Msg) (tea.Cmd, bool) {
+	if cmd, handled := m.workspaceHostClipboardEvent(msg); handled {
+		return cmd, true
+	}
 	if cmd, handled := m.visiblePaneEvent(msg); handled {
 		return cmd, true
 	}
@@ -101,6 +135,9 @@ func (m *Model) workspaceClipboardEvent(msg tea.Msg) (tea.Cmd, bool) {
 		m.clipboard.inflight = nil
 		if current.generation == w.generation {
 			m.status = current.notice
+			if msg.err != nil {
+				m.status = "Copy request failed or could not be confirmed; not replayed"
+			}
 		}
 		return m.drainWorkspaceClipboard(), true
 	}

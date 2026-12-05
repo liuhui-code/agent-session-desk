@@ -91,7 +91,7 @@ func (c *PSMuxV2Connection) endWriting() {
 	c.mu.Unlock()
 }
 func (c *PSMuxV2Connection) releaseClosedLocked() {
-	if c.revoked && !c.writing && !c.reading {
+	if c.revoked && !c.writing && !c.reading && !c.hostReading && c.hostPending == nil {
 		c.ack = nil
 		c.memory.Release()
 	}

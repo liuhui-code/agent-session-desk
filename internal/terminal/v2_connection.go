@@ -14,19 +14,21 @@ import (
 // It reuses the existing UI refresh cadence; no extra polling task is created.
 // Automatic push, mouse and full copy bindings remain separate prerequisites.
 type PSMuxV2Connection struct {
-	memory                       *wirev2.ViewLease
-	writing                      bool
-	ack                          *v2Operation
-	core                         *PSMuxV2View
-	mu                           sync.Mutex
-	first                        *wirev2.DecodedView
-	session, run                 string
-	target                       ViewTarget
-	bound, revoked, reading      bool
-	applied, acked, needsCapture bool
-	frame                        FrameIdentity
-	gate, wake                   chan struct{}
-	changed                      chan struct{}
+	hostReading, hostSubscribed, hostUnavailable bool
+	hostPending                                  *HostClipboardIntent
+	memory                                       *wirev2.ViewLease
+	writing                                      bool
+	ack                                          *v2Operation
+	core                                         *PSMuxV2View
+	mu                                           sync.Mutex
+	first                                        *wirev2.DecodedView
+	session, run                                 string
+	target                                       ViewTarget
+	bound, revoked, reading                      bool
+	applied, acked, needsCapture                 bool
+	frame                                        FrameIdentity
+	gate, wake                                   chan struct{}
+	changed                                      chan struct{}
 }
 
 var _ Connection = (*PSMuxV2Connection)(nil)
@@ -124,6 +126,7 @@ func (c *PSMuxV2Connection) RevokeViewTarget() {
 		return
 	}
 	c.revoked = true
+	c.revokeHostLocked()
 	if c.first != nil {
 		c.first.Release()
 		c.first = nil

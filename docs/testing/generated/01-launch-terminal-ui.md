@@ -1861,6 +1861,7 @@
 23. 显式v2 Connection接入实际UI：逐项验证当前Session/Run／删除代次，首帧应用后ACK不阻塞Model；迟到、替换、缓存、关闭、删除与取消均退休原Screen owner，失败保留首个结构原因。
 24. 程序鼠标以真实模式和编码核对press／drag／release／hover／wheel，含三modifier、legacy不可表达坐标、UTF8 500×200；占满30普通输入及Go 8MiB、后端32MiB接管额度，真实up仍走原许可／native fence一次。无选择能力、模式忽略、普通拖动拒绝、旧手势／基线分别验证；Windows combined路由单列。
 25. 两份各2,018,629B、500×200／32,000样式段的合法画面在原8MiB中共存；原typed owner只借用，cache独立深拷贝，OSC8异步解析不保留整帧；copy／历史隐藏live cursor，稀疏delta在C重建前不能成为完整Screen。
+26. 可靠clipboard接通实际Connection／UI／唯一宿主Writer：重复事件、分段写、原Write迟返、短写、失败、无输出fence、退出前命令未执行与准入拒绝分别验证；同时处理普通UI输入，禁止调用真实剪贴板。
 
 #### 预期与不变量
 
@@ -1886,6 +1887,7 @@
 - 排空只观察调用时已接管输入，必须等原最终结果／credit／本地Write完成，或明确未开始终结；不消费原Submit结果、不发wire或花序号。观察者取消不取消／重放原输入，不延伸到后来输入；并发观察有界，失败保留首因和已证实written而非伪造成功。UI仍须先关本地接管权限，API不替代有序resize/copy或Windows实机门禁。
 - UI回执在原固定writer等待排空，pending不提前归零；排空不确定优先终止，固定安全格式保留typed cause，不继续队列或切目标。新接管冻结不丢弃先前原目标buffer，Switch的下一目标buffer仍有界且只投正确代次；删除／失败旧回执不复活来源。无能力legacy不虚构native完成，UI替身表不提升完整命令／runtime／Windows能力。
 - 固定64普通＋1初始化进展包络可容纳原64项buffer及resize，不依赖consumer抢先读腾位；新普通输入不能借最后一格，原鼠标普通／释放数量不放大。不抬高单条文本／帧／native额度，不把局部队列容量当完整A2堆／RSS／OS预算通过。
+- 宿主发送权限在当前Session/Run／本地generation／删除代次上单次claim；只有实际Write返回才完成，短写／失败不重放，晚到不转投新目标。保留真实Fd，pending owner直到原尝试结束才归还；request_sent不证明宿主剪贴板接受。
 
 #### 需要的证据
 

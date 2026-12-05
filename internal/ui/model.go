@@ -175,6 +175,7 @@ func (m *Model) Close() {
 	if m.workspace != nil {
 		m.workspace.closeViews()
 	}
+	m.closeHostOutput()
 	m.launchSeed = nil
 	m.launch = nil
 	m.groupDialog, m.groupIntent = nil, nil

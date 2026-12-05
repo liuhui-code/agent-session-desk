@@ -848,3 +848,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 FL-007/015/018：[显式Connection／程序鼠标候选](testing/results/2026-12-05-terminal-connection-and-mouse.md)接Manager／Backend／UI身份复核、删除中途开连接拒绝、packed Screen所有权及applied ACK；严格程序鼠标经原Main／pane writer，真实up使用预付编码／Input容量／专用Main与native fence。密集双画面保持原8MiB准入；Go满额、Unix真实PTY与UI协议链独立记账，未升级为Windows实机或完整基础通过。copy／yank／可靠host、整体资源与公平性、自动同步／delta及D仍开放；正常runtime不注册，339设计状态不提升，不推送发布。
 
 2026-12-05上述Connection／程序鼠标候选最终门禁：普通／race各2913 pass／2 Windows条件skip，vet／mod verify通过，887份Go输入检查前后一致；实际20套源码／产物、99模块、69输入／105原队列合同及Windows交叉构建分别留证。真实松开拒绝不重新授权、非手势空报告不误断、外来坐标空间变化撤权已回归。完整A～D仍未关闭，正常v2入口不注册，无Windows执行或发布声明。
+
+2026-12-05 ADR-0097 [可靠宿主请求／真实输出 fence](testing/results/2026-12-05-terminal-reliable-host-output.md)：绑定本地 Session/Run／删除代次、单次 claim、原 Write 返回及累计消费回执；旧目标撤权和实际 UI 去重／退出 owner 分别验证。默认 v2 关闭；用户 yank／全部 copy 交互、整体资源公平性、自动同步／行 delta 和 Windows D 继续开放，不提升发布或339目录执行状态。

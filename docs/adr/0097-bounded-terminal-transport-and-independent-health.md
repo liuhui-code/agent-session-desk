@@ -474,6 +474,16 @@ Go在press开放前预付一份4KiB未来释放编码及后续operation metadata
 同一预算的Screen不复制整屏Row／Run：由`RowCount/RowAt/RunCount/RunAt`借用唯一packed typed owner，生成SGR时转换颜色；缓存单独深拷贝、无实时frame权限。异步Markdown解析先克隆有界link字符串，避免一个链接保留整份画面。尚未接通C的重建前，稀疏delta不能直接投影为完整Screen。副作用／输入、缓存、首因、copy cursor及老协议语义各有针对性回归；完整B、资源／公平性、C与D继续按第9节验收。
 
 
+### 4.24 可靠宿主请求的本地权限与物理输出完成（实施中）
+
+`NextEvent` 与现有 lossy `ClipboardSource` 不互相转换。Connection 只允许一个本地待消费 owner，绑定 Manager 确认的 Session/Run、View generation 与删除代次。UI 接管消息不能授予权限；实际发起前 `Claim` 原子复核并只允许一次。切换／删除／关闭撤销未 claim 的请求并释放；已 claim 的请求只完成原尝试，不移交新目标、不自动重放。订阅程序 OSC52 不授予读取剪贴板或审批权限。
+
+固定 Bubble Tea v2.1.2 的 `clipboard.go:30`、`tea.go:848–849/940–964/1323–1359` 表明，`Sequence(SetClipboard, done)` 的 done 只证明控制消息已被主循环接管；`execute` 将控制序列缓冲，原 `flush` 才调用宿主 Writer。可靠事件不能据这个 done 提前归还信用。本地实现给工作台唯一输出 Writer 安装一个有界单请求 fence，保持原 Fd 与终端检测；只匹配由 ASD 已允许策略生成的 OSC52，不把子进程原序列直接发给宿主。直到对应字节的原 Write 返回才分类 request_sent／failed；短写按失败，已进入 Write 的 owner 直到退出仍计费。只证明发送，不查询或宣称宿主剪贴板已接受。
+
+全工作台至多一个 clipboard 副作用在途，legacy 与可靠事件共用此屏障；没有可观测 Writer 的嵌入 UI 不执行可靠请求。慢宿主不阻塞 Model.Update 或网络 reader，不能开始第二个副作用、提前释放 payload 或重放。退出 Program 后关闭 fence、撤销 binding、完成仍持有的 owner；未执行的 UI 命令同样可回收。输出失败使用固定安全错误，不记录 payload、其 base64 或摘要。生成／匹配／缓冲存储在 effect 发起前保守预付并到真实尝试退休才归还；整体框架 renderer／OS RSS 门禁仍另验。
+
+依据为本地固定依赖源码（不是 Context7 返回的 beta.6 通用索引）；独立实现，不修改／复制框架代码。Windows 实体 clipboard、慢宿主和退出行为仍须原生验收。此节不声明用户 yank 或完整阶段 B 已完成。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作
