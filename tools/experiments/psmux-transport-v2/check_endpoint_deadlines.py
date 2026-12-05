@@ -37,13 +37,17 @@ def main():
 
 // Explicit layout-only dependencies: these probes do not execute input.
 mod delivery_ledger {pub trait CompletionWake:Send+Sync {fn wake(&self);}}
+mod transport_mouse_gestures {
+    pub struct Gestures;
+    impl Gestures {pub fn new(_: [u8;16])->Self{Self} pub fn close(&mut self){}}
+}
 mod transport_input_runtime {
     pub fn dispatch(_: &mut crate::transport_endpoint_state::State)->Option<crate::types::CtrlReq>{None}
     pub fn dispatchable(_: &crate::transport_endpoint_state::State)->bool{false}
     pub struct Inputs;
     impl Inputs {
-        pub fn new()->Self{Self}
-        pub fn poll(&mut self)->Result<(),crate::wire_record::Error>{Ok(())}
+        pub fn new()->Result<Self,crate::wire_record::Error>{Ok(Self)}
+        pub fn poll(&mut self,_:&mut crate::transport_mouse_gestures::Gestures)->Result<(),crate::wire_record::Error>{Ok(())}
         pub fn deadline(&self)->Option<(std::time::Instant,&'static str)>{None}
     }
 }
@@ -73,7 +77,11 @@ mod transport_endpoint_rpc {
     use crate::wire_record::Error;
     use std::sync::{Arc,OnceLock,mpsc,atomic::{AtomicUsize,Ordering}};
     fn error(r:&'static str)->Error { Error::new("endpoint-bind",r,0,0) }
-    #[derive(Clone,Copy)] pub struct Info;
+    #[derive(Clone,Copy)] pub struct Info {pub scope:crate::transport_scope::Scope}
+    impl Info {pub fn new()->Self {
+        use crate::transport_identity::Epoch;
+        Self {scope:crate::transport_scope::Scope{binding:Epoch::fresh().unwrap(),backend:Epoch::fresh().unwrap(),pane:Epoch::fresh().unwrap()}}
+    }}
     pub struct Request;
     pub struct Client(pub AtomicUsize);
     impl Client { pub fn close(&self,_:&mpsc::Sender<crate::types::CtrlReq>) {
@@ -96,7 +104,7 @@ mod transport_endpoint_rpc {
     harness.write_text(code)
     record = {"modules": hashes, "rpc_sha256": rpc_sha,
               "probe_sha256": sha(probe), "harness_sha256": sha(harness),
-              "scope": "actual deadline/state/IO/Cell/event slot layout, stand-in RPC/input layouts; input not exercised; no AUTH/VT"}
+              "scope": "actual deadline/state/IO/Cell/event slot layout, stand-in RPC/input/gesture layouts; input not exercised; no AUTH/VT"}
     (out / "sources.json").write_text(json.dumps(record, indent=2) + "\n")
     subprocess.run(["rustc", "--edition", "2021", str(harness), "-o", str(out / "probe")], check=True)
     subprocess.run([str(out / "probe")], check=True, timeout=15)

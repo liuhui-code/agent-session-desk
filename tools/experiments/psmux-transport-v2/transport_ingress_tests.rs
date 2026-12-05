@@ -37,7 +37,7 @@ fn one_paid_assembly_allows_control_but_not_a_second_input() {
         wire::write_record(&mut bytes, &r).unwrap();
     }
     let mut source = Source(Cursor::new(bytes), 0);
-    let mut ingress = Ingress::new();
+    let mut ingress = Ingress::new().unwrap();
     let baseline = global().used.load(std::sync::atomic::Ordering::Acquire);
     assert!(matches!(
         ingress.next(&mut source, true).unwrap(),
@@ -45,7 +45,7 @@ fn one_paid_assembly_allows_control_but_not_a_second_input() {
     ));
     assert_eq!(
         global().used.load(std::sync::atomic::Ordering::Acquire),
-        baseline + 70000
+        baseline
     );
     assert!(matches!(
         ingress.next(&mut source, true).unwrap(),
@@ -69,7 +69,7 @@ fn unselected_kind_and_bad_continuation_refuse_at_header() {
     let mut bytes = Vec::new();
     wire::write_record(&mut bytes, &record(Kind::Input, 3, 0, 2, 2)).unwrap();
     let mut source = Source(Cursor::new(bytes), 0);
-    let mut ingress = Ingress::new();
+    let mut ingress = Ingress::new().unwrap();
     assert_eq!(
         ingress.next(&mut source, false).err().unwrap().reason,
         "unexpected-kind"
@@ -83,7 +83,7 @@ fn unselected_kind_and_bad_continuation_refuse_at_header() {
         wire::write_record(&mut bytes, &r).unwrap();
     }
     let mut source = Source(Cursor::new(bytes), 0);
-    let mut ingress = Ingress::new();
+    let mut ingress = Ingress::new().unwrap();
     ingress.next(&mut source, true).unwrap();
     assert_eq!(
         ingress.next(&mut source, true).err().unwrap().reason,
@@ -112,10 +112,32 @@ fn logical_assembly_inherits_original_first_byte_not_header_completion() {
     let mut bytes = Vec::new();
     wire::write_record(&mut bytes, &record(Kind::Input, 3, 0, 2, 2)).unwrap();
     let mut source = Timed(Source(Cursor::new(bytes), 0), started);
-    let mut ingress = Ingress::new();
+    let mut ingress = Ingress::new().unwrap();
     assert!(matches!(
         ingress.next(&mut source, true).unwrap(),
         Some(Incoming::InputStart)
     ));
     assert_eq!(ingress.end(), Some(started + Duration::from_secs(30)));
+}
+
+#[test]
+fn accepted_connection_can_assemble_complete_input_without_new_global_quota() {
+    let pool = global();
+    let mut ingress = Ingress::new().unwrap();
+    let paid = pool.used.load(std::sync::atomic::Ordering::Acquire);
+    let pressure = pool.take(crate::transport_memory::LIMIT - paid).unwrap();
+    let mut bytes = Vec::new();
+    wire::write_record(&mut bytes, &record(Kind::Input, 3, 0, 300, 300)).unwrap();
+    let mut source = Source(Cursor::new(bytes), 0);
+    assert!(matches!(
+        ingress.next(&mut source, true).unwrap(),
+        Some(Incoming::InputStart)
+    ));
+    assert!(matches!(
+        ingress.next(&mut source, true).unwrap(),
+        Some(Incoming::Input(300))
+    ));
+    assert_eq!(ingress.input().len(), 300);
+    drop(pressure);
+    drop(ingress);
 }

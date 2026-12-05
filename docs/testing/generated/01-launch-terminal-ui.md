@@ -1858,6 +1858,9 @@
 20. 在原输入received、written、credit及本地Write尚未返回的各阶段调用Go DrainInputs；另对照观察者取消／60ms期限、后续新输入、同时第二观察者、明确未开始的队列取消、safe rejection、EOF前有／无written及只读factory。用实际原pane夹具验证原输入与shell身份，不操作host。
 21. UI能力适配器令原Send返回而native Drain暂未完成，分别操作12类终端action及切Tab／关闭View／导航／退出；对照排空错误包裹unsupported-key的分类、导航后的新Paste／clipboard、导航前已有连接buffer、已提交删除后的旧generation成功／失败回执。真实Go／原pane与Model替身分列。
 22. UI连接已接管64项原buffer，成功Open须先排resize，故意暂停consumer再排空；另占满普通新输入额度尝试借进展格，保留原鼠标63项／释放回归，完整检查前后源码分别固定。
+23. 显式v2 Connection接入实际UI：逐项验证当前Session/Run／删除代次，首帧应用后ACK不阻塞Model；迟到、替换、缓存、关闭、删除与取消均退休原Screen owner，失败保留首个结构原因。
+24. 程序鼠标以真实模式和编码核对press／drag／release／hover／wheel，含三modifier、legacy不可表达坐标、UTF8 500×200；占满30普通输入及Go 8MiB、后端32MiB接管额度，真实up仍走原许可／native fence一次。无选择能力、模式忽略、普通拖动拒绝、旧手势／基线分别验证；Windows combined路由单列。
+25. 两份各2,018,629B、500×200／32,000样式段的合法画面在原8MiB中共存；原typed owner只借用，cache独立深拷贝，OSC8异步解析不保留整帧；copy／历史隐藏live cursor，稀疏delta在C重建前不能成为完整Screen。
 
 #### 预期与不变量
 

@@ -61,7 +61,7 @@ fn receive(
                 | Control::Consumed { id, .. } => *id,
             };
             state.inputs.following(incoming_id);
-            if client.features.0 & (64 | 128) != 0
+            if client.features.0 & (64 | 128 | 256) != 0
                 && state.inputs.barrier.is_some()
                 && matches!(
                     command,

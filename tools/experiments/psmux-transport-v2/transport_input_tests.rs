@@ -1,4 +1,5 @@
 use super::*;
+use crate::transport_memory::global;
 fn payload(text: &[u8]) -> Vec<u8> {
     format!(r#"{{"schema":1,"type":"input","request_id":3,"binding":"01010101010101010101010101010101","input_seq":1,"operation":"text","payload_b64":"{}"}}"#,STANDARD.encode(text)).into_bytes()
 }
@@ -144,4 +145,88 @@ fn copy_state_enter_is_empty_payload_and_uses_current_baseline() {
     let raw=br#"{"schema":1,"type":"input","request_id":3,"binding":"01010101010101010101010101010101","input_seq":1,"operation":"copy","payload_b64":"","copy_action":"enter","view_epoch":1,"view_seq":7}"#;
     let input = parse(raw, [1; 16], 2, 1).expect("valid copy state operation rejected");
     assert!(input.text.is_empty());
+}
+
+#[test]
+fn mouse_command_retains_press_identity_geometry_and_modifiers() {
+    let data = br#"{"schema":1,"type":"input","request_id":7,"binding":"01010101010101010101010101010101","input_seq":1,"operation":"mouse","payload_b64":"","view_epoch":3,"view_seq":9,"mouse":{"action":"press","button":2,"modifiers":5,"x":190,"y":68,"gesture":7}}"#;
+    let input = parse(data, [1; 16], 6, 1).unwrap();
+    assert!(matches!(input.operation, Operation::Mouse));
+    let m = input.mouse.unwrap();
+    assert_eq!(
+        (
+            m.event.button,
+            m.event.modifiers,
+            m.event.x,
+            m.event.y,
+            m.event.gesture
+        ),
+        (2, 5, 190, 68, 7)
+    );
+    assert_eq!((m.epoch, m.seq), (3, 9));
+    assert!(input.text.is_empty());
+}
+
+#[test]
+fn mouse_rejects_noncanonical_or_mixed_requests_before_native_ownership() {
+    let good = r#"{"schema":1,"type":"input","request_id":7,"binding":"01010101010101010101010101010101","input_seq":1,"operation":"mouse","payload_b64":"","view_epoch":3,"view_seq":9,"mouse":{"action":"press","button":2,"modifiers":5,"x":190,"y":68,"gesture":7}}"#;
+    for (from, to) in [
+        ("\"gesture\":7", "\"gesture\":6"),
+        ("\"x\":190", "\"x\":500"),
+        ("\"x\":190", "\"x\":-1"),
+        ("\"y\":68", "\"y\":200"),
+        ("\"button\":2", "\"button\":3"),
+        ("\"modifiers\":5", "\"modifiers\":8"),
+        ("\"action\":\"press\"", "\"action\":\"release\""),
+        ("\"action\":\"press\"", "\"action\":\"hover\""),
+        ("\"payload_b64\":\"\"", "\"payload_b64\":\"eA==\""),
+        ("\"view_epoch\":3", "\"view_epoch\":0"),
+        ("\"view_seq\":9", "\"view_seq\":9,\"cols\":1"),
+        ("\"mouse\":{", "\"mouse\":{\"raw\":1,"),
+        ("\"operation\":\"mouse\"", "\"operation\":\"text\""),
+        ("\"gesture\":7", "\"gesture\":7,\"gesture\":7"),
+    ] {
+        assert!(
+            parse(good.replace(from, to).as_bytes(), [1; 16], 6, 1).is_err(),
+            "accepted invalid mouse field"
+        );
+    }
+    for (action, button, gesture) in [
+        ("release", 0, 6),
+        ("drag", 2, 6),
+        ("hover", 3, 0),
+        ("wheel-up", 3, 0),
+        ("wheel-down", 3, 0),
+    ] {
+        let raw = good
+            .replace("\"press\"", &format!("\"{action}\""))
+            .replace("\"button\":2", &format!("\"button\":{button}"))
+            .replace("\"gesture\":7", &format!("\"gesture\":{gesture}"));
+        assert!(parse(raw.as_bytes(), [1; 16], 6, 1).is_ok());
+    }
+}
+
+#[test]
+fn connection_prepaid_payload_and_metadata_work_without_new_global_quota() {
+    let baseline = global().used.load(std::sync::atomic::Ordering::Acquire);
+    let capacity = capacity::Capacity::new().unwrap();
+    let paid = global().used.load(std::sync::atomic::Ordering::Acquire);
+    let pressure = global()
+        .take(crate::transport_memory::LIMIT - paid)
+        .unwrap();
+    let data = payload("界🐈".as_bytes());
+    let input = parse_prepaid(&data, [1; 16], 2, 1, &capacity).unwrap();
+    assert_eq!(input.text, "界🐈");
+    assert_eq!(capacity.usage().0, 1);
+    let owner = capacity.clone();
+    drop(capacity);
+    drop(input);
+    assert_eq!(owner.usage(), (0, 0));
+    drop(pressure);
+    assert!(global().used.load(std::sync::atomic::Ordering::Acquire) > baseline);
+    drop(owner);
+    assert_eq!(
+        global().used.load(std::sync::atomic::Ordering::Acquire),
+        baseline
+    );
 }

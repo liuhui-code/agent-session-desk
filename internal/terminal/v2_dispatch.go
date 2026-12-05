@@ -29,6 +29,10 @@ const (
 )
 
 type v2Operation struct {
+	mouseMemory *wirev2.ViewLease
+	mouseAction wirev2.MouseAction
+	gesture     uint64
+
 	input                                          *wirev2.OutgoingInput
 	inputSeq                                       uint64
 	inputReceived, inputFinal, inputCredited       bool
@@ -134,6 +138,7 @@ func (c *PSMuxV2View) failStateLocked(e error) error {
 			c.budget.Close()
 		}
 		c.closeEventsLocked()
+		c.closeMouseLocked()
 		if c.done != nil {
 			close(c.done)
 		} else {

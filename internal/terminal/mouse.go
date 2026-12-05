@@ -18,6 +18,10 @@ type ProgramMouseConnection interface {
 	Mouse(context.Context, string, string, uint8, int, int) error
 }
 
+// ProgramMouseAvailability lets a negotiated connection expose its actual
+// selected capability. Legacy implementations retain their existing contract.
+type ProgramMouseAvailability interface{ ProgramMouseAvailable() bool }
+
 // Mouse sends a finite, validated native event. The pinned server's any-event
 // permission check applies only to exact button 35, so modified hover is refused.
 func (c *PSMux) Mouse(ctx context.Context, action, button string, modifiers uint8, x, y int) error {

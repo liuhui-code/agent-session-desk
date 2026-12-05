@@ -33,12 +33,16 @@ func writeClipboardPaste(ctx context.Context, conn terminal.Connection, read fun
 	return conn.Paste(ctx, text)
 }
 func recoverableInputError(err error) bool {
-	return !nativeDrainFailed(err) && (errors.Is(err, errClipboardPaste) || errors.Is(err, terminal.ErrUnsupportedKey))
+	return !nativeDrainFailed(err) && (errors.Is(err, errClipboardPaste) || errors.Is(err, terminal.ErrInputNotSent) || errors.Is(err, terminal.ErrUnsupportedKey))
 }
 func (m *Model) failWorkspaceInput(err error) bool {
 	if !recoverableInputError(err) {
 		m.failWorkspace(err)
 		return true
+	}
+	if errors.Is(err, terminal.ErrInputNotSent) {
+		m.status = "Terminal input not sent; target mode or capacity changed"
+		return false
 	}
 	if errors.Is(err, terminal.ErrUnsupportedKey) {
 		m.status = "Key combination unsupported; not sent"

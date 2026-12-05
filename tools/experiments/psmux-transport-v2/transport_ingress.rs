@@ -17,30 +17,44 @@ pub enum Incoming {
 }
 struct Action {
     id: u64,
-    data: Vec<u8>,
+    total: usize,
     offset: usize,
     end: Instant,
-    _memory: Lease,
 }
 pub struct Ingress {
     control: Box<[u8; wire::MAX_CONTROL]>,
+    input: Box<[u8]>,
     highest: u64,
     pending: Option<Header>,
     action: Option<Action>,
     complete: bool,
+    _memory: Lease,
 }
 fn error(reason: &'static str) -> Error {
     Error::new("input-read", reason, 0, 0)
 }
 impl Ingress {
-    pub fn new() -> Self {
-        Self {
+    pub fn new() -> Result<Self, Error> {
+        let memory = global()
+            .take(wire::MAX_CONTROL + wire::MAX_ACTION + std::mem::size_of::<Self>())
+            .ok_or_else(|| error("resource-limit"))?;
+        let mut input = Vec::new();
+        input
+            .try_reserve_exact(wire::MAX_ACTION)
+            .map_err(|_| error("resource-limit"))?;
+        if input.capacity() != wire::MAX_ACTION {
+            return Err(error("resource-limit"));
+        }
+        input.resize(wire::MAX_ACTION, 0);
+        Ok(Self {
             control: Box::new([0; wire::MAX_CONTROL]),
+            input: input.into_boxed_slice(),
+            _memory: memory,
             highest: 0,
             pending: None,
             action: None,
             complete: false,
-        }
+        })
     }
     pub fn end(&self) -> Option<Instant> {
         self.action
@@ -52,10 +66,13 @@ impl Ingress {
         &self.control[..n]
     }
     pub fn input(&self) -> &[u8] {
-        &self.action.as_ref().unwrap().data
+        &self.input[..self.action.as_ref().unwrap().total]
     }
     pub fn next(&mut self, r: &mut impl Reader, inputs: bool) -> Result<Option<Incoming>, Error> {
         if self.complete {
+            if let Some(a) = &self.action {
+                self.input[..a.total].fill(0);
+            }
             self.action = None;
             self.complete = false;
         }
@@ -86,37 +103,26 @@ impl Ingress {
                 if h.id <= self.highest {
                     return Err(error("message-id-reused"));
                 }
-                let memory = global()
-                    .take(h.total as usize)
-                    .ok_or_else(|| error("resource-limit"))?;
-                let mut data = Vec::new();
-                data.try_reserve_exact(h.total as usize)
-                    .map_err(|_| error("resource-limit"))?;
-                if data.capacity() != h.total as usize {
-                    return Err(error("resource-limit"));
-                }
-                data.resize(h.total as usize, 0);
                 self.action = Some(Action {
                     id: h.id,
-                    data,
+                    total: h.total as usize,
                     offset: 0,
                     end: r.record_started().unwrap_or_else(Instant::now) + Duration::from_secs(30),
-                    _memory: memory,
                 });
                 self.highest = h.id;
                 self.pending = Some(h);
                 return Ok(Some(Incoming::InputStart));
             }
             let a = self.action.as_mut().ok_or_else(|| error("missing-first"))?;
-            if h.id != a.id || h.total as usize != a.data.len() || h.offset as usize != a.offset {
+            if h.id != a.id || h.total as usize != a.total || h.offset as usize != a.offset {
                 return Err(error("fragment-order"));
             }
             if Instant::now() >= a.end {
                 return Err(error("message-timeout"));
             }
-            wire::read_body(r, h, &mut a.data[a.offset..a.offset + h.bytes])?;
+            wire::read_body(r, h, &mut self.input[a.offset..a.offset + h.bytes])?;
             a.offset += h.bytes;
-            if a.offset == a.data.len() {
+            if a.offset == a.total {
                 self.complete = true;
                 return Ok(Some(Incoming::Input(a.offset)));
             }

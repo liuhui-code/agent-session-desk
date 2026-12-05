@@ -25,7 +25,20 @@ def main():
     parser.add_argument("--view-return-delay-ms", type=int, default=0)
     parser.add_argument("--native-write-delay-ms", type=int, default=0)
     parser.add_argument("--copy-prefix-bypass", action="store_true")
+    parser.add_argument("--mouse-release-refused", action="store_true", help="test-only known refusal of a real release after written press")
+    parser.add_argument("--mouse-no-report", action="store_true", help="test-only native fence with no report for hover/wheel")
+    parser.add_argument("--mouse-release-pressure", action="store_true", help="test-only quota saturation from press fence through release fence")
+    parser.add_argument("--mouse", action="store_true", help="test-only program mouse capability; requires --capabilities")
+    parser.add_argument("--capabilities", action="store_true", help="test-only capability registration; normal runtime unchanged")
     args = parser.parse_args()
+    if args.mouse_release_refused and not args.mouse:
+        parser.error("--mouse-release-refused requires --mouse")
+    if args.mouse_no_report and not args.mouse:
+        parser.error("--mouse-no-report requires --mouse")
+    if args.mouse_release_pressure and not args.mouse:
+        parser.error("--mouse-release-pressure requires --mouse")
+    if args.mouse and not args.capabilities:
+        parser.error("--mouse requires --capabilities")
     if not 0 <= args.capture_delay_ms <= 5000:
         parser.error("bounded capture delay required")
     if not 0 <= args.control_delay_ms <= 100:
@@ -64,7 +77,98 @@ if line.trim() == crate::transport_capability::START.trim() {
     return;
 }
 '''
+    if args.capabilities:
+        injection += """// TEST ONLY capability discovery; no production registration.
+if line.trim() == crate::transport_capability::QUERY {
+    if let Ok(capability) = crate::transport_capability::Features(crate::transport_capability::BASE | 16 | 64 | 128 | """ + ("256" if args.mouse else "0") + """).line() {
+        let _ = write_stream.write_all(capability.as_bytes());
+        let _ = write_stream.flush();
+    }
+    return;
+}
+"""
     path.write_text(text.replace(marker, injection + marker, 1))
+    if args.mouse_release_refused:
+        mouse = root / "src/transport_mouse_rpc.rs"
+        text = mouse.read_text()
+        marker = "let (start, actual_snapshot) = if event.action == Action::Release {"
+        if text.count(marker) != 1:
+            raise ValueError("fixed release handoff seam differs")
+        mouse.write_text(text.replace(marker,'''// TEST ONLY known no-write refusal; preserve actual written press.
+        if event.action==Action::Release {return Ok(Submission::Rejected("native-capacity"));}
+'''+marker,1))
+    if args.mouse_no_report:
+        mouse = root / "src/transport_mouse_rpc.rs"
+        text = mouse.read_text()
+        marker = "let result = crate::native_mode::with_snapshot(actual_snapshot, || {"
+        if text.count(marker) != 1:
+            raise ValueError("fixed mouse native handoff seam differs")
+        mouse.write_text(text.replace(marker,marker+'''
+// TEST ONLY original native fence, zero queued reports for these categories.
+        if matches!(event.action,Action::Hover|Action::WheelUp|Action::WheelDown) {return Ok::<_,std::io::Error>(());}
+''',1))
+    if args.mouse_release_pressure:
+        main = root / "src/main.rs"
+        main.write_text(main.read_text().replace("mod types;", "mod transport_mouse_pressure;\nmod types;",1))
+        (root / "src/transport_mouse_pressure.rs").write_text(r'''// TEST ONLY finite token pressure; not physical memory or latency evidence.
+use crate::transport_input::mouse::Action;
+use crate::transport_memory::{global,Lease,LIMIT};
+use std::sync::{Mutex,atomic::Ordering};
+static HOLDS:Mutex<[Option<Lease>;2]>=Mutex::new([None,None]);
+fn record(phase:&str,used:usize){
+ if let Some(path)=std::env::var_os("ASD_MOUSE_PRESSURE_RECEIPT") {
+  use std::io::Write;
+  let mut file=std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
+  assert!(file.metadata().unwrap().len()<256);
+  writeln!(file,"{} {} {}",phase,used,LIMIT).unwrap();
+ }
+}
+pub fn admit(){
+ let pool=global();let mut holds=HOLDS.lock().unwrap();
+ assert!(holds[0].is_some()&&holds[1].is_none());
+ let remaining=LIMIT-pool.used.load(Ordering::Acquire);
+ holds[1]=Some(pool.take(remaining).expect("test release admission pressure"));
+ assert_eq!(pool.used.load(Ordering::Acquire),LIMIT);
+ record("release-admission",LIMIT);
+}
+pub fn retired(action:Option<Action>){
+ let pool=global();let mut holds=HOLDS.lock().unwrap();
+ match action {
+  Some(Action::Press)=>{
+   assert!(holds[0].is_none());
+   let remaining=LIMIT-pool.used.load(Ordering::Acquire);
+   holds[0]=Some(pool.take(remaining).expect("test press pressure"));
+   assert_eq!(pool.used.load(Ordering::Acquire),LIMIT);record("press",LIMIT);
+  },
+  Some(Action::Release)=>{
+   assert!(holds[0].is_some()&&holds[1].is_some());
+   record("release-retired",pool.used.load(Ordering::Acquire));
+   *holds=[None,None];
+  }, _=>{},
+ }
+}
+''')
+        rpc = root / "src/transport_input_rpc.rs"
+        text = rpc.read_text()
+        marker = "impl Pending {"
+        method = '''pub fn test_mouse_action(&self)->Option<crate::transport_input::mouse::Action>{
+ if self.result.is_some_and(|(reason,_)|reason=="input_written") {self.gesture.map(|(_,action)|action)} else {None}
+}
+'''
+        if text.count(marker) != 1:
+            raise ValueError("fixed Pending seam differs")
+        rpc.write_text(text.replace(marker,marker+"\n"+method,1))
+        runtime = root / "src/transport_input_runtime.rs"
+        text = runtime.read_text()
+        for marker,injection in [
+            ("if releasing && input.encoded > 4096 {", "if releasing {crate::transport_mouse_pressure::admit();}\n"),
+            ("let p = slot.take().unwrap();", "let pressure_action=p.test_mouse_action();\n"),
+            ("self.retired_bytes = total;", None),
+        ]:
+            if text.count(marker) != 1:
+                raise ValueError("fixed pressure seam differs: "+marker)
+            text=text.replace(marker, marker+"\ndrop(p);crate::transport_mouse_pressure::retired(pressure_action);" if injection is None else injection+marker,1)
+        runtime.write_text(text)
     if args.capture_delay_ms:
         rpc = root / "src/transport_endpoint_rpc.rs"
         text = rpc.read_text()
@@ -182,7 +286,8 @@ if line.trim() == crate::transport_capability::START.trim() {
              for p in sorted(root.rglob("*")) if p.is_file()}
     result = {"fixture_only": True, "base_manifest_sha256": sha(manifest),
               "source_files": files, "original_authentication_retained": True,
-              "capability_advertised": False, "product_entry_registered": False,
+              "mouse_release_refused": args.mouse_release_refused, "mouse_no_report": args.mouse_no_report, "mouse_release_pressure": args.mouse_release_pressure, "mouse_advertised": args.mouse, "capability_advertised": args.capabilities, "product_entry_registered": False,
+              "test_entry_registered":True,
               "service_implementation_replaced": False,
               "capture_delay_ms": args.capture_delay_ms,
               "control_delay_ms": args.control_delay_ms}

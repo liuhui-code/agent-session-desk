@@ -54,7 +54,7 @@ fn poll(state: &mut State) -> Result<Duration, crate::wire_record::Error> {
     if let Some(p) = &mut state.subscription {
         p.poll()?;
     }
-    state.inputs.poll()?;
+    state.inputs.poll(&mut state.gestures)?;
     let next = deadline(state);
     if let Some((_, reason)) = next.filter(|(at, _)| Instant::now() >= *at) {
         return Err(error(reason));

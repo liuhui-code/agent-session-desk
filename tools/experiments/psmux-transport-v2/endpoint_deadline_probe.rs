@@ -10,7 +10,7 @@ use transport_endpoint_rpc::{test_cell, Client, Info};
 use transport_endpoint_state::{error, Pending, Phase, Shared};
 
 fn state() -> Arc<Shared> {
-    let s = Shared::new(Info, 1).unwrap();
+    let s = Shared::new(Info::new(), 1).unwrap();
     {
         let mut v = s.state.lock().unwrap();
         v.view_until = None;
@@ -42,8 +42,8 @@ fn state_contracts() {
     expired_state(&s, "view-send-timeout");
     for (result, delivered) in [
         (None, false),
-        (Some(Ok(Info)), false),
-        (Some(Ok(Info)), true),
+        (Some(Ok(Info::new())), false),
+        (Some(Ok(Info::new())), true),
         (Some(Err(error("native-first"))), true),
     ] {
         let s = state();

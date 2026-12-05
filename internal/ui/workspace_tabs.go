@@ -45,7 +45,7 @@ func (m *Model) closeWorkspaceTabNow() tea.Cmd {
 	w.tabs = append(w.tabs[:w.active], w.tabs[w.active+1:]...)
 	w.active = min(w.active, max(0, len(w.tabs)-1))
 	w.err = nil
-	w.screen = terminal.Screen{}
+	w.replaceScreen(terminal.Screen{})
 	w.buffered = nil
 	w.transition = workspaceIdle
 	m.status = "View closed; the run continues. Reopen it from the sidebar."

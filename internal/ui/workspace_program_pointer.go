@@ -18,7 +18,7 @@ type workspaceProgramPointer struct {
 func (m *Model) programPointerReady() bool {
 	w := m.workspace
 	_, basic := w.conn.(terminal.PointerConnection)
-	_, full := w.conn.(terminal.ProgramMouseConnection)
+	_, full := programMouseConnection(w.conn)
 	return (basic || full) && w.focused && !w.busy && w.err == nil && w.transition == workspaceIdle && w.screen.WantsMouse && !w.screen.CopyMode && w.screen.CopyPrompt == nil
 }
 func (m *Model) programPointerCurrent(op *workspaceProgramPointer) bool {
@@ -32,7 +32,7 @@ func (m *Model) startProgramPointer(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 	}
 	button, ok := programMouseButton(msg.Button)
 	modifiers, valid := programMouseModifiers(msg.Mod)
-	_, full := w.conn.(terminal.ProgramMouseConnection)
+	_, full := programMouseConnection(w.conn)
 	if !ok || !valid || (!full && (msg.Button != tea.MouseLeft || modifiers != 0)) || !m.programPointerReady() {
 		return nil, false
 	}
@@ -70,7 +70,7 @@ func (m *Model) moveProgramPointer(msg tea.MouseMotionMsg) (tea.Cmd, bool) {
 		return nil, true
 	}
 	modifiers, valid := programMouseModifiers(msg.Mod)
-	_, full := w.conn.(terminal.ProgramMouseConnection)
+	_, full := programMouseConnection(w.conn)
 	if !valid || msg.Button != op.button || (!full && modifiers != 0) {
 		return m.finishProgramPointer(), true
 	}
@@ -90,7 +90,7 @@ func (m *Model) releaseProgramPointer(msg tea.MouseReleaseMsg) (tea.Cmd, bool) {
 		return nil, true
 	}
 	modifiers, valid := programMouseModifiers(msg.Mod)
-	_, full := w.conn.(terminal.ProgramMouseConnection)
+	_, full := programMouseConnection(w.conn)
 	if !valid || (!full && modifiers != 0) {
 		return m.finishProgramPointer(), true
 	}
@@ -139,4 +139,12 @@ func programMouseModifiers(mod tea.KeyMod) (uint8, bool) {
 		result |= terminal.MouseCtrl
 	}
 	return result, true
+}
+
+func programMouseConnection(conn terminal.Connection) (terminal.ProgramMouseConnection, bool) {
+	mouse, ok := conn.(terminal.ProgramMouseConnection)
+	if capability, has := conn.(terminal.ProgramMouseAvailability); has && !capability.ProgramMouseAvailable() {
+		ok = false
+	}
+	return mouse, ok
 }

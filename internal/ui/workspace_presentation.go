@@ -108,6 +108,10 @@ func presentationRead(ctx context.Context, conn terminal.Connection, generation 
 			return workspaceFrame{generation: generation, err: err}
 		}
 		screen, err := conn.Next(ctx)
+		if ctx.Err() != nil {
+			screen.Release()
+			return workspaceFrame{generation: generation, err: ctx.Err()}
+		}
 		return workspaceFrame{generation, screen, err}
 	}
 }

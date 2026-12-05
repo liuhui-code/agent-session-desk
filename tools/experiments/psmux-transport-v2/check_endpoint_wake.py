@@ -32,11 +32,15 @@ def main():
 
 // Explicit layout-only dependencies: these probes do not execute input.
 mod delivery_ledger {pub trait CompletionWake:Send+Sync {fn wake(&self);}}
+mod transport_mouse_gestures {
+    pub struct Gestures;
+    impl Gestures {pub fn new(_: [u8;16])->Self{Self} pub fn close(&mut self){}}
+}
 mod transport_input_runtime {
     pub struct Inputs;
     impl Inputs {
-        pub fn new()->Self{Self}
-        pub fn poll(&mut self)->Result<(),crate::wire_record::Error>{Ok(())}
+        pub fn new()->Result<Self,crate::wire_record::Error>{Ok(Self)}
+        pub fn poll(&mut self,_:&mut crate::transport_mouse_gestures::Gestures)->Result<(),crate::wire_record::Error>{Ok(())}
         pub fn deadline(&self)->Option<(std::time::Instant,&'static str)>{None}
     }
 }
@@ -58,7 +62,11 @@ mod reply_payload {
     }
 }
 mod transport_endpoint_rpc {
-    #[derive(Clone,Copy)] pub struct Info;
+    #[derive(Clone,Copy)] pub struct Info {pub scope:crate::transport_scope::Scope}
+    impl Info {pub fn new()->Self {
+        use crate::transport_identity::Epoch;
+        Self {scope:crate::transport_scope::Scope{binding:Epoch::fresh().unwrap(),backend:Epoch::fresh().unwrap(),pane:Epoch::fresh().unwrap()}}
+    }}
     pub struct Cell;
     impl Cell {pub fn get(&self)->Result<Info,crate::wire_record::Error> {
         Err(crate::wire_record::Error::new("probe","unused-rpc",0,0))
@@ -69,14 +77,14 @@ use std::sync::atomic::Ordering;
 fn main() {
     let pool=transport_memory::global();
     let before=pool.used.load(Ordering::Acquire);
-    let state=transport_endpoint_state::Shared::new(transport_endpoint_rpc::Info,1).unwrap();
+    let state=transport_endpoint_state::Shared::new(transport_endpoint_rpc::Info::new(),1).unwrap();
     let late=state.wake.clone();
     drop(state);
     let held=pool.used.load(Ordering::Acquire)-before;
     assert!(held>0,"late completion wake outlived its budget owner");
     drop(late);
     assert_eq!(pool.used.load(Ordering::Acquire),before);
-    let state=transport_endpoint_state::Shared::new(transport_endpoint_rpc::Info,1).unwrap();
+    let state=transport_endpoint_state::Shared::new(transport_endpoint_rpc::Info::new(),1).unwrap();
     let weak=std::sync::Arc::downgrade(&state);
     let allocation=state.retain_allocation();
     drop(state);
@@ -93,7 +101,7 @@ fn main() {
     harness = out / "probe.rs"
     harness.write_text(code)
     (out / "sources.json").write_text(json.dumps({"modules": hashes,
-        "harness_sha256": sha(harness), "scope": "actual wake/pool/event slot layout; placeholder RPC/input layouts only; input not exercised"}, indent=2) + "\n")
+        "harness_sha256": sha(harness), "scope": "actual wake/pool/event slot layout; placeholder RPC/input/gesture layouts only; input not exercised"}, indent=2) + "\n")
     subprocess.run(["rustc", "--edition", "2021", str(harness), "-o", str(out / "probe")], check=True)
     subprocess.run([str(out / "probe")], check=True, timeout=10)
     if any(sha(source / (name + ".rs")) != digest for name, digest in hashes.items()):

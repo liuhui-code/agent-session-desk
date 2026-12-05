@@ -8,7 +8,7 @@ use transport_endpoint_rpc::Info;
 use transport_endpoint_state::{error, Shared};
 
 fn first_state_failure_precedes_waiting_eof() {
-    let state = Shared::new(Info, 1).unwrap();
+    let state = Shared::new(Info::new(), 1).unwrap();
     let (entered, observing) = mpsc::channel();
     let (finish_started, finishing) = mpsc::channel();
     let (release, resume) = mpsc::channel();
@@ -53,7 +53,7 @@ fn first_state_failure_precedes_waiting_eof() {
     );
 }
 fn normal_eof_is_terminal_without_inventing_failure() {
-    let state = Shared::new(Info, 1).unwrap();
+    let state = Shared::new(Info::new(), 1).unwrap();
     state.finish(None);
     let executed = AtomicBool::new(false);
     assert!(state
@@ -68,7 +68,7 @@ fn normal_eof_is_terminal_without_inventing_failure() {
     assert!(current.closed && current.failure.is_none());
 }
 fn ordinary_refusal_is_a_value_not_a_binding_failure() {
-    let state = Shared::new(Info, 1).unwrap();
+    let state = Shared::new(Info::new(), 1).unwrap();
     let request: Result<(), _> = state
         .transition(|_| Ok(Err(error("unsupported-request"))))
         .unwrap();

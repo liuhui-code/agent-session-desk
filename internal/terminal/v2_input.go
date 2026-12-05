@@ -33,7 +33,7 @@ type v2Inputs struct {
 	count, bytes                  int
 	issued, retired, retiredBytes uint64
 	enabled, draining, viewport   bool
-	copyState                     bool
+	copyState, mouse              bool
 }
 
 // OpenPSMuxV2Input is an explicit candidate with text/key native receipts. It is
@@ -89,6 +89,9 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 	if operation == "copy" && !c.inputs.copyState {
 		return nil, wirev2.NewFailure("copy-state", "unavailable", 0, 0, nil)
 	}
+	if (operation == "resize" || operation == "copy") && c.hasMouseGestureLocked() {
+		return nil, wirev2.NewFailure("input", "gesture-active", 0, 0, nil)
+	}
 	if !c.acked || c.pendingView != nil {
 		return nil, wirev2.NewFailure("input", "view-credit", 0, 0, nil)
 	}
@@ -133,6 +136,10 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 		body.Release()
 		return nil, wirev2.NewFailure("input", "capacity", 0, 0, nil)
 	}
+	return c.enqueueInputLocked(ctx, id, slot, body, spec), nil
+}
+func (c *PSMuxV2View) enqueueInputLocked(ctx context.Context, id uint64, slot int, body *wirev2.OutgoingInput, spec v2InputSpec) *v2Operation {
+	operation := spec.operation
 	now := time.Now()
 	op := &v2Operation{kind: v2Input, id: id, slot: slot, ctx: ctx, input: body, done: make(chan struct{}), deadline: now.Add(3 * time.Second), inputUntil: now.Add(3 * time.Second), phase: "input-queue"}
 	if operation == "resize" {
@@ -150,7 +157,7 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 	c.ops[slot] = op
 	c.outgoing <- op
 	c.notify()
-	return op, nil
+	return op
 }
 func (c *PSMuxV2View) startInputLocked(op *v2Operation) error {
 	if c.inputs.issued == ^uint64(0) {
@@ -169,6 +176,8 @@ func (c *PSMuxV2View) releaseInputLocked(op *v2Operation) {
 	if op.input == nil {
 		return
 	}
+	op.mouseMemory.Release()
+	c.releaseMouseLocked(op)
 	c.inputs.count--
 	c.inputs.bytes -= op.input.Capacity()
 	op.input.Release()
@@ -195,7 +204,7 @@ func (c *PSMuxV2View) inputReceiptLocked(r wirev2.InputReply) error {
 		op.inputFinal = true
 		op.inputResult = InputResult{State: InputWritten, QueuedItems: r.QueuedItems}
 	case "input_rejected":
-		if op.inputReceived {
+		if op.inputReceived && (r.Reason != "mode-ignored" || op.mouseAction == 0) {
 			return wirev2.NewFailure("input", "receipt-order", 0, 0, nil)
 		}
 		op.inputFinal = true

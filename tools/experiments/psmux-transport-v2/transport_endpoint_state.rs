@@ -99,6 +99,7 @@ pub struct State {
     pub phase: Phase,
     pub info: Info,
     pub last_request: u64,
+    pub gestures: crate::transport_mouse_gestures::Gestures,
     pub inputs: crate::transport_input_runtime::Inputs,
     pub pending: Option<Pending>,
     pub view_until: Option<Instant>,
@@ -117,6 +118,7 @@ impl State {
         if !self.closed {
             self.failure = failure;
             self.closed = true;
+            self.gestures.close();
         }
     }
     pub fn pong(&mut self, id: u64, nonce: u64) -> Result<(), Error> {
@@ -161,7 +163,10 @@ impl Shared {
                 phase: Phase::Publishing,
                 info,
                 last_request: request,
-                inputs: crate::transport_input_runtime::Inputs::new(),
+                gestures: crate::transport_mouse_gestures::Gestures::new(
+                    info.scope.binding.bytes(),
+                ),
+                inputs: crate::transport_input_runtime::Inputs::new()?,
                 pending: None,
                 view_until: Some(Instant::now() + Duration::from_secs(30)),
                 subscription: None,

@@ -21,48 +21,51 @@ import (
 func (b *Backend) SupportsTerminal() bool { return b.kind == "psmux" }
 
 func (b *Backend) OpenTerminal(ctx context.Context, s session.Session, width, height int) (terminal.Connection, error) {
+	dial, options, err := b.terminalEndpoint(ctx, s, width, height)
+	if err != nil {
+		return nil, err
+	}
+	client, err := terminal.DialPSMux(ctx, dial, options)
+	if err != nil {
+		return nil, err
+	} // Never put a typed nil in Connection.
+	return client, nil
+}
+func (b *Backend) terminalEndpoint(ctx context.Context, s session.Session, width, height int) (func(context.Context) (net.Conn, error), terminal.PSMuxOptions, error) {
 	if b.kind != "psmux" {
-		return nil, errors.New("Tab terminal transport is currently verified only for psmux 3.4.0")
+		return nil, terminal.PSMuxOptions{}, errors.New("Tab terminal transport is currently verified only for psmux 3.4.0")
 	}
 	if width < 1 || width > terminal.MaxWidth || height < 1 || height > terminal.MaxHeight {
-		return nil, errors.New("terminal viewport exceeds screen bounds")
+		return nil, terminal.PSMuxOptions{}, errors.New("terminal viewport exceeds screen bounds")
 	}
 	if _, err := b.Probe(ctx); err != nil {
-		return nil, err
+		return nil, terminal.PSMuxOptions{}, err
 	}
 	r, err := b.attachRecord(ctx, s)
 	if err != nil {
-		return nil, err
+		return nil, terminal.PSMuxOptions{}, err
 	}
 	base := filepath.Join(b.dataDir, b.namespace+"__"+s.BackendID)
 	portText, err := readTerminalEndpoint(base + ".port")
 	if err != nil {
-		return nil, err
+		return nil, terminal.PSMuxOptions{}, err
 	}
 	port, err := strconv.ParseUint(portText, 10, 16)
 	if err != nil || port == 0 {
-		return nil, errors.New("invalid product terminal endpoint")
+		return nil, terminal.PSMuxOptions{}, errors.New("invalid product terminal endpoint")
 	}
 	key, err := readTerminalEndpoint(base + ".key")
 	if err != nil {
-		return nil, err
+		return nil, terminal.PSMuxOptions{}, err
 	}
 	pane, err := strconv.Atoi(strings.TrimPrefix(r.PaneID, "%"))
 	if err != nil {
-		return nil, errors.New("invalid product pane identity")
+		return nil, terminal.PSMuxOptions{}, errors.New("invalid product pane identity")
 	}
 	dial := func(ctx context.Context) (net.Conn, error) {
 		return (&net.Dialer{Timeout: 3 * time.Second}).DialContext(ctx, "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(int(port))))
 	}
-	// A separate authenticated capability query never attaches or resizes.
-	// Input authority still requires the first frame's original identity.
-	client, err := terminal.DialPSMux(ctx, dial, terminal.PSMuxOptions{Key: key, Session: s.BackendID, SessionID: string(s.ID), RunID: string(s.RunID), Pane: pane, Width: width, Height: height})
-	if err != nil {
-		// Keep a failed *PSMux constructor's nil pointer out of the Connection
-		// interface; view cleanup may close any non-nil interface result.
-		return nil, err
-	}
-	return client, nil
+	return dial, terminal.PSMuxOptions{Key: key, Session: s.BackendID, SessionID: string(s.ID), RunID: string(s.RunID), Pane: pane, Width: width, Height: height}, nil
 }
 
 func readTerminalEndpoint(path string) (string, error) {

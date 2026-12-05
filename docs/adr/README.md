@@ -163,7 +163,7 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 
 - [ADR-0096：删除持久标记同步撤销工作台引用](0096-deletion-revokes-workbench-references.md) — 本地实现与验证，Windows 原生待验；保留只读历史与外部 Agent 文件。
 
-- [ADR-0097：有界终端传输、行增量与独立健康状态](0097-bounded-terminal-transport-and-independent-health.md) — 已接受完整目标设计；基线57e65f1已有局部native输入、事件、独立监督及UI排空候选；完整命令／产品接入、host、整体预算／公平性、delta及Windows仍待完成。[实施合同](0097-bounded-terminal-transport-and-independent-health.md#27-完整方案的实施合同与启用清单)固定启用门禁。
+- [ADR-0097：有界终端传输、行增量与独立健康状态](0097-bounded-terminal-transport-and-independent-health.md) — 已接受完整目标设计；从886e811继续的显式Connection／Screen、UI身份与程序鼠标见[最新执行记录](../testing/results/2026-12-05-terminal-connection-and-mouse.md)；完整copy／host、整体预算／公平性、自动同步／delta及Windows仍待完成。[实施合同](0097-bounded-terminal-transport-and-independent-health.md#27-完整方案的实施合同与启用清单)固定启用门禁。
 
 ADR-0097第6.1节补齐可靠消费与饱和控制进展：64项内预留view／event回执及health容量，累计前缀与原Write完成分别校验；仅方案定案，未将事件候选或Windows现场提升为通过。
 
@@ -218,3 +218,5 @@ ADR-0097[第4.18节](0097-bounded-terminal-transport-and-independent-health.md#4
 ADR-0097[第4.19节](0097-bounded-terminal-transport-and-independent-health.md#419-原生鼠标调用先取得同序完成证据)补原生mouse作业及整次双路预付；原helper观察实际记录计数，fence不再冒充API完成。仅显式原生前置，完整wire／手势释放／mode／yank／UI及Windows继续待验，见[本地记录](../testing/results/2026-12-05-terminal-native-mouse-delivery.md)。
 
 ADR-0097[第4.20节](0097-bounded-terminal-transport-and-independent-health.md#420-释放预留必须覆盖后续准入层)补完整手势接管前置：未来回执激活时取prefix，查询／native payload／Main专用额度及小帧metadata共同预付，未用释放不合成用户输入。仅原生资源候选，wire／每binding手势、UI及Windows仍待验；见[合同](../TERMINAL_TRANSPORT_GESTURES.md)与[实际记录](../testing/results/2026-12-05-terminal-mouse-release-reservations.md)。
+
+ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal-connection-and-mouse.md)接入显式候选、本地Session/Run与删除撤权、packed Screen owner、原writer applied ACK和有界真实release；Unix逐字节、Go协议peer、UI及跨构建分开记录。完整copy／host、整体预算公平性、自动同步／行delta和Windows仍待完成，默认v2关闭，不发布。

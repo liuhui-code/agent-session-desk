@@ -31,9 +31,11 @@ func (s Screen) render(width, height int, copyStyles *CopyStyles) string {
 		if copyStyles != nil && s.CopyMode {
 			roles = s.copyRowRoles(i, width)
 		}
-		if i < len(s.Rows) {
+		if i < s.RowCount() {
 			column := 0
-			for _, run := range s.Rows[i].Runs {
+			row := s.RowAt(i)
+			for j := range row.RunCount() {
+				run := row.RunAt(j)
 				if roles != nil {
 					line.WriteString(paintCopyRun(run, column, roles, *copyStyles))
 					column += run.Width
@@ -66,14 +68,23 @@ func runSGR(run Run) string {
 	var codes []string
 	// psmux's flags encode dim,bold,italic,underline,inverse,blink,hidden,strike.
 	for i, code := range []string{"2", "1", "3", "4", "7", "5", "8", "9"} {
+		if i == 3 && run.Underline > 0 && run.Underline <= 5 {
+			continue
+		}
 		if run.Flags&(1<<i) != 0 {
 			codes = append(codes, code)
 		}
 	}
-	if color := colorSGR(run.Foreground, 38); color != "" {
+	if run.Underline > 0 && run.Underline <= 5 {
+		codes = append(codes, "4:"+strconv.Itoa(int(run.Underline)))
+	}
+	if color := runColorSGR(run.UnderlineColor, run.packedColors[2], 58); color != "" {
 		codes = append(codes, color)
 	}
-	if color := colorSGR(run.Background, 48); color != "" {
+	if color := runColorSGR(run.Foreground, run.packedColors[0], 38); color != "" {
+		codes = append(codes, color)
+	}
+	if color := runColorSGR(run.Background, run.packedColors[1], 48); color != "" {
 		codes = append(codes, color)
 	}
 	return strings.Join(codes, ";")
@@ -105,4 +116,19 @@ func colorSGR(value string, kind int) string {
 		return fmt.Sprintf("%d;2;%d;%d;%d", kind, rgb[0], rgb[1], rgb[2])
 	}
 	return ""
+}
+
+// Explicit copy/UI overlays override packed source colours, including default.
+func runColorSGR(override string, packed uint32, kind int) string {
+	if override != "" {
+		return colorSGR(override, kind)
+	}
+	switch packed >> 24 {
+	case 1:
+		return fmt.Sprintf("%d;5;%d", kind, packed&255)
+	case 2:
+		return fmt.Sprintf("%d;2;%d;%d;%d", kind, packed>>16&255, packed>>8&255, packed&255)
+	default:
+		return ""
+	}
 }

@@ -10,6 +10,14 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "transport_mouse_gestures.rs": "src/transport_mouse_gestures.rs",
+    "transport_input_outcome.rs": "src/transport_input_outcome.rs",
+    "transport_input_outcome_tests.rs": "src/transport_input_outcome_tests.rs",
+    "input_capacity.rs": "src/input_capacity.rs",
+    "transport_mouse_rpc.rs": "src/transport_mouse_rpc.rs",
+    "transport_mouse_schema.rs": "src/transport_mouse_schema.rs",
+    "transport_mouse_encoding.rs": "src/transport_mouse_encoding.rs",
+    "transport_mouse_encoding_tests.rs": "src/transport_mouse_encoding_tests.rs",
     "input_admission.rs": "src/input_admission.rs",
     "native_mouse_release.rs": "src/native_mouse_release.rs",
     "native_mouse.rs": "src/native_mouse.rs",

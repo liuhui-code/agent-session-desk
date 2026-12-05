@@ -44,7 +44,8 @@ func (r Row) DisplayLine(width int) (DisplayLine, bool) {
 	}
 	var text strings.Builder
 	var spans []span
-	for _, run := range r.Runs {
+	for i := range r.RunCount() {
+		run := r.RunAt(i)
 		if !utf8.ValidString(run.Text) || len(run.Text) > 64*1024-text.Len() {
 			return DisplayLine{}, false
 		}

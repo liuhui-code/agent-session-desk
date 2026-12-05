@@ -33,6 +33,9 @@ pub struct Client {
     _memory: Lease,
 }
 impl Client {
+    pub fn check_binding(&self) -> [u8; 16] {
+        self.seed.binding.bytes()
+    }
     pub fn resize_viewport(
         &self,
         app: &mut AppState,

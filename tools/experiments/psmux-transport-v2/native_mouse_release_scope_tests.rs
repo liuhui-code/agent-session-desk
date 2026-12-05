@@ -247,3 +247,33 @@ fn dropping_a_started_query_reservation_keeps_only_actual_inflight_work_until_it
     }
     assert_eq!(pool.used.load(Ordering::Acquire), base);
 }
+
+#[test]
+fn binding_gesture_slots_keep_release_owners_until_explicit_result_retirement() {
+    use crate::transport_mouse_gestures::Gestures;
+    let (mut w, end) = writer();
+    let mut gestures = Gestures::new([1; 16]);
+    for id in [1, 2] {
+        let s = Scope::new([1; 16], id, (id - 1) as u8).unwrap();
+        let owner = w.reserve_mouse_release(s, 17, Arc::new(Wake)).unwrap();
+        gestures.install(s, owner).unwrap();
+        gestures.press_result(s, true).unwrap();
+    }
+    let third = Scope::new([1; 16], 3, 2).unwrap();
+    let owner = w.reserve_mouse_release(third, 17, Arc::new(Wake)).unwrap();
+    assert!(gestures.install(third, owner).is_err());
+    let first = Scope::new([1; 16], 1, 0).unwrap();
+    let resource = gestures.take_release(first).unwrap();
+    assert!(gestures.motion(first).is_err());
+    let owner = w.reserve_mouse_release(third, 17, Arc::new(Wake)).unwrap();
+    assert!(gestures.install(third, owner).is_err());
+    drop(resource);
+    gestures.release_result(first).unwrap();
+    let owner = w.reserve_mouse_release(third, 17, Arc::new(Wake)).unwrap();
+    gestures.install(third, owner).unwrap();
+    gestures.close();
+    let owner = w.reserve_mouse_release(first, 17, Arc::new(Wake)).unwrap();
+    assert!(gestures.install(first, owner).is_err());
+    drop(w);
+    end.recv_timeout(Duration::from_secs(2)).unwrap();
+}

@@ -13,6 +13,7 @@ pub struct Barrier {
     pub until: Instant,
 }
 pub struct Inputs {
+    capacity: Arc<crate::transport_input::capacity::Capacity>,
     slots: [Option<Pending>; 32],
     bytes: usize,
     pub next: u64,
@@ -22,8 +23,10 @@ pub struct Inputs {
     pub barrier: Option<Barrier>,
 }
 impl Inputs {
-    pub fn new() -> Self {
-        Self {
+    pub fn new() -> Result<Self, Error> {
+        let capacity = crate::transport_input::capacity::Capacity::new()?;
+        Ok(Self {
+            capacity,
             slots: std::array::from_fn(|_| None),
             bytes: 0,
             next: 1,
@@ -31,7 +34,7 @@ impl Inputs {
             retired_bytes: 0,
             credit_sent: 0,
             barrier: None,
-        }
+        })
     }
     pub fn begin(&mut self, prior: u64, until: Instant) -> Result<(), Error> {
         if self.barrier.is_some() {
@@ -57,9 +60,28 @@ impl Inputs {
         binding: [u8; 16],
         features: crate::transport_capability::Features,
         baseline: (u64, u64),
+        gestures: &mut crate::transport_mouse_gestures::Gestures,
     ) -> Result<(u64, bool), Error> {
         let barrier = self.barrier.as_ref().ok_or_else(|| error("input-order"))?;
-        let input = crate::transport_input::parse(data, binding, barrier.prior, self.next)?;
+        let input = crate::transport_input::parse_prepaid(
+            data,
+            binding,
+            barrier.prior,
+            self.next,
+            &self.capacity,
+        )?;
+        if input
+            .mouse
+            .is_some_and(|m| features.0 & 256 == 0 || baseline != (m.epoch, m.seq))
+        {
+            return Err(error("mouse-baseline"));
+        }
+        let releasing = input
+            .mouse
+            .is_some_and(|m| m.event.action == crate::transport_input::mouse::Action::Release);
+        if releasing && input.encoded > 4096 {
+            return Err(error("mouse-release-limit"));
+        }
         if input
             .viewport
             .is_some_and(|v| features.0 & 64 == 0 || baseline != (v.epoch, v.seq))
@@ -76,14 +98,33 @@ impl Inputs {
             return Err(error("input-order"));
         }
         // A peer cannot spend credits reserved for an accepted gesture's release.
-        if self.slots.iter().filter(|s| s.is_some()).count() >= 30
-            || self.bytes + input.encoded > 256 * 1024 - 8192
+        if self.slots.iter().filter(|s| s.is_some()).count() >= if releasing { 32 } else { 30 }
+            || self.bytes + input.encoded
+                > if releasing {
+                    256 * 1024
+                } else {
+                    256 * 1024 - 8192
+                }
         {
             return Err(error("input-credit"));
         }
         let id = input.request;
         let mutating = input.viewport.is_some() || input.copy.is_some();
-        let pending = transport_input_rpc::request(client, shared, input)?;
+        let release = if releasing {
+            let m = input.mouse.unwrap();
+            let scope =
+                crate::native_mouse_release::Scope::new(binding, m.event.gesture, m.event.button)
+                    .ok_or_else(|| error("mouse-gesture-state"))?;
+            Some(
+                gestures
+                    .take_release(scope)
+                    .map_err(|_| error("mouse-gesture-state"))?,
+            )
+        } else {
+            None
+        };
+        let pending =
+            transport_input_rpc::request(client, shared, input, self.capacity.clone(), release)?;
         self.bytes += pending.encoded;
         self.slots
             .iter_mut()
@@ -129,7 +170,10 @@ impl Inputs {
             .dispatch
             .take()
     }
-    pub fn poll(&mut self) -> Result<(), Error> {
+    pub fn poll(
+        &mut self,
+        gestures: &mut crate::transport_mouse_gestures::Gestures,
+    ) -> Result<(), Error> {
         // Slots are reused after retirement; physical position is not input
         // order. Keep the first observed native cause in original sequence.
         let mut order: [usize; 32] = std::array::from_fn(|i| i);
@@ -137,6 +181,7 @@ impl Inputs {
         for i in order {
             if let Some(p) = &mut self.slots[i] {
                 p.poll()?;
+                p.finish_gesture(gestures)?;
             }
         }
         Ok(())
@@ -223,6 +268,7 @@ pub fn receive(shared: &Arc<Shared>, client: &Arc<Client>, data: &[u8]) -> Resul
             s.info.scope.binding.bytes(),
             client.features,
             (s.info.epoch, s.info.seq),
+            &mut s.gestures,
         )?;
         if mutating {
             s.phase = crate::transport_endpoint_state::Phase::Mutating;
@@ -244,7 +290,7 @@ pub fn write(output: &mut Output, shared: &Arc<Shared>, binding: &str) -> Result
             continue;
         }
         let next = shared.transition(|s| {
-            s.inputs.poll()?;
+            s.inputs.poll(&mut s.gestures)?;
             Ok(s.inputs.next_result())
         })?;
         let Some((id, seq, stage, items, applied)) = next else {

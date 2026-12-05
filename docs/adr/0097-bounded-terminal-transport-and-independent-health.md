@@ -435,11 +435,44 @@ kind=2的`operation=copy`保留原request_id／input_seq／累计信用及原生
 
 每份原生释放预留还提前持有原模式查询Job／Ticket、原mouse两份128 B payload＋实际metadata及2 KiB工作区。查询只有真实release到达后才排进原FIFO，不能插入尚未结束的输入scope；不是在press时取一份会过期的模式缓存。模式依原2s鲜度，过期不自动重查／换路；release的操作期限从真实接管该事件起算，dormant资源不因没有鼠标移动变成传输故障。已经开始的不可取消查询继续保留自身额度至真实返回。
 
-为接入层预付一个4096 B帧buffer与4 KiB后续metadata，共8 KiB，按共同32 MiB池计费；owner随原请求及组装对象移交、不重复收费。它不改变每连接两项／8 KiB**编码输入**保留或128 KiB普通action上限；额外metadata是另一个已记账成本。当前Input／Request／Submission的sizeof＋512 B有编译期预算守卫，这不是解析器／socket／隐式channel全部开销或RSS已闭合的证明。预付Protocol buffer尚未由线上receiver消费，不能据此声称全路径无配额拒绝。
+为接入层预付一个4096 B帧buffer与4 KiB后续metadata，共8 KiB，按共同32 MiB池计费；owner随原请求及组装对象移交、不重复收费。它不改变每连接两项／8 KiB**编码输入**保留或96 KiB普通action上限；额外metadata是另一个已记账成本。当前Input／Request／Submission的sizeof＋512 B有编译期预算守卫，这不是解析器／socket／隐式channel全部开销或RSS已闭合的证明。预付Protocol buffer尚未由线上receiver消费，不能据此声称全路径无配额拒绝。
 
 旧writer、epoch或scope不能使用该owner；取走只能一次，未激活取消只丢弃资源，**不合成mouseup、Escape、回答或批准**。原binding关闭必须由其owner丢弃未用预留，已经开始的native工作按原不确定合同结束；lease本身不替代Client和本地generation撤权。共享copy／几何变化、模式或目标变化后的gesture处理与真实最终位置仍属完整wire／UI交付，不能靠保留一个token绕过。
 
 [原生预留合同](../TERMINAL_TRANSPORT_GESTURES.md)及[实际记录](../testing/results/2026-12-05-terminal-mouse-release-reservations.md)区分真实原队列饱和、惰性API和Windows待验。Go outbox／parser／Input owner、专用Main请求构造、手势生命周期、copy释放／yank与完整Connection／UI仍未接通；未新增或广播mouse feature，默认v2关闭。此阶段解决准入与顺序前置，不能把它写成“所有鼠标松开必达”或Windows现场freeze已修。
+
+### 4.21 Connection、Screen与本地目标权限（实施中）
+
+从`886e811`继续：显式v2 Connection候选必须接原workspace writer，复用通用按键策略；本地`ViewTarget`包含不可混用的Session／Run、view generation与该绑定取得时的deletion generation。UI在首个Next前绑定、每次应用画面时复核，disconnect／删除先撤权；同一对象不得换Run或在撤权后重新绑定。删除无关Session只推进全局刷新代次，不使其他活动绑定获得新cookie或被无故撤销。Manager的显式候选入口复用持久删除检查，Backend复用原endpoint／实际pane与bundle验证；正常OpenTerminal／Dial不选择候选。
+
+类型化view投影为Screen时，新增metadata／装饰对象先取得同一预算；行／样式使用同一packed owner的只读借用，不再保留第二份完整Row／Run／颜色字符串数组。借用的文本／链接须保留原typed owner。UI消息转移owner，迟到、失败、替换、关闭、删除和缓存淘汰均显式Release。缓存使用独立、先付费的深拷贝，不能携带可用于Apply的实时frame身份；缓存上限仍四项／512KiB。旧普通Screen无需owner，旧协议不会因此升级为native完成证据。配额不代表allocator／RSS已完成验收。
+
+画面先在Model接纳，再将ACK交给原有保留槽／writer；Apply不做socket等待，也不能依赖下一个按键或poll才提交ACK。ACK仍须经过原Write返回屏障，后继输入等待该证据；重复Apply不重复发送。候选适配器仅一个Next和一个原writer操作可在途，队列满明确未发送；未发布完整鼠标／复制能力。暂复用已有工作区Refresh触发checkpoint，不增轮询线程；自动推送与delta仍按C独立完成。
+
+### 4.22 接收装配与输入metadata的连接级预付（接收与metadata已局部验证，mouse交接待接通）
+
+2026-12-05核对Go/Rust实际常量：control为8KiB、action为96KiB、物理记录64KiB、view为2MiB。同步纠正第4.20节将普通action误写为128KiB的文档错误；没有改动或放宽协议限制。
+
+释放的保留不能在读完header后再次竞争全局装配额度。短期接收端采用一个连接级、先付费的96KiB action scratch，与已有8KiB control scratch分开；完整header／offset／总限不变，控制可在action分片之间通过，消费后清零已用action范围。不将scratch变成第二队列或截断消息。四View的额外action scratch上界384KiB，计原32MiB池；初始配额不足在首屏／输入开放前拒绝。须测实际堆／RSS与同条件延迟，不仅检查token。
+
+输入保持32项、普通30项／248KiB及两项／8KiB释放保留；连接建立时一并持有256KiB payload与32×4KiB metadata容量，原Native payload／查询／完成／Main预留仍独立。payload另有32项／256KiB原子容量检查，失败回滚，原件释放才归还；metadata owner跟随Request及结果Pending，直到原接收／交接对象退役。Main响应通道限制一项，全部try_send，不在Main阻塞或忽略失败。实际release通过同一规范schema、binding／手势和原目标复核后，才移动相应预付owner，不允许普通输入借用。原生独立API的8KiB Protocol合同保留；接入时允许以已计费的连接owner承载该容量，避免再次从全局池取同一成本。资源预付不是原始Win32记录、权限、物理内存或已执行证明。
+
+已用原Ingress在全局池占满后仍完成一条300B input的RED→GREEN，接收scratch不再按action重新取配额；这尚不是合法release解析／交接已通过。Socket另按实际BufReader容量计费。还须证明完整合法release在满池时可解析／交接，普通输入不能占释放额度，半帧与真正超限仍终止；再接鼠标手势和原native fence。完整基础／默认入口／Windows门禁保持关闭。
+
+### 4.23 程序鼠标的显式连接候选与可观察首因
+
+从`886e811`继续的局部接入见[Connection／鼠标执行记录](../testing/results/2026-12-05-terminal-connection-and-mouse.md)。新`program-mouse-v1`为可选位256，须同时选择input-receipt；仅显式隔离入口选择，正常runtime不注册／广播，默认selector保持关闭，不据此宣布完整base。普通shell／旧前端的legacy入口不改用它。
+
+每个真实事件以有限action、button、三种modifier、pane坐标、view epoch/seq及原press request ID表达，不接客户端PID、raw VT或Win32记录。Go发送前检查当前已应用基线；后端接收和原Main再次检查binding／writer epoch、当前pane、实时几何与mode。每binding最多两项手势：press准备中、原fence已written、真实release关闭中；只有原native结果可推进，不把Main接管当完成。真实up若被stale／capacity等明确拒绝，不得把已written的按下重新武装；该binding单向终止，只有written或已确认mode-ignored可退休手势。主动resize／copy在真实释放前拒绝，外来client改变坐标空间则撤销原binding的手势权限，不补发up；单独alternate变化且格坐标空间不变不误伤正常TUI手势。取消／关闭不用新binding重放或制造新的鼠标事件。复制指针／yank的可靠宿主交接仍是下一步，不能用本项程序鼠标替代。
+
+Go在press开放前预付一份4KiB未来释放编码及后续operation metadata；普通30项／248KiB不能借用最后两项／8KiB。release走原唯一writer、输入序号、结果与退休累计credit，metadata随真实在途operation保留到Write退出／退休；binding关闭仅丢弃未用预留。接收端的固定scratch与连接级Input容量沿4.22；后端真实release构造移动原专用Main token，再排已付的原模式查询／原native job。惰性owner不是批准、不是主动mouseup，也不是连续满额或RSS已验收的证明。
+
+终端实时跟踪模式决定报告类别：None不报告、Press只按下／wheel、PressRelease不报告motion、ButtonMotion仅持键运动、AnyMotion允许hover；编码分别为legacy／UTF8／SGR，legacy超出可表达坐标明确拒绝，不截断。Windows保留原combined route和console snapshot；当前非SGR以及需record bypass的带modifier组合在副作用前拒绝，待原生证据和后续适配，不掩饰为通用Windows鼠标已完成。旧native双渠道是否重复仍须实机核查；Unix原PTY的逐字节一次性证据不替代它。
+
+已确认模式不报告时用`mode-ignored`明确未写入。仅mouse operation可在received后依据原fence的NoQueuedEvidence得到此终态；不能将普通键或部分native失败降格为忽略。未开始的局部mode／capacity拒绝在UI显示未发送并保留连接；协议错误、已开始但不确定及真实native失败仍终止原binding。适配器等待下一Screen时必须保留core首因及declared/read元数据，禁止用泛化closed、后续好帧或UI状态覆盖。
+
+同一预算的Screen不复制整屏Row／Run：由`RowCount/RowAt/RunCount/RunAt`借用唯一packed typed owner，生成SGR时转换颜色；缓存单独深拷贝、无实时frame权限。异步Markdown解析先克隆有界link字符串，避免一个链接保留整份画面。尚未接通C的重建前，稀疏delta不能直接投影为完整Screen。副作用／输入、缓存、首因、copy cursor及老协议语义各有针对性回归；完整B、资源／公平性、C与D继续按第9节验收。
+
 
 ## 5. 一致视图、行增量与缺口恢复
 

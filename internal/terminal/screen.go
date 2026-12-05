@@ -13,6 +13,7 @@ const (
 )
 
 type Screen struct {
+	owner                       *screenOwner
 	Width, Height               int
 	Cursor                      Cursor
 	Rows                        []Row
@@ -53,15 +54,16 @@ type Cursor struct {
 	Shape   int
 }
 
-type Row struct{ Runs []Run }
-
 // Run is a style run; Width is its total cell width, not one glyph width.
 type Run struct {
-	Text       string `json:"text"`
-	Foreground string `json:"fg"`
-	Background string `json:"bg"`
-	Flags      uint8  `json:"flags"`
-	Width      int    `json:"width"`
+	packedColors   [3]uint32 // transient typed projection; string overrides take priority
+	Text           string    `json:"text"`
+	Foreground     string    `json:"fg"`
+	Background     string    `json:"bg"`
+	Flags          uint8     `json:"flags"`
+	Underline      uint8     `json:"ul,omitempty"`
+	UnderlineColor string    `json:"ulc,omitempty"`
+	Width          int       `json:"width"`
 	// nil means no explicit link; an empty target means invalid metadata and
 	// must never fall back to interpreting the displayed label as a filename.
 	Link *string `json:"link,omitempty"`

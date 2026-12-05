@@ -1,0 +1,54 @@
+package ui
+
+import (
+	tea "charm.land/bubbletea/v2"
+	"context"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
+	"time"
+)
+
+func (m *Model) connectWorkspace() tea.Cmd {
+	w := m.workspace
+	if len(w.tabs) == 0 || m.closed || m.snippets.dialog != nil || m.recoveryUI.center != nil || m.diagnostic.open || m.releaseUI.open || m.attention.busy || m.attention.center != nil || m.attaching || m.history.open || m.help || m.launch != nil || m.densitySettings != nil || m.search != nil || m.rename != nil || m.groupDialog != nil || m.groupRemoval != nil || m.sessionStop != nil || m.sessionDeletion != nil {
+		return nil
+	}
+	g := m.workspaceGeometry()
+	if g.width < 1 || g.height < 1 {
+		return nil
+	}
+	w.rememberScreen()
+	w.disconnect()
+	w.replaceScreen(w.lastScreen())
+	w.err = nil
+	w.busy = true
+	m.diagnostic.connectStart = time.Now()
+	m.diagnostic.connectGeneration = w.generation
+	m.pauseActivity()
+	w.ctx, w.cancel = context.WithCancel(m.ctx)
+	generation, ctx, service, target := w.generation, w.ctx, w.service, w.tabs[w.active].session
+	w.target = terminal.ViewTarget{SessionID: string(target.ID), RunID: string(target.RunID), Generation: generation, DeletionGeneration: m.deletionEpoch}
+	boundTarget := w.target
+	w.streamSource = target
+	return func() tea.Msg {
+		conn, err := service.OpenTerminal(ctx, target, g.width, g.height)
+		if err == nil && conn != nil {
+			err = bindWorkspaceTarget(conn, boundTarget)
+		}
+		var screen terminal.Screen
+		if err == nil && conn != nil {
+			screen, err = conn.Next(ctx)
+		}
+		if err != nil && conn != nil {
+			screen.Release()
+			_ = conn.Close()
+			conn = nil
+		}
+		if ctx.Err() != nil && conn != nil {
+			screen.Release()
+			_ = conn.Close()
+			conn = nil
+			err = ctx.Err()
+		}
+		return workspaceOpened{screen: screen, generation: generation, conn: conn, err: err, width: g.width, height: g.height}
+	}
+}

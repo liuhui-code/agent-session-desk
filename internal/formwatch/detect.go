@@ -20,14 +20,16 @@ const maxScanRuns = 4096
 func detect(s terminal.Screen) (digest [32]byte, found, known bool) {
 	if s.CopyMode || s.ScrollbackOffset != 0 || s.CopyPrompt != nil ||
 		s.Width < 1 || s.Width > terminal.MaxWidth || s.Height < 1 || s.Height > terminal.MaxHeight ||
-		s.Cursor.Y < 0 || s.Cursor.Y >= s.Height || s.Cursor.X < 0 || s.Cursor.X >= s.Width || len(s.Rows) > s.Height {
+		s.Cursor.Y < 0 || s.Cursor.Y >= s.Height || s.Cursor.X < 0 || s.Cursor.X >= s.Width || s.RowCount() > s.Height {
 		return digest, false, false
 	}
 	var lines [terminal.MaxHeight]string
 	bytes, runs := 0, 0
-	for y, row := range s.Rows {
+	for y := range s.RowCount() {
+		row := s.RowAt(y)
 		var b strings.Builder
-		for _, r := range row.Runs {
+		for j := range row.RunCount() {
+			r := row.RunAt(j)
 			bytes += len(r.Text)
 			runs++
 			if bytes > MaxScanBytes || runs > maxScanRuns || r.Flags&64 != 0 || !utf8.ValidString(r.Text) {
@@ -82,7 +84,7 @@ func detect(s terminal.Screen) (digest [32]byte, found, known bool) {
 		return digest, false, true
 	}
 	// Require a complete, non-wrapping line and the cursor at its input edge.
-	line, ok := s.Rows[y].DisplayLine(s.Width)
+	line, ok := s.RowAt(y).DisplayLine(s.Width)
 	if !ok {
 		return digest, false, false
 	}
@@ -101,7 +103,7 @@ func detect(s terminal.Screen) (digest [32]byte, found, known bool) {
 	// rows_v2 has no reliable isWrapped flag. A full preceding row could
 	// continue into this question, so do not guess a new logical prompt boundary.
 	if y > 0 {
-		previous, ok := s.Rows[y-1].DisplayLine(s.Width)
+		previous, ok := s.RowAt(y - 1).DisplayLine(s.Width)
 		if !ok {
 			return digest, false, false
 		}

@@ -1,6 +1,6 @@
 // ASD original MIT. One existing authenticated socket, bounded control buffer.
 use crate::transport_memory::{global, Lease};
-use crate::wire_record::{self, Error, Kind, HEADER_BYTES, MAX_CONTROL, MAX_RECORD};
+use crate::wire_record::{self, Error, Kind, HEADER_BYTES, MAX_RECORD};
 use std::io::{self, BufReader, Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::time::{Duration, Instant};
@@ -20,7 +20,7 @@ fn error(reason: &'static str) -> Error {
 }
 impl Socket {
     pub fn new(reader: BufReader<TcpStream>) -> Result<Self, Error> {
-        let Some(memory) = global().take(MAX_CONTROL + 2048 + std::mem::size_of::<Self>()) else {
+        let Some(memory) = global().take(reader.capacity() + std::mem::size_of::<Self>()) else {
             let mut writer = BoundedWriter {
                 socket: reader.get_ref(),
                 end: Instant::now() + Duration::from_secs(3),
@@ -33,7 +33,7 @@ impl Socket {
             reader,
             record_start: None,
             read_end: None,
-            ingress: Some(crate::transport_ingress::Ingress::new()),
+            ingress: Some(crate::transport_ingress::Ingress::new()?),
             next_output: 1,
             failed_output: false,
             binary: false,

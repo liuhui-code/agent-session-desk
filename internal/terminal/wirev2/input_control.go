@@ -73,7 +73,7 @@ func DecodeInputReceipt(data []byte) (InputReply, error) {
 	}
 	reason := ""
 	if kind == "input_rejected" {
-		for _, r := range []string{"mode-refused", "input-disabled", "native-capacity", "native-unsupported", "resource-refused", "expired", "mode-stale"} {
+		for _, r := range []string{"mode-refused", "input-disabled", "native-capacity", "native-unsupported", "resource-refused", "expired", "mode-stale", "mode-ignored", "mouse-bounds", "mouse-coordinate-unrepresentable"} {
 			if viewLiteral(data, f[6], `"`+r+`"`) {
 				reason = r
 			}

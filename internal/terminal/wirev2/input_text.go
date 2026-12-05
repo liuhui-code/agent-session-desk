@@ -64,22 +64,9 @@ func newInputSuffix(id uint64, binding [16]byte, operation, text string, suffix 
 		return nil, inputError("budget-limit")
 	}
 	i := &OutgoingInput{data: make([]byte, 0, size), budget: budget, charge: cost}
-	i.data = append(i.data, prefix...)
-	i.data = strconv.AppendUint(i.data, id, 10)
-	i.data = append(i.data, middle...)
-	i.data = hex.AppendEncode(i.data, binding[:])
-	i.data = append(i.data, seq...)
-	i.sequenceOffset = len(i.data)
-	i.data = append(i.data, '0')
-	i.data = append(i.data, payload...)
-	i.data = append(i.data, operation...)
-	i.data = append(i.data, data...)
-	i.data = base64.StdEncoding.AppendEncode(i.data, []byte(text))
-	i.data = append(i.data, '"')
-	i.data = append(i.data, suffix...)
-	i.data = append(i.data, '}')
-	return i, nil
+	return fillInput(i, id, binding, operation, text, suffix), nil
 }
+
 func (i *OutgoingInput) AssignSequence(seq uint64) error {
 	if i.charge == 0 || i.assigned || seq == 0 {
 		return inputError("sequence")
@@ -104,4 +91,27 @@ func (i *OutgoingInput) Release() {
 	i.budget.used -= i.charge
 	i.budget.mu.Unlock()
 	i.charge = 0
+}
+
+func fillInput(i *OutgoingInput, id uint64, binding [16]byte, operation, text string, suffix []byte) *OutgoingInput {
+	const prefix = `{"schema":1,"type":"input","request_id":`
+	const middle = `,"binding":"`
+	const seq = `","input_seq":`
+	const payload = `,"operation":"`
+	const data = `","payload_b64":"`
+	i.data = append(i.data, prefix...)
+	i.data = strconv.AppendUint(i.data, id, 10)
+	i.data = append(i.data, middle...)
+	i.data = hex.AppendEncode(i.data, binding[:])
+	i.data = append(i.data, seq...)
+	i.sequenceOffset = len(i.data)
+	i.data = append(i.data, '0')
+	i.data = append(i.data, payload...)
+	i.data = append(i.data, operation...)
+	i.data = append(i.data, data...)
+	i.data = base64.StdEncoding.AppendEncode(i.data, []byte(text))
+	i.data = append(i.data, '"')
+	i.data = append(i.data, suffix...)
+	i.data = append(i.data, '}')
+	return i
 }

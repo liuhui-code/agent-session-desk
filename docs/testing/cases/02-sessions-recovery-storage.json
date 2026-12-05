@@ -1162,7 +1162,8 @@
         "让 agent 写出结束检查点并退出。",
         "检查 shell、pane、agent 事件以及管理器状态。",
         "固定原 Session/Run/pane 与 shell PID/FILETIME，Agent 退出回提示符后空闲至少 30 秒，期间记录流刷新／NC／错误，再输入命令；覆盖旧连接读写回调迟到。",
-        "对实际支持v2的候选另核对native身份：Agent进出／View重连／copy／resize不替换原shell生命周期；显式respawn重用数字pane后旧pane epoch拒绝，换backend实例旧backend epoch拒绝。分开记录本地身份子层和完整Windows端点执行。"
+        "对实际支持v2的候选另核对native身份：Agent进出／View重连／copy／resize不替换原shell生命周期；显式respawn重用数字pane后旧pane epoch拒绝，换backend实例旧backend epoch拒绝。分开记录本地身份子层和完整Windows端点执行。",
+        "显式v2候选打开期间提交持久删除或取消，后端返回的旧view必须关闭／撤权，不能交付新输入权限；UI已打开旧generation和异步Screen／回执分别拒绝，其他Session保持。"
       ],
       "expected": [
         "可以显示终端/shell 存活，但不得由此继续声称 agent 活跃。",

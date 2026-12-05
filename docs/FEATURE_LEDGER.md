@@ -844,3 +844,7 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 FL-002/007/015/018：按[ADR-0097第4.19节](adr/0097-bounded-terminal-transport-and-independent-health.md#419-原生鼠标调用先取得同序完成证据)新增原生mouse job及双路共同预付，原helper严格观察记录条数，原FIFO／fence与局部不确定性保持；scope外legacy BOOL／节流保持。仅完整鼠标链的原生前置，无新wire／feature／UI入口；手势release、mode、button／modifier、yank／host、A2／C／D仍开放。原CLI门禁夹具改为ready／release因果验证，原500ms／总5s保持，首次失败及原因缺口保留。受控队列、API替身及构建范围见[记录](testing/results/2026-12-05-terminal-native-mouse-delivery.md)，不提升339目录执行或Windows现场状态。
 
 2026-12-05 FL-002/007/015/018：按[ADR-0097 §4.20](adr/0097-bounded-terminal-transport-and-independent-health.md#420-释放预留必须覆盖后续准入层)实现原生释放预留：完成回执激活时取prefix、query／两部分payload／Main专用额度及小帧metadata共同持有；满native／tracker／普通Main时准入与原fence分别验证，首因不被stale覆盖。只是原生层前置，wire／每binding手势、Go outbox／parser、UI／host、A2／C／D仍未完成；[实际记录](testing/results/2026-12-05-terminal-mouse-release-reservations.md)不提升339目录执行、Windows现场或默认v2状态。
+
+2026-12-05 FL-007/015/018：[显式Connection／程序鼠标候选](testing/results/2026-12-05-terminal-connection-and-mouse.md)接Manager／Backend／UI身份复核、删除中途开连接拒绝、packed Screen所有权及applied ACK；严格程序鼠标经原Main／pane writer，真实up使用预付编码／Input容量／专用Main与native fence。密集双画面保持原8MiB准入；Go满额、Unix真实PTY与UI协议链独立记账，未升级为Windows实机或完整基础通过。copy／yank／可靠host、整体资源与公平性、自动同步／delta及D仍开放；正常runtime不注册，339设计状态不提升，不推送发布。
+
+2026-12-05上述Connection／程序鼠标候选最终门禁：普通／race各2913 pass／2 Windows条件skip，vet／mod verify通过，887份Go输入检查前后一致；实际20套源码／产物、99模块、69输入／105原队列合同及Windows交叉构建分别留证。真实松开拒绝不重新授权、非手势空报告不误断、外来坐标空间变化撤权已回归。完整A～D仍未关闭，正常v2入口不注册，无Windows执行或发布声明。

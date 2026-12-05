@@ -34,7 +34,7 @@ func TestCopyCommandEnterUsesOriginalInputSequenceAndBaseline(t *testing.T) {
 }
 
 func TestCopyStateFeatureRequiresInputReceiptAndDoesNotConsumeUnknownBits(t *testing.T) {
-	unknown := uint64(256)
+	unknown := uint64(512)
 	f := BaseFeatures | InputReceipt | Features(128)
 	if !f.Valid() || (BaseFeatures | Features(128)).Valid() || (f | Features(unknown)).Valid() {
 		t.Fatal("copy feature not bounded or dependency absent")

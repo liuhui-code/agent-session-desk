@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -39,7 +40,7 @@ func (m *Model) startDocumentClick(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 	g := m.workspaceGeometry()
 	x, y := msg.X-g.x, msg.Y-g.y
 	width, height := min(g.width, w.screen.Width), min(g.height, w.screen.Height)
-	if x < 0 || x >= width || y < 0 || y >= height || y >= len(w.screen.Rows) || w.screen.CopyPrompt != nil {
+	if x < 0 || x >= width || y < 0 || y >= height || y >= w.screen.RowCount() || w.screen.CopyPrompt != nil {
 		return nil, false
 	}
 	ref, ok := m.workspaceDocumentReference(x, y, width)
@@ -62,6 +63,8 @@ func (m *Model) startDocumentClick(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 	}
 	ctx, cancel := context.WithTimeout(w.ctx, 5*time.Second)
 	op := &documentOpen{generation: w.generation, target: w.tabs[w.active].session, ctx: ctx, cancel: cancel, copyMode: w.screen.CopyMode, offset: w.screen.ScrollbackOffset}
+	// The async resolver must not pin a borrowed typed frame via a small link.
+	ref = strings.Clone(ref)
 	w.document = op
 	m.status = "Opening Markdown…"
 	return func() tea.Msg {

@@ -63,6 +63,8 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 	}
 	p, r := "peer", "refused"
 	switch string(phase) + "/" + string(reason) {
+	case "input/mouse-release-unconfirmed":
+		p, r = "peer-input", "mouse-release-unconfirmed"
 	case "identity/stale-scope":
 		p, r = "peer-identity", "stale-scope"
 	case "identity/target-missing":

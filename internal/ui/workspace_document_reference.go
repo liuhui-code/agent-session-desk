@@ -9,7 +9,7 @@ import (
 
 func (m *Model) workspaceDocumentReference(x, y, width int) (string, bool) {
 	w := m.workspace
-	row := w.screen.Rows[y]
+	row := w.screen.RowAt(y)
 	// Copy painting advances between runs by native widths. Without a cell map,
 	// disagreeing native/render widths cannot safely identify a visible target.
 	if w.screen.CopyMode && !documentCopyWidthsMatch(row) {
@@ -57,7 +57,7 @@ func (m *Model) workspaceDocumentReference(x, y, width int) (string, bool) {
 		if last+1 >= width {
 			return "", false
 		}
-		if first == 0 && y > 0 && documentRowFull(w.screen.Rows[y-1], width) {
+		if first == 0 && y > 0 && documentRowFull(w.screen.RowAt(y-1), width) {
 			return "", false
 		}
 	}
@@ -65,7 +65,8 @@ func (m *Model) workspaceDocumentReference(x, y, width int) (string, bool) {
 }
 
 func documentCopyWidthsMatch(row terminal.Row) bool {
-	for _, run := range row.Runs {
+	for j := range row.RunCount() {
+		run := row.RunAt(j)
 		line, ok := (terminal.Row{Runs: []terminal.Run{run}}).DisplayLine(terminal.MaxWidth)
 		if !ok || len(line.Cells) != run.Width {
 			return false

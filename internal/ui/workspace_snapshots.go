@@ -3,7 +3,6 @@ package ui
 import (
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
-	"strings"
 )
 
 // Defensive retention bounds, not a resource acceptance budget. These are
@@ -23,10 +22,12 @@ func screenRetentionBytes(s terminal.Screen) int {
 	}
 	// Charge generously for slice/object headers, allocator rounding and strings.
 	n := 512 + 2*len(s.Status)
-	for _, row := range s.Rows {
+	for i := range s.RowCount() {
+		row := s.RowAt(i)
 		n += 64
-		for _, r := range row.Runs {
-			n += 128 + 2*(len(r.Text)+len(r.Foreground)+len(r.Background))
+		for j := range row.RunCount() {
+			r := row.RunAt(j)
+			n += 128 + 2*(len(r.Text)+len(r.Foreground)+len(r.Background)+len(r.UnderlineColor))
 			if r.Link != nil {
 				n += 32 + 2*len(*r.Link)
 			}
@@ -43,29 +44,18 @@ func (w *workspaceState) rememberScreen() {
 	if size > workspaceSnapshotBytes {
 		return
 	}
+	s, ok := w.screen.Snapshot()
+	if !ok {
+		return
+	}
 	var next []workspaceSnapshot
 	total := size
 	for _, entry := range w.snapshots {
 		if entry.key != key && len(next) < workspaceSnapshotLimit-1 && total+entry.bytes <= workspaceSnapshotBytes {
 			next = append(next, entry)
 			total += entry.bytes
-		}
-	}
-	// Clone owned slices/strings: never retain a larger frame's backing storage.
-	s := w.screen
-	s.Status = strings.Clone(s.Status)
-	s.Rows = append([]terminal.Row(nil), s.Rows...)
-	for i := range s.Rows {
-		s.Rows[i].Runs = append([]terminal.Run(nil), s.Rows[i].Runs...)
-		for j := range s.Rows[i].Runs {
-			r := &s.Rows[i].Runs[j]
-			r.Text = strings.Clone(r.Text)
-			r.Foreground = strings.Clone(r.Foreground)
-			r.Background = strings.Clone(r.Background)
-			if r.Link != nil {
-				link := strings.Clone(*r.Link)
-				r.Link = &link
-			}
+		} else {
+			entry.screen.Release()
 		}
 	}
 	w.snapshots = append([]workspaceSnapshot{{key: key, bytes: size, screen: s}}, next...)
@@ -87,6 +77,9 @@ func (w *workspaceState) snapshotScreen(index int, take bool) terminal.Screen {
 				w.snapshots[len(w.snapshots)-1] = workspaceSnapshot{}
 				w.snapshots = w.snapshots[:len(w.snapshots)-1]
 			}
+			if !take && !entry.screen.Retain() {
+				return terminal.Screen{}
+			}
 			return entry.screen
 		}
 	}
@@ -96,6 +89,10 @@ func (w *workspaceState) snapshotScreen(index int, take bool) terminal.Screen {
 func (w *workspaceState) closeViews() {
 	w.disconnect()
 	w.buffered = nil
+	w.screen.Release()
+	for i := range w.snapshots {
+		w.snapshots[i].screen.Release()
+	}
 	w.snapshots = nil
 }
 func (m *Model) workspaceConnecting() bool {

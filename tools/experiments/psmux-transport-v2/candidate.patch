@@ -977,7 +977,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,67 @@
+@@ -3,7 +3,69 @@
  #![allow(dead_code)]
  
  mod types;
@@ -1028,6 +1028,8 @@
 +mod native_payload;
 +mod input_admission;
 +mod native_mouse_release;
++mod transport_mouse_gestures;
++mod transport_mouse_encoding;
 +mod native_mouse;
 +mod native_mouse_budget;
 +mod native_key;
@@ -1045,7 +1047,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5474,10 @@
+@@ -5414,6 +5476,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;

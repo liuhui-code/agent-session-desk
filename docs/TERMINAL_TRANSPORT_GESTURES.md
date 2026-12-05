@@ -35,3 +35,11 @@
 Go两项释放owner、编码buffer、receiver／parser与Input元数据、真实手势表、模式策略、坐标／几何变更、末项顺序及UI本地generation还须接通；收到真实up但不能确证投递时按原不确定性处理，不自动注入mouseup或其他按钮。copy释放可能触发yank，必须联同可靠事件／host单次副作用完成。
 
 没有新增轮询、线程或驻留进程，没有改变2 MiB记录、普通action或native chunk上限。配额账不是OS heap／RSS验收；Windows实际模式、API、PID生存期、全局console锁与原生长闲置仍待验。[执行范围与RED／GREEN](testing/results/2026-12-05-terminal-mouse-release-reservations.md)单列，不改变339目录执行状态。
+
+## 2026-12-05：Connection／程序鼠标接入候选
+
+后续[执行记录](testing/results/2026-12-05-terminal-connection-and-mouse.md)已接Go释放编码、严格mouse schema、每binding两项真实手势表、固定Ingress／Input metadata和实际release Main请求；上文“尚未接通”描述的是`886e811`之前的原生预留阶段，不是本轮完成声明。
+
+`program-mouse-v1`只由隔离测试入口公布，正常runtime／默认Dial不选择；只覆盖程序鼠标。Go在press前取得4KiB未来帧和operation owner，后端press前取得原native释放owner；真正up才移动专用Main token及原模式查询，不发送重复、猜测或补发的输入。完整copy pointer／yank、可靠host、共同预算／公平性和Windows门禁仍开放。
+
+实际Unix PTY核对SGR六类事件及legacy／UTF8，UTF8含500×200的499,199坐标；Go真实协议peer在30项普通输入与满8MiB预算下仍接收单次release。后端额度探针在press退休后及release解析后的接管处达到32MiB，普通drag拒绝，release完成；原生预付对象随后释放，因此不声称额度全程占满或实际RSS达到32MiB。Windows非SGR及带modifier的record bypass当前明确拒绝；原combined route是否重复、console mode和实机长闲置均未签收。

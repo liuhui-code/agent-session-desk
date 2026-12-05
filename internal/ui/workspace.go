@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"github.com/liuhui-code/agent-session-desk/internal/keybindings"
-	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
@@ -77,6 +76,7 @@ type workspaceState struct {
 	cancel                                context.CancelFunc
 	ctx                                   context.Context
 	conn                                  terminal.Connection
+	target                                terminal.ViewTarget
 	screen                                terminal.Screen
 	err                                   error
 }
@@ -98,6 +98,7 @@ type workspaceResized struct {
 }
 
 func (w *workspaceState) disconnect() {
+	revokeWorkspaceTarget(w.conn)
 	w.sealCopyMotion()
 	if w.document != nil {
 		w.document.cancel()
@@ -168,45 +169,6 @@ func (m *Model) workspaceSessions() tea.Cmd {
 		return m.connectWorkspace()
 	}
 	return nil
-}
-
-func (m *Model) connectWorkspace() tea.Cmd {
-	w := m.workspace
-	if len(w.tabs) == 0 || m.closed || m.snippets.dialog != nil || m.recoveryUI.center != nil || m.diagnostic.open || m.releaseUI.open || m.attention.busy || m.attention.center != nil || m.attaching || m.history.open || m.help || m.launch != nil || m.densitySettings != nil || m.search != nil || m.rename != nil || m.groupDialog != nil || m.groupRemoval != nil || m.sessionStop != nil || m.sessionDeletion != nil {
-		return nil
-	}
-	g := m.workspaceGeometry()
-	if g.width < 1 || g.height < 1 {
-		return nil
-	}
-	w.rememberScreen()
-	w.disconnect()
-	w.screen = w.lastScreen()
-	w.err = nil
-	w.busy = true
-	m.diagnostic.connectStart = time.Now()
-	m.diagnostic.connectGeneration = w.generation
-	m.pauseActivity()
-	w.ctx, w.cancel = context.WithCancel(m.ctx)
-	generation, ctx, service, target := w.generation, w.ctx, w.service, w.tabs[w.active].session
-	w.streamSource = target
-	return func() tea.Msg {
-		conn, err := service.OpenTerminal(ctx, target, g.width, g.height)
-		var screen terminal.Screen
-		if err == nil && conn != nil {
-			screen, err = conn.Next(ctx)
-		}
-		if err != nil && conn != nil {
-			_ = conn.Close()
-			conn = nil
-		}
-		if ctx.Err() != nil && conn != nil {
-			_ = conn.Close()
-			conn = nil
-			err = ctx.Err()
-		}
-		return workspaceOpened{screen: screen, generation: generation, conn: conn, err: err, width: g.width, height: g.height}
-	}
 }
 
 func (m *Model) workspaceSize() tea.Cmd {
@@ -351,23 +313,24 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 
 	case workspaceOpened:
 		if msg.generation != w.generation {
-			if msg.conn != nil {
-				_ = msg.conn.Close()
-			}
+			discardWorkspaceOpened(msg)
 			return nil, true
 		}
 		w.busy = false
 		w.err = msg.err
 		if msg.err != nil {
-			if msg.conn != nil {
-				_ = msg.conn.Close()
-			}
+			discardWorkspaceOpened(msg)
 			m.failWorkspace(msg.err)
 			return nil, true
 		}
 		if msg.err == nil && msg.conn != nil {
+			if err := applyWorkspaceScreen(msg.conn, msg.screen, w.target); err != nil {
+				discardWorkspaceOpened(msg)
+				m.failWorkspace(err)
+				return nil, true
+			}
 			w.conn = msg.conn
-			w.screen = msg.screen
+			w.replaceScreen(msg.screen)
 			m.activity.layoutKey = ""
 			m.activityViewport(msg.width, msg.height)
 			m.rememberWorkspace()
@@ -399,17 +362,25 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 			}
 			return tea.Batch(commands...), true
 		}
+		msg.screen.Release()
 		return nil, true
 	case workspaceFrame:
 		if msg.generation != w.generation {
+			msg.screen.Release()
 			return nil, true
 		}
 		if msg.err != nil {
+			msg.screen.Release()
 			m.failWorkspace(msg.err)
 			return nil, true
 		}
+		if err := applyWorkspaceScreen(w.conn, msg.screen, w.target); err != nil {
+			msg.screen.Release()
+			m.failWorkspace(err)
+			return nil, true
+		}
 		w.readBusy = false
-		w.screen = msg.screen
+		w.replaceScreen(msg.screen)
 		m.validateProgramHover()
 		if w.programPointer != nil && !m.programPointerCurrent(w.programPointer) {
 			w.programPointer = nil
@@ -453,7 +424,9 @@ func (m *Model) activateWorkspaceNow(index int) tea.Cmd {
 	m.selectWorkspaceSession(w.tabs[index].session)
 	cmd := m.connectWorkspace()
 	if w.busy && screen.Width > 0 {
-		w.screen = screen
+		w.replaceScreen(screen)
+	} else {
+		screen.Release()
 	}
 	if !w.busy {
 		w.transition = workspaceIdle

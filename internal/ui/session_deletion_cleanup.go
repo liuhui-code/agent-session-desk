@@ -32,7 +32,7 @@ func (m *Model) forgetDeletedSessions(ids []string) {
 		}
 		if activeDeleted || deletedID(ids, w.streamSource.ID) {
 			w.disconnect()
-			w.screen = terminal.Screen{}
+			w.replaceScreen(terminal.Screen{})
 			w.err = nil
 			w.buffered = nil
 			w.streamSource = session.Session{}
@@ -67,6 +67,8 @@ func (m *Model) forgetDeletedSessions(ids []string) {
 		for _, v := range w.snapshots {
 			if !deletedKey(ids, v.key) {
 				snapshots = append(snapshots, v)
+			} else {
+				v.screen.Release()
 			}
 		}
 		clear(w.snapshots[len(snapshots):])

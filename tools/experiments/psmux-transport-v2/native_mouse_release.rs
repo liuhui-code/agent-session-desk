@@ -17,6 +17,15 @@ pub struct Scope {
     button: u8,
 }
 impl Scope {
+    pub fn binding(self) -> [u8; 16] {
+        self.binding
+    }
+    pub fn gesture(self) -> u64 {
+        self.gesture
+    }
+    pub fn button(self) -> u8 {
+        self.button
+    }
     pub fn new(binding: [u8; 16], gesture: u64, button: u8) -> Option<Self> {
         if binding == [0; 16] || gesture == 0 || button > 2 {
             return None;
@@ -55,6 +64,12 @@ pub struct Activated {
     pub mode: Observation,
 }
 impl Reservation {
+    pub fn scope(&self) -> Scope {
+        self.scope
+    }
+    pub fn validate_scope(&self, scope: Scope) -> Result<(), Refusal> {
+        self.open(scope)
+    }
     pub fn new(
         writer: &Arc<State>,
         tracker: &Arc<Tracker>,

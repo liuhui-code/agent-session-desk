@@ -89,3 +89,11 @@ Go后续[独立只读dispatcher](testing/results/2026-12-04-terminal-client-disp
 后续[Go事件消费候选](testing/results/2026-12-04-terminal-event-client.md)在实际认证服务订阅后接严格程序Event、独立有限pending及累计接管／消费回执，typed对象与view共享既有8MiB。正常入口未注册；UI／host／yank／输入与整体credit、delta和Windows门禁继续开放。
 
 [首条实际输入候选](TERMINAL_TRANSPORT_INPUT.md)随后以显式隔离服务接通text／native完成fence及严格序号；统一键盘／paste／copy／release／UI仍待接，正常入口不注册。received、native完成与实际回执Write分别持owner；分片控制交接不重置原记录／逻辑时钟。
+
+## 显式 Connection／程序鼠标候选（2026-12-05）
+
+[ADR-0097 §4.21～4.23](adr/0097-bounded-terminal-transport-and-independent-health.md)接入可管理的`Connection/Screen`、本地Session/Run／删除代次、非阻塞applied ACK和`program-mouse-v1`（位256，依赖input-receipt）。规范feature名称顺序追加在copy-state之后；未选择mouse的bind和旧legacy表示不改变。正常runtime不注册、不广播v2，默认选择仍关闭。
+
+Screen的统一行访问使用`RowCount/RowAt/RunCount/RunAt`，managed native画面不保证填充legacy `Rows`字段；持有者须Retain／Release，遍历借用不延长生命周期。渲染与copy overlay保留packed颜色；快照深拷贝且不携带实时frame身份。稀疏delta须C重建后才能成为Screen，不能直接投影。此为internal包合同，没有新的终端正文／原始输入日志。
+
+当前能力、实际Go／Rust／UI／PTY范围及Windows限制见[逐项记录](testing/results/2026-12-05-terminal-connection-and-mouse.md)，不得将完整Connection接口或交叉构建当作所有交互、可靠host事件、自动推送、delta或生产启用已完成。

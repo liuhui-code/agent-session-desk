@@ -156,6 +156,10 @@ func (c *PSMuxV2View) acceptView(data []byte) (failure error) {
 		v.Release()
 		return wirev2.NewFailure("session", "checkpoint-mismatch", 0, 0, nil)
 	}
+	if h.Epoch != c.epoch && (geometry.cols != c.geometry.cols || geometry.rows != c.geometry.rows || geometry.copy != c.geometry.copy || geometry.offset != c.geometry.offset) && c.hasMouseGestureLocked() {
+		v.Release()
+		return wirev2.NewFailure("mouse", "view-changed", 0, 0, nil)
+	}
 	c.seq, c.epoch, c.geometry = h.Seq, h.Epoch, geometry
 	if op.resync {
 		c.needsView, c.mutationCapture = false, false

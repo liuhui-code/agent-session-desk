@@ -1,15 +1,19 @@
 // ASD original MIT. Original Main/pane-writer only; never wait for native I/O.
-use crate::delivery_ledger::{Outcome, Ticket};
+use crate::delivery_ledger::Ticket;
+#[path = "transport_input_outcome.rs"]
+mod outcome;
 use crate::input_admission::MainPermit;
 use crate::transport_endpoint_rpc::{self as rpc, Client};
 use crate::transport_endpoint_state::{Shared, WakeOnDrop};
 use crate::transport_input::Input;
-use crate::transport_memory::{global, Lease};
+use crate::transport_memory::Lease;
 use crate::types::{AppState, Mode};
 use crate::wire_record::Error;
 use std::sync::{mpsc, Arc, Weak};
 use std::time::{Duration, Instant};
 
+#[path = "transport_mouse_rpc.rs"]
+mod mouse;
 fn error(reason: &'static str) -> Error {
     Error::new("input", reason, 0, 0)
 }
@@ -17,21 +21,28 @@ pub struct Request {
     client: Arc<Client>,
     shared: Weak<Shared>,
     input: Input,
-    response: mpsc::Sender<Submission>,
+    response: mpsc::SyncSender<Submission>,
+    release: Option<Box<crate::native_mouse_release::Reservation>>,
+    release_queried: bool,
     mode: Option<crate::native_mode::Observation>,
     until: Instant,
     _permit: MainPermit,
-    _memory: Lease,
+    _capacity: Arc<crate::transport_input::capacity::Capacity>,
     _wake: WakeOnDrop,
     _state: Arc<Lease>,
 }
 // A protected frame has 4KiB plus 4KiB prepaid protocol metadata. This size
 // guard does not claim the socket/parser integration or actual RSS is closed.
-const _: () = assert!(std::mem::size_of::<Request>() + std::mem::size_of::<Input>()
-    + std::mem::size_of::<Submission>() + 512
-    <= crate::native_mouse_release::PROTOCOL_BYTES - crate::native_mouse_release::FRAME_BYTES);
+const _: () = assert!(
+    std::mem::size_of::<Request>()
+        + std::mem::size_of::<Input>()
+        + std::mem::size_of::<Submission>()
+        + 512
+        <= crate::native_mouse_release::PROTOCOL_BYTES - crate::native_mouse_release::FRAME_BYTES
+);
 pub enum Submission {
     Preparing(Box<Request>, crate::native_mode::Ticket),
+    PreparingRelease(Box<Request>),
     Rejected(&'static str),
     Native(Ticket, bool),
     Applied(StateApplied),
@@ -47,10 +58,18 @@ impl Request {
     }
 }
 pub struct Pending {
+    _capacity: Arc<crate::transport_input::capacity::Capacity>,
     pub dispatch: Option<Box<Request>>,
     receiver: Option<mpsc::Receiver<Submission>>,
     ticket: Option<Ticket>,
     preparing: Option<(Box<Request>, crate::native_mode::Ticket)>,
+    preparing_release: Option<Box<Request>>,
+    gesture: Option<(
+        crate::native_mouse_release::Scope,
+        crate::transport_input::mouse::Action,
+    )>,
+    gesture_finished: bool,
+    mouse: bool,
     failed: bool,
     pub request: u64,
     pub seq: u64,
@@ -67,6 +86,9 @@ impl Pending {
             match rx.try_recv() {
                 Ok(Submission::Preparing(request, ticket)) => {
                     self.preparing = Some((request, ticket));
+                }
+                Ok(Submission::PreparingRelease(request)) => {
+                    self.preparing_release = Some(request);
                 }
                 Ok(Submission::Rejected(reason)) => {
                     self.result = Some((reason, 0));
@@ -112,28 +134,57 @@ impl Pending {
             request.mode = Some(mode);
             self.dispatch = Some(request);
         }
+        if let Some(request) = &self.preparing_release {
+            let release = request
+                .release
+                .as_ref()
+                .ok_or_else(|| error("mouse-release-owner"))?;
+            if release.prior_failure().is_some() {
+                return Err(error("native-uncertain"));
+            }
+            if let Some(result) = release.mode() {
+                result.map_err(|_| error("mode-query-unavailable"))?;
+                self.dispatch = self.preparing_release.take();
+            }
+        }
         if self.result.is_none() {
             if let Some(outcome) = self.ticket.as_ref().and_then(|t| t.try_result()) {
-                self.result = Some(match outcome {
-                    Outcome::Written { queued_items } if !self.failed => {
-                        ("input_written", queued_items)
-                    }
-                    Outcome::Failed {
-                        stage: crate::delivery_ledger::Stage::ConsoleControl,
-                        ..
-                    } => return Err(error("control-uncertain")),
-                    Outcome::Failed {
-                        stage: crate::delivery_ledger::Stage::ConsoleWrite,
-                        ..
-                    } => return Err(error("console-uncertain")),
-                    _ => return Err(error("native-uncertain")),
-                });
+                self.result = Some(outcome::classify(outcome, self.failed, self.mouse)?);
             }
         }
         Ok(())
     }
+    pub fn finish_gesture(
+        &mut self,
+        gestures: &mut crate::transport_mouse_gestures::Gestures,
+    ) -> Result<(), Error> {
+        if self.gesture_finished || self.result.is_none() {
+            return Ok(());
+        }
+        if let Some((scope, action)) = self.gesture {
+            use crate::transport_input::mouse::Action;
+            let written = self
+                .result
+                .is_some_and(|(reason, _)| reason == "input_written");
+            match action {
+                Action::Press if gestures.contains(scope) => gestures
+                    .press_result(scope, written)
+                    .map_err(|_| error("mouse-gesture-state"))?,
+                Action::Press if written => return Err(error("mouse-gesture-state")),
+                Action::Release if !outcome::release_may_retire(self.result.unwrap().0) => {
+                    return Err(error("mouse-release-unconfirmed"))
+                }
+                Action::Release => gestures
+                    .release_result(scope)
+                    .map_err(|_| error("mouse-gesture-state"))?,
+                _ => {}
+            }
+        }
+        self.gesture_finished = true;
+        Ok(())
+    }
     pub fn timeout_reason(&self) -> &'static str {
-        if self.preparing.is_some() {
+        if self.preparing.is_some() || self.preparing_release.is_some() {
             "input-mode-timeout"
         } else if self.dispatch.is_some() {
             "input-queue-timeout"
@@ -150,17 +201,42 @@ impl Pending {
         self.ticket.is_some()
     }
 }
-pub fn request(client: &Arc<Client>, shared: &Arc<Shared>, input: Input) -> Result<Pending, Error> {
-    let memory = global()
-        .take(std::mem::size_of::<Request>() + std::mem::size_of::<Submission>() + 256)
-        .ok_or_else(|| error("resource-limit"))?;
-    let (tx, rx) = mpsc::channel();
+pub fn request(
+    client: &Arc<Client>,
+    shared: &Arc<Shared>,
+    input: Input,
+    capacity: Arc<crate::transport_input::capacity::Capacity>,
+    mut release: Option<Box<crate::native_mouse_release::Reservation>>,
+) -> Result<Pending, Error> {
+    let (tx, rx) = mpsc::sync_channel(1);
     let until = Instant::now() + Duration::from_secs(3);
+    let gesture = input.mouse.and_then(|m| {
+        crate::native_mouse_release::Scope::new(
+            client.check_binding(),
+            m.event.gesture,
+            m.event.button,
+        )
+        .map(|scope| (scope, m.event.action))
+    });
+    let permit = if let Some(resource) = release.as_mut() {
+        Some(
+            resource
+                .take_main(gesture.ok_or_else(|| error("mouse-gesture-state"))?.0)
+                .map_err(|_| error("mouse-release-owner"))?,
+        )
+    } else {
+        rpc::enter_request().map(MainPermit::Ordinary)
+    };
     let mut pending = Pending {
+        _capacity: capacity.clone(),
         dispatch: None,
         receiver: Some(rx),
         ticket: None,
         preparing: None,
+        preparing_release: None,
+        gesture,
+        gesture_finished: false,
+        mouse: input.mouse.is_some(),
         failed: false,
         request: input.request,
         seq: input.seq,
@@ -171,16 +247,18 @@ pub fn request(client: &Arc<Client>, shared: &Arc<Shared>, input: Input) -> Resu
         mutation: input.viewport.is_some() || input.copy.is_some(),
         applied: None,
     };
-    if let Some(permit) = rpc::enter_request() {
+    if let Some(permit) = permit {
         pending.dispatch = Some(Box::new(Request {
             client: client.clone(),
             shared: Arc::downgrade(shared),
             input,
             response: tx,
+            release,
+            release_queried: false,
             mode: None,
             until,
-            _permit: MainPermit::Ordinary(permit),
-            _memory: memory,
+            _permit: permit,
+            _capacity: capacity,
             _wake: WakeOnDrop(Some(shared.wake.clone())),
             _state: shared.retain_allocation(),
         }));
@@ -193,6 +271,7 @@ pub fn request(client: &Arc<Client>, shared: &Arc<Shared>, input: Input) -> Resu
 enum StartPhase {
     Ready(Option<Option<u32>>),
     Query(crate::native_mode::Ticket),
+    ReleaseQuery,
     Rejected(&'static str),
 }
 fn prepare(app: &mut AppState, r: &mut Request) -> Result<StartPhase, Error> {
@@ -213,6 +292,9 @@ fn prepare(app: &mut AppState, r: &mut Request) -> Result<StartPhase, Error> {
         .ok_or_else(|| error("target-missing"))?;
     if p.dead || !p.accepts_input() {
         return Ok(StartPhase::Rejected("input-disabled"));
+    }
+    if r.release.is_some() {
+        return mouse::prepare_release(p, r);
     }
     Ok(
         match crate::transport_input_prepare::prepare(
@@ -246,6 +328,9 @@ fn perform(
     let win = &mut app.windows[app.active_idx];
     let p = crate::tree::active_pane_mut(&mut win.root, &win.active_path)
         .ok_or_else(|| error("target-missing"))?;
+    if r.input.mouse.is_some() {
+        return mouse::perform(p, r, &shared, snapshot);
+    }
     let reservation = if matches!(r.input.operation, crate::transport_input::Operation::Paste) {
         p.writer.begin_paste_delivery(r.input.text.len())
     } else {
@@ -272,7 +357,7 @@ fn perform(
                 Operation::Key => Native::Key(text),
                 Operation::Keys => Native::Keys(vec![text], false),
                 Operation::Paste => Native::Paste(text),
-                Operation::Resize | Operation::Copy => {
+                Operation::Resize | Operation::Copy | Operation::Mouse => {
                     return Err(std::io::ErrorKind::InvalidInput.into())
                 }
             };
@@ -288,6 +373,15 @@ fn perform(
         .map_err(|_| error("native-fence-missing"))?;
     Ok(Submission::Native(ticket, result.is_err()))
 }
+fn deliver(response: &mpsc::SyncSender<Submission>, shared: &Weak<Shared>, value: Submission) {
+    let accepted = response.try_send(value).is_ok();
+    if let Some(shared) = shared.upgrade() {
+        if !accepted {
+            shared.finish(Some(error("submission-unavailable")));
+        }
+        shared.wake.pulse();
+    }
+}
 pub fn handle(app: &mut AppState, mut r: Box<Request>) {
     if r.input.viewport.is_some() || r.input.copy.is_some() {
         let result = (|| {
@@ -295,6 +389,9 @@ pub fn handle(app: &mut AppState, mut r: Box<Request>) {
             shared.transition(|_| Ok(()))?;
             if Instant::now() >= r.until {
                 return Ok(Submission::Rejected("expired"));
+            }
+            if shared.transition(|s| Ok(s.gestures.is_open()))? {
+                return Ok(Submission::Rejected("mode-refused"));
             }
             if let Some(viewport) = r.input.viewport {
                 return r
@@ -314,7 +411,7 @@ pub fn handle(app: &mut AppState, mut r: Box<Request>) {
         })();
         match result {
             Ok(value) => {
-                let _ = r.response.send(value);
+                deliver(&r.response, &r.shared, value);
             }
             Err(e) => {
                 if let Some(shared) = r.shared.upgrade() {
@@ -326,14 +423,14 @@ pub fn handle(app: &mut AppState, mut r: Box<Request>) {
     }
     let phase = prepare(app, &mut r);
     let response = r.response.clone();
+    let owner = r.shared.clone();
     let result = match phase {
         Ok(StartPhase::Query(ticket)) => {
-            let wake = r.shared.upgrade().map(|shared| shared.wake.clone());
-            if response.send(Submission::Preparing(r, ticket)).is_ok() {
-                if let Some(wake) = wake {
-                    wake.pulse();
-                }
-            }
+            deliver(&response, &owner, Submission::Preparing(r, ticket));
+            return;
+        }
+        Ok(StartPhase::ReleaseQuery) => {
+            deliver(&response, &owner, Submission::PreparingRelease(r));
             return;
         }
         Ok(StartPhase::Rejected(reason)) => Ok(Submission::Rejected(reason)),
@@ -342,7 +439,7 @@ pub fn handle(app: &mut AppState, mut r: Box<Request>) {
     };
     match result {
         Ok(value) => {
-            let _ = response.send(value);
+            deliver(&response, &owner, value);
         }
         Err(e) => {
             if let Some(shared) = r.shared.upgrade() {

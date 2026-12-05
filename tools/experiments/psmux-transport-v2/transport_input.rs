@@ -1,8 +1,12 @@
 // ASD original MIT. Borrowed schema, paid immutable UTF8; no terminal side effect.
-use crate::transport_memory::{global, Lease};
+use std::sync::Arc;
+#[path = "input_capacity.rs"]
+pub mod capacity;
 use crate::wire_record::{Error, Kind};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::Deserialize;
+#[path = "transport_mouse_schema.rs"]
+pub mod mouse;
 fn error(reason: &'static str) -> Error {
     Error::new("input", reason, 0, 0)
 }
@@ -37,6 +41,8 @@ struct Raw<'a> {
     copy_up: Option<bool>,
     #[serde(default, deserialize_with = "boolean")]
     copy_forward: Option<bool>,
+    #[serde(default, deserialize_with = "mouse::value")]
+    mouse: Option<mouse::Raw>,
 }
 fn plain<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<&'de str>, D::Error> {
     <&str>::deserialize(d).map(Some)
@@ -65,7 +71,8 @@ pub struct Input {
     pub encoded: usize,
     pub viewport: Option<Viewport>,
     pub copy: Option<crate::transport_copy_schema::Copy>,
-    _memory: Lease,
+    pub mouse: Option<mouse::Command>,
+    _memory: capacity::Memory,
 }
 #[derive(Clone, Copy)]
 pub enum Operation {
@@ -75,6 +82,7 @@ pub enum Operation {
     Paste,
     Resize,
     Copy,
+    Mouse,
 }
 // Canonical finite token grammar shared with Go wirev2.ValidInputKey. No CLI
 // reparsing, whitespace, extra command, duplicate or reordered modifiers.
@@ -122,6 +130,24 @@ fn valid_key(mut name: &str) -> bool {
     )
 }
 pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<Input, Error> {
+    parse_owned(data, binding, prior, next, None)
+}
+pub fn parse_prepaid(
+    data: &[u8],
+    binding: [u8; 16],
+    prior: u64,
+    next: u64,
+    pool: &Arc<capacity::Capacity>,
+) -> Result<Input, Error> {
+    parse_owned(data, binding, prior, next, Some(pool))
+}
+fn parse_owned(
+    data: &[u8],
+    binding: [u8; 16],
+    prior: u64,
+    next: u64,
+    pool: Option<&Arc<capacity::Capacity>>,
+) -> Result<Input, Error> {
     crate::wire_json::inspect(Kind::Input, data)?;
     let r: Raw<'_> = serde_json::from_slice(data).map_err(|_| error("schema"))?;
     if r.schema != 1 || r.kind != "input" {
@@ -134,6 +160,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         "paste" => Operation::Paste,
         "resize" => Operation::Resize,
         "copy" => Operation::Copy,
+        "mouse" => Operation::Mouse,
         _ => return Err(error("schema")),
     };
     if r.request_id <= prior
@@ -142,6 +169,36 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         || crate::transport_bind::id(r.binding)? != binding
     {
         return Err(error("order-or-binding"));
+    }
+    if let Some(event) = r.mouse {
+        if !matches!(operation, Operation::Mouse)
+            || !r.payload_b64.is_empty()
+            || r.cols.is_some()
+            || r.rows.is_some()
+            || r.copy_action.is_some()
+            || r.copy_dx.is_some()
+            || r.copy_dy.is_some()
+            || r.copy_lines.is_some()
+            || r.copy_up.is_some()
+            || r.copy_forward.is_some()
+        {
+            return Err(error("mouse-command"));
+        }
+        let mouse = mouse::parse(event, r.request_id, r.view_epoch, r.view_seq)?;
+        return Ok(Input {
+            request: r.request_id,
+            seq: r.input_seq,
+            text: String::new(),
+            operation,
+            encoded: data.len(),
+            viewport: None,
+            copy: None,
+            mouse: Some(mouse),
+            _memory: capacity::fund(0, std::mem::size_of::<Input>(), pool)?,
+        });
+    }
+    if matches!(operation, Operation::Mouse) {
+        return Err(error("mouse-command"));
     }
     let copy = if matches!(operation, Operation::Copy) {
         let (Some(action), Some(epoch), Some(seq)) = (r.copy_action, r.view_epoch, r.view_seq)
@@ -184,10 +241,9 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
                 operation,
                 encoded: data.len(),
                 viewport: None,
+                mouse: None,
                 copy: Some(copy),
-                _memory: global()
-                    .take(std::mem::size_of::<Input>())
-                    .ok_or_else(|| error("resource-limit"))?,
+                _memory: capacity::fund(0, std::mem::size_of::<Input>(), pool)?,
             });
         }
     }
@@ -207,9 +263,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         {
             return Err(error("viewport"));
         }
-        let memory = global()
-            .take(std::mem::size_of::<Input>())
-            .ok_or_else(|| error("resource-limit"))?;
+        let memory = capacity::fund(0, std::mem::size_of::<Input>(), pool)?;
         return Ok(Input {
             request: r.request_id,
             seq: r.input_seq,
@@ -222,6 +276,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
                 epoch,
                 seq,
             }),
+            mouse: None,
             copy: None,
             _memory: memory,
         });
@@ -244,16 +299,16 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         return Err(error("payload"));
     }
     let n = b64.len() / 4 * 3;
-    let memory = global()
-        .take(
-            n + std::mem::size_of::<Input>()
-                + if matches!(operation, Operation::Keys) {
-                    std::mem::size_of::<String>()
-                } else {
-                    0
-                },
-        )
-        .ok_or_else(|| error("resource-limit"))?;
+    let memory = capacity::fund(
+        n,
+        std::mem::size_of::<Input>()
+            + if matches!(operation, Operation::Keys) {
+                std::mem::size_of::<String>()
+            } else {
+                0
+            },
+        pool,
+    )?;
     let mut bytes = Vec::new();
     bytes
         .try_reserve_exact(n)
@@ -281,6 +336,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64, next: u64) -> Result<In
         encoded: data.len(),
         viewport: None,
         copy,
+        mouse: None,
         _memory: memory,
     })
 }
