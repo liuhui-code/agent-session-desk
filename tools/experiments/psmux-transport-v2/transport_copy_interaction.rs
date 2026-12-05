@@ -132,7 +132,7 @@ pub fn apply(
     let source = pane.writer.transport_event_source(scope, true)?;
     let starting = matches!(action, Action::Pointer(0, ..) | Action::DragBegin(..));
     let releasing = matches!(action, Action::Pointer(2, ..));
-    let context = if action.pointer() && !releasing {
+    let context = if !releasing {
         match crate::transport_copy_effect::reserve_context() {
             Ok(value) => Some(value),
             Err(_) => return Ok(Err("native-capacity")),

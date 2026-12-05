@@ -20,7 +20,15 @@ type workspaceListClick struct {
 }
 
 func (m *Model) workspaceClick(msg tea.MouseClickMsg) tea.Cmd {
-	return tea.Batch(m.finishWorkspaceSplit(), m.workspaceClickNow(msg))
+	var cancelCopy tea.Cmd
+	if m.workspace.copyPointer != nil {
+		g := m.workspaceGeometry()
+		repeated := m.copyPointerCurrent() && msg.Mod == 0 && msg.Button == tea.MouseLeft && msg.X >= g.x && msg.X < g.x+min(g.width, m.workspace.screen.Width) && msg.Y >= g.y && msg.Y < g.y+min(g.height, m.workspace.screen.Height)
+		if !repeated {
+			cancelCopy = m.finishCopyPointer()
+		}
+	}
+	return tea.Batch(cancelCopy, m.finishWorkspaceSplit(), m.workspaceClickNow(msg))
 }
 
 func (m *Model) workspaceClickNow(msg tea.MouseClickMsg) tea.Cmd {

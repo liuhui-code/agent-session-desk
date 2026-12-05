@@ -147,6 +147,10 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 					} else {
 						err = fmt.Errorf("Native mouse input unsupported by this connection")
 					}
+				case "copy-cancel":
+					if native, ok := conn.(terminal.CopyPointerCancellation); ok {
+						err = native.CancelCopyPointer(ctx)
+					}
 				case "copy-drag":
 					if native, ok := conn.(terminal.CopyDragConnection); ok {
 						err = native.BeginCopyDrag(ctx, action.anchorX, action.anchorY, action.x, action.y)
@@ -200,5 +204,5 @@ func terminalInputKind(kind string) bool {
 }
 
 func workspaceReleaseInput(action workspaceInput) bool {
-	return (action.kind == "pointer" || action.kind == "program-mouse") && action.text == "up"
+	return action.kind == "copy-cancel" || (action.kind == "pointer" || action.kind == "program-mouse") && action.text == "up"
 }

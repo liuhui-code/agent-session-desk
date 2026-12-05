@@ -37,7 +37,7 @@ func (c *PSMuxV2View) releaseCopyPointerLocked(op *v2Operation) {
 	if g == nil || g.id != op.gesture || !(wirev2.CopyCommand{Action: op.copyAction}).Pointer() {
 		return
 	}
-	if op.copyAction == wirev2.CopyPointerUp || op.err != nil || op.copyResult.State != CommandApplied && (op.copyAction != wirev2.CopyPointerDrag || op.copyResult.Reason != "native-capacity") {
+	if (op.copyAction == wirev2.CopyPointerUp || op.copyAction == wirev2.CopyPointerCancel) || op.err != nil || op.copyResult.State != CommandApplied && (op.copyAction != wirev2.CopyPointerDrag || op.copyResult.Reason != "native-capacity") {
 		c.cancelCopyPointerLocked()
 	}
 }
@@ -69,12 +69,12 @@ func (c *PSMuxV2View) reserveCopyPointerLocked(ctx context.Context, command wire
 	}
 	id := c.requestID + 1
 	starting := command.Action == wirev2.CopyPointerDown || command.Action == wirev2.CopyDragBegin
-	releasing := command.Action == wirev2.CopyPointerUp
+	releasing := command.Action == wirev2.CopyPointerUp || command.Action == wirev2.CopyPointerCancel
 	g := c.copyGesture
 	if starting {
 		command.Gesture = id
 	} else {
-		if !c.geometry.copy {
+		if !c.geometry.copy && command.Action != wirev2.CopyPointerCancel {
 			c.cancelCopyPointerLocked()
 			return fail("mode-stale")
 		}

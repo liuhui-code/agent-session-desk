@@ -16,11 +16,11 @@ func (m *Model) workspaceKey(msg tea.KeyPressMsg) tea.Cmd {
 			return nil
 		}
 		if m.workspace.focused && len(m.workspace.tabs) > 0 {
-			return tea.Batch(m.finishProgramPointer(), m.finishWorkspaceSplit(), m.workspaceTerminalKey(original))
+			return tea.Batch(m.finishProgramPointer(), m.finishCopyPointer(), m.finishWorkspaceSplit(), m.workspaceTerminalKey(original))
 		}
 		return nil
 	}
-	return tea.Batch(m.finishProgramPointer(), m.finishWorkspaceSplit(), m.workspaceKeyNow(msg))
+	return tea.Batch(m.finishProgramPointer(), m.finishCopyPointer(), m.finishWorkspaceSplit(), m.workspaceKeyNow(msg))
 }
 
 func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {

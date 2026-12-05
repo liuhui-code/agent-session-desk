@@ -27,9 +27,10 @@ const (
 	CopyPointerDrag
 	CopyPointerUp
 	CopyDragBegin
+	CopyPointerCancel
 )
 
-var copyNames = [...]string{"", "enter", "exit", "move", "anchor", "clear", "rectangle", "select-line", "scroll", "page", "search", "search-next", "search-previous", "text", "key", "pointer-down", "pointer-drag", "pointer-up", "drag-begin"}
+var copyNames = [...]string{"", "enter", "exit", "move", "anchor", "clear", "rectangle", "select-line", "scroll", "page", "search", "search-next", "search-previous", "text", "key", "pointer-down", "pointer-drag", "pointer-up", "drag-begin", "pointer-cancel"}
 
 // CopyCommand uses only the native copy engine. Interaction actions need a
 // separate negotiated capability and scoped reliable yank policy. Text and
@@ -79,6 +80,8 @@ func (c CopyCommand) valid() bool {
 		return len(c.Text) > 0 && len(c.Text) <= 65536 && utf8.ValidString(c.Text)
 	case CopyKey:
 		return ValidInputKey(c.Text)
+	case CopyPointerCancel:
+		return c.X == 0 && c.Y == 0
 	case CopyPointerDown:
 		return c.X >= 0 && c.Y >= 0
 	case CopyDragBegin:
@@ -93,9 +96,11 @@ func (c CopyCommand) valid() bool {
 	return true
 }
 
-func (c CopyCommand) Pointer() bool { return c.Action >= CopyPointerDown && c.Action <= CopyDragBegin }
+func (c CopyCommand) Pointer() bool {
+	return c.Action >= CopyPointerDown && c.Action <= CopyPointerCancel
+}
 
-func (c CopyCommand) Interaction() bool { return c.Action >= CopyText && c.Action <= CopyDragBegin }
+func (c CopyCommand) Interaction() bool { return c.Action >= CopyText && c.Action <= CopyPointerCancel }
 
 // ValidInput checks the same finite command and identity as the encoder,
 // without allocating a frame or consuming a future release owner.

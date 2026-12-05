@@ -51,6 +51,17 @@ pub fn apply(
     release: Option<Box<crate::transport_copy_gesture::Reservation>>,
 ) -> Result<Result<Applied, &'static str>, Error> {
     client.check_input(app)?;
+    // Ordered cancellation consumes only this binding's original prepaid
+    // owner. No mouse helper, clipboard, PTY, authority bump or peer mutation.
+    // Main installs press before its receipt; client may cancel only after that
+    // receipt/credit, so a late press cannot revive the retired reservation.
+    if matches!(command.action, Action::Pointer(3, 0, 0)) {
+        if release.is_none() { return Ok(Err("mode-refused")); }
+        drop(release);
+        let mut value = state(app)?;
+        value.yank = Some(0);
+        return Ok(Ok(value));
+    }
     let current = shared.transition(|s| {
         Ok(s.info.copy_stamp.is_some_and(|stamp| app.asd_copy_authority.matches(stamp)))
     })?;

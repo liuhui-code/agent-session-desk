@@ -224,3 +224,5 @@ ADR-0097 `delivery_ledger.rs`及夹具由ASD独立MIT实现；在同一固定MIT
 ADR-0097 `transport_copy_authority.rs`及新回归为ASD独立MIT实现；在同一固定MIT psmux的copy／input／mouse／prompt变更入口加入单调代次，保留上游版权／许可，不复制iTerm2／tmux代码、不改Cargo.lock。测试通过include复用原window_ops的proxy-pane／parser fixture，fixture本身不迁入仓库；发行archive缺少的测试module与Unix test-only Stub适配只在显式隔离overlay内记录，不进入runtime patch或当作上游全套测试。固定来源、overlay清单与实际原生PTY范围见[authority证据](testing/results/2026-12-05-terminal-copy-authority.md)。
 
 ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MIT实现，调用同一固定psmux的原copy helper；累计MIT patch仅增加模块胶合，不迁入上游大文件、iTerm2／tmux实现或新依赖。fixed archive SHA256及Cargo.lock延续，新增源／fixture差异及构建清单见[手势证据](testing/results/2026-12-05-terminal-copy-pointer.md)；逻辑池压力、公开合成选区和内存host sink不算Windows执行或真实剪贴板接受。
+
+2026-12-05 copy-pointer取消后续仍为ASD独立MIT实现：仅原binding/G资源退休，不照搬iTerm2或tmux代码；固定psmux ZIP、MIT归属、依赖锁不变。测试脚本新增执行前Context逻辑额度压力，只用于新隔离副本，非Windows／RSS证据。见ADR-0097 §4.33和[报告](testing/results/2026-12-05-terminal-copy-cancel.md)。

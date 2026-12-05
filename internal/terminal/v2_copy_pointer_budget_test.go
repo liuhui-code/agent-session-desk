@@ -21,6 +21,11 @@ func TestGenericCopyCommandCannotBypassGestureReservation(t *testing.T) {
 // This is the actual local admission code with deliberately controlled receipt
 // state. It does not execute a socket, native Main, PTY or host output.
 func TestCopyReleaseUsesOriginalFrameOriginAndDescriptorAtFullBudget(t *testing.T) {
+	for _, action := range []wirev2.CopyAction{wirev2.CopyPointerUp, wirev2.CopyPointerCancel} {
+		t.Run(string(rune('A'+action)), func(t *testing.T) { copyReleaseUsesOriginalAtFullBudget(t, action) })
+	}
+}
+func copyReleaseUsesOriginalAtFullBudget(t *testing.T, action wirev2.CopyAction) {
 	c := inputPolicyClient()
 	var decoder wirev2.Decoder
 	var err error
@@ -65,7 +70,7 @@ func TestCopyReleaseUsesOriginalFrameOriginAndDescriptorAtFullBudget(t *testing.
 	if pressure == nil || c.budget.Used() != wirev2.MaxJSONBudget {
 		t.Fatal("controlled quota not full")
 	}
-	up, e := c.reserveCopyPointerLocked(context.Background(), wirev2.CopyCommand{Action: wirev2.CopyPointerUp, X: -500, Y: 199})
+	up, e := c.reserveCopyPointerLocked(context.Background(), wirev2.CopyCommand{Action: action})
 	if e != nil {
 		t.Fatal("real release borrowed fresh quota", e)
 	}

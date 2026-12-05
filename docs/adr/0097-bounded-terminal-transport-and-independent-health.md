@@ -592,6 +592,18 @@ Go专用入口在press前取得未来4096B帧、descriptor／signal及64 origin�
 
 [实际证据](../testing/results/2026-12-05-terminal-copy-pointer.md)区分：真实Unix PTY／Main与Go、synthetic UI peer、逻辑双满及Context负控、正常未注册runtime的Windows交叉构建。已复现10,487B事件在正文读前因普通额度满失败，以及1824B控制descriptor仍借普通池失败；没有以提高2MiB／96KiB／32MiB或8MiB上限掩盖。Windows纯闲置freeze仍未复现；wheel、copy policy／cancel收尾、完整资源／公平性、自动画面同步、C行delta与D仍继续，不开放生产base或默认1024。
 
+### 4.33 原手势的有序取消与执行前容量拒绝
+
+[取消后续](../testing/results/2026-12-05-terminal-copy-cancel.md)补齐§4.32的无后继命令取消。未发布的`copy-pointer-v1`合同增加`pointer-cancel`，沿原Input序列、binding与原非零`copy_gesture<request_id`；坐标只能0/0，payload为空。使用真实按下时预付的4096B帧／descriptor／origin和原Main保留，不临时抢普通额度。它是原owner的退休，不是button-up、Escape、清除共享选区或yank，不能代替实际松开。
+
+取消必须在原press已完成Write、明确applied和credit之后接管；Main已安装手势才发布该结果，旧press无法越过同序取消重新安装。UI先seal可替换motion，再将取消排入同一原writer，切Tab继续等待原pending／drain，不能关闭读屏而让后续copy命令等不到checkpoint/ACK。旧UI代次、删除、hard disconnect沿原撤权／close释放；不向新Run补发。对不支持此可选接口的legacy连接保持原行为，不尝试新wire或临时legacy旁路。
+
+native只取出匹配原binding/G的预付owner并释放，不调用鼠标／PTY／clipboard。另一client改变共享copy状态、authority或模式后，取消仍可退休本连接owner，但不得回退／清除对方画面。结果是typed applied＋`yank_event_id=0`，不是`input_written`；仍需新checkpoint，不能把这个结果当新的格权限。关闭与迟到Main沿同一closed仲裁，不能重开binding。正常runtime的1024能力和默认selector保持关闭，历史已发布runtime未提供该未发布能力。
+
+同轮实际满池探针确认：copy键／文本原`Context`申请在副作用前失败仍会经终态入口关闭binding。现在所有非release交互先取得Context，失败为`native-capacity`值拒绝，不执行原键处理；资源释放后同一连接可checkpoint，原shell不重启。执行开始后的capture／native／event失败仍保留原uncertain／终态，不能借此当作安全未发送。
+
+此为B子项，不关闭通用wheel、clipboard-off／external binding策略、A物理资源／公平性、C行delta或D。Windows实机仍单列。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

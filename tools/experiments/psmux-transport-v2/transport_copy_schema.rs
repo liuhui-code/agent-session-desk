@@ -59,6 +59,7 @@ pub fn parse(
             }
             ("pointer-drag", None, None) => Ok(Action::Pointer(1, x as i16, y as i16)),
             ("pointer-up", None, None) => Ok(Action::Pointer(2, x as i16, y as i16)),
+            ("pointer-cancel", None, None) if x == 0 && y == 0 => Ok(Action::Pointer(3, 0, 0)),
             ("drag-begin", Some(ax), Some(ay))
                 if (0..500).contains(&ax) && (0..200).contains(&ay) =>
             {

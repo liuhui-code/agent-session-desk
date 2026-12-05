@@ -33,6 +33,7 @@ def main():
     parser.add_argument("--copy-binding-bypass",action="store_true",help="negative control; requires isolated clipboard spy")
     parser.add_argument("--copy-interaction",action="store_true",help="test-only scoped copy keys/yank capability; requires --capabilities")
     parser.add_argument("--copy-pointer",action="store_true",help="test-only prepaid copy pointer; requires --copy-interaction")
+    parser.add_argument("--copy-context-pressure",action="store_true",help="test-only pool saturation before copy context admission")
     parser.add_argument("--copy-release-pressure",action="store_true",help="test-only full native pool after drag view ACK")
     parser.add_argument("--copy-release-prepay-bypass",action="store_true",help="negative control for original release context")
     parser.add_argument("--mouse", action="store_true", help="test-only program mouse capability; requires --capabilities")
@@ -112,6 +113,17 @@ if line.trim() == crate::transport_capability::QUERY {
         if text.count(marker) != 1:
             raise ValueError("fixed candidate feature seam differs")
         endpoint.write_text(text.replace(marker, "Features(BASE | 16 | 64 | 128 | 256 | 512 | 1024)", 1))
+    if args.copy_context_pressure:
+        path=root/"src/transport_copy_interaction.rs";text=path.read_text()
+        marker="    let context = if "
+        if text.count(marker)!=1:raise ValueError("fixed context admission seam differs")
+        injection="""    // TEST ONLY: owned quota pressure, no native/host effect or new worker.
+    let _asd_pressure=if matches!(action,Action::Key|Action::Text) {
+        let pool=crate::transport_memory::global();
+        Some(pool.take(crate::transport_memory::LIMIT-pool.used.load(std::sync::atomic::Ordering::Acquire)).unwrap())
+    }else{None};
+"""
+        path.write_text(text.replace(marker,injection+marker,1))
     if args.copy_release_pressure:
         main = root / "src/main.rs"
         main.write_text(main.read_text().replace("mod types;", "mod transport_copy_pressure;\nmod types;", 1))
@@ -400,7 +412,7 @@ pub fn retired(action:Option<Action>){
         path.write_text(text.replace(marker,""))
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
-    result = {"fixture_only": True, "copy_pointer":args.copy_pointer, "copy_release_pressure":args.copy_release_pressure, "copy_release_prepay_bypass":args.copy_release_prepay_bypass, "clipboard_spy":args.clipboard_spy,"copy_effect_bypass":args.copy_effect_bypass,"copy_binding_bypass":args.copy_binding_bypass,"copy_interaction":args.copy_interaction, "base_manifest_sha256": sha(manifest),
+    result = {"fixture_only": True, "copy_pointer":args.copy_pointer,"copy_context_pressure":args.copy_context_pressure, "copy_release_pressure":args.copy_release_pressure, "copy_release_prepay_bypass":args.copy_release_prepay_bypass, "clipboard_spy":args.clipboard_spy,"copy_effect_bypass":args.copy_effect_bypass,"copy_binding_bypass":args.copy_binding_bypass,"copy_interaction":args.copy_interaction, "base_manifest_sha256": sha(manifest),
               "source_files": files, "original_authentication_retained": True,
               "mouse_release_refused": args.mouse_release_refused, "mouse_no_report": args.mouse_no_report, "mouse_release_pressure": args.mouse_release_pressure, "mouse_advertised": args.mouse, "capability_advertised": args.capabilities, "product_entry_registered": False,
               "test_entry_registered":True,

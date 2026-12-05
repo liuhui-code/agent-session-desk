@@ -69,9 +69,9 @@ func (m *Model) writeCopyPointer(action string, x, y int) tea.Cmd {
 	g := w.copyPointer.geometry
 	x, y = x-g.x, y-g.y
 	if x < -terminal.MaxWidth || x >= terminal.MaxWidth || y < -terminal.MaxHeight || y >= terminal.MaxHeight {
-		w.copyPointer = nil
+		cancel := m.finishCopyPointer()
 		m.status = "Pointer outside terminal bounds; gesture cancelled"
-		return nil
+		return cancel
 	}
 	input := workspaceInput{kind: "pointer", text: action, x: x, y: y}
 	if action == "begin" {
@@ -82,7 +82,7 @@ func (m *Model) writeCopyPointer(action string, x, y int) tea.Cmd {
 		// Preserve a known hold only when the bounded FIFO reserved its release
 		// slot. Edge scroll events are never coalesced; excess work stays refused.
 		if action != "drag" || !reserved {
-			w.copyPointer = nil
+			return tea.Batch(cmd, m.finishCopyPointer())
 		}
 	}
 	return cmd
@@ -94,8 +94,7 @@ func (m *Model) moveCopyPointer(msg tea.MouseMotionMsg) (tea.Cmd, bool) {
 		return nil, false
 	}
 	if !m.copyPointerCurrent() || msg.Mod != 0 || msg.Button != tea.MouseLeft {
-		w.copyPointer = nil
-		return nil, true
+		return m.finishCopyPointer(), true
 	}
 	op := w.copyPointer
 	if op.direct && !op.begun {
@@ -118,10 +117,29 @@ func (m *Model) releaseCopyPointer(msg tea.MouseReleaseMsg) (tea.Cmd, bool) {
 	}
 	defer func() { w.copyPointer = nil }()
 	if !m.copyPointerCurrent() || msg.Mod != 0 || (msg.Button != tea.MouseLeft && msg.Button != tea.MouseNone) {
-		return nil, true
+		return m.finishCopyPointer(), true
 	}
 	if w.copyPointer.direct && !w.copyPointer.begun {
 		return nil, true
 	}
 	return m.writeCopyPointer("up", msg.X, msg.Y), true
+}
+
+// Seal motion and enqueue only an explicit original-owner cancellation. Legacy
+// pointer connections keep their existing boundary; no fake release is sent.
+func (m *Model) finishCopyPointer() tea.Cmd {
+	w := m.workspace
+	op := w.copyPointer
+	if op == nil {
+		return nil
+	}
+	defer func() { w.copyPointer = nil }()
+	w.sealCopyMotion()
+	if op.generation != w.generation || (op.direct && !op.begun) {
+		return nil
+	}
+	if _, ok := w.conn.(terminal.CopyPointerCancellation); !ok {
+		return nil
+	}
+	return m.workspaceWrite(workspaceInput{kind: "copy-cancel"})
 }

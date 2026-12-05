@@ -78,7 +78,7 @@ impl Inputs {
             return Err(error("mouse-baseline"));
         }
         let copy_releasing = input.copy.is_some_and(|v| matches!(v.action,
-            crate::transport_copy_schema::Action::Pointer(2, _, _)));
+            crate::transport_copy_schema::Action::Pointer(2 | 3, _, _)));
         let releasing = copy_releasing || input
             .mouse
             .is_some_and(|m| m.event.action == crate::transport_input::mouse::Action::Release);

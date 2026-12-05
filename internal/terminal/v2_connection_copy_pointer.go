@@ -43,3 +43,23 @@ func (c *PSMuxV2Connection) BeginCopyDrag(ctx context.Context, ax, ay, x, y int)
 		return c.performCopyInput(ctx, wirev2.CopyCommand{Action: wirev2.CopyDragBegin, DX: int16(ax), DY: int16(ay), X: int16(x), Y: int16(y)})
 	})
 }
+
+// Cancellation stays on the original ordered input gate; it cannot race the
+// original press receipt or authorize a different Run through a stale view.
+func (c *PSMuxV2Connection) CancelCopyPointer(ctx context.Context) error {
+	c.mu.Lock()
+	e := c.checkLocked()
+	c.mu.Unlock()
+	if e != nil {
+		return e
+	}
+	c.core.mu.Lock()
+	active := c.core.copyGesture != nil
+	c.core.mu.Unlock()
+	if !active {
+		return nil
+	}
+	return c.input(ctx, func(ctx context.Context) (InputResult, error) {
+		return c.performCopyInput(ctx, wirev2.CopyCommand{Action: wirev2.CopyPointerCancel})
+	})
+}

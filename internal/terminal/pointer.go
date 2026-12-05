@@ -16,6 +16,11 @@ type PointerConnection interface {
 // on old runtimes or without an observable, identity-checked host output.
 type CopyPointerAvailability interface{ CopyPointerAvailable() bool }
 
+// CopyPointerCancellation retires an original accepted selection gesture.
+// It does not synthesize button release, yank, Escape or terminal input.
+// Legacy connections without negotiated ownership need not implement it.
+type CopyPointerCancellation interface{ CancelCopyPointer(context.Context) error }
+
 // Pointer uses the pinned native semantic protocol, never keyboard input. Signed
 // coordinates retain copy-mode edge crossing, within one maximum screen extent.
 func (c *PSMux) Pointer(ctx context.Context, action string, x, y int) error {

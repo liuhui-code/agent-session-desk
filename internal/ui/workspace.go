@@ -186,8 +186,7 @@ func (m *Model) workspaceSessions() tea.Cmd {
 func (m *Model) workspaceSize() tea.Cmd {
 	w := m.workspace
 	w.footerHovered = false
-	release := m.finishProgramPointer()
-	w.copyPointer = nil
+	release := tea.Batch(m.finishProgramPointer(), m.finishCopyPointer())
 	w.split.hovered = false
 	if w.conn == nil {
 		if !w.busy && w.err == nil {
@@ -275,8 +274,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		return nil, true
 	case tea.PasteMsg:
 		w.footerHovered = false
-		release := m.finishProgramPointer()
-		w.copyPointer = nil
+		release := tea.Batch(m.finishProgramPointer(), m.finishCopyPointer())
 		if !m.attaching && !m.history.open && !m.help && w.focused && len(w.tabs) > 0 && w.transition != workspaceQuit && w.transition != workspaceClose && w.transition != workspaceAttention {
 			return tea.Batch(release, m.workspaceWrite(workspaceInput{kind: "paste", text: msg.Content})), true
 		}
@@ -404,13 +402,14 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if w.copyPointer != nil && w.screen.CopyMode {
 			w.copyPointer.observed = true
 		}
+		var cancelCopy tea.Cmd
 		if w.copyPointer != nil && !m.copyPointerCurrent() {
-			w.copyPointer = nil
+			cancelCopy = m.finishCopyPointer()
 		}
 		if m.launch != nil {
-			return nil, true
+			return cancelCopy, true
 		}
-		return m.readWorkspace(), true
+		return tea.Batch(cancelCopy, m.readWorkspace()), true
 	case workspaceResized:
 		if msg.generation == w.generation && msg.err != nil {
 			m.failWorkspace(msg.err)

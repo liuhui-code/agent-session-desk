@@ -60,13 +60,15 @@ copy-state直接调用原复制引擎，无CLI／绑定求值；原进出复制h
 
 这些动作payload为空，不混入copy_lines／up／forward或键盘文字；非pointer及非copy输入禁止copy_gesture，null／小数／零／未来gesture拒绝。实际尺寸、原View基线及手势当前状态仍须由后端重验；单个语法上合法ID不证明Session／Run／删除代次或原选择权限。
 
+`pointer-cancel`沿同一未发布1024能力，以原G、0/0格和空payload退休本连接预付owner。只能在原press的Write/applied/credit后接管；与真实up共用唯一未来帧，二者不能各发送一次。它不执行鼠标helper、yank、Escape或共享选区清理；peer已改变authority时仍只退休自己的owner。UI纯取消、键／paste／resize／wheel与切Tab先排入同一FIFO，hard删除／断连由close撤权，不给新Run补发。详情见[取消验证](testing/results/2026-12-05-terminal-copy-cancel.md)。
+
 Go先取得4096B未来release帧、descriptor／signal与未来origin，再允许真实松开填入一次原gesture和signed格；原普通额度满仍不抢新帧／origin。真实最后drag与原FIFO保持，up沿原native语义读取已显示的drag endpoint，不人为补一个motion。未收到真实松开、撤销或删除时不得合成pointer-up。native Main先保留未来yank、临时提取与protected Main，up再次核对手势自己的authority；见[候选实际记录](testing/results/2026-12-05-terminal-copy-pointer.md)。
 
 ## 未来事件额度（已接原Main候选）
 
 后端Source可先为原binding取得一个不可clone的未来yank owner，含文本与编码frame的原池租约；真实up才用后继request ID发布。opaque队列凭据与整数gesture分别核对，其他队列相同ID不能使用。预留占原64项／256KiB，action仍最多96KiB；未发生不发事件、不花source／delivery序号。取消只退休该owner，不生成up、yank或重入State。
 
-writer取得一次预付frame owner后按原规范编码／分片，不能先归还额度再重新申请。普通program事件和无预留键盘yank不使用未来槽。真实press已在原Main生成owner；原临时提取／Context和Main准入均先付费，取消或空click不发事件。新的press／有序非pointer操作和关闭退休旧owner；没有后续操作的纯UI取消仍须补显式cancel，不能当完整生命周期验收。
+writer取得一次预付frame owner后按原规范编码／分片，不能先归还额度再重新申请。普通program事件和无预留键盘yank不使用未来槽。真实press已在原Main生成owner；原临时提取／Context和Main准入均先付费，取消或空click不发事件。新的press／有序非pointer操作、显式pointer-cancel和关闭退休旧owner；纯UI取消已通过原FIFO接入，完整B验收仍待其余交互／资源／公平性。
 
 Go在订阅前从原8MiB预付1MiB接收窗口，覆盖64／256KiB队列与一项最大准入候选，raw／typed在同一窗口处理；Core另从原额内预付16KiB给四类control进展。只分配小metadata，正文按声明创建；不是提高总额或实际空闲RSS。父额度一直覆盖原reader和存活子owner，不能早退。见ADR-0097 §4.32及其双满／负控证据。
 

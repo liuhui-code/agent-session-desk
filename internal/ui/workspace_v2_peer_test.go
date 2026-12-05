@@ -22,6 +22,8 @@ import (
 
 type uiV2Input struct{ run, operation, text string }
 type uiV2Service struct {
+	inputGate           <-chan struct{}
+	inputStarted        chan<- struct{}
 	copy                bool
 	copyPointer         bool
 	subscribeOnly, yank bool
@@ -135,6 +137,16 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 			return e
 		}
 		if m.Kind == wirev2.Input {
+			s.mu.Lock()
+			gate, started := s.inputGate, s.inputStarted
+			s.mu.Unlock()
+			if gate != nil && run == "first-run" && q.CopyAction == "pointer-down" {
+				select {
+				case started <- struct{}{}:
+				default:
+				}
+				<-gate
+			}
 			text, e := base64.StdEncoding.DecodeString(q.Payload)
 			if e != nil {
 				return e
