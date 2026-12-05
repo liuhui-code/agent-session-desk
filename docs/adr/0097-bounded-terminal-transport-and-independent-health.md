@@ -616,6 +616,12 @@ A2兼容实现细化：共享画面／行cache／去重签名与回复使用共�
 
 阶段B新增同一连接的饱和验收：60个普通owner的结果暂不消费，同时完成view ACK、事件接管／消费及单个health往返；断言无第65项owner、总字节不越界、无请求倒序、无双发。分别注入早到回执但原Write未返回、消费乱序、事件突发、慢host与快慢双client；确认额度不提前归还、末项可达、慢者不拖住原pane与其他client。即使这些合成用例通过，也不替代Windows实体操作及第9节全部门禁。
 
+### 6.2 真实端点的90个结果owner饱和验证
+
+[后续回归](../testing/results/2026-12-05-terminal-native-saturation.md)使用固定真实psmux及Go dispatcher，在同一认证连接保留59个已完成ping、30个已完成input与1个完整checkpoint的调用方结果，不提前消费。60个普通control与30个普通input同时占用时，实际应用完整view后ACK、程序OSC52接管／显式拒绝消费、真实10s空闲后的自动health及同pane第二client仍前进；再消费原结果并检验原shell及最后owner释放。测试保留结果的接口只存在`*_test.go`，不添加生产入口。
+
+该回归使用正常120×32和公开合成内容，5个独立夹具race通过；故意移除各保留槽的overlay负控分别失败。它证明这个实际组合，不是所有owner同时执行／全部慢writer、慢host、持续输出、500×200或1000输入×5性能／30分钟资源验收。更不替代Windows实体与第9节全部门禁；生产能力继续关闭。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类
