@@ -4,59 +4,13 @@ use crate::transport_endpoint_rpc::Client;
 use crate::transport_endpoint_state::Shared;
 use crate::types::{AppState, Mode};
 use crate::wire_record::Error;
-use crossterm::event::{KeyCode, KeyModifiers};
 use std::sync::Arc;
 fn bad(reason: &'static str) -> Error {
     Error::new("copy", reason, 0, 0)
 }
 
-// Finite, synchronous configured copy bindings only. No command evaluation,
-// target override, pipe, queue or quotation grammar is accepted on this path.
-fn command(text: &str) -> Option<(&str, usize)> {
-    if text.len() > 8192 {
-        return None;
-    }
-    let mut parts = text.split_whitespace();
-    if !matches!(parts.next()?, "send" | "send-keys") {
-        return None;
-    }
-    let (mut x, mut count) = (false, 1);
-    while let Some(part) = parts.next() {
-        match part {
-            "-X" if !x => x = true,
-            "-N" if count == 1 => {
-                count = parts.next()?.parse().ok()?;
-            }
-            name if x
-                && parts.next().is_none()
-                && crate::transport_copy_effect::allowed_binding(name, count) =>
-            {
-                return Some((name, count))
-            }
-            _ => return None,
-        }
-    }
-    None
-}
-fn action_ok(a: &crate::types::Action) -> bool {
-    matches!(a,crate::types::Action::Command(text) if command(text).is_some())
-}
-fn bindings_ok(app: &AppState, action: Action, text: &str) -> bool {
-    if !matches!(app.mode, Mode::CopyMode) {
-        return true;
-    }
-    if matches!(action, Action::Text) {
-        text.chars().all(|c| {
-            crate::input::copy_mode_binding_ref(app, (KeyCode::Char(c), KeyModifiers::NONE))
-                .is_none_or(action_ok)
-        })
-    } else if matches!(action, Action::Key) {
-        crate::config::parse_key_string(text)
-            .is_none_or(|key| crate::input::copy_mode_binding_ref(app, key).is_none_or(action_ok))
-    } else {
-        true
-    }
-}
+#[path = "transport_copy_policy.rs"]
+mod policy;
 pub fn binding(app: &mut AppState, action: &crate::types::Action) -> Option<bool> {
     if !crate::transport_copy_effect::active() {
         return None;
@@ -65,7 +19,7 @@ pub fn binding(app: &mut AppState, action: &crate::types::Action) -> Option<bool
         let crate::types::Action::Command(text) = action else {
             return Err(bad("binding-refused"));
         };
-        let (name, count) = command(text).ok_or_else(|| bad("binding-refused"))?;
+        let (name, count) = policy::command(text).ok_or_else(|| bad("binding-refused"))?;
         crate::transport_copy_effect::count(count).map_err(|_| bad("interaction-work-limit"))?;
         crate::server::run_send_keys_x(app, name, count).map_err(|_| bad("binding-failed"))
     })();
@@ -85,13 +39,10 @@ pub fn apply(
     release: Option<Box<crate::transport_copy_gesture::Reservation>>,
 ) -> Result<Result<u64, &'static str>, Error> {
     let scope = client.check_input(app)?;
-    if client.features.0 & 512 == 0
-        || !app.copy_command.is_empty()
-        || !bindings_ok(app, action, text)
-    {
+    if client.features.0 & 512 == 0 {
         return Ok(Err("mode-refused"));
     }
-    let host=app.set_clipboard!="off";
+    let host = app.set_clipboard != "off";
     if host && !shared.transition(|s| Ok(s.events_enabled))? {
         return Ok(Err("mode-refused"));
     }
@@ -137,24 +88,51 @@ pub fn apply(
             Ok(value) => Some(value),
             Err(_) => return Ok(Err("native-capacity")),
         }
-    } else { None };
+    } else {
+        None
+    };
+    // Context (or the original release reservation) prepays small binding/key
+    // parsing temporaries. Reject the complete packet before native effects.
+    let Some(plan) = policy::preflight(app, action, text) else {
+        return Ok(Err("mode-refused"));
+    };
     let owner = if starting {
-        shared.transition(|s| { s.copy_gesture.cancel(); Ok(()) })?;
-        match crate::transport_copy_gesture::Reservation::reserve(&source, shared, scope, gesture, stamp, host) {
+        shared.transition(|s| {
+            s.copy_gesture.cancel();
+            Ok(())
+        })?;
+        match crate::transport_copy_gesture::Reservation::reserve(
+            &source, shared, scope, gesture, stamp, host,
+        ) {
             Ok(value) => Some(value),
             Err(_) => {
                 shared.transition(|_| Ok(()))?;
                 return Ok(Err("native-capacity"));
             }
         }
-    } else { None };
+    } else {
+        None
+    };
     if matches!(action, Action::Pointer(1, ..))
-        && !shared.transition(|s| Ok(s.copy_gesture.current(scope, gesture, stamp)))? {
+        && !shared.transition(|s| Ok(s.copy_gesture.current(scope, gesture, stamp)))?
+    {
         return Ok(Err("mode-stale"));
     }
-    if releasing && !release.as_ref().is_some_and(|v| v.matches(scope, gesture, stamp)) {
+    if releasing
+        && !release
+            .as_ref()
+            .is_some_and(|v| v.matches(scope, gesture, stamp))
+    {
         return Ok(Err("mode-stale"));
     }
+    let _binding_memory = if plan.binding_bytes() == 0 {
+        None
+    } else {
+        match crate::transport_memory::global().take(plan.binding_bytes()) {
+            Some(memory) => Some(memory),
+            None => return Ok(Err("native-capacity")),
+        }
+    };
     let work = || {
         crate::transport_copy_effect::host_policy(host);
         match action {
@@ -182,7 +160,13 @@ pub fn apply(
         }
     };
     let event = if let Some(release) = release {
-        crate::transport_copy_effect::run_reserved(source, shared, request, release.into_prepaid(), work)
+        crate::transport_copy_effect::run_reserved(
+            source,
+            shared,
+            request,
+            release.into_prepaid(),
+            work,
+        )
     } else if let Some(memory) = context {
         crate::transport_copy_effect::run_prepaid_context(source, shared, request, memory, work)
     } else {
@@ -190,10 +174,17 @@ pub fn apply(
     }?;
     client.check_input(app)?;
     if action.pointer() && !releasing {
-        let stamp = app.asd_copy_authority.stamp().ok_or_else(|| bad("authority-exhausted"))?;
+        let stamp = app
+            .asd_copy_authority
+            .stamp()
+            .ok_or_else(|| bad("authority-exhausted"))?;
         shared.transition(|s| {
-            if let Some(owner) = owner { s.copy_gesture.install(owner, stamp); Ok(()) }
-            else { s.copy_gesture.update(scope, gesture, stamp) }
+            if let Some(owner) = owner {
+                s.copy_gesture.install(owner, stamp);
+                Ok(())
+            } else {
+                s.copy_gesture.update(scope, gesture, stamp)
+            }
         })?;
     }
     Ok(Ok(event))

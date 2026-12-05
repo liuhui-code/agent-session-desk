@@ -306,11 +306,13 @@
          assert!(rejected.len() < 128);
 --- a/src/config.rs
 +++ b/src/config.rs
-@@ -1826,7 +1826,7 @@
+@@ -1825,8 +1825,8 @@
+         }
          "window-size" => { app.window_size = value.to_string(); }
          "allow-passthrough" => { app.allow_passthrough = value.to_string(); }
-         "copy-command" => { app.copy_command = value.to_string(); }
+-        "copy-command" => { app.copy_command = value.to_string(); }
 -        "set-clipboard" => { app.set_clipboard = value.to_string(); }
++        "copy-command" => { if app.copy_command != value { app.asd_copy_authority.changed(); } app.copy_command = value.to_string(); }
 +        "set-clipboard" => { app.set_clipboard = value.to_string(); crate::event_rpc::policy(app); }
          "env-shim" => {
              app.env_shim = matches!(value, "on" | "true" | "1" | "yes");
@@ -4113,11 +4115,13 @@
          // ── Status-interval timer: fire hooks periodically ──
 --- a/src/server/options.rs
 +++ b/src/server/options.rs
-@@ -1028,7 +1028,7 @@
+@@ -1027,8 +1027,8 @@
+         }
          "window-size" => { app.window_size = value.to_string(); }
          "allow-passthrough" => { app.allow_passthrough = value.to_string(); }
-         "copy-command" => { app.copy_command = value.to_string(); }
+-        "copy-command" => { app.copy_command = value.to_string(); }
 -        "set-clipboard" => { app.set_clipboard = value.to_string(); }
++        "copy-command" => { if app.copy_command != value { app.asd_copy_authority.changed(); } app.copy_command = value.to_string(); }
 +        "set-clipboard" => { app.set_clipboard = value.to_string(); crate::event_rpc::policy(app); }
          "command-alias" => {
              // Format: "alias=expansion" e.g. "splitp=split-window"

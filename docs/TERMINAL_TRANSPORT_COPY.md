@@ -78,6 +78,8 @@ v2当前copy状态／键盘命令还复核原Main的内部authority stamp。另�
 
 authority是活动AppState的保守上下文代次，不随CopyModeState停放／恢复。当前pointer owner另存自己的stamp；新view不能把被peer修改过的旧gesture重新授权，真实后端已覆盖同坐标ABA。见[authority记录](testing/results/2026-12-05-terminal-copy-authority.md)与[手势接入](testing/results/2026-12-05-terminal-copy-pointer.md)。
 
+配置绑定与非空copy-command按实际效果准入，含Shift token分类、Command clone预付、inline hook拒绝及策略ABA；边界与兼容矩阵见[复制配置合同](TERMINAL_TRANSPORT_COPY_POLICY.md)。
+
 ## Clipboard关闭与策略代次
 
 正常候选在off下保留原copy导航／prompt／鼠标及本地paste buffer，宿主yank结果为0，legacy系统调用和外部出口继续被scope抑制。完整负订阅观察与“没有host consumer”不同；后者仍明确拒绝。off手势不占native future-event槽，但仍先付原release/Main/提取资源，不能在up临时授予host。策略变更使旧copy stamp失效，包括off/on ABA；新view不能恢复旧press。见[实际验证](testing/results/2026-12-05-terminal-copy-policy.md)。

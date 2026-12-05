@@ -876,3 +876,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 ADR-0097 §4.35（FL-007／FL-015／FL-018）：clipboard-off的本地复制导航／搜索／手势与host投递分开，负订阅不等于无host权限检查；策略变化撤销旧copy stamp，防off/on ABA。原生替身验证无宿主yank／系统调用、原Run撤权及owner退休，见[报告](testing/results/2026-12-05-terminal-copy-policy.md)。其余绑定、外部命令、A/B资源公平性与自动同步、C/D仍未完成；默认v2及正常1024/2048保持关闭。
 
 2026-12-05 ADR-0097 §4.36（FL-007／FL-015／FL-018）：显式候选接通[checkpoint自动同步](TERMINAL_TRANSPORT_SYNC.md)，transport接管ACK与UI呈现授权分离；原Main有界通知覆盖可见parser与metadata，不扫描冻结历史、不因慢UI构建中间画面。191×69真实Unix PTY、状态到期、快慢peer、原Run与重复关闭证据见[报告](testing/results/2026-12-05-terminal-automatic-checkpoints.md)。不是行delta或Windows现场修复；完整A/B、C/D及生产默认门禁保持，不提高catalog执行或发布状态。
+
+2026-12-05 ADR-0097 §4.37（FL-007／FL-015／FL-018）：候选按[复制动作效果](TERMINAL_TRANSPORT_COPY_POLICY.md)收窄非空copy-command的整体拒绝，保留本地导航／搜索，外部yank与隐藏hook仍先拒绝；补原池Command clone准入、copy-command ABA撤权和S-复制token真实路由。真实引擎RED/GREEN与来源见[报告](testing/results/2026-12-05-terminal-copy-effect-admission.md)。复杂绑定／其他hook、完整A/B资源公平性、C行delta和D Windows门禁继续开放；正常runtime／默认v2仍关闭，不提高339目录执行或发布状态。

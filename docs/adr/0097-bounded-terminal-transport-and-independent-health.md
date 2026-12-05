@@ -640,6 +640,18 @@ Go原reader校验协商与身份，将通知合并为一个预付信号；原Con
 
 这是一份在途完整checkpoint与一个待构建描述的自动同步，不是行delta；[集中合同／兼容矩阵](../TERMINAL_TRANSPORT_SYNC.md)与[本地证据](../testing/results/2026-12-05-terminal-automatic-checkpoints.md)分别列明接通和门禁。正常源／私有注册候选使用独立Cargo target并检查入口，拒绝将共享target的缓存产物作为正常runtime。资源／公平性与Windows验收仍分列，默认生产入口保持关闭。
 
+### 4.37 配置复制动作按效果准入（实施中）
+
+§4.25对非空`copy-command`的整体拒绝进一步收窄：明确不会产生yank的本地导航、选择和search／goto输入可以继续；实际可能触发外部复制动作的键／绑定在执行前明确拒绝。不静默忽略用户配置，不新增外部命令执行器，不用后端系统clipboard绕过可靠host合同。未知命令／目标覆盖／pipe／异步绑定继续拒绝。
+
+复制key的token归一化由原执行路径与准入共用，避免把一个modifier token误当普通字符序列；实际动作仍交给原native模式与绑定。实际RED证明`S-y`会误按普通字符并yank，现将Shift前缀交回原named-key路径；这一错误路由也在legacy复制路径同步纠正，旧IPC线格式及普通shell路径不变。text预检按照当前prompt、绑定优先级、pending字符和打开prompt／退出copy的原语义处理，不把搜索中的`y`当复制。已知准入失败拒绝整项时不得先移动选区、改buffer或产生事件；wire已接管的拒绝仍花原基线并按既有合同重取checkpoint。原生执行后才发生的工作限额／提取／I/O失败仍按原不确定与终止合同处理，不承诺回滚或补发。
+
+配置绑定的原生Command clone在执行前从原32MiB池预留8KiB文本上限＋Action descriptor，至同步调用结束才归还；原Context另付小型解析临时量，不以逻辑池满时仍能malloc当作允许。绑定内会同步执行`pane-set-clipboard`／`pane-mode-changed`字符串的命令，在相应hook存在时明确拒绝，包括显式空hook，不隐式执行未经预算的callback链。其他原生hook／完整配置资源仍另验，不宣称所有用户代码已有界。
+
+`copy-command`实际值变化在config与CLI两处递增copy authority，空→非空→空不恢复旧手势；同值保存不无故撤权。新checkpoint只恢复当前视图，不能重新授权原press。原Session／Run／删除、release预付与不重放约定不变。
+
+这不是任意自定义命令或所有hook已获支持；复杂／外部复制仍有明确边界，完整资源／公平性及C/D门禁不因该局部收窄通过。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

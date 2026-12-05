@@ -99,3 +99,5 @@ B Go后续：[独立收发／监督](2026-12-04-terminal-client-dispatcher.md)�
 2026-12-04继续阶段B：[UI native排空回执屏障](2026-12-04-ui-native-input-drain.md)复用原writer／队列／pending／generation，接管新输入与排空已有buffer分开。排空失败固定安全文本且优先终止，旧删除回执拒绝；完整Connection／typed Screen、native有序命令、A2／host／delta与D继续，正常入口关闭。
 
 2026-12-05继续阶段B：[Connection／程序鼠标](2026-12-05-terminal-connection-and-mouse.md)和[可靠宿主输出](2026-12-05-terminal-reliable-host-output.md)已接显式入口、UI本地代次、packed Screen和单次host请求／物理Write fence；详细原生／替身／完整Go检查分别记录。copy键／prompt、origin yank、整体资源公平性、自动同步、C和D仍未完成，生产启用保持关闭；当前仍有不依赖Windows的实施工作。
+
+2026-12-05后续状态：显式候选已继续接通[copy交互](2026-12-05-terminal-copy-interaction.md)、[pointer／origin yank](2026-12-05-terminal-copy-pointer.md)、[取消](2026-12-05-terminal-copy-cancel.md)、[语义wheel](2026-12-05-terminal-semantic-wheel.md)、[clipboard-off策略](2026-12-05-terminal-copy-policy.md)和[自动checkpoint](2026-12-05-terminal-automatic-checkpoints.md)；本轮再补[配置复制动作效果准入](2026-12-05-terminal-copy-effect-admission.md)，保留有限绑定／策略撤权／预算边界。以上替代前段相应“未接通”的当前状态，不改旧测试的历史范围。完整A/B资源与公平性、C真实行delta／resync、D Windows／portable及生产默认门禁仍未完成。

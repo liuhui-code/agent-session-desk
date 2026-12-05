@@ -95,6 +95,50 @@ impl Input {
         })
     }
 }
+// Shared classification only: native mode/key tables still perform the action.
+// The bool means the original named-key path lowercases this token.
+pub fn copy_key_token(key: &str) -> (Option<&str>, bool) {
+    const NAMED: &[(&str, &str)] = &[
+        ("ENTER", "enter"),
+        ("TAB", "tab"),
+        ("BTAB", "btab"),
+        ("BACKTAB", "btab"),
+        ("ESCAPE", "esc"),
+        ("ESC", "esc"),
+        ("SPACE", "space"),
+        ("BSPACE", "backspace"),
+        ("BACKSPACE", "backspace"),
+        ("UP", "up"),
+        ("DOWN", "down"),
+        ("RIGHT", "right"),
+        ("LEFT", "left"),
+        ("HOME", "home"),
+        ("END", "end"),
+        ("PAGEUP", "pageup"),
+        ("PPAGE", "pageup"),
+        ("PAGEDOWN", "pagedown"),
+        ("NPAGE", "pagedown"),
+        ("DELETE", "delete"),
+        ("DC", "delete"),
+        ("INSERT", "insert"),
+        ("IC", "insert"),
+    ];
+    if let Some((_, name)) = NAMED.iter().find(|(old, _)| key.eq_ignore_ascii_case(old)) {
+        return (Some(name), false);
+    }
+    let bytes = key.as_bytes();
+    let modified = bytes.len() > 2
+        && bytes[1] == b'-'
+        && matches!(bytes[0], b'C' | b'c' | b'M' | b'm' | b'S' | b's');
+    let function = bytes.len() >= 2
+        && matches!(bytes[0], b'F' | b'f')
+        && bytes[1..].iter().all(u8::is_ascii_digit);
+    if modified || function {
+        (Some(key), true)
+    } else {
+        (None, false)
+    }
+}
 fn send_keys(mut app: &mut AppState, keys: Vec<String>, literal: bool) -> io::Result<()> {
     let in_copy = app.mode.in_copy();
     if in_copy {
@@ -109,38 +153,11 @@ fn send_keys(mut app: &mut AppState, keys: Vec<String>, literal: bool) -> io::Re
             // inside quoted arguments.
             let parts: Vec<&str> = keys.iter().map(|s| s.as_str()).collect();
             for key in parts.iter() {
-                let key_upper = key.to_uppercase();
-                let normalized = match key_upper.as_str() {
-                    "ENTER" => "enter",
-                    "TAB" => "tab",
-                    "BTAB" | "BACKTAB" => "btab",
-                    "ESCAPE" | "ESC" => "esc",
-                    "SPACE" => "space",
-                    "BSPACE" | "BACKSPACE" => "backspace",
-                    "UP" => "up",
-                    "DOWN" => "down",
-                    "RIGHT" => "right",
-                    "LEFT" => "left",
-                    "HOME" => "home",
-                    "END" => "end",
-                    "PAGEUP" | "PPAGE" => "pageup",
-                    "PAGEDOWN" | "NPAGE" => "pagedown",
-                    "DELETE" | "DC" => "delete",
-                    "INSERT" | "IC" => "insert",
-                    _ => "",
-                };
-                if !normalized.is_empty() {
-                    send_key_to_active(&mut app, normalized)?;
-                } else if key_upper.starts_with("C-")
-                    || key_upper.starts_with("M-")
-                    || (key_upper.starts_with("F")
-                        && key_upper.len() >= 2
-                        && key_upper[1..].chars().all(|c| c.is_ascii_digit()))
-                {
-                    send_key_to_active(&mut app, &key.to_lowercase())?;
-                } else {
-                    // Plain text char — route through send_text_to_active (handles copy mode chars)
-                    send_text_to_active(&mut app, key)?;
+                let (name, lower) = copy_key_token(key);
+                match name {
+                    Some(name) if lower => send_key_to_active(&mut app, &name.to_lowercase())?,
+                    Some(name) => send_key_to_active(&mut app, name)?,
+                    None => send_text_to_active(&mut app, key)?,
                 }
             }
         }
@@ -314,7 +331,7 @@ fn send_keys(mut app: &mut AppState, keys: Vec<String>, literal: bool) -> io::Re
                                 // console-wide CTRL_C_EVENT that aborts a
                                 // booting WSL launch (#579).
                                 if ctrl == 0x03 {
-                                    let mut queued=false;
+                                    let mut queued = false;
                                     if let Some(win) = app.windows.get_mut(app.active_idx) {
                                         // The console signal bypasses the pane
                                         // writer, so it needs the input-off gate
@@ -330,14 +347,19 @@ fn send_keys(mut app: &mut AppState, keys: Vec<String>, literal: bool) -> io::Re
                                                     );
                                             }
                                             if let Some(pid) = p.child_pid {
-                                                queued=crate::native_interrupt::dispatch(&mut *p.writer,pid);
+                                                queued = crate::native_interrupt::dispatch(
+                                                    &mut *p.writer,
+                                                    pid,
+                                                );
                                                 if !queued {
                                                     crate::platform::mouse_inject::send_ctrl_c_event(pid,false);
                                                 }
                                             }
                                         }
                                     }
-                                    if !queued {send_text_to_active(&mut app, &String::from(ctrl as char))?;}
+                                    if !queued {
+                                        send_text_to_active(&mut app, &String::from(ctrl as char))?;
+                                    }
                                 } else {
                                     let vk = crate::platform::mouse_inject::char_to_vk(c);
                                     let scan = crate::platform::mouse_inject::vk_to_scan(vk);
