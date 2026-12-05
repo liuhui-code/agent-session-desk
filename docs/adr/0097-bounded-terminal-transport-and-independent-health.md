@@ -539,6 +539,14 @@ control进展不重新竞争普通view预算：固定8KiB scratch及一项metada
 
 真实net.Pipe原Write暂停、早到pong、关闭、调用者结果及最终预算归零，与父版本作RED／GREEN；详细证据见[Core描述符记录](../testing/results/2026-12-05-terminal-core-descriptor-budget.md)。这是A2的又一局部，不把常驻结构报价当全体堆／RSS或完整公平性通过；其余队列／临时对象与第9节预算继续补齐。
 
+### 4.28 操作owner、控制替换与固定队列容量预付
+
+基线`0b3a5e0`只补常驻Core；新回归确认控制请求未计operation／done／payload，普通input也只计编码。所有控制owner先预付descriptor、一个保守256B信号容量及两份≤512B控制buffer，再编码／分配／入队；双份用于同一未开始累计回执替换时旧新暂存，已开始记录仍不可改。普通input／鼠标移动另付descriptor和done，正文继续原OutgoingInput租约；失败不花request／input序号，不留下探测／view状态。
+
+真实鼠标release沿按下时取得的descriptor／信号及未来完整帧额度，不在总预算已满时再申请，且不编造松开。普通owner一直等完成、消费者接管、FIFO出队及原Write退出才释放；仅取消排队、早到结果、端点关闭均不提前退休。Core另在启动前报价固定outgoing backing、八个channel／监督timer和最多64个event完成信号；这是保守容量预算，不是Go运行时ABI或堆／栈／OS实测承诺。
+
+[操作预算实录](../testing/results/2026-12-05-terminal-operation-budget.md)保留4项RED、原writer／满额真实release与父路径回归。监督独立、保留progress槽、请求FIFO和生产默认关闭均保持。native临时对象、goroutine栈、物理资源与整组饱和公平性仍按第9节独立验收，不能把账面容量当工作集通过。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

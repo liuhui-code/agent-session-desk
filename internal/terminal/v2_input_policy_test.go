@@ -83,7 +83,14 @@ func TestV2InputOwnersDoNotBorrowControlProgressOrReleaseSlots(t *testing.T) {
 		op.consumed = true
 		c.cancelQueuedLocked(op, context.Canceled)
 	}
+	// The four control owners now have their own descriptor/payload leases.
+	for _, op := range c.ops[v2OrdinaryOwners:v2OwnerSlots] {
+		if op != nil {
+			op.consumed, op.dequeued = true, true
+			c.cancelQueuedLocked(op, context.Canceled)
+		}
+	}
 	if c.budget.Used() != 0 {
-		t.Fatal("input leases leaked after model cancellation")
+		t.Fatal("input or control leases leaked after model cancellation")
 	}
 }

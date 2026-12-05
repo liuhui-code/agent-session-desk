@@ -15,6 +15,10 @@ const v2BufferedReaderBytes = 4096
 func newPSMuxV2Core(conn net.Conn, opts PSMuxOptions) (*PSMuxV2View, error) {
 	budget := new(wirev2.ViewBudget)
 	cost := uint64(unsafe.Sizeof(PSMuxV2View{})+unsafe.Sizeof(bufio.Reader{})+unsafe.Sizeof(wirev2.Binding{})) + v2BufferedReaderBytes + uint64(len(opts.Key)+len(opts.Session))
+	// Fixed outbox backing array, eight signals and the original supervisor
+	// timer are funded before startDispatcher allocates them. Goroutine/OS
+	// costs still require the separate physical resource gate.
+	cost += uint64((v2OwnerSlots+v2InputOwners)*int(unsafe.Sizeof((*v2Operation)(nil)))) + (9+wirev2.MaxPendingEvents)*v2SignalCapacity
 	memory := budget.Reserve(cost)
 	if memory == nil {
 		return nil, wirev2.NewFailure("session", "budget-limit", uint32(cost), 0, nil)

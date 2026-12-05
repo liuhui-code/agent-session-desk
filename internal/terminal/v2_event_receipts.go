@@ -29,6 +29,9 @@ func (c *PSMuxV2View) scheduleEventReceiptsLocked() error {
 				if e != nil {
 					return e
 				}
+				if cap(data) > v2ControlCapacity {
+					return wirev2.NewFailure("event-control", "capacity", 0, 0, nil)
+				}
 				op.payload = data
 				op.seq = r.want
 				op.evidence = r.demand

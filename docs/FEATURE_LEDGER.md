@@ -856,3 +856,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 FL-007/015/018：ADR-0097 [Go接收装配预算](testing/results/2026-12-05-terminal-receive-budget.md)在header后／body前付费，保留唯一数组转交typed view，固定control进展容量及真实reader退休；同一合法500×200编码probe量化分配，不提升为TUI／RSS／Windows验收。wire／102份Rust模块未变，复用f904942冻结角色并分列当前Go执行；完整A2、copy指针／B公平性、自动同步／C／D及默认启用仍开放。
 
 2026-12-05 FL-007/015/018：ADR-0097 [Core描述符预付](testing/results/2026-12-05-terminal-core-descriptor-budget.md)补常驻结构／binding／reader报价，在原worker和未消费操作全部退休后归还；父版本对照与原Write停滞回归分别保留。仍不等于全部operation／outbox／native／OS资源或A2／B公平性／C／D通过，默认v2保持关闭。
+
+2026-12-05 FL-007/015/018：ADR-0097 [操作owner预算](testing/results/2026-12-05-terminal-operation-budget.md)补控制／输入descriptor、完成信号和有界控制替换，以及固定queue／event信号容量；真实release继续按下时预付，早到结果／排队取消不提前归还。默认v2仍关闭，物理资源、完整公平性／C／D和Windows实机仍单列。

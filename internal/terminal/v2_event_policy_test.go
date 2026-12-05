@@ -13,7 +13,7 @@ import (
 )
 
 func TestV2SaturatedOrdinaryOwnersLeaveFourProgressClasses(t *testing.T) {
-	c := &PSMuxV2View{scope: wirev2.ViewScope{Binding: [16]byte{1}}, epoch: 1, seq: 1, requestID: 60, outgoing: make(chan *v2Operation, 64), lastControl: time.Now().Add(-11 * time.Second)}
+	c := &PSMuxV2View{scope: wirev2.ViewScope{Binding: [16]byte{1}}, budget: new(wirev2.ViewBudget), epoch: 1, seq: 1, requestID: 60, outgoing: make(chan *v2Operation, 64), lastControl: time.Now().Add(-11 * time.Second)}
 	// Completed ordinary results still owned by their callers cannot be dropped.
 	// This exercises control-owner admission, not complete native saturation;
 	// Input owners are an independent cohort and must remain unused here.
@@ -56,7 +56,7 @@ func TestV2SaturatedOrdinaryOwnersLeaveFourProgressClasses(t *testing.T) {
 }
 
 func TestV2EventReceiptCoalescesOnlyUnstartedCumulativeWork(t *testing.T) {
-	c := &PSMuxV2View{scope: wirev2.ViewScope{Binding: [16]byte{1}}, outgoing: make(chan *v2Operation, 64)}
+	c := &PSMuxV2View{scope: wirev2.ViewScope{Binding: [16]byte{1}}, budget: new(wirev2.ViewBudget), outgoing: make(chan *v2Operation, 64)}
 	c.events.received = 1
 	c.events.receiveDemand = 1
 	if e := c.scheduleEventReceiptsLocked(); e != nil {
@@ -64,6 +64,7 @@ func TestV2EventReceiptCoalescesOnlyUnstartedCumulativeWork(t *testing.T) {
 	}
 	op := c.ops[v2EventReceivedSlot]
 	id := op.id
+	paid := c.budget.Used()
 	c.events.received = 64
 	c.events.receiveDemand = 64
 	if e := c.scheduleEventReceiptsLocked(); e != nil {
@@ -71,6 +72,9 @@ func TestV2EventReceiptCoalescesOnlyUnstartedCumulativeWork(t *testing.T) {
 	}
 	if c.ops[v2EventReceivedSlot] != op || op.id != id || op.seq != 64 || op.evidence != 64 || len(c.outgoing) != 1 || !bytes.Contains(op.payload, []byte(`"delivery_seq":64`)) {
 		t.Fatal("cumulative receipt was queued separately or lost prefix")
+	}
+	if c.budget.Used() != paid {
+		t.Fatal("coalescing grew reserved control capacity")
 	}
 	op.started = true
 	before := append([]byte(nil), op.payload...)

@@ -29,6 +29,7 @@ const (
 )
 
 type v2Operation struct {
+	memory      *wirev2.ViewLease
 	mouseMemory *wirev2.ViewLease
 	mouseAction wirev2.MouseAction
 	gesture     uint64
@@ -123,6 +124,9 @@ func (c *PSMuxV2View) releaseLocked(op *v2Operation) {
 		if op.kind == v2Input {
 			c.releaseInputLocked(op)
 		}
+		op.memory.Release()
+		op.memory = nil
+		op.payload = nil
 		c.ops[op.slot] = nil
 		c.releaseCoreMemoryLocked()
 	}
@@ -268,8 +272,17 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	if automatic {
 		nonce = id
 	}
+	memory, e := c.operationMemory(true)
+	if e != nil {
+		return nil, e
+	}
+	transferred := false
+	defer func() {
+		if !transferred {
+			memory.Release()
+		}
+	}()
 	var payload []byte
-	var e error
 	switch kind {
 	case v2Ack:
 		payload, e = wirev2.EncodeViewAcknowledgement(id, c.scope.Binding, epoch, seq)
@@ -285,10 +298,10 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	if e != nil {
 		return nil, e
 	}
-	if len(payload) > 512 {
+	if cap(payload) > v2ControlCapacity {
 		return nil, wirev2.NewFailure("control", "capacity", 0, 0, nil)
 	}
-	op := &v2Operation{kind: kind, id: id, nonce: nonce, epoch: epoch, seq: seq, slot: slot, ctx: ctx, payload: payload, done: make(chan struct{}), deadline: time.Now().Add(3 * time.Second), phase: "queue"}
+	op := &v2Operation{memory: memory, kind: kind, id: id, nonce: nonce, epoch: epoch, seq: seq, slot: slot, ctx: ctx, payload: payload, done: make(chan struct{}), deadline: time.Now().Add(3 * time.Second), phase: "queue"}
 	op.automatic = automatic
 	op.internal = kind == v2EventReceived || kind == v2EventConsumed
 	op.consumed = automatic || op.internal
@@ -313,6 +326,7 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	}
 	// The 64 fixed owners include queued, executing and completed/unconsumed work.
 	// Queue insertion shares the state lock, hence request/wire order is stable.
+	transferred = true
 	c.outgoing <- op
 	c.notify()
 	return op, nil

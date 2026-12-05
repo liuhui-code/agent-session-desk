@@ -111,8 +111,17 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 		return nil, wirev2.NewFailure("input", "sequence-exhausted", 0, 0, nil)
 	}
 	id := c.requestID + 1
+	memory, e := c.operationMemory(false)
+	if e != nil {
+		return nil, wirev2.NewFailure("input", "budget-limit", 0, 0, e)
+	}
+	transferred := false
+	defer func() {
+		if !transferred {
+			memory.Release()
+		}
+	}()
 	var body *wirev2.OutgoingInput
-	var e error
 	switch operation {
 	case "text":
 		body, e = wirev2.NewTextInput(id, c.scope.Binding, text, c.budget)
@@ -145,12 +154,13 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 		body.Release()
 		return nil, wirev2.NewFailure("input", "capacity", 0, 0, nil)
 	}
-	return c.enqueueInputLocked(ctx, id, slot, body, spec), nil
+	transferred = true
+	return c.enqueueInputLocked(ctx, id, slot, body, spec, memory), nil
 }
-func (c *PSMuxV2View) enqueueInputLocked(ctx context.Context, id uint64, slot int, body *wirev2.OutgoingInput, spec v2InputSpec) *v2Operation {
+func (c *PSMuxV2View) enqueueInputLocked(ctx context.Context, id uint64, slot int, body *wirev2.OutgoingInput, spec v2InputSpec, memory *wirev2.ViewLease) *v2Operation {
 	operation := spec.operation
 	now := time.Now()
-	op := &v2Operation{kind: v2Input, id: id, slot: slot, ctx: ctx, input: body, done: make(chan struct{}), deadline: now.Add(3 * time.Second), inputUntil: now.Add(3 * time.Second), phase: "input-queue"}
+	op := &v2Operation{memory: memory, kind: v2Input, id: id, slot: slot, ctx: ctx, input: body, done: make(chan struct{}), deadline: now.Add(3 * time.Second), inputUntil: now.Add(3 * time.Second), phase: "input-queue"}
 	if operation == "resize" {
 		op.mutation = v2ViewportMutation
 	}

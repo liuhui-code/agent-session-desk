@@ -132,8 +132,23 @@ func (c *PSMuxV2View) reserveMouseLocked(ctx context.Context, m wirev2.MouseComm
 			return fail("capacity")
 		}
 	}
-	var body *wirev2.OutgoingInput
+	// A true release uses the descriptor/signal allowance prepaid by its
+	// original press. All other mouse owners pay before encoding/allocation.
+	var memory *wirev2.ViewLease
 	var e error
+	if !releasing {
+		memory, e = c.operationMemory(false)
+		if e != nil {
+			return fail("budget-limit")
+		}
+	}
+	transferred := false
+	defer func() {
+		if !transferred {
+			memory.Release()
+		}
+	}()
+	var body *wirev2.OutgoingInput
 	var created *v2MouseGesture
 	if m.Action == wirev2.MousePress {
 		release, err := wirev2.ReserveMouseRelease(c.budget)
@@ -168,7 +183,8 @@ func (c *PSMuxV2View) reserveMouseLocked(ctx context.Context, m wirev2.MouseComm
 		}
 		return fail("capacity")
 	}
-	op := c.enqueueInputLocked(ctx, id, slot, body, v2InputSpec{operation: "mouse"})
+	op := c.enqueueInputLocked(ctx, id, slot, body, v2InputSpec{operation: "mouse"}, memory)
+	transferred = true
 	op.mouseAction, op.gesture = m.Action, m.Gesture
 	if created != nil {
 		created.press = op
