@@ -134,6 +134,10 @@ func writeAll(w io.Writer, data []byte, phase string) error {
 
 func ReadRecord(r io.Reader) (Record, error) { return readRecord(r, 0) }
 func readRecord(r io.Reader, expected Kind) (Record, error) {
+	return readRecordAllocated(r, expected, nil)
+}
+
+func readRecordAllocated(r io.Reader, expected Kind, allocate func(Record, int) ([]byte, error)) (Record, error) {
 	var header [HeaderBytes]byte
 	n, err := io.ReadFull(r, header[:4])
 	if n == 0 && err == io.EOF {
@@ -161,7 +165,17 @@ func readRecord(r io.Reader, expected Kind) (Record, error) {
 	if expected != 0 && value.Kind != expected && !(expected == presentationKinds && (value.Kind == Control || value.Kind == View)) && !(expected == eventOutputKinds && (value.Kind == Control || value.Kind == View || value.Kind == Event)) {
 		return Record{}, &Error{Phase: "header", Reason: "unexpected-kind", Declared: size, Read: HeaderBytes}
 	}
-	value.Data = make([]byte, int(size)-HeaderBytes)
+	if allocate == nil {
+		value.Data = make([]byte, int(size)-HeaderBytes)
+	} else {
+		value.Data, err = allocate(value, int(size)-HeaderBytes)
+		if err != nil {
+			return Record{}, err
+		}
+		if len(value.Data) != int(size)-HeaderBytes {
+			return Record{}, NewFailure("body", "capacity-plan", size, HeaderBytes, nil)
+		}
+	}
 	n, err = io.ReadFull(r, value.Data)
 	if err != nil {
 		return Record{}, &Error{Phase: "body", Reason: "read-failed", Declared: size, Read: uint32(n + HeaderBytes), cause: err}

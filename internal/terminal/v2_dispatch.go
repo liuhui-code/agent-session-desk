@@ -142,6 +142,8 @@ func (c *PSMuxV2View) failStateLocked(e error) error {
 		c.closeMouseLocked()
 		if c.done != nil {
 			close(c.done)
+		} else if c.owned != nil {
+			c.owned.Close()
 		} else {
 			c.decoder.Close()
 		}

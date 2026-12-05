@@ -31,11 +31,13 @@ func TestViewRustIndependentSchemaProducer(t *testing.T) {
 			wireBytes := output.Len()
 			b := new(wirev2.ViewBudget)
 			d := wirev2.NewViewDecoder(viewScope(), b)
+			defer d.Close()
+			fixed := b.Used()
 			seenView, seenControl := false, false
 			for {
 				m, v, e := d.Next(&output)
 				if mode == "--bad-binding" {
-					if e == nil || v != nil || b.Used() != 0 {
+					if e == nil || v != nil || b.Used() != fixed {
 						t.Fatal("foreign binding admitted")
 					}
 					break
@@ -73,8 +75,12 @@ func TestViewRustIndependentSchemaProducer(t *testing.T) {
 				t.Logf("mode=%s wire-bytes=%d retained-capacity=%d", mode, wireBytes, b.Used())
 				v.Release()
 			}
-			if mode != "--bad-binding" && (!seenView || !seenControl || b.Used() != 0) {
+			if mode != "--bad-binding" && (!seenView || !seenControl || b.Used() != fixed) {
 				t.Fatal("incomplete fixture or retained owner")
+			}
+			d.Close()
+			if b.Used() != 0 {
+				t.Fatal("closed Rust fixture retained decoder quota")
 			}
 		})
 	}

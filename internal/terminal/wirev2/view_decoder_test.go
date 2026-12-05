@@ -47,23 +47,29 @@ func TestViewDecoderFragmentedDenseViewWithInterleavedControl(t *testing.T) {
 	}
 	b := new(wirev2.ViewBudget)
 	d := wirev2.NewViewDecoder(viewScope(), b)
+	defer d.Close()
+	fixed := b.Used()
 	m, v, e := d.Next(&w)
 	if e != nil || v != nil || m.ID != 2 || m.Kind != wirev2.Control {
 		t.Fatal("control did not pass view assembly", e)
 	}
-	if b.Used() != 0 {
-		t.Fatal("half view acquired a retained owner")
+	if b.Used() < fixed+uint64(len(denseView())) {
+		t.Fatal("partial view has no paid declared storage")
 	}
 	m, v, e = d.Next(&w)
 	if e != nil || m.ID != 1 || m.Data != nil || v == nil || len(v.Rows()) != 200 {
 		t.Fatal("full view failed", e)
 	}
 	v.Release()
-	if b.Used() != 0 {
+	if b.Used() != fixed {
 		t.Fatal("owner not released")
 	}
 	if _, _, e = d.Next(&w); e != io.EOF {
 		t.Fatal("clean record boundary EOF changed", e)
+	}
+	d.Close()
+	if b.Used() != 0 {
+		t.Fatal("decoder storage not released")
 	}
 }
 
@@ -74,6 +80,8 @@ func TestViewDecoderSchemaFailureSealsAndPreservesPriorOwner(t *testing.T) {
 	appendViewRecords(t, &w, wirev2.View, 3, smallView())
 	b := new(wirev2.ViewBudget)
 	d := wirev2.NewViewDecoder(viewScope(), b)
+	defer d.Close()
+	fixed := b.Used()
 	_, old, e := d.Next(&w)
 	if e != nil {
 		t.Fatal(e)
@@ -92,8 +100,12 @@ func TestViewDecoderSchemaFailureSealsAndPreservesPriorOwner(t *testing.T) {
 		t.Fatal("last complete owner damaged")
 	}
 	old.Release()
-	if b.Used() != 0 {
+	if b.Used() != fixed {
 		t.Fatal("last owner leaked")
+	}
+	d.Close()
+	if b.Used() != 0 {
+		t.Fatal("failed decoder storage retained")
 	}
 }
 
@@ -112,8 +124,10 @@ func TestViewDecoderMalformedControlAndHalfViewFailClosed(t *testing.T) {
 		appendViewRecords(t, &w, wirev2.Control, 3, []byte(`{}`))
 		b := new(wirev2.ViewBudget)
 		d := wirev2.NewViewDecoder(viewScope(), b)
+		defer d.Close()
+		fixed := b.Used()
 		_, v, first := d.Next(&w)
-		if first == nil || v != nil || b.Used() != 0 {
+		if first == nil || v != nil || b.Used() != fixed {
 			t.Fatal("invalid control published partial view")
 		}
 		left := w.Len()
@@ -126,6 +140,7 @@ func TestViewDecoderMalformedControlAndHalfViewFailClosed(t *testing.T) {
 	appendViewRecords(t, &w, wirev2.View, 1, smallView())
 	raw := w.Bytes()
 	d := wirev2.NewViewDecoder(viewScope(), new(wirev2.ViewBudget))
+	defer d.Close()
 	if _, v, e := d.Next(bytes.NewReader(raw[:len(raw)-1])); e == nil || v != nil {
 		t.Fatal("half record published")
 	}

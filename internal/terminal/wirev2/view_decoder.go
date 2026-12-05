@@ -2,40 +2,57 @@ package wirev2
 
 import "io"
 
-// ViewDecoder combines record framing with strict typed view admission. The
-// frozen scope must be supplied by the authenticated endpoint. Other message
-// kinds have structural JSON checks only; their schema and binding validation
-// remain the endpoint's responsibility. No successful call grants input/ACK
-// permission or applies a delta to an existing screen.
+// ViewDecoder combines funded record framing with strict typed admission. A
+// frozen authenticated scope grants no input/ACK or delta-application right.
+// One reader; Close after reads end. Non-view Message.Data is a read-only borrow
+// until the next Next or Close, not another durable raw message owner.
 type ViewDecoder struct {
-	wire   Decoder
-	scope  ViewScope
-	budget *ViewBudget
+	wire    Decoder
+	owned   *OwnedDecoder
+	scope   ViewScope
+	pending *OwnedMessage
+	err     error
 }
 
 func NewViewDecoder(scope ViewScope, budget *ViewBudget) *ViewDecoder {
-	return &ViewDecoder{scope: scope, budget: budget}
+	d := &ViewDecoder{scope: scope}
+	d.owned, d.err = d.wire.Owned(budget)
+	return d
 }
-
-// Next returns either a typed view owner or a non-view Message. For a view,
-// Message.Data is nil: the temporary assembly is not retained by this API.
+func (d *ViewDecoder) Close() {
+	d.pending.Release()
+	d.pending = nil
+	if d.owned != nil {
+		d.owned.Close()
+	} else {
+		d.wire.Close()
+	}
+}
 func (d *ViewDecoder) Next(r io.Reader) (Message, *DecodedView, error) {
-	m, err := d.wire.Next(r)
+	d.pending.Release()
+	d.pending = nil
+	if d.err != nil {
+		return Message{}, nil, d.err
+	}
+	owner, err := d.owned.Next(r)
 	if err != nil {
 		return Message{}, nil, err
 	}
+	m := owner.Borrow()
 	if m.Kind == View {
-		v, err := DecodeView(m.Data, d.scope, d.budget)
+		v, err := owner.View(d.scope)
 		if err != nil {
-			d.wire.fail(err)
+			d.owned.Fail(err)
 			return Message{}, nil, err
 		}
 		m.Data = nil
 		return m, v, nil
 	}
-	if _, err := InspectJSON(m.Kind, m.Data); err != nil {
-		d.wire.fail(err)
+	if _, err = InspectJSON(m.Kind, m.Data); err != nil {
+		owner.Release()
+		d.owned.Fail(err)
 		return Message{}, nil, err
 	}
+	d.pending = owner
 	return m, nil, nil
 }

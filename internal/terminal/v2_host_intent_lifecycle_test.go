@@ -12,7 +12,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
-func hostIntentFixture(t *testing.T, end func(net.Conn, *wirev2.Decoder, *bufio.Reader) error) (*terminal.PSMuxV2Connection, terminal.Screen, *terminal.HostClipboardIntent, terminal.ViewTarget, *wirev2.ViewBudget) {
+func hostIntentFixture(t *testing.T, end func(net.Conn, *wirev2.Decoder, *bufio.Reader) error) (*terminal.PSMuxV2Connection, terminal.Screen, *terminal.HostClipboardIntent, terminal.ViewTarget, *wirev2.ViewBudget, *terminal.PSMuxV2View) {
 	t.Helper()
 	core, first := openSyntheticV2Features(t, nil, wirev2.BaseFeatures|wirev2.InputReceipt, func(p net.Conn, d *wirev2.Decoder, r *bufio.Reader) error {
 		if e := eventSubscriptionPeer(p, d, r); e != nil {
@@ -47,7 +47,7 @@ func hostIntentFixture(t *testing.T, end func(net.Conn, *wirev2.Decoder, *bufio.
 	if e != nil {
 		t.Fatal(e)
 	}
-	return c, s, intent, target, budget
+	return c, s, intent, target, budget, core
 }
 func hostReceiptsOnly(d *wirev2.Decoder, r *bufio.Reader) error {
 	for _, want := range []string{"event_received", "event_consumed"} {
@@ -62,7 +62,7 @@ func hostReceiptsOnly(d *wirev2.Decoder, r *bufio.Reader) error {
 	return untilSyntheticClose(d, r)
 }
 func TestHostIntentChecksAllIdentityFieldsAndClaimsOnlyOnce(t *testing.T) {
-	c, _, i, target, _ := hostIntentFixture(t, func(_ net.Conn, d *wirev2.Decoder, r *bufio.Reader) error { return hostReceiptsOnly(d, r) })
+	c, _, i, target, _, _ := hostIntentFixture(t, func(_ net.Conn, d *wirev2.Decoder, r *bufio.Reader) error { return hostReceiptsOnly(d, r) })
 	for _, mutate := range []func(*terminal.ViewTarget){func(t *terminal.ViewTarget) { t.SessionID = "other" }, func(t *terminal.ViewTarget) { t.RunID = "other" }, func(t *terminal.ViewTarget) { t.Generation++ }, func(t *terminal.ViewTarget) { t.DeletionGeneration++ }} {
 		bad := target
 		mutate(&bad)
@@ -91,7 +91,7 @@ func TestHostIntentChecksAllIdentityFieldsAndClaimsOnlyOnce(t *testing.T) {
 }
 func TestClaimedIntentKeepsOutputOwnerUntilRealAttemptEnds(t *testing.T) {
 	received := make(chan struct{})
-	c, s, i, target, budget := hostIntentFixture(t, func(_ net.Conn, d *wirev2.Decoder, r *bufio.Reader) error {
+	c, s, i, target, budget, core := hostIntentFixture(t, func(_ net.Conn, d *wirev2.Decoder, r *bufio.Reader) error {
 		kind, _, e := readEventControl(d, r)
 		if e != nil {
 			return e
@@ -112,6 +112,7 @@ func TestClaimedIntentKeepsOutputOwnerUntilRealAttemptEnds(t *testing.T) {
 	<-received
 	c.Close()
 	s.Release()
+	waitV2Stopped(t, core)
 	if budget.Used() <= 4096 {
 		t.Fatal("claimed payload retired before host Write ended", budget.Used())
 	}

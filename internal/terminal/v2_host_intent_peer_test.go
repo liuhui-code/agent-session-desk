@@ -58,6 +58,7 @@ func TestUnclaimedHostIntentLosesPermissionAndStorageOnRevocation(t *testing.T) 
 		t.Fatal("revoked old intent retained a host permission")
 	}
 	screen.Release()
+	waitV2Stopped(t, core)
 	if budget.Used() != 0 {
 		t.Fatal("unclaimed intent retained budget after binding ended", budget.Used())
 	}

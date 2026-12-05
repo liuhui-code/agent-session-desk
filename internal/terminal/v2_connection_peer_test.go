@@ -215,6 +215,7 @@ func TestV2ConnectionPrepaysAdapterOwnerAndReturnsUnusedFirstViewOnClose(t *test
 		t.Fatal("adapter owners were not prepaid")
 	}
 	c.Close()
+	waitV2Stopped(t, core)
 	if budget.Used() != 0 {
 		t.Fatal("unbound/unused adapter retained first-view memory", budget.Used())
 	}

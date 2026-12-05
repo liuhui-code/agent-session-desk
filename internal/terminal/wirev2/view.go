@@ -71,6 +71,7 @@ func (b *ViewBudget) Close()       { b.mu.Lock(); b.closed = true; b.mu.Unlock()
 // DecodedView is immutable while retained. Accessors borrow storage: callers
 // must not modify it, and must hold an owner reference throughout its use.
 type DecodedView struct {
+	rawMemory    *ViewLease
 	header       ViewHeader
 	rows         []ViewRow
 	highlights   []ViewHighlight
@@ -147,6 +148,8 @@ func (v *DecodedView) Release() {
 	v.raw = ""
 	v.decoded = ""
 	v.scratch = nil
+	v.rawMemory.Release()
+	v.rawMemory = nil
 	v.budget.mu.Lock()
 	v.budget.used -= v.charge
 	v.budget.mu.Unlock()

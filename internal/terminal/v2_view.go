@@ -23,6 +23,7 @@ type PSMuxV2View struct {
 	conn                                       net.Conn
 	reader                                     *bufio.Reader
 	decoder                                    wirev2.Decoder
+	owned                                      *wirev2.OwnedDecoder
 	binding                                    *wirev2.Binding
 	budget                                     *wirev2.ViewBudget
 	scope                                      wirev2.ViewScope
@@ -86,6 +87,10 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 	if e := ctx.Err(); e != nil {
 		return refuse(e)
 	}
+	c.owned, e = c.decoder.Owned(c.budget)
+	if e != nil {
+		return refuse(e)
+	}
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stop()
 	if e := v2LineWrite(ctx, conn, []byte(fmt.Sprintf("AUTH %s\n", opts.Key))); e != nil {
@@ -122,7 +127,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 	if e != nil {
 		return refuse(e)
 	}
-	if e := b.AcceptBound(m.Data); e != nil {
+	if e := func() error { defer m.Release(); return b.AcceptBound(m.Borrow().Data) }(); e != nil {
 		return refuse(e)
 	}
 	c.lastControl = time.Now() // actual validated bound, not later view decode/paint
@@ -176,25 +181,27 @@ func (c *PSMuxV2View) sendKind(ctx context.Context, kind wirev2.Kind, data []byt
 		}
 	}
 }
-func (c *PSMuxV2View) control(ctx context.Context, limit time.Duration) (wirev2.Message, error) {
+func (c *PSMuxV2View) control(ctx context.Context, limit time.Duration) (*wirev2.OwnedMessage, error) {
 	r := &v2Reader{c: c.conn, r: c.reader, end: v2End(ctx, limit)}
-	m, e := c.decoder.NextControl(r)
+	m, e := c.owned.NextControl(r)
 	if e != nil {
-		return wirev2.Message{}, v2Failure(ctx, "control-read", e)
+		return nil, v2Failure(ctx, "control-read", e)
 	}
-	if failure, ok := wirev2.DecodeEndpointFailure(m.Data); ok {
-		return wirev2.Message{}, failure
+	if failure, ok := wirev2.DecodeEndpointFailure(m.Borrow().Data); ok {
+		m.Release()
+		return nil, failure
 	}
 	return m, nil
 }
 func (c *PSMuxV2View) view(ctx context.Context) (*wirev2.DecodedView, error) {
 	r := &v2Reader{c: c.conn, r: c.reader, end: v2End(ctx, 30*time.Second)}
-	m, e := c.decoder.Next(r)
+	owner, e := c.owned.NextPresentation(r)
 	if e != nil {
 		return nil, v2Failure(ctx, "view-read", e)
 	}
-	if m.Kind != wirev2.View {
+	defer owner.Release()
+	if owner.Borrow().Kind != wirev2.View {
 		return nil, wirev2.NewFailure("view-read", "unexpected-message", 0, 0, nil)
 	}
-	return wirev2.DecodeView(m.Data, c.scope, c.budget)
+	return owner.View(c.scope)
 }

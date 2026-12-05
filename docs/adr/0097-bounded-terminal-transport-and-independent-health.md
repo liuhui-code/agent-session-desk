@@ -517,6 +517,20 @@ interaction 的 copy_result 明确带 `yank_event_id`（0表示无yank），与�
 
 本切片的 RED／GREEN、原 native clipboard 负控及完整检查见[实际记录](../testing/results/2026-12-05-terminal-copy-interaction.md)。临时文本／origin租约不冒充整体资源账或Windows纯闲置修复。
 
+### 4.26 Go接收装配先付费与不可变存储转交
+
+2026-12-05从`f904942`继续核对，发现原Go `ViewDecoder`在decoded预算不足时仍读入2,019,373B，直到完整JSON后才拒绝；2MiB线上上限仍有效，但临时装配／逐片副本／raw string复制不属于已记账的typed owner。本节闭合这条接收差额，**不等于全部A2／RSS验收**，不提高任何上限或更换协议。
+
+同一Decoder的message ID历史从AUTH后的bound直至后续消息保留。owned模式先预付固定control8KiB／metadata，再接管binary读入；原普通API不能混用。完整header先验证kind、size、offset、message-ID历史与单条上限，再为完整声明body及装配metadata取同一8MiB份额，成功才分配和读取正文。续片直接进入该唯一数组，control可在片间穿过；预算不足报告`message/budget-limit`、声明的逻辑body长度／body已读0（物理header另计24B），不读／截断正文。半帧／损坏终止并释放部分owner，正常无输出期限不变。
+
+完整view由opaque owner验证schema和scope后将同一数组转给typed immutable owner，逐行语义不变；原始payload只计一次，不再另外复制整条raw string。外部任意`DecodeView([]byte)`仍复制，不能采用调用方可变存储。`OwnedMessage.Borrow`只读且只在Release／转交之前有效；control slice限制capacity为实际长度，退休清零，debug格式固定脱敏。非view的`ViewDecoder.Next`数据借用仅到下次Next／Close，调用者必须显式Close；default decoder／旧wire均不改变。
+
+转交独立实现，使用本地固定Go1.27.4 `src/unsafe/unsafe.go:256–264`的String合同：字符串存活期间不得修改字节。数组由owned decoder独占分配，转交后永不复用／写入，typed string保活，最后Release才退raw租约；普通外部byte slice没有此入口。原始／packed／escape arena的重叠仍预付；GC／allocator／OS内存另测，租约不是RSS。
+
+control进展不重新竞争普通view预算：固定8KiB scratch及一项metadata在建立owned decoder前付费，单consumer持有到解析／Release，持有时不读下一项。关闭不提前释放正在使用的control，结束后才退费。Go收发循环不新增worker／轮询。`Connection.Close`仍只撤权；既有Core.Close本来等待原worker。新增`WaitStopped(ctx)`只观察已撤权后的原reader／writer／supervisor退出，单总体期限、无输入／取消／重放或提前退费；它不证明外部Screen／event／API结果owner已结束。
+
+实际源码／TDD、500×200合法密集编码的五组分配对照、真实Go＋冻结Rust互通、兼容与Windows范围见[接收预算记录](../testing/results/2026-12-05-terminal-receive-budget.md)。没有改变wire／Rust runtime；不把此处存储转交称为行delta，不把编解码探针称为TUI实体反馈、完整公平性或Windows闲置修复。完整Core／outbox metadata、native／overlay／OS及第9节资源门禁继续保留。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

@@ -9,24 +9,26 @@ import (
 
 func (c *PSMuxV2View) receiveLoop() {
 	defer close(c.readDone)
-	defer c.decoder.Close()
+	defer c.owned.Close()
 	stream := &v2StreamReader{client: c}
 	for {
 		c.mu.Lock()
 		events := c.events.enabled
 		c.mu.Unlock()
-		m, e := c.decoder.NextOutput(stream, events)
+		owner, e := c.owned.NextOutput(stream, events)
 		if e != nil {
 			c.fail(v2Failure(context.Background(), "stream-read", e))
 			return
 		}
+		m := owner.Borrow()
 		if m.Kind == wirev2.Control {
 			e = c.acceptControl(m.Data)
 		} else if m.Kind == wirev2.Event {
 			e = c.acceptEvent(m.Data)
 		} else {
-			e = c.acceptView(m.Data)
+			e = c.acceptViewDecode(func() (*wirev2.DecodedView, error) { return owner.View(c.scope) })
 		}
+		owner.Release()
 		if e != nil {
 			c.fail(e)
 			return
@@ -125,7 +127,10 @@ func (c *PSMuxV2View) viewStarted() {
 	}
 	c.notify()
 }
-func (c *PSMuxV2View) acceptView(data []byte) (failure error) {
+func (c *PSMuxV2View) acceptView(data []byte) error {
+	return c.acceptViewDecode(func() (*wirev2.DecodedView, error) { return wirev2.DecodeView(data, c.scope, c.budget) })
+}
+func (c *PSMuxV2View) acceptViewDecode(decode func() (*wirev2.DecodedView, error)) (failure error) {
 	c.mu.Lock()
 	op := c.pendingView
 	valid := !c.closed && op != nil && !op.finished && op.expected.Seq != 0
@@ -135,7 +140,7 @@ func (c *PSMuxV2View) acceptView(data []byte) (failure error) {
 		return cause
 	}
 	c.mu.Unlock()
-	v, e := wirev2.DecodeView(data, c.scope, c.budget)
+	v, e := decode()
 	if e != nil {
 		return c.rejectPeer(e)
 	}

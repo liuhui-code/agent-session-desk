@@ -45,15 +45,17 @@ func (f *Fragments) Next() (Record, bool) {
 }
 
 type assembly struct {
-	kind  Kind
-	id    uint64
-	total uint32
-	data  []byte
+	memory *ViewLease
+	kind   Kind
+	id     uint64
+	total  uint32
+	data   []byte
 }
 
 // Decoder has exactly two assembly slots. Control records can pass an
 // incomplete view; they cannot allocate arbitrary per-message state.
 type Decoder struct {
+	owned        bool
 	highest      uint64
 	view, action *assembly
 	failed       error
@@ -78,6 +80,9 @@ func (d *Decoder) NextOutput(r io.Reader, events bool) (Message, error) {
 // payload allocation. Use only when the protocol phase requires control.
 func (d *Decoder) NextControl(r io.Reader) (Message, error) { return d.next(r, Control) }
 func (d *Decoder) next(r io.Reader, expected Kind) (Message, error) {
+	if d.owned {
+		return Message{}, NewFailure("message", "owned-reader-required", 0, 0, nil)
+	}
 	if d.failed != nil {
 		return Message{}, d.failed
 	}
@@ -105,14 +110,15 @@ func (d *Decoder) next(r io.Reader, expected Kind) (Message, error) {
 // Close is called by the sole decoder owner after its I/O loop ends. Retained
 // incomplete assemblies are discarded; a closed decoder never resumes reads.
 func (d *Decoder) Close() {
-	d.view, d.action = nil, nil
+	d.releaseAssemblies()
 	if d.failed == nil {
 		d.failed = &Error{Phase: "message", Reason: "closed"}
 	}
 }
 
 func (d *Decoder) fail(err error) (Message, error) {
-	d.view, d.action, d.failed = nil, nil, err
+	d.releaseAssemblies()
+	d.failed = err
 	return Message{}, err
 }
 
@@ -147,4 +153,14 @@ func (d *Decoder) accept(r Record) (Message, bool, error) {
 	}
 	*slot = nil
 	return Message{Kind: a.kind, ID: a.id, Data: a.data}, true, nil
+}
+
+func (d *Decoder) releaseAssemblies() {
+	for _, a := range []*assembly{d.view, d.action} {
+		if a != nil {
+			a.data = nil
+			a.memory.Release()
+		}
+	}
+	d.view, d.action = nil, nil
 }
