@@ -1,0 +1,416 @@
+[
+  {
+    "file": "01-authority-api-red.log.gz",
+    "source_bytes": 331,
+    "source_sha256": "3e020652c46dda4fad34b251dc19f328c038ea4d75453ea6daa60ae389891b2b",
+    "stored_sha256": "5f5544e908d5df1a8d4dbb2c192c436317df89d7b87e0ad071f465b90d4c8dfc"
+  },
+  {
+    "file": "02-authority-build.log.gz",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stored_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+  },
+  {
+    "file": "03-authority-green.log.gz",
+    "source_bytes": 332,
+    "source_sha256": "1bfb47dded4ed7f05d94ff9de6ac27f77bab3a089f35d82d99b62ab09ac74798",
+    "stored_sha256": "e697d0d1b83739afe1aab1de014f6c481191734645b315d7ef8fc990083f65a4"
+  },
+  {
+    "file": "04-patch-red.log.gz",
+    "source_bytes": 30,
+    "source_sha256": "ce5c6219767820883020385e3f3610283d5a49fa9bf8d6ee788dd5f0f25a6673",
+    "stored_sha256": "87335b415f470596199b30072bc54c63a067a9318e542ddf29acaa000b5551a9"
+  },
+  {
+    "file": "05-prepare-red.log.gz",
+    "source_bytes": 69,
+    "source_sha256": "5e25089ecc923d53d257b9dc3e0012614886019e80fe4adafbf0f36c84814696",
+    "stored_sha256": "d0793232106795474c393ee221df2cd59550c94f6a0f461ae5b85d80756b5753"
+  },
+  {
+    "file": "06-native-red.log.gz",
+    "source_bytes": 3858,
+    "source_sha256": "1b9925af8f900d91511be89721f37fd7bcef7457a1b6f70551484e08bc222404",
+    "stored_sha256": "d697332ab771ee115912141094d7173f4b36692d04e2175615e656eced8e86c4"
+  },
+  {
+    "file": "07-native-red.log.gz",
+    "source_bytes": 1926,
+    "source_sha256": "30ec2eb9182b064e423e971ce699a5d4dfc3bfd7c5f998d274f7be51387714e5",
+    "stored_sha256": "7a9620bee070d3dd8d81dd264639a8ab6c24d93c64fb04e19f19e10ed7d28d0f"
+  },
+  {
+    "file": "08-test-overlay.log.gz",
+    "source_bytes": 39,
+    "source_sha256": "183a4448f7e98336f681f8baca1b018d7d12f6c749870be4c6d368a09c174079",
+    "stored_sha256": "cd935fc670d31d5087537508207499d988d9986a030c5b0775aa831c12dfba92"
+  },
+  {
+    "file": "09-native-red.log.gz",
+    "source_bytes": 6358,
+    "source_sha256": "ce54095480e8a352898812d33472413eeaf4416b27b71b21b1d688233bf76763",
+    "stored_sha256": "0b2962d6a5505bc14dffef550fe248ec10e4bc2af5fd5268f0becef190d2c42e"
+  },
+  {
+    "file": "10-unix-stub-overlay.log.gz",
+    "source_bytes": 38,
+    "source_sha256": "2b0d73288ae213aff1664c4de1c6d1fa389348c0f1ea3af9ec07d28b7957f715",
+    "stored_sha256": "f43377b815045ebd6cbda1e6228ec271169708244b88b7bcd0441e0e599c1d23"
+  },
+  {
+    "file": "11-native-red.log.gz",
+    "source_bytes": 5791,
+    "source_sha256": "965223b50fa493afc18787739d955d4c4437d8a259cc1487c093ec8e8b5166c5",
+    "stored_sha256": "d511a8769b1a279f3996ab6c86a3ed3bb3790bc71f1716c30ad2667150931235"
+  },
+  {
+    "file": "12-native-red-loopback.log.gz",
+    "source_bytes": 1332,
+    "source_sha256": "8213d17f774848f5df779c2dac3d77c4593f57f90ec5181b9b8a86e9e08f08a6",
+    "stored_sha256": "4f50e8bd9f99de594f0228408abeeb659f5da145742558af4ffda04ead4eba97"
+  },
+  {
+    "file": "13-authority-hooks.log.gz",
+    "source_bytes": 38,
+    "source_sha256": "63f28c952e8115e38ee59e96138d1568401f25eb8a33cff8b704ba30364a01bd",
+    "stored_sha256": "6b71c9c6c03a703d65bddf159a8f761abf2dc51297f335cbf1e8f342c9101c55"
+  },
+  {
+    "file": "14-prepare-green.log.gz",
+    "source_bytes": 71,
+    "source_sha256": "03a94aa034bfd0a510e35b119df801f502a31d350dee6505095e5c025bd202f3",
+    "stored_sha256": "78787154494eceaef8eb352b0daa1852225006b5787889f239ee40c298defd73"
+  },
+  {
+    "file": "15-go-native-aba-red.log.gz",
+    "source_bytes": 399,
+    "source_sha256": "02af5f8ef9b331c773bae2dcc40bc90f75ff834560504bb53bb63d4cda23bdab",
+    "stored_sha256": "38b954deba74128c190805c71bc1a899e96316a798dd8c76c1907d7e89f7ea6f"
+  },
+  {
+    "file": "16-green-test-overlay.log.gz",
+    "source_bytes": 39,
+    "source_sha256": "183a4448f7e98336f681f8baca1b018d7d12f6c749870be4c6d368a09c174079",
+    "stored_sha256": "cd935fc670d31d5087537508207499d988d9986a030c5b0775aa831c12dfba92"
+  },
+  {
+    "file": "17-native-green-build.log.gz",
+    "source_bytes": 4183,
+    "source_sha256": "2aa68fa67fe8f809d89cb253d8e677c78ead7da578b00497f87efb36071d11e3",
+    "stored_sha256": "4f731846359120fba145cf724d2a450458bac4148f4934f2cf923e7387d34116"
+  },
+  {
+    "file": "18-native-green-loopback.log.gz",
+    "source_bytes": 410,
+    "source_sha256": "7e2be1a85c444e4d0e44665eeaab9bccd6e7613da2ab3d827379e8a1125a478c",
+    "stored_sha256": "57cdb4373d04203228da9748468ef13777823432f734befab90961c2098e3cad"
+  },
+  {
+    "file": "19-prepare-candidate.log.gz",
+    "source_bytes": 72,
+    "source_sha256": "3523dbaa6508d6ca7cbfacd3459f6e655a14ea96fa3473cc7854cde38205fced",
+    "stored_sha256": "ea6c82685e68e56e47b7fa4a43e491ef1638cf2e829c977f8a8f107dea4d0446"
+  },
+  {
+    "file": "20-build-candidate.log.gz",
+    "source_bytes": 3569,
+    "source_sha256": "029091bf00f61193ec29b057ff201c262960e575bedea3c37a35e2c7f0434b08",
+    "stored_sha256": "5d9aaa40b321dcf864b72a9c9749c57dd29d6a37a4890c5af4c2cc112bf721a6"
+  },
+  {
+    "file": "21-windows-build.log.gz",
+    "source_bytes": 1345,
+    "source_sha256": "f4aa562530cdfcb460ea7c8e2b706057664b52be2b23a44b04a77f5c8c17a8c9",
+    "stored_sha256": "7dffc60a9acd366086873364752614966ab040ff822a0f0e2b9d2f4c25013c5b"
+  },
+  {
+    "file": "22-go-native-copy-green.log.gz",
+    "source_bytes": 1367,
+    "source_sha256": "bd7f6e390a5e5aa02beb76b5cab3bd4099c3ec74b063b24da690e8216a21713f",
+    "stored_sha256": "0cb48ae07d43b0ffa2ba46291119a47f86762eeb0fa51d179a3613e0929d5580"
+  },
+  {
+    "file": "23-full-go-checks.log.gz",
+    "source_bytes": 60,
+    "source_sha256": "f3fe9e432a6b8ea766e350603fef9cbd50a542b7226052d9dae5f53ded7b8d8a",
+    "stored_sha256": "07ef8d41554cf2b24c3562b5f18dfcab316d8f40267984e02f6cb2b30c3693ef"
+  },
+  {
+    "file": "24-catalog-render.log.gz",
+    "source_bytes": 293,
+    "source_sha256": "43ef0ac1e0859edbb897058e45b2166eb386c42592103aca91f320b9628d5b8d",
+    "stored_sha256": "150e904673190f7cae88412e6f7d60fe1e1cc681a1ef8d5c0d62d154785201f4"
+  },
+  {
+    "file": "25-catalog-check.log.gz",
+    "source_bytes": 257,
+    "source_sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538",
+    "stored_sha256": "0821ee7acf8a6b1f740ac04013128f0a5143ea6ad3845aa9c1a23850bb4b7ba1"
+  },
+  {
+    "file": "26-prepare-final.log.gz",
+    "source_bytes": 71,
+    "source_sha256": "ea7c8349929433a4664409b0cc27f2dbbc0c20f583536b9222bd1f36d76df839",
+    "stored_sha256": "cd5bc10b97aa914ed9b201e1d78c9eef9a2dc176f14b66c1fd4f0869e7fe2cc2"
+  },
+  {
+    "file": "27-prepare-final-candidate.log.gz",
+    "source_bytes": 74,
+    "source_sha256": "e09586336675676fa2fc49f0a6a5688f0e3c1d4d4f0fc246b643e8d1e7343a6b",
+    "stored_sha256": "751ff84a7eeea29031178c33dba41df09f64559efa859753c86a877ff24638b7"
+  },
+  {
+    "file": "28-build-final-candidate.log.gz",
+    "source_bytes": 3845,
+    "source_sha256": "4cbfbe5988d77385e89fb477d15a1d47b2000f0263d3e8f12e455db80543a8ba",
+    "stored_sha256": "ed3031dc37a9f6bd6ec25127a20fec3333e5283cee8d64afa7505148f53c090e"
+  },
+  {
+    "file": "29-windows-final-build.log.gz",
+    "source_bytes": 1345,
+    "source_sha256": "e19ed42336d6e5b06a1c4b6fa89cf810f76b957388b8f8b363a513db617d6f1f",
+    "stored_sha256": "318325eceeca497b6988c0f6e5fb8edf05b458dbacff96b3cfbb7b8d5c8d0091"
+  },
+  {
+    "file": "30-precedence-and-aba-race.log.gz",
+    "source_bytes": 1531,
+    "source_sha256": "996c465cfa6bb61418a872431fd0c3c2cf5f1ec7db8839ed62373029ddb6c93e",
+    "stored_sha256": "f2f910504367e63f71778c015d6919e6ab0715e14e33e6ce6cf386753ed64d91"
+  },
+  {
+    "file": "31-full-final-go-checks.log.gz",
+    "source_bytes": 279,
+    "source_sha256": "52925c3e3b4537e0f6c02073acff549287f011919c778ddf60449634507677e1",
+    "stored_sha256": "9c59ab2b25490efd5c6830a880c1f865dfacd7ee432fe43ccdfff8021545d468"
+  },
+  {
+    "file": "32-windows-go-build.log.gz",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stored_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+  },
+  {
+    "file": "33-source-limits.log.gz",
+    "source_bytes": 47,
+    "source_sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d",
+    "stored_sha256": "e95992fefb82ba24fdf0ea5cc75ba7ae09e18cf3ebf2c81d48c97008c6527b4b"
+  },
+  {
+    "file": "34-final-catalog.log.gz",
+    "source_bytes": 257,
+    "source_sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538",
+    "stored_sha256": "0821ee7acf8a6b1f740ac04013128f0a5143ea6ad3845aa9c1a23850bb4b7ba1"
+  },
+  {
+    "file": "add_authority_hooks.py.gz",
+    "source_bytes": 3335,
+    "source_sha256": "b468958470953eb36d416d22eab147d8a86c20dfab9199f2fb363aef003ed0b5",
+    "stored_sha256": "5c968ecc9931cf23982c12ff9ffc0e87b3e3b33e82aa893c9af159ac8d00e70c"
+  },
+  {
+    "file": "archive.py.gz",
+    "source_bytes": 1372,
+    "source_sha256": "017a9b9675701fa4be95f9223e2f315e419c5e511aeb259fb6e255d35683d223",
+    "stored_sha256": "34093b6fdf8d1e90c2f2ab4d02bb00ae00f6f86c056f14da335c56b6ea50570f"
+  },
+  {
+    "file": "authority_test.rs.gz",
+    "source_bytes": 879,
+    "source_sha256": "58afd6b82ee60b8ea3e6c15d371a3ed9a4fe82b7a14c962a1751b4a00d33b918",
+    "stored_sha256": "636a344f88047f56570e7bb3b07f4eb03fc5e818182c7a436a0d51cd284184f7"
+  },
+  {
+    "file": "green-test-overlay-unix-stub.json.gz",
+    "source_bytes": 306,
+    "source_sha256": "7899939a0ec0a99d6ac2aaf0ef99d443d5b826eda0e793e07396cabd430c53d6",
+    "stored_sha256": "24553794adcce2e70b9c34a4530ff1ea390c3c5d06b46b7249fc7d9b50e308bb"
+  },
+  {
+    "file": "green-test-overlay.json.gz",
+    "source_bytes": 109653,
+    "source_sha256": "090ad0dcc5c3c305ceae66b83fee4ad3cf419800817bb00a256ab57592382328",
+    "stored_sha256": "858eadedf9bd3046f35ba19c33b26d001d0a4e19b561a381565364a93d033211"
+  },
+  {
+    "file": "hook-audit.json.gz",
+    "source_bytes": 7005,
+    "source_sha256": "ffa7de3bd61a8d38756169a6818ab6ae69cff6fda9bf0283c4d30c7e9b00c615",
+    "stored_sha256": "7a7a2215fe0f10d732078efc8c5cafad11a9f498cb20909fba9e0accde61037f"
+  },
+  {
+    "file": "patch_upstream.py.gz",
+    "source_bytes": 1693,
+    "source_sha256": "9509f2b0381b92175155756ffc930222a616e89111010f9273e62ae38693ea04",
+    "stored_sha256": "fdc62653526a4872bd68ea63323726186df33520af9a5e20a2072a2ed2f91cab"
+  },
+  {
+    "file": "prune_missing_test_modules.py.gz",
+    "source_bytes": 1695,
+    "source_sha256": "015fe6ace64d91d284a0b0f92718a2261c78548f4d46911361b286481488eec9",
+    "stored_sha256": "6dfed69fd77b378e2aadd597fbf4397feab5f4d67ec52f2a54bbb7ee2ba2fa5f"
+  },
+  {
+    "file": "red-stub-overlay-unix-stub.json.gz",
+    "source_bytes": 306,
+    "source_sha256": "7899939a0ec0a99d6ac2aaf0ef99d443d5b826eda0e793e07396cabd430c53d6",
+    "stored_sha256": "24553794adcce2e70b9c34a4530ff1ea390c3c5d06b46b7249fc7d9b50e308bb"
+  },
+  {
+    "file": "red-stub-overlay.json.gz",
+    "source_bytes": 4149,
+    "source_sha256": "2317696219d8768ed39406def55eab9ac470286031511f52f7fd826b5a767a8b",
+    "stored_sha256": "a1d1298e532750329e740a27213c2b58bba5be710b375baf3b6318ead967c1d8"
+  },
+  {
+    "file": "red-test-overlay.json.gz",
+    "source_bytes": 109653,
+    "source_sha256": "67ec1966e836e084e3891c6a6bd12fb306737be432de9fabd84f861c6a9de427",
+    "stored_sha256": "d8959f6679528cdae1c20b7cfcb812bd6f02813787c4adfdf0648eb27c2cee0e"
+  },
+  {
+    "file": "report_checks.py.gz",
+    "source_bytes": 1097,
+    "source_sha256": "1ae1b7af6c4af157f0ecca6b7573594c955de4141e8eb5ff191d3753f5e4a4e4",
+    "stored_sha256": "3061159bfa3a46d800a96732496bbf634c53257c6398fdbb313fd35f8f394ea5"
+  },
+  {
+    "file": "run_go_checks.py.gz",
+    "source_bytes": 2191,
+    "source_sha256": "794e98180f377121f3d317eaea4e7c6071507f1ee56b7ab018d2bcd542a6e92d",
+    "stored_sha256": "883044e3eaa7a22b5609d7620de914aa92ef09bbd99f740b2a7181d8a8372624"
+  },
+  {
+    "file": "gate-candidate-final-manifest.json.gz",
+    "source_bytes": 22707,
+    "source_sha256": "441e4890d0ec046a16405ecab2327e558493af3af967c7a578dd4e463aed12a9",
+    "stored_sha256": "0a12be850d6436589568a12424348055b6f165a5df0651d5e88b135f68569ea9"
+  },
+  {
+    "file": "gate-candidate-spy-manifest.json.gz",
+    "source_bytes": 22707,
+    "source_sha256": "15ba147ce74d24e727bad0570574a25bf7451849cc41989cc6a6ec94756b1810",
+    "stored_sha256": "5c352c9fbb0a09807b72d7a039762d14fa43683abe52a7a8086cf86f211dd27a"
+  },
+  {
+    "file": "gate-go-check-results.json.gz",
+    "source_bytes": 304,
+    "source_sha256": "f30a916cde708a4b0ee3184c4914a717f1e2e2e7c98b1feed767d70641ed3500",
+    "stored_sha256": "290f3ed8af41e136c4a808d47ff116918cba67334565c8fce614be545b73f3db"
+  },
+  {
+    "file": "gate-go-check-summary.json.gz",
+    "source_bytes": 8333,
+    "source_sha256": "92127abf068d982a3c7d8d2d2426b3081204364cb7ddbcfae9d8f93b7b42f89e",
+    "stored_sha256": "8c568413c3b764addbdc1fd08fe215a31c260045be2008d803561174ff1e6aa2"
+  },
+  {
+    "file": "gate-mod-verify.txt.gz",
+    "source_bytes": 21,
+    "source_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+    "stored_sha256": "4699dce40a065353f016ef7eb2c309ee9dee73281263a6b29287016349618a1b"
+  },
+  {
+    "file": "gate-native-final-psmux.json.gz",
+    "source_bytes": 220,
+    "source_sha256": "5e7bbd2b0527208b1e0815574d4381034b567b7306af108319a1f9c232b05733",
+    "stored_sha256": "4ed444b7ec0722c29c2a42eb1eb42a3f9b13d7e021b78add2590d87cae16f50a"
+  },
+  {
+    "file": "gate-normal-test.jsonl.gz",
+    "source_bytes": 3204770,
+    "source_sha256": "91a422da15b10f0c407b1593625a2b7888bc1da57333d7ed1f9bab719bf2f9f9",
+    "stored_sha256": "ecc1d5179ebedb77b771a4da28e59de2d01f8c7aac55af981fa4cf527022a800"
+  },
+  {
+    "file": "gate-precedence-red-go-check-results.json.gz",
+    "source_bytes": 82,
+    "source_sha256": "77cf5de471e7312ec2605800ac0771bdcd034cb79fe2b89d103297df1d88c9db",
+    "stored_sha256": "d14c2132be5e00e51751ac62cc092d4b379a1c53ccccd3c0e597cb47196ec4ab"
+  },
+  {
+    "file": "gate-precedence-red-normal-test.jsonl.gz",
+    "source_bytes": 3205194,
+    "source_sha256": "8cab806475b4260b09ed93cb44a87552a3af7d262201a2897d2382ef8ba782f4",
+    "stored_sha256": "4cbe04da29fd5efce0759cd606dc273e744ac4c549feaff055e95ce01910b103"
+  },
+  {
+    "file": "gate-precedence-red-verified-go-before.json.gz",
+    "source_bytes": 101765,
+    "source_sha256": "fa21ea457f3a0d2f780017ec9bd5c1252ea8567f904848c29f03467cd3efa34d",
+    "stored_sha256": "b03b310747abd7fa292dbde380198f0cb5418c7196de2177f71b6d553e951b16"
+  },
+  {
+    "file": "gate-precedence-red-verified-native-before.json.gz",
+    "source_bytes": 6652,
+    "source_sha256": "9e4ab13b724882b58c40cb5565d594ad3a78f8486116e281fcf506fca7b6f92e",
+    "stored_sha256": "6b2982a64498d1261aa3559105b492349f0403db01a181de1f6680528796e751"
+  },
+  {
+    "file": "gate-race-test.jsonl.gz",
+    "source_bytes": 3205961,
+    "source_sha256": "20529f7485913d5b147ac08a7d4eeaadb4134b51a58ed3ac4d0040ccdca2436d",
+    "stored_sha256": "29ed53300f483ae53ac462aad77a22a3b406e2e667d01541e252c54893142db9"
+  },
+  {
+    "file": "gate-source-audit.json.gz",
+    "source_bytes": 764,
+    "source_sha256": "3f0cb6c84f9a1a90d25494e47c21fa167f638be4cb1b05d43db056617d7749ac",
+    "stored_sha256": "3643ce4d5a89b0dcc711cf8e37c29ff5403931572f916f1ed1ab790448effb1a"
+  },
+  {
+    "file": "gate-source-final-manifest.json.gz",
+    "source_bytes": 32707,
+    "source_sha256": "b31e74c054278c495db9bf94127e023a56fe7be23c47851a686c2e1fb716d5f0",
+    "stored_sha256": "201a68797f45f367457f7fc03be2c7908a7cbacbd7a8c8ea094796317f61bc88"
+  },
+  {
+    "file": "gate-source-green-manifest.json.gz",
+    "source_bytes": 32707,
+    "source_sha256": "78c73cc59b51260dfb81619238cf7e39259164dbd632c81b6139607e98b44231",
+    "stored_sha256": "b4d39ed18a3a87ed0be68dfe83f1edd446bb5647d57f217992f944c30b44efe1"
+  },
+  {
+    "file": "gate-verified-go-after.json.gz",
+    "source_bytes": 101765,
+    "source_sha256": "0b4edf1dd103b866892af59e22a120159f1c9f1464c59552ff060e5624f9cfbe",
+    "stored_sha256": "34c2a6b2e5be95a7e870937c704e58ebde55b4507394add850ee7011646a5ade"
+  },
+  {
+    "file": "gate-verified-go-before.json.gz",
+    "source_bytes": 101765,
+    "source_sha256": "0b4edf1dd103b866892af59e22a120159f1c9f1464c59552ff060e5624f9cfbe",
+    "stored_sha256": "34c2a6b2e5be95a7e870937c704e58ebde55b4507394add850ee7011646a5ade"
+  },
+  {
+    "file": "gate-verified-native-after.json.gz",
+    "source_bytes": 6658,
+    "source_sha256": "8a37d610a117386303122b80848514419747e913c86b6b79d588bbc0b6009762",
+    "stored_sha256": "c799385fa20b1899abf4b2501cde46e4c59a81db172b2a698b1d060d7d107327"
+  },
+  {
+    "file": "gate-verified-native-before.json.gz",
+    "source_bytes": 6658,
+    "source_sha256": "8a37d610a117386303122b80848514419747e913c86b6b79d588bbc0b6009762",
+    "stored_sha256": "c799385fa20b1899abf4b2501cde46e4c59a81db172b2a698b1d060d7d107327"
+  },
+  {
+    "file": "gate-vet.txt.gz",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stored_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+  },
+  {
+    "file": "gate-windows-final-psmux.json.gz",
+    "source_bytes": 217,
+    "source_sha256": "c5e10ecf3f1b8de5de05e1aeb6c31f44d9c1d5b9ceb639500ad50bffe540f8af",
+    "stored_sha256": "eef3dbe13126c88c25c72ada1be7fc7d53ba52d28135180df620e990ae6669fc"
+  },
+  {
+    "file": "gate-windows-go-artifacts.json.gz",
+    "source_bytes": 516,
+    "source_sha256": "d9820c0f77653df5bb56bb7f98912add1113e402e8000e3f7bbacd4388e694e2",
+    "stored_sha256": "0cc9115f1a0edc26ec464bc3ef27d896c1922d169f151593b3f1e693821ac2b0"
+  }
+]

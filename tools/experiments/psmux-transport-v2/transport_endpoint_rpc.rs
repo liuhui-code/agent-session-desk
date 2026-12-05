@@ -149,6 +149,7 @@ impl Client {
 }
 #[derive(Clone, Copy)]
 pub struct Info {
+    pub copy_stamp: Option<crate::transport_copy_authority::Stamp>,
     pub scope: Scope,
     pub meta: Metadata,
     pub epoch: u64,
@@ -289,6 +290,7 @@ pub fn handle(app: &mut AppState, r: Request) -> bool {
             r.seq,
         ))?;
         let info = Info {
+            copy_stamp: app.asd_copy_authority.stamp(),
             scope,
             meta: captured.meta,
             epoch,

@@ -50,10 +50,16 @@ pub fn apply(
     request: u64,
 ) -> Result<Result<Applied, &'static str>, Error> {
     client.check_input(app)?;
+    let current = shared.transition(|s| {
+        Ok(s.info.copy_stamp.is_some_and(|stamp| app.asd_copy_authority.matches(stamp)))
+    })?;
     if app.sync_input || app.windows[app.active_idx].floating_focus.is_some() {
         return Ok(Err("mode-refused"));
     }
     if command.action.interaction() {
+        if !current {
+            return Ok(Err("mode-stale"));
+        }
         state(app)?;
         return match crate::transport_copy_interaction::apply(
             client,
@@ -78,6 +84,9 @@ pub fn apply(
     };
     if !allowed {
         return Ok(Err("mode-refused"));
+    }
+    if !current {
+        return Ok(Err("mode-stale"));
     }
     state(app)?; // known parser failure must not be hidden by native no-op helpers
     use crate::copy_mode as native;

@@ -10,6 +10,8 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+ "transport_copy_authority.rs":"src/transport_copy_authority.rs",
+ "transport_copy_authority_native_tests.rs":"src/transport_copy_authority_native_tests.rs",
  "transport_copy_interaction.rs":"src/transport_copy_interaction.rs",
  "transport_copy_effect.rs":"src/transport_copy_effect.rs",
  "transport_copy_capture.rs":"src/transport_copy_capture.rs",

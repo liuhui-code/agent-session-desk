@@ -567,6 +567,14 @@ Go未来release编码器在真实press准入前取得固定4KiB owner；只允�
 
 这些API和消费端已存在，不等于Native Main已从真实press创建预留。native selection临时文本／Main准入、共享copy变更代次、Go origin／gesture owner、Connection／UI及完整公平性／C／D继续；1024与生产base仍关闭。
 
+### 4.31 原生共享copy状态的不可回退代次
+
+原psmux的AppState仍只有一份活动copy上下文，不声称每client选区独立。为该原生上下文增加Main线程的单调authority；不随pane停放的CopyModeState保存／恢复，饱和后失效，不回绕。原生copy变更入口、旧键盘／鼠标／send-keys -X、prompt、进入／退出／重入、真实重建与resize等撤销旧authority，即使坐标又恢复原值也不能授权旧选择。只读capture／序列化、save、普通live输出及空闲poll不递增；序列化确实修正copy页原点时才变更。对无效果的显式变更命令采用保守撤权，不靠快照坐标哈希猜身份。
+
+完整view在同一Main捕获内保存内部copy stamp，不改变wire JSON或旧客户端合同。v2 copy执行前仍先检查Client绑定／writer epoch，再对照该已应用view的stamp；失效返回已知`mode-stale`，消耗原view信用并按既有路径重取checkpoint。不能用新的capture为尚未接通的旧pointer gesture自动授予权限；后续手势还须保存自己的stamp并在各次真实drag／up再次核对。
+
+[实际RED／GREEN](../testing/results/2026-12-05-terminal-copy-authority.md)分别记录固定源码测试overlay、真实原生后端／Go和构建。此项已保护v2当前copy状态／键盘入口，不等于1024、Connection／UI或完整B／C／D完成；生产base仍关闭。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

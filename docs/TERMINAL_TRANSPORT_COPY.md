@@ -67,3 +67,9 @@ Go先取得4096B未来release帧，再允许真实松开填入一次原gesture�
 后端Source可先为原binding取得一个不可clone的未来yank owner，含文本与编码frame的原池租约；真实up才用后继request ID发布。opaque队列凭据与整数gesture分别核对，其他队列相同ID不能使用。预留占原64项／256KiB，action仍最多96KiB；未发生不发事件、不花source／delivery序号。取消只退休该owner，不生成up、yank或重入State。
 
 writer取得一次预付frame owner后按原规范编码／分片，不能先归还额度再重新申请。普通program事件和无预留键盘yank不使用未来槽。当前真实press／Main尚未创建该owner，故这是资源与编码组件，不表示1024或完整拖选可用；原生临时提取、Main／Go未来origin及Scene权限仍须接通后验证。
+
+## 共享copy状态撤权
+
+v2当前copy状态／键盘命令还复核原Main的内部authority stamp。另一个原生客户端／旧CONTROL、prompt、鼠标或copy重入改变共享上下文后，旧完整view不得继续操作，即使visible坐标已恢复。已知`mode-stale`不会终止连接；原信用退休后须重新checkpoint并ACK，再接收用户的新操作。stamp不在wire上传输，不修改legacy表示或放宽Session／pane／writer身份；只读capture和冻结页底层输出不自动撤权。
+
+authority是活动AppState的保守上下文代次，不随CopyModeState停放／恢复。当前还没有真实pointer owner，未来gesture须单独保存其stamp；不能以一次新view把旧gesture重新授权。见[实际记录](testing/results/2026-12-05-terminal-copy-authority.md)。

@@ -315,15 +315,216 @@
          }
 --- a/src/copy_mode.rs
 +++ b/src/copy_mode.rs
-@@ -1027,6 +1027,7 @@
+@@ -22,6 +22,7 @@
+ }
+ 
+ pub fn enter_copy_mode(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     // tmux only creates the mode when the pane is not already in it
+     // (`window_pane_set_mode` returns 1 for the same mode), so `copy-mode`
+     // run again inside copy mode keeps the hidden indicator (#704).
+@@ -85,6 +86,7 @@
+ /// Like tmux, `-H` only counts when the mode is created: a pane already in
+ /// copy mode keeps whatever `toggle-position` left it with.
+ pub fn enter_copy_mode_hidden(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let fresh = !in_copy_mode(app);
+     enter_copy_mode(app);
+     if fresh {
+@@ -165,6 +167,7 @@
+ /// copy mode and clock mode, the two modes `pane_in_mode` reports), otherwise
+ /// the pane enters copy mode, hidden for `-H`, and `-u` pages up.
+ pub fn run_copy_mode_command(app: &mut AppState, flags: CopyModeFlags) -> CopyModeOutcome {
++    app.asd_copy_authority.changed();
+     if flags.quit {
+         if in_copy_mode(app) {
+             exit_copy_mode(app);
+@@ -194,6 +197,7 @@
+ /// live output.  Every copy-mode exit path should call this to avoid leaving
+ /// a pane scrolled while no longer in copy mode (fixes #43).
+ pub fn exit_copy_mode(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.mode = Mode::Passthrough;
+     app.copy_anchor = None;
+     app.copy_pos = None;
+@@ -300,6 +304,7 @@
+ /// AppState fields.  If the pane has no saved copy state, set mode to
+ /// Passthrough.
+ pub fn restore_copy_state_from_pane(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let win = &app.windows[app.active_idx];
+     let state = active_pane(&win.root, &win.active_path)
+         .and_then(|p| p.copy_state.clone());
+@@ -337,6 +342,7 @@
+ /// Call the `switch_fn` closure between save and restore to perform the
+ /// actual focus change.
+ pub fn switch_with_copy_save<F: FnOnce(&mut AppState)>(app: &mut AppState, switch_fn: F) {
++    app.asd_copy_authority.changed();
+     let was_copy = in_copy_mode(app);
+     let had_prompt = copy_prompt_text(&app.mode).is_some();
+     if was_copy {
+@@ -468,6 +474,7 @@
+ }
+ 
+ fn retarget_mode_inner(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let has_copy = app.windows.get(app.active_idx)
+         .and_then(|w| active_pane(&w.root, &w.active_path))
+         .map_or(false, |p| p.copy_state.is_some());
+@@ -495,6 +502,7 @@
+ }
+ 
+ pub fn move_copy_cursor(app: &mut AppState, dx: i16, dy: i16) {
++    app.asd_copy_authority.changed();
+     let win = &mut app.windows[app.active_idx];
+     let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return };
+     let mut parser = match p.term.lock() { Ok(g) => g, Err(_) => return };
+@@ -556,6 +564,7 @@
+ 
+ /// Move cursor to start of line (0 key in vi copy mode).
+ pub fn move_to_line_start(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     if let Some((r, _)) = get_copy_pos(app) {
+         app.copy_pos = Some((r, 0));
+     }
+@@ -563,6 +572,7 @@
+ 
+ /// Move cursor to end of line ($ key in vi copy mode).
+ pub fn move_to_line_end(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     if let Some((r, _)) = get_copy_pos(app) {
+         let win = &app.windows[app.active_idx];
+         if let Some(p) = active_pane(&win.root, &win.active_path) {
+@@ -574,6 +584,7 @@
+ 
+ /// Move cursor to first non-blank character (^ key in vi copy mode).
+ pub fn move_to_first_nonblank(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_search_marks = false;
+     if let Some((r, _)) = get_copy_pos(app) {
+         if let Some((text, _)) = read_row_text(app, r) {
+@@ -595,6 +606,7 @@
+ 
+ /// Move cursor to start of next word (w key in vi copy mode).
+ pub fn move_word_forward(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let seps = app.word_separators.clone();
+     let (text, cols) = match read_row_text(app, r) { Some(t) => t, None => return };
+@@ -632,6 +644,7 @@
+ 
+ /// Move cursor to start of previous word (b key in vi copy mode).
+ pub fn move_word_backward(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let seps = app.word_separators.clone();
+     let (text, _) = match read_row_text(app, r) { Some(t) => t, None => return };
+@@ -668,6 +681,7 @@
+ 
+ /// Move cursor to end of current word (e key in vi copy mode).
+ pub fn move_word_end(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let seps = app.word_separators.clone();
+     let (text, cols) = match read_row_text(app, r) { Some(t) => t, None => return };
+@@ -707,6 +721,7 @@
+ /// Scroll the active pane's scrollback buffer without entering copy mode.
+ /// Used when scroll-enter-copy-mode is off (#193, credit: @jun2077681).
+ pub fn scroll_pane_scrollback(app: &mut AppState, lines: usize, up: bool) {
++    app.asd_copy_authority.changed();
+     let win = &mut app.windows[app.active_idx];
+     let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return };
+     let mut parser = match p.term.lock() { Ok(g) => g, Err(_) => return };
+@@ -716,6 +731,7 @@
+ }
+ 
+ pub fn scroll_copy_up(app: &mut AppState, lines: usize) {
++    app.asd_copy_authority.changed();
+     scroll_pane_scrollback(app, lines, true);
+     let win = &mut app.windows[app.active_idx];
+     let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return };
+@@ -724,6 +740,7 @@
+ }
+ 
+ pub fn scroll_copy_down(app: &mut AppState, lines: usize) {
++    app.asd_copy_authority.changed();
+     scroll_pane_scrollback(app, lines, false);
+     let win = &mut app.windows[app.active_idx];
+     let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return };
+@@ -795,6 +812,7 @@
+ /// (window-copy.c:775-782) and to the last row going down (:833-840), which is
+ /// what lets repeated page-ups reach the first line of the history.
+ pub fn page_scroll(app: &mut AppState, up: bool, half_page: bool) {
++    app.asd_copy_authority.changed();
+     let rows = match active_pane_rows(app) { Some(r) => r, None => return };
+     let n = page_lines(rows, half_page);
+     let before = active_pane_scroll_offset(app);
+@@ -826,6 +844,7 @@
+ /// pre-server dispatcher only ever switched block selection ON, so a second
+ /// press could not switch it back off.
+ pub fn toggle_rectangle(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_search_marks = false;
+     app.copy_selection_mode = match app.copy_selection_mode {
+         crate::types::SelectionMode::Rect => crate::types::SelectionMode::Char,
+@@ -845,6 +864,7 @@
+ /// Returns false when `scroll-enter-copy-mode` is off, leaving copy mode
+ /// untouched so the caller can forward PageUp to the pane instead (#284).
+ pub fn enter_copy_mode_page_up(app: &mut AppState) -> bool {
++    app.asd_copy_authority.changed();
+     let flags = CopyModeFlags { page_up: true, ..CopyModeFlags::default() };
+     run_copy_mode_command(app, flags) != CopyModeOutcome::ForwardPageUp
+ }
+@@ -884,6 +904,7 @@
+ /// history fell to 508, then settled at scroll == history_size with the view
+ /// stuck on line 1.
+ pub fn reanchor_after_resize(app: &mut AppState, offset_before: usize, filled_before: usize) {
++    app.asd_copy_authority.changed();
+     if !in_copy_mode(app) {
+         return;
+     }
+@@ -910,6 +931,7 @@
+ }
+ 
+ pub fn scroll_to_top(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let win = &mut app.windows[app.active_idx];
+     let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return };
+     let mut parser = match p.term.lock() { Ok(g) => g, Err(_) => return };
+@@ -923,6 +945,7 @@
+ }
+ 
+ pub fn scroll_to_bottom(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let win = &mut app.windows[app.active_idx];
+     let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return };
+     let mut parser = match p.term.lock() { Ok(g) => g, Err(_) => return };
+@@ -936,6 +959,7 @@
+ /// `strtonum(linestr, -1, INT_MAX, &errstr)`, leaves the view alone
+ /// (window-copy.c:4587-4589). So does an empty one (window-copy.c:2491).
+ pub fn run_goto_line(app: &mut AppState, arg: &str) {
++    app.asd_copy_authority.changed();
+     let trimmed = arg.trim();
+     if trimmed.is_empty() { return; }
+     match trimmed.parse::<i64>() {
+@@ -1009,6 +1033,7 @@
+ /// content line is now under it, which is also why `copy_pos_scroll_offset`
+ /// stays `None` (see its comment in types.rs: a scroll leaves it there).
+ pub fn goto_line(app: &mut AppState, lineno: i64) {
++    app.asd_copy_authority.changed();
+     let geom = match grid_geometry(app) { Some(g) => g, None => return };
+     // `copy_line_numbers::is_absolute` is the same question the gutter asks, so
+     // the number typed here always means what the gutter printed.
+@@ -1027,6 +1052,8 @@
  }
  
  pub fn yank_selection(app: &mut AppState) -> io::Result<()> {
++    app.asd_copy_authority.changed();
 +    let _asd_copy_budget=crate::transport_copy_effect::prepare_yank(app)?;
      let (anchor, pos) = match (app.copy_anchor, app.copy_pos) { (Some(a), Some(p)) => (a,p), _ => return Ok(()) };
      let sel_mode = app.copy_selection_mode;
      let anchor_scroll = app.copy_anchor_scroll_offset;
-@@ -1117,6 +1118,7 @@
+@@ -1117,6 +1144,7 @@
      }
      app.paste_buffers.insert(0, text.clone());
      if app.paste_buffers.len() > 10 { app.paste_buffers.pop(); }
@@ -331,15 +532,246 @@
      copy_to_system_clipboard(&text);
      // Stage text for OSC 52 delivery to the client (works over SSH)
      if app.set_clipboard != "off" {
-@@ -2080,6 +2082,7 @@
+@@ -1156,6 +1184,7 @@
+ }
+ 
+ pub fn paste_latest(app: &mut AppState) -> io::Result<()> {
++    app.asd_copy_authority.changed();
+     // If a named register was selected, paste from it
+     if let Some(reg) = app.copy_register.take() {
+         if let Some(text) = app.named_registers.get(&reg).cloned() {
+@@ -1338,6 +1367,7 @@
+ /// screen never moves the viewport, otherwise the match is placed a quarter of
+ /// a screen up from the bottom.
+ pub fn scroll_to_abs_line(app: &mut AppState, abs: usize, col: u16) {
++    app.asd_copy_authority.changed();
+     let geom = match grid_geometry(app) { Some(g) => g, None => return };
+     let rows = geom.rows.max(1) as usize;
+     let hist = geom.history;
+@@ -1409,6 +1439,7 @@
+ /// match nearest to the cursor, so `copy_search_matches[0]` is the hit a user
+ /// pressing Enter expects and `n` walks on from there.
+ pub fn search_copy_mode(app: &mut AppState, query: &str, forward: bool) {
++    app.asd_copy_authority.changed();
+     app.copy_search_matches.clear();
+     app.copy_search_idx = 0;
+     if query.is_empty() { return; }
+@@ -1454,6 +1485,7 @@
+ 
+ /// Jump to the next search match in copy mode.
+ pub fn search_next(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     if app.copy_search_matches.is_empty() { return; }
+     let wrap = app.user_options.get("wrap-search").map(|v| v.as_str()) != Some("off");
+     let next = app.copy_search_idx + 1;
+@@ -1469,6 +1501,7 @@
+ 
+ /// Move by WORD (whitespace-delimited) forward — W key
+ pub fn move_word_forward_big(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let (text, cols) = match read_row_text(app, r) { Some(t) => t, None => return };
+     let bytes: Vec<char> = text.chars().collect();
+@@ -1497,6 +1530,7 @@
+ 
+ /// Move by WORD backward — B key
+ pub fn move_word_backward_big(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let (text, _prev_cols) = match read_row_text(app, r) { Some(t) => t, None => return };
+     let bytes: Vec<char> = text.chars().collect();
+@@ -1521,6 +1555,7 @@
+ 
+ /// Move to WORD end — E key
+ pub fn move_word_end_big(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let (text, cols) = match read_row_text(app, r) { Some(t) => t, None => return };
+     let bytes: Vec<char> = text.chars().collect();
+@@ -1548,11 +1583,13 @@
+ 
+ /// Move to top of visible screen — H key
+ pub fn move_to_screen_top(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_pos = Some((0, 0));
+ }
+ 
+ /// Move to middle of visible screen — M key
+ pub fn move_to_screen_middle(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let rows = app.windows.get(app.active_idx)
+         .and_then(|w| active_pane(&w.root, &w.active_path))
+         .map(|p| p.last_rows).unwrap_or(24);
+@@ -1561,6 +1598,7 @@
+ 
+ /// Move to bottom of visible screen — L key
+ pub fn move_to_screen_bottom(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let rows = app.windows.get(app.active_idx)
+         .and_then(|w| active_pane(&w.root, &w.active_path))
+         .map(|p| p.last_rows).unwrap_or(24);
+@@ -1577,6 +1615,7 @@
+ /// `jump_again` and `jump_reverse` go through here so repeating a jump never
+ /// rewrites the stored direction (tmux keeps `jumptype` fixed across `,`).
+ fn apply_jump(app: &mut AppState, kind: u8, ch: char) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let text = match read_row_text(app, r) { Some((t, _)) => t, None => return };
+     let bytes: Vec<char> = text.chars().collect();
+@@ -1610,35 +1649,41 @@
+ 
+ /// Find character forward on current line — f key
+ pub fn find_char_forward(app: &mut AppState, ch: char) {
++    app.asd_copy_authority.changed();
+     app.copy_last_jump = Some((JUMP_FORWARD, ch));
+     apply_jump(app, JUMP_FORWARD, ch);
+ }
+ 
+ /// Find character backward on current line — F key
+ pub fn find_char_backward(app: &mut AppState, ch: char) {
++    app.asd_copy_authority.changed();
+     app.copy_last_jump = Some((JUMP_BACKWARD, ch));
+     apply_jump(app, JUMP_BACKWARD, ch);
+ }
+ 
+ /// Find char up to (not including) forward — t key
+ pub fn find_char_to_forward(app: &mut AppState, ch: char) {
++    app.asd_copy_authority.changed();
+     app.copy_last_jump = Some((JUMP_TO_FORWARD, ch));
+     apply_jump(app, JUMP_TO_FORWARD, ch);
+ }
+ 
+ /// Find char up to (not including) backward — T key
+ pub fn find_char_to_backward(app: &mut AppState, ch: char) {
++    app.asd_copy_authority.changed();
+     app.copy_last_jump = Some((JUMP_TO_BACKWARD, ch));
+     apply_jump(app, JUMP_TO_BACKWARD, ch);
+ }
+ 
+ /// Repeat the last f/F/t/T in the same direction — `;` key.
+ pub fn jump_again(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     if let Some((kind, ch)) = app.copy_last_jump { apply_jump(app, kind, ch); }
+ }
+ 
+ /// Repeat the last f/F/t/T in the opposite direction — `,` key.
+ pub fn jump_reverse(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     if let Some((kind, ch)) = app.copy_last_jump {
+         let reversed = match kind {
+             JUMP_FORWARD => JUMP_BACKWARD,
+@@ -1654,6 +1699,7 @@
+ /// Move the view to an absolute scrollback offset, keeping copy_scroll_offset
+ /// in step with whatever the parser actually clamped to.
+ fn set_scroll_offset(app: &mut AppState, offset: usize) {
++    app.asd_copy_authority.changed();
+     let win = &mut app.windows[app.active_idx];
+     let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return };
+     let mut parser = match p.term.lock() { Ok(g) => g, Err(_) => return };
+@@ -1663,6 +1709,7 @@
+ 
+ /// Record the cursor position as the mark — X key (set-mark).
+ pub fn set_mark(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_search_marks = false;
+     if let Some((r, c)) = get_copy_pos(app) {
+         app.copy_mark = Some((app.copy_scroll_offset, r, c));
+@@ -1682,6 +1729,7 @@
+ /// just moving to the mark, so pressing it twice brings you back to where you
+ /// jumped from.
+ pub fn jump_to_mark(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_search_marks = false;
+     let (mark_scroll, mark_row, mark_col) = match app.copy_mark { Some(m) => m, None => return };
+     let here = match get_copy_pos(app) {
+@@ -1718,6 +1766,7 @@
+ /// after every re-clone. Returns false when the pane has no snapshot to
+ /// rebuild.
+ fn reclone_copy_snapshot(app: &mut AppState, follow: bool) -> bool {
++    app.asd_copy_authority.changed();
+     let (old_filled, old_offset, new_filled, rows, cols) = {
+         let win = &mut app.windows[app.active_idx];
+         let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return false };
+@@ -1777,12 +1826,14 @@
+ /// the view on the old screen and only reset the scroll position (discussion
+ /// #694).
+ pub fn refresh_from_pane(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     reclone_copy_snapshot(app, false);
+ }
+ 
+ /// `refresh-on`: rebuild the snapshot automatically while the pane prints,
+ /// tmux's `window_copy_refresh_start` (the `r` binding after tmux 3.7c).
+ pub fn refresh_on(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     if !app.copy_refresh_live {
+         app.copy_refresh_live = true;
+         app.copy_refresh_version = 0;
+@@ -1791,11 +1842,13 @@
+ 
+ /// `refresh-off`: stop the automatic refresh.
+ pub fn refresh_off(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_refresh_live = false;
+ }
+ 
+ /// `refresh-toggle`.
+ pub fn toggle_refresh(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     if app.copy_refresh_live { refresh_off(app) } else { refresh_on(app) }
+ }
+ 
+@@ -1952,6 +2005,7 @@
+ /// selection takes. A line selection (`V`) is a different command and does
+ /// not carry over.
+ pub fn begin_selection(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_search_marks = false;
+     if let Some((r, c)) = get_copy_pos(app) {
+         app.copy_anchor = Some((r, c));
+@@ -1965,6 +2019,7 @@
+ 
+ /// `select-line`, the `V` key: select the cursor's line.
+ pub fn select_line(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_search_marks = false;
+     if let Some((r, c)) = get_copy_pos(app) {
+         app.copy_anchor = Some((r, c));
+@@ -2035,6 +2090,7 @@
+ /// mode, with nothing to do when there is no selection (measured in tmux 3.4:
+ /// `pane_in_mode` stays 1), and `q` is the key that leaves (discussion #694).
+ pub fn escape_key(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     if app.mode_keys == "vi" {
+         clear_selection(app);
+     } else {
+@@ -2046,6 +2102,7 @@
+ /// and stay in copy mode. A line selection goes back to a character one, while
+ /// the rectangle flag survives, as tmux keeps `rectflag` across it.
+ pub fn clear_selection(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_search_marks = false;
+     app.copy_anchor = None;
+     if app.copy_selection_mode == crate::types::SelectionMode::Line {
+@@ -2067,6 +2124,7 @@
+ /// client setting: two panes in copy mode answer independently, and leaving
+ /// the mode forgets it.
+ pub fn toggle_position(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_hide_position = !app.copy_hide_position;
+     // Nothing in the pane or the layout changes, so the frame has to be asked
+     // for: measured on a key press without this, the indicator took 2.6s and
+@@ -2079,7 +2137,9 @@
+ 
  /// Yank from cursor to end of line — D key
  pub fn copy_end_of_line(app: &mut AppState) -> io::Result<()> {
++    app.asd_copy_authority.changed();
      let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return Ok(()) };
 +    let _asd_copy_budget=crate::transport_copy_effect::prepare_end_yank(app,r,c)?;
      let win = &mut app.windows[app.active_idx];
      let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return Ok(()) };
      let parser = match p.term.lock() { Ok(g) => g, Err(_) => return Ok(()) };
-@@ -2088,6 +2091,7 @@
+@@ -2088,12 +2148,14 @@
      let text = capture_row_text(screen, r, c..cols).trim_end().to_string();
      app.paste_buffers.insert(0, text.clone());
      if app.paste_buffers.len() > 10 { app.paste_buffers.pop(); }
@@ -347,12 +779,126 @@
      copy_to_system_clipboard(&text);
      Ok(())
  }
---- a/src/input.rs
-+++ b/src/input.rs
-@@ -78,6 +78,16 @@
-         .map(|b| b.action.clone())
+ 
+ /// Jump to the previous search match in copy mode.
+ pub fn search_prev(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     if app.copy_search_matches.is_empty() { return; }
+     let wrap = app.user_options.get("wrap-search").map(|v| v.as_str()) != Some("off");
+     if app.copy_search_idx == 0 {
+@@ -2595,6 +2657,7 @@
+ /// crosses the edge of the visible area. Returns false when the cursor could
+ /// not move (top or bottom of the buffer).
+ fn step_copy_line(app: &mut AppState, down: bool) -> bool {
++    app.asd_copy_authority.changed();
+     let before = copy_walk_key(app);
+     move_copy_cursor(app, 0, if down { 1 } else { -1 });
+     copy_walk_key(app) != before
+@@ -2608,6 +2671,7 @@
+ /// edge of the viewport instead of stopping there (tmux walks the whole
+ /// buffer, not just the visible screen).
+ pub fn move_next_paragraph(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, _) = match get_copy_pos(app) { Some(p) => p, None => return };
+     app.copy_pos = Some((r, 0));
+     let mut row = r;
+@@ -2632,6 +2696,7 @@
+ /// Mirrors tmux's window_copy_previous_paragraph(), the upward counterpart of
+ /// move_next_paragraph().
+ pub fn move_prev_paragraph(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, _) = match get_copy_pos(app) { Some(p) => p, None => return };
+     app.copy_pos = Some((r, 0));
+     let mut row = r;
+@@ -2655,6 +2720,7 @@
+ /// same buffer line and the view moves under it, clamped by how much
+ /// scrollback is actually available in that direction.
+ pub fn scroll_middle(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_search_marks = false;
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let win = &mut app.windows[app.active_idx];
+@@ -2684,6 +2750,7 @@
+ 
+ /// Move to matching bracket — % key
+ pub fn move_matching_bracket(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.copy_search_marks = false;
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let win = match app.windows.get(app.active_idx) { Some(w) => w, None => return };
+@@ -2746,6 +2813,7 @@
+ /// Select "inner word" (iw) — word under cursor without surrounding whitespace.
+ /// Uses `char_class` for word boundary detection (same as `w`/`b`/`e` motions).
+ pub fn select_inner_word(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let seps = app.word_separators.clone();
+     let (text, _cols) = match read_row_text(app, r) { Some(t) => t, None => return };
+@@ -2767,6 +2835,7 @@
+ 
+ /// Select "a word" (aw) — word under cursor plus trailing whitespace.
+ pub fn select_a_word(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let seps = app.word_separators.clone();
+     let (text, _cols) = match read_row_text(app, r) { Some(t) => t, None => return };
+@@ -2790,6 +2859,7 @@
+ 
+ /// Select "inner WORD" (iW) — whitespace-delimited token without surrounding whitespace.
+ pub fn select_inner_word_big(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let (text, _cols) = match read_row_text(app, r) { Some(t) => t, None => return };
+     let bytes: Vec<char> = text.chars().collect();
+@@ -2819,6 +2889,7 @@
+ 
+ /// Select "a WORD" (aW) — whitespace-delimited token plus trailing whitespace.
+ pub fn select_a_word_big(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let (r, c) = match get_copy_pos(app) { Some(p) => p, None => return };
+     let (text, _cols) = match read_row_text(app, r) { Some(t) => t, None => return };
+     let bytes: Vec<char> = text.chars().collect();
+--- a/src/copy_prompt.rs
++++ b/src/copy_prompt.rs
+@@ -294,6 +294,7 @@
+ /// open wins, as `tc->prompt != NULL` makes tmux ignore the second one
+ /// (cmd-command-prompt.c:100).
+ pub fn open(app: &mut AppState, args: &str) {
++    app.asd_copy_authority.changed();
+     if !matches!(app.mode, Mode::CopyMode) {
+         return;
+     }
+@@ -334,12 +335,14 @@
+ 
+ /// Leave the prompt for plain copy mode, taking its status line with it.
+ fn close(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     app.mode = Mode::CopyMode;
+     app.status_message = None;
  }
  
+ /// Feed one key to the open prompt.
+ pub fn feed(app: &mut AppState, key: PromptKey) -> Fed {
++    app.asd_copy_authority.changed();
+     let Mode::CopyCommandPrompt(ref mut p) = app.mode else {
+         return Fed::Reprocess;
+     };
+@@ -400,6 +403,7 @@
+ /// The prompt on screen was answered: move to the next one, or close and run
+ /// the command (cmd_command_prompt_callback, cmd-command-prompt.c:212).
+ fn accept(app: &mut AppState) {
++    app.asd_copy_authority.changed();
+     let Mode::CopyCommandPrompt(ref mut p) = app.mode else { return };
+     let typed = std::mem::take(&mut p.input);
+     p.answers.push(typed);
+--- a/src/input.rs
++++ b/src/input.rs
+@@ -76,6 +76,16 @@
+         .iter()
+         .find(|b| b.key == key_tuple)
+         .map(|b| b.action.clone())
++}
++
 +pub(crate) fn copy_mode_binding_ref(app: &AppState, key: (KeyCode, KeyModifiers)) -> Option<&crate::types::Action> {
 +    let table_name = if app.mode_keys == "vi" { "copy-mode-vi" } else { "copy-mode" };
 +    let key_tuple = normalize_key_for_binding(key);
@@ -361,11 +907,9 @@
 +        .iter()
 +        .find(|b| b.key == key_tuple)
 +        .map(|b| &b.action)
-+}
-+
+ }
+ 
  /// Run a resolved copy-mode binding.
- ///
- /// Returns `true` when the binding was handled and the caller must NOT fall
 @@ -90,6 +100,7 @@
  /// re-enter that arm — see `AppState::control_tx`. Everything else goes through
  /// the normal action executor.
@@ -374,7 +918,15 @@
      use crate::types::Action;
      if let Action::Command(cmd) = action {
          let parts = crate::commands::parse_command_line(cmd);
-@@ -917,7 +928,7 @@
+@@ -251,6 +262,7 @@
+ }
+ 
+ pub fn handle_key(app: &mut AppState, key: KeyEvent) -> io::Result<bool> {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     // Fold NUL onto C-Space up front, for the same reason as the client input
+     // loop: the raw `is_prefix` tuple comparisons below must see C-Space when
+     // the terminal delivered a NUL (issue #504).
+@@ -917,7 +929,7 @@
              }
              // Handle find-char pending state (waiting for char after f/F/t/T)
              if let Some(pending) = app.copy_find_char_pending.take() {
@@ -383,7 +935,7 @@
                  if let KeyCode::Char(ch) = key.code {
                      match pending {
                          0 => { for _ in 0..n { crate::copy_mode::find_char_forward(app, ch); } }
-@@ -945,7 +956,7 @@
+@@ -945,7 +957,7 @@
                      // digit == 0 with no existing count → fall through to line-start handler
                  }
              }
@@ -392,7 +944,7 @@
              // A built-in key the user unbound does nothing, as in tmux.
              if crate::config::copy_mode_default_unbound(app, (key.code, key.modifiers)) {
                  return Ok(false);
-@@ -1316,32 +1327,32 @@
+@@ -1316,32 +1328,32 @@
                              should_close = true;
                          } else {
                              // Forward Escape to the PTY
@@ -441,7 +993,7 @@
                      _ => {}
                  }
                  // Check if child exited
-@@ -2414,8 +2425,8 @@
+@@ -2414,8 +2426,8 @@
      if !crate::window_ops::detect_key_record_reader(p) {
          return false;
      }
@@ -452,7 +1004,7 @@
      // A win32 sequence latches this ConPTY: conhost stops dispatching a
      // dangling ESC as the Escape key, so a later bare 0x1b has to be written in
      // win32 form too (issue #588).  Far leans on Escape to close its menus.
-@@ -2575,8 +2586,8 @@
+@@ -2575,8 +2587,8 @@
      }
      let scan = crate::platform::mouse_inject::vk_to_scan(vk);
      let seq = win32_input_key_seq(vk, scan, uchar, ctrl_state);
@@ -463,7 +1015,7 @@
      p.win32_input_latched = true;
      crate::debug_log::input_log(
          "named-key-record",
-@@ -2618,13 +2629,13 @@
+@@ -2618,13 +2630,13 @@
              const VK_ESCAPE: u16 = 0x1B;
              let scan = crate::platform::mouse_inject::vk_to_scan(VK_ESCAPE);
              let seq = win32_input_key_seq(VK_ESCAPE, scan, VK_ESCAPE, 0);
@@ -481,7 +1033,7 @@
  }
  
  /// Record that psmux has just written a win32 input mode sequence to the panes
-@@ -2894,8 +2905,8 @@
+@@ -2894,8 +2906,8 @@
                                          // Fallback: xterm CSI encoding for non-console apps
                                          let m: u8 = 1 + (shift as u8) + (alt as u8) * 2 + (ctrl as u8) * 4;
                                          let bytes = if m > 1 { format!("\x1b[13;{}~", m).into_bytes() } else { b"\r".to_vec() };
@@ -492,7 +1044,7 @@
                                      }
                                  }
                              }
-@@ -2970,8 +2981,8 @@
+@@ -2970,8 +2982,8 @@
                                          crate::platform::mouse_inject::send_ctrl_c_event(pid, false);
                                      }
                                  }
@@ -503,7 +1055,7 @@
                                  #[cfg(windows)]
                                  if !is_ctrl_c {
                                      if let Some(pid) = p.child_pid {
-@@ -3000,8 +3011,8 @@
+@@ -3000,8 +3012,8 @@
                                      crate::platform::mouse_inject::send_ctrl_c_event(pid, false);
                                  }
                              }
@@ -514,7 +1066,7 @@
                              #[cfg(windows)]
                              if !is_ctrl_c {
                                  if let Some(pid) = active.child_pid {
-@@ -3314,7 +3325,7 @@
+@@ -3314,7 +3326,7 @@
              slice.extend_from_slice(&bytes[..take]);
              bytes = &bytes[take..];
              if slice.len() >= PASTE_SLICE {
@@ -523,7 +1075,7 @@
                  slice.clear();
                  if !ok { return false; }
              }
-@@ -3346,11 +3357,10 @@
+@@ -3346,11 +3358,10 @@
          if !push(writer, &mut slice, &text[run..]) { return false; }
      }
      if !push(writer, &mut slice, close) { return false; }
@@ -537,7 +1089,7 @@
  }
  
  /// Send pasted text to the active pane, wrapping in bracketed-paste
-@@ -3403,7 +3413,7 @@
+@@ -3403,7 +3414,7 @@
              false
          }
      };
@@ -546,7 +1098,7 @@
  
      // On Windows, bracketed paste delivery is tricky:
      //
-@@ -3515,8 +3525,8 @@
+@@ -3515,8 +3526,8 @@
          let win = &mut app.windows[app.active_idx];
          if let Some(fi) = win.floating_focus {
              if let Some(fp) = win.floating.get_mut(fi) {
@@ -557,7 +1109,7 @@
                  return Ok(());
              }
          }
-@@ -3526,7 +3536,7 @@
+@@ -3526,7 +3537,7 @@
          fn write_all_panes(node: &mut Node, data: &[u8]) {
              match node {
                  Node::Leaf(p) if !p.accepts_input() => {}
@@ -566,7 +1118,7 @@
                  Node::Split { children, .. } => { for c in children { write_all_panes(c, data); } }
              }
          }
-@@ -3534,8 +3544,8 @@
+@@ -3534,14 +3545,15 @@
      } else {
          let win = &mut app.windows[app.active_idx];
          if let Some(p) = active_pane_mut(&mut win.root, &win.active_path) {
@@ -577,7 +1129,14 @@
          }
      }
      Ok(())
-@@ -3556,8 +3566,8 @@
+ }
+ 
+ pub fn send_text_to_active(app: &mut AppState, text: &str) -> io::Result<()> {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     // In clock mode, any input exits back to passthrough
+     if matches!(app.mode, Mode::ClockMode) {
+         app.mode = Mode::Passthrough;
+@@ -3556,8 +3568,8 @@
          }
          if let Mode::PopupMode { ref mut popup_pane, .. } = app.mode {
              if let Some(ref mut pty) = popup_pane {
@@ -588,7 +1147,7 @@
              }
          }
          return Ok(());
-@@ -3723,6 +3733,7 @@
+@@ -3723,6 +3735,7 @@
  
  /// Dispatch a single character as a copy-mode action.
  fn handle_copy_mode_char(app: &mut AppState, c: char) -> io::Result<()> {
@@ -596,7 +1155,7 @@
      // User bindings from `bind -T copy-mode-vi` / `-T copy-mode` win over the
      // built-ins below.
      //
-@@ -3747,7 +3758,7 @@
+@@ -3747,7 +3760,7 @@
      // Handle find-char pending state (waiting for char after f/F/t/T).
      // Consume any numeric prefix so e.g. "3fx" jumps to the 3rd 'x' (#413).
      if let Some(pending) = app.copy_find_char_pending.take() {
@@ -605,7 +1164,7 @@
          for _ in 0..n {
              match pending {
                  0 => crate::copy_mode::find_char_forward(app, c),
-@@ -3778,7 +3789,7 @@
+@@ -3778,7 +3791,7 @@
          // line-start motion below.
      }
      // Any non-digit key consumes the pending count (default 1).
@@ -614,7 +1173,15 @@
      // A built-in key the user unbound does nothing, as in tmux.
      if crate::config::copy_mode_default_unbound(app, (KeyCode::Char(c), KeyModifiers::NONE)) {
          return Ok(());
-@@ -3930,8 +3941,8 @@
+@@ -3899,6 +3912,7 @@
+ }
+ 
+ pub fn send_key_to_active(app: &mut AppState, k: &str) -> io::Result<()> {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     // In clock mode, any key exits back to passthrough
+     if matches!(app.mode, Mode::ClockMode) {
+         app.mode = Mode::Passthrough;
+@@ -3930,8 +3944,8 @@
          if let Some(seq) = seq {
              if let Mode::PopupMode { ref mut popup_pane, .. } = app.mode {
                  if let Some(ref mut pty) = popup_pane {
@@ -625,7 +1192,7 @@
                  }
              }
          }
-@@ -4095,7 +4106,7 @@
+@@ -4095,7 +4109,7 @@
          // (window-copy.c:2254 for page-up, :1791 for halfpage-up), and
          // `handle_key` has done this since #413 while this route never did:
          // `3` then `C-b` paged once and then moved the NEXT motion three lines.
@@ -634,7 +1201,7 @@
          // A built-in key the user unbound does nothing, as in tmux.
          if let Some(key) = crate::config::parse_key_string(k) {
              if crate::config::copy_mode_default_unbound(app, key) {
-@@ -4258,21 +4269,23 @@
+@@ -4258,21 +4272,23 @@
                  #[cfg(windows)]
                  {
                      let injected = if let Some(pid) = p.child_pid {
@@ -661,7 +1228,7 @@
                  }
              }
              // Ctrl+Shift+<punctuation/digit> that collapses to a single C0 byte.
-@@ -4297,8 +4310,8 @@
+@@ -4297,8 +4313,8 @@
                      return;
                  }
                  if let Some(byte) = ctrl_char_send_keys_byte(c) {
@@ -672,7 +1239,7 @@
                  }
              }
              // Ctrl+Break (issue #454).  The attached client traps the Ctrl+Break
-@@ -4371,11 +4384,12 @@
+@@ -4371,11 +4387,12 @@
                  #[cfg(windows)]
                  if c.eq_ignore_ascii_case(&'c') {
                      if let Some(pid) = p.child_pid {
@@ -687,7 +1254,7 @@
              }
              s if (s.starts_with("M-") || s.starts_with("m-")) && s.len() == 3 => {
                  let c = s.chars().nth(2).unwrap_or('a');
-@@ -4383,7 +4397,12 @@
+@@ -4383,7 +4400,12 @@
                  // first.  ConPTY does NOT reassemble ESC+char into Alt+key events, so
                  // PSReadLine Alt+f/Alt+b/etc. won't work via the VT path.
                  let injected = if let Some(pid) = p.child_pid {
@@ -701,7 +1268,7 @@
                  } else {
                      false
                  };
-@@ -4398,13 +4417,15 @@
+@@ -4398,13 +4420,15 @@
                  // LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED).  ConPTY does NOT
                  // reassemble ESC + ctrl-char into Ctrl+Alt+key.
                  let injected = if let Some(pid) = p.child_pid {
@@ -719,7 +1286,7 @@
                  }
              }
              // Modified Enter: for Ctrl combos, try native console injection
-@@ -4421,32 +4442,24 @@
+@@ -4421,32 +4445,24 @@
                  let has_shift = upper.contains("S-");
                  let has_ctrl = upper.contains("C-");
                  let has_alt = upper.contains("M-");
@@ -759,7 +1326,7 @@
              }
              // Modifier + special key combos: C-Left, S-Right, C-S-Up, C-M-Home, etc.
              s if parse_modified_special_key(s).is_some() => {
-@@ -4455,7 +4468,7 @@
+@@ -4455,7 +4471,7 @@
              }
              _ => {}
          }
@@ -779,6 +1346,15 @@
      // Remember the endpoint of this frame for the RAW mouse release, which has
      // no client that can say what it painted: a motion reported together with
      // the release — a slip as the button comes up, a phone's coarse last
+@@ -371,7 +371,7 @@
+             }
+         }
+     }
+-    if let Some(v) = new_offset { app.copy_scroll_offset = v; }
++    if let Some(v) = new_offset { if app.copy_scroll_offset != v { app.asd_copy_authority.changed(); } app.copy_scroll_offset = v; }
+ }
+ 
+ fn dump_layout_inner(app: &mut AppState, win_id_override: Option<usize>) -> io::Result<LayoutJson> {
 @@ -411,7 +411,7 @@
                  if p.squelch_until.is_some() {
                      // Check if the sentinel has arrived in the parser.
@@ -898,11 +1474,10 @@
                      let (cr, cc) = screen.cursor_position();
                      let hide_cursor = screen.hide_cursor();
                      // Live scrollback offset — nonzero for a direct-scrolled
-@@ -1003,121 +989,14 @@
-                     // Strict — explicit mouse protocol only (see Leaf field doc).
+@@ -1004,120 +990,13 @@
                      let wants_mouse =
                          screen.mouse_protocol_mode() != vt100::MouseProtocolMode::None;
--
+ 
 -                    // Snapshot rows_v2 (run-merged)
 -                    let mut snap_rows: Vec<RowSnap> = Vec::with_capacity(p.last_rows as usize);
 -                    for r in 0..p.last_rows {
@@ -914,7 +1489,7 @@
 -                        let mut prev_link: Option<u32> = None;
 -                        let mut prev_ul: u8 = 0;
 -                        let mut prev_ulc = vt100::Color::Default;
- 
+-
 -                        while c < p.last_cols {
 -                            if let Some(cell) = screen.cell(r, c) {
 -                                let t = cell.contents();
@@ -1089,7 +1664,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,72 @@
+@@ -3,7 +3,73 @@
  #![allow(dead_code)]
  
  mod types;
@@ -1099,6 +1674,7 @@
 +mod transport_viewport;
 +mod transport_copy_schema;
 +mod transport_copy;
++mod transport_copy_authority;
 +mod transport_copy_capture;
 +mod transport_copy_effect;
 +mod transport_copy_interaction;
@@ -1162,7 +1738,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5479,10 @@
+@@ -5414,6 +5480,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -2735,7 +3311,15 @@
  
  fn serialize_overlay_json(app: &AppState) -> String {
      use crate::server::helpers::json_escape_string;
-@@ -2458,10 +2449,10 @@
+@@ -1706,6 +1697,7 @@
+ /// that takes a repeat count. A command that leaves copy mode ends the
+ /// repeat.
+ pub(crate) fn run_send_keys_x(app: &mut AppState, cmd: &str, count: usize) -> Result<(), String> {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     if !app.mode.in_copy() {
+         return Err("not in a mode".to_string());
+     }
+@@ -2458,10 +2450,10 @@
      }
      crate::startup_trace::mark("srv.loop");
      let mut state_dirty = true;
@@ -2749,7 +3333,7 @@
      // (e.g. a monitoring/test TCP client) that dials in *after* a real
      // attached TUI client has already gone idle would otherwise receive
      // "NC" as its very first-ever dump-state response — meaningless to a
-@@ -2484,7 +2475,7 @@
+@@ -2484,7 +2476,7 @@
      let mut cached_status_style = String::new();
      let mut cached_bindings_json = String::from("[]");
      // Reusable buffer for building the combined JSON envelope.
@@ -2758,7 +3342,7 @@
  
  
      // Track when we recently sent keystrokes to the PTY.  While waiting
-@@ -2560,6 +2551,9 @@
+@@ -2560,6 +2552,9 @@
      // The standby spawn the boot hold owes, and since when (see the release).
      let mut standby_owed_at: Option<Instant> = None;
      loop {
@@ -2768,7 +3352,7 @@
          // Set when this iteration marked the state dirty only because a pty
          // batch is still PENDING in `PTY_DATA_READY`. See the request arm and
          // the end of iteration push.
-@@ -2985,7 +2979,7 @@
+@@ -2985,7 +2980,7 @@
                  // This ensures ConPTY receives keystrokes before we serialize
                  // the screen, reducing stale-frame responses.
                  pending.sort_by_key(|r| match r {
@@ -2777,7 +3361,7 @@
                      CtrlReq::DumpLayout(_) => 1,
                      CtrlReq::WindowDump(..) => 1,
                      _ => 0,
-@@ -2996,6 +2990,14 @@
+@@ -2996,6 +2991,14 @@
                      // switched (one whose arm skipped the restore at the end
                      // of its iteration) is put back before this one runs.
                      temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
@@ -2792,7 +3376,7 @@
                      let req = match req {
                          CtrlReq::Targeted(target, inner) => {
                              match temp_target::apply_temp_target(&mut app, &mut temp_focus_restore, &target) {
-@@ -3014,8 +3016,11 @@
+@@ -3014,8 +3017,11 @@
                          }
                          other => other,
                      };
@@ -2805,7 +3389,7 @@
                          | CtrlReq::SendText(_)
                          | CtrlReq::SendKey(_)
                          | CtrlReq::SendPaste(_)
-@@ -3023,7 +3028,7 @@
+@@ -3023,7 +3029,7 @@
                          | CtrlReq::WindowLayout(..)
                          | CtrlReq::PtyWake
                          | CtrlReq::ClientActivity(_)
@@ -2814,7 +3398,7 @@
                      let mut hook_event: Option<&str> = None;
                      // Notification hooks (issue #691). `hook_event` is the ONE
                      // `after-<command>` a request may fire, the #690 rule; the
-@@ -3614,8 +3619,31 @@
+@@ -3614,8 +3620,31 @@
                  CtrlReq::DumpLayout(resp) => {
                      let json = dump_layout_json(&mut app)?;
                      let _ = resp.send(json);
@@ -2826,7 +3410,7 @@
 +                        crate::warm_pane_sync::apply(&mut app, &*pty_system, sync);
 +                        state_dirty = true; meta_dirty = true;
 +                    }
-+                }
+                 }
 +                CtrlReq::TransportEndpointClose(client) => {client.finish_close(&mut app);}
 +                CtrlReq::TransportEventSubscribe(request) => {crate::event_rpc::handle(&mut app,*request);}
 +                CtrlReq::TransportInput(request) => {
@@ -2837,7 +3421,7 @@
 +                        state_dirty = true; meta_dirty = true;
 +                        if was_copy != app.mode.in_copy() { hook_event = Some("pane-mode-changed"); }
 +                    }
-                 }
++                }
 +
                  CtrlReq::DumpState(resp, allow_nc, dump_client_id) => {
 +                    // A disconnected view cannot keep pure capture requests
@@ -2846,7 +3430,7 @@
                      // ── Activity / bell / silence detection ──
                      let alert_hooks = helpers::check_window_activity(&mut app);
                      for event in &alert_hooks {
-@@ -3732,7 +3760,7 @@
+@@ -3732,7 +3761,7 @@
                          meta_dirty,
                          bell_forward: app.bell_forward,
                          has_squelch,
@@ -2855,7 +3439,7 @@
                          version_matches: cached_data_version == combined_data_version(&app),
                          seen_full_frame: dump_state_seen_full.contains(&dump_client_id),
                      }) {
-@@ -3753,9 +3781,22 @@
+@@ -3753,9 +3782,22 @@
                      }
                      let _t_layout = std::time::Instant::now();
                      let compact_view = crate::compact_view::has_compact();
@@ -2880,7 +3464,7 @@
                      } else { None };
                      let _layout_ms = _t_layout.elapsed().as_micros();
                      combined_buf.clear();
-@@ -3771,23 +3812,23 @@
+@@ -3771,23 +3813,23 @@
                      // synchronously (see format.rs) without anything to remember
                      // here.
                      let sf = helpers::expand_status_formats(&app, &cached_status_style);
@@ -2919,7 +3503,7 @@
                      let status_format_json = &sf.status_format_json;
                      let cursor_style_code = crate::rendering::configured_cursor_code();
                      // The blink on its own, for a `cursor-style` that names no
-@@ -3822,6 +3863,7 @@
+@@ -3822,6 +3864,7 @@
                          &mut combined_buf,
                          &sf.client_render_options,
                      ) {
@@ -2927,7 +3511,7 @@
                          if crate::debug_log::server_log_enabled() {
                              crate::debug_log::server_log(
                                  "render",
-@@ -3844,7 +3886,7 @@
+@@ -3844,7 +3887,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"clock_colour\":\"");
@@ -2936,7 +3520,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3853,11 +3895,11 @@
+@@ -3853,11 +3896,11 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"pane_border_status\":\"");
@@ -2950,7 +3534,7 @@
                                      combined_buf.push('"');
                                  }
                                  combined_buf.push('}');
-@@ -3869,7 +3911,7 @@
+@@ -3869,7 +3912,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"pane_border_lines\":\"");
@@ -2959,7 +3543,7 @@
                                  combined_buf.push('"');
                                  combined_buf.push('}');
                              }
-@@ -3885,7 +3927,7 @@
+@@ -3885,7 +3928,7 @@
                              if combined_buf.ends_with('}') {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"host_title\":\"");
@@ -2968,7 +3552,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3896,7 +3938,7 @@
+@@ -3896,7 +3939,7 @@
                              if let Some((s, v)) = helpers::active_pane_progress(&app) {
                                  combined_buf.pop();
                                  combined_buf.push_str(",\"host_progress\":\"");
@@ -2977,7 +3561,7 @@
                                  combined_buf.push_str("\"}");
                              }
                          }
-@@ -3907,8 +3949,7 @@
+@@ -3907,8 +3950,7 @@
                              combined_buf.push('}');
                          }
                      }
@@ -2987,7 +3571,7 @@
                      // Ingest OSC 52 from pane child processes (e.g. Claude
                      // Code's `/copy`): paste buffer add plus staging for the
                      // dump-state injection below, which re-emits it as OSC 52
-@@ -3917,7 +3958,7 @@
+@@ -3917,7 +3959,7 @@
                      crate::server::helpers::drain_osc52(&mut app);
                      // Inject one-shot clipboard data for OSC 52 delivery to
                      // the client.  Only the *response* includes this field;
@@ -2996,7 +3580,7 @@
                      // re-trigger clipboard emission on the client.
                      if let Some(clip_text) = app.clipboard_osc52.take() {
                          let clip_b64 = base64_encode(&clip_text);
-@@ -3937,6 +3978,8 @@
+@@ -3937,6 +3979,8 @@
                              combined_buf.push_str(",\"bell\":true}");
                          }
                      }
@@ -3005,7 +3589,7 @@
                      cached_data_version = combined_data_version(&app);
                      state_dirty = false;
                      // Timing log: dump-state build time
-@@ -3961,37 +4004,26 @@
+@@ -3961,37 +4005,26 @@
                      // Without this, the DumpState handler clears state_dirty,
                      // and the bottom-of-loop push section never fires for frames
                      // already served to the requesting client.
@@ -3055,7 +3639,7 @@
                  CtrlReq::ClientActivity(cid) => {
                      // `#{client_activity}` is the last input from THIS client
                      // (tmux c->activity_time), not its last resize (#724).
-@@ -4009,20 +4041,6 @@
+@@ -4009,20 +4042,6 @@
                  }
                  CtrlReq::PtyWake => { /* the wake itself is the whole point; the
                      PTY_DATA_READY swap above already set state_dirty. */ }
@@ -3076,10 +3660,20 @@
                  CtrlReq::PasteBuffer(pb, resp) => {
                      // No `?` here on purpose: a write that fails because the
                      // target pane died a moment ago is a routine failure of one
-@@ -4285,267 +4303,6 @@
+@@ -4059,7 +4078,7 @@
+                 }
+                 CtrlReq::ClockMode => { app.mode = Mode::ClockMode; state_dirty = true; hook_event = Some("pane-mode-changed"); }
+                 CtrlReq::CopyMove(dx, dy) => { move_copy_cursor(&mut app, dx, dy); }
+-                CtrlReq::CopyAnchor => { if let Some((r,c)) = current_prompt_pos(&mut app) { app.copy_anchor = Some((r,c)); app.copy_anchor_scroll_offset = app.copy_scroll_offset; app.copy_pos = Some((r,c)); } }
++                CtrlReq::CopyAnchor => { app.asd_copy_authority.changed(); if let Some((r,c)) = current_prompt_pos(&mut app) { app.copy_anchor = Some((r,c)); app.copy_anchor_scroll_offset = app.copy_scroll_offset; app.copy_pos = Some((r,c)); } }
+                 CtrlReq::CopyYank => {
+                     let _ = yank_selection(&mut app);
+                     if let Some(cmds) = app.hooks.get("pane-set-clipboard") { let cmds = cmds.clone(); for cmd in &cmds { let _ = execute_command_string(&mut app, cmd); } }
+@@ -4284,267 +4303,6 @@
+                         }
                      }
                      meta_dirty = true;
-                 }
+-                }
 -                CtrlReq::SendBytes(bytes) => {
 -                    send_bytes_to_active(&mut app, &bytes)?;
 -                }
@@ -3340,11 +3934,10 @@
 -                        }
 -                    }
 -                    echo_pending_until = Some(Instant::now());
--                }
+                 }
                  CtrlReq::SendKeysX(cmd) => {
                      // A copy-mode key binding's `send-keys -X` (queued by
-                     // input::run_copy_mode_binding, so the pane is in copy mode).
-@@ -8355,9 +8112,23 @@
+@@ -8355,9 +8113,23 @@
                  meta_dirty = false;
              }
              let compact_view = crate::compact_view::has_compact();
@@ -3370,7 +3963,7 @@
              } else { None };
              combined_buf.clear();
              // #372: style options must be format-expanded too (see persistent
-@@ -8367,23 +8138,23 @@
+@@ -8367,23 +8139,23 @@
              // carry its own copy of the list WITHOUT the async guard, which is
              // what made every keystroke wait on a status-bar #() spawn.
              let sf = helpers::expand_status_formats(&app, &cached_status_style);
@@ -3409,7 +4002,7 @@
              let status_format_json = &sf.status_format_json;
              let cursor_style_code = crate::rendering::configured_cursor_code();
              // The blink on its own, for a `cursor-style` that names no shape.
-@@ -8416,7 +8187,8 @@
+@@ -8416,7 +8188,8 @@
                  &mut combined_buf,
                  &sf.client_render_options,
              ) {
@@ -3419,7 +4012,7 @@
                      crate::debug_log::server_log(
                          "render",
                          &format!("client render options omitted: {e}"),
-@@ -8435,7 +8207,7 @@
+@@ -8435,7 +8208,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"clock_colour\":\"");
@@ -3428,7 +4021,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8444,11 +8216,11 @@
+@@ -8444,11 +8217,11 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_status\":\"");
@@ -3442,7 +4035,7 @@
                              combined_buf.push('"');
                          }
                          combined_buf.push('}');
-@@ -8460,7 +8232,7 @@
+@@ -8460,7 +8233,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"pane_border_lines\":\"");
@@ -3451,7 +4044,7 @@
                          combined_buf.push('"');
                          combined_buf.push('}');
                      }
-@@ -8475,7 +8247,7 @@
+@@ -8475,7 +8248,7 @@
                      if combined_buf.ends_with('}') {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_title\":\"");
@@ -3460,7 +4053,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8484,7 +8256,7 @@
+@@ -8484,7 +8257,7 @@
                      if let Some((s, v)) = helpers::active_pane_progress(&app) {
                          combined_buf.pop();
                          combined_buf.push_str(",\"host_progress\":\"");
@@ -3469,7 +4062,7 @@
                          combined_buf.push_str("\"}");
                      }
                  }
-@@ -8509,9 +8281,8 @@
+@@ -8509,9 +8282,8 @@
                      combined_buf.push_str("\"}");
                  }
              }
@@ -3481,7 +4074,7 @@
              if app.bell_forward {
                  app.bell_forward = false;
                  if combined_buf.ends_with('}') {
-@@ -8519,10 +8290,12 @@
+@@ -8519,10 +8291,12 @@
                      combined_buf.push_str(",\"bell\":true}");
                  }
              }
@@ -3525,7 +4118,23 @@
                          for term in pane.each_term() {
 --- a/src/types.rs
 +++ b/src/types.rs
-@@ -3049,6 +3049,13 @@
+@@ -1428,6 +1428,7 @@
+ }
+ 
+ pub struct AppState {
++    pub asd_copy_authority: crate::transport_copy_authority::Authority,
+     pub windows: Vec<Window>,
+     pub active_idx: usize,
+     /// While a -t target is applied (a CtrlReq::Targeted request), holds the
+@@ -2721,6 +2722,7 @@
+             status_right: "#{?window_bigger,[#{window_offset_x}#,#{window_offset_y}] ,}\"#{=21:pane_title}\" %H:%M %d-%b-%y".to_string(),
+             window_base_index: 0,
+             window_indices: Vec::new(),
++            asd_copy_authority: crate::transport_copy_authority::Authority::new(),
+             copy_anchor: None,
+             copy_anchor_scroll_offset: 0,
+             copy_pos_scroll_offset: None,
+@@ -3049,6 +3051,13 @@
  }
  
  pub enum CtrlReq {
@@ -3539,7 +4148,7 @@
      /// A pane parser thread published new screen state.
      ///
      /// Carries nothing: the data itself travels through `PTY_DATA_READY` and
-@@ -3171,7 +3178,7 @@
+@@ -3171,7 +3180,7 @@
      ClientAttach(u64, Option<u32>),
      ClientDetach(u64),
      DumpLayout(mpsc::Sender<String>),
@@ -3548,7 +4157,7 @@
      SendText(String),
      SendKey(String),
      SendPaste(String),
-@@ -4313,20 +4320,18 @@
+@@ -4313,20 +4322,18 @@
              }
          });
      }
@@ -3573,7 +4182,7 @@
  /// `push_frame`) locks, replaces, unlocks. The consumer (writer thread)
  /// locks, takes, unlocks, then writes to TCP *outside* the lock. Neither
  /// side ever holds the lock across blocking I/O, so a slow client cannot
-@@ -4345,7 +4350,7 @@
+@@ -4345,7 +4352,7 @@
  ///     `AtomicPtr<String>` would require `unsafe` ownership management.
  ///     `arc-swap` would be lock-free but adds a third-party dependency
  ///     for a path that is not measured-hot.
@@ -3582,7 +4191,7 @@
  
  /// What can wake a persistent connection's writer thread.
  ///
-@@ -4360,13 +4365,7 @@
+@@ -4360,13 +4367,7 @@
  /// writer putting the frame on the socket (`t`): 3.20ms median before (n=3,
  /// because before this change almost nothing took the push path at all),
  /// 0.068ms median after (n=49).
@@ -3597,7 +4206,7 @@
  
  static FRAME_PUSH_SLOTS: std::sync::Mutex<Vec<(u64, FrameSlot, mpsc::Sender<WriterWake>)>> =
      std::sync::Mutex::new(Vec::new());
-@@ -4376,39 +4375,34 @@
+@@ -4376,39 +4377,34 @@
  /// `poke` is the writer's own wake channel, used to tell it a frame landed.
  /// Returns the slot Arc for the writer thread to consume from.
  pub fn register_frame_channel(client_id: u64, poke: mpsc::Sender<WriterWake>) -> FrameSlot {
@@ -3651,7 +4260,7 @@
              }
          });
      }
-@@ -4423,9 +4417,12 @@
+@@ -4423,9 +4419,12 @@
  /// on exit so the server stops pushing to dead slots and has_frame_receivers()
  /// returns false when no live clients remain.
  pub fn deregister_frame_channel(client_id: u64) {
@@ -3700,7 +4309,87 @@
          mouse_log(&format!("  -> Console VT inject result: {}", ok));
          ok
      } else {
-@@ -3600,7 +3607,9 @@
+@@ -1173,6 +1180,7 @@
+ }
+ 
+ pub fn remote_mouse_down(app: &mut AppState, x: u16, y: u16) {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     let (x, y) = map_client_coords(app, x, y);
+     // The line number gutter of each pane, for the pointer column to be
+     // brought back through (see `CopyGutter`).
+@@ -1280,6 +1288,7 @@
+ }
+ 
+ pub fn remote_mouse_drag(app: &mut AppState, x: u16, y: u16) {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     let (x, y) = map_client_coords(app, x, y);
+     // The line number gutter of each pane, for the pointer column to be
+     // brought back through (see `CopyGutter`).
+@@ -1385,6 +1394,7 @@
+ }
+ 
+ pub fn remote_mouse_up(app: &mut AppState, x: u16, y: u16) {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     let (x, y) = map_client_coords(app, x, y);
+     // The line number gutter of each pane, for the pointer column to be
+     // brought back through (see `CopyGutter`).
+@@ -1489,6 +1499,7 @@
+ 
+ /// Forward a non-left mouse button press/release to the child.
+ pub fn remote_mouse_button(app: &mut AppState, x: u16, y: u16, button: u8, press: bool) {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     let (x, y) = map_client_coords(app, x, y);
+     let label = PaneLabelRow::from_options(app);
+     let win = &mut app.windows[app.active_idx];
+@@ -1538,6 +1549,7 @@
+ /// move that reaches no pane changes nothing on screen, and repainting for it
+ /// is what made the cursor flicker while the mouse was merely moving (#604).
+ pub fn remote_mouse_motion(app: &mut AppState, x: u16, y: u16) -> bool {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     let (x, y) = map_client_coords(app, x, y);
+     // WT parity: suppress same-coordinate duplicates
+     if app.last_hover_pos == Some((x, y)) {
+@@ -1631,6 +1643,7 @@
+ }
+ 
+ fn remote_scroll_wheel(app: &mut AppState, x: u16, y: u16, up: bool) {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     let (x, y) = map_client_coords(app, x, y);
+     let mode_str = match &app.mode {
+         Mode::Passthrough => "Passthrough",
+@@ -1736,6 +1749,7 @@
+ /// The client has already determined the target pane and computed pane-relative
+ /// coordinates, so no coordinate translation is needed.
+ pub fn handle_pane_mouse(app: &mut AppState, pane_id: usize, button: u8, col: i16, row: i16, press: bool) {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     // The line number gutter of each pane, for the pointer column to be
+     // brought back through (see `CopyGutter`).
+     let gutter = CopyGutter::snapshot(app);
+@@ -1947,6 +1961,7 @@
+ /// handle_pane_mouse).
+ pub fn copy_drag_begin(app: &mut AppState, pane_id: usize, anchor_col: i16, anchor_row: i16,
+                        col: i16, row: i16, rect_sel: bool) {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     if app.mode.in_copy() || matches!(app.mode, Mode::PopupMode { .. }) {
+         return;
+     }
+@@ -2014,6 +2029,7 @@
+ /// when the request came from a client too old to send it, in which case the
+ /// pane centre is used as before.
+ pub fn handle_pane_scroll(app: &mut AppState, pane_id: usize, up: bool, at: Option<(i16, i16)>) {
++    if app.mode.in_copy(){app.asd_copy_authority.changed();}
+     // Every exit from this function is logged under PSMUX_MOUSE_DEBUG=1.  The
+     // wheel has many ways to end up doing nothing (mouse off, popup open, a
+     // pane the gate hands to its child, wheel-down at a live prompt), and with
+@@ -2500,6 +2516,7 @@
+ 
+ #[cfg(test)]
+ mod window_ops_tests {
++    include!("transport_copy_authority_native_tests.rs");
+     use super::swap_pane_with_path;
+     use crate::proxy_pane::create_proxy_pane;
+     use crate::types::{AppState, LayoutKind, Mode, Node, Window};
+@@ -3600,7 +3617,9 @@
      if let Some(p) = active_pane_mut(&mut win.root, &win.active_path) {
          p.leave_copy_snapshot();
          if let Ok(mut parser) = p.term.lock() {
