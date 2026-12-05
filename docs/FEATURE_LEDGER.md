@@ -878,3 +878,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 ADR-0097 §4.36（FL-007／FL-015／FL-018）：显式候选接通[checkpoint自动同步](TERMINAL_TRANSPORT_SYNC.md)，transport接管ACK与UI呈现授权分离；原Main有界通知覆盖可见parser与metadata，不扫描冻结历史、不因慢UI构建中间画面。191×69真实Unix PTY、状态到期、快慢peer、原Run与重复关闭证据见[报告](testing/results/2026-12-05-terminal-automatic-checkpoints.md)。不是行delta或Windows现场修复；完整A/B、C/D及生产默认门禁保持，不提高catalog执行或发布状态。
 
 2026-12-05 ADR-0097 §4.37（FL-007／FL-015／FL-018）：候选按[复制动作效果](TERMINAL_TRANSPORT_COPY_POLICY.md)收窄非空copy-command的整体拒绝，保留本地导航／搜索，外部yank与隐藏hook仍先拒绝；补原池Command clone准入、copy-command ABA撤权和S-复制token真实路由。真实引擎RED/GREEN与来源见[报告](testing/results/2026-12-05-terminal-copy-effect-admission.md)。复杂绑定／其他hook、完整A/B资源公平性、C行delta和D Windows门禁继续开放；正常runtime／默认v2仍关闭，不提高339目录执行或发布状态。
+
+2026-12-05 ADR-0097 §5.3（FL-007／FL-015／FL-018）：[行增量独立组装构件](TERMINAL_TRANSPORT_DELTA.md)复用原严格 decoder，精确基线／scope／坐标／预算检查，生成不持有祖先链的完整 owner；已屏蔽显式链接不因其他行变化重新启用。见[局部及完整回归记录](testing/results/2026-12-05-terminal-line-image-assembly.md)。尚未接真实后端 delta、主接收状态机／有限resync／Connection／UI，不公布能力或称C完成；A/B及D门禁与默认关闭状态保持，不提升339目录执行或发布状态。

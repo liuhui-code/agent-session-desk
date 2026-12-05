@@ -674,6 +674,16 @@ Go原reader校验协商与身份，将通知合并为一个预付信号；原Con
 
 历史继续按既有后端复制视口访问；已有有界范围读取保持其权限／范围限制。不新增全历史订阅、重复本地VT parser或聊天历史存储。将来每View独立历史浏览需要另一个ADR，不能以本协议的view ID作为已实现依据。
 
+### 5.3 独立完整画面组装（C 接收端前置）
+
+`ApplyLineDelta`只在相同已认证scope、预算、epoch、准确base_seq及坐标空间内，用物理行完整替换生成独立的完整DecodedView；不改变或持有祖先owner，不在UI对象原地修补。原输入保留到校验／分配结束，任何失败均不交出新画面。固定工作区、组合后的完整JSON、typed arena同时沿原8MiB报价；完整组合仍受2MiB上限，不能把多个各自合法的delta拼成无限增长的状态。
+
+第一步复用现有严格完整画面decoder：借用已保留的不可变原始字段／runs，先计算完整组合长度，再预付并生成独立JSON owner，最后完整校验及接管。metadata全部来自本次delta，缺省装饰按本次完整metadata语义清除；无反射整树、无祖先链。它仍扫描／组装完整画面，不声称实现增量CPU／分配收益。
+
+已屏蔽的显式链接保持HasLink及空目标，不因其他行腾出预算而重新启用原raw目标；各选中行的有效链接合计超出原64KiB时拒绝整次组合，不能悄悄丢合法链接或退回显示文字。单项无效目标的既有安全策略不放宽。
+
+该函数不赋予协商、ACK、Session/Run／删除授权或resync权限。C后续必须将真实后端已ACK基线、line-delta协商、接收状态机与有限缺口恢复串成一条链并验收后才公布能力；现有Connection仍拒绝delta，正常runtime／默认selector不启用。见[合同](../TERMINAL_TRANSPORT_DELTA.md)与[实际记录](../testing/results/2026-12-05-terminal-line-image-assembly.md)。
+
 ## 6. 反压、预算与调度
 
 预算是本项目首个候选的**设计上限／验收目标，不是上游默认值，也不是已经测得的保证**。实现集中在单一policy模块，文档／Go／Rust golden tests对齐；调整必须有同负载证据和ADR变更，不能为使测试变绿临时抬限。

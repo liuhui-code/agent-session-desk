@@ -101,3 +101,5 @@ B Go后续：[独立收发／监督](2026-12-04-terminal-client-dispatcher.md)�
 2026-12-05继续阶段B：[Connection／程序鼠标](2026-12-05-terminal-connection-and-mouse.md)和[可靠宿主输出](2026-12-05-terminal-reliable-host-output.md)已接显式入口、UI本地代次、packed Screen和单次host请求／物理Write fence；详细原生／替身／完整Go检查分别记录。copy键／prompt、origin yank、整体资源公平性、自动同步、C和D仍未完成，生产启用保持关闭；当前仍有不依赖Windows的实施工作。
 
 2026-12-05后续状态：显式候选已继续接通[copy交互](2026-12-05-terminal-copy-interaction.md)、[pointer／origin yank](2026-12-05-terminal-copy-pointer.md)、[取消](2026-12-05-terminal-copy-cancel.md)、[语义wheel](2026-12-05-terminal-semantic-wheel.md)、[clipboard-off策略](2026-12-05-terminal-copy-policy.md)和[自动checkpoint](2026-12-05-terminal-automatic-checkpoints.md)；本轮再补[配置复制动作效果准入](2026-12-05-terminal-copy-effect-admission.md)，保留有限绑定／策略撤权／预算边界。以上替代前段相应“未接通”的当前状态，不改旧测试的历史范围。完整A/B资源与公平性、C真实行delta／resync、D Windows／portable及生产默认门禁仍未完成。
+
+C接收端前置：[独立完整画面组装](2026-12-05-terminal-line-image-assembly.md)已补精确基线／scope／坐标／预算检查及无祖先链的完整owner，保留显式链接掩码；500×200分片与半帧为合成数据层验证。尚未接真实delta发送、主接收状态机／有限resync／Connection／UI，不公布能力，不把构件通过提升为C或生产完整交付。
