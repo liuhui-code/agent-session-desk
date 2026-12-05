@@ -1,6 +1,6 @@
 // ASD original MIT. Original Main/pane-writer only; never wait for native I/O.
 use crate::delivery_ledger::{Outcome, Ticket};
-use crate::reply_flow::Permit;
+use crate::input_admission::MainPermit;
 use crate::transport_endpoint_rpc::{self as rpc, Client};
 use crate::transport_endpoint_state::{Shared, WakeOnDrop};
 use crate::transport_input::Input;
@@ -20,11 +20,16 @@ pub struct Request {
     response: mpsc::Sender<Submission>,
     mode: Option<crate::native_mode::Observation>,
     until: Instant,
-    _permit: Permit,
+    _permit: MainPermit,
     _memory: Lease,
     _wake: WakeOnDrop,
     _state: Arc<Lease>,
 }
+// A protected frame has 4KiB plus 4KiB prepaid protocol metadata. This size
+// guard does not claim the socket/parser integration or actual RSS is closed.
+const _: () = assert!(std::mem::size_of::<Request>() + std::mem::size_of::<Input>()
+    + std::mem::size_of::<Submission>() + 512
+    <= crate::native_mouse_release::PROTOCOL_BYTES - crate::native_mouse_release::FRAME_BYTES);
 pub enum Submission {
     Preparing(Box<Request>, crate::native_mode::Ticket),
     Rejected(&'static str),
@@ -174,7 +179,7 @@ pub fn request(client: &Arc<Client>, shared: &Arc<Shared>, input: Input) -> Resu
             response: tx,
             mode: None,
             until,
-            _permit: permit,
+            _permit: MainPermit::Ordinary(permit),
             _memory: memory,
             _wake: WakeOnDrop(Some(shared.wake.clone())),
             _state: shared.retain_allocation(),

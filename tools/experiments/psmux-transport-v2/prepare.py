@@ -10,6 +10,8 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "input_admission.rs": "src/input_admission.rs",
+    "native_mouse_release.rs": "src/native_mouse_release.rs",
     "native_mouse.rs": "src/native_mouse.rs",
     "native_mouse_tests.rs": "src/native_mouse_tests.rs",
     "native_mouse_budget.rs": "src/native_mouse_budget.rs",

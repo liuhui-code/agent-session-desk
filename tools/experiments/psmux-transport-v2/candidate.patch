@@ -977,7 +977,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,65 @@
+@@ -3,7 +3,67 @@
  #![allow(dead_code)]
  
  mod types;
@@ -1026,6 +1026,8 @@
 +mod transport_native_scope;
 +mod delivery_ledger;
 +mod native_payload;
++mod input_admission;
++mod native_mouse_release;
 +mod native_mouse;
 +mod native_mouse_budget;
 +mod native_key;
@@ -1043,7 +1045,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5472,10 @@
+@@ -5414,6 +5474,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;
@@ -1122,7 +1124,7 @@
          Ok(buf.len())
      }
  
-@@ -73,11 +114,129 @@
+@@ -73,11 +114,149 @@
  }
  
  impl PaneInputSink for QueuedPaneWriter {
@@ -1169,6 +1171,26 @@
 +            crate::input_observation::record(crate::input_observation::Phase::Enqueue,std::io::ErrorKind::BrokenPipe);Admission::Refused
 +        })?;
 +        if let Some(delivery)=&self.delivery {delivery.queued();}Ok(())
++    }
++    fn reserve_mouse_release(&mut self,scope:crate::native_mouse_release::Scope,pid:u32,wake:Arc<dyn crate::delivery_ledger::CompletionWake>)->Result<Box<crate::native_mouse_release::Reservation>,crate::delivery_ledger::Refusal>{
++        use crate::delivery_ledger::Refusal;
++        if self.text_delivery || self.prepaid.is_some() || self.paste_prepaid.is_some() || self.mouse_prepaid.is_some(){return Err(Refusal::Resource);}
++        let epoch=self.identity.ok_or(Refusal::Unavailable)?;
++        // Installing the original tracker queues no terminal input.
++        if self.delivery.is_none(){let empty=self.begin_delivery()?;drop(empty);}
++        let metadata=std::mem::size_of::<crate::native_payload::Tracked<Vec<u8>>>().max(std::mem::size_of::<crate::native_payload::Tracked<crate::native_mouse::Queued>>());
++        crate::native_mouse_release::Reservation::new(&self.closed,self.delivery.as_ref().unwrap(),epoch,scope,pid,wake,metadata)
++    }
++    fn query_mouse_release(&mut self,release:&mut crate::native_mouse_release::Reservation,scope:crate::native_mouse_release::Scope)->Result<(),crate::delivery_ledger::Refusal>{
++        if self.text_delivery || self.prepaid.is_some() || self.paste_prepaid.is_some() || self.mouse_prepaid.is_some(){return Err(crate::delivery_ledger::Refusal::Resource);}
++        let job=release.query(&self.closed,self.identity,scope)?;
++        self.tx.send(PaneInput::ModeQuery(job)).map_err(|_|crate::delivery_ledger::Refusal::Closed)
++    }
++    fn begin_mouse_release(&mut self,release:&mut crate::native_mouse_release::Reservation,scope:crate::native_mouse_release::Scope)->Result<(crate::delivery_ledger::Start,crate::native_mode::Observation),crate::delivery_ledger::Refusal>{
++        if self.text_delivery || self.prepaid.is_some() || self.paste_prepaid.is_some() || self.mouse_prepaid.is_some(){return Err(crate::delivery_ledger::Refusal::Resource);}
++        let ready=release.activate(&self.closed,self.identity,scope)?;
++        self.key_reporter=Some(ready.start.reporter());self.mouse_prepaid=Some(ready.payload);self.text_delivery=true;
++        Ok((ready.start,ready.mode))
 +    }
 +    fn begin_mouse_delivery(&mut self)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{
 +        if self.prepaid.is_some() || self.paste_prepaid.is_some() || self.mouse_prepaid.is_some() || self.text_delivery {return Err(crate::delivery_ledger::Refusal::Resource);}
@@ -1255,7 +1277,7 @@
      }
  }
  
-@@ -85,6 +244,15 @@
+@@ -85,6 +264,15 @@
  /// thing that delivers input to the pane child, so whatever reaches the child
  /// reaches it in the order the server queued it, whichever channel carries it.
  pub(crate) enum PaneInput {
@@ -1271,10 +1293,14 @@
      /// Bytes for the ConPTY input pipe.
      Bytes(Vec<u8>),
      /// A bracketed paste to deliver as console `KEY_EVENT` records
-@@ -116,6 +284,38 @@
+@@ -116,6 +304,42 @@
  /// the paste in order with its bytes (a test stand in) hands the job back and
  /// the caller writes the paste to the pipe instead.
  pub trait PaneInputSink: std::io::Write + Send {
++    fn reserve_mouse_release(&mut self,_scope:crate::native_mouse_release::Scope,_pid:u32,_wake:Arc<dyn crate::delivery_ledger::CompletionWake>)->Result<Box<crate::native_mouse_release::Reservation>,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
++    fn query_mouse_release(&mut self,_release:&mut crate::native_mouse_release::Reservation,_scope:crate::native_mouse_release::Scope)->Result<(),crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
++    fn begin_mouse_release(&mut self,_release:&mut crate::native_mouse_release::Reservation,_scope:crate::native_mouse_release::Scope)->Result<(crate::delivery_ledger::Start,crate::native_mode::Observation),crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
++
 +    fn begin_mouse_delivery(&mut self)->Result<crate::delivery_ledger::Start,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
 +    fn queue_native_mouse(&mut self,_job:crate::native_mouse::Job)->Result<(),crate::native_key::Admission>{Err(crate::native_key::Admission::Unsupported)}
 +    fn query_console_mode(&mut self,_pid:u32,_wake:Arc<dyn crate::delivery_ledger::CompletionWake>)->Result<crate::native_mode::Ticket,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
@@ -1310,7 +1336,7 @@
      /// Queue `job` behind everything already written.  Returns it when this
      /// writer cannot carry it (or its thread is gone).
      fn queue_inject_paste(&mut self, job: InjectPaste) -> Result<(), InjectPaste> {
-@@ -266,6 +466,25 @@
+@@ -266,6 +490,25 @@
  }
  
  /// The real injector: the pane child's console, through `WriteConsoleInputW`.
@@ -1336,7 +1362,7 @@
  fn console_paste_injector() -> PasteInjector {
      Arc::new(|pid, text, abort| crate::platform::mouse_inject::inject_paste(pid, text, abort))
  }
-@@ -300,16 +519,52 @@
+@@ -300,16 +543,52 @@
  /// HERE, in place, for exactly the part the console did not take, so the
  /// fallback keeps the same position in the queue and nothing is duplicated.
  pub(crate) fn spawn_pane_write_queue_with(
@@ -1390,18 +1416,17 @@
              // An item taken while coalescing that is not bytes: it is next.
              let mut next: Option<PaneInput> = None;
              loop {
-@@ -319,8 +574,64 @@
-                         Ok(item) => item,
+@@ -320,7 +599,63 @@
                          Err(_) => break,
                      },
-+                };
+                 };
 +                // Keep capacity through the native call, including after an
 +                // input scope/receiver is closed. Data drops before the hold.
 +                let (item, mut payload_hold) = match item {
 +                    PaneInput::TrackedBytes(payload) => { let (bytes, hold) = payload.into_parts(); (PaneInput::Bytes(bytes), Some(hold)) }
 +                    PaneInput::TrackedPaste(payload) => { let (job, hold) = payload.into_parts(); (PaneInput::InjectPaste(job), Some(hold)) }
 +                    other => (other, None),
-                 };
++                };
                  match item {
 +                    PaneInput::ModeQuery(job) => {
 +                        if broken {job.unavailable();} else {job.run(&query);}
@@ -1455,7 +1480,7 @@
                      PaneInput::Bytes(mut buf) => {
                          // Coalesce whatever else is already queued into one
                          // write, up to a cap: a large paste is queued in
-@@ -330,7 +641,12 @@
+@@ -330,7 +665,12 @@
                          // to inject, which must follow these bytes.
                          while buf.len() < WRITE_COALESCE_MAX {
                              match rx.try_recv() {
@@ -1469,7 +1494,7 @@
                                  Ok(other) => { next = Some(other); break; }
                                  Err(_) => break,
                              }
-@@ -338,11 +654,14 @@
+@@ -338,11 +678,14 @@
                          if broken || closed_rx.load(Ordering::Acquire) {
                              continue;
                          }
@@ -1486,7 +1511,7 @@
                          crate::pty_trace::mark("w", 0, &buf);
                      }
                      PaneInput::InjectPaste(job) => {
-@@ -371,13 +690,14 @@
+@@ -371,13 +714,14 @@
                              continue;
                          }
                          if !crate::input::write_paste_remainder(&mut *inner, &job.text, r.consumed, job.normalize) {
@@ -1502,7 +1527,7 @@
  }
  
  /// Cached resolved shell path to avoid repeated `which::which()` PATH scans.
-@@ -4443,7 +4763,7 @@
+@@ -4443,7 +4787,7 @@
                      st.synchronized_output = sync_gate.is_open();
                      decrqm_state = Some(st);
                  }
@@ -1511,7 +1536,7 @@
                      bell_pending.store(true, Ordering::Release);
                  }
                  // Issue #685: mirror the low sixteen OSC 4 entries out for the
-@@ -4570,7 +4890,7 @@
+@@ -4570,7 +4914,7 @@
      fn bell_after(data: &[u8]) -> bool {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(data);
@@ -1520,7 +1545,7 @@
      }
  
      /// Helper: process two chunks sequentially (simulates cross-chunk reads),
-@@ -4579,9 +4899,9 @@
+@@ -4579,9 +4923,9 @@
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(chunk1);
          // Consume any bell from chunk1 so we only test chunk2
@@ -1532,7 +1557,7 @@
      }
  
      #[test]
-@@ -4637,9 +4957,9 @@
+@@ -4637,9 +4981,9 @@
      fn take_clears_flag() {
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x07");
@@ -1544,7 +1569,7 @@
      }
  
      #[test]
-@@ -4650,9 +4970,9 @@
+@@ -4650,9 +4994,9 @@
          // correctly (unlike the old stateless scan_standalone_bel).
          let mut p = vt100::Parser::new(24, 80, 0);
          p.process(b"\x1b]0;title");

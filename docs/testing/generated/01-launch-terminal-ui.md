@@ -1792,6 +1792,7 @@
 7. 为VT raw stdin与Win32 ReadConsoleInput分别记录每个显式手势的原始序列和独立区间，对比普通/修饰、hover及单次wheel；与无产品直接终端对照。记录具体OS、实际DLL宿主和明确候选profile。
 8. 按 ADR-0083 输出合成 Markdown 裸路径、引号、Markdown 标记、file URI 与 OSC 8 隐藏目标；覆盖 Unicode 宽字两格、满宽边框、上一行满宽、左右截断、复制翻页、焦点与程序鼠标。先用编辑器替身核对原 Run 单次打开，再将 Windows 默认关联／系统记事本及宿主是否消费点击另行实测；不得触碰用户文档。
 9. 显式原生mouse候选在原pane-writer排入pipe与record操作，分别阻塞前序pipe及native callback；覆盖记录0／部分／过量／失败、整次预付第二槽拒绝、开始后关闭、另pane进展和legacy原节流／BOOL对照。
+10. 在真正press前取得同原writer／epoch／binding／gesture／button的释放预留；阻塞原pipe并占满64 native项、32完成槽、4普通Main准入，确认预付query与release可在原FIFO继续。穿插中间输入、未闭合输入scope、错误scope／writer、重复使用、配额中途失败、关闭与已开始查询后drop。
 
 #### 预期与不变量
 
@@ -1803,6 +1804,7 @@
 - 程序事件保持原按钮／修饰与原 pane，非法协议不写，旧 Pointer 连接不把新事件降级成左键／文本。按住仍保留一个释放位置，拒绝运动不改最后接受状态；悬停最多一个已接受写入／一个最新待发位置，失效或旧回执不续接新 Run。固定后台只单独核对 button=35 的 any-event，修饰悬停不发；Go wire／模型不证明 VT／Win32 record bypass、实体鼠标或程序处理。
 - 按下、拖动及释放核对整个原始区间，不能只要求正确事件至少出现一次；重复或无修饰提前释放均失败。wheel事件数、方向与原始幅度分别记录，不将宿主归一化说成物理幅度一致。Shift若由宿主保留须记录，自动化不执行可能触发复制/粘贴的Shift中/右键；脚本剪贴板API为0不证明宿主副作用为0。ADR-0040仍为候选提议，不由引用升级采用或原生通过。
 - 整次预付成功才开始原两路，原fence等待实际调用完成；失败不换路或重试，关闭后未结束owner持续计费，另一pane普通输入可进展。有序观察不丢已接管移动；合成callback不证明Windows实际模式、信号／记录递送、global console锁公平性或完整wire／UI。
+- 全局8专用token与普通4隔离，释放不临时再抢native／完成槽；activate才取prefix，中间输入不计本次release。未闭合scope拒绝query且不消耗它，过期不重查，已知failure优先，失败整体归还未用配额且不合成输入；已开始native查询额度保留至真实返回。该原生证据不等于每binding2／真实Main RPC／receiver／Go wire／UI已实现，也不等于Windows松开必达或纯闲置freeze修复。
 
 #### 需要的证据
 

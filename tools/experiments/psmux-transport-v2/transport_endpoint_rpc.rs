@@ -1,5 +1,5 @@
 // ASD original MIT. Main-loop native binding/capture, no socket I/O or input.
-use crate::reply_flow::{Gate, Permit};
+use crate::reply_flow::Permit;
 use crate::reply_payload::{self, Allowance, Receiver, Sender};
 use crate::transport_bind;
 use crate::transport_memory::{global, Lease};
@@ -9,13 +9,12 @@ use crate::types::{AppState, CtrlReq};
 use crate::wire_record::Error;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
-    mpsc, Arc, LazyLock, OnceLock,
+    mpsc, Arc, OnceLock,
 };
 use std::time::{Duration, Instant};
 
-static PENDING: LazyLock<Arc<Gate>> = LazyLock::new(|| Gate::new(4));
 pub fn enter_request() -> Option<Permit> {
-    PENDING.enter()
+    crate::input_admission::ordinary()
 }
 fn error(reason: &'static str) -> Error {
     Error::new("endpoint-bind", reason, 0, 0)

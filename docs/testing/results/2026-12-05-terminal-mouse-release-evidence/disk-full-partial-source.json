@@ -1,0 +1,805 @@
+{
+  "reason": "native build exited 120 during source preparation, before cargo",
+  "files": [
+    {
+      "path": "psmux-alpha.1/Cargo.toml",
+      "bytes": 3429
+    },
+    {
+      "path": "psmux-alpha.1/LICENSE",
+      "bytes": 1072
+    },
+    {
+      "path": "psmux-alpha.1/Cargo.lock",
+      "bytes": 60008
+    },
+    {
+      "path": "psmux-alpha.1/build.rs",
+      "bytes": 10333
+    },
+    {
+      "path": "psmux-alpha.1/rust-toolchain.toml",
+      "bytes": 35
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/Cargo.toml",
+      "bytes": 2433
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/LICENSE.md",
+      "bytes": 1068
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/README.md",
+      "bytes": 1990
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/.cargo_vcs_info.json",
+      "bytes": 94
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/Cargo.toml.orig",
+      "bytes": 1155
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/.cargo-ok",
+      "bytes": 7
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/examples/bash.rs",
+      "bytes": 2492
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/examples/narrow.rs",
+      "bytes": 3346
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/examples/whoami_async.rs",
+      "bytes": 2529
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/examples/whoami.rs",
+      "bytes": 3628
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/src/unix.rs",
+      "bytes": 12978
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/src/lib.rs",
+      "bytes": 21120
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/src/cmdbuilder.rs",
+      "bytes": 28128
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/src/serial.rs",
+      "bytes": 9219
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/src/win/procthreadattr.rs",
+      "bytes": 3314
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/src/win/spawn_trace.rs",
+      "bytes": 2234
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/src/win/psuedocon.rs",
+      "bytes": 29768
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/src/win/mod.rs",
+      "bytes": 16408
+    },
+    {
+      "path": "psmux-alpha.1/crates/portable-pty-psmux/src/win/conpty.rs",
+      "bytes": 9276
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/Cargo.toml",
+      "bytes": 2567
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/LICENSE",
+      "bytes": 1079
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/CHANGELOG.md",
+      "bytes": 12054
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/README.md",
+      "bytes": 1050
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/.cargo_vcs_info.json",
+      "bytes": 94
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/Cargo.toml.orig",
+      "bytes": 834
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/.cargo-ok",
+      "bytes": 7
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/osc7_windows_path.rs",
+      "bytes": 3115
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/issue502_decsc_altscreen.rs",
+      "bytes": 2861
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/issue533_vs16_width.rs",
+      "bytes": 10723
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/issue641_scrollback_compaction.rs",
+      "bytes": 13537
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/issue749_emoji_clusters.rs",
+      "bytes": 12358
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/issue534_shrink_wide_erase.rs",
+      "bytes": 10602
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/issue685_osc4_palette.rs",
+      "bytes": 11133
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/width_thai_441.rs",
+      "bytes": 2844
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/issue589_undercurl.rs",
+      "bytes": 13064
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/issue502_altscreen_attrs.rs",
+      "bytes": 2419
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/tests/asd_view_revision.rs",
+      "bytes": 1626
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/palette.rs",
+      "bytes": 7476
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/cell.rs",
+      "bytes": 11332
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/term.rs",
+      "bytes": 16987
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/lib.rs",
+      "bytes": 2295
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/screen.rs",
+      "bytes": 79162
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/grid.rs",
+      "bytes": 33712
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/perform.rs",
+      "bytes": 23070
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/attrs.rs",
+      "bytes": 8646
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/row.rs",
+      "bytes": 24337
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/callbacks.rs",
+      "bytes": 3589
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/width.rs",
+      "bytes": 19564
+    },
+    {
+      "path": "psmux-alpha.1/crates/vt100-psmux/src/parser.rs",
+      "bytes": 5175
+    },
+    {
+      "path": "psmux-alpha.1/src/warm_trace.rs",
+      "bytes": 2685
+    },
+    {
+      "path": "psmux-alpha.1/src/view_work.rs",
+      "bytes": 5208
+    },
+    {
+      "path": "psmux-alpha.1/src/snapshot_memory.rs",
+      "bytes": 3510
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_copy_schema.rs",
+      "bytes": 1813
+    },
+    {
+      "path": "psmux-alpha.1/src/delivery_ledger_tests.rs",
+      "bytes": 6098
+    },
+    {
+      "path": "psmux-alpha.1/src/format.rs",
+      "bytes": 126077
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_input_runtime.rs",
+      "bytes": 11656
+    },
+    {
+      "path": "psmux-alpha.1/src/input_origin_tests.rs",
+      "bytes": 3189
+    },
+    {
+      "path": "psmux-alpha.1/src/wire_json_text.rs",
+      "bytes": 4920
+    },
+    {
+      "path": "psmux-alpha.1/src/reply_line_tests.rs",
+      "bytes": 956
+    },
+    {
+      "path": "psmux-alpha.1/src/wire_record_tests.rs",
+      "bytes": 5456
+    },
+    {
+      "path": "psmux-alpha.1/src/pty_trace.rs",
+      "bytes": 5318
+    },
+    {
+      "path": "psmux-alpha.1/src/pane_border.rs",
+      "bytes": 1957
+    },
+    {
+      "path": "psmux-alpha.1/src/session.rs",
+      "bytes": 150751
+    },
+    {
+      "path": "psmux-alpha.1/src/popup.rs",
+      "bytes": 32651
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_native_scope.rs",
+      "bytes": 1891
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_scope.rs",
+      "bytes": 2327
+    },
+    {
+      "path": "psmux-alpha.1/src/event_send.rs",
+      "bytes": 2024
+    },
+    {
+      "path": "psmux-alpha.1/src/view_work_tests.rs",
+      "bytes": 3631
+    },
+    {
+      "path": "psmux-alpha.1/src/snapshot_tests.rs",
+      "bytes": 4677
+    },
+    {
+      "path": "psmux-alpha.1/src/types.rs",
+      "bytes": 222404
+    },
+    {
+      "path": "psmux-alpha.1/src/client_env.rs",
+      "bytes": 11572
+    },
+    {
+      "path": "psmux-alpha.1/src/layout.rs",
+      "bytes": 75243
+    },
+    {
+      "path": "psmux-alpha.1/src/startup_trace.rs",
+      "bytes": 6665
+    },
+    {
+      "path": "psmux-alpha.1/src/reply_payload.rs",
+      "bytes": 7557
+    },
+    {
+      "path": "psmux-alpha.1/src/native_mode_tests.rs",
+      "bytes": 1962
+    },
+    {
+      "path": "psmux-alpha.1/src/util.rs",
+      "bytes": 66843
+    },
+    {
+      "path": "psmux-alpha.1/src/native_key_tests.rs",
+      "bytes": 3365
+    },
+    {
+      "path": "psmux-alpha.1/src/border_lines.rs",
+      "bytes": 6468
+    },
+    {
+      "path": "psmux-alpha.1/src/input_observation.rs",
+      "bytes": 1813
+    },
+    {
+      "path": "psmux-alpha.1/src/copy_prompt.rs",
+      "bytes": 15277
+    },
+    {
+      "path": "psmux-alpha.1/src/proxy_pane.rs",
+      "bytes": 11503
+    },
+    {
+      "path": "psmux-alpha.1/src/frame_json_tests.rs",
+      "bytes": 2154
+    },
+    {
+      "path": "psmux-alpha.1/src/control.rs",
+      "bytes": 21502
+    },
+    {
+      "path": "psmux-alpha.1/src/native_mouse_tests.rs",
+      "bytes": 1153
+    },
+    {
+      "path": "psmux-alpha.1/src/capture_text.rs",
+      "bytes": 5293
+    },
+    {
+      "path": "psmux-alpha.1/src/resize_window.rs",
+      "bytes": 19029
+    },
+    {
+      "path": "psmux-alpha.1/src/client.rs",
+      "bytes": 593973
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_memory_unit.rs",
+      "bytes": 2104
+    },
+    {
+      "path": "psmux-alpha.1/src/socket_path.rs",
+      "bytes": 7686
+    },
+    {
+      "path": "psmux-alpha.1/src/copy_mode.rs",
+      "bytes": 125701
+    },
+    {
+      "path": "psmux-alpha.1/src/native_mouse_budget.rs",
+      "bytes": 1014
+    },
+    {
+      "path": "psmux-alpha.1/src/config.rs",
+      "bytes": 143898
+    },
+    {
+      "path": "psmux-alpha.1/src/native_interrupt.rs",
+      "bytes": 1822
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_endpoint_runtime.rs",
+      "bytes": 15665
+    },
+    {
+      "path": "psmux-alpha.1/src/native_mouse_release.rs",
+      "bytes": 5930
+    },
+    {
+      "path": "psmux-alpha.1/src/delivery_ledger.rs",
+      "bytes": 9203
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_view_validate.rs",
+      "bytes": 3398
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_scope_tests.rs",
+      "bytes": 1983
+    },
+    {
+      "path": "psmux-alpha.1/src/reply_flow_tests.rs",
+      "bytes": 2764
+    },
+    {
+      "path": "psmux-alpha.1/src/rendering.rs",
+      "bytes": 21069
+    },
+    {
+      "path": "psmux-alpha.1/src/paths.rs",
+      "bytes": 15217
+    },
+    {
+      "path": "psmux-alpha.1/src/snapshot_memory_tests.rs",
+      "bytes": 1384
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_ingress.rs",
+      "bytes": 4271
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_input.rs",
+      "bytes": 8694
+    },
+    {
+      "path": "psmux-alpha.1/src/style.rs",
+      "bytes": 43612
+    },
+    {
+      "path": "psmux-alpha.1/src/native_key.rs",
+      "bytes": 3371
+    },
+    {
+      "path": "psmux-alpha.1/src/preview.rs",
+      "bytes": 31956
+    },
+    {
+      "path": "psmux-alpha.1/src/event_source.rs",
+      "bytes": 5581
+    },
+    {
+      "path": "psmux-alpha.1/src/resize_observation.rs",
+      "bytes": 1045
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_endpoint_control.rs",
+      "bytes": 3214
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_view_tests.rs",
+      "bytes": 5699
+    },
+    {
+      "path": "psmux-alpha.1/src/floating.rs",
+      "bytes": 5803
+    },
+    {
+      "path": "psmux-alpha.1/src/mouse_routing.rs",
+      "bytes": 1598
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_bind.rs",
+      "bytes": 5733
+    },
+    {
+      "path": "psmux-alpha.1/src/wire_json_tests.rs",
+      "bytes": 4476
+    },
+    {
+      "path": "psmux-alpha.1/src/input_admission.rs",
+      "bytes": 1639
+    },
+    {
+      "path": "psmux-alpha.1/src/native_paste_budget.rs",
+      "bytes": 1856
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_view_json.rs",
+      "bytes": 3414
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_view.rs",
+      "bytes": 2548
+    },
+    {
+      "path": "psmux-alpha.1/src/tree.rs",
+      "bytes": 54469
+    },
+    {
+      "path": "psmux-alpha.1/src/native_payload.rs",
+      "bytes": 7353
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_identity.rs",
+      "bytes": 2690
+    },
+    {
+      "path": "psmux-alpha.1/src/frame_json.rs",
+      "bytes": 3879
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_copy_schema_tests.rs",
+      "bytes": 2602
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_copy.rs",
+      "bytes": 2951
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_endpoint_state.rs",
+      "bytes": 6902
+    },
+    {
+      "path": "psmux-alpha.1/src/commands.rs",
+      "bytes": 167029
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_input_tests.rs",
+      "bytes": 5546
+    },
+    {
+      "path": "psmux-alpha.1/src/terminal_overrides.rs",
+      "bytes": 12904
+    },
+    {
+      "path": "psmux-alpha.1/src/choose_tree.rs",
+      "bytes": 11833
+    },
+    {
+      "path": "psmux-alpha.1/src/reply_payload_tests.rs",
+      "bytes": 5172
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_capture.rs",
+      "bytes": 5496
+    },
+    {
+      "path": "psmux-alpha.1/src/environ.rs",
+      "bytes": 19855
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_input_prepare.rs",
+      "bytes": 2094
+    },
+    {
+      "path": "psmux-alpha.1/src/cross_session_server.rs",
+      "bytes": 11432
+    },
+    {
+      "path": "psmux-alpha.1/src/compact_view.rs",
+      "bytes": 7424
+    },
+    {
+      "path": "psmux-alpha.1/src/window_ops.rs",
+      "bytes": 194945
+    },
+    {
+      "path": "psmux-alpha.1/src/snapshot.rs",
+      "bytes": 9288
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_ingress_tests.rs",
+      "bytes": 3833
+    },
+    {
+      "path": "psmux-alpha.1/src/native_paste_budget_tests.rs",
+      "bytes": 1560
+    },
+    {
+      "path": "psmux-alpha.1/src/wsl_path.rs",
+      "bytes": 10185
+    },
+    {
+      "path": "psmux-alpha.1/src/wire_message.rs",
+      "bytes": 4701
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_capability.rs",
+      "bytes": 3083
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_endpoint_watch.rs",
+      "bytes": 3821
+    },
+    {
+      "path": "psmux-alpha.1/src/render_state.rs",
+      "bytes": 2353
+    },
+    {
+      "path": "psmux-alpha.1/src/input_origin.rs",
+      "bytes": 5505
+    },
+    {
+      "path": "psmux-alpha.1/src/native_mode.rs",
+      "bytes": 4221
+    },
+    {
+      "path": "psmux-alpha.1/src/help.rs",
+      "bytes": 36534
+    },
+    {
+      "path": "psmux-alpha.1/src/main.rs",
+      "bytes": 356992
+    },
+    {
+      "path": "psmux-alpha.1/src/warm_pane_sync.rs",
+      "bytes": 27810
+    },
+    {
+      "path": "psmux-alpha.1/src/clipboard.rs",
+      "bytes": 7343
+    },
+    {
+      "path": "psmux-alpha.1/src/wire_message_tests.rs",
+      "bytes": 2997
+    },
+    {
+      "path": "psmux-alpha.1/src/wire_record.rs",
+      "bytes": 8566
+    },
+    {
+      "path": "psmux-alpha.1/src/view_slot_tests.rs",
+      "bytes": 4290
+    },
+    {
+      "path": "psmux-alpha.1/src/input_observation_tests.rs",
+      "bytes": 1502
+    },
+    {
+      "path": "psmux-alpha.1/src/timer_res.rs",
+      "bytes": 6368
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_endpoint_rpc.rs",
+      "bytes": 10293
+    },
+    {
+      "path": "psmux-alpha.1/src/frame_text_tests.rs",
+      "bytes": 684
+    },
+    {
+      "path": "psmux-alpha.1/src/pane.rs",
+      "bytes": 259409
+    },
+    {
+      "path": "psmux-alpha.1/src/input.rs",
+      "bytes": 226753
+    },
+    {
+      "path": "psmux-alpha.1/src/wire_json.rs",
+      "bytes": 8131
+    },
+    {
+      "path": "psmux-alpha.1/src/input_operation.rs",
+      "bytes": 22273
+    },
+    {
+      "path": "psmux-alpha.1/src/frame_text.rs",
+      "bytes": 1404
+    },
+    {
+      "path": "psmux-alpha.1/src/ssh_input.rs",
+      "bytes": 146851
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_endpoint_io.rs",
+      "bytes": 10751
+    },
+    {
+      "path": "psmux-alpha.1/src/event_slots.rs",
+      "bytes": 3805
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_capture_probe.rs",
+      "bytes": 7107
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_capture_meta.rs",
+      "bytes": 6205
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_identity_tests.rs",
+      "bytes": 1739
+    },
+    {
+      "path": "psmux-alpha.1/src/reply_line.rs",
+      "bytes": 908
+    },
+    {
+      "path": "psmux-alpha.1/src/reply_flow.rs",
+      "bytes": 5644
+    },
+    {
+      "path": "psmux-alpha.1/src/debug_log.rs",
+      "bytes": 19545
+    },
+    {
+      "path": "psmux-alpha.1/src/event_payload.rs",
+      "bytes": 5242
+    },
+    {
+      "path": "psmux-alpha.1/src/view_slot.rs",
+      "bytes": 3886
+    },
+    {
+      "path": "psmux-alpha.1/src/copy_line_numbers.rs",
+      "bytes": 10681
+    },
+    {
+      "path": "psmux-alpha.1/src/input_request.rs",
+      "bytes": 2395
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_viewport.rs",
+      "bytes": 1998
+    },
+    {
+      "path": "psmux-alpha.1/src/resize_observation_tests.rs",
+      "bytes": 858
+    },
+    {
+      "path": "psmux-alpha.1/src/cross_session.rs",
+      "bytes": 11711
+    },
+    {
+      "path": "psmux-alpha.1/src/event_rpc.rs",
+      "bytes": 3724
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_endpoint.rs",
+      "bytes": 3858
+    },
+    {
+      "path": "psmux-alpha.1/src/platform.rs",
+      "bytes": 304183
+    },
+    {
+      "path": "psmux-alpha.1/src/capture_text_tests.rs",
+      "bytes": 3219
+    },
+    {
+      "path": "psmux-alpha.1/src/native_mouse.rs",
+      "bytes": 2551
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_memory.rs",
+      "bytes": 6311
+    },
+    {
+      "path": "psmux-alpha.1/src/transport_input_rpc.rs",
+      "bytes": 12894
+    },
+    {
+      "path": "psmux-alpha.1/src/cli.rs",
+      "bytes": 81209
+    },
+    {
+      "path": "psmux-alpha.1/src/console_tap.rs",
+      "bytes": 12713
+    },
+    {
+      "path": "psmux-alpha.1/src/native_payload_tests.rs",
+      "bytes": 3193
+    },
+    {
+      "path": "psmux-alpha.1/src/server/options.rs",
+      "bytes": 65553
+    },
+    {
+      "path": "psmux-alpha.1/src/server/option_catalog.rs",
+      "bytes": 27826
+    },
+    {
+      "path": "psmux-alpha.1/src/server/helpers.rs",
+      "bytes": 51046
+    },
+    {
+      "path": "psmux-alpha.1/src/server/mod.rs",
+      "bytes": 505491
+    },
+    {
+      "path": "psmux-alpha.1/src/server/connection.rs",
+      "bytes": 348438
+    },
+    {
+      "path": "psmux-alpha.1/src/server/temp_target.rs",
+      "bytes": 4612
+    }
+  ]
+}

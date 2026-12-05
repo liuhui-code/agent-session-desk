@@ -1,0 +1,259 @@
+{
+  "modules_checked": 91,
+  "source_sets": [
+    {
+      "role": "copy-bypass",
+      "manifest_sha256": "570e87a3b182131987c97d4d2f1302271d4f303437c77ae35278aeb6ef7f136d",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_input_runtime.rs"
+      ]
+    },
+    {
+      "role": "viewport-delay",
+      "manifest_sha256": "ee9ee711fed89c8c6275c4504f9ae3ec4cde670c2101dd3e8499aa43b8731bb0",
+      "files_checked": 200,
+      "fixture_changed_modules": []
+    },
+    {
+      "role": "mode-fast",
+      "manifest_sha256": "d4fa318df592cd16055d5cb03beedee0018e7d089acde7a1206567dda6734d4e",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_input_prepare.rs",
+        "transport_input_rpc.rs"
+      ]
+    },
+    {
+      "role": "view-return",
+      "manifest_sha256": "1c8d614e8a8c9aa5f4df03d686fdc02a5a598fc66aaa6ededf2f45d5237b2edd",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_endpoint_runtime.rs"
+      ]
+    },
+    {
+      "role": "view-stall",
+      "manifest_sha256": "166a00a271c76b7fa1d40e9ab0b538c1f8b79548cbc146f3620a8d97b18ca392",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_endpoint_runtime.rs"
+      ]
+    },
+    {
+      "role": "mode-query",
+      "manifest_sha256": "b498758a91fedcd271786f5b266f0ee20630c4a7067689dc2f9d9132ec15b636",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_input_prepare.rs"
+      ]
+    },
+    {
+      "role": "mode-timeout",
+      "manifest_sha256": "6d32334a2713dc961091fc1c7dfacc5aa011d705de1ac239fc6cbd550a330bcc",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_input_prepare.rs"
+      ]
+    },
+    {
+      "role": "service",
+      "manifest_sha256": "56d4b740241f342fa4822997be37d0c044d64f2691f587d65a14d21fcd4d57f1",
+      "files_checked": 200,
+      "fixture_changed_modules": []
+    },
+    {
+      "role": "normal",
+      "manifest_sha256": "7c16dc081f3182fd2c4cb8c016d3bf6cf2a99574e3bd72cce0f53ba3cd81b9c1",
+      "files_checked": 200,
+      "fixture_changed_modules": []
+    },
+    {
+      "role": "delay",
+      "manifest_sha256": "242c695bf743261e3c4e1d6cf41be970086e448cf427d6189f1bc152fe764fea",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_endpoint_rpc.rs"
+      ]
+    },
+    {
+      "role": "timeout",
+      "manifest_sha256": "b4044a4f74f14dbb1b0b7bbf945475f818c0ccb6fe2e484ac82307599ea817ab",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_endpoint_rpc.rs"
+      ]
+    },
+    {
+      "role": "control",
+      "manifest_sha256": "0294f973fae8ba0975e6f566f263c81d9aaba291defdb818914454565d0e6736",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_endpoint_io.rs"
+      ]
+    },
+    {
+      "role": "publish",
+      "manifest_sha256": "0f4014eeba4b622569d5e46b2b5532871694f479065de6964a5a66a122dbf716",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_endpoint_rpc.rs"
+      ]
+    },
+    {
+      "role": "fault",
+      "manifest_sha256": "abc84790695d95e22d7f94275778d74b43f7112f8cfeafb000b1fc16c2ba38c1",
+      "files_checked": 201,
+      "fixture_changed_modules": []
+    },
+    {
+      "role": "native-race",
+      "manifest_sha256": "b8b1721e1b8161f63f0c99193045e53026365da1a774cd41b278c33dccf5161c",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_endpoint_watch.rs",
+        "transport_endpoint_runtime.rs"
+      ]
+    },
+    {
+      "role": "reader-race",
+      "manifest_sha256": "aedddbeccc191d081d2ad639eec84c670aea224dd5cd23dd7a780f3736178416",
+      "files_checked": 200,
+      "fixture_changed_modules": [
+        "transport_endpoint_watch.rs",
+        "transport_endpoint_runtime.rs",
+        "transport_endpoint_rpc.rs"
+      ]
+    }
+  ],
+  "fixtures": {
+    "ASD_COMPACT_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-normal/psmux",
+      "bytes": 24188976,
+      "sha256": "a5f4988010ba654e2a6a50b65d83898889fceaebadec282d18cb8b32da4df957"
+    },
+    "ASD_COMPACT_PROBE_BACKEND": {
+      "path": "/private/tmp/asd-compact-20261203/backend/psmux-alpha.1/target/debug/psmux",
+      "bytes": 23149816,
+      "sha256": "a89e916eb3dbd660ad1c6bc8d94aee4f8cd91a1f42bc1de777f0798d29b924a9"
+    },
+    "ASD_INPUT_FAULT_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-fault/psmux",
+      "bytes": 24193448,
+      "sha256": "4e9543a96303492ec3156c1e307cd76ec5464a24fd6f30787cb9c8e6a4b8a276"
+    },
+    "ASD_LEGACY_PROBE_BACKEND": {
+      "path": "/private/tmp/asd-v2-binding-20261204/legacy-target/debug/psmux",
+      "bytes": 23098176,
+      "sha256": "c67f51e552a89441b9120e318c4e2995891175161e2c6432c29570d73f0e2282"
+    },
+    "ASD_V2_CAPTURE_DELAY_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-delay/psmux",
+      "bytes": 24894976,
+      "sha256": "733f1b57050cb0ada239315c4918966412b4c90e9e27443debbd03bead3aec8c"
+    },
+    "ASD_V2_CAPTURE_TIMEOUT_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-timeout/psmux",
+      "bytes": 24895488,
+      "sha256": "d041d773633846de7044e3f62498689908f2e8f2c0b8adeaba9d920f78ebb6b4"
+    },
+    "ASD_V2_CODEC_BINARY": {
+      "path": "/private/tmp/asd-v2-endpoint-bind-20261204/wire-peer",
+      "bytes": 474064,
+      "sha256": "aa0ae75c2696de9cb9b2797e5a022964e65c40b1920842eac2a10a1f9d97caf9"
+    },
+    "ASD_V2_CONTROL_DELAY_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-control/psmux",
+      "bytes": 24895512,
+      "sha256": "17b2ef58d046282f4274629ee8f48f430f2aac3deb4310590dcec30e6ad5c5ce"
+    },
+    "ASD_V2_COPY_DELAY_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-viewport-delay/psmux",
+      "bytes": 24897464,
+      "sha256": "166870fab601452090667354c2d2294a540404fea98d406d46ff32cf4117d6d9"
+    },
+    "ASD_V2_FAILURE_RACE_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-native-race/psmux",
+      "bytes": 24896408,
+      "sha256": "94a5a5d28d15785fde94f38181dd59c94400ddc165f4a13ff2af7d4e9b6812d7"
+    },
+    "ASD_V2_HANDSHAKE_BINARY": {
+      "path": "/private/tmp/asd-v2-copy-state-20261205/handshake-target/debug/asd-v2-handshake-probe",
+      "bytes": 1049544,
+      "sha256": "59cdb7ce88b3df184294785a24c0159a5b4e6c119536ed4aed9f150ceb4e9b44"
+    },
+    "ASD_V2_INGRESS_RACE_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-reader-race/psmux",
+      "bytes": 24896504,
+      "sha256": "dd98447bc191886421dd079fdc41d9864ce96d9ed3e5ac7d137ae4ecd89872cb"
+    },
+    "ASD_V2_JSON_BINARY": {
+      "path": "/private/tmp/asd-json-guard-20261204/json-peer-final",
+      "bytes": 544736,
+      "sha256": "34fc35acf84ab009bfeeb4237a0b202b35859fbafe36441bd71f3717d3d6e12a"
+    },
+    "ASD_V2_MODE_FAST_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-mode-fast/psmux",
+      "bytes": 24895880,
+      "sha256": "4c577a1da4989609b6334569b41e1a41bfb7770bbf09e752acfbf78f78bf5f5f"
+    },
+    "ASD_V2_MODE_QUERY_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-mode-query/psmux",
+      "bytes": 24896136,
+      "sha256": "fd3e2bb8bbbf13a543eacaa382ce69973296c90745ce5840950064b97ab5774a"
+    },
+    "ASD_V2_MODE_TIMEOUT_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-mode-timeout/psmux",
+      "bytes": 24896648,
+      "sha256": "47e48156d1775f100fc7c737cfa26ac8419903e4e0d124d717d79f4c2bb51c61"
+    },
+    "ASD_V2_NORMAL_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-normal/psmux",
+      "bytes": 24188976,
+      "sha256": "a5f4988010ba654e2a6a50b65d83898889fceaebadec282d18cb8b32da4df957"
+    },
+    "ASD_V2_PRODUCER_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-normal/psmux",
+      "bytes": 24188976,
+      "sha256": "a5f4988010ba654e2a6a50b65d83898889fceaebadec282d18cb8b32da4df957"
+    },
+    "ASD_V2_PUBLISH_DELAY_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-publish/psmux",
+      "bytes": 24895488,
+      "sha256": "3cab5c464fd8bb370b4410f516f6c353699d95077d35a4d8cec23c3307135bb8"
+    },
+    "ASD_V2_SESSION_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-service/psmux",
+      "bytes": 24895368,
+      "sha256": "8796e11b77c84c7adb9fbf4f113e167cf2c88a032f9a6020cab16f1029a00b28"
+    },
+    "ASD_V2_VIEWPORT_DELAY_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-viewport-delay/psmux",
+      "bytes": 24897464,
+      "sha256": "166870fab601452090667354c2d2294a540404fea98d406d46ff32cf4117d6d9"
+    },
+    "ASD_V2_VIEW_BINARY": {
+      "path": "/private/tmp/asd-v2-producer-20261204/view-peer",
+      "bytes": 504520,
+      "sha256": "4e6e297ec137fd88a98639dd765068faf7a4126799d308c2121125e551bfde9a"
+    },
+    "ASD_V2_VIEW_RETURN_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-view-return/psmux",
+      "bytes": 24896392,
+      "sha256": "7d31836b161bac82881e9ae24434f1b7778adb9710885c3b1748297143b07604"
+    },
+    "ASD_V2_VIEW_STALL_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-view-stall/psmux",
+      "bytes": 24896136,
+      "sha256": "f1b3541b8bbd2f72fc6b25bdca37098949178f97323414eaabac714eba86b148"
+    },
+    "ASD_WRITER_BACKEND": {
+      "path": "/private/tmp/asd-v2-mouse-release-20261205/bin/verified-normal/psmux",
+      "bytes": 24188976,
+      "sha256": "a5f4988010ba654e2a6a50b65d83898889fceaebadec282d18cb8b32da4df957"
+    }
+  },
+  "go_module_inputs_unchanged": 857,
+  "owned_rust_files_under_500": 116,
+  "windows_execution": false
+}

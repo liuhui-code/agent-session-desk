@@ -135,3 +135,54 @@ fn native_fence_wakes_once_without_a_per_input_waiter() {
     );
     assert_eq!(wake.0.load(Ordering::Acquire), 1);
 }
+
+#[test]
+fn receipt_reserved_before_a_gesture_captures_only_its_later_activation_prefix() {
+    let tracker = Tracker::new().unwrap();
+    let release = tracker.reserve().unwrap();
+    let first = tracker.begin().unwrap();
+    tracker.queued();
+    let (fence, ticket) = tracker.finish(first).unwrap();
+    fence.complete();
+    assert_eq!(
+        ticket.try_result(),
+        Some(Outcome::Written { queued_items: 1 })
+    );
+    let release = release.start().unwrap();
+    tracker.queued();
+    let (fence, ticket) = tracker.finish(release).unwrap();
+    fence.complete();
+    assert_eq!(
+        ticket.try_result(),
+        Some(Outcome::Written { queued_items: 1 })
+    );
+}
+
+#[test]
+fn all_receipt_slots_can_be_reserved_without_blocking_their_activation() {
+    let tracker = Tracker::new().unwrap();
+    let mut reserved: Vec<_> = (0..MAX_RECEIPTS)
+        .map(|_| tracker.reserve().unwrap())
+        .collect();
+    assert!(matches!(tracker.begin(), Err(Refusal::Resource)));
+    let start = reserved.pop().unwrap().start().unwrap();
+    tracker.queued();
+    let (fence, ticket) = tracker.finish(start).unwrap();
+    fence.complete();
+    assert_eq!(
+        ticket.try_result(),
+        Some(Outcome::Written { queued_items: 1 })
+    );
+    drop(reserved);
+    drop(ticket);
+    assert!(tracker.begin().is_ok());
+}
+
+#[test]
+fn unused_receipt_reservation_drop_sends_nothing_and_closed_tracker_cannot_activate_it() {
+    let tracker = Tracker::new().unwrap();
+    drop(tracker.reserve().unwrap());
+    let release = tracker.reserve().unwrap();
+    tracker.close();
+    assert!(matches!(release.start(), Err(Refusal::Closed)));
+}

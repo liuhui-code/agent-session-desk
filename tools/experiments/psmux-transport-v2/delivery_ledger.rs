@@ -53,6 +53,33 @@ struct Completion {
 pub trait CompletionWake: Send + Sync {
     fn wake(&self);
 }
+// A reserved completion owns its exact original tracker slot and metadata.
+// It captures no input prefix until the protected operation actually starts.
+pub struct Reservation {
+    completion: Arc<Completion>,
+}
+impl Reservation {
+    pub fn prior_failure(&self) -> Option<Outcome> {
+        self.completion.owner.terminal()
+    }
+    pub fn notify(&self, wake: Arc<dyn CompletionWake>) {
+        *lock(&self.completion.wake) = Some(wake);
+    }
+    pub fn start(self) -> Result<Start, Refusal> {
+        let before = {
+            let p = lock(&self.completion.owner.progress);
+            if p.terminal.is_some() {
+                return Err(Refusal::Closed);
+            }
+            p.queued
+        };
+        Ok(Start {
+            completion: self.completion,
+            before,
+            finished: false,
+        })
+    }
+}
 pub struct Start {
     completion: Arc<Completion>,
     before: u64,
@@ -105,13 +132,12 @@ impl Tracker {
         }))
     }
     pub fn begin(self: &Arc<Self>) -> Result<Start, Refusal> {
-        let before = {
-            let p = lock(&self.progress);
-            if p.terminal.is_some() {
-                return Err(Refusal::Closed);
-            }
-            p.queued
-        };
+        self.reserve()?.start()
+    }
+    pub fn reserve(self: &Arc<Self>) -> Result<Reservation, Refusal> {
+        if self.terminal().is_some() {
+            return Err(Refusal::Closed);
+        }
         let permit = self.slots.enter().ok_or(Refusal::Resource)?;
         let bytes = std::mem::size_of::<Completion>() + 2 * std::mem::size_of::<usize>();
         let memory = global().take(bytes).ok_or(Refusal::Resource)?;
@@ -123,11 +149,7 @@ impl Tracker {
             _permit: permit,
             _memory: memory,
         });
-        Ok(Start {
-            completion,
-            before,
-            finished: false,
-        })
+        Ok(Reservation { completion })
     }
     pub fn queued(&self) {
         let mut p = lock(&self.progress);
@@ -152,6 +174,9 @@ impl Tracker {
     }
     fn terminal(&self) -> Option<Outcome> {
         lock(&self.progress).terminal
+    }
+    pub fn prior_failure(&self) -> Option<Outcome> {
+        self.terminal()
     }
     pub fn finish(self: &Arc<Self>, mut start: Start) -> Result<(Fence, Ticket), Refusal> {
         if !Arc::ptr_eq(self, &start.completion.owner) {

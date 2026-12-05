@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备、Main交接、排空观察、UI回执屏障及有序viewport／copy-state及原生mouse作业候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备、Main交接、排空观察、UI回执屏障及有序viewport／copy-state、原生mouse作业及释放预留候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -123,7 +123,7 @@ flowchart LR
 
 ### 2.6 交付裁决与当前实现差额
 
-当前核对基线为`412123a`及第4.19节本地原生mouse候选；第4.18节有限copy-state与既有UI回执屏障已提交，但完整v2产品尚未交付。
+当前核对基线为`3b3d165`及第4.20节本地释放预留候选；第4.19节原生mouse作业与既有copy-state／UI回执屏障已提交，但完整v2产品尚未交付。
 
 **方案已定案，产品交付尚未完成。** 第3～8节为同一方案的约束，不因某个候选能运行而缩减为只读查看器、仅程序OSC52或仅缩小画面。下表只归并已提交证据，未新增运行结论；旧段落中的“当时未接通”保留为历史实施边界，以本表和所链报告辨认当前差额。
 
@@ -424,6 +424,22 @@ kind=2的`operation=copy`保留原request_id／input_seq／累计信用及原生
 严格有序观察入口不使用原全局16ms drag丢弃门槛：它不能把已经接管但被节流的移动伪装成native完成，也不能在此盲丢Agent需要的轨迹。legacy入口保留原节流；上游事件安全合并仍须遵守同手势／同pane及最终位置、press/release规则。本候选不新增GUI全局hook或宿主设置。
 
 **这是完整鼠标链的原生前置，不是mouse feature交付。** 新wire／同binding手势与release两项／8KiB保留、mode准备、完整button／modifier策略、copy release／yank可靠事件、UI身份及实际鼠标绑定仍须接通；没有新增或公布v2鼠标能力，默认selector关闭。原ensure_vti／foreground等Main同步查询、Windows全局console锁／PID生存期、双渠道是否重复、其他pane公平性与D实机门禁继续开放。实际scope外legacy原调用不改变；受控callback与Unix队列不能签收Windows API，见[本地报告](../testing/results/2026-12-05-terminal-native-mouse-delivery.md)。
+
+### 4.20 释放预留必须覆盖后续准入层
+
+在任何新的mouse wire入口允许press前，必须取得同一原writer／binding／gesture／button的释放预留，不能只留Input两个槽。原生候选把未来完成回执、模式查询、两部分native payload及工作区、Main专用额度和小帧／metadata保留在一个可移动owner中；取得不全就整体拒绝，尚未发生用户输入。它是资源合同，不是输入授权；真实Client、Session/Run／删除代次、实时模式与坐标仍须在每次交接重验。
+
+`Tracker.reserve`先占原32个完成凭据之一及其metadata，直到真正激活时才取原队列prefix；因此中间完成的其他输入不被算进release。原`begin`复用reserve＋start，原强回执边界保持。激活不再竞争新的完成槽，关闭／已知首因不能因模式过期被改成通用not-ready；只读getter保留原tracker／native failure，不能把它当本次操作已执行。
+
+普通Main准入仍为原4项、所有原调用共享同一gate；另用无堆分配的全局8项专用计数（4个View×每View最多2个已接管手势的目标），禁止普通请求借用。独占token可随原release请求移动，不能clone或再取得一次；只在实际Main请求退出／unused owner丢弃时归还，不冒充native已结束。**原生API目前只实现全局8上限；每binding最多2及实际receiver／dispatcher使用必须由下一段wire接入证明。** 不增加executor、每手势线程或每帧任务。
+
+每份原生释放预留还提前持有原模式查询Job／Ticket、原mouse两份128 B payload＋实际metadata及2 KiB工作区。查询只有真实release到达后才排进原FIFO，不能插入尚未结束的输入scope；不是在press时取一份会过期的模式缓存。模式依原2s鲜度，过期不自动重查／换路；release的操作期限从真实接管该事件起算，dormant资源不因没有鼠标移动变成传输故障。已经开始的不可取消查询继续保留自身额度至真实返回。
+
+为接入层预付一个4096 B帧buffer与4 KiB后续metadata，共8 KiB，按共同32 MiB池计费；owner随原请求及组装对象移交、不重复收费。它不改变每连接两项／8 KiB**编码输入**保留或128 KiB普通action上限；额外metadata是另一个已记账成本。当前Input／Request／Submission的sizeof＋512 B有编译期预算守卫，这不是解析器／socket／隐式channel全部开销或RSS已闭合的证明。预付Protocol buffer尚未由线上receiver消费，不能据此声称全路径无配额拒绝。
+
+旧writer、epoch或scope不能使用该owner；取走只能一次，未激活取消只丢弃资源，**不合成mouseup、Escape、回答或批准**。原binding关闭必须由其owner丢弃未用预留，已经开始的native工作按原不确定合同结束；lease本身不替代Client和本地generation撤权。共享copy／几何变化、模式或目标变化后的gesture处理与真实最终位置仍属完整wire／UI交付，不能靠保留一个token绕过。
+
+[原生预留合同](../TERMINAL_TRANSPORT_GESTURES.md)及[实际记录](../testing/results/2026-12-05-terminal-mouse-release-reservations.md)区分真实原队列饱和、惰性API和Windows待验。Go outbox／parser／Input owner、专用Main请求构造、手势生命周期、copy释放／yank与完整Connection／UI仍未接通；未新增或广播mouse feature，默认v2关闭。此阶段解决准入与顺序前置，不能把它写成“所有鼠标松开必达”或Windows现场freeze已修。
 
 ## 5. 一致视图、行增量与缺口恢复
 

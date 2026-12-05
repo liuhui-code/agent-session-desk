@@ -216,3 +216,5 @@ ADR-0097[第4.17节](0097-bounded-terminal-transport-and-independent-health.md#4
 ADR-0097[第4.18节](0097-bounded-terminal-transport-and-independent-health.md#418-有序复制状态操作及副作用边界)加入有限`copy-state-v1`：12类原生复制状态、原输入seq／credit／前序完成及统一Mutation重建屏障；旧legacy共享观察及取消／丢信用／错误结果分别验证。不是通用wheel、键绑定或yank／host，完整UI／整体资源／delta／Windows继续待验；见[实际记录](../testing/results/2026-12-05-terminal-copy-state.md)。
 
 ADR-0097[第4.19节](0097-bounded-terminal-transport-and-independent-health.md#419-原生鼠标调用先取得同序完成证据)补原生mouse作业及整次双路预付；原helper观察实际记录计数，fence不再冒充API完成。仅显式原生前置，完整wire／手势释放／mode／yank／UI及Windows继续待验，见[本地记录](../testing/results/2026-12-05-terminal-native-mouse-delivery.md)。
+
+ADR-0097[第4.20节](0097-bounded-terminal-transport-and-independent-health.md#420-释放预留必须覆盖后续准入层)补完整手势接管前置：未来回执激活时取prefix，查询／native payload／Main专用额度及小帧metadata共同预付，未用释放不合成用户输入。仅原生资源候选，wire／每binding手势、UI及Windows仍待验；见[合同](../TERMINAL_TRANSPORT_GESTURES.md)与[实际记录](../testing/results/2026-12-05-terminal-mouse-release-reservations.md)。
