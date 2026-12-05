@@ -41,6 +41,12 @@ type CheckpointResult struct {
 }
 
 func DecodeCheckpointResult(data []byte) (CheckpointResult, error) {
+	return decodeCaptureResult(data, "checkpoint_result")
+}
+func DecodeViewUpdateResult(data []byte) (CheckpointResult, error) {
+	return decodeCaptureResult(data, "view_update_result")
+}
+func decodeCaptureResult(data []byte, kind string) (CheckpointResult, error) {
 	var zero CheckpointResult
 	if _, e := InspectJSON(Control, data); e != nil {
 		return zero, e
@@ -65,7 +71,7 @@ func DecodeCheckpointResult(data []byte) (CheckpointResult, error) {
 		}
 	}
 	schema, e := viewUint(data, fields[0], 1)
-	if e != nil || schema != 1 || !viewLiteral(data, fields[1], `"checkpoint_result"`) {
+	if e != nil || schema != 1 || string(data[fields[1].start:fields[1].end]) != `"`+kind+`"` {
 		return zero, controlError("schema")
 	}
 	var values [3]uint64

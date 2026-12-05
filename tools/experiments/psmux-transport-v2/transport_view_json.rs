@@ -21,15 +21,44 @@ impl fmt::Display for Color {
         }
     }
 }
+struct Tracked<'a, W: Write> {
+    inner: &'a mut W,
+    bytes: usize,
+}
+impl<W: Write> Write for Tracked<'_, W> {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        self.inner.write_str(s)?;
+        self.bytes = self.bytes.checked_add(s.len()).ok_or(fmt::Error)?;
+        Ok(())
+    }
+}
 pub(super) fn write(out: &mut impl Write, v: &View<'_>) -> fmt::Result {
+    project(out, v, None, None)
+}
+pub(super) fn project(
+    out: &mut impl Write,
+    v: &View<'_>,
+    delta: Option<(u64, &[bool; 200])>,
+    mut index: Option<&mut super::line::Index>,
+) -> fmt::Result {
+    let mut out = Tracked {
+        inner: out,
+        bytes: 0,
+    };
+    let kind = if delta.is_some() {
+        "delta"
+    } else {
+        "checkpoint"
+    };
+    let base = delta.map_or(0, |(seq, _)| seq);
     let id = v.identity;
     let m = v.meta;
     let d = &v.decoration;
-    write!(out,concat!("{{\"schema\":1,\"type\":\"checkpoint\",\"binding\":\"{}\",\"backend_epoch\":\"{}\",\"pane_epoch\":\"{}\",",
-        "\"session_name\":\"{}\",\"pane_id\":{},\"view_epoch\":{},\"seq\":{},\"base_seq\":0,",
+    write!(out,concat!("{{\"schema\":1,\"type\":\"{}\",\"binding\":\"{}\",\"backend_epoch\":\"{}\",\"pane_epoch\":\"{}\",",
+        "\"session_name\":\"{}\",\"pane_id\":{},\"view_epoch\":{},\"seq\":{},\"base_seq\":{},",
         "\"cols\":{},\"rows\":{},\"cursor_row\":{},\"cursor_col\":{},\"hide_cursor\":{},\"cursor_shape\":{},",
         "\"alternate_screen\":{},\"wants_mouse\":{},\"copy_mode\":{},\"scroll_offset\":{},\"status_message\":\"{}\""),
-        Hex(&id.binding),Hex(&id.backend),Hex(&id.pane_epoch),id.session,id.pane,v.epoch,v.seq,m.cols,m.rows,m.cursor_row,m.cursor_col,m.hide_cursor,m.cursor_shape,m.alternate,m.mouse,m.copy,m.offset,Escaped(d.status))?;
+        kind,Hex(&id.binding),Hex(&id.backend),Hex(&id.pane_epoch),id.session,id.pane,v.epoch,v.seq,base,m.cols,m.rows,m.cursor_row,m.cursor_col,m.hide_cursor,m.cursor_shape,m.alternate,m.mouse,m.copy,m.offset,Escaped(d.status))?;
     if let Some((label, cursor)) = d.prompt {
         write!(out, ",\"status_label\":{label},\"status_cursor\":{cursor}")?;
     }
@@ -49,12 +78,26 @@ pub(super) fn write(out: &mut impl Write, v: &View<'_>) -> fmt::Result {
         }
         out.write_char(']')?;
     }
-    out.write_str(",\"rows_v2\":[")?;
+    out.write_str(if delta.is_some() {
+        ",\"changes\":["
+    } else {
+        ",\"rows_v2\":["
+    })?;
+    let mut comma = false;
     for (i, row) in v.cells.rows_v2.iter().enumerate() {
-        if i != 0 {
-            out.write_char(',')?
-        };
-        out.write_str("{\"runs\":[")?;
+        if delta.is_some_and(|(_, changed)| !changed[i]) {
+            continue;
+        }
+        if comma {
+            out.write_char(',')?;
+        }
+        comma = true;
+        let start = out.bytes;
+        if delta.is_some() {
+            write!(out, "{{\"row\":{i},\"runs\":[")?;
+        } else {
+            out.write_str("{\"runs\":[")?;
+        }
         for (j, r) in row.runs.iter().enumerate() {
             if j != 0 {
                 out.write_char(',')?
@@ -80,6 +123,9 @@ pub(super) fn write(out: &mut impl Write, v: &View<'_>) -> fmt::Result {
             out.write_char('}')?;
         }
         out.write_str("]}")?;
+        if let Some(index) = index.as_deref_mut() {
+            index.rows[i] = (start as u32, out.bytes as u32);
+        }
     }
     out.write_str("]}")
 }

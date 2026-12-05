@@ -49,6 +49,12 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	}
 	pong, pe := wirev2.DecodePong(data)
 	result, re := wirev2.DecodeCheckpointResult(data)
+	isUpdate := false
+	if c.lineDelta {
+		if update, err := wirev2.DecodeViewUpdateResult(data); err == nil {
+			result, isUpdate = update, true
+		}
+	}
 	subscription, se := wirev2.DecodeEventSubscription(data)
 	inputReceipt, ire := wirev2.DecodeInputReceipt(data)
 	inputCredit, ice := wirev2.DecodeInputCredit(data)
@@ -91,9 +97,9 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 		c.notify()
 		return nil
 	}
-	if re == nil {
+	if re == nil || isUpdate {
 		op := c.opLocked(result.RequestID)
-		if op == nil || !op.started || op.finished || op.kind != v2Checkpoint || result.Binding != c.scope.Binding || result.Seq <= c.seq || result.Epoch < c.epoch || op.expected.Seq != 0 {
+		if op == nil || !op.started || op.finished || op.kind != v2Checkpoint || op.deltaUpdate != isUpdate || result.Binding != c.scope.Binding || result.Seq <= c.seq || result.Epoch < c.epoch || op.expected.Seq != 0 {
 			return wirev2.NewFailure("session", "checkpoint-order", 0, 0, nil)
 		}
 		op.expected = result
@@ -161,6 +167,11 @@ func (c *PSMuxV2View) acceptViewDecode(decode func() (*wirev2.DecodedView, error
 	if e != nil {
 		return c.rejectPeer(e)
 	}
+	incomingDelta, incomingBytes := v.Header().Delta, uint64(v.EncodedBytes())
+	v, e = c.reconstructLineView(op, v)
+	if e != nil {
+		return c.rejectPeer(e)
+	}
 	h := v.Header()
 	geometry := v2GeometryOf(h)
 	c.mu.Lock()
@@ -183,6 +194,18 @@ func (c *PSMuxV2View) acceptViewDecode(decode func() (*wirev2.DecodedView, error
 		return wirev2.NewFailure("mouse", "view-changed", 0, 0, nil)
 	}
 	c.seq, c.epoch, c.geometry = h.Seq, h.Epoch, geometry
+	if c.lineDelta {
+		v.Retain()
+		old := c.baseline
+		c.baseline = v
+		old.Release()
+	}
+	if incomingDelta {
+		c.viewStats.Deltas++
+	} else {
+		c.viewStats.Checkpoints++
+	}
+	c.viewStats.JSONBytes += incomingBytes
 	if op.resync {
 		c.needsView, c.mutationCapture = false, false
 	}

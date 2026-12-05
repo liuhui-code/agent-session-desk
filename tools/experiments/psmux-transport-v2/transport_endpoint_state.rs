@@ -63,6 +63,7 @@ pub enum Phase {
     NeedsView,
 }
 pub struct Pending {
+    pub update: bool,
     pub dispatch: Option<Box<crate::transport_endpoint_rpc::Request>>,
     pub receiver: crate::reply_payload::Receiver,
     pub info: Arc<Cell>,

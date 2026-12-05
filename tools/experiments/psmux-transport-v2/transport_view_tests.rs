@@ -173,3 +173,32 @@ fn blank_checkpoint_prompt_uses_utf8_byte_boundaries_and_releases_owners() {
     }
     assert_eq!(pool.used.load(Ordering::Acquire), before);
 }
+
+#[test]
+fn line_baseline_advances_only_after_its_ack_and_uses_complete_fallback() {
+    let cells = Snapshot::blank_v2(3, 20).unwrap();
+    let mut v = fixture(&cells, 20, 3);
+    let mut state = line::State::default();
+    let (full, index) = indexed(&v).unwrap();
+    assert!(state
+        .choose(&v, full, index, 0, false)
+        .unwrap()
+        .contains("checkpoint"));
+    v.seq = 2;
+    let (full, index) = indexed(&v).unwrap();
+    assert!(state.choose(&v, full, index, 0, true).is_err());
+    let (full, index) = indexed(&v).unwrap();
+    let out = state.choose(&v, full, index, 1, true).unwrap();
+    let json: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(json["type"], "delta");
+    assert_eq!(json["base_seq"], 1);
+    assert_eq!(json["changes"].as_array().unwrap().len(), 0);
+    v.epoch = 2;
+    v.seq = 3;
+    let (full, index) = indexed(&v).unwrap();
+    let out = state.choose(&v, full, index, 2, true).unwrap();
+    let json: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(json["type"], "checkpoint");
+    assert_eq!(json["base_seq"], 0);
+    state.clear();
+}

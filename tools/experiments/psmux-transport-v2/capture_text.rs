@@ -34,6 +34,29 @@ pub fn is_limit(error: &io::Error) -> bool {
     error.get_ref().is_some_and(|e| e.is::<CaptureLimit>())
 }
 impl CaptureText {
+    // A measured v2 projection gets one prepaid exact buffer. No geometric
+    // growth, hidden spare capacity or old/new realloc overlap on this path.
+    pub fn exact(bytes: usize) -> Result<Self, ()> {
+        if bytes == 0 || bytes > MAX_LAYOUT {
+            return Err(());
+        }
+        let pool = global();
+        let memory = pool.take(bytes).ok_or(())?;
+        let mut text = String::new();
+        text.try_reserve_exact(bytes).map_err(|_| ())?;
+        if text.capacity() != bytes {
+            return Err(());
+        }
+        Ok(Self {
+            buffer: Buffer {
+                text,
+                _leases: [Some(memory), None],
+            },
+            pool,
+            limit: bytes,
+            failed: false,
+        })
+    }
     pub fn new() -> Self {
         Self::in_pool(global(), MAX_LAYOUT)
     }

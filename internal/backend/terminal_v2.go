@@ -44,6 +44,9 @@ func (b *Backend) OpenTerminalV2Candidate(ctx context.Context, s session.Session
 	if offer.Features&wirev2.Wheel != 0 {
 		open = terminal.OpenPSMuxV2Wheel
 	}
+	if offer.Features&wirev2.LineDelta != 0 {
+		open = terminal.OpenPSMuxV2LineDelta
+	}
 	core, first, e := open(ctx, conn, options, offer.Features)
 	if e != nil {
 		return nil, e

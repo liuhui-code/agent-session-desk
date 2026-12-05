@@ -278,7 +278,7 @@ func (c *PSMuxV2Connection) Next(ctx context.Context) (Screen, error) {
 		default:
 		}
 		var e error
-		first, e = c.core.Checkpoint(ctx)
+		first, e = c.core.Update(ctx)
 		if e != nil {
 			return Screen{}, e
 		}

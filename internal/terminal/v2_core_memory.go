@@ -40,6 +40,10 @@ func (c *PSMuxV2View) releaseCoreMemoryLocked() {
 			return
 		}
 	}
+	if c.baseline != nil {
+		c.baseline.Release()
+		c.baseline = nil
+	}
 	c.coreMemory.Release()
 	if c.progressBudget != nil {
 		c.progressBudget.Close()

@@ -26,9 +26,11 @@ const (
 	v2EventReceived
 	v2EventConsumed
 	v2Input
+	v2Update
 )
 
 type v2Operation struct {
+	deltaUpdate bool
 	memory      *wirev2.ViewLease
 	mouseMemory *wirev2.ViewLease
 	mouseAction wirev2.MouseAction
@@ -197,6 +199,10 @@ func (c *PSMuxV2View) reserveOperation(ctx context.Context, kind v2OpKind, nonce
 	return c.reserveOperationLocked(ctx, kind, nonce, epoch, seq, automatic)
 }
 func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind, nonce, epoch, seq uint64, automatic bool) (*v2Operation, error) {
+	update := kind == v2Update && c.lineDelta && c.baseline != nil && !c.needsView
+	if kind == v2Update {
+		kind = v2Checkpoint
+	}
 	if c.closed {
 		return nil, c.firstErr
 	}
@@ -302,7 +308,11 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	case v2Ack:
 		payload, e = wirev2.EncodeViewAcknowledgement(id, c.scope.Binding, epoch, seq)
 	case v2Checkpoint:
-		payload, e = wirev2.EncodeCheckpointRequest(id, c.scope.Binding)
+		if update {
+			payload, e = wirev2.EncodeViewUpdateRequest(id, c.scope.Binding, c.epoch, c.seq)
+		} else {
+			payload, e = wirev2.EncodeCheckpointRequest(id, c.scope.Binding)
+		}
 	case v2Probe:
 		payload, e = wirev2.EncodePing(id, c.scope.Binding, nonce)
 	case v2Subscribe:
@@ -318,6 +328,7 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	}
 	op := &v2Operation{memory: memory, kind: kind, id: id, nonce: nonce, epoch: epoch, seq: seq, slot: slot, ctx: ctx, payload: payload, done: make(chan struct{}), deadline: time.Now().Add(3 * time.Second), phase: "queue"}
 	op.automatic = automatic
+	op.deltaUpdate = update
 	op.internal = kind == v2EventReceived || kind == v2EventConsumed
 	op.consumed = automatic || op.internal
 	op.issuedAt = time.Now()

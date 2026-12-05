@@ -49,6 +49,8 @@ pub struct View<'a> {
 }
 #[path = "transport_view_json.rs"]
 mod json;
+#[path = "transport_line.rs"]
+pub mod line;
 #[path = "transport_view_validate.rs"]
 mod validation;
 struct Count(usize);
@@ -87,3 +89,36 @@ pub fn encode(view: &View<'_>) -> Result<CaptureText, Error> {
 #[cfg(test)]
 #[path = "transport_view_tests.rs"]
 mod tests;
+
+pub fn indexed(
+    view: &View<'_>,
+) -> Result<(crate::transport_memory::SharedText, line::Index), Error> {
+    validation::validate(view)?;
+    let mut count = Count(0);
+    json::write(&mut count, view)
+        .map_err(|_| Error::new("view-encode", "length-overflow", count.0, 0))?;
+    if count.0 > crate::wire_record::MAX_VIEW {
+        return Err(Error::new("view-encode", "message-limit", count.0, 0));
+    }
+    let mut out = CaptureText::exact(count.0)
+        .map_err(|_| Error::new("view-encode", "resource-limit", count.0, 0))?;
+    let mut index = line::Index::default();
+    json::project(&mut out, view, None, Some(&mut index))
+        .map_err(|_| Error::new("view-encode", "resource-limit", count.0, 0))?;
+    let out = out
+        .finish()
+        .map_err(|_| Error::new("view-encode", "resource-limit", count.0, 0))?;
+    if out.len() != count.0 {
+        return Err(Error::new(
+            "view-encode",
+            "length-changed",
+            count.0,
+            out.len(),
+        ));
+    }
+    Ok((
+        out.into_shared()
+            .map_err(|_| Error::new("view-encode", "resource-limit", 0, 0))?,
+        index,
+    ))
+}

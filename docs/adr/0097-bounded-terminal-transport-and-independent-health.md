@@ -684,6 +684,16 @@ Go原reader校验协商与身份，将通知合并为一个预付信号；原Con
 
 该函数不赋予协商、ACK、Session/Run／删除授权或resync权限。C后续必须将真实后端已ACK基线、line-delta协商、接收状态机与有限缺口恢复串成一条链并验收后才公布能力；现有Connection仍拒绝delta，正常runtime／默认selector不启用。见[合同](../TERMINAL_TRANSPORT_DELTA.md)与[实际记录](../testing/results/2026-12-05-terminal-line-image-assembly.md)。
 
+### 5.4 已确认编码基线与独立刷新请求（C 后端接入）
+
+`checkpoint`保留强制完整语义；仅协商`line-delta-v1`的连接可发送`view_update`，携带其已ACK的`view_epoch`／`seq`，并得到独立`view_update_result`及一条完整checkpoint或delta。服务端先核对原binding、Idle信用和准确已确认基线；不支持能力、错误身份／基线仍硬拒绝，不能默默猜测或降级输入。首次attach、显式checkpoint和mutation重建仍走原完整路径。
+
+后端每连接最多保留一份有预算的完整编码及固定行范围索引，不另留typed终端或历史副本。原生capture生成新完整编码后，按规范编码行字节逐行比较，无hash碰撞；完整尺寸／页原点或epoch变化时用checkpoint。完整编码先受2MiB检查，delta精确计量且只有比完整更小时才发送。原池支付旧基线、新完整和可选delta并存；ACK只标记对应seq，下一请求前绝不以未ACK画面为基线。旧连接不保留此新增基线。首次实现仍生成完整编码，不声称减少后端全屏构建CPU。
+
+客户端仅显式候选选择能力；固定reader在锁外按§5.3原子组装，成功后以独立完整owner替换传输基线，既有Connection／UI仍只看完整Screen并维持原Session/Run／删除代次授权。ACK写完前不接下一刷新，旧owner按原预算存活／退休；关闭时等原worker及操作owner退休后释放基线。既有无能力路径及正常runtime注册保持。
+
+本步骤不将基线错误当成可恢复信号；有限resync及旧／重复seq恢复矩阵仍须后续实现与验收。不得据局部正常链路宣告整个C、资源公平性或Windows门禁完成。
+
 ## 6. 反压、预算与调度
 
 预算是本项目首个候选的**设计上限／验收目标，不是上游默认值，也不是已经测得的保证**。实现集中在单一policy模块，文档／Go／Rust golden tests对齐；调整必须有同负载证据和ADR变更，不能为使测试变绿临时抬限。

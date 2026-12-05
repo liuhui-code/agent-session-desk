@@ -1,6 +1,19 @@
 use super::*;
 
 #[test]
+fn measured_projection_uses_exact_prepaid_capacity_and_refuses_overrun() {
+    let mut out = CaptureText::exact(17).unwrap();
+    assert_eq!(out.buffer.text.capacity(), 17);
+    out.push_str("01234567890123456");
+    let shared = out.finish().unwrap().into_shared().unwrap();
+    assert_eq!(shared.as_str(), "01234567890123456");
+    let mut out = CaptureText::exact(17).unwrap();
+    out.push_str("012345678901234567");
+    assert!(out.finish().is_err());
+    assert!(CaptureText::exact(MAX_LAYOUT + 1).is_err());
+}
+
+#[test]
 fn completed_capture_transfers_its_payload_lease_without_a_second_full_buffer() {
     use std::sync::atomic::Ordering;
     let pool = crate::transport_memory::global();

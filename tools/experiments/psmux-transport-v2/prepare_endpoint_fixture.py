@@ -38,10 +38,12 @@ def main():
     parser.add_argument("--copy-release-pressure",action="store_true",help="test-only full native pool after drag view ACK")
     parser.add_argument("--copy-release-prepay-bypass",action="store_true",help="negative control for original release context")
     parser.add_argument("--wheel",action="store_true",help="test-only live-mode semantic wheel; requires --mouse")
+    parser.add_argument("--line-delta", action="store_true")
     parser.add_argument("--view-notify", action="store_true", help="test-only invalidation capability; requires --capabilities")
     parser.add_argument("--mouse", action="store_true", help="test-only program mouse capability; requires --capabilities")
     parser.add_argument("--capabilities", action="store_true", help="test-only capability registration; normal runtime unchanged")
     args = parser.parse_args()
+    if args.line_delta and not args.capabilities: parser.error("--line-delta requires --capabilities")
     if args.copy_binding_pressure and not args.copy_interaction:
         parser.error("--copy-binding-pressure requires --copy-interaction")
     if args.view_notify and not args.capabilities:
@@ -106,7 +108,7 @@ if line.trim() == crate::transport_capability::START.trim() {
     if args.capabilities:
         injection += """// TEST ONLY capability discovery; no production registration.
 if line.trim() == crate::transport_capability::QUERY {
-    if let Ok(capability) = crate::transport_capability::Features(crate::transport_capability::BASE | 16 | 64 | 128 | """ + str((256 if args.mouse else 0)|(512 if args.copy_interaction else 0)|(1024 if args.copy_pointer else 0)|(2048 if args.wheel else 0)|(4096 if args.view_notify else 0)) + """).line() {
+    if let Ok(capability) = crate::transport_capability::Features(crate::transport_capability::BASE | 16 | 64 | 128 | """ + str((256 if args.mouse else 0)|(512 if args.copy_interaction else 0)|(1024 if args.copy_pointer else 0)|(2048 if args.wheel else 0)|(4096 if args.view_notify else 0)|(32 if args.line_delta else 0)) + """).line() {
         let _ = write_stream.write_all(capability.as_bytes());
         let _ = write_stream.flush();
     }
@@ -114,13 +116,13 @@ if line.trim() == crate::transport_capability::QUERY {
 }
 """
     path.write_text(text.replace(marker, injection + marker, 1))
-    if args.copy_pointer or args.wheel or args.view_notify:
+    if args.copy_pointer or args.wheel or args.view_notify or args.line_delta:
         endpoint = root / "src/transport_endpoint.rs"
         text = endpoint.read_text()
         marker = "Features(BASE | 16 | 64 | 128 | 256 | 512)"
         if text.count(marker) != 1:
             raise ValueError("fixed candidate feature seam differs")
-        endpoint.write_text(text.replace(marker, "Features(BASE | 16 | 64 | 128 | 256 | 512"+(" | 1024" if args.copy_pointer else "")+(" | 2048" if args.wheel else "")+(" | 4096" if args.view_notify else "")+")", 1))
+        endpoint.write_text(text.replace(marker, "Features(BASE | 16 | 64 | 128 | 256 | 512"+(" | 1024" if args.copy_pointer else "")+(" | 2048" if args.wheel else "")+(" | 4096" if args.view_notify else "")+(" | 32" if args.line_delta else "")+")", 1))
     if args.copy_binding_pressure:
         path=root/"src/transport_copy_interaction.rs";text=path.read_text()
         marker="    let owner = if starting {"
@@ -446,6 +448,7 @@ pub fn retired(action:Option<Action>){
     result["view_return_delay_ms"] = args.view_return_delay_ms
     result["native_write_delay_ms"] = args.native_write_delay_ms
     result["copy_prefix_bypass"] = args.copy_prefix_bypass
+    result["line_delta_advertised"] = args.line_delta
     result["copy_binding_pressure"] = args.copy_binding_pressure
     result["view_notify_advertised"] = args.view_notify
     (destination / "source-manifest.json").write_text(json.dumps(result, indent=2) + "\n")

@@ -8,8 +8,8 @@ use crate::transport_view::Metadata;
 use crate::types::{AppState, CtrlReq};
 use crate::wire_record::Error;
 use std::sync::{
-    atomic::{AtomicBool, Ordering},
-    mpsc, Arc, OnceLock,
+    atomic::{AtomicBool, AtomicU64, Ordering},
+    mpsc, Arc, Mutex, OnceLock,
 };
 use std::time::{Duration, Instant};
 
@@ -20,6 +20,8 @@ fn error(reason: &'static str) -> Error {
     Error::new("endpoint-bind", reason, 0, 0)
 }
 pub struct Client {
+    lines: Mutex<crate::transport_view::line::State>,
+    acknowledged: AtomicU64,
     pub watch: Option<Arc<crate::transport_view_notify::Watch>>,
     id: u64,
     closed: AtomicBool,
@@ -34,6 +36,9 @@ pub struct Client {
     _memory: Lease,
 }
 impl Client {
+    pub fn acknowledge(&self, seq: u64) {
+        self.acknowledged.store(seq, Ordering::Release);
+    }
     pub fn check_binding(&self) -> [u8; 16] {
         self.seed.binding.bytes()
     }
@@ -102,6 +107,8 @@ impl Client {
             .ok_or_else(|| error("resource-limit"))?;
         let seed = Seed::fresh()?; // OS entropy is on the connection worker.
         Ok(Arc::new(Self {
+            lines: Mutex::new(Default::default()),
+            acknowledged: AtomicU64::new(0),
             watch: if r.features.0 & crate::transport_view_notify::FEATURE != 0 {
                 Some(crate::transport_view_notify::Watch::new(r.pane)?)
             } else {
@@ -144,6 +151,7 @@ impl Client {
         }
     }
     pub fn finish_close(&self, app: &mut AppState) {
+        self.lines.lock().unwrap().clear();
         if let Some(watch) = &self.watch {
             let weak = Arc::downgrade(watch);
             for slot in &mut app.asd_view_watches {
@@ -194,6 +202,7 @@ impl Cell {
     }
 }
 pub struct Request {
+    pub update: bool,
     client: Arc<Client>,
     first: bool,
     epoch: u64,
@@ -220,12 +229,20 @@ pub fn request(
     }
     let permit = enter_request().ok_or_else(|| error("resource-limit"))?;
     let memory = global()
-        .take(std::mem::size_of::<Request>())
+        .take(
+            std::mem::size_of::<Request>()
+                + if client.features.0 & 32 != 0 {
+                    3 * std::mem::size_of::<crate::transport_view::line::Index>() + 2048
+                } else {
+                    0
+                },
+        )
         .ok_or_else(|| error("resource-limit"))?;
     let info = Cell::new()?;
     let (response, receiver) = reply_payload::channel(allowance, None);
     Ok((
         Request {
+            update: false,
             client: client.clone(),
             first,
             epoch,
@@ -304,13 +321,30 @@ pub fn handle(app: &mut AppState, r: Request) -> bool {
             *c.scope.get().ok_or_else(|| error("not-bound"))?
         };
         crate::transport_native_scope::check(app, &c.session, c.pane, c.seed.binding, scope)?;
-        let encoded = crate::transport_view::encode(&captured.view(
+        let view = captured.view(
             scope.binding.bytes(),
             scope.backend.bytes(),
             scope.pane.bytes(),
             epoch,
             r.seq,
-        ))?;
+        );
+        let shared = if c.features.0 & 32 != 0 {
+            let (full, index) = crate::transport_view::indexed(&view)?;
+            c.lines.lock().unwrap().choose(
+                &view,
+                full,
+                index,
+                c.acknowledged.load(Ordering::Acquire),
+                r.update,
+            )?
+        } else {
+            crate::transport_view::encode(&view)?
+                .into_shared()
+                .map_err(|_| error("resource-limit"))?
+        };
+        if c.closed.load(Ordering::Acquire) {
+            return Err(error("closed"));
+        }
         let info = Info {
             copy_stamp: app.asd_copy_authority.stamp(),
             scope,
@@ -318,7 +352,6 @@ pub fn handle(app: &mut AppState, r: Request) -> bool {
             epoch,
             seq: r.seq,
         };
-        let shared = encoded.into_shared().map_err(|_| error("resource-limit"))?;
         if let Some(watch) = &c.watch {
             watch.captured(captured.observed, &captured.status, captured.prompt);
         }

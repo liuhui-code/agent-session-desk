@@ -16,6 +16,9 @@ import (
 // explicit OpenPSMuxV2Input selects the partial native input API. Neither grants
 // Agent readiness or local Run/deletion authority. Default Dial does not use v2.
 type PSMuxV2View struct {
+	lineDelta                                  bool
+	baseline                                   *wirev2.DecodedView
+	viewStats                                  ViewTransferStats
 	coreMemory                                 *wirev2.ViewLease
 	progressBudget                             *wirev2.ViewBudget
 	coreWorkers                                int
@@ -95,6 +98,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 		return refuse(e)
 	}
 	c.binding = b
+	c.lineDelta = selected&wirev2.LineDelta != 0
 	c.viewNotifications = selected&wirev2.ViewNotify != 0
 	c.inputs.enabled = selected&wirev2.InputReceipt != 0
 	c.inputs.viewport = selected&wirev2.Viewport != 0
@@ -165,6 +169,11 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 		return refuse(e)
 	}
 	h := v.Header()
+	if c.lineDelta {
+		v.Retain()
+		c.baseline = v
+	}
+	c.viewStats = ViewTransferStats{Checkpoints: 1, JSONBytes: uint64(v.EncodedBytes())}
 	c.epoch, c.seq, c.geometry = h.Epoch, h.Seq, v2GeometryOf(h)
 	c.startDispatcher()
 	return c, v, nil

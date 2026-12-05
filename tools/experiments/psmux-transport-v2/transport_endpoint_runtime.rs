@@ -56,6 +56,7 @@ fn receive(
                 Control::Ping { id, .. }
                 | Control::Ack { id, .. }
                 | Control::Checkpoint { id }
+                | Control::Update { id, .. }
                 | Control::Subscribe { id }
                 | Control::Received { id, .. }
                 | Control::Consumed { id, .. } => *id,
@@ -65,7 +66,7 @@ fn receive(
                 && state.inputs.barrier.is_some()
                 && matches!(
                     command,
-                    Control::Checkpoint { .. } | Control::Subscribe { .. }
+                    Control::Checkpoint { .. } | Control::Update { .. } | Control::Subscribe { .. }
                 )
             {
                 return Err(error("mutation-baseline"));
@@ -82,10 +83,21 @@ fn receive(
                     {
                         return Err(error("control-order"));
                     }
+                    client.acknowledge(seq);
                     state.phase = Phase::Idle;
                     state.last_request = id;
                 }
-                Control::Checkpoint { id } => {
+                Control::Checkpoint { id } | Control::Update { id, .. } => {
+                    let update = matches!(command, Control::Update { .. });
+                    if let Control::Update { epoch, seq, .. } = command {
+                        if client.features.0 & 32 == 0
+                            || !matches!(state.phase, Phase::Idle)
+                            || epoch != state.info.epoch
+                            || seq != state.info.seq
+                        {
+                            return Err(error("update-baseline"));
+                        }
+                    }
                     if !matches!(state.phase, Phase::Idle | Phase::NeedsView) {
                         return Err(error("view-credit"));
                     }
@@ -94,7 +106,7 @@ fn receive(
                         .seq
                         .checked_add(1)
                         .ok_or_else(|| error("sequence-exhausted"))?;
-                    let (request, receiver, info) = rpc::request(
+                    let (mut request, receiver, info) = rpc::request(
                         client,
                         false,
                         if matches!(state.phase, Phase::NeedsView) {
@@ -115,9 +127,11 @@ fn receive(
                         allowance.clone(),
                         Some(shared.wake.clone()),
                     )?;
+                    request.update = update;
                     state.phase = Phase::Capturing;
                     state.last_request = id;
                     state.pending = Some(Pending {
+                        update,
                         dispatch: Some(Box::new(request)),
                         receiver,
                         info,
@@ -267,7 +281,9 @@ fn write_loop(
             let ready = shared.transition(|state| {
                 Ok(if let Some(p) = &mut state.pending {
                     p.poll()?;
-                    p.ready.take().map(|(view, info)| (view, info, p.request))
+                    p.ready
+                        .take()
+                        .map(|(view, info)| (view, info, p.request, p.update))
                 } else {
                     None
                 }
@@ -276,7 +292,7 @@ fn write_loop(
                     v
                 }))
             })?;
-            if let Some((view, info, request)) = ready {
+            if let Some((view, info, request, update)) = ready {
                 let view = Active::new(view);
                 {
                     let mut state = shared.state.lock().unwrap();
@@ -288,7 +304,7 @@ fn write_loop(
                     state.view_until = Some(view.end);
                 }
                 shared.wake.pulse();
-                output.control_until(format!("{{\"schema\":1,\"type\":\"checkpoint_result\",\"request_id\":{},\"view_epoch\":{},\"seq\":{},\"binding\":\"{}\"}}",request,info.epoch,info.seq,binding).as_bytes(),Some(view.end))?;
+                output.control_until(format!("{{\"schema\":1,\"type\":\"{}\",\"request_id\":{},\"view_epoch\":{},\"seq\":{},\"binding\":\"{}\"}}",if update { "view_update_result" } else { "checkpoint_result" },request,info.epoch,info.seq,binding).as_bytes(),Some(view.end))?;
                 active = Some(view);
             }
         }

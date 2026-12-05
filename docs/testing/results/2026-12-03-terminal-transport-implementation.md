@@ -103,3 +103,5 @@ B Go后续：[独立收发／监督](2026-12-04-terminal-client-dispatcher.md)�
 2026-12-05后续状态：显式候选已继续接通[copy交互](2026-12-05-terminal-copy-interaction.md)、[pointer／origin yank](2026-12-05-terminal-copy-pointer.md)、[取消](2026-12-05-terminal-copy-cancel.md)、[语义wheel](2026-12-05-terminal-semantic-wheel.md)、[clipboard-off策略](2026-12-05-terminal-copy-policy.md)和[自动checkpoint](2026-12-05-terminal-automatic-checkpoints.md)；本轮再补[配置复制动作效果准入](2026-12-05-terminal-copy-effect-admission.md)，保留有限绑定／策略撤权／预算边界。以上替代前段相应“未接通”的当前状态，不改旧测试的历史范围。完整A/B资源与公平性、C真实行delta／resync、D Windows／portable及生产默认门禁仍未完成。
 
 C接收端前置：[独立完整画面组装](2026-12-05-terminal-line-image-assembly.md)已补精确基线／scope／坐标／预算检查及无祖先链的完整owner，保留显式链接掩码；500×200分片与半帧为合成数据层验证。尚未接真实delta发送、主接收状态机／有限resync／Connection／UI，不公布能力，不把构件通过提升为C或生产完整交付。
+
+2026-12-06 C正常链继续：[实际后端增量接入](2026-12-06-terminal-line-update-chain.md)已接显式候选的原AUTH、已ACK编码基线、独立刷新／成本选择、主接收组装及Backend／Connection完整Screen。当前表格与兼容合同见[TERMINAL_TRANSPORT_DELTA](../../TERMINAL_TRANSPORT_DELTA.md)。这更新前段“未接真实发送／正常接收”的当前状态，不改变旧轮次证据；有限resync、完整C／A/B资源公平性、D原生／portable及生产默认门禁仍未完成。
