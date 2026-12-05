@@ -12,6 +12,10 @@ type PointerConnection interface {
 	Pointer(context.Context, string, int, int) error
 }
 
+// CopyPointerAvailability lets a negotiated adapter decline a static interface
+// on old runtimes or without an observable, identity-checked host output.
+type CopyPointerAvailability interface{ CopyPointerAvailable() bool }
+
 // Pointer uses the pinned native semantic protocol, never keyboard input. Signed
 // coordinates retain copy-mode edge crossing, within one maximum screen extent.
 func (c *PSMux) Pointer(ctx context.Context, action string, x, y int) error {

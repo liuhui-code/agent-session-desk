@@ -167,6 +167,29 @@ func TestPSMuxCandidateBackendOnOwnedUnixPTY(t *testing.T) {
 			t.Fatal("candidate copy exit absent")
 		}
 		t.Log("actual backend candidate selected scoped copy keyboard; search/paste/Enter/exit kept original target; no host effect")
+		if os.Getenv("ASD_COPY_POINTER_EXPECT") == "1" {
+			if !conn.(terminal.CopyPointerAvailability).CopyPointerAvailable() {
+				t.Fatal("candidate omitted offered pointer capability")
+			}
+			if e = conn.(terminal.CopyModeConnection).EnterCopyMode(ctx); e != nil {
+				t.Fatal(e)
+			}
+			observe()
+			for _, action := range []string{"down", "up"} {
+				if e = conn.(terminal.PointerConnection).Pointer(ctx, action, 1, 1); e != nil {
+					t.Fatal("candidate click", action, e)
+				}
+				observe()
+			}
+			if !latest.CopyMode {
+				t.Fatal("empty click synthesized yank or exit")
+			}
+			if e = conn.SendText(ctx, "q"); e != nil {
+				t.Fatal(e)
+			}
+			observe()
+			t.Log("actual Backend candidate selected prepaid copy pointer; empty click produced no host event; production selector remains legacy")
+		}
 	}
 	authority.RevokeViewTarget()
 	conn.Close()

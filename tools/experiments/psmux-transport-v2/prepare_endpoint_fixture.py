@@ -32,9 +32,18 @@ def main():
     parser.add_argument("--copy-effect-bypass",action="store_true",help="negative control; requires isolated clipboard spy")
     parser.add_argument("--copy-binding-bypass",action="store_true",help="negative control; requires isolated clipboard spy")
     parser.add_argument("--copy-interaction",action="store_true",help="test-only scoped copy keys/yank capability; requires --capabilities")
+    parser.add_argument("--copy-pointer",action="store_true",help="test-only prepaid copy pointer; requires --copy-interaction")
+    parser.add_argument("--copy-release-pressure",action="store_true",help="test-only full native pool after drag view ACK")
+    parser.add_argument("--copy-release-prepay-bypass",action="store_true",help="negative control for original release context")
     parser.add_argument("--mouse", action="store_true", help="test-only program mouse capability; requires --capabilities")
     parser.add_argument("--capabilities", action="store_true", help="test-only capability registration; normal runtime unchanged")
     args = parser.parse_args()
+    if args.copy_pointer and not args.copy_interaction:
+        parser.error("--copy-pointer requires --copy-interaction")
+    if args.copy_release_pressure and not args.copy_pointer:
+        parser.error("--copy-release-pressure requires --copy-pointer")
+    if args.copy_release_prepay_bypass and not args.copy_release_pressure:
+        parser.error("--copy-release-prepay-bypass requires --copy-release-pressure")
     if args.mouse_release_refused and not args.mouse:
         parser.error("--mouse-release-refused requires --mouse")
     if args.mouse_no_report and not args.mouse:
@@ -88,7 +97,7 @@ if line.trim() == crate::transport_capability::START.trim() {
     if args.capabilities:
         injection += """// TEST ONLY capability discovery; no production registration.
 if line.trim() == crate::transport_capability::QUERY {
-    if let Ok(capability) = crate::transport_capability::Features(crate::transport_capability::BASE | 16 | 64 | 128 | """ + str((256 if args.mouse else 0)|(512 if args.copy_interaction else 0)) + """).line() {
+    if let Ok(capability) = crate::transport_capability::Features(crate::transport_capability::BASE | 16 | 64 | 128 | """ + str((256 if args.mouse else 0)|(512 if args.copy_interaction else 0)|(1024 if args.copy_pointer else 0)) + """).line() {
         let _ = write_stream.write_all(capability.as_bytes());
         let _ = write_stream.flush();
     }
@@ -96,6 +105,72 @@ if line.trim() == crate::transport_capability::QUERY {
 }
 """
     path.write_text(text.replace(marker, injection + marker, 1))
+    if args.copy_pointer:
+        endpoint = root / "src/transport_endpoint.rs"
+        text = endpoint.read_text()
+        marker = "Features(BASE | 16 | 64 | 128 | 256 | 512)"
+        if text.count(marker) != 1:
+            raise ValueError("fixed candidate feature seam differs")
+        endpoint.write_text(text.replace(marker, "Features(BASE | 16 | 64 | 128 | 256 | 512 | 1024)", 1))
+    if args.copy_release_pressure:
+        main = root / "src/main.rs"
+        main.write_text(main.read_text().replace("mod types;", "mod transport_copy_pressure;\nmod types;", 1))
+        (root / "src/transport_copy_pressure.rs").write_text(r'''// ASD MIT. TEST ONLY logical pool pressure; not RSS or fairness evidence.
+use crate::transport_memory::{global,Lease,LIMIT};
+use std::sync::{Mutex,atomic::{AtomicBool,Ordering}};
+static READY:AtomicBool=AtomicBool::new(false);
+static HOLD:Mutex<Option<Lease>>=Mutex::new(None);
+fn record(phase:&str,used:usize){
+ if let Some(path)=std::env::var_os("ASD_COPY_PRESSURE_RECEIPT") {
+  use std::io::Write;
+  let mut f=std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
+  assert!(f.metadata().unwrap().len()<256);writeln!(f,"{} {} {}",phase,used,LIMIT).unwrap();
+ }
+}
+pub fn ready(){READY.store(true,Ordering::Release);}
+pub fn ack(){
+ if !READY.swap(false,Ordering::AcqRel){return}
+ let pool=global();let mut hold=HOLD.lock().unwrap();assert!(hold.is_none());
+ *hold=Some(pool.take(LIMIT-pool.used.load(Ordering::Acquire)).unwrap());
+ assert_eq!(pool.used.load(Ordering::Acquire),LIMIT);record("armed",LIMIT);
+}
+pub fn admit(){
+ let pool=global();let mut hold=HOLD.lock().unwrap();
+ if let Some(lease)=hold.as_mut(){
+  let extra=LIMIT-pool.used.load(Ordering::Acquire);
+  if extra>0{assert!(lease.grow(extra));}
+  assert_eq!(pool.used.load(Ordering::Acquire),LIMIT);record("release-admit",LIMIT);
+ }
+}
+pub fn disarm(phase:&str){
+ let mut hold=HOLD.lock().unwrap();
+ if hold.is_some(){record(phase,global().used.load(Ordering::Acquire));*hold=None;}
+}
+''')
+        path = root / "src/transport_copy_interaction.rs"
+        text = path.read_text();marker = "    Ok(Ok(event))"
+        if text.count(marker) != 1: raise ValueError("copy result seam differs")
+        path.write_text(text.replace(marker, "    if matches!(action, Action::Pointer(1, ..)) { crate::transport_copy_pressure::ready(); }\n" + marker, 1))
+        path = root / "src/transport_endpoint_runtime.rs"
+        text = path.read_text();marker = "                    state.phase = Phase::Idle;"
+        if text.count(marker) != 1: raise ValueError("view ACK seam differs")
+        text = text.replace(marker, marker + "\n                    crate::transport_copy_pressure::ack();", 1)
+        marker = "                    state.events.consumed(seq)?;"
+        if text.count(marker) != 1: raise ValueError("event consume seam differs")
+        path.write_text(text.replace(marker, marker + '\n                    crate::transport_copy_pressure::disarm("consumed");', 1))
+        path = root / "src/transport_endpoint_state.rs"
+        text = path.read_text();marker = "            self.copy_gesture.cancel();"
+        if text.count(marker) != 1: raise ValueError("copy close seam differs")
+        path.write_text(text.replace(marker, marker + '\n            crate::transport_copy_pressure::disarm("closed");', 1))
+        path = root / "src/transport_input_rpc.rs"
+        text = path.read_text();marker = "            match crate::transport_copy::apply("
+        if text.count(marker) != 1: raise ValueError("copy admission seam differs")
+        path.write_text(text.replace(marker, "            if r.input.copy.is_some_and(|v| matches!(v.action, crate::transport_copy_schema::Action::Pointer(2, ..))) { crate::transport_copy_pressure::admit(); }\n" + marker, 1))
+        if args.copy_release_prepay_bypass:
+            path = root / "src/transport_copy_effect.rs"
+            text = path.read_text();marker = "run_owned(source, shared, request, Some(prepaid), None, work)"
+            if text.count(marker) != 1: raise ValueError("prepaid release seam differs")
+            path.write_text(text.replace(marker, "run_owned(source, shared, request, None, None, work)", 1))
     if args.mouse_release_refused:
         mouse = root / "src/transport_mouse_rpc.rs"
         text = mouse.read_text()
@@ -325,7 +400,7 @@ pub fn retired(action:Option<Action>){
         path.write_text(text.replace(marker,""))
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
-    result = {"fixture_only": True, "clipboard_spy":args.clipboard_spy,"copy_effect_bypass":args.copy_effect_bypass,"copy_binding_bypass":args.copy_binding_bypass,"copy_interaction":args.copy_interaction, "base_manifest_sha256": sha(manifest),
+    result = {"fixture_only": True, "copy_pointer":args.copy_pointer, "copy_release_pressure":args.copy_release_pressure, "copy_release_prepay_bypass":args.copy_release_prepay_bypass, "clipboard_spy":args.clipboard_spy,"copy_effect_bypass":args.copy_effect_bypass,"copy_binding_bypass":args.copy_binding_bypass,"copy_interaction":args.copy_interaction, "base_manifest_sha256": sha(manifest),
               "source_files": files, "original_authentication_retained": True,
               "mouse_release_refused": args.mouse_release_refused, "mouse_no_report": args.mouse_no_report, "mouse_release_pressure": args.mouse_release_pressure, "mouse_advertised": args.mouse, "capability_advertised": args.capabilities, "product_entry_registered": False,
               "test_entry_registered":True,

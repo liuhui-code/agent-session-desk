@@ -866,3 +866,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 FL-007/015/018：ADR-0097 [未来复制事件预付](testing/results/2026-12-05-terminal-prepaid-copy-events.md)补原池分拆、同binding opaque未来事件额度、无State重入取消、预付文本／规范frame与writer消费；容量预留失败作为请求值而非终止流。真实press生成入口／Main提取和origin、完整pointer／资源／公平性／C／D仍未完成，1024／生产base关闭。
 
 2026-12-05 FL-007/015/018：ADR-0097 [原生copy authority](testing/results/2026-12-05-terminal-copy-authority.md)保护当前v2 copy状态／键盘入口，拒绝共享上下文的peer ABA及旧CONTROL变更后的旧view，已知拒绝后checkpoint可恢复，冻结view读取／live输出不误撤权。未改变wire或legacy表示；真实pointer owner／Connection／UI、完整资源／公平性／C／D继续，1024／生产base关闭。
+
+2026-12-05 FL-007/015/018：ADR-0097 [copy pointer候选链路](testing/results/2026-12-05-terminal-copy-pointer.md)接原Main未来yank／提取／Main预付、Go未来origin、显式Backend／Connection／UI，真实新checkpoint不恢复peer替换的旧gesture；64事件满时按下前拒绝，原shell与单次host替身Write保持。补原8MiB内的1MiB可靠接收窗口与16KiB四类control进展额度，32MiB／8MiB逻辑双满及负控分列。正常1024／base仍关闭；显式cancel／wheel／policy收尾、物理资源／完整公平性／C／D与Windows待验不提升为通过。

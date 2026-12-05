@@ -22,7 +22,8 @@ const (
 )
 
 type v2InputSpec struct {
-	operation, text string
-	cols, rows      uint16
-	copyCommand     wirev2.CopyCommand
+	operation, text  string
+	cols, rows       uint16
+	copyCommand      wirev2.CopyCommand
+	copyPointerOwner bool
 }

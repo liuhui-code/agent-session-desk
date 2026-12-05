@@ -15,6 +15,13 @@ func retireBudgetOp(c *PSMuxV2View, op *v2Operation) {
 	c.releaseLocked(op)
 }
 
+func TestV2ProgressWindowCoversAllFourFixedOwnerQuotes(t *testing.T) {
+	per := uint64(unsafe.Sizeof(v2Operation{})) + v2SignalCapacity + 2*v2ControlCapacity + uint64(unsafe.Sizeof(wirev2.ViewLease{}))
+	if 4*per > wirev2.ProgressWindowBytes {
+		t.Fatal("fixed control progress class underfunded", per)
+	}
+}
+
 func TestV2ControlOperationPrepaysDescriptorPayloadAndSignal(t *testing.T) {
 	c := inputPolicyClient()
 	op, e := c.reserveOperationLocked(context.Background(), v2Probe, 1, 0, 0, false)

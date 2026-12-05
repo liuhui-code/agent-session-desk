@@ -19,35 +19,11 @@ func (c *PSMuxV2Connection) routeInput(ctx context.Context, operation, text stri
 		if !copy {
 			return c.core.submitInput(ctx, operation, text)
 		}
-		if e := c.ensureHostSubscription(ctx); e != nil {
-			if errors.Is(e, ErrHostClipboardUnavailable) {
-				e = &inputNotSentError{reason: "host-clipboard-unavailable"}
-			}
-			return InputResult{State: InputNotSent}, e
-		}
 		action := wirev2.CopyText
 		if operation == "key" || operation == "keys" {
 			action = wirev2.CopyKey
 		}
-		r, e := c.core.CopyStateCommand(ctx, wirev2.CopyCommand{Action: action, Text: text})
-		if e != nil {
-			state := InputNotSent
-			if r.State == CommandUncertain {
-				state = InputUncertain
-			}
-			return InputResult{State: state}, e
-		}
-		switch r.State {
-		case CommandApplied:
-			c.requireStateCapture()
-			// No PTY bytes were written: the typed copy_result remains the authority.
-			return InputResult{State: InputNotSent}, nil
-		case CommandRejected:
-			c.requireStateCapture()
-			return InputResult{State: InputRejected, Reason: r.Reason}, nil
-		default:
-			return InputResult{State: InputUncertain}, targetError("copy-unconfirmed")
-		}
+		return c.performCopyInput(ctx, wirev2.CopyCommand{Action: action, Text: text})
 	})
 }
 
@@ -59,4 +35,38 @@ func (c *PSMuxV2Connection) requireStateCapture() {
 	c.pulseLocked()
 	c.mu.Unlock()
 	c.notify()
+}
+
+func (c *PSMuxV2Connection) performCopyInput(ctx context.Context, command wirev2.CopyCommand) (InputResult, error) {
+	if e := c.ensureHostSubscription(ctx); e != nil {
+		if errors.Is(e, ErrHostClipboardUnavailable) {
+			e = &inputNotSentError{reason: "host-clipboard-unavailable"}
+		}
+		return InputResult{State: InputNotSent}, e
+	}
+	var r CopyStateResult
+	var e error
+	if command.Pointer() {
+		r, e = c.core.CopyPointerCommand(ctx, command)
+	} else {
+		r, e = c.core.CopyStateCommand(ctx, command)
+	}
+	if e != nil {
+		state := InputNotSent
+		if r.State == CommandUncertain {
+			state = InputUncertain
+		}
+		return InputResult{State: state}, e
+	}
+	switch r.State {
+	case CommandApplied:
+		c.requireStateCapture()
+		// No PTY bytes were written: the typed copy_result remains the authority.
+		return InputResult{State: InputNotSent}, nil
+	case CommandRejected:
+		c.requireStateCapture()
+		return InputResult{State: InputRejected, Reason: r.Reason}, nil
+	default:
+		return InputResult{State: InputUncertain}, targetError("copy-unconfirmed")
+	}
 }

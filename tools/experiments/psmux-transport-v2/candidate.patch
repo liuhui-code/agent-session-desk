@@ -1664,7 +1664,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,73 @@
+@@ -3,7 +3,74 @@
  #![allow(dead_code)]
  
  mod types;
@@ -1674,6 +1674,7 @@
 +mod transport_viewport;
 +mod transport_copy_schema;
 +mod transport_copy;
++mod transport_copy_gesture;
 +mod transport_copy_authority;
 +mod transport_copy_capture;
 +mod transport_copy_effect;
@@ -1738,7 +1739,7 @@
  mod platform;
  mod cli;
  mod session;
-@@ -5414,6 +5480,10 @@
+@@ -5414,6 +5481,10 @@
              // dump-state - print the server's live state JSON (debug / testing aid)
              "dump-state" | "dump" => {
                  let resp = send_control_with_response("dump-state\n".to_string())?;

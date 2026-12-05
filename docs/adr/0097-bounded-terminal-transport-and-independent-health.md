@@ -510,7 +510,7 @@ interaction 的 copy_result 明确带 `yank_event_id`（0表示无yank），与�
 | 无可观察 host output | 不启用 consumer，不订阅／执行 copy 交互，已知本地拒绝保留原连接 |
 | set-clipboard=off／external copy-command／任意命令 binding | 当前512切片在执行前 mode-refused；包括非yank导航／prompt也受此保守限制，后续须按实际效果收窄，不能写成完整复制体验 |
 | 选择／工作预算 | 原选择 UTF8／临时单行≤64KiB、预检访问≤65,536格、交互总步骤≤65,536／单count≤200；超过明确拒绝，不截断；不是全500×200任意选择支持 |
-| copy-pointer-v1／1024 | 只有schema与前置拒绝回归；endpoint不支持、不广播，Connection／UI没有指针入口；原生pointer helper已编译不等于可用 |
+| copy-pointer-v1／1024 | §4.32已接显式候选Backend／Connection／UI及原Main手势；正常endpoint支持mask／注册与默认selector仍不开放，完整生命周期／资源与Windows门禁继续 |
 | Windows／完整base | 交叉构建和Unix原引擎不签收Windows；A2总体池／B完整交互公平性／C／D和默认启用门禁保持 |
 
 已进入wire的resize／copy即使得到已知refusal，也已消费原view信用，Connection须立即标needsCapture并唤醒原Next，不能等周期Refresh或让后继操作沿旧ACK继续。普通本地准入拒绝不花信用、不触发capture；未知／部分执行仍只读。重建后后继真实新输入获得新序号，只发送一次，绝不重发被拒绝的原输入。该合同同时覆盖stateCommand与copy键盘路由。
@@ -574,6 +574,23 @@ Go未来release编码器在真实press准入前取得固定4KiB owner；只允�
 完整view在同一Main捕获内保存内部copy stamp，不改变wire JSON或旧客户端合同。v2 copy执行前仍先检查Client绑定／writer epoch，再对照该已应用view的stamp；失效返回已知`mode-stale`，消耗原view信用并按既有路径重取checkpoint。不能用新的capture为尚未接通的旧pointer gesture自动授予权限；后续手势还须保存自己的stamp并在各次真实drag／up再次核对。
 
 [实际RED／GREEN](../testing/results/2026-12-05-terminal-copy-authority.md)分别记录固定源码测试overlay、真实原生后端／Go和构建。此项已保护v2当前copy状态／键盘入口，不等于1024、Connection／UI或完整B／C／D完成；生产base仍关闭。
+
+### 4.32 真实copy手势与两端预付的可靠进展
+
+在显式、隔离的1024候选接入原Main的down／drag-begin／drag／真实up。新按下在改变选区前取得原binding未来yank、选区临时提取上界`6×65536+1024`、未来Context 4096B及原protected Main permit；复用原32项／256KiB输入池的2项／8KiB保留，不给copy另造PTY／Win32通道。真正up接管这些owner，Context只拆分原提取额度并由原Source发布；空click不产生事件。无新goroutine、无每帧全文扫描。native copy buffer／snapshot的原生核心成本仍须物理计量，不冒充全进入传输池。
+
+手势保存独立于view的原scope、G和native authority stamp。原按下成功／真实motion之后更新stamp；up从reader取得同一owner及Main permit，原Main再次验证scope／stamp。另一client修改再恢复同坐标后，即使已经获得新checkpoint，也不能重授权旧gesture。新press或同连接有序非pointer操作退休旧预留；断连只释放owner，不合成up／yank。**UI仅丢弃手势但没有后续有序输入／关闭时，native预留仍有界保留；显式无副作用cancel的完整生命周期仍须补齐，不能据此签收完整B。**
+
+Go专用入口在press前取得未来4096B帧、descriptor／signal及64 origin表中的未来槽，up绑定真实后继request且不重新申请普通槽／origin。普通CopyStateCommand禁止绕过。Backend显式候选仅按实际offer选择；Connection复用当前Session／Run／本地generation／删除代次、applied ACK和原input gate。UI沿原FIFO／motion seal与最终真正drag位置，不能把新的静态Pointer接口误当旧runtime能力，copy接口也不能授权legacy program-mouse fallback。原prompt／modifier／焦点及旧回调保护继续。
+
+本轮双满探针发现发送预付之外的两个实际缺口，按traffic class补齐，**原Go 8MiB总额不提高**：
+
+1. 在event订阅之前预付一个1MiB接收子预算，涵盖64项／256KiB可靠队列、其解码文字及为判定队列越界而读入的一个最大96KiB候选。原raw owner与typed clipboard沿同一子预算，不向已满普通画面池重新申请。program与yank都在该固定窗口内，不能让program偷走未来yank之外的无界容量；原source／序号／origin／队列验证和host权限不变。每连接只创建一次，覆盖原reader生命周期，避免取消手势累积一串大预留；它不预分配1MiB正文，实际buffer仍按声明有界创建。
+2. 构造Core时预付16KiB子预算给四类原保留control槽：applied ACK、event received、event consumed、automatic health。只保留槽而从普通池申请descriptor仍会失败；原守护／队列不增加。每owner覆盖descriptor、signal和两份512B替换payload，四项报价必须落在16KiB内；普通Probe不得借此额度。未完成Write／未消费结果不得提前归还。
+
+子预算均由原父额度担保，Close只停止新准入；父预留在原reader结束且所有子owner退休后归还，不能靠一条早到结果释放真实存活内存。这里是逻辑额度，不是RSS：1MiB／16KiB预留本身只分配小型metadata，不等于空闲时分配同样大的数据buffer。默认legacy路径不受v2子预算影响。
+
+[实际证据](../testing/results/2026-12-05-terminal-copy-pointer.md)区分：真实Unix PTY／Main与Go、synthetic UI peer、逻辑双满及Context负控、正常未注册runtime的Windows交叉构建。已复现10,487B事件在正文读前因普通额度满失败，以及1824B控制descriptor仍借普通池失败；没有以提高2MiB／96KiB／32MiB或8MiB上限掩盖。Windows纯闲置freeze仍未复现；wheel、copy policy／cancel收尾、完整资源／公平性、自动画面同步、C行delta与D仍继续，不开放生产base或默认1024。
 
 ## 5. 一致视图、行增量与缺口恢复
 

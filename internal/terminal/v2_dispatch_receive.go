@@ -24,7 +24,7 @@ func (c *PSMuxV2View) receiveLoop() {
 		if m.Kind == wirev2.Control {
 			e = c.acceptControl(m.Data)
 		} else if m.Kind == wirev2.Event {
-			e = c.acceptEvent(m.Data)
+			e = c.acceptEventDecode(len(m.Data), func() (*wirev2.ClipboardEvent, error) { return owner.Clipboard(c.scope) })
 		} else {
 			e = c.acceptViewDecode(func() (*wirev2.DecodedView, error) { return owner.View(c.scope) })
 		}

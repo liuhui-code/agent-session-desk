@@ -17,9 +17,11 @@ import (
 // Agent readiness or local Run/deletion authority. Default Dial does not use v2.
 type PSMuxV2View struct {
 	coreMemory                                 *wirev2.ViewLease
+	progressBudget                             *wirev2.ViewBudget
 	coreWorkers                                int
 	yankOrigins                                [wirev2.MaxPendingEvents]v2YankOrigin
 	gestures                                   [2]*v2MouseGesture
+	copyGesture                                *v2CopyGesture
 	connectionAttached                         bool
 	mu                                         sync.Mutex
 	conn                                       net.Conn
@@ -90,6 +92,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 	c.inputs.viewport = selected&wirev2.Viewport != 0
 	c.inputs.copyState = selected&wirev2.CopyState != 0
 	c.inputs.copyInteraction = selected&wirev2.CopyInteraction != 0
+	c.inputs.copyPointer = selected&wirev2.CopyPointer != 0
 	c.inputs.mouse = selected&wirev2.ProgramMouse != 0
 	if e := ctx.Err(); e != nil {
 		return refuse(e)

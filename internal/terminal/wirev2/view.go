@@ -63,10 +63,18 @@ type ViewBudget struct {
 	mu     sync.Mutex
 	used   uint64
 	closed bool
+	limit  uint64
+	parent *ViewLease
 }
 
 func (b *ViewBudget) Used() uint64 { b.mu.Lock(); defer b.mu.Unlock(); return b.used }
-func (b *ViewBudget) Close()       { b.mu.Lock(); b.closed = true; b.mu.Unlock() }
+func (b *ViewBudget) Close() {
+	b.mu.Lock()
+	b.closed = true
+	parent := b.retireParentLocked()
+	b.mu.Unlock()
+	parent.Release()
+}
 
 // DecodedView is immutable while retained. Accessors borrow storage: callers
 // must not modify it, and must hold an owner reference throughout its use.
@@ -113,7 +121,11 @@ func DecodeView(data []byte, expected ViewScope, budget *ViewBudget) (*DecodedVi
 func (b *ViewBudget) acquire(n uint64) bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if b.closed || n > MaxJSONBudget-b.used {
+	limit := uint64(MaxJSONBudget)
+	if b.limit != 0 {
+		limit = b.limit
+	}
+	if b.closed || b.used > limit || n > limit-b.used {
 		return false
 	}
 	b.used += n
@@ -150,9 +162,7 @@ func (v *DecodedView) Release() {
 	v.scratch = nil
 	v.rawMemory.Release()
 	v.rawMemory = nil
-	v.budget.mu.Lock()
-	v.budget.used -= v.charge
-	v.budget.mu.Unlock()
+	v.budget.release(v.charge)
 	v.charge = 0
 }
 func (v *DecodedView) materialize(data []byte, plan *viewPlan) error {

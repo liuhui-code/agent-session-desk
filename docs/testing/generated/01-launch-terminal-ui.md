@@ -1870,6 +1870,7 @@
 32. 在未启用copy-pointer前先做两端schema对照：无／零／未来／错误起始gesture、非pointer混入、signed最终格、满额未来up帧及重复填入；确认当前1024仍拒绝。
 33. 占满原池与事件64项／256KiB，在press前预付未来yank；核对同ID异队列凭据、锁内取消、无事件时序号、已付文本／frame转交及容量拒绝不关闭binding。
 34. 在同一原生pane取得copy完整view后，以另一条旧CONTROL进行cursor-right／cursor-left ABA；旧view发送copy命令，随后checkpoint并ACK新view再操作；同时冻结选区下重复capture／idle poll并注入live输出。
+35. 在显式1024候选经原Main、Go Backend/Connection/UI执行copy down/drag/up与live drag-begin；保留64个未消费source事件再尝试press，peer修改后恢复同选区并刷新新view再up；分别占满32MiB native与8MiB Go逻辑池、绕过up Context作负控，核对可靠事件和四类控制进展、旧runtime静态接口与删除撤权。
 
 #### 预期与不变量
 
@@ -1904,6 +1905,7 @@
 - 合法gesture关联不代替native scope／共享复制变更代次或Session／Run／删除权限；future up仅填一次真实手势，不重新抢预算、不合成松开。codec通过仍不开放未完成的Main／event／origin与UI路径。
 - 未来额度与真实事件合计受原上限约束，不release再take，不把未发生事件排进FIFO；opaque owner取消不重入State、不借其他gesture。press前容量不足是请求拒绝；scope／stream失败及实际Write退休仍保留原合同。组件替身不冒称Native Main／Windows通过。
 - 共享copy authority不随坐标或CopyModeState恢复而回退；旧view已知mode-stale且信用退休，重取后新命令与原shell可用。只读画面／空闲与冻结页下live输出不误撤权；不将此stamp单独当未来pointer或Windows权限。
+- 原press先付未来yank、提取、Main及Go frame/origin，up不借普通额度；满队列press前拒绝且stream可恢复，新view不恢复旧gesture。原8MiB内的1MiB事件窗口与16KiB控制窗口覆盖接收和进展，父预留等reader/全部owner退休；限额不提高。只调用一次经身份复核的host替身Write，无原生clipboard第二出口或删除后输入。纯UI cancel、wheel/policy、物理资源/完整公平性、C/D与Windows仍分别列门禁，不提升为完整验收。
 
 #### 需要的证据
 

@@ -46,11 +46,11 @@ copy-state直接调用原复制引擎，无CLI／绑定求值；原进出复制h
 
 候选每个状态操作后全checkpoint，会增加高频动作往返；行delta与安全合并仍属C必验内容。原native copy snapshot和搜索临时分配属于原生进程资源，尚不等同额外传输池已完整计费。真实Windows、Main/parser停滞隔离、完整UI及整体资源门禁仍开放。[实际证据](testing/results/2026-12-05-terminal-copy-state.md)单列，不连接或修改用户会话、不推送发布。
 
-## 交互与手势身份（指针尚未启用）
+## 交互与手势身份（仅显式隔离候选）
 
 `copy-interaction-v1`（512）另要求copy-state。`text`的payload为非空、至多64KiB UTF8；`key`只允许现有canonical token（如Enter／BTab），不解释CLI。两类仍进入原复制／Search／Goto引擎，结果增加必填`yank_event_id`（0为无yank），非零须与原request的origin_binding可靠事件匹配，才能进入已有host权限链。当前clipboard-off、外部copy-command和任意绑定的保守限制见ADR-0097 §4.25，不能当作完整键盘体验。
 
-`copy-pointer-v1`（1024）额外依赖512；**目前不广播、不选择，Connection／UI仍未接通**。以下schema和未来帧codec不构成执行权限：
+`copy-pointer-v1`（1024）额外依赖512；原Main、Go专用入口、显式候选Backend及Connection／UI已接通，**正常runtime不广播／不接受1024，默认selector关闭**。实际提供能力、当前身份与未来额度共同决定执行权限：
 
 | 动作 | 附加字段／边界 |
 | --- | --- |
@@ -60,16 +60,18 @@ copy-state直接调用原复制引擎，无CLI／绑定求值；原进出复制h
 
 这些动作payload为空，不混入copy_lines／up／forward或键盘文字；非pointer及非copy输入禁止copy_gesture，null／小数／零／未来gesture拒绝。实际尺寸、原View基线及手势当前状态仍须由后端重验；单个语法上合法ID不证明Session／Run／删除代次或原选择权限。
 
-Go先取得4096B未来release帧，再允许真实松开填入一次原gesture和最终signed格；总额度占满时仍不重新分配该frame预算，失败准入不消耗空frame。未收到真实松开、撤销或删除时不得合成pointer-up。native Main／future event及origin预留、共享copy状态被其他操作改变后的撤权、Connection／UI接入仍未完成；见[实际合同记录](testing/results/2026-12-05-terminal-copy-gesture-contract.md)。
+Go先取得4096B未来release帧、descriptor／signal与未来origin，再允许真实松开填入一次原gesture和signed格；原普通额度满仍不抢新帧／origin。真实最后drag与原FIFO保持，up沿原native语义读取已显示的drag endpoint，不人为补一个motion。未收到真实松开、撤销或删除时不得合成pointer-up。native Main先保留未来yank、临时提取与protected Main，up再次核对手势自己的authority；见[候选实际记录](testing/results/2026-12-05-terminal-copy-pointer.md)。
 
-## 未来事件额度（生成入口尚未接通）
+## 未来事件额度（已接原Main候选）
 
 后端Source可先为原binding取得一个不可clone的未来yank owner，含文本与编码frame的原池租约；真实up才用后继request ID发布。opaque队列凭据与整数gesture分别核对，其他队列相同ID不能使用。预留占原64项／256KiB，action仍最多96KiB；未发生不发事件、不花source／delivery序号。取消只退休该owner，不生成up、yank或重入State。
 
-writer取得一次预付frame owner后按原规范编码／分片，不能先归还额度再重新申请。普通program事件和无预留键盘yank不使用未来槽。当前真实press／Main尚未创建该owner，故这是资源与编码组件，不表示1024或完整拖选可用；原生临时提取、Main／Go未来origin及Scene权限仍须接通后验证。
+writer取得一次预付frame owner后按原规范编码／分片，不能先归还额度再重新申请。普通program事件和无预留键盘yank不使用未来槽。真实press已在原Main生成owner；原临时提取／Context和Main准入均先付费，取消或空click不发事件。新的press／有序非pointer操作和关闭退休旧owner；没有后续操作的纯UI取消仍须补显式cancel，不能当完整生命周期验收。
+
+Go在订阅前从原8MiB预付1MiB接收窗口，覆盖64／256KiB队列与一项最大准入候选，raw／typed在同一窗口处理；Core另从原额内预付16KiB给四类control进展。只分配小metadata，正文按声明创建；不是提高总额或实际空闲RSS。父额度一直覆盖原reader和存活子owner，不能早退。见ADR-0097 §4.32及其双满／负控证据。
 
 ## 共享copy状态撤权
 
 v2当前copy状态／键盘命令还复核原Main的内部authority stamp。另一个原生客户端／旧CONTROL、prompt、鼠标或copy重入改变共享上下文后，旧完整view不得继续操作，即使visible坐标已恢复。已知`mode-stale`不会终止连接；原信用退休后须重新checkpoint并ACK，再接收用户的新操作。stamp不在wire上传输，不修改legacy表示或放宽Session／pane／writer身份；只读capture和冻结页底层输出不自动撤权。
 
-authority是活动AppState的保守上下文代次，不随CopyModeState停放／恢复。当前还没有真实pointer owner，未来gesture须单独保存其stamp；不能以一次新view把旧gesture重新授权。见[实际记录](testing/results/2026-12-05-terminal-copy-authority.md)。
+authority是活动AppState的保守上下文代次，不随CopyModeState停放／恢复。当前pointer owner另存自己的stamp；新view不能把被peer修改过的旧gesture重新授权，真实后端已覆盖同坐标ABA。见[authority记录](testing/results/2026-12-05-terminal-copy-authority.md)与[手势接入](testing/results/2026-12-05-terminal-copy-pointer.md)。

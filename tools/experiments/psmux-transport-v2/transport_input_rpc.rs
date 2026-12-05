@@ -23,6 +23,7 @@ pub struct Request {
     input: Input,
     response: mpsc::SyncSender<Submission>,
     release: Option<Box<crate::native_mouse_release::Reservation>>,
+    copy_release: Option<Box<crate::transport_copy_gesture::Reservation>>,
     release_queried: bool,
     mode: Option<crate::native_mode::Observation>,
     until: Instant,
@@ -207,6 +208,7 @@ pub fn request(
     input: Input,
     capacity: Arc<crate::transport_input::capacity::Capacity>,
     mut release: Option<Box<crate::native_mouse_release::Reservation>>,
+    mut copy_release: Option<Box<crate::transport_copy_gesture::Reservation>>,
 ) -> Result<Pending, Error> {
     let (tx, rx) = mpsc::sync_channel(1);
     let until = Instant::now() + Duration::from_secs(3);
@@ -218,7 +220,9 @@ pub fn request(
         )
         .map(|scope| (scope, m.event.action))
     });
-    let permit = if let Some(resource) = release.as_mut() {
+    let permit = if let Some(resource) = copy_release.as_mut() {
+        Some(resource.take_main()?)
+    } else if let Some(resource) = release.as_mut() {
         Some(
             resource
                 .take_main(gesture.ok_or_else(|| error("mouse-gesture-state"))?.0)
@@ -254,6 +258,7 @@ pub fn request(
             input,
             response: tx,
             release,
+            copy_release,
             release_queried: false,
             mode: None,
             until,
@@ -383,6 +388,11 @@ fn deliver(response: &mpsc::SyncSender<Submission>, shared: &Weak<Shared>, value
     }
 }
 pub fn handle(app: &mut AppState, mut r: Box<Request>) {
+    if !r.input.copy.is_some_and(|v| v.action.pointer()) {
+        if let Some(shared) = r.shared.upgrade() {
+            if shared.transition(|s| { s.copy_gesture.cancel(); Ok(()) }).is_err() { return; }
+        }
+    }
     if r.input.viewport.is_some() || r.input.copy.is_some() {
         let result = (|| {
             let shared = r.shared.upgrade().ok_or_else(|| error("closed"))?;
@@ -406,6 +416,7 @@ pub fn handle(app: &mut AppState, mut r: Box<Request>) {
                 &r.input.text,
                 &shared,
                 r.input.request,
+                r.copy_release.take(),
             )? {
                 Ok(value) => Ok(Submission::Applied(StateApplied::Copy(value))),
                 Err(reason) => Ok(Submission::Rejected(reason)),

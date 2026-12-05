@@ -13,6 +13,9 @@ struct Context {
     event: u64,
     steps: usize,
     failure: Option<Error>,
+    reserved: bool,
+    future: Option<Box<crate::event_source::future::YankReservation>>,
+    capture: Option<Lease>,
     _memory: Lease,
 }
 thread_local! {static ACTIVE:RefCell<Option<Context>>=const{RefCell::new(None)};}
@@ -48,8 +51,7 @@ pub fn prepare_yank(app: &mut AppState) -> std::io::Result<Option<Lease>> {
     if !active() {
         return Ok(None);
     }
-    let result = crate::transport_copy_capture::allocation(app)
-        .and_then(|bytes| global().take(bytes).ok_or_else(|| bad("resource-limit")));
+    let result = crate::transport_copy_capture::allocation(app).and_then(capture_memory);
     match result {
         Ok(lease) => Ok(Some(lease)),
         Err(e) => {
@@ -58,12 +60,23 @@ pub fn prepare_yank(app: &mut AppState) -> std::io::Result<Option<Lease>> {
         }
     }
 }
+fn capture_memory(bytes: usize) -> Result<Lease, Error> {
+    ACTIVE.with(|v| {
+        let mut value = v.borrow_mut();
+        let c = value.as_mut().ok_or_else(|| bad("missing-context"))?;
+        if c.reserved {
+            c.capture.take().and_then(|mut lease| lease.split(bytes))
+        } else {
+            global().take(bytes)
+        }.ok_or_else(|| bad("resource-limit"))
+    })
+}
 pub fn prepare_end_yank(app: &mut AppState, row: u16, col: u16) -> std::io::Result<Option<Lease>> {
     if !active() {
         return Ok(None);
     }
     let result = crate::transport_copy_capture::end_allocation(app, row, col)
-        .and_then(|bytes| global().take(bytes).ok_or_else(|| bad("resource-limit")));
+        .and_then(capture_memory);
     match result {
         Ok(lease) => Ok(Some(lease)),
         Err(e) => {
@@ -86,7 +99,11 @@ pub fn finish_yank(text: &str) -> Option<std::io::Result<()>> {
                 return Ok(());
             }
             let shared = c.shared.upgrade().ok_or_else(|| bad("closed"))?;
-            c.event = c.source.user_yank(&shared, c.request, text)?;
+            c.event = if c.reserved {
+                c.future.take().ok_or_else(|| bad("duplicate-yank"))?.publish(c.request, text)?
+            } else {
+                c.source.user_yank(&shared, c.request, text)?
+            };
             Ok(())
         })();
         Some(match result {
@@ -112,12 +129,43 @@ pub fn run(
     request: u64,
     work: impl FnOnce() -> std::io::Result<()>,
 ) -> Result<u64, Error> {
+    run_owned(source, shared, request, None, None, work)
+}
+pub fn reserve_context() -> Result<Lease, Error> {
+    global().take(std::mem::size_of::<Context>() + 1024).ok_or_else(|| bad("resource-limit"))
+}
+pub fn run_prepaid_context(
+    source: Arc<Source>, shared: &Arc<Shared>, request: u64, memory: Lease,
+    work: impl FnOnce() -> std::io::Result<()>,
+) -> Result<u64, Error> {
+    run_owned(source, shared, request, None, Some(memory), work)
+}
+pub fn run_reserved(
+    source: Arc<Source>,
+    shared: &Arc<Shared>,
+    request: u64,
+    prepaid: crate::transport_copy_gesture::Prepaid,
+    work: impl FnOnce() -> std::io::Result<()>,
+) -> Result<u64, Error> {
+    run_owned(source, shared, request, Some(prepaid), None, work)
+}
+fn run_owned(
+    source: Arc<Source>,
+    shared: &Arc<Shared>,
+    request: u64,
+    prepaid: Option<crate::transport_copy_gesture::Prepaid>,
+    memory: Option<Lease>,
+    work: impl FnOnce() -> std::io::Result<()>,
+) -> Result<u64, Error> {
     if active() {
         return Err(bad("nested-operation"));
     }
-    let memory = global()
-        .take(std::mem::size_of::<Context>() + 1024)
-        .ok_or_else(|| bad("resource-limit"))?;
+    const _: () = assert!(std::mem::size_of::<Context>() + 1024 <= crate::transport_copy_gesture::CONTEXT_BYTES);
+    let (memory, future, capture, reserved) = if let Some(p) = prepaid {
+        (p.context, Some(p.future), Some(p.capture), true)
+    } else {
+        (match memory { Some(memory) => memory, None => reserve_context()? }, None, None, false)
+    };
     ACTIVE.with(|v| {
         *v.borrow_mut() = Some(Context {
             source,
@@ -126,6 +174,9 @@ pub fn run(
             event: 0,
             steps: 0,
             failure: None,
+            reserved,
+            future,
+            capture,
             _memory: memory,
         })
     });

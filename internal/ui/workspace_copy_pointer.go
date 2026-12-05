@@ -16,6 +16,9 @@ type workspaceCopyPointer struct {
 func (m *Model) copyPointerReady() bool {
 	w := m.workspace
 	_, capable := w.conn.(terminal.PointerConnection)
+	if available, ok := w.conn.(terminal.CopyPointerAvailability); ok {
+		capable = capable && available.CopyPointerAvailable()
+	}
 	return capable && w.focused && !w.busy && w.err == nil && w.transition == workspaceIdle && w.screen.CopyPrompt == nil
 }
 

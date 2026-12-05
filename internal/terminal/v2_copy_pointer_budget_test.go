@@ -1,0 +1,86 @@
+package terminal
+
+import (
+	"context"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
+	"testing"
+	"unsafe"
+)
+
+func TestGenericCopyCommandCannotBypassGestureReservation(t *testing.T) {
+	c := inputPolicyClient()
+	c.geometry = v2Geometry{cols: 40, rows: 8, copy: true}
+	c.inputs.copyState, c.inputs.copyInteraction, c.inputs.copyPointer = true, true, true
+	c.events.ready, c.events.enabled = true, true
+	_, e := c.reserveInputSpecLocked(context.Background(), v2InputSpec{operation: "copy", copyCommand: wirev2.CopyCommand{Action: wirev2.CopyPointerDown, Gesture: 2, X: 1, Y: 1}})
+	if e == nil || c.budget.Used() != 0 || c.requestID != 1 || len(c.outgoing) != 0 || c.copyGesture != nil {
+		t.Fatal("generic copy bypassed future release admission", e)
+	}
+}
+
+// This is the actual local admission code with deliberately controlled receipt
+// state. It does not execute a socket, native Main, PTY or host output.
+func TestCopyReleaseUsesOriginalFrameOriginAndDescriptorAtFullBudget(t *testing.T) {
+	c := inputPolicyClient()
+	var decoder wirev2.Decoder
+	var err error
+	c.owned, err = decoder.Owned(c.budget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.owned.Close()
+	c.geometry = v2Geometry{cols: 40, rows: 8, copy: true}
+	c.inputs.copyState, c.inputs.copyInteraction, c.inputs.copyPointer = true, true, true
+	c.events.ready, c.events.enabled = true, true
+	for range 29 {
+		if _, e := c.reserveInputLocked(context.Background(), "public"); e != nil {
+			t.Fatal(e)
+		}
+	}
+	down, e := c.reserveCopyPointerLocked(context.Background(), wirev2.CopyCommand{Action: wirev2.CopyPointerDown, X: 1, Y: 1})
+	if e != nil {
+		t.Fatal(e)
+	}
+	down.started, down.writeEnded, down.inputFinal, down.inputCredited = true, true, true, true
+	down.copyResult.State = CommandApplied
+	c.mutationPending = nil
+	c.acked = true
+	c.needsView = false
+	if e = c.rejectOriginLocked(down.id); e != nil {
+		t.Fatal(e)
+	} // confirmed no-yank press
+	for i := 0; i < 63; i++ {
+		o := c.originLocked(0)
+		if o == nil {
+			t.Fatal("future origin spent extra slot")
+		}
+		*o = v2YankOrigin{request: uint64(100 + i)}
+	}
+	c.requestID = 163
+	if c.originCapacityLocked() {
+		t.Fatal("ordinary origin borrowed future slot")
+	}
+	left := uint64(wirev2.MaxJSONBudget) - c.budget.Used()
+	pressure := c.budget.Reserve(left - uint64(unsafe.Sizeof(wirev2.ViewLease{})))
+	if pressure == nil || c.budget.Used() != wirev2.MaxJSONBudget {
+		t.Fatal("controlled quota not full")
+	}
+	up, e := c.reserveCopyPointerLocked(context.Background(), wirev2.CopyCommand{Action: wirev2.CopyPointerUp, X: -500, Y: 199})
+	if e != nil {
+		t.Fatal("real release borrowed fresh quota", e)
+	}
+	if c.inputs.count != 31 || c.budget.Used() != wirev2.MaxJSONBudget || up.slot != v2OwnerSlots+v2InputOrdinary || up.gesture != down.id || c.originLocked(up.id) == nil {
+		t.Fatal("release did not transfer original protected owners")
+	}
+	pressure.Release()
+	for len(c.outgoing) > 0 {
+		op := <-c.outgoing
+		op.finished, op.consumed, op.dequeued, op.writeEnded = true, true, true, true
+		c.releaseLocked(op)
+	}
+	c.cancelCopyPointerLocked()
+	c.owned.Close()
+	if c.budget.Used() != 0 || c.inputs.count != 0 {
+		t.Fatal("released model owners retained quota", c.budget.Used())
+	}
+}

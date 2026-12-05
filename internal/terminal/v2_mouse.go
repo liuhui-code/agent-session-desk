@@ -183,6 +183,7 @@ func (c *PSMuxV2View) reserveMouseLocked(ctx context.Context, m wirev2.MouseComm
 		}
 		return fail("capacity")
 	}
+	c.cancelCopyPointerLocked()
 	op := c.enqueueInputLocked(ctx, id, slot, body, v2InputSpec{operation: "mouse"}, memory)
 	transferred = true
 	op.mouseAction, op.gesture = m.Action, m.Gesture

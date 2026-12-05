@@ -222,3 +222,5 @@ ADR-0097 `transport_capture_meta.rs`的native选区／搜索坐标投影适配�
 ADR-0097 `delivery_ledger.rs`及夹具由ASD独立MIT实现；在同一固定MIT `pane.rs`／`input.rs`的累计patch加入原生完成fence及粘贴回退flush失败处理。`check_native_delivery.py`仅在隔离临时目录抽取实际队列／回退函数作测试，保留来源指纹，不将原上游大文件复制进仓库。真实Unix PTY harness使用固定portable-pty-psmux0.9.8，解析出的26个registry依赖name/version/checksum均须匹配原Cargo.lock；产品锁文件／依赖／runtime profile不变。见[报告](testing/results/2026-12-04-terminal-native-input-receipts.md)，没有iTerm2／tmux代码移植或Windows原生完成声明。
 
 ADR-0097 `transport_copy_authority.rs`及新回归为ASD独立MIT实现；在同一固定MIT psmux的copy／input／mouse／prompt变更入口加入单调代次，保留上游版权／许可，不复制iTerm2／tmux代码、不改Cargo.lock。测试通过include复用原window_ops的proxy-pane／parser fixture，fixture本身不迁入仓库；发行archive缺少的测试module与Unix test-only Stub适配只在显式隔离overlay内记录，不进入runtime patch或当作上游全套测试。固定来源、overlay清单与实际原生PTY范围见[authority证据](testing/results/2026-12-05-terminal-copy-authority.md)。
+
+ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MIT实现，调用同一固定psmux的原copy helper；累计MIT patch仅增加模块胶合，不迁入上游大文件、iTerm2／tmux实现或新依赖。fixed archive SHA256及Cargo.lock延续，新增源／fixture差异及构建清单见[手势证据](testing/results/2026-12-05-terminal-copy-pointer.md)；逻辑池压力、公开合成选区和内存host sink不算Windows执行或真实剪贴板接受。

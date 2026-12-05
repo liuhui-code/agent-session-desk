@@ -18,7 +18,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
-func copySpyFixture(t *testing.T, binding bool) (writerFixture, string) {
+func copySpyFixture(t *testing.T, binding bool, extraEnv ...string) (writerFixture, string) {
 	t.Helper()
 	binary := os.Getenv("ASD_V2_COPY_INTERACTION_BACKEND")
 	if binary == "" {
@@ -30,6 +30,7 @@ func copySpyFixture(t *testing.T, binding bool) (writerFixture, string) {
 		t.Fatal(e)
 	}
 	extra := []string{"ASD_COPY_CLIPBOARD_RECEIPT=" + receipt}
+	extra = append(extra, extraEnv...)
 	if binding {
 		path := filepath.Join(t.TempDir(), "owned-copy.conf")
 		if e := os.WriteFile(path, []byte("set -g mode-keys vi\nbind-key -T copy-mode-vi x send-keys -X copy-selection-and-cancel\n"), 0600); e != nil {

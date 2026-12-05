@@ -13,12 +13,15 @@ const v2SignalCapacity = 256
 const v2ControlCapacity = 512
 
 func (c *PSMuxV2View) operationMemory(control bool) (*wirev2.ViewLease, error) {
+	return v2OperationMemory(c.budget, control)
+}
+func v2OperationMemory(budget *wirev2.ViewBudget, control bool) (*wirev2.ViewLease, error) {
 	cost := uint64(unsafe.Sizeof(v2Operation{})) + v2SignalCapacity
 	if control {
 		cost += 2 * v2ControlCapacity
 	}
-	if c.budget != nil {
-		if lease := c.budget.Reserve(cost); lease != nil {
+	if budget != nil {
+		if lease := budget.Reserve(cost); lease != nil {
 			return lease, nil
 		}
 	}

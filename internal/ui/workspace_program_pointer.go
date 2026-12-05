@@ -18,6 +18,9 @@ type workspaceProgramPointer struct {
 func (m *Model) programPointerReady() bool {
 	w := m.workspace
 	_, basic := w.conn.(terminal.PointerConnection)
+	if _, negotiatedCopy := w.conn.(terminal.CopyPointerAvailability); negotiatedCopy {
+		basic = false // A copy-only interface cannot authorize legacy program input.
+	}
 	_, full := programMouseConnection(w.conn)
 	return (basic || full) && w.focused && !w.busy && w.err == nil && w.transition == workspaceIdle && w.screen.WantsMouse && !w.screen.CopyMode && w.screen.CopyPrompt == nil
 }

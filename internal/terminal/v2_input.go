@@ -81,6 +81,9 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 	if e := ctx.Err(); e != nil {
 		return nil, e
 	}
+	if operation == "copy" && spec.copyCommand.Pointer() && !spec.copyPointerOwner {
+		return nil, wirev2.NewFailure("copy-state", "gesture-owner-required", 0, 0, nil)
+	}
 	if !c.inputs.enabled {
 		return nil, wirev2.NewFailure("input", "unavailable", 0, 0, nil)
 	}
@@ -100,6 +103,9 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 	}
 	if (operation == "resize" || operation == "copy") && c.hasMouseGestureLocked() {
 		return nil, wirev2.NewFailure("input", "gesture-active", 0, 0, nil)
+	}
+	if !spec.copyPointerOwner {
+		c.cancelCopyPointerLocked()
 	}
 	if !c.acked || c.pendingView != nil {
 		return nil, wirev2.NewFailure("input", "view-credit", 0, 0, nil)
@@ -167,7 +173,7 @@ func (c *PSMuxV2View) enqueueInputLocked(ctx context.Context, id uint64, slot in
 	if operation == "copy" {
 		op.mutation = v2CopyMutation
 		op.copyInteraction = spec.copyCommand.Interaction()
-		if op.copyInteraction {
+		if op.copyInteraction && c.originLocked(id) == nil {
 			c.reserveOriginLocked(id)
 		}
 	}
@@ -204,6 +210,7 @@ func (c *PSMuxV2View) releaseInputLocked(op *v2Operation) {
 	}
 	op.mouseMemory.Release()
 	c.releaseMouseLocked(op)
+	c.releaseCopyPointerLocked(op)
 	c.inputs.count--
 	c.inputs.bytes -= op.input.Capacity()
 	op.input.Release()

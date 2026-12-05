@@ -23,6 +23,7 @@ import (
 type uiV2Input struct{ run, operation, text string }
 type uiV2Service struct {
 	copy                bool
+	copyPointer         bool
 	subscribeOnly, yank bool
 	clipboard           bool
 	receipts            []string
@@ -55,6 +56,9 @@ func uiV2Screen(scope wirev2.ViewScope, seq uint64) []byte {
 }
 func uiV2FeatureScreen(scope wirev2.ViewScope, seq uint64, features wirev2.Features) []byte {
 	data := uiV2Screen(scope, seq)
+	if features&wirev2.CopyPointer != 0 {
+		data = []byte(strings.Replace(string(data), `"cols":1`, `"cols":4`, 1))
+	}
 	if features&wirev2.ProgramMouse != 0 {
 		data = []byte(strings.ReplaceAll(strings.ReplaceAll(string(data), `"wants_mouse":false`, `"wants_mouse":true`), `"cols":1`, `"cols":4`))
 	}
@@ -88,7 +92,7 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 		return e
 	}
 	cols := uint16(1)
-	if features&wirev2.ProgramMouse != 0 {
+	if features&(wirev2.ProgramMouse|wirev2.CopyPointer) != 0 {
 		cols = 4
 	}
 	bound, e := wirev2.EncodeBound(wirev2.Bound{RequestID: bind.RequestID, Features: features, Scope: scope, Cols: cols, Rows: 1})
@@ -158,7 +162,7 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 						}
 					}
 				}
-				if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"copy_state_result","request_id":%d,"input_seq":%d,"binding":"%x","cols":1,"rows":1,"copy_mode":%t,"scroll_offset":0,"yank_event_id":%d}`, q.ID, q.Seq, scope.Binding, inCopy, yankID))); e != nil {
+				if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"copy_state_result","request_id":%d,"input_seq":%d,"binding":"%x","cols":%d,"rows":1,"copy_mode":%t,"scroll_offset":0,"yank_event_id":%d}`, q.ID, q.Seq, scope.Binding, cols, inCopy, yankID))); e != nil {
 					return e
 				}
 			} else {
@@ -236,6 +240,9 @@ func (s *uiV2Service) OpenTerminal(ctx context.Context, target session.Session, 
 	if s.copy {
 		features |= wirev2.CopyState | wirev2.CopyInteraction
 	}
+	if s.copyPointer {
+		features |= wirev2.CopyState | wirev2.CopyInteraction | wirev2.CopyPointer
+	}
 	done := make(chan error, 1)
 	go func() { done <- s.serve(peer, scope, features, string(target.RunID)) }()
 	open := terminal.OpenPSMuxV2Input
@@ -246,6 +253,9 @@ func (s *uiV2Service) OpenTerminal(ctx context.Context, target session.Session, 
 	}
 	if s.copy {
 		open = terminal.OpenPSMuxV2CopyInteraction
+	}
+	if s.copyPointer {
+		open, cols = terminal.OpenPSMuxV2CopyPointer, 4
 	}
 	core, first, e := open(ctx, conn, terminal.PSMuxOptions{Key: "synthetic", Session: "owned", Pane: 0, Width: cols, Height: 1}, features)
 	if e != nil {

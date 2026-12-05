@@ -204,7 +204,10 @@ func (c *PSMuxV2View) ConsumeEvent(ctx context.Context, event *wirev2.ClipboardE
 }
 
 func (c *PSMuxV2View) acceptEvent(data []byte) (failure error) {
-	value, e := wirev2.DecodeClipboardEvent(data, c.scope, c.budget)
+	return c.acceptEventDecode(len(data), func() (*wirev2.ClipboardEvent, error) { return wirev2.DecodeClipboardEvent(data, c.scope, c.budget) })
+}
+func (c *PSMuxV2View) acceptEventDecode(bytes int, decode func() (*wirev2.ClipboardEvent, error)) (failure error) {
+	value, e := decode()
 	c.mu.Lock()
 	defer func() {
 		if failure != nil {
@@ -256,7 +259,7 @@ func (c *PSMuxV2View) acceptEvent(data []byte) (failure error) {
 		value.Release()
 		return eventClientError("sequence")
 	}
-	if c.events.count == wirev2.MaxPendingEvents || c.events.bytes+len(data) > wirev2.MaxPendingEventBytes {
+	if c.events.count == wirev2.MaxPendingEvents || c.events.bytes+bytes > wirev2.MaxPendingEventBytes {
 		value.Release()
 		return eventClientError("capacity")
 	}
@@ -270,9 +273,9 @@ func (c *PSMuxV2View) acceptEvent(data []byte) (failure error) {
 		}
 	}
 	s := &c.events.slots[(c.events.head+c.events.count)%wirev2.MaxPendingEvents]
-	*s = v2EventSlot{verified: verified, value: value, bytes: len(data), done: make(chan struct{})}
+	*s = v2EventSlot{verified: verified, value: value, bytes: bytes, done: make(chan struct{})}
 	c.events.count++
-	c.events.bytes += len(data)
+	c.events.bytes += bytes
 	c.events.received = h.DeliverySeq
 	c.events.lastSource = h.EventID
 	c.events.seen[h.DeliverySeq%wirev2.MaxPendingEvents] = v2SeenEvent{h.DeliverySeq, h.EventID, h.RequestID}

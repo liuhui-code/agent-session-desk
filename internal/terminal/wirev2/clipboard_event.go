@@ -59,9 +59,7 @@ func (v *ClipboardEvent) Release() {
 	v.text = ""
 	v.raw = nil
 	v.scratch = nil
-	v.budget.mu.Lock()
-	v.budget.used -= v.charge
-	v.budget.mu.Unlock()
+	v.budget.release(v.charge)
 	v.charge = 0
 }
 func (v *ClipboardEvent) Format(s fmt.State, verb rune) {

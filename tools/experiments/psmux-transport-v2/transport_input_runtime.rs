@@ -61,6 +61,7 @@ impl Inputs {
         features: crate::transport_capability::Features,
         baseline: (u64, u64),
         gestures: &mut crate::transport_mouse_gestures::Gestures,
+        copy_gesture: &mut crate::transport_copy_gesture::Gestures,
     ) -> Result<(u64, bool), Error> {
         let barrier = self.barrier.as_ref().ok_or_else(|| error("input-order"))?;
         let input = crate::transport_input::parse_prepaid(
@@ -76,7 +77,9 @@ impl Inputs {
         {
             return Err(error("mouse-baseline"));
         }
-        let releasing = input
+        let copy_releasing = input.copy.is_some_and(|v| matches!(v.action,
+            crate::transport_copy_schema::Action::Pointer(2, _, _)));
+        let releasing = copy_releasing || input
             .mouse
             .is_some_and(|m| m.event.action == crate::transport_input::mouse::Action::Release);
         if releasing && input.encoded > 4096 {
@@ -112,7 +115,7 @@ impl Inputs {
         }
         let id = input.request;
         let mutating = input.viewport.is_some() || input.copy.is_some();
-        let release = if releasing {
+        let release = if releasing && !copy_releasing {
             let m = input.mouse.unwrap();
             let scope =
                 crate::native_mouse_release::Scope::new(binding, m.event.gesture, m.event.button)
@@ -125,8 +128,10 @@ impl Inputs {
         } else {
             None
         };
-        let pending =
-            transport_input_rpc::request(client, shared, input, self.capacity.clone(), release)?;
+        let copy_release = if copy_releasing {
+            Some(copy_gesture.take(binding, input.copy.unwrap().gesture)?)
+        } else { None };
+        let pending = transport_input_rpc::request(client, shared, input, self.capacity.clone(), release, copy_release)?;
         self.bytes += pending.encoded;
         self.slots
             .iter_mut()
@@ -271,6 +276,7 @@ pub fn receive(shared: &Arc<Shared>, client: &Arc<Client>, data: &[u8]) -> Resul
             client.features,
             (s.info.epoch, s.info.seq),
             &mut s.gestures,
+            &mut s.copy_gesture,
         )?;
         if mutating {
             s.phase = crate::transport_endpoint_state::Phase::Mutating;

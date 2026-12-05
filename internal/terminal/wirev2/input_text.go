@@ -87,9 +87,7 @@ func (i *OutgoingInput) Release() {
 		return
 	}
 	i.data = nil
-	i.budget.mu.Lock()
-	i.budget.used -= i.charge
-	i.budget.mu.Unlock()
+	i.budget.release(i.charge)
 	i.charge = 0
 }
 

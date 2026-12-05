@@ -48,6 +48,7 @@ pub fn apply(
     text: &str,
     shared: &std::sync::Arc<crate::transport_endpoint_state::Shared>,
     request: u64,
+    release: Option<Box<crate::transport_copy_gesture::Reservation>>,
 ) -> Result<Result<Applied, &'static str>, Error> {
     client.check_input(app)?;
     let current = shared.transition(|s| {
@@ -68,6 +69,8 @@ pub fn apply(
             request,
             command.action,
             text,
+            command.gesture,
+            release,
         )? {
             Ok(event) => {
                 let mut value = state(app)?;

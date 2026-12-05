@@ -107,9 +107,9 @@ func (c *PSMuxV2View) knownInputRefusal(err error) bool {
 		return false
 	}
 	switch failure.Phase {
-	case "input", "mouse", "viewport", "copy-state":
+	case "input", "mouse", "viewport", "copy-state", "copy-pointer", "event", "control":
 		switch failure.Reason {
-		case "unavailable", "capacity", "budget-limit", "view-credit", "bounds", "command", "gesture-state", "gesture-active":
+		case "unavailable", "capacity", "budget-limit", "view-credit", "bounds", "command", "gesture-state", "gesture-active", "gesture-owner-required", "mode-refused", "mode-stale", "subscription-pending":
 			return true
 		}
 	}

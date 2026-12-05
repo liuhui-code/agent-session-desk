@@ -28,5 +28,5 @@ func (l *ViewLease) Release() {
 	if l == nil {
 		return
 	}
-	l.once.Do(func() { l.budget.mu.Lock(); l.budget.used -= l.charge; l.budget.mu.Unlock() })
+	l.once.Do(func() { l.budget.release(l.charge) })
 }

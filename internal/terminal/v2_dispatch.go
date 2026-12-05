@@ -32,6 +32,7 @@ type v2Operation struct {
 	memory      *wirev2.ViewLease
 	mouseMemory *wirev2.ViewLease
 	mouseAction wirev2.MouseAction
+	copyAction  wirev2.CopyAction
 	gesture     uint64
 
 	input                                          *wirev2.OutgoingInput
@@ -146,6 +147,7 @@ func (c *PSMuxV2View) failStateLocked(e error) error {
 		}
 		c.closeEventsLocked()
 		c.closeMouseLocked()
+		c.cancelCopyPointerLocked()
 		if c.done != nil {
 			close(c.done)
 		} else if c.owned != nil {
@@ -235,6 +237,11 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 		if c.events.subscribing != nil {
 			return nil, wirev2.NewFailure("event", "subscription-pending", 0, 0, nil)
 		}
+		if c.owned != nil {
+			if e := c.owned.ReserveEventWindow(); e != nil {
+				return nil, e
+			}
+		}
 	}
 	slot := -1
 	reserved := -1
@@ -272,7 +279,13 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	if automatic {
 		nonce = id
 	}
-	memory, e := c.operationMemory(true)
+	pool := c.budget
+	// Public cores always prepay this class in their constructor. Bare local
+	// admission models retain their ordinary pool and promise no I/O progress.
+	if reserved >= 0 && c.progressBudget != nil {
+		pool = c.progressBudget
+	}
+	memory, e := v2OperationMemory(pool, true)
 	if e != nil {
 		return nil, e
 	}

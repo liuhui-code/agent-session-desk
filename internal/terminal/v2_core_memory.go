@@ -14,7 +14,7 @@ const v2BufferedReaderBytes = 4096
 // additional independent proof, not a claim of the entire resource contract.
 func newPSMuxV2Core(conn net.Conn, opts PSMuxOptions) (*PSMuxV2View, error) {
 	budget := new(wirev2.ViewBudget)
-	cost := uint64(unsafe.Sizeof(PSMuxV2View{})+unsafe.Sizeof(bufio.Reader{})+unsafe.Sizeof(wirev2.Binding{})) + v2BufferedReaderBytes + uint64(len(opts.Key)+len(opts.Session))
+	cost := uint64(unsafe.Sizeof(PSMuxV2View{})+unsafe.Sizeof(bufio.Reader{})+unsafe.Sizeof(wirev2.Binding{})+unsafe.Sizeof(wirev2.ViewBudget{})) + v2BufferedReaderBytes + uint64(len(opts.Key)+len(opts.Session))
 	// Fixed outbox backing array, eight signals and the original supervisor
 	// timer are funded before startDispatcher allocates them. Goroutine/OS
 	// costs still require the separate physical resource gate.
@@ -23,7 +23,12 @@ func newPSMuxV2Core(conn net.Conn, opts PSMuxOptions) (*PSMuxV2View, error) {
 	if memory == nil {
 		return nil, wirev2.NewFailure("session", "budget-limit", uint32(cost), 0, nil)
 	}
-	return &PSMuxV2View{conn: conn, reader: bufio.NewReaderSize(conn, v2BufferedReaderBytes), budget: budget, coreMemory: memory, requestID: 1, messageID: 1}, nil
+	progress, e := wirev2.ReserveProgressWindow(budget)
+	if e != nil {
+		memory.Release()
+		return nil, e
+	}
+	return &PSMuxV2View{conn: conn, reader: bufio.NewReaderSize(conn, v2BufferedReaderBytes), budget: budget, coreMemory: memory, progressBudget: progress, requestID: 1, messageID: 1}, nil
 }
 
 func (c *PSMuxV2View) releaseCoreMemoryLocked() {
@@ -36,6 +41,9 @@ func (c *PSMuxV2View) releaseCoreMemoryLocked() {
 		}
 	}
 	c.coreMemory.Release()
+	if c.progressBudget != nil {
+		c.progressBudget.Close()
+	}
 	c.coreMemory = nil
 }
 func (c *PSMuxV2View) workerStopped(done chan struct{}) {

@@ -11,6 +11,8 @@ import (
 type v2YankOrigin struct {
 	request, event uint64
 	confirmed      bool
+	future         bool
+	gesture        uint64
 	until          time.Time
 }
 
@@ -19,7 +21,7 @@ func OpenPSMuxV2CopyInteraction(ctx context.Context, conn net.Conn, opts PSMuxOp
 }
 func (c *PSMuxV2View) originLocked(id uint64) *v2YankOrigin {
 	for i := range c.yankOrigins {
-		if c.yankOrigins[i].request == id {
+		if c.yankOrigins[i].request == id && !c.yankOrigins[i].future {
 			return &c.yankOrigins[i]
 		}
 	}

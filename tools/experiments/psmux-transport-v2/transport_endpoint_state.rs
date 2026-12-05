@@ -100,6 +100,7 @@ pub struct State {
     pub info: Info,
     pub last_request: u64,
     pub gestures: crate::transport_mouse_gestures::Gestures,
+    pub copy_gesture: crate::transport_copy_gesture::Gestures,
     pub inputs: crate::transport_input_runtime::Inputs,
     pub pending: Option<Pending>,
     pub view_until: Option<Instant>,
@@ -119,6 +120,7 @@ impl State {
             self.failure = failure;
             self.closed = true;
             self.gestures.close();
+            self.copy_gesture.cancel();
         }
     }
     pub fn pong(&mut self, id: u64, nonce: u64) -> Result<(), Error> {
@@ -166,6 +168,7 @@ impl Shared {
                 gestures: crate::transport_mouse_gestures::Gestures::new(
                     info.scope.binding.bytes(),
                 ),
+                copy_gesture: crate::transport_copy_gesture::Gestures::new(),
                 inputs: crate::transport_input_runtime::Inputs::new()?,
                 pending: None,
                 view_until: Some(Instant::now() + Duration::from_secs(30)),

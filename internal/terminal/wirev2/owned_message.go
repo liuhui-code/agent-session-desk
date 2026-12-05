@@ -3,6 +3,7 @@ package wirev2
 import (
 	"fmt"
 	"io"
+	"sync/atomic"
 	"unsafe"
 )
 
@@ -15,6 +16,8 @@ type OwnedDecoder struct {
 	wire                *Decoder
 	budget              *ViewBudget
 	memory              *ViewLease
+	eventWindow         atomic.Pointer[ViewBudget]
+	eventWindowClosed   atomic.Bool
 }
 
 // OwnedMessage is a paid immutable message. Borrow is read-only until Release
@@ -65,8 +68,12 @@ func (d *Decoder) Owned(budget *ViewBudget) (*OwnedDecoder, error) {
 }
 func (d *OwnedDecoder) Close() {
 	if d != nil {
+		d.eventWindowClosed.Store(true)
 		d.closed = true
 		d.wire.Close()
+		if budget := d.eventWindow.Load(); budget != nil {
+			budget.Close()
+		}
 		if !d.controlBusy {
 			d.memory.Release()
 		}
@@ -109,7 +116,13 @@ func (d *OwnedDecoder) next(r io.Reader, expected Kind) (*OwnedMessage, error) {
 					d.controlBusy = true
 					owner = &assembly{kind: header.Kind, id: header.ID, total: header.Total, data: d.control[:0]}
 				} else {
-					memory := d.budget.Reserve(uint64(header.Total) + uint64(unsafe.Sizeof(assembly{})+unsafe.Sizeof(OwnedMessage{})))
+					budget := d.budget
+					if header.Kind == Event {
+						if eventBudget := d.eventWindow.Load(); eventBudget != nil {
+							budget = eventBudget
+						}
+					}
+					memory := budget.Reserve(uint64(header.Total) + uint64(unsafe.Sizeof(assembly{})+unsafe.Sizeof(OwnedMessage{})))
 					if memory == nil {
 						// Declared is logical body bytes; none were read. Physical
 						// header consumption is independently 24 bytes.
@@ -155,6 +168,9 @@ func (d *OwnedDecoder) next(r io.Reader, expected Kind) (*OwnedMessage, error) {
 			d.wire.action = nil
 		}
 		message := &OwnedMessage{kind: owner.kind, id: owner.id, data: owner.data[:len(owner.data):len(owner.data)], memory: owner.memory, budget: d.budget}
+		if owner.memory != nil {
+			message.budget = owner.memory.budget
+		}
 		if record.Kind == Control {
 			message.control = d
 		}

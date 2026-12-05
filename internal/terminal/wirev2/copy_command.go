@@ -97,6 +97,12 @@ func (c CopyCommand) Pointer() bool { return c.Action >= CopyPointerDown && c.Ac
 
 func (c CopyCommand) Interaction() bool { return c.Action >= CopyText && c.Action <= CopyDragBegin }
 
+// ValidInput checks the same finite command and identity as the encoder,
+// without allocating a frame or consuming a future release owner.
+func (c CopyCommand) ValidInput(id, epoch, seq uint64) bool {
+	return validCopyIdentity(id, c, epoch, seq)
+}
+
 func NewCopyInput(id uint64, binding [16]byte, command CopyCommand, epoch, seq uint64, budget *ViewBudget) (*OutgoingInput, error) {
 	if !validCopyIdentity(id, command, epoch, seq) {
 		return nil, inputError("copy-command")
