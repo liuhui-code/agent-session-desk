@@ -18,7 +18,7 @@ func TestCapabilityRejectsIncompleteFeatureSet(t *testing.T) {
 }
 
 func TestCapabilityCanonicalMatrixAndFallback(t *testing.T) {
-	for _, f := range []wirev2.Features{wirev2.BaseFeatures, wirev2.BaseFeatures | wirev2.InputReceipt, wirev2.BaseFeatures | wirev2.LineDelta, wirev2.BaseFeatures | wirev2.InputReceipt | wirev2.LineDelta} {
+	for _, f := range []wirev2.Features{wirev2.BaseFeatures, wirev2.BaseFeatures | wirev2.InputReceipt, wirev2.BaseFeatures | wirev2.LineDelta, wirev2.BaseFeatures | wirev2.InputReceipt | wirev2.LineDelta, wirev2.BaseFeatures | wirev2.InputReceipt | wirev2.CopyState | wirev2.CopyInteraction, wirev2.BaseFeatures | wirev2.InputReceipt | wirev2.CopyState | wirev2.CopyInteraction | wirev2.CopyPointer} {
 		line, e := f.Capability()
 		if e != nil {
 			t.Fatal(e)
@@ -46,7 +46,7 @@ func TestCapabilityCanonicalMatrixAndFallback(t *testing.T) {
 			}
 		})
 	}
-	for _, f := range []wirev2.Features{0, wirev2.Checkpoint, 1023} {
+	for _, f := range []wirev2.Features{0, wirev2.Checkpoint, wirev2.BaseFeatures | (1 << 15)} {
 		if _, e := f.Capability(); e == nil {
 			t.Fatal("invalid implemented mask formatted")
 		}

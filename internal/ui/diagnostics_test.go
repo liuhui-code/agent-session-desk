@@ -102,7 +102,9 @@ func TestDiagnosticsIgnoreStaleReceiptsAndExcludeRawFailureText(t *testing.T) {
 	if len(h.m.diagnosticReport().Events) != before {
 		t.Fatal("stale Run contaminated diagnostics")
 	}
-	h.send(workspaceFrame{generation: w.generation, err: errors.New("RAW_SECRET C:\\private\\file env=token")})
+	slot := new(workspaceDelivery)
+	slot.publish(workspaceFrame{generation: w.generation, err: errors.New("RAW_SECRET C:\\private\\file env=token")})
+	h.send(workspaceDeliveredFrame{slot})
 	report := h.m.diagnosticReport()
 	data, err := report.Encode()
 	if err != nil {

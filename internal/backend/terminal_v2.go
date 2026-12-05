@@ -35,6 +35,9 @@ func (b *Backend) OpenTerminalV2Candidate(ctx context.Context, s session.Session
 	if offer.Features&wirev2.ProgramMouse != 0 {
 		open = terminal.OpenPSMuxV2Mouse
 	}
+	if offer.Features&wirev2.CopyInteraction != 0 {
+		open = terminal.OpenPSMuxV2CopyInteraction
+	}
 	core, first, e := open(ctx, conn, options, offer.Features)
 	if e != nil {
 		return nil, e

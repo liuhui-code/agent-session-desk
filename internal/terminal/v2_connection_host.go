@@ -8,6 +8,49 @@ import (
 )
 
 var _ HostClipboardSource = (*PSMuxV2Connection)(nil)
+var _ HostClipboardConsumer = (*PSMuxV2Connection)(nil)
+
+func (c *PSMuxV2Connection) EnableHostClipboard(t ViewTarget) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if e := c.checkLocked(); e != nil {
+		return e
+	}
+	if t != c.target {
+		return targetError("identity")
+	}
+	c.hostConsumer = true
+	return nil
+}
+func (c *PSMuxV2Connection) HostClipboardReadReady() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.hostConsumer && c.hostSubscribed && !c.hostReading && c.hostPending == nil && c.checkLocked() == nil
+}
+
+// Called only inside the original ordered input gate, after the applied ACK.
+func (c *PSMuxV2Connection) ensureHostSubscription(ctx context.Context) error {
+	c.mu.Lock()
+	active, subscribed := c.hostConsumer, c.hostSubscribed
+	c.mu.Unlock()
+	if !active {
+		return ErrHostClipboardUnavailable
+	}
+	if subscribed {
+		return nil
+	}
+	enabled, e := c.core.SubscribeProgramClipboard(ctx)
+	if e != nil {
+		return e
+	}
+	c.mu.Lock()
+	c.hostSubscribed, c.hostUnavailable = enabled, !enabled
+	c.mu.Unlock()
+	if !enabled {
+		return ErrHostClipboardUnavailable
+	}
+	return nil
+}
 
 // NextHostClipboard has one reader and one pending owner, independent of the
 // replaceable screen. A subscription is not permission to call the host.
@@ -25,6 +68,7 @@ func (c *PSMuxV2Connection) NextHostClipboard(ctx context.Context) (*HostClipboa
 		c.mu.Unlock()
 		return nil, eventClientError("host-reader-pending")
 	}
+	c.hostConsumer = true
 	c.hostReading = true
 	subscribed := c.hostSubscribed
 	c.mu.Unlock()
@@ -48,7 +92,8 @@ func (c *PSMuxV2Connection) NextHostClipboard(ctx context.Context) (*HostClipboa
 			if e := c.settle(ctx); e != nil {
 				return false, e
 			}
-			return c.core.SubscribeProgramClipboard(ctx)
+			e := c.ensureHostSubscription(ctx)
+			return e == nil, e
 		}()
 		if e != nil {
 			return nil, e

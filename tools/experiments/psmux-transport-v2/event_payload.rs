@@ -13,6 +13,7 @@ fn error(reason: &'static str) -> Error {
 #[derive(Clone)]
 pub struct Intent {
     pub id: u64,
+    pub origin: Option<([u8; 16], u64)>,
     pub selector: [u8; 8],
     pub selector_len: usize,
     pub text: SharedText,
@@ -90,7 +91,14 @@ fn decode_block(b: [u8; 4], out: &mut Vec<u8>) -> bool {
     true
 }
 fn prefix(out: &mut impl Write, item: &Intent, seq: u64, scope: Scope) -> fmt::Result {
-    write!(out,"{{\"schema\":1,\"type\":\"clipboard\",\"binding\":\"{:032x}\",\"backend_epoch\":\"{:032x}\",\"pane_epoch\":\"{:032x}\",\"event_id\":{},\"delivery_seq\":{},\"source\":\"program_osc52\",\"audience\":\"pane_subscribers\",\"request_id\":0,\"selector\":\"",u128::from_be_bytes(scope.binding.bytes()),u128::from_be_bytes(scope.backend.bytes()),u128::from_be_bytes(scope.pane.bytes()),item.id,seq)?;
+    let (source, audience, request) = match item.origin {
+        None => ("program_osc52", "pane_subscribers", 0),
+        Some((target, request)) if target == scope.binding.bytes() && request != 0 => {
+            ("user_yank", "origin_binding", request)
+        }
+        _ => return Err(fmt::Error),
+    };
+    write!(out,"{{\"schema\":1,\"type\":\"clipboard\",\"binding\":\"{:032x}\",\"backend_epoch\":\"{:032x}\",\"pane_epoch\":\"{:032x}\",\"event_id\":{},\"delivery_seq\":{},\"source\":\"{}\",\"audience\":\"{}\",\"request_id\":{},\"selector\":\"",u128::from_be_bytes(scope.binding.bytes()),u128::from_be_bytes(scope.backend.bytes()),u128::from_be_bytes(scope.pane.bytes()),item.id,seq,source,audience,request)?;
     // The observer only admits the fixed ASCII selector alphabet.
     out.write_str(
         std::str::from_utf8(&item.selector[..item.selector_len]).map_err(|_| fmt::Error)?,

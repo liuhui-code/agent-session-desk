@@ -203,6 +203,7 @@ func (m *Model) Init() tea.Cmd {
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	msg = takeWorkspaceDelivery(msg)
 	stamp, track := m.beginPresentation(msg)
 	defer m.endPresentation(stamp, track)
 	if m.closed {

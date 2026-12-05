@@ -29,6 +29,8 @@ func (m *Model) connectWorkspace() tea.Cmd {
 	w.target = terminal.ViewTarget{SessionID: string(target.ID), RunID: string(target.RunID), Generation: generation, DeletionGeneration: m.deletionEpoch}
 	boundTarget := w.target
 	w.streamSource = target
+	slot := new(workspaceOpenDelivery)
+	w.opening = slot
 	return func() tea.Msg {
 		conn, err := service.OpenTerminal(ctx, target, g.width, g.height)
 		if err == nil && conn != nil {
@@ -49,6 +51,7 @@ func (m *Model) connectWorkspace() tea.Cmd {
 			conn = nil
 			err = ctx.Err()
 		}
-		return workspaceOpened{screen: screen, generation: generation, conn: conn, err: err, width: g.width, height: g.height}
+		slot.publish(workspaceOpened{screen: screen, generation: generation, conn: conn, err: err, width: g.width, height: g.height})
+		return workspaceDeliveredOpen{slot}
 	}
 }

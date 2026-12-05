@@ -36,14 +36,10 @@ func (c *PSMuxV2Connection) stateCommand(ctx context.Context, perform func(conte
 		}
 		return e
 	}
+	c.requireStateCapture()
 	if !applied {
 		return &inputNotSentError{reason: "mode-refused"}
 	}
-	c.mu.Lock()
-	c.needsCapture = true
-	c.pulseLocked()
-	c.mu.Unlock()
-	c.notify()
 	return nil
 }
 func (c *PSMuxV2Connection) Resize(ctx context.Context, width, height int) error {

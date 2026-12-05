@@ -12,9 +12,10 @@ import (
 
 // PSMuxV2Connection is an explicit checkpoint adapter, not the default selector.
 // It reuses the existing UI refresh cadence; no extra polling task is created.
-// Automatic push, mouse and full copy bindings remain separate prerequisites.
+// Automatic push and complete copy/fairness gates remain separate prerequisites.
 type PSMuxV2Connection struct {
 	hostReading, hostSubscribed, hostUnavailable bool
+	hostConsumer                                 bool
 	hostPending                                  *HostClipboardIntent
 	memory                                       *wirev2.ViewLease
 	writing                                      bool
@@ -361,13 +362,13 @@ func (c *PSMuxV2Connection) SendText(ctx context.Context, text string) error {
 	if text == "" {
 		return nil
 	}
-	return c.input(ctx, func(ctx context.Context) (InputResult, error) { return c.core.SubmitText(ctx, text) })
+	return c.routeInput(ctx, "text", text)
 }
 func (c *PSMuxV2Connection) SendKey(ctx context.Context, key string) error {
 	if !wirev2.ValidInputKey(key) {
 		return ErrUnsupportedKey
 	}
-	return c.input(ctx, func(ctx context.Context) (InputResult, error) { return c.core.submitInput(ctx, "keys", key) })
+	return c.routeInput(ctx, "keys", key)
 }
 func (c *PSMuxV2Connection) SendKeyEvent(ctx context.Context, key KeyEvent) error {
 	plan, e := c.InputPolicy().Plan(key)
@@ -377,11 +378,19 @@ func (c *PSMuxV2Connection) SendKeyEvent(ctx context.Context, key KeyEvent) erro
 	if plan.Disposition != KeyTransmit {
 		return nil
 	}
-	return c.input(ctx, func(ctx context.Context) (InputResult, error) { return c.core.SubmitKey(ctx, key) })
+	encoded := plan.Encoding
+	if encoded.Name == "" {
+		return c.routeInput(ctx, "text", encoded.Text)
+	}
+	operation := "keys"
+	if encoded.SingleKey {
+		operation = "key"
+	}
+	return c.routeInput(ctx, operation, encoded.Name)
 }
 func (c *PSMuxV2Connection) Paste(ctx context.Context, text string) error {
 	if text == "" {
 		return nil
 	}
-	return c.input(ctx, func(ctx context.Context) (InputResult, error) { return c.core.SubmitPaste(ctx, text) })
+	return c.routeInput(ctx, "paste", text)
 }

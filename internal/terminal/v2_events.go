@@ -16,13 +16,13 @@ const (
 )
 
 type v2EventSlot struct {
-	value     *wirev2.ClipboardEvent
-	bytes     int
-	delivered bool
-	outcome   EventDisposition
-	done      chan struct{}
+	value               *wirev2.ClipboardEvent
+	bytes               int
+	delivered, verified bool
+	outcome             EventDisposition
+	done                chan struct{}
 }
-type v2SeenEvent struct{ seq, source uint64 }
+type v2SeenEvent struct{ seq, source, request uint64 }
 type v2Events struct {
 	seen                                                         [wirev2.MaxPendingEvents]v2SeenEvent
 	slots                                                        [wirev2.MaxPendingEvents]v2EventSlot
@@ -50,6 +50,7 @@ func (c *PSMuxV2View) closeEventsLocked() {
 			*s = v2EventSlot{}
 		}
 	}
+	c.yankOrigins = [wirev2.MaxPendingEvents]v2YankOrigin{}
 	c.events.count = 0
 	c.events.bytes = 0
 	c.events.ready = false
@@ -103,6 +104,9 @@ func (c *PSMuxV2View) NextEvent(ctx context.Context) (*wirev2.ClipboardEvent, er
 		for i := 0; i < c.events.count; i++ {
 			s := &c.events.slots[(c.events.head+i)%wirev2.MaxPendingEvents]
 			if !s.delivered {
+				if !s.verified {
+					break
+				}
 				if !s.value.Retain() {
 					c.mu.Unlock()
 					return nil, eventClientError("owner-ended")
@@ -226,7 +230,7 @@ func (c *PSMuxV2View) acceptEvent(data []byte) (failure error) {
 		value.Release()
 		seen := c.events.seen[h.DeliverySeq%wirev2.MaxPendingEvents]
 		if seen.seq == h.DeliverySeq {
-			if seen.source != h.EventID {
+			if seen.source != h.EventID || seen.request != h.RequestID {
 				return eventClientError("sequence")
 			}
 		} else {
@@ -256,13 +260,22 @@ func (c *PSMuxV2View) acceptEvent(data []byte) (failure error) {
 		value.Release()
 		return eventClientError("capacity")
 	}
+	verified := true
+	if h.Source == "user_yank" {
+		var e error
+		verified, e = c.admitYankLocked(h)
+		if e != nil {
+			value.Release()
+			return e
+		}
+	}
 	s := &c.events.slots[(c.events.head+c.events.count)%wirev2.MaxPendingEvents]
-	*s = v2EventSlot{value: value, bytes: len(data), done: make(chan struct{})}
+	*s = v2EventSlot{verified: verified, value: value, bytes: len(data), done: make(chan struct{})}
 	c.events.count++
 	c.events.bytes += len(data)
 	c.events.received = h.DeliverySeq
 	c.events.lastSource = h.EventID
-	c.events.seen[h.DeliverySeq%wirev2.MaxPendingEvents] = v2SeenEvent{h.DeliverySeq, h.EventID}
+	c.events.seen[h.DeliverySeq%wirev2.MaxPendingEvents] = v2SeenEvent{h.DeliverySeq, h.EventID, h.RequestID}
 	if e := eventDemand(&c.events.receiveDemand); e != nil {
 		return e
 	}

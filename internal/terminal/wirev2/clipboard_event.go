@@ -113,10 +113,17 @@ func DecodeClipboardEvent(data []byte, expected ViewScope, budget *ViewBudget) (
 	if e != nil || h.DeliverySeq == 0 {
 		return nil, eventError("sequence")
 	}
-	if !viewLiteral(data, fields[7], `"program_osc52"`) || !viewLiteral(data, fields[8], `"pane_subscribers"`) {
+	if viewLiteral(data, fields[7], `"program_osc52"`) && viewLiteral(data, fields[8], `"pane_subscribers"`) {
+		h.RequestID, e = viewUint(data, fields[9], 0)
+	} else if viewLiteral(data, fields[7], `"user_yank"`) && viewLiteral(data, fields[8], `"origin_binding"`) {
+		h.Source, h.Audience = "user_yank", "origin_binding"
+		h.RequestID, e = viewUint(data, fields[9], ^uint64(0))
+		if e == nil && h.RequestID == 0 {
+			return nil, eventError("request")
+		}
+	} else {
 		return nil, eventError("unsupported-source")
 	}
-	h.RequestID, e = viewUint(data, fields[9], 0)
 	if e != nil {
 		return nil, eventError("request")
 	}

@@ -13,7 +13,16 @@ import (
 )
 
 func TestReliableClipboardActualGoWireAndTeaOutputDeduplicate(t *testing.T) {
-	service := &uiV2Service{clipboard: true, workspaceFixture: &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }}}, t: t, budgets: make(map[string]*wirev2.ViewBudget)}
+	for _, userYank := range []bool{false, true} {
+		name := "program"
+		if userYank {
+			name = "user-yank"
+		}
+		t.Run(name, func(t *testing.T) { reliableClipboardActualGoWireAndTeaOutput(t, userYank) })
+	}
+}
+func reliableClipboardActualGoWireAndTeaOutput(t *testing.T, userYank bool) {
+	service := &uiV2Service{clipboard: !userYank, copy: userYank, yank: userYank, workspaceFixture: &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }}}, t: t, budgets: make(map[string]*wirev2.ViewBudget)}
 	m := New(context.Background(), service)
 	out := &clipboardOutput{wake: make(chan struct{}, 1)}
 	program := tea.NewProgram(m, tea.WithOutput(m.ObserveHostOutput(out)), tea.WithInput(nil), tea.WithWindowSize(120, 32), tea.WithEnvironment([]string{"TERM=xterm-256color"}), tea.WithoutSignalHandler())
@@ -44,13 +53,19 @@ func TestReliableClipboardActualGoWireAndTeaOutputDeduplicate(t *testing.T) {
 
 	wait := time.NewTimer(3 * time.Second)
 	defer wait.Stop()
+	sent := false
 	for {
 		service.mu.Lock()
-		consumed := false
+		consumed, subscribed := false, false
 		for _, r := range service.receipts {
 			consumed = consumed || r == "event_consumed"
+			subscribed = subscribed || r == "subscribed"
 		}
 		service.mu.Unlock()
+		if userYank && subscribed && !sent {
+			program.Send(tea.KeyPressMsg{Code: tea.KeyEnter})
+			sent = true
+		}
 		if consumed {
 			break
 		}
@@ -64,7 +79,17 @@ func TestReliableClipboardActualGoWireAndTeaOutputDeduplicate(t *testing.T) {
 	out.Lock()
 	data := out.buffer.String()
 	out.Unlock()
-	wanted := "\x1b]52;c;" + base64.StdEncoding.EncodeToString([]byte("public reliable 中文")) + "\x07"
+	payload := "public reliable 中文"
+	if userYank {
+		payload = "public user yank 中文"
+	}
+	wanted := "\x1b]52;c;" + base64.StdEncoding.EncodeToString([]byte(payload)) + "\x07"
+	service.mu.Lock()
+	seen := append([]uiV2Input(nil), service.seen...)
+	service.mu.Unlock()
+	if userYank && (len(seen) != 1 || seen[0].operation != "copy:key" || seen[0].text != "Enter") {
+		t.Fatal("yank escaped copy route", seen)
+	}
 	if strings.Count(data, wanted) != 1 {
 		t.Fatal("event not delivered exactly once to output", strings.Count(data, wanted))
 	}

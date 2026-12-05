@@ -49,6 +49,9 @@ func (c *PSMuxV2View) copyReceiptLocked(r wirev2.CopyStateReply) error {
 	if !c.inputs.copyState || r.Binding != c.scope.Binding || op == nil || op.mutation != v2CopyMutation || !op.started || op.inputSeq != r.Sequence || op.inputFinal || op.inputReceived {
 		return wirev2.NewFailure("copy-state", "receipt-order", 0, 0, nil)
 	}
+	if e := c.confirmYankLocked(op, r); e != nil {
+		return e
+	}
 	op.inputFinal = true
 	op.copyResult = CopyStateResult{State: CommandApplied, Cols: r.Cols, Rows: r.Rows, CopyMode: r.CopyMode, ScrollOffset: r.ScrollOffset}
 	op.phase, op.deadline = "input-credit", time.Now().Add(5*time.Second)

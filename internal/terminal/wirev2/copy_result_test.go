@@ -16,3 +16,16 @@ func TestCopyStateResultRejectsMissingUnknownOrInvalidMetadata(t *testing.T) {
 		}
 	}
 }
+
+func TestCopyInteractionResultHasOptionalExplicitYankEvidence(t *testing.T) {
+	good := `{"schema":1,"type":"copy_state_result","request_id":3,"input_seq":1,"binding":"01010101010101010101010101010101","cols":120,"rows":32,"copy_mode":true,"scroll_offset":6,"yank_event_id":9}`
+	result, e := DecodeCopyStateResult([]byte(good))
+	if e != nil || !result.HasYank || result.YankEventID != 9 {
+		t.Fatal("missing yank evidence", e)
+	}
+	for _, v := range []string{"null", "-1", "true"} {
+		if _, e := DecodeCopyStateResult([]byte(strings.Replace(good, `"yank_event_id":9`, `"yank_event_id":`+v, 1))); e == nil {
+			t.Fatal("bad yank evidence accepted")
+		}
+	}
+}

@@ -5,8 +5,8 @@ pub const UNSUPPORTED: &str = "ERROR: unknown command: ASD-TRANSPORT-CAPABILITIE
 pub const START: &str = "PERSISTENT ASD-TRANSPORT-2\n";
 pub const ACK: &str = "ASD-TRANSPORT 2 2097152 65536\n";
 pub const BASE: u16 = 15;
-pub const ALL: u16 = 511;
-const NAMES: [&str; 9] = [
+pub const ALL: u16 = 2047;
+const NAMES: [&str; 11] = [
     "bounded-control-v1",
     "checkpoint-v1",
     "event-v1",
@@ -16,6 +16,8 @@ const NAMES: [&str; 9] = [
     "viewport-v1",
     "copy-state-v1",
     "program-mouse-v1",
+    "copy-interaction-v1",
+    "copy-pointer-v1",
 ];
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Features(pub u16);
@@ -26,7 +28,9 @@ impl Features {
     pub fn valid(self) -> bool {
         self.0 & BASE == BASE
             && self.0 & !ALL == 0
-            && (self.0 & (64 | 128 | 256) == 0 || self.0 & 16 != 0)
+            && (self.0 & (64 | 128 | 256 | 512 | 1024) == 0 || self.0 & 16 != 0)
+            && (self.0 & 512 == 0 || self.0 & 128 != 0)
+            && (self.0 & 1024 == 0 || self.0 & 512 != 0)
     }
     pub fn supports(self, selected: Self) -> bool {
         self.valid() && selected.valid() && selected.0 & !self.0 == 0

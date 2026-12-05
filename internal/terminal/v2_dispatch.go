@@ -35,6 +35,7 @@ type v2Operation struct {
 
 	input                                          *wirev2.OutgoingInput
 	inputSeq                                       uint64
+	copyInteraction                                bool
 	inputReceived, inputFinal, inputCredited       bool
 	inputResult                                    InputResult
 	viewportResult                                 ViewportResult

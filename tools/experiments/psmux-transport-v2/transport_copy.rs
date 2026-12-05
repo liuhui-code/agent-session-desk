@@ -10,6 +10,7 @@ pub struct Applied {
     pub rows: u16,
     pub copy: bool,
     pub offset: u64,
+    pub yank: Option<u64>,
 }
 fn error(reason: &'static str) -> Error {
     Error::new("copy-state", reason, 0, 0)
@@ -37,6 +38,7 @@ fn state(app: &AppState) -> Result<Applied, Error> {
         rows: p.last_rows,
         copy: app.mode.in_copy(),
         offset,
+        yank: None,
     })
 }
 pub fn apply(
@@ -44,10 +46,30 @@ pub fn apply(
     app: &mut AppState,
     command: Copy,
     text: &str,
+    shared: &std::sync::Arc<crate::transport_endpoint_state::Shared>,
+    request: u64,
 ) -> Result<Result<Applied, &'static str>, Error> {
     client.check_input(app)?;
     if app.sync_input || app.windows[app.active_idx].floating_focus.is_some() {
         return Ok(Err("mode-refused"));
+    }
+    if command.action.interaction() {
+        state(app)?;
+        return match crate::transport_copy_interaction::apply(
+            client,
+            app,
+            shared,
+            request,
+            command.action,
+            text,
+        )? {
+            Ok(event) => {
+                let mut value = state(app)?;
+                value.yank = Some(event);
+                Ok(Ok(value))
+            }
+            Err(reason) => Ok(Err(reason)),
+        };
     }
     let allowed = match command.action {
         Action::Enter => matches!(app.mode, Mode::Passthrough) || app.mode.in_copy(),
@@ -77,6 +99,7 @@ pub fn apply(
         }
         Action::SearchNext => native::search_next(app),
         Action::SearchPrevious => native::search_prev(app),
+        _ => return Err(error("command")),
     }
     client.check_input(app)?;
     Ok(Ok(state(app)?))

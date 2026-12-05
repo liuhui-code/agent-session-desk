@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部、B绑定／checkpoint／独立监督／程序事件收发及native text/key/paste／原中断、mode准备、Main交接、排空观察、UI回执屏障及有序viewport／copy-state、原生mouse作业及释放预留候选；完整输入、host／yank、整体credit／预算、公平性、delta、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；已有A1／A2局部和B多项隔离候选，含Connection／Screen／本地身份、真实程序mouse、可靠host输出及copy键盘／prompt／原请求yank；copy指针／交互限制、整体credit／资源预算／公平性、自动同步／delta、生产注册及Windows验收仍未完成
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -135,6 +135,8 @@ flowchart LR
 | 可靠事件与副作用 | [原生程序来源](../testing/results/2026-12-04-terminal-program-event-source.md)、[Go消费owner](../testing/results/2026-12-04-terminal-event-client.md) | 用户yank／鼠标释放来源、host串行调用、UI权限重验、同次后端Win32副作用抑制，以及新旧client混合边界 |
 | 公平与行delta | 第5、6节为已接受合同；原队列受控pipe／paste／KEY_EVENT／router停滞与独立pane字节进展有局部证据 | 输入／事件／view共同饱和、Windows全局console锁及原生调用对其他pane隔离、基线ACK／缺口恢复及实际语义和流量对照；未开始行delta |
 | 完整Windows候选 | 各报告中的交叉构建只证明相应构建产物 | 固定Go＋psmux／ConPTY整包、旧runtime更新／回退、Windows Terminal／Agent及8小时默认shell闲置，第9节D单独验收 |
+
+2026-12-05后续接入补记：[Connection／真实程序mouse](../testing/results/2026-12-05-terminal-connection-and-mouse.md)、[可靠host输出](../testing/results/2026-12-05-terminal-reliable-host-output.md)、[copy键盘／原请求yank](../testing/results/2026-12-05-terminal-copy-interaction.md)继续闭合上述局部差额。具体以报告实测及4.21～4.25节为准；copy指针、policy限制、完整资源公平性、自动同步／C／D仍开放，不能把前表的历史缺口或新切片误写成全目标已完成。
 
 发布裁决固定如下：
 
@@ -483,6 +485,37 @@ Go在press开放前预付一份4KiB未来释放编码及后续operation metadata
 全工作台至多一个 clipboard 副作用在途，legacy 与可靠事件共用此屏障；没有可观测 Writer 的嵌入 UI 不执行可靠请求。慢宿主不阻塞 Model.Update 或网络 reader，不能开始第二个副作用、提前释放 payload 或重放。退出 Program 后关闭 fence、撤销 binding、完成仍持有的 owner；未执行的 UI 命令同样可回收。输出失败使用固定安全错误，不记录 payload、其 base64 或摘要。生成／匹配／缓冲存储在 effect 发起前保守预付并到真实尝试退休才归还；整体框架 renderer／OS RSS 门禁仍另验。
 
 依据为本地固定依赖源码（不是 Context7 返回的 beta.6 通用索引）；独立实现，不修改／复制框架代码。Windows 实体 clipboard、慢宿主和退出行为仍须原生验收。此节不声明用户 yank 或完整阶段 B 已完成。
+
+### 4.25 原生复制交互与原请求 yank（实施中）
+
+新增可选 `copy-interaction-v1`（位512），依赖 input-receipt 与 copy-state，先交付键盘／prompt／可靠yank切片。另注册 `copy-pointer-v1`（位1024，额外依赖copy-interaction），在真实手势／未来释放准入闭合前不广播、不选择、不开放指针执行；schema可预检不等于运行权限。仅完整实现对应切片后在隔离候选声明。普通终端键和程序 mouse 不借此能力变更。CopyMode／CopySearch／CopyGoto 的文本、有限 canonical key、左键选择和 live-page drag 使用同一有序 copy mutation、当前完整基线和原引擎，完成后等待新基线；不转换成 PTY 字节，不运行任意控制命令。模式在观测后改变时明确拒绝，不能把 copy 文本落到恢复后的 shell。原引擎退出 copy 后丢弃同次剩余字符的规则保持，release／repeat等不能表达的信号不伪造。
+
+用户 yank 在原操作处取得原 binding、request ID、pane epoch 和单调 source event ID；只投原发起者，不广播。与程序 OSC52 共用来源序号及独立连续 delivery seq，但 source／audience 区分 `user_yank`／`origin_binding`，非零 request ID。不得从快照根 clipboard 字段补抓。原生 key binding 可能触发 yank，必须在进入原 handler 前安装有界作用域；同次 yank 只走客户端可靠 host 出口，抑制后端系统 clipboard 与 legacy OSC52；非ASD旧操作保持原行为。配置有外部 copy-command 的模式须明确拒绝，不能执行未审阅的新副作用或以第二个 clipboard 出口绕过合同。
+
+选择提取在构建文本之前核对原选择、滚动偏移、格范围及有界访问／UTF8字节预算；临时文本先预付，过大明确拒绝、不截断，所有分支恢复 parser 原滚动位置。普通底层 copy buffer／寄存器语义与 transport reliable payload 分开，存活和资源计数分别核对；不得以释放函数返回的临时租约宣称后端原生 buffers／整个额外池已归零。发布失败／满额不得恢复后端 clipboard 出口或重试同次 copy。
+
+interaction 的 copy_result 明确带 `yank_event_id`（0表示无yank），与独立可靠事件在任一线上顺序匹配后才交付host权限；最多64个有界origin owner，非yank／明确拒绝／排队取消及时退休。结果已确认而来源未到最多30s，不由pong或其他view续期；坏ID／未知原请求不能授权，重复delivery还复核原request身份。该确认不是宿主完成，仍须第4.24节实际Write和消费回执。
+
+复制指针与程序 mouse 不共用编码或权限：copy 用 signed 有界格坐标保留边缘滚动，原按下／拖动／真实松开顺序沿 UI 有界队列及最终位置；鼠标报告模式或 native copy prompt 等不适用状态拒绝。真实 release 仍须有原手势／代次，不能在导航／删除后合成 yank 或原生 up。共享同 pane 的 copy 状态继续按本 ADR 第一版边界，不宣称多client选择独立。
+
+键盘切片的就绪是两步：UI 在创建异步 reader 命令前同步启用当前本地 target 的 consumer；首个 copy 输入沿原 applied-ACK／input gate 完成订阅，不能依赖 goroutine 调度顺序。该启用只允许接管数据，绝非宿主调用授权。缺少可观察 output 时本地拒绝且不花 wire 输入；策略关闭返回已知拒绝，不误报终端断开。后续明确输入使订阅重新可用时，完成消息只在 reader 真正空闲时重启一次，不加每帧轮询。
+
+同一回归暴露的 UI read→Update 交接采用单槽 owner：命令只向独立锁内 slot 交付 Screen，Model.Update 在所有正常 observer 前取走；关闭／换代释放未取 owner，迟到 publish 直接释放。正常消息不会绕过诊断或表单观察；不为每帧另启清理 goroutine，也不靠 finalizer。已取走的画面仍按原 snapshot/cache 的显式 Retain／Release 管理。首次Open也使用同样的单槽交接，在消息尚未被Update接管时关闭原View连接与首帧；不会结束原Run，迟到publish不能复活旧连接。
+
+| 组合／边界 | 本键盘切片合同 |
+| --- | --- |
+| 新交互候选＋512 client | 原 CopyMode／Search／Goto 文本／canonical key／prompt／内建和有限同步 `send[-keys] -X` binding；原请求确认的 yank 走可靠 host |
+| 旧 copy-state client／无512 | 原12项命令／字段不变，不发送交互动作；不借 legacy 重发失败操作 |
+| 原 legacy client | 原 copy engine、buffers、clipboard 策略不变；不是新可靠回执证明 |
+| 无可观察 host output | 不启用 consumer，不订阅／执行 copy 交互，已知本地拒绝保留原连接 |
+| set-clipboard=off／external copy-command／任意命令 binding | 当前512切片在执行前 mode-refused；包括非yank导航／prompt也受此保守限制，后续须按实际效果收窄，不能写成完整复制体验 |
+| 选择／工作预算 | 原选择 UTF8／临时单行≤64KiB、预检访问≤65,536格、交互总步骤≤65,536／单count≤200；超过明确拒绝，不截断；不是全500×200任意选择支持 |
+| copy-pointer-v1／1024 | 只有schema与前置拒绝回归；endpoint不支持、不广播，Connection／UI没有指针入口；原生pointer helper已编译不等于可用 |
+| Windows／完整base | 交叉构建和Unix原引擎不签收Windows；A2总体池／B完整交互公平性／C／D和默认启用门禁保持 |
+
+已进入wire的resize／copy即使得到已知refusal，也已消费原view信用，Connection须立即标needsCapture并唤醒原Next，不能等周期Refresh或让后继操作沿旧ACK继续。普通本地准入拒绝不花信用、不触发capture；未知／部分执行仍只读。重建后后继真实新输入获得新序号，只发送一次，绝不重发被拒绝的原输入。该合同同时覆盖stateCommand与copy键盘路由。
+
+本切片的 RED／GREEN、原 native clipboard 负控及完整检查见[实际记录](../testing/results/2026-12-05-terminal-copy-interaction.md)。临时文本／origin租约不冒充整体资源账或Windows纯闲置修复。
 
 ## 5. 一致视图、行增量与缺口恢复
 

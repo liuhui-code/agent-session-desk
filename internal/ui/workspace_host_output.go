@@ -71,9 +71,20 @@ func (m *Model) readWorkspaceHostClipboard(source terminal.HostClipboardSource) 
 	if w.pendingHost != nil {
 		return nil
 	}
+	if consumer, ok := source.(terminal.HostClipboardConsumer); ok {
+		if consumer.EnableHostClipboard(w.target) != nil {
+			return nil
+		}
+	}
 	generation, ctx := w.generation, w.ctx
 	w.clipboardReading = true
 	return func() tea.Msg { i, e := source.NextHostClipboard(ctx); return workspaceHostClipboard{generation, i, e} }
+}
+func (m *Model) resumeWorkspaceHostClipboard() tea.Cmd {
+	if consumer, ok := m.workspace.conn.(terminal.HostClipboardConsumer); ok && consumer.HostClipboardReadReady() {
+		return m.readWorkspaceClipboard()
+	}
+	return nil
 }
 func (m *Model) submitReliableClipboard(i *terminal.HostClipboardIntent) tea.Cmd {
 	w := m.workspace

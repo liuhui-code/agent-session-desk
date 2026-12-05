@@ -28,6 +28,10 @@ def main():
     parser.add_argument("--mouse-release-refused", action="store_true", help="test-only known refusal of a real release after written press")
     parser.add_argument("--mouse-no-report", action="store_true", help="test-only native fence with no report for hover/wheel")
     parser.add_argument("--mouse-release-pressure", action="store_true", help="test-only quota saturation from press fence through release fence")
+    parser.add_argument("--clipboard-spy",action="store_true",help="test-only metadata counter replacing both native clipboard write implementations")
+    parser.add_argument("--copy-effect-bypass",action="store_true",help="negative control; requires isolated clipboard spy")
+    parser.add_argument("--copy-binding-bypass",action="store_true",help="negative control; requires isolated clipboard spy")
+    parser.add_argument("--copy-interaction",action="store_true",help="test-only scoped copy keys/yank capability; requires --capabilities")
     parser.add_argument("--mouse", action="store_true", help="test-only program mouse capability; requires --capabilities")
     parser.add_argument("--capabilities", action="store_true", help="test-only capability registration; normal runtime unchanged")
     args = parser.parse_args()
@@ -37,6 +41,10 @@ def main():
         parser.error("--mouse-no-report requires --mouse")
     if args.mouse_release_pressure and not args.mouse:
         parser.error("--mouse-release-pressure requires --mouse")
+    if (args.copy_effect_bypass or args.copy_binding_bypass) and not (args.clipboard_spy and args.copy_interaction):
+        parser.error("copy negative controls require --clipboard-spy and --copy-interaction")
+    if args.copy_interaction and not args.capabilities:
+        parser.error("--copy-interaction requires --capabilities")
     if args.mouse and not args.capabilities:
         parser.error("--mouse requires --capabilities")
     if not 0 <= args.capture_delay_ms <= 5000:
@@ -80,7 +88,7 @@ if line.trim() == crate::transport_capability::START.trim() {
     if args.capabilities:
         injection += """// TEST ONLY capability discovery; no production registration.
 if line.trim() == crate::transport_capability::QUERY {
-    if let Ok(capability) = crate::transport_capability::Features(crate::transport_capability::BASE | 16 | 64 | 128 | """ + ("256" if args.mouse else "0") + """).line() {
+    if let Ok(capability) = crate::transport_capability::Features(crate::transport_capability::BASE | 16 | 64 | 128 | """ + str((256 if args.mouse else 0)|(512 if args.copy_interaction else 0)) + """).line() {
         let _ = write_stream.write_all(capability.as_bytes());
         let _ = write_stream.flush();
     }
@@ -282,9 +290,42 @@ pub fn retired(action:Option<Action>){
             raise ValueError("fixed mutation prefix seam differs")
         injection = "            && !first.dispatch.as_ref().is_some_and(|r| r.changes_copy())\n"
         path.write_text(text.replace(marker, marker + injection, 1))
+    if args.clipboard_spy:
+        path=root/"src/clipboard.rs"
+        text=path.read_text()
+        import re
+        matches=list(re.finditer(r"pub fn copy_to_system_clipboard\([^)]*\)\s*\{",text))
+        if len(matches)!=2:
+            raise ValueError("native clipboard spy seam differs")
+        body="""pub fn copy_to_system_clipboard(_text: &str) {
+ static COUNT:std::sync::atomic::AtomicU64=std::sync::atomic::AtomicU64::new(0);
+ let n=COUNT.fetch_add(1,std::sync::atomic::Ordering::SeqCst)+1;
+ assert!(n<=1024,"bounded clipboard spy exceeded");
+ if let Some(path)=std::env::var_os("ASD_COPY_CLIPBOARD_RECEIPT") {
+  std::fs::write(path,format!("{}\\n",n)).expect("owned metadata receipt");
+ }
+}"""
+        for match in reversed(matches):
+            end=match.end();depth=1
+            while depth and end<len(text):
+                depth += (text[end]=="{")-(text[end]=="}")
+                end+=1
+            if depth:raise ValueError("native clipboard body differs")
+            text=text[:match.start()]+body+text[end:]
+        path.write_text(text)
+    if args.copy_effect_bypass:
+        path=root/"src/copy_mode.rs";text=path.read_text()
+        marker="    if let Some(result)=crate::transport_copy_effect::finish_yank(&text){return result;}\n"
+        if text.count(marker)!=2:raise ValueError("copy effect negative seam differs")
+        path.write_text(text.replace(marker,""))
+    if args.copy_binding_bypass:
+        path=root/"src/input.rs";text=path.read_text()
+        marker="    if let Some(handled)=crate::transport_copy_interaction::binding(app,action){return handled}\n"
+        if text.count(marker)!=1:raise ValueError("copy binding negative seam differs")
+        path.write_text(text.replace(marker,""))
     files = {p.relative_to(root).as_posix(): sha(p)
              for p in sorted(root.rglob("*")) if p.is_file()}
-    result = {"fixture_only": True, "base_manifest_sha256": sha(manifest),
+    result = {"fixture_only": True, "clipboard_spy":args.clipboard_spy,"copy_effect_bypass":args.copy_effect_bypass,"copy_binding_bypass":args.copy_binding_bypass,"copy_interaction":args.copy_interaction, "base_manifest_sha256": sha(manifest),
               "source_files": files, "original_authentication_retained": True,
               "mouse_release_refused": args.mouse_release_refused, "mouse_no_report": args.mouse_no_report, "mouse_release_pressure": args.mouse_release_pressure, "mouse_advertised": args.mouse, "capability_advertised": args.capabilities, "product_entry_registered": False,
               "test_entry_registered":True,

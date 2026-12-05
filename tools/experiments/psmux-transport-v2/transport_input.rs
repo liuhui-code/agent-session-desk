@@ -35,6 +35,10 @@ struct Raw<'a> {
     copy_dx: Option<i64>,
     #[serde(default, deserialize_with = "signed")]
     copy_dy: Option<i64>,
+    #[serde(default, deserialize_with = "signed")]
+    copy_x: Option<i64>,
+    #[serde(default, deserialize_with = "signed")]
+    copy_y: Option<i64>,
     #[serde(default, deserialize_with = "integer")]
     copy_lines: Option<u64>,
     #[serde(default, deserialize_with = "boolean")]
@@ -176,6 +180,8 @@ fn parse_owned(
             || r.cols.is_some()
             || r.rows.is_some()
             || r.copy_action.is_some()
+            || r.copy_x.is_some()
+            || r.copy_y.is_some()
             || r.copy_dx.is_some()
             || r.copy_dy.is_some()
             || r.copy_lines.is_some()
@@ -215,10 +221,14 @@ fn parse_owned(
             r.copy_lines,
             r.copy_up,
             r.copy_forward,
+            r.copy_x,
+            r.copy_y,
         )?;
         Some(crate::transport_copy_schema::Copy { action, epoch, seq })
     } else {
         if r.copy_action.is_some()
+            || r.copy_x.is_some()
+            || r.copy_y.is_some()
             || r.copy_dx.is_some()
             || r.copy_dy.is_some()
             || r.copy_lines.is_some()
@@ -230,7 +240,7 @@ fn parse_owned(
         None
     };
     if let Some(copy) = copy {
-        if !matches!(copy.action, crate::transport_copy_schema::Action::Search(_)) {
+        if !copy.action.payload() {
             if !r.payload_b64.is_empty() {
                 return Err(error("copy-command"));
             }
@@ -327,6 +337,11 @@ fn parse_owned(
     let text = String::from_utf8(bytes).map_err(|_| error("payload"))?;
     if matches!(operation, Operation::Key | Operation::Keys) && !valid_key(&text) {
         return Err(error("key"));
+    }
+    if copy.is_some_and(|v| matches!(v.action, crate::transport_copy_schema::Action::Key))
+        && !valid_key(&text)
+    {
+        return Err(error("copy-key"));
     }
     Ok(Input {
         request: r.request_id,

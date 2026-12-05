@@ -10,6 +10,9 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+ "transport_copy_interaction.rs":"src/transport_copy_interaction.rs",
+ "transport_copy_effect.rs":"src/transport_copy_effect.rs",
+ "transport_copy_capture.rs":"src/transport_copy_capture.rs",
     "transport_mouse_gestures.rs": "src/transport_mouse_gestures.rs",
     "transport_input_outcome.rs": "src/transport_input_outcome.rs",
     "transport_input_outcome_tests.rs": "src/transport_input_outcome_tests.rs",

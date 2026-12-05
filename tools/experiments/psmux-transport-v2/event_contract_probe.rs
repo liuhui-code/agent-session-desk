@@ -26,6 +26,7 @@ fn intent(text: &str) -> Intent {
     selector[0] = b'c';
     Intent {
         id: 1,
+        origin: None,
         selector,
         selector_len: 1,
         text: transport_memory::copy(text).unwrap(),
@@ -90,6 +91,20 @@ fn encoded_bytes_bound_queue(scope: Scope) {
         expected, size
     );
 }
+fn scoped_yank_encoding(scope: Scope) {
+    let mut item = intent("public original yank");
+    item.origin = Some((scope.binding.bytes(), 17));
+    let encoded = event_payload::encode(&item, 1, scope).unwrap();
+    assert!(
+        encoded.contains("\"source\":\"user_yank\"")
+            && encoded.contains("\"audience\":\"origin_binding\"")
+            && encoded.contains("\"request_id\":17")
+    );
+    item.origin = Some(([0; 16], 17));
+    assert!(event_payload::encode(&item, 1, scope).is_err());
+    item.origin = Some((scope.binding.bytes(), 0));
+    assert!(event_payload::encode(&item, 1, scope).is_err());
+}
 fn main() {
     let pool = transport_memory::global();
     let before = pool.used.load(Ordering::Acquire);
@@ -99,6 +114,7 @@ fn main() {
         backend: Epoch::fresh().unwrap(),
         pane: Epoch::fresh().unwrap(),
     };
+    scoped_yank_encoding(scope);
     custody_and_actual_write_hold_credit(scope);
     encoded_bytes_bound_queue(scope);
     assert_eq!(

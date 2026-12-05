@@ -16,6 +16,7 @@ import (
 // explicit OpenPSMuxV2Input selects the partial native input API. Neither grants
 // Agent readiness or local Run/deletion authority. Default Dial does not use v2.
 type PSMuxV2View struct {
+	yankOrigins                                [wirev2.MaxPendingEvents]v2YankOrigin
 	gestures                                   [2]*v2MouseGesture
 	connectionAttached                         bool
 	mu                                         sync.Mutex
@@ -80,6 +81,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 	c.inputs.enabled = selected&wirev2.InputReceipt != 0
 	c.inputs.viewport = selected&wirev2.Viewport != 0
 	c.inputs.copyState = selected&wirev2.CopyState != 0
+	c.inputs.copyInteraction = selected&wirev2.CopyInteraction != 0
 	c.inputs.mouse = selected&wirev2.ProgramMouse != 0
 	if e := ctx.Err(); e != nil {
 		return refuse(e)

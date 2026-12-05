@@ -121,3 +121,27 @@ func TestOutputKindGateRejectsUnsubscribedEventAndInputAtHeader(t *testing.T) {
 		}
 	}
 }
+
+func TestUserYankHasOriginAudienceAndNonzeroRequest(t *testing.T) {
+	base := string(clipboardFixture([]byte("public yank")))
+	valid := strings.NewReplacer(`"source":"program_osc52"`, `"source":"user_yank"`, `"audience":"pane_subscribers"`, `"audience":"origin_binding"`, `"request_id":0`, `"request_id":7`).Replace(base)
+	budget := new(wirev2.ViewBudget)
+	event, e := wirev2.DecodeClipboardEvent([]byte(valid), clipboardScope(), budget)
+	if e != nil {
+		t.Fatal(e)
+	}
+	h := event.Header()
+	if h.Source != "user_yank" || h.Audience != "origin_binding" || h.RequestID != 7 {
+		t.Fatal("lost original yank identity")
+	}
+	event.Release()
+	for _, bad := range []string{strings.Replace(valid, `"request_id":7`, `"request_id":0`, 1), strings.Replace(valid, `"audience":"origin_binding"`, `"audience":"pane_subscribers"`, 1), strings.Replace(base, `"request_id":0`, `"request_id":7`, 1)} {
+		if ev, e := wirev2.DecodeClipboardEvent([]byte(bad), clipboardScope(), budget); e == nil {
+			ev.Release()
+			t.Fatal("invalid yank/program identity accepted")
+		}
+	}
+	if budget.Used() != 0 {
+		t.Fatal("yank decoding retained owner")
+	}
+}

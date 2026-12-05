@@ -1,6 +1,10 @@
 package wirev2
 
+import "bytes"
+
 type CopyStateReply struct {
+	HasYank             bool
+	YankEventID         uint64
 	RequestID, Sequence uint64
 	Binding             [16]byte
 	Cols, Rows          uint16
@@ -10,10 +14,29 @@ type CopyStateReply struct {
 
 func DecodeCopyStateResult(data []byte) (CopyStateReply, error) {
 	var zero CopyStateReply
-	names := [...]string{"schema", "type", "request_id", "input_seq", "binding", "cols", "rows", "copy_mode", "scroll_offset"}
+	names := [...]string{"schema", "type", "request_id", "input_seq", "binding", "cols", "rows", "copy_mode", "scroll_offset", "yank_event_id"}
 	var f [len(names)]jsonSpan
-	if e := inputFields(data, names[:], f[:]); e != nil {
+	if _, e := InspectJSON(Control, data); e != nil {
 		return zero, e
+	}
+	if e := viewFields(data, jsonSpan{viewSpace(data, 0), len(data)}, func(k []byte, s jsonSpan) error {
+		for i, n := range names {
+			if bytes.Equal(k, []byte(n)) {
+				f[i] = s
+				return nil
+			}
+		}
+		return inputError("unknown-field")
+	}); e != nil {
+		return zero, e
+	}
+	for _, s := range f[:9] {
+		if s.end == 0 {
+			return zero, inputError("missing-field")
+		}
+	}
+	if schema, e := viewUint(data, f[0], 1); e != nil || schema != 1 {
+		return zero, inputError("schema")
 	}
 	if !viewLiteral(data, f[1], `"copy_state_result"`) {
 		return zero, inputError("schema")
@@ -46,5 +69,12 @@ func DecodeCopyStateResult(data []byte) (CopyStateReply, error) {
 	if e != nil {
 		return zero, inputError("copy-result")
 	}
-	return CopyStateReply{id, seq, binding, uint16(cols), uint16(rows), copyMode, offset}, nil
+	result := CopyStateReply{RequestID: id, Sequence: seq, Binding: binding, Cols: uint16(cols), Rows: uint16(rows), CopyMode: copyMode, ScrollOffset: offset, HasYank: f[9].end != 0}
+	if result.HasYank {
+		result.YankEventID, e = viewUint(data, f[9], ^uint64(0))
+		if e != nil {
+			return zero, inputError("copy-result")
+		}
+	}
+	return result, nil
 }

@@ -63,6 +63,34 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 	}
 	p, r := "peer", "refused"
 	switch string(phase) + "/" + string(reason) {
+	case "copy/selection-work-limit":
+		p, r = "peer-copy", "selection-work-limit"
+	case "copy/selection-text-limit":
+		p, r = "peer-copy", "selection-text-limit"
+	case "copy/selection-bounds":
+		p, r = "peer-copy", "selection-bounds"
+	case "copy/selection-stale":
+		p, r = "peer-copy", "selection-stale"
+	case "copy/parser-unavailable":
+		p, r = "peer-copy", "parser-unavailable"
+	case "copy/target-missing":
+		p, r = "peer-copy", "target-missing"
+	case "copy/resource-limit":
+		p, r = "peer-copy", "resource-limit"
+	case "copy/duplicate-yank":
+		p, r = "peer-copy", "duplicate-yank"
+	case "copy/closed":
+		p, r = "peer-copy", "closed"
+	case "copy/nested-operation":
+		p, r = "peer-copy", "nested-operation"
+	case "copy/native-copy-failed":
+		p, r = "peer-copy", "native-copy-failed"
+	case "copy/binding-refused":
+		p, r = "peer-copy", "binding-refused"
+	case "copy/binding-failed":
+		p, r = "peer-copy", "binding-failed"
+	case "copy/interaction-work-limit":
+		p, r = "peer-copy", "interaction-work-limit"
 	case "input/mouse-release-unconfirmed":
 		p, r = "peer-input", "mouse-release-unconfirmed"
 	case "identity/stale-scope":

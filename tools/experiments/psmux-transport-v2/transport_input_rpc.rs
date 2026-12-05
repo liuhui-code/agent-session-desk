@@ -404,6 +404,8 @@ pub fn handle(app: &mut AppState, mut r: Box<Request>) {
                 app,
                 r.input.copy.ok_or_else(|| error("operation"))?,
                 &r.input.text,
+                &shared,
+                r.input.request,
             )? {
                 Ok(value) => Ok(Submission::Applied(StateApplied::Copy(value))),
                 Err(reason) => Ok(Submission::Rejected(reason)),

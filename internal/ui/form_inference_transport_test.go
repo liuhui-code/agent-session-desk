@@ -53,7 +53,9 @@ func TestUnreportedFormPSMuxDecoderToWorkbenchObserver(t *testing.T) {
 	h, _ := attentionUIFixture(t)
 	var published []session.AttentionItem
 	h.m.attentionObserver = func(snapshot session.AttentionSnapshot) { published = snapshot.Items }
-	h.send(workspaceFrame{generation: h.m.workspace.generation, screen: f})
+	slot := new(workspaceDelivery)
+	slot.publish(workspaceFrame{generation: h.m.workspace.generation, screen: f})
+	h.send(workspaceDeliveredFrame{slot})
 	now := time.Now()
 	h.m.pollForms(now)
 	h.m.pollForms(now.Add(time.Second))

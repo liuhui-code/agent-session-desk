@@ -75,7 +75,10 @@ func TestWorkspaceFrameReaderYieldsAfterExpensiveView(t *testing.T) {
 			}
 			select {
 			case msg := <-done:
-				frame := msg.(workspaceFrame)
+				frame, live := msg.(workspaceDeliveredFrame).slot.take()
+				if !live {
+					t.Fatal("missing in-flight frame owner")
+				}
 				if frame.generation != 42 || (frame.err != nil) != cancelEarly {
 					t.Fatalf("read identity/cancellation changed: %+v", frame)
 				}

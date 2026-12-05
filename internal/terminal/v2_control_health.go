@@ -139,6 +139,9 @@ func (c *PSMuxV2View) watchLoop() {
 				next = op.deadline
 			}
 		}
+		if fatal == nil {
+			next, fatal = c.yankDeadlineLocked(now, next)
+		}
 		if fatal == nil && c.probe == nil {
 			due := c.lastControl.Add(10 * time.Second)
 			if c.probeMisses > 0 {

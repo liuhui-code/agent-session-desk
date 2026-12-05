@@ -44,6 +44,8 @@ const (
 
 type workspaceState struct {
 	streamSource                          session.Session
+	delivery                              *workspaceDelivery
+	opening                               *workspaceOpenDelivery
 	copyMotion                            *copyMotionSlot
 	snapshots                             []workspaceSnapshot
 	bindings                              keybindings.Map
@@ -100,6 +102,14 @@ type workspaceResized struct {
 
 func (w *workspaceState) disconnect() {
 	revokeWorkspaceTarget(w.conn)
+	if w.opening != nil {
+		w.opening.close()
+		w.opening = nil
+	}
+	if w.delivery != nil {
+		w.delivery.close()
+		w.delivery = nil
+	}
 	w.sealCopyMotion()
 	if w.document != nil {
 		w.document.cancel()
@@ -197,7 +207,10 @@ func (m *Model) readWorkspace() tea.Cmd {
 	w := m.workspace
 	w.readBusy = true
 	generation, conn, ctx := w.generation, w.conn, w.ctx
-	return presentationRead(ctx, conn, generation, m.presentation.cost)
+	slot := new(workspaceDelivery)
+	w.delivery = slot
+	read := presentationRead(ctx, conn, generation, m.presentation.cost)
+	return func() tea.Msg { slot.publish(read().(workspaceFrame)); return workspaceDeliveredFrame{slot} }
 }
 
 func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
@@ -311,7 +324,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 				}
 			}
 		}
-		return nil, true
+		return m.resumeWorkspaceHostClipboard(), true
 
 	case workspaceOpened:
 		if msg.generation != w.generation {

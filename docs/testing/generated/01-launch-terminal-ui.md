@@ -1862,6 +1862,8 @@
 24. 程序鼠标以真实模式和编码核对press／drag／release／hover／wheel，含三modifier、legacy不可表达坐标、UTF8 500×200；占满30普通输入及Go 8MiB、后端32MiB接管额度，真实up仍走原许可／native fence一次。无选择能力、模式忽略、普通拖动拒绝、旧手势／基线分别验证；Windows combined路由单列。
 25. 两份各2,018,629B、500×200／32,000样式段的合法画面在原8MiB中共存；原typed owner只借用，cache独立深拷贝，OSC8异步解析不保留整帧；copy／历史隐藏live cursor，稀疏delta在C重建前不能成为完整Screen。
 26. 可靠clipboard接通实际Connection／UI／唯一宿主Writer：重复事件、分段写、原Write迟返、短写、失败、无输出fence、退出前命令未执行与准入拒绝分别验证；同时处理普通UI输入，禁止调用真实剪贴板。
+27. 512 copy交互候选用原prompt、文本／paste／Enter／BTab、内建和有限自定义binding触发yank，事件先／后copy_result均复核原request；无output、首键先于reader订阅、缺失事件、错误origin、策略关闭和1024未协商分别验证。原native clipboard替身控制及两条作用域旁路负控必须暴露双出口／丢失来源。
+28. 退出或切代时使Next已返回Screen但Update尚未接管，分别在publish前／后撤销、正常take后关闭；检查资源归零、无双释放，正常frame仍到诊断及表单观察。真实Tea用户yank退出与合成slot回归分列。 对已上wire的copy键／enter／resize注入已知refusal，不调用周期Refresh，验证立即新checkpoint／ACK后下一真实输入按新seq单次递送。
 
 #### 预期与不变量
 
@@ -1888,6 +1890,8 @@
 - UI回执在原固定writer等待排空，pending不提前归零；排空不确定优先终止，固定安全格式保留typed cause，不继续队列或切目标。新接管冻结不丢弃先前原目标buffer，Switch的下一目标buffer仍有界且只投正确代次；删除／失败旧回执不复活来源。无能力legacy不虚构native完成，UI替身表不提升完整命令／runtime／Windows能力。
 - 固定64普通＋1初始化进展包络可容纳原64项buffer及resize，不依赖consumer抢先读腾位；新普通输入不能借最后一格，原鼠标普通／释放数量不放大。不抬高单条文本／帧／native额度，不把局部队列容量当完整A2堆／RSS／OS预算通过。
 - 宿主发送权限在当前Session/Run／本地generation／删除代次上单次claim；只有实际Write返回才完成，短写／失败不重放，晚到不转投新目标。保留真实Fd，pending owner直到原尝试结束才归还；request_sent不证明宿主剪贴板接受。
+- 用户yank只投原binding并匹配原操作结果，缺失来源有独立期限；订阅不是host许可，首键不因异步调度跑到未订阅状态，无consumer只在本地拒绝并保留连接。native同次不走第二个OS／legacy clipboard出口，policy和有限绑定限制如实记录，未协商指针不执行。
+- UI消息队列不充当Screen最终owner；撤销释放未应用画面、迟到publish释放、已take只由既有owner释放；原诊断／被动表单路径仍观察正常frame。不以租约归零宣称整体堆／RSS或Windows已验收。 已知wire拒绝仍消费旧view信用并立即重建；未发送本地拒绝不造capture，不重播原操作。
 
 #### 需要的证据
 

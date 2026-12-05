@@ -66,7 +66,10 @@ fn run(
         .control(Some(Instant::now() + Duration::from_secs(3)))?
         .ok_or_else(|| error("bind-missing"))?;
     let (client, request_id, features) = {
-        let r = transport_bind::parse_request(socket.payload(size), Features(BASE | 16 | 64 | 128 | 256))?;
+        let r = transport_bind::parse_request(
+            socket.payload(size),
+            Features(BASE | 16 | 64 | 128 | 256 | 512),
+        )?;
         (Client::new(id, r, permit)?, r.id, r.features)
     };
     *guard = Some(Guard {

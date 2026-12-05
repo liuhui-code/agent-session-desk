@@ -56,6 +56,10 @@ func openSyntheticV2(t *testing.T, wrap func(net.Conn) net.Conn, script func(net
 }
 func openSyntheticV2Features(t *testing.T, wrap func(net.Conn) net.Conn, features wirev2.Features, script func(net.Conn, *wirev2.Decoder, *bufio.Reader) error) (*terminal.PSMuxV2View, *wirev2.DecodedView) {
 	t.Helper()
+	return openSyntheticV2FeaturesFrame(t, wrap, features, syntheticV2View(1, "x"), script)
+}
+func openSyntheticV2FeaturesFrame(t *testing.T, wrap func(net.Conn) net.Conn, features wirev2.Features, first []byte, script func(net.Conn, *wirev2.Decoder, *bufio.Reader) error) (*terminal.PSMuxV2View, *wirev2.DecodedView) {
+	t.Helper()
 	conn, peer := net.Pipe()
 	done := make(chan error, 1)
 	peer.SetDeadline(time.Now().Add(35 * time.Second))
@@ -91,7 +95,7 @@ func openSyntheticV2Features(t *testing.T, wrap func(net.Conn) net.Conn, feature
 			if e = writeSyntheticV2(peer, wirev2.Control, 1, b); e != nil {
 				return e
 			}
-			if e = writeSyntheticV2(peer, wirev2.View, 2, syntheticV2View(1, "x")); e != nil {
+			if e = writeSyntheticV2(peer, wirev2.View, 2, first); e != nil {
 				return e
 			}
 			return script(peer, d, r)
@@ -113,6 +117,9 @@ func openSyntheticV2Features(t *testing.T, wrap func(net.Conn) net.Conn, feature
 	}
 	if features&wirev2.ProgramMouse != 0 {
 		open = terminal.OpenPSMuxV2Mouse
+	}
+	if features&wirev2.CopyInteraction != 0 {
+		open = terminal.OpenPSMuxV2CopyInteraction
 	}
 	c, v, e := open(ctx, conn, terminal.PSMuxOptions{Key: "synthetic", Session: "owned", Pane: 0, Width: 1, Height: 1}, features)
 	cancel()

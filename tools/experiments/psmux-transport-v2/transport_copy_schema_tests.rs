@@ -65,3 +65,46 @@ fn unknown_actions_nulls_extra_arguments_and_bad_payloads_are_rejected() {
         assert!(parse(bad.as_bytes(), [1; 16], 2, 1).is_err());
     }
 }
+
+#[test]
+fn interaction_payload_and_signed_grid_coordinates_are_not_command_strings() {
+    for (action, args, text) in [
+        ("text", "", "/public 界".as_bytes()),
+        ("key", "", b"BTab".as_slice()),
+        ("pointer-down", ",\"copy_x\":0,\"copy_y\":0", b""),
+        ("pointer-drag", ",\"copy_x\":-1,\"copy_y\":199", b""),
+        ("pointer-up", ",\"copy_x\":499,\"copy_y\":-1", b""),
+        (
+            "drag-begin",
+            ",\"copy_dx\":1,\"copy_dy\":2,\"copy_x\":4,\"copy_y\":3",
+            b"",
+        ),
+    ] {
+        assert!(
+            parse(&raw(action, args, text), [1; 16], 2, 1).is_ok(),
+            "{action}"
+        );
+    }
+    for (action, args, text) in [
+        ("key", "", b"execute".as_slice()),
+        ("text", "", b"".as_slice()),
+        ("pointer-up", ",\"copy_x\":500,\"copy_y\":0", b""),
+        ("pointer-down", ",\"copy_x\":-1,\"copy_y\":0", b""),
+        (
+            "drag-begin",
+            ",\"copy_dx\":-1,\"copy_dy\":0,\"copy_x\":4,\"copy_y\":3",
+            b"",
+        ),
+        (
+            "move",
+            ",\"copy_dx\":0,\"copy_dy\":0,\"copy_x\":1,\"copy_y\":0",
+            b"",
+        ),
+        ("text", ",\"copy_x\":null", b"x"),
+    ] {
+        assert!(
+            parse(&raw(action, args, text), [1; 16], 2, 1).is_err(),
+            "{action}"
+        );
+    }
+}

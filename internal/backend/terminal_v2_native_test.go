@@ -4,6 +4,7 @@ package backend
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -111,6 +112,61 @@ func TestPSMuxCandidateBackendOnOwnedUnixPTY(t *testing.T) {
 	}
 	if !strings.Contains(latest.Render(80, 20), "OWNED_CANDIDATE_ONCE_1") {
 		t.Fatal("fresh typed Screen lost native shell output")
+	}
+
+	if os.Getenv("ASD_COPY_INTERACTION_EXPECT") == "1" {
+		source := conn.(terminal.HostClipboardSource)
+		read, stop := context.WithTimeout(ctx, 3*time.Second)
+		intent, e := source.NextHostClipboard(read)
+		stop()
+		if intent != nil || !errors.Is(e, context.DeadlineExceeded) {
+			t.Fatal("empty host subscription contract", e)
+		}
+		observe := func() {
+			next, e := conn.Next(ctx)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = authority.ApplyViewTarget(next, local); e != nil {
+				next.Release()
+				t.Fatal(e)
+			}
+			latest.Release()
+			latest = next
+		}
+		if e = conn.(terminal.CopyModeConnection).EnterCopyMode(ctx); e != nil {
+			t.Fatal(e)
+		}
+		observe()
+		if !latest.CopyMode {
+			t.Fatal("candidate copy mode absent")
+		}
+		if e = conn.SendText(ctx, "/"); e != nil {
+			t.Fatal("candidate did not select scoped copy input", e)
+		}
+		observe()
+		if latest.CopyPrompt == nil {
+			t.Fatal("candidate native search prompt absent")
+		}
+		if e = conn.Paste(ctx, "OWNED_CANDIDATE"); e != nil {
+			t.Fatal(e)
+		}
+		observe()
+		if e = conn.SendKeyEvent(ctx, terminal.KeyEvent{Identity: terminal.IdentityEnter, Text: "\r"}); e != nil {
+			t.Fatal(e)
+		}
+		observe()
+		if latest.CopyPrompt != nil {
+			t.Fatal("candidate search Enter did not close prompt")
+		}
+		if e = conn.SendText(ctx, "q"); e != nil {
+			t.Fatal(e)
+		}
+		observe()
+		if latest.CopyMode {
+			t.Fatal("candidate copy exit absent")
+		}
+		t.Log("actual backend candidate selected scoped copy keyboard; search/paste/Enter/exit kept original target; no host effect")
 	}
 	authority.RevokeViewTarget()
 	conn.Close()

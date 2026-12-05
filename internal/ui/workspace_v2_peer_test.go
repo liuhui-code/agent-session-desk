@@ -22,9 +22,11 @@ import (
 
 type uiV2Input struct{ run, operation, text string }
 type uiV2Service struct {
-	clipboard bool
-	receipts  []string
-	mouse     bool
+	copy                bool
+	subscribeOnly, yank bool
+	clipboard           bool
+	receipts            []string
+	mouse               bool
 	*workspaceFixture
 	t       *testing.T
 	mu      sync.Mutex
@@ -55,6 +57,9 @@ func uiV2FeatureScreen(scope wirev2.ViewScope, seq uint64, features wirev2.Featu
 	data := uiV2Screen(scope, seq)
 	if features&wirev2.ProgramMouse != 0 {
 		data = []byte(strings.ReplaceAll(strings.ReplaceAll(string(data), `"wants_mouse":false`, `"wants_mouse":true`), `"cols":1`, `"cols":4`))
+	}
+	if features&wirev2.CopyInteraction != 0 {
+		data = []byte(strings.Replace(string(data), `"copy_mode":false`, `"copy_mode":true`, 1))
 	}
 	return data
 }
@@ -97,6 +102,9 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 		return e
 	}
 	message, seq, total := uint64(3), uint64(1), uint64(0)
+	epoch := uint64(1)
+	mutated := false
+	inCopy := s.copy
 	send := func(kind wirev2.Kind, p []byte) error { e := writeUIV2(peer, kind, message, p); message++; return e }
 	for {
 		m, e = d.Next(r)
@@ -107,13 +115,14 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 			return e
 		}
 		var q struct {
-			Delivery  uint64 `json:"delivery_seq"`
-			Type      string
-			ID        uint64 `json:"request_id"`
-			Seq       uint64 `json:"input_seq"`
-			Operation string
-			Payload   string `json:"payload_b64"`
-			Mouse     struct {
+			Delivery   uint64 `json:"delivery_seq"`
+			Type       string
+			ID         uint64 `json:"request_id"`
+			Seq        uint64 `json:"input_seq"`
+			CopyAction string `json:"copy_action"`
+			Operation  string
+			Payload    string `json:"payload_b64"`
+			Mouse      struct {
 				Action string `json:"action"`
 			} `json:"mouse"`
 			Nonce uint64
@@ -131,15 +140,36 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 			if q.Operation == "mouse" {
 				value = q.Mouse.Action
 			}
-			s.seen = append(s.seen, uiV2Input{run, q.Operation, value})
+			operation := q.Operation
+			if operation == "copy" {
+				operation += ":" + q.CopyAction
+			}
+			s.seen = append(s.seen, uiV2Input{run, operation, value})
 			s.mu.Unlock()
-			for _, kind := range []string{"received", "input_written"} {
-				items := 0
-				if kind == "input_written" {
-					items = 1
+			if q.Operation == "copy" {
+				mutated = true
+				yankID := 0
+				if s.yank && q.CopyAction == "key" && value == "Enter" {
+					yankID, inCopy = 7, false
+					payload := []byte(fmt.Sprintf(`{"schema":1,"type":"clipboard","binding":"%x","backend_epoch":"%x","pane_epoch":"%x","event_id":7,"delivery_seq":1,"source":"user_yank","audience":"origin_binding","request_id":%d,"selector":"c","text_b64":"%s"}`, scope.Binding, scope.BackendEpoch, scope.PaneEpoch, q.ID, base64.StdEncoding.EncodeToString([]byte("public user yank 中文"))))
+					for n := 0; n < 2; n++ {
+						if e = send(wirev2.Event, payload); e != nil {
+							return e
+						}
+					}
 				}
-				if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"%s","request_id":%d,"input_seq":%d,"binding":"%x","queued_items":%d,"reason":""}`, kind, q.ID, q.Seq, scope.Binding, items))); e != nil {
+				if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"copy_state_result","request_id":%d,"input_seq":%d,"binding":"%x","cols":1,"rows":1,"copy_mode":%t,"scroll_offset":0,"yank_event_id":%d}`, q.ID, q.Seq, scope.Binding, inCopy, yankID))); e != nil {
 					return e
+				}
+			} else {
+				for _, kind := range []string{"received", "input_written"} {
+					items := 0
+					if kind == "input_written" {
+						items = 1
+					}
+					if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"%s","request_id":%d,"input_seq":%d,"binding":"%x","queued_items":%d,"reason":""}`, kind, q.ID, q.Seq, scope.Binding, items))); e != nil {
+						return e
+					}
 				}
 			}
 			total += uint64(len(m.Data))
@@ -148,10 +178,18 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 			}
 		} else if q.Type == "checkpoint" {
 			seq++
-			if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"checkpoint_result","request_id":%d,"view_epoch":1,"seq":%d,"binding":"%x"}`, q.ID, seq, scope.Binding))); e != nil {
+			if mutated {
+				epoch++
+				mutated = false
+			}
+			if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"checkpoint_result","request_id":%d,"view_epoch":%d,"seq":%d,"binding":"%x"}`, q.ID, epoch, seq, scope.Binding))); e != nil {
 				return e
 			}
-			if e = send(wirev2.View, uiV2FeatureScreen(scope, seq, features)); e != nil {
+			frame := strings.Replace(string(uiV2FeatureScreen(scope, seq, features)), `"view_epoch":1`, fmt.Sprintf(`"view_epoch":%d`, epoch), 1)
+			if !inCopy {
+				frame = strings.Replace(frame, `"copy_mode":true`, `"copy_mode":false`, 1)
+			}
+			if e = send(wirev2.View, []byte(frame)); e != nil {
 				return e
 			}
 		} else if q.Type == "ping" {
@@ -159,9 +197,12 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 				return e
 			}
 		} else if q.Type == "event_subscribe" {
-			if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"event_subscription","request_id":%d,"binding":"%x","enabled":%t}`, q.ID, scope.Binding, s.clipboard))); e != nil {
+			if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"event_subscription","request_id":%d,"binding":"%x","enabled":%t}`, q.ID, scope.Binding, s.clipboard || s.subscribeOnly || s.yank))); e != nil {
 				return e
 			}
+			s.mu.Lock()
+			s.receipts = append(s.receipts, "subscribed")
+			s.mu.Unlock()
 			if s.clipboard {
 				payload := []byte(fmt.Sprintf(`{"schema":1,"type":"clipboard","binding":"%x","backend_epoch":"%x","pane_epoch":"%x","event_id":7,"delivery_seq":1,"source":"program_osc52","audience":"pane_subscribers","request_id":0,"selector":"c","text_b64":"%s"}`, scope.Binding, scope.BackendEpoch, scope.PaneEpoch, base64.StdEncoding.EncodeToString([]byte("public reliable 中文"))))
 				for n := 0; n < 2; n++ {
@@ -192,6 +233,9 @@ func (s *uiV2Service) OpenTerminal(ctx context.Context, target session.Session, 
 	if s.mouse {
 		features |= wirev2.ProgramMouse
 	}
+	if s.copy {
+		features |= wirev2.CopyState | wirev2.CopyInteraction
+	}
 	done := make(chan error, 1)
 	go func() { done <- s.serve(peer, scope, features, string(target.RunID)) }()
 	open := terminal.OpenPSMuxV2Input
@@ -199,6 +243,9 @@ func (s *uiV2Service) OpenTerminal(ctx context.Context, target session.Session, 
 	if s.mouse {
 		open = terminal.OpenPSMuxV2Mouse
 		cols = 4
+	}
+	if s.copy {
+		open = terminal.OpenPSMuxV2CopyInteraction
 	}
 	core, first, e := open(ctx, conn, terminal.PSMuxOptions{Key: "synthetic", Session: "owned", Pane: 0, Width: cols, Height: 1}, features)
 	if e != nil {

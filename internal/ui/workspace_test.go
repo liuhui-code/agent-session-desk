@@ -162,12 +162,19 @@ type workspaceHarness struct {
 
 func newWorkspaceHarness(t *testing.T, service Service, options ...Options) *workspaceHarness {
 	t.Helper()
+	return newWorkspaceHarnessObserved(t, service, nil, options...)
+}
+func newWorkspaceHarnessObserved(t *testing.T, service Service, observe func(*Model), options ...Options) *workspaceHarness {
+	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	settings := Options{SidebarMode: "flat"} // Explicit flat variant; grouped tests use defaults.
 	if len(options) > 0 {
 		settings = options[0]
 	}
 	h := &workspaceHarness{t: t, m: NewWithOptions(ctx, service, settings), messages: make(chan tea.Msg, 32), ctx: ctx, cancel: cancel}
+	if observe != nil {
+		observe(h.m)
+	}
 	t.Cleanup(func() { h.m.Close(); cancel() })
 	h.send(tea.WindowSizeMsg{Width: 120, Height: 32})
 	h.send(tea.ColorProfileMsg{Profile: colorprofile.TrueColor})

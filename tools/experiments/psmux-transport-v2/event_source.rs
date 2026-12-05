@@ -101,6 +101,51 @@ impl Source {
             }
         }
     }
+    // Original request only. This cannot broadcast a user action to peers.
+    pub fn user_yank(&self, shared: &Arc<Shared>, request: u64, text: &str) -> Result<u64, Error> {
+        if request == 0 || text.len() > event_payload::MAX_TEXT || text.contains('\0') {
+            return Err(error("yank-source"));
+        }
+        let payload = crate::transport_memory::copy(text).ok_or_else(|| error("resource-limit"))?;
+        let mut audience = self.audience.lock().unwrap();
+        if !self.allowed.load(Ordering::Acquire)
+            || !self.alive.load(Ordering::Acquire)
+            || !audience
+                .viewers
+                .iter()
+                .flatten()
+                .any(|v| v.target.ptr_eq(&Arc::downgrade(shared)))
+        {
+            return Err(error("yank-scope"));
+        }
+        audience.next = audience
+            .next
+            .checked_add(1)
+            .ok_or_else(|| error("sequence-exhausted"))?;
+        let id = audience.next;
+        let result = shared.transition(|s| {
+            if !s.events_enabled
+                || s.info.scope.backend != self.backend
+                || s.info.scope.pane != self.pane
+            {
+                return Err(error("yank-scope"));
+            }
+            let mut selector = [0; 8];
+            selector[0] = b'c';
+            s.events.push(
+                Intent {
+                    id,
+                    origin: Some((s.info.scope.binding.bytes(), request)),
+                    selector,
+                    selector_len: 1,
+                    text: payload,
+                },
+                s.info.scope,
+            )
+        });
+        shared.wake.pulse();
+        result.map(|_| id)
+    }
 }
 impl vt100::ClipboardObserver for Source {
     fn clipboard(&self, selector: &[u8], data: &[u8]) {
@@ -138,6 +183,7 @@ impl vt100::ClipboardObserver for Source {
             sel[..selector.len()].copy_from_slice(selector);
             Ok(Some(Intent {
                 id: audience.next,
+                origin: None,
                 selector: sel,
                 selector_len: selector.len(),
                 text,

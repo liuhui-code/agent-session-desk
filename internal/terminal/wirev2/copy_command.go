@@ -21,15 +21,24 @@ const (
 	CopySearch
 	CopySearchNext
 	CopySearchPrevious
+	CopyText
+	CopyKey
+	CopyPointerDown
+	CopyPointerDrag
+	CopyPointerUp
+	CopyDragBegin
 )
 
-var copyNames = [...]string{"", "enter", "exit", "move", "anchor", "clear", "rectangle", "select-line", "scroll", "page", "search", "search-next", "search-previous"}
+var copyNames = [...]string{"", "enter", "exit", "move", "anchor", "clear", "rectangle", "select-line", "scroll", "page", "search", "search-next", "search-previous", "text", "key", "pointer-down", "pointer-drag", "pointer-up", "drag-begin"}
 
-// CopyCommand is a finite state operation; no key binding, yank, shell command
-// or clipboard side effect is implied. Search is never included in formatting.
+// CopyCommand uses only the native copy engine. Interaction actions need a
+// separate negotiated capability and scoped reliable yank policy. Text and
+// search never appear in formatting; no shell command evaluation is implied.
 type CopyCommand struct {
 	Action      CopyAction
 	DX, DY      int16
+	X, Y        int16
+	Text        string
 	Lines       uint16
 	Up, Forward bool
 	Search      string
@@ -40,7 +49,16 @@ func (c CopyCommand) valid() bool {
 	if c.Action == 0 || int(c.Action) >= len(copyNames) {
 		return false
 	}
-	if c.Action != CopyMove && (c.DX != 0 || c.DY != 0) {
+	if c.Action != CopyMove && c.Action != CopyDragBegin && (c.DX != 0 || c.DY != 0) {
+		return false
+	}
+	if c.Action < CopyPointerDown && (c.X != 0 || c.Y != 0) {
+		return false
+	}
+	if c.Action != CopyText && c.Action != CopyKey && c.Text != "" {
+		return false
+	}
+	if c.Action >= CopyPointerDown && (c.X < -500 || c.X >= 500 || c.Y < -200 || c.Y >= 200) {
 		return false
 	}
 	if c.Action != CopyScroll && c.Lines != 0 {
@@ -53,6 +71,14 @@ func (c CopyCommand) valid() bool {
 		return false
 	}
 	switch c.Action {
+	case CopyText:
+		return len(c.Text) > 0 && len(c.Text) <= 65536 && utf8.ValidString(c.Text)
+	case CopyKey:
+		return ValidInputKey(c.Text)
+	case CopyPointerDown:
+		return c.X >= 0 && c.Y >= 0
+	case CopyDragBegin:
+		return c.DX >= 0 && c.DX < 500 && c.DY >= 0 && c.DY < 200
 	case CopyMove:
 		return c.DX >= -500 && c.DX <= 500 && c.DY >= -200 && c.DY <= 200
 	case CopyScroll:
@@ -62,6 +88,10 @@ func (c CopyCommand) valid() bool {
 	}
 	return true
 }
+
+func (c CopyCommand) Pointer() bool { return c.Action >= CopyPointerDown && c.Action <= CopyDragBegin }
+
+func (c CopyCommand) Interaction() bool { return c.Action >= CopyText && c.Action <= CopyDragBegin }
 
 func NewCopyInput(id uint64, binding [16]byte, command CopyCommand, epoch, seq uint64, budget *ViewBudget) (*OutgoingInput, error) {
 	if !command.valid() || epoch == 0 || seq == 0 {
@@ -76,7 +106,7 @@ func NewCopyInput(id uint64, binding [16]byte, command CopyCommand, epoch, seq u
 	suffix = append(suffix, copyNames[command.Action]...)
 	suffix = append(suffix, '"')
 	switch command.Action {
-	case CopyMove:
+	case CopyMove, CopyDragBegin:
 		suffix = append(suffix, `,"copy_dx":`...)
 		suffix = strconv.AppendInt(suffix, int64(command.DX), 10)
 		suffix = append(suffix, `,"copy_dy":`...)
@@ -92,5 +122,15 @@ func NewCopyInput(id uint64, binding [16]byte, command CopyCommand, epoch, seq u
 		suffix = append(suffix, `,"copy_forward":`...)
 		suffix = strconv.AppendBool(suffix, command.Forward)
 	}
-	return newInputSuffix(id, binding, "copy", command.Search, suffix, budget)
+	if command.Action >= CopyPointerDown {
+		suffix = append(suffix, `,"copy_x":`...)
+		suffix = strconv.AppendInt(suffix, int64(command.X), 10)
+		suffix = append(suffix, `,"copy_y":`...)
+		suffix = strconv.AppendInt(suffix, int64(command.Y), 10)
+	}
+	payload := command.Search
+	if command.Action == CopyText || command.Action == CopyKey {
+		payload = command.Text
+	}
+	return newInputSuffix(id, binding, "copy", payload, suffix, budget)
 }

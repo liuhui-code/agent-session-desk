@@ -14,6 +14,10 @@ pub enum Action {
     Search(bool),
     SearchNext,
     SearchPrevious,
+    Text,
+    Key,
+    Pointer(u8, i16, i16),
+    DragBegin(i16, i16, i16, i16),
 }
 
 #[cfg(test)]
@@ -32,8 +36,36 @@ pub fn parse(
     lines: Option<u64>,
     up: Option<bool>,
     forward: Option<bool>,
+    x: Option<i64>,
+    y: Option<i64>,
 ) -> Result<Action, Error> {
     let bad = || Error::new("input", "copy-command", 0, 0);
+    if x.is_some() || y.is_some() {
+        let (Some(x), Some(y)) = (x, y) else {
+            return Err(bad());
+        };
+        if !(-500..500).contains(&x)
+            || !(-200..200).contains(&y)
+            || lines.is_some()
+            || up.is_some()
+            || forward.is_some()
+        {
+            return Err(bad());
+        }
+        return match (action, dx, dy) {
+            ("pointer-down", None, None) if x >= 0 && y >= 0 => {
+                Ok(Action::Pointer(0, x as i16, y as i16))
+            }
+            ("pointer-drag", None, None) => Ok(Action::Pointer(1, x as i16, y as i16)),
+            ("pointer-up", None, None) => Ok(Action::Pointer(2, x as i16, y as i16)),
+            ("drag-begin", Some(ax), Some(ay))
+                if (0..500).contains(&ax) && (0..200).contains(&ay) =>
+            {
+                Ok(Action::DragBegin(ax as i16, ay as i16, x as i16, y as i16))
+            }
+            _ => Err(bad()),
+        };
+    }
     match (action, dx, dy, lines, up, forward) {
         ("move", Some(x), Some(y), None, None, None)
             if (-500..=500).contains(&x) && (-200..=200).contains(&y) =>
@@ -46,6 +78,8 @@ pub fn parse(
         ("page", None, None, None, Some(up), None) => Ok(Action::Page(up)),
         ("search", None, None, None, None, Some(forward)) => Ok(Action::Search(forward)),
         (a, None, None, None, None, None) => match a {
+            "text" => Ok(Action::Text),
+            "key" => Ok(Action::Key),
             "enter" => Ok(Action::Enter),
             "exit" => Ok(Action::Exit),
             "anchor" => Ok(Action::Anchor),
@@ -57,5 +91,20 @@ pub fn parse(
             _ => Err(bad()),
         },
         _ => Err(bad()),
+    }
+}
+
+impl Action {
+    pub fn pointer(self) -> bool {
+        matches!(self, Self::Pointer(..) | Self::DragBegin(..))
+    }
+    pub fn interaction(self) -> bool {
+        matches!(
+            self,
+            Self::Text | Self::Key | Self::Pointer(..) | Self::DragBegin(..)
+        )
+    }
+    pub fn payload(self) -> bool {
+        matches!(self, Self::Search(_) | Self::Text | Self::Key)
     }
 }

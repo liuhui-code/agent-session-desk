@@ -34,6 +34,7 @@ type v2Inputs struct {
 	issued, retired, retiredBytes uint64
 	enabled, draining, viewport   bool
 	copyState, mouse              bool
+	copyInteraction, copyPointer  bool
 }
 
 // OpenPSMuxV2Input is an explicit candidate with text/key native receipts. It is
@@ -88,6 +89,14 @@ func (c *PSMuxV2View) reserveInputSpecLocked(ctx context.Context, spec v2InputSp
 	}
 	if operation == "copy" && !c.inputs.copyState {
 		return nil, wirev2.NewFailure("copy-state", "unavailable", 0, 0, nil)
+	}
+	if operation == "copy" && spec.copyCommand.Interaction() {
+		if !c.inputs.copyInteraction || spec.copyCommand.Pointer() && !c.inputs.copyPointer {
+			return nil, wirev2.NewFailure("copy-state", "unavailable", 0, 0, nil)
+		}
+		if !c.originCapacityLocked() {
+			return nil, wirev2.NewFailure("copy-state", "capacity", 0, 0, nil)
+		}
 	}
 	if (operation == "resize" || operation == "copy") && c.hasMouseGestureLocked() {
 		return nil, wirev2.NewFailure("input", "gesture-active", 0, 0, nil)
@@ -147,6 +156,10 @@ func (c *PSMuxV2View) enqueueInputLocked(ctx context.Context, id uint64, slot in
 	}
 	if operation == "copy" {
 		op.mutation = v2CopyMutation
+		op.copyInteraction = spec.copyCommand.Interaction()
+		if op.copyInteraction {
+			c.reserveOriginLocked(id)
+		}
 	}
 	if op.mutation != v2NoMutation {
 		c.mutationPending, c.needsView, c.acked = op, true, false
@@ -176,6 +189,9 @@ func (c *PSMuxV2View) releaseInputLocked(op *v2Operation) {
 	if op.input == nil {
 		return
 	}
+	if !op.started {
+		_ = c.rejectOriginLocked(op.id)
+	}
 	op.mouseMemory.Release()
 	c.releaseMouseLocked(op)
 	c.inputs.count--
@@ -204,6 +220,9 @@ func (c *PSMuxV2View) inputReceiptLocked(r wirev2.InputReply) error {
 		op.inputFinal = true
 		op.inputResult = InputResult{State: InputWritten, QueuedItems: r.QueuedItems}
 	case "input_rejected":
+		if e := c.rejectOriginLocked(op.id); e != nil {
+			return e
+		}
 		if op.inputReceived && (r.Reason != "mode-ignored" || op.mouseAction == 0) {
 			return wirev2.NewFailure("input", "receipt-order", 0, 0, nil)
 		}

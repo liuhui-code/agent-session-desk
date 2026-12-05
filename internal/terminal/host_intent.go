@@ -13,6 +13,13 @@ var ErrHostClipboardUnavailable = errors.New("reliable host clipboard unavailabl
 type HostClipboardSource interface {
 	NextHostClipboard(context.Context) (*HostClipboardIntent, error)
 }
+
+// HostClipboardConsumer activates a local receiver before asynchronous reads
+// start. It grants custody only; Claim and observed host Write remain required.
+type HostClipboardConsumer interface {
+	EnableHostClipboard(ViewTarget) error
+	HostClipboardReadReady() bool
+}
 type hostIntentState uint8
 
 const (
