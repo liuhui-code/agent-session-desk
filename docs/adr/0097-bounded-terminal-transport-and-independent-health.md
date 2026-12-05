@@ -555,6 +555,18 @@ Go未来release编码器在真实press准入前取得固定4KiB owner；只允�
 
 这一切片仍不是pointer交付：原Main／raw input／future reliable yank及origin容量、native共享copy变更撤权和Connection／UI尚未闭合，不能把合法schema或已预付Go帧当完整手势保证。后续须先验证另一client改变copy／滚动／选区、切Run／删除、取消和慢consumer不能将迟到up作用于新页，再启用1024；撤销只退休原owner，不猜用户选择或合成yank。
 
+### 4.30 未来复制事件的原池转交与不可代用预留
+
+[预付事件切片](../testing/results/2026-12-05-terminal-prepaid-copy-events.md)继续补1024的必要资源边界；不因此启用pointer。Lease可将已付容量分拆到同一pool，不能先release再重新take；未来文本／编码frame在原额度内生成、移交不可变SharedText，实际对象先析构再退休其容量。普通事件编码与预付编码共用规范序列化，不产生两个协议表示。
+
+每binding最多一个未来copy yank预留，计入既有64项／256KiB事件额度；事件尚未发生时不分配source或delivery序号。预留是不可clone的opaque owner，以对象身份核对，不能用另一个队列中相同整数ID代用。Drop只原子取消，不重入State；下一原队列操作清理固定引用，避免Main请求在State锁内退休时死锁。未消费与原Write未结束的实际事件继续原合同，不以取消预留清空其他事项。
+
+原Source提供按真实binding／订阅预付文本和未来frame的API，实际release才生成原request的user_yank，拒绝空／过期来源并保留空选区无事件语义；encoder owner到原writer的完整Write结束才退休。原程序OSC52及无预留键盘yank仍用原路径，未提高96KiB action／64KiB record／2MiB view或全池限额。prefix先验证selector、source序号及文本边界，不能因有预留就发布损坏JSON。
+
+容量不足发生于press之前时是请求拒绝，必须作为transition的结果值返回；不是导致LINK的终止Err。真实scope／stream错误仍锁存终态，已发生副作用后的异常不降级、不补发。本轮组件对照已经捕获并修正这一区别，Source／queue真实模块与synthetic Shared外壳的证据范围分别标记。
+
+这些API和消费端已存在，不等于Native Main已从真实press创建预留。native selection临时文本／Main准入、共享copy变更代次、Go origin／gesture owner、Connection／UI及完整公平性／C／D继续；1024与生产base仍关闭。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

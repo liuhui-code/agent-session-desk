@@ -1868,6 +1868,7 @@
 30. 释放首帧但保持原连接，核对Core／decoder／binding／reader常驻报价；再在已收到pong但原Write未返回时关闭，确认Core owner直到原worker及调用者操作退休后归零。对照父版本和实际连接，不用模型表替代I/O证据。
 31. 固定控制／输入／鼠标owner预算，注入满额、早到结果但原Write未退出、排队取消未出队及未开始累计回执替换；核对无身份花费和真实release预留。
 32. 在未启用copy-pointer前先做两端schema对照：无／零／未来／错误起始gesture、非pointer混入、signed最终格、满额未来up帧及重复填入；确认当前1024仍拒绝。
+33. 占满原池与事件64项／256KiB，在press前预付未来yank；核对同ID异队列凭据、锁内取消、无事件时序号、已付文本／frame转交及容量拒绝不关闭binding。
 
 #### 预期与不变量
 
@@ -1900,6 +1901,7 @@
 - 常驻Core在分配前预付；closed、worker退出与operation消费分别核对，早到control不授权提前归还。未计的operation／outbox／channel及native／OS成本仍列为遗留，不把描述符报价提升为完整资源或Windows通过。
 - 操作descriptor／完成信号和两份有界控制payload在分配前付费；完成、消费、FIFO出队及原Write退出共同退休。固定queue／event信号容量先预付，不扩大owner或输入上限；真实release使用按下时额度，不把逻辑预算当物理堆／RSS验收。
 - 合法gesture关联不代替native scope／共享复制变更代次或Session／Run／删除权限；future up仅填一次真实手势，不重新抢预算、不合成松开。codec通过仍不开放未完成的Main／event／origin与UI路径。
+- 未来额度与真实事件合计受原上限约束，不release再take，不把未发生事件排进FIFO；opaque owner取消不重入State、不借其他gesture。press前容量不足是请求拒绝；scope／stream失败及实际Write退休仍保留原合同。组件替身不冒称Native Main／Windows通过。
 
 #### 需要的证据
 

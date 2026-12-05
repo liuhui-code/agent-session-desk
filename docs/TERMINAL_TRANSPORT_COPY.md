@@ -61,3 +61,9 @@ copy-state直接调用原复制引擎，无CLI／绑定求值；原进出复制h
 这些动作payload为空，不混入copy_lines／up／forward或键盘文字；非pointer及非copy输入禁止copy_gesture，null／小数／零／未来gesture拒绝。实际尺寸、原View基线及手势当前状态仍须由后端重验；单个语法上合法ID不证明Session／Run／删除代次或原选择权限。
 
 Go先取得4096B未来release帧，再允许真实松开填入一次原gesture和最终signed格；总额度占满时仍不重新分配该frame预算，失败准入不消耗空frame。未收到真实松开、撤销或删除时不得合成pointer-up。native Main／future event及origin预留、共享copy状态被其他操作改变后的撤权、Connection／UI接入仍未完成；见[实际合同记录](testing/results/2026-12-05-terminal-copy-gesture-contract.md)。
+
+## 未来事件额度（生成入口尚未接通）
+
+后端Source可先为原binding取得一个不可clone的未来yank owner，含文本与编码frame的原池租约；真实up才用后继request ID发布。opaque队列凭据与整数gesture分别核对，其他队列相同ID不能使用。预留占原64项／256KiB，action仍最多96KiB；未发生不发事件、不花source／delivery序号。取消只退休该owner，不生成up、yank或重入State。
+
+writer取得一次预付frame owner后按原规范编码／分片，不能先归还额度再重新申请。普通program事件和无预留键盘yank不使用未来槽。当前真实press／Main尚未创建该owner，故这是资源与编码组件，不表示1024或完整拖选可用；原生临时提取、Main／Go未来origin及Scene权限仍须接通后验证。

@@ -15,13 +15,17 @@ pub struct Active {
 }
 impl Active {
     pub fn new(seq: u64, item: Intent, shared: &Shared) -> Result<Self, Error> {
-        let scope = shared.transition(|s| Ok(s.info.scope))?;
+        let (scope, memory) =
+            shared.transition(|s| Ok((s.info.scope, s.events.take_encoding_memory(seq)?)))?;
         let end = Instant::now() + Duration::from_secs(30);
         shared.transition(|s| {
             s.event_until = Some(end);
             Ok(())
         })?;
-        let wire = crate::event_payload::encode(&item, seq, scope)?;
+        let wire = match memory {
+            Some(memory) => crate::event_payload::encode_prepaid(&item, seq, scope, memory)?,
+            None => crate::event_payload::encode(&item, seq, scope)?,
+        };
         Ok(Self {
             wire,
             seq,

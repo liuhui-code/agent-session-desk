@@ -66,6 +66,18 @@ impl Lease {
         self.size = next;
         true
     }
+    // Transfer already paid capacity without a release/reclaim gap. The child
+    // stays on the original pool; no new quota or payload allocation is made.
+    pub fn split(&mut self, size: usize) -> Option<Self> {
+        if size > self.size {
+            return None;
+        }
+        self.size -= size;
+        Some(Self {
+            pool: Arc::clone(&self.pool),
+            size,
+        })
+    }
     pub fn release(&mut self, size: usize) -> bool {
         if size > self.size {
             return false;
@@ -170,17 +182,55 @@ pub(crate) fn adopt(
         .checked_add(std::mem::size_of::<Text>())?
         .checked_add(2 * std::mem::size_of::<usize>())?;
     let extra = need.saturating_sub(charged);
-    if let Some(lease) = leases[0].as_mut() {
-        if !lease.grow(extra) {
-            return None;
+    if extra != 0 {
+        if let Some(lease) = leases[0].as_mut() {
+            if !lease.grow(extra) {
+                return None;
+            }
+        } else {
+            leases[0] = Some(pool.take(extra)?)
         }
-    } else {
-        leases[0] = Some(pool.take(extra)?)
     }
     Some(Arc::new(Text {
         value: Value::Owned(text),
         _leases: leases,
     }))
+}
+// The retained text and Arc header are part of the future reservation.
+pub fn text_quote(bytes: usize) -> Option<usize> {
+    bytes
+        .checked_add(std::mem::size_of::<Text>())?
+        .checked_add(2 * std::mem::size_of::<usize>())
+}
+// The caller must already hold this capacity while building value. Failed
+// adoption drops actual data before retiring the original reservation.
+pub fn adopt_prepaid(value: String, mut reservation: Lease) -> Option<SharedText> {
+    let quote = match text_quote(value.capacity()) {
+        Some(n) if n <= reservation.bytes() => n,
+        _ => {
+            drop(value);
+            return None;
+        }
+    };
+    let pool = Arc::clone(&reservation.pool);
+    if !reservation.release(reservation.bytes() - quote) {
+        drop(value);
+        return None;
+    }
+    adopt(&pool, value, [Some(reservation), None])
+}
+// Consume an existing same-pool owner without releasing/reacquiring capacity.
+// Box<str> gives an exact-length allocation; its String conversion reuses it.
+pub fn copy_prepaid(text: &str, reservation: Lease) -> Option<SharedText> {
+    let quote = text_quote(text.len())?;
+    if reservation.bytes() < quote {
+        return None;
+    }
+    let value = String::from(Box::<str>::from(text));
+    if value.capacity() != text.len() {
+        return None;
+    }
+    adopt_prepaid(value, reservation)
 }
 fn copy_in(pool: &Arc<Pool>, text: &str) -> Option<SharedText> {
     join_in(pool, &[text])

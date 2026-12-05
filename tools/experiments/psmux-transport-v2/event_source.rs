@@ -1,4 +1,6 @@
 // ASD original MIT. Optional observer owned by the actual original pane writer.
+#[path = "event_future.rs"]
+pub mod future;
 use crate::event_payload::{self, Intent};
 use crate::transport_endpoint_state::Shared;
 use crate::transport_memory::{global, Lease};

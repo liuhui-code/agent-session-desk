@@ -862,3 +862,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-05 FL-007/015/018：ADR-0097 [真实90-owner饱和](testing/results/2026-12-05-terminal-native-saturation.md)补60个普通控制＋30个输入已完成未消费时的真实ACK／事件回执／自动health及同pane peer；5个独立夹具race通过，四类保留槽负控与原shell／owner退休分别核对。只新增测试，不把该组合升级为完整公平性、资源、C／D或Windows验收。
 
 2026-12-05 FL-007/015/018：ADR-0097 [复制手势合同](testing/results/2026-12-05-terminal-copy-gesture-contract.md)补两端原gesture关联和Go未来up帧；缺失／未来／串到键盘的ID拒绝，满额编码不临时抢quota。1024仍未启用，native Main／可靠yank预留及共享状态撤权、Connection／UI和完整B／C／D继续，不能以schema通过宣告指针可用。
+
+2026-12-05 FL-007/015/018：ADR-0097 [未来复制事件预付](testing/results/2026-12-05-terminal-prepaid-copy-events.md)补原池分拆、同binding opaque未来事件额度、无State重入取消、预付文本／规范frame与writer消费；容量预留失败作为请求值而非终止流。真实press生成入口／Main提取和origin、完整pointer／资源／公平性／C／D仍未完成，1024／生产base关闭。

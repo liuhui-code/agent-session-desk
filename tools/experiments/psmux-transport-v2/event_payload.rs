@@ -1,6 +1,6 @@
 // ASD original MIT. Bounded OSC52 custody and canonical event encoding.
 use crate::capture_text::CaptureText;
-use crate::transport_memory::{global, SharedText};
+use crate::transport_memory::{global, Lease, SharedText};
 use crate::transport_scope::Scope;
 use crate::wire_record::Error;
 use std::fmt::{self, Write};
@@ -91,6 +91,17 @@ fn decode_block(b: [u8; 4], out: &mut Vec<u8>) -> bool {
     true
 }
 fn prefix(out: &mut impl Write, item: &Intent, seq: u64, scope: Scope) -> fmt::Result {
+    if item.id == 0
+        || seq == 0
+        || item.text.len() > MAX_TEXT
+        || item.text.contains('\0')
+        || item.selector_len > item.selector.len()
+        || !item.selector[..item.selector_len]
+            .iter()
+            .all(|b| b"cpqs01234567".contains(b))
+    {
+        return Err(fmt::Error);
+    }
     let (source, audience, request) = match item.origin {
         None => ("program_osc52", "pane_subscribers", 0),
         Some((target, request)) if target == scope.binding.bytes() && request != 0 => {
@@ -121,10 +132,8 @@ pub fn encoded_len(item: &Intent, seq: u64, scope: Scope) -> Result<usize, Error
         .filter(|n| *n <= crate::wire_record::MAX_ACTION)
         .ok_or_else(|| error("message-limit"))
 }
-pub fn encode(item: &Intent, seq: u64, scope: Scope) -> Result<SharedText, Error> {
-    let size = encoded_len(item, seq, scope)?;
-    let mut out = CaptureText::new();
-    prefix(&mut out, item, seq, scope).map_err(|_| error("resource-limit"))?;
+fn write_event(out: &mut impl Write, item: &Intent, seq: u64, scope: Scope) -> fmt::Result {
+    prefix(out, item, seq, scope)?;
     for b in item.text.as_bytes().chunks(3) {
         let a = b[0];
         let c = b.get(1).copied().unwrap_or(0);
@@ -143,12 +152,62 @@ pub fn encode(item: &Intent, seq: u64, scope: Scope) -> Result<SharedText, Error
                 b'='
             },
         ];
-        out.write_str(std::str::from_utf8(&chars).unwrap())
-            .map_err(|_| error("resource-limit"))?;
+        out.write_str(std::str::from_utf8(&chars).unwrap())?;
     }
-    out.write_str("\"}").map_err(|_| error("resource-limit"))?;
+    out.write_str("\"}")
+}
+pub fn encode(item: &Intent, seq: u64, scope: Scope) -> Result<SharedText, Error> {
+    let size = encoded_len(item, seq, scope)?;
+    let mut out = CaptureText::new();
+    write_event(&mut out, item, seq, scope).map_err(|_| error("resource-limit"))?;
     if out.len() != size {
         return Err(error("message-limit"));
     }
     out.into_shared().map_err(|_| error("resource-limit"))
+}
+struct Fixed {
+    value: String,
+    limit: usize,
+}
+impl Write for Fixed {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        if self
+            .value
+            .len()
+            .checked_add(text.len())
+            .is_none_or(|n| n > self.limit)
+        {
+            return Err(fmt::Error);
+        }
+        self.value.push_str(text);
+        Ok(())
+    }
+}
+pub fn encode_prepaid(
+    item: &Intent,
+    seq: u64,
+    scope: Scope,
+    reservation: Lease,
+) -> Result<SharedText, Error> {
+    let size = encoded_len(item, seq, scope)?;
+    let quote = crate::transport_memory::text_quote(size).ok_or_else(|| error("resource-limit"))?;
+    if reservation.bytes() < quote {
+        return Err(error("resource-limit"));
+    }
+    let mut out = Fixed {
+        value: String::new(),
+        limit: size,
+    };
+    out.value
+        .try_reserve_exact(size)
+        .map_err(|_| error("resource-limit"))?;
+    if out.value.capacity() != size {
+        return Err(error("resource-limit"));
+    }
+    write_event(&mut out, item, seq, scope).map_err(|_| error("resource-limit"))?;
+    if out.value.len() != size {
+        return Err(error("message-limit"));
+    }
+    crate::transport_memory::adopt_prepaid(out.value, reservation)
+        .ok_or_else(|| error("resource-limit"))
 }
