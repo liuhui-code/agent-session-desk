@@ -9,8 +9,8 @@ import (
 func TestCopyInteractionCommandsKeepTextAndCoordinatesDistinct(t *testing.T) {
 	for _, c := range []CopyCommand{
 		{Action: CopyText, Text: "/public 界"}, {Action: CopyKey, Text: "BTab"},
-		{Action: CopyPointerDown, X: 0, Y: 0}, {Action: CopyPointerDrag, X: -1, Y: 199}, {Action: CopyPointerUp, X: 499, Y: -1},
-		{Action: CopyDragBegin, DX: 1, DY: 2, X: 4, Y: 3},
+		{Action: CopyPointerDown, Gesture: 3, X: 0, Y: 0}, {Action: CopyPointerDrag, Gesture: 1, X: -1, Y: 199}, {Action: CopyPointerUp, Gesture: 1, X: 499, Y: -1},
+		{Action: CopyDragBegin, Gesture: 3, DX: 1, DY: 2, X: 4, Y: 3},
 	} {
 		budget := new(ViewBudget)
 		body, e := NewCopyInput(3, [16]byte{1}, c, 1, 2, budget)
@@ -25,7 +25,7 @@ func TestCopyInteractionCommandsKeepTextAndCoordinatesDistinct(t *testing.T) {
 			t.Fatal("copy encoding leaked")
 		}
 	}
-	for _, c := range []CopyCommand{{Action: CopyKey, Text: "execute"}, {Action: CopyText, Text: ""}, {Action: CopyPointerUp, X: 500}, {Action: CopyDragBegin, DX: -1}, {Action: CopyMove, X: 1}, {Action: CopyText, Search: "wrong", Text: "x"}} {
+	for _, c := range []CopyCommand{{Action: CopyKey, Text: "execute"}, {Action: CopyText, Text: ""}, {Action: CopyPointerUp, Gesture: 1, X: 500}, {Action: CopyDragBegin, Gesture: 3, DX: -1}, {Action: CopyMove, X: 1}, {Action: CopyText, Search: "wrong", Text: "x"}} {
 		if b, e := NewCopyInput(3, [16]byte{1}, c, 1, 2, new(ViewBudget)); e == nil {
 			b.Release()
 			t.Fatal("invalid copy input", c.Action)

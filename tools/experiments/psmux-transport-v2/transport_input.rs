@@ -40,6 +40,8 @@ struct Raw<'a> {
     #[serde(default, deserialize_with = "signed")]
     copy_y: Option<i64>,
     #[serde(default, deserialize_with = "integer")]
+    copy_gesture: Option<u64>,
+    #[serde(default, deserialize_with = "integer")]
     copy_lines: Option<u64>,
     #[serde(default, deserialize_with = "boolean")]
     copy_up: Option<bool>,
@@ -179,6 +181,7 @@ fn parse_owned(
             || !r.payload_b64.is_empty()
             || r.cols.is_some()
             || r.rows.is_some()
+            || r.copy_gesture.is_some()
             || r.copy_action.is_some()
             || r.copy_x.is_some()
             || r.copy_y.is_some()
@@ -224,9 +227,35 @@ fn parse_owned(
             r.copy_x,
             r.copy_y,
         )?;
-        Some(crate::transport_copy_schema::Copy { action, epoch, seq })
+        let gesture = if action.pointer() {
+            let g = r
+                .copy_gesture
+                .filter(|g| *g > 0)
+                .ok_or_else(|| error("copy-gesture"))?;
+            let starting = matches!(
+                action,
+                crate::transport_copy_schema::Action::Pointer(0, ..)
+                    | crate::transport_copy_schema::Action::DragBegin(..)
+            );
+            if starting && g != r.request_id || !starting && g >= r.request_id {
+                return Err(error("copy-gesture"));
+            }
+            g
+        } else {
+            if r.copy_gesture.is_some() {
+                return Err(error("copy-gesture"));
+            }
+            0
+        };
+        Some(crate::transport_copy_schema::Copy {
+            action,
+            epoch,
+            seq,
+            gesture,
+        })
     } else {
-        if r.copy_action.is_some()
+        if r.copy_gesture.is_some()
+            || r.copy_action.is_some()
             || r.copy_x.is_some()
             || r.copy_y.is_some()
             || r.copy_dx.is_some()

@@ -45,3 +45,19 @@ cols=1..500、rows=1..200；offset是原parser实际scrollback，copy为原mode�
 copy-state直接调用原复制引擎，无CLI／绑定求值；原进出复制hook及legacy广播沿原Main处理。保留共享pane状态，不宣告每View独立浏览。通用pane wheel仍须由后端按当前前台模式选择TUI／历史；程序鼠标、copy键绑定／prompt及yank／host可靠副作用另验，不能静默退回旧通道执行同一操作。
 
 候选每个状态操作后全checkpoint，会增加高频动作往返；行delta与安全合并仍属C必验内容。原native copy snapshot和搜索临时分配属于原生进程资源，尚不等同额外传输池已完整计费。真实Windows、Main/parser停滞隔离、完整UI及整体资源门禁仍开放。[实际证据](testing/results/2026-12-05-terminal-copy-state.md)单列，不连接或修改用户会话、不推送发布。
+
+## 交互与手势身份（指针尚未启用）
+
+`copy-interaction-v1`（512）另要求copy-state。`text`的payload为非空、至多64KiB UTF8；`key`只允许现有canonical token（如Enter／BTab），不解释CLI。两类仍进入原复制／Search／Goto引擎，结果增加必填`yank_event_id`（0为无yank），非零须与原request的origin_binding可靠事件匹配，才能进入已有host权限链。当前clipboard-off、外部copy-command和任意绑定的保守限制见ADR-0097 §4.25，不能当作完整键盘体验。
+
+`copy-pointer-v1`（1024）额外依赖512；**目前不广播、不选择，Connection／UI仍未接通**。以下schema和未来帧codec不构成执行权限：
+
+| 动作 | 附加字段／边界 |
+| --- | --- |
+| pointer-down | copy_gesture=request_id且非零；copy_x=0..499、copy_y=0..199 |
+| drag-begin | 同上手势；copy_dx=0..499、copy_dy=0..199为真实anchor；copy_x=−500..499、copy_y=−200..199为当前格 |
+| pointer-drag／pointer-up | 非零copy_gesture<request_id，严格引用原手势；同上signed当前格 |
+
+这些动作payload为空，不混入copy_lines／up／forward或键盘文字；非pointer及非copy输入禁止copy_gesture，null／小数／零／未来gesture拒绝。实际尺寸、原View基线及手势当前状态仍须由后端重验；单个语法上合法ID不证明Session／Run／删除代次或原选择权限。
+
+Go先取得4096B未来release帧，再允许真实松开填入一次原gesture和最终signed格；总额度占满时仍不重新分配该frame预算，失败准入不消耗空frame。未收到真实松开、撤销或删除时不得合成pointer-up。native Main／future event及origin预留、共享copy状态被其他操作改变后的撤权、Connection／UI接入仍未完成；见[实际合同记录](testing/results/2026-12-05-terminal-copy-gesture-contract.md)。

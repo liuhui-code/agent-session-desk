@@ -5,6 +5,10 @@ import "unsafe"
 // ReserveMouseRelease owns one future <=4KiB frame before its press is admitted.
 // Encode only after a real matching release; no input or request ID is invented.
 func ReserveMouseRelease(budget *ViewBudget) (*OutgoingInput, error) {
+	return reserveReleaseFrame(budget)
+}
+
+func reserveReleaseFrame(budget *ViewBudget) (*OutgoingInput, error) {
 	const capacity = 4096
 	cost := uint64(capacity) + uint64(unsafe.Sizeof(OutgoingInput{}))
 	if budget == nil || !budget.acquire(cost) {

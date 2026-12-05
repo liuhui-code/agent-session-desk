@@ -28,6 +28,7 @@ pub struct Copy {
     pub action: Action,
     pub epoch: u64,
     pub seq: u64,
+    pub gesture: u64,
 }
 pub fn parse(
     action: &str,

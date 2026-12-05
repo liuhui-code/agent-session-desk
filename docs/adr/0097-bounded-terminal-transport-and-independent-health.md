@@ -547,6 +547,14 @@ control进展不重新竞争普通view预算：固定8KiB scratch及一项metada
 
 [操作预算实录](../testing/results/2026-12-05-terminal-operation-budget.md)保留4项RED、原writer／满额真实release与父路径回归。监督独立、保留progress槽、请求FIFO和生产默认关闭均保持。native临时对象、goroutine栈、物理资源与整组饱和公平性仍按第9节独立验收，不能把账面容量当工作集通过。
 
+### 4.29 复制指针必须引用原手势，未来帧不能临时抢额度
+
+当前1024仍关闭。两端codec补`copy_gesture`：down／drag-begin等于原request_id，drag／up非零且早于本请求；其余动作禁止携带。字段是绑定内关联而非权限，不能代替native共享copy原点／选择变更代次、当前基线、Session／Run和删除代次。signed边缘格沿原有边界，不钳成另一格或伪造物理mouseup。
+
+Go未来release编码器在真实press准入前取得固定4KiB owner；只允许原gesture的真实up填入一次，使用同一个copy suffix构造器，保留普通键盘／状态及程序mouse字节。额度满仍能填入，错误尝试不消耗空owner。详细RED／GREEN与范围见[手势合同实录](../testing/results/2026-12-05-terminal-copy-gesture-contract.md)。
+
+这一切片仍不是pointer交付：原Main／raw input／future reliable yank及origin容量、native共享copy变更撤权和Connection／UI尚未闭合，不能把合法schema或已预付Go帧当完整手势保证。后续须先验证另一client改变copy／滚动／选区、切Run／删除、取消和慢consumer不能将迟到up作用于新页，再启用1024；撤销只退休原owner，不猜用户选择或合成yank。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

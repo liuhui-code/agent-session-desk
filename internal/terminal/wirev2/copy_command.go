@@ -36,6 +36,7 @@ var copyNames = [...]string{"", "enter", "exit", "move", "anchor", "clear", "rec
 // search never appear in formatting; no shell command evaluation is implied.
 type CopyCommand struct {
 	Action      CopyAction
+	Gesture     uint64
 	DX, DY      int16
 	X, Y        int16
 	Text        string
@@ -46,6 +47,9 @@ type CopyCommand struct {
 
 func (c CopyCommand) Format(s fmt.State, _ rune) { fmt.Fprint(s, "<terminal copy command>") }
 func (c CopyCommand) valid() bool {
+	if c.Pointer() != (c.Gesture != 0) {
+		return false
+	}
 	if c.Action == 0 || int(c.Action) >= len(copyNames) {
 		return false
 	}
@@ -94,11 +98,33 @@ func (c CopyCommand) Pointer() bool { return c.Action >= CopyPointerDown && c.Ac
 func (c CopyCommand) Interaction() bool { return c.Action >= CopyText && c.Action <= CopyDragBegin }
 
 func NewCopyInput(id uint64, binding [16]byte, command CopyCommand, epoch, seq uint64, budget *ViewBudget) (*OutgoingInput, error) {
-	if !command.valid() || epoch == 0 || seq == 0 {
+	if !validCopyIdentity(id, command, epoch, seq) {
 		return nil, inputError("copy-command")
 	}
 	var storage [256]byte
-	suffix := append(storage[:0], `,"view_epoch":`...)
+	suffix := copySuffix(storage[:0], command, epoch, seq)
+	payload := command.Search
+	if command.Action == CopyText || command.Action == CopyKey {
+		payload = command.Text
+	}
+	return newInputSuffix(id, binding, "copy", payload, suffix, budget)
+}
+
+func validCopyIdentity(id uint64, c CopyCommand, epoch, seq uint64) bool {
+	if id == 0 || !c.valid() || epoch == 0 || seq == 0 {
+		return false
+	}
+	if !c.Pointer() {
+		return true
+	}
+	if c.Action == CopyPointerDown || c.Action == CopyDragBegin {
+		return c.Gesture == id
+	}
+	return c.Gesture < id
+}
+
+func copySuffix(storage []byte, command CopyCommand, epoch, seq uint64) []byte {
+	suffix := append(storage, `,"view_epoch":`...)
 	suffix = strconv.AppendUint(suffix, epoch, 10)
 	suffix = append(suffix, `,"view_seq":`...)
 	suffix = strconv.AppendUint(suffix, seq, 10)
@@ -122,15 +148,13 @@ func NewCopyInput(id uint64, binding [16]byte, command CopyCommand, epoch, seq u
 		suffix = append(suffix, `,"copy_forward":`...)
 		suffix = strconv.AppendBool(suffix, command.Forward)
 	}
-	if command.Action >= CopyPointerDown {
+	if command.Pointer() {
+		suffix = append(suffix, `,"copy_gesture":`...)
+		suffix = strconv.AppendUint(suffix, command.Gesture, 10)
 		suffix = append(suffix, `,"copy_x":`...)
 		suffix = strconv.AppendInt(suffix, int64(command.X), 10)
 		suffix = append(suffix, `,"copy_y":`...)
 		suffix = strconv.AppendInt(suffix, int64(command.Y), 10)
 	}
-	payload := command.Search
-	if command.Action == CopyText || command.Action == CopyKey {
-		payload = command.Text
-	}
-	return newInputSuffix(id, binding, "copy", payload, suffix, budget)
+	return suffix
 }

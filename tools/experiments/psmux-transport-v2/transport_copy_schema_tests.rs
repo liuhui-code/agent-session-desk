@@ -71,12 +71,24 @@ fn interaction_payload_and_signed_grid_coordinates_are_not_command_strings() {
     for (action, args, text) in [
         ("text", "", "/public 界".as_bytes()),
         ("key", "", b"BTab".as_slice()),
-        ("pointer-down", ",\"copy_x\":0,\"copy_y\":0", b""),
-        ("pointer-drag", ",\"copy_x\":-1,\"copy_y\":199", b""),
-        ("pointer-up", ",\"copy_x\":499,\"copy_y\":-1", b""),
+        (
+            "pointer-down",
+            ",\"copy_x\":0,\"copy_y\":0,\"copy_gesture\":3",
+            b"",
+        ),
+        (
+            "pointer-drag",
+            ",\"copy_x\":-1,\"copy_y\":199,\"copy_gesture\":1",
+            b"",
+        ),
+        (
+            "pointer-up",
+            ",\"copy_x\":499,\"copy_y\":-1,\"copy_gesture\":1",
+            b"",
+        ),
         (
             "drag-begin",
-            ",\"copy_dx\":1,\"copy_dy\":2,\"copy_x\":4,\"copy_y\":3",
+            ",\"copy_dx\":1,\"copy_dy\":2,\"copy_x\":4,\"copy_y\":3,\"copy_gesture\":3",
             b"",
         ),
     ] {
@@ -105,6 +117,52 @@ fn interaction_payload_and_signed_grid_coordinates_are_not_command_strings() {
         assert!(
             parse(&raw(action, args, text), [1; 16], 2, 1).is_err(),
             "{action}"
+        );
+    }
+}
+
+#[test]
+fn pointer_requires_original_request_gesture_and_nonpointer_cannot_borrow_it() {
+    for (action, args) in [
+        ("pointer-down", ",\"copy_x\":0,\"copy_y\":0"),
+        ("pointer-drag", ",\"copy_x\":0,\"copy_y\":0"),
+        ("pointer-up", ",\"copy_x\":0,\"copy_y\":0"),
+        (
+            "drag-begin",
+            ",\"copy_dx\":0,\"copy_dy\":0,\"copy_x\":0,\"copy_y\":0",
+        ),
+    ] {
+        assert!(
+            parse(&raw(action, args, b""), [1; 16], 2, 1).is_err(),
+            "{action} without gesture"
+        );
+    }
+    for (action, args) in [
+        (
+            "pointer-down",
+            ",\"copy_x\":0,\"copy_y\":0,\"copy_gesture\":2",
+        ),
+        (
+            "pointer-drag",
+            ",\"copy_x\":0,\"copy_y\":0,\"copy_gesture\":3",
+        ),
+        (
+            "pointer-up",
+            ",\"copy_x\":0,\"copy_y\":0,\"copy_gesture\":4",
+        ),
+        ("enter", ",\"copy_gesture\":1"),
+        (
+            "pointer-up",
+            ",\"copy_x\":0,\"copy_y\":0,\"copy_gesture\":null",
+        ),
+        (
+            "pointer-up",
+            ",\"copy_x\":0,\"copy_y\":0,\"copy_gesture\":1.5",
+        ),
+    ] {
+        assert!(
+            parse(&raw(action, args, b""), [1; 16], 2, 1).is_err(),
+            "{action} invalid gesture"
         );
     }
 }

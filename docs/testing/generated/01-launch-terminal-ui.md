@@ -1867,6 +1867,7 @@
 29. Go接收预算耗尽时传入2,018,629B合法密集view，只读取24B header即拒绝body；在100%普通预算时处理预付control。对照500×200／32,000runs两份view、不可变存储转交、schema／scope／kind／half-frame／旧message ID、控制借用退休及关闭原reader；微基准和真实PTY分别记录。
 30. 释放首帧但保持原连接，核对Core／decoder／binding／reader常驻报价；再在已收到pong但原Write未返回时关闭，确认Core owner直到原worker及调用者操作退休后归零。对照父版本和实际连接，不用模型表替代I/O证据。
 31. 固定控制／输入／鼠标owner预算，注入满额、早到结果但原Write未退出、排队取消未出队及未开始累计回执替换；核对无身份花费和真实release预留。
+32. 在未启用copy-pointer前先做两端schema对照：无／零／未来／错误起始gesture、非pointer混入、signed最终格、满额未来up帧及重复填入；确认当前1024仍拒绝。
 
 #### 预期与不变量
 
@@ -1898,6 +1899,7 @@
 - 完整声明body在读取／分配前收费，原始数组只转交一次、旧typed view不损坏；普通DecodeView仍复制外部可变输入。control预留不借普通预算、存活owner不提前退费，结束清零并脱敏。已撤权连接的WaitStopped仅有界观察原I/O退出、不取消或重发；Core.Close原阻塞合同与UI Connection.Close不混淆。租约／编解码分配不冒称RSS、TUI反馈或Windows通过。
 - 常驻Core在分配前预付；closed、worker退出与operation消费分别核对，早到control不授权提前归还。未计的operation／outbox／channel及native／OS成本仍列为遗留，不把描述符报价提升为完整资源或Windows通过。
 - 操作descriptor／完成信号和两份有界控制payload在分配前付费；完成、消费、FIFO出队及原Write退出共同退休。固定queue／event信号容量先预付，不扩大owner或输入上限；真实release使用按下时额度，不把逻辑预算当物理堆／RSS验收。
+- 合法gesture关联不代替native scope／共享复制变更代次或Session／Run／删除权限；future up仅填一次真实手势，不重新抢预算、不合成松开。codec通过仍不开放未完成的Main／event／origin与UI路径。
 
 #### 需要的证据
 
