@@ -16,6 +16,8 @@ import (
 // explicit OpenPSMuxV2Input selects the partial native input API. Neither grants
 // Agent readiness or local Run/deletion authority. Default Dial does not use v2.
 type PSMuxV2View struct {
+	coreMemory                                 *wirev2.ViewLease
+	coreWorkers                                int
 	yankOrigins                                [wirev2.MaxPendingEvents]v2YankOrigin
 	gestures                                   [2]*v2MouseGesture
 	connectionAttached                         bool
@@ -68,11 +70,16 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 	if conn == nil {
 		return nil, nil, errors.New("invalid persistent terminal connection")
 	}
-	c := &PSMuxV2View{conn: conn, reader: bufio.NewReader(conn), budget: new(wirev2.ViewBudget), requestID: 1, messageID: 1}
-	refuse := func(e error) (*PSMuxV2View, *wirev2.DecodedView, error) { return nil, nil, c.fail(e) }
 	if !validPSMuxOptions(opts) || len(opts.Key)+6 > 512 {
-		return refuse(errors.New("invalid persistent terminal options"))
+		conn.Close()
+		return nil, nil, errors.New("invalid persistent terminal options")
 	}
+	c, e := newPSMuxV2Core(conn, opts)
+	if e != nil {
+		conn.Close()
+		return nil, nil, e
+	}
+	refuse := func(e error) (*PSMuxV2View, *wirev2.DecodedView, error) { return nil, nil, c.fail(e) }
 	request := wirev2.BindRequest{RequestID: 1, Features: selected, Session: opts.Session, PaneID: uint64(opts.Pane), Cols: uint16(opts.Width), Rows: uint16(opts.Height)}
 	b, e := wirev2.NewBinding(request, offered)
 	if e != nil {

@@ -531,6 +531,14 @@ control进展不重新竞争普通view预算：固定8KiB scratch及一项metada
 
 实际源码／TDD、500×200合法密集编码的五组分配对照、真实Go＋冻结Rust互通、兼容与Windows范围见[接收预算记录](../testing/results/2026-12-05-terminal-receive-budget.md)。没有改变wire／Rust runtime；不把此处存储转交称为行delta，不把编解码探针称为TUI实体反馈、完整公平性或Windows闲置修复。完整Core／outbox metadata、native／overlay／OS及第9节资源门禁继续保留。
 
+### 4.27 Core常驻描述符先付费与退出退休
+
+从`f503b58`的Go接收owner继续补账。真实连接在释放首帧后只记decoder8,424B，少于Core＋decoder描述符下界16,280B；常驻Core表／binding／bufio reader因此还未进入原预算。本切片先对Core结构、binding结构、明确4096B reader及其描述符／有界标识长度，在分配前取得同一8MiB的保守租约；非法options不分配Core，失败关闭本次连接。未提高预算，不宣称覆盖operation／outbox payload／channel／native／OS全部成本。
+
+固定三个现有worker在启动前登记；各自仅在原函数及原defer清理退出后退休，最后一个done在退休后关闭。Core租约只有closed、全部worker已退出、原operation表已清空时才归还；完成但未消费／原Write未返回的操作不能因为pong／Close／WaitStopped先退费。原slot退休也检查剩余Core owner。没有新增worker、定时轮询或每事件任务；Close与输入重放合同保持。
+
+真实net.Pipe原Write暂停、早到pong、关闭、调用者结果及最终预算归零，与父版本作RED／GREEN；详细证据见[Core描述符记录](../testing/results/2026-12-05-terminal-core-descriptor-budget.md)。这是A2的又一局部，不把常驻结构报价当全体堆／RSS或完整公平性通过；其余队列／临时对象与第9节预算继续补齐。
+
 ## 5. 一致视图、行增量与缺口恢复
 
 ### 5.1 先减少无变化工作

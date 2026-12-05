@@ -8,7 +8,7 @@ import (
 )
 
 func (c *PSMuxV2View) receiveLoop() {
-	defer close(c.readDone)
+	defer c.workerStopped(c.readDone)
 	defer c.owned.Close()
 	stream := &v2StreamReader{client: c}
 	for {

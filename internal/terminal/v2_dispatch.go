@@ -65,6 +65,7 @@ type v2Operation struct {
 }
 
 func (c *PSMuxV2View) startDispatcher() {
+	c.coreWorkers = 3
 	c.outgoing = make(chan *v2Operation, len(c.ops))
 	c.done = make(chan struct{})
 	c.wake = make(chan struct{}, 1)
@@ -123,6 +124,7 @@ func (c *PSMuxV2View) releaseLocked(op *v2Operation) {
 			c.releaseInputLocked(op)
 		}
 		c.ops[op.slot] = nil
+		c.releaseCoreMemoryLocked()
 	}
 }
 
@@ -161,6 +163,7 @@ func (c *PSMuxV2View) failStateLocked(e error) error {
 			}
 		}
 	}
+	c.releaseCoreMemoryLocked()
 	return c.firstErr
 }
 func (c *PSMuxV2View) rejectPeer(e error) error {

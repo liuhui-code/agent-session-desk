@@ -1,0 +1,43 @@
+package terminal
+
+import (
+	"bufio"
+	"net"
+	"unsafe"
+
+	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
+)
+
+const v2BufferedReaderBytes = 4096
+
+// Descriptor-only slice; outbox/payload/operation/channel capacity needs
+// additional independent proof, not a claim of the entire resource contract.
+func newPSMuxV2Core(conn net.Conn, opts PSMuxOptions) (*PSMuxV2View, error) {
+	budget := new(wirev2.ViewBudget)
+	cost := uint64(unsafe.Sizeof(PSMuxV2View{})+unsafe.Sizeof(bufio.Reader{})+unsafe.Sizeof(wirev2.Binding{})) + v2BufferedReaderBytes + uint64(len(opts.Key)+len(opts.Session))
+	memory := budget.Reserve(cost)
+	if memory == nil {
+		return nil, wirev2.NewFailure("session", "budget-limit", uint32(cost), 0, nil)
+	}
+	return &PSMuxV2View{conn: conn, reader: bufio.NewReaderSize(conn, v2BufferedReaderBytes), budget: budget, coreMemory: memory, requestID: 1, messageID: 1}, nil
+}
+
+func (c *PSMuxV2View) releaseCoreMemoryLocked() {
+	if !c.closed || c.coreWorkers != 0 || c.coreMemory == nil {
+		return
+	}
+	for _, op := range c.ops {
+		if op != nil {
+			return
+		}
+	}
+	c.coreMemory.Release()
+	c.coreMemory = nil
+}
+func (c *PSMuxV2View) workerStopped(done chan struct{}) {
+	c.mu.Lock()
+	c.coreWorkers--
+	c.releaseCoreMemoryLocked()
+	c.mu.Unlock()
+	close(done)
+}

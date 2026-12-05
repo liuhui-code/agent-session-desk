@@ -1865,6 +1865,7 @@
 27. 512 copy交互候选用原prompt、文本／paste／Enter／BTab、内建和有限自定义binding触发yank，事件先／后copy_result均复核原request；无output、首键先于reader订阅、缺失事件、错误origin、策略关闭和1024未协商分别验证。原native clipboard替身控制及两条作用域旁路负控必须暴露双出口／丢失来源。
 28. 退出或切代时使Next已返回Screen但Update尚未接管，分别在publish前／后撤销、正常take后关闭；检查资源归零、无双释放，正常frame仍到诊断及表单观察。真实Tea用户yank退出与合成slot回归分列。 对已上wire的copy键／enter／resize注入已知refusal，不调用周期Refresh，验证立即新checkpoint／ACK后下一真实输入按新seq单次递送。
 29. Go接收预算耗尽时传入2,018,629B合法密集view，只读取24B header即拒绝body；在100%普通预算时处理预付control。对照500×200／32,000runs两份view、不可变存储转交、schema／scope／kind／half-frame／旧message ID、控制借用退休及关闭原reader；微基准和真实PTY分别记录。
+30. 释放首帧但保持原连接，核对Core／decoder／binding／reader常驻报价；再在已收到pong但原Write未返回时关闭，确认Core owner直到原worker及调用者操作退休后归零。对照父版本和实际连接，不用模型表替代I/O证据。
 
 #### 预期与不变量
 
@@ -1894,6 +1895,7 @@
 - 用户yank只投原binding并匹配原操作结果，缺失来源有独立期限；订阅不是host许可，首键不因异步调度跑到未订阅状态，无consumer只在本地拒绝并保留连接。native同次不走第二个OS／legacy clipboard出口，policy和有限绑定限制如实记录，未协商指针不执行。
 - UI消息队列不充当Screen最终owner；撤销释放未应用画面、迟到publish释放、已take只由既有owner释放；原诊断／被动表单路径仍观察正常frame。不以租约归零宣称整体堆／RSS或Windows已验收。 已知wire拒绝仍消费旧view信用并立即重建；未发送本地拒绝不造capture，不重播原操作。
 - 完整声明body在读取／分配前收费，原始数组只转交一次、旧typed view不损坏；普通DecodeView仍复制外部可变输入。control预留不借普通预算、存活owner不提前退费，结束清零并脱敏。已撤权连接的WaitStopped仅有界观察原I/O退出、不取消或重发；Core.Close原阻塞合同与UI Connection.Close不混淆。租约／编解码分配不冒称RSS、TUI反馈或Windows通过。
+- 常驻Core在分配前预付；closed、worker退出与operation消费分别核对，早到control不授权提前归还。未计的operation／outbox／channel及native／OS成本仍列为遗留，不把描述符报价提升为完整资源或Windows通过。
 
 #### 需要的证据
 

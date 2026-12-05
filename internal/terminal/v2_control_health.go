@@ -72,7 +72,7 @@ func (c *PSMuxV2View) expireProbeLocked(op *v2Operation, now time.Time) error {
 	return nil
 }
 func (c *PSMuxV2View) watchLoop() {
-	defer close(c.watchDone)
+	defer c.workerStopped(c.watchDone)
 	timer := time.NewTimer(time.Hour)
 	defer timer.Stop()
 	for {

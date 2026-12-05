@@ -7,7 +7,7 @@ import (
 )
 
 func (c *PSMuxV2View) sendLoop() {
-	defer close(c.writeDone)
+	defer c.workerStopped(c.writeDone)
 	defer func() {
 		c.mu.Lock()
 		defer c.mu.Unlock()
