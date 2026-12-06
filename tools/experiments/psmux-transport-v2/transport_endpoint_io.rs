@@ -20,7 +20,7 @@ fn error(reason: &'static str) -> Error {
 }
 impl Socket {
     pub fn new(reader: BufReader<TcpStream>) -> Result<Self, Error> {
-        let Some(memory) = global().take(reader.capacity() + std::mem::size_of::<Self>()) else {
+        let Some(memory) = global().take(reader.capacity() + std::mem::size_of::<Self>() + crate::transport_worker_memory::READER_STACK) else {
             let mut writer = BoundedWriter {
                 socket: reader.get_ref(),
                 end: Instant::now() + Duration::from_secs(3),
@@ -269,6 +269,7 @@ impl Output {
             socket: &self.socket,
             end: end.min(Instant::now() + Duration::from_secs(10)),
         };
+        let _observation = crate::transport_io_observation::Write::begin();
         let result = wire_record::write_payload(
             &mut writer,
             kind,

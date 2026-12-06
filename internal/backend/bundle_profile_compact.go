@@ -1,4 +1,4 @@
-//go:build compactruntime
+//go:build compactruntime && !transportv2runtime
 
 package backend
 

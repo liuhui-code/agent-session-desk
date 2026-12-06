@@ -27,3 +27,21 @@ func TestRuntimeContractAndLegacyCompactBundleProfiles(t *testing.T) {
 		}
 	}
 }
+
+func TestFixedCandidateBundleDoesNotBroadenTheDefaultProfile(t *testing.T) {
+	dir := os.Getenv("ASD_V2_FIXED_RUNTIME_DIRECTORY")
+	if dir == "" {
+		t.Skip("opt-in actual fixed candidate PE/DLL files")
+	}
+	if !filepath.IsAbs(dir) {
+		t.Fatal("absolute candidate bundle required")
+	}
+	matches := verifyBundleFile(filepath.Join(dir, "psmux.exe"), selectedPSMuxHash) == nil
+	err := validateTerminalBundle(dir)
+	if matches && err != nil {
+		t.Fatal("explicit candidate profile refused its exact artifact", err)
+	}
+	if !matches && err == nil {
+		t.Fatal("default/historical profile accepted the new candidate")
+	}
+}

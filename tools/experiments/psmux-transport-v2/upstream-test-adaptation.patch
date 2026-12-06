@@ -1,0 +1,222 @@
+--- a/src/util.rs
++++ b/src/util.rs
+@@ -53,6 +53,13 @@
+     fn take_writer(&self) -> Result<Box<dyn io::Write + Send>, anyhow::Error> {
+         Ok(Box::new(io::sink()))
+     }
++    #[cfg(unix)]
++    fn process_group_leader(&self) -> Option<std::os::raw::c_int> { None }
++    #[cfg(unix)]
++    fn as_raw_fd(&self) -> Option<std::os::fd::RawFd> { None }
++    #[cfg(unix)]
++    fn tty_name(&self) -> Option<std::path::PathBuf> { None }
++
+ }
+ 
+ /// The master and the writer for a pane fixture, without a pseudo console.
+@@ -115,6 +122,7 @@
+     fn process_id(&self) -> Option<u32> {
+         None
+     }
++    #[cfg(windows)]
+     fn as_raw_handle(&self) -> Option<std::os::windows::io::RawHandle> {
+         None
+     }
+--- a/tests-rs/test_select_pane_input_off.rs
++++ b/tests-rs/test_select_pane_input_off.rs
+@@ -1,3 +1,4 @@
++use crate::input::{send_key_to_active, send_bytes_to_active, send_paste_to_active};
+ // `select-pane -d` / `select-pane -e`: tmux's per-pane PANE_INPUTOFF.
+ //
+ // psmux parsed both flags into "disable-input" / "enable-input" and the server
+--- a/tests-rs/test_issue361_fastdump_hyperlink.rs
++++ b/tests-rs/test_issue361_fastdump_hyperlink.rs
+@@ -152,7 +152,7 @@
+     app.windows.push(win);
+     app.active_idx = 0;
+     app.last_window_area = ratatui::layout::Rect::new(0, 0, COLS, ROWS);
+-    crate::layout::dump_layout_json_fast(&mut app).expect("fast dump")
++    crate::layout::dump_layout_json_fast(&mut app).expect("fast dump").to_string()
+ }
+ 
+ #[test]
+--- a/tests-rs/test_pr267_backpressure_proof.rs
++++ b/tests-rs/test_pr267_backpressure_proof.rs
+@@ -1,4 +1,14 @@
+ use super::*;
++
++// ASD test API adaptation: publish real Frames and inspect Delivery by borrow.
++// The burst/latest/one-wake assertions below retain their original thresholds.
++fn push_test_frame(value: &str) -> String {
++    let json = serde_json::json!({"layout": {}, "fixture": value}).to_string();
++    let frames = crate::compact_view::Frames::new(&json, "{}", None, false);
++    push_frame(&frames);
++    json
++}
++
+ 
+ /// Serialize backpressure tests: push_frame broadcasts to ALL registered
+ /// slots globally, so concurrent tests cross-contaminate each other.
+@@ -29,14 +39,16 @@
+     // own response-channel timeout to notice a frame. The receiver is held for
+     // the life of the test so the sender stays live.
+     let (poke_tx, poke_rx) = std::sync::mpsc::channel::<WriterWake>();
++    let _mode = crate::compact_view::register(client_id, false);
++    crate::compact_view::first_frame_ready(client_id);
+     let slot = register_frame_channel(client_id, poke_tx);
+ 
+     // Push a burst of stale frames, then the one we care about.
+     assert!(BURST_SIZE > 1, "precondition: burst must exceed slot capacity (1)");
+     for idx in 0..BURST_SIZE {
+-        push_frame(&format!("stale-{idx}"));
++        push_test_frame(&format!("stale-{idx}"));
+     }
+-    push_frame("NEWEST_CRITICAL_FRAME");
++    let expected = push_test_frame("NEWEST_CRITICAL_FRAME");
+ 
+     // Take the slot's content, then verify the slot is now empty.
+     let first = slot.lock().expect("frame slot lock").take();
+@@ -44,8 +56,8 @@
+     shutdown_client_stream(client_id);
+ 
+     assert_eq!(
+-        first.as_deref(),
+-        Some("NEWEST_CRITICAL_FRAME"),
++        first.as_ref().map(|d| d.as_str()),
++        Some(expected.as_str()),
+         "expected only the newest frame in the swap-chain slot",
+     );
+     assert!(
+@@ -76,17 +88,19 @@
+     shutdown_client_stream(client_id);
+ 
+     let (poke_tx, _poke_rx) = std::sync::mpsc::channel::<WriterWake>();
++    let _mode = crate::compact_view::register(client_id, false);
++    crate::compact_view::first_frame_ready(client_id);
+     let slot = register_frame_channel(client_id, poke_tx);
+     assert!(BURST_SIZE > 1, "precondition: burst must exceed slot capacity (1)");
+     for idx in 0..BURST_SIZE {
+-        push_frame(&format!("stale-{idx}"));
++        push_test_frame(&format!("stale-{idx}"));
+     }
+-    push_frame("newest");
++    let expected = push_test_frame("newest");
+ 
+     let first = slot.lock().expect("frame slot lock").take();
+     let second = slot.lock().expect("frame slot lock").take();
+     shutdown_client_stream(client_id);
+ 
+-    assert_eq!(first.as_deref(), Some("newest"));
++    assert_eq!(first.as_ref().map(|d| d.as_str()), Some(expected.as_str()));
+     assert!(second.is_none(), "slot should hold at most one frame");
+ }
+--- a/tests-rs/test_issue759_session_name_frame.rs
++++ b/tests-rs/test_issue759_session_name_frame.rs
+@@ -40,6 +40,7 @@
+     let src = include_str!("../src/server/mod.rs");
+     let calls = src.matches("helpers::append_session_name_json(&app.session_name, &mut combined_buf)").count();
+     assert_eq!(calls, 2, "the dump-state reply and the push frame each append session_name");
+-    let pushes = src.matches("crate::types::push_frame(&combined_buf)").count();
++    let pushes = src.matches("crate::types::push_frame(&frames)").count();
++    assert_eq!(src.matches("crate::compact_view::Frames::new(&combined_buf").count(), 2, "each typed frame must borrow the completed session envelope");
+     assert_eq!(pushes, 2, "a new frame builder must append session_name too; update this test with it");
+ }
+--- a/tests-rs/test_respawn_pane_refusal_survives.rs
++++ b/tests-rs/test_respawn_pane_refusal_survives.rs
+@@ -291,43 +291,43 @@
+ ///     `WindowDump` and `SwapWindow` closures, which return their own
+ ///     `Result` to the arm. These `?` do not leave the arm.
+ ///   * `reap_children` — the child-process sweep, not a client request.
++const CLASSIFIED: &[&str] = &[
++    "TcpListener::bind",
++    ".local_addr()",
++    "capture_active_pane_text",
++    "capture_active_pane_styled",
++    "capture_active_pane_range",
++    "dump_layout_json",
++    "dump_layout_json_fast",
++    "list_windows_json",
++    "list_windows_json_with_tabs",
++    "list_tree_json",
++    "send_text_to_active",
++    "send_key_to_active",
++    "send_bytes_to_active",
++    "send_paste_to_active",
++    ".map_err(",
++    ".ok_or_else(",
++    "resolve_window_spec",
++    "reap_children",
++];
++
+ #[test]
+ fn every_question_mark_in_the_event_loop_is_a_classified_one() {
+-    const CLASSIFIED: &[&str] = &[
+-        "TcpListener::bind",
+-        ".local_addr()",
+-        "capture_active_pane_text",
+-        "capture_active_pane_styled",
+-        "capture_active_pane_range",
+-        "dump_layout_json",
+-        "dump_layout_json_fast",
+-        "list_windows_json",
+-        "list_windows_json_with_tabs",
+-        "list_tree_json",
+-        "send_text_to_active",
+-        "send_key_to_active",
+-        "send_bytes_to_active",
+-        "send_paste_to_active",
+-        ".map_err(",
+-        ".ok_or_else(",
+-        "resolve_window_spec",
+-        "reap_children",
+-    ];
+-    let question_marks: Vec<&str> = run_server_body()
+-        .lines()
+-        .map(|l| l.trim())
+-        // A `?` applied to a call or a value, not `?` inside a string/comment.
+-        .filter(|l| !l.starts_with("//"))
+-        .filter(|l| has_try_operator(l))
+-        .collect();
+-    // Self-check: if the scan ever stops finding the `?`s it is supposed to
+-    // classify, it would pass vacuously and guard nothing.
+-    assert!(
+-        question_marks.len() > 60,
+-        "the sweep found only {} `?` lines in run_server — it is no longer \
+-         reading the event loop and this test has stopped guarding anything",
+-        question_marks.len()
+-    );
++
++    let body = run_server_body();
++    // ASD changed fallible Main sends into typed per-request handlers; their
++    // '?' count fell from 76 to 23. Pin actor/startup anchors and no-Result
++    // handler types, rather than weakening the error classification itself.
++    for anchor in ["pub fn run_server(", "CtrlReq::RespawnPane", "CtrlReq::RespawnWindow",
++                   "CtrlReq::TransportEndpoint", "TcpListener::bind", "reap_children"] {
++        assert!(body.contains(anchor), "actor source anchor missing: {anchor}");
++    }
++    let _: fn(&mut crate::types::AppState, crate::transport_endpoint_rpc::Request) -> bool = crate::transport_endpoint_rpc::handle;
++    let _: fn(&mut crate::types::AppState, Box<crate::transport_input_rpc::Request>) = crate::transport_input_rpc::handle;
++    let question_marks = question_mark_lines(body);
++    assert!(question_marks.iter().any(|line| line.contains("TcpListener::bind")));
++    assert!(question_marks.iter().any(|line| line.contains("reap_children")));
+     let unclassified: Vec<String> = question_marks
+         .into_iter()
+         .filter(|l| !CLASSIFIED.iter().any(|c| l.contains(c)))
+@@ -343,3 +343,17 @@
+         unclassified.join("\n")
+     );
+ }
++
++
++fn question_mark_lines(body: &str) -> Vec<&str> {
++    body.lines().map(str::trim).filter(|l| !l.starts_with("//"))
++        .filter(|l| has_try_operator(l)).collect()
++}
++
++#[test]
++fn actor_question_mark_audit_rejects_a_new_unclassified_call() {
++    let mutated = format!("{}\nnew_unclassified_native_io()?;", run_server_body());
++    let unknown: Vec<_> = question_mark_lines(&mutated).into_iter()
++        .filter(|l| !CLASSIFIED.iter().any(|name| l.contains(name))).collect();
++    assert_eq!(unknown, vec!["new_unclassified_native_io()?;"]);
++}

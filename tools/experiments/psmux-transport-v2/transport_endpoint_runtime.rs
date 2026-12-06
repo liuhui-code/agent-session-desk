@@ -420,11 +420,13 @@ pub fn run(
         watch.attach(&shared);
     }
     let mut output = socket.output()?;
+    let _worker_memory = crate::transport_worker_memory::reserve(
+        &crate::transport_memory::global()).ok_or_else(|| error("resource-limit"))?;
     std::thread::scope(|scope| {
         let watch_shared = shared.clone();
         let watcher = std::thread::Builder::new()
             .name("asd-v2-watch".into())
-            .stack_size(256 * 1024)
+            .stack_size(crate::transport_worker_memory::WATCH_STACK)
             .spawn_scoped(scope, move || {
                 crate::transport_endpoint_watch::run(&watch_shared, client, tx)
             })
@@ -432,7 +434,7 @@ pub fn run(
         let writer_shared = shared.clone();
         let writer = std::thread::Builder::new()
             .name("asd-v2-write".into())
-            .stack_size(512 * 1024)
+            .stack_size(crate::transport_worker_memory::WRITER_STACK)
             .spawn_scoped(scope, move || {
                 let shared = writer_shared;
                 let result = write_loop(&mut output, &shared, first, client);

@@ -1,0 +1,33 @@
+// ASD original MIT. Private structural thread-lifetime peer, no terminal logs.
+package main
+
+import (
+    "context"
+    "encoding/json"
+    "net"
+    "os"
+    "time"
+    "github.com/liuhui-code/agent-session-desk/internal/terminal"
+    "github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
+)
+func main() {
+    var r struct {Address string; Options terminal.PSMuxOptions}
+    input:=json.NewDecoder(os.Stdin)
+    if input.Decode(&r)!=nil {os.Exit(2)}
+    ctx,cancel:=context.WithTimeout(context.Background(),25*time.Second);defer cancel()
+    dial:=func(ctx context.Context)(net.Conn,error){return (&net.Dialer{}).DialContext(ctx,"tcp",r.Address)}
+    offer,err:=terminal.ProbePSMuxTransport(ctx,dial,r.Options)
+    if err!=nil || offer.Protocol!=terminal.PSMuxV2 || offer.Features!=wirev2.Features(16383) {os.Exit(3)}
+    socket,err:=dial(ctx);if err!=nil {os.Exit(4)}
+    core,view,err:=terminal.OpenPSMuxV2LineDelta(ctx,socket,r.Options,offer.Features)
+    if err!=nil {os.Exit(5)}
+    defer core.Close()
+    head,budget:=view.Header(),view.ProjectionBudget()
+    if core.Acknowledge(ctx,head.Epoch,head.Seq)!=nil {os.Exit(6)}
+    view.Release()
+    json.NewEncoder(os.Stdout).Encode(map[string]any{"ready":true,"features":offer.Features})
+    var end struct{}
+    if input.Decode(&end)!=nil {os.Exit(7)}
+    if core.Close()!=nil || budget.Used()!=0 {os.Exit(8)}
+    json.NewEncoder(os.Stdout).Encode(map[string]any{"closed":true,"go_quote":budget.Used()})
+}

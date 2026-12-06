@@ -1,0 +1,36 @@
+// ASD original MIT. Compiled ONLY inside a fixed historical Git archive.
+// Input auth is read from a private pipe; stdout contains structural results.
+package main
+
+import (
+    "context"
+    "encoding/json"
+    "net"
+    "os"
+    "strings"
+    "time"
+    "github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+func main() {
+    var request struct { Address string; Options terminal.PSMuxOptions }
+    if json.NewDecoder(os.Stdin).Decode(&request)!=nil {os.Exit(2)}
+    ctx,stop:=context.WithTimeout(context.Background(),5*time.Second);defer stop()
+    socket,err:=(&net.Dialer{}).DialContext(ctx,"tcp",request.Address)
+    if err!=nil {os.Exit(3)}
+    client,err:=terminal.OpenPSMux(ctx,socket,request.Options)
+    if err!=nil {os.Exit(3)}
+    defer client.Close()
+    frame,err:=client.Next(ctx)
+    if err!=nil || len(frame.Rows)==0 {os.Exit(4)}
+    if client.SendText(ctx,"printf '\\033[HHISTORICAL_GO_ONCE'\r")!=nil {os.Exit(5)}
+    found := false
+    for !found {
+        next, e := client.Next(ctx); if e!=nil {os.Exit(6)}
+        for _, row := range next.Rows {
+            var text strings.Builder
+            for _, run := range row.Runs {text.WriteString(run.Text)}
+            if strings.HasPrefix(text.String(), "HISTORICAL_GO_ONCE") {found=true}
+        }
+    }
+    json.NewEncoder(os.Stdout).Encode(map[string]any{"schema":1,"rows":len(frame.Rows),"written":true})
+}

@@ -1670,7 +1670,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,75 @@
+@@ -3,7 +3,78 @@
  #![allow(dead_code)]
  
  mod types;
@@ -1710,6 +1710,9 @@
 +mod view_work;
 +mod view_slot;
 +mod reply_flow;
++mod transport_io_observation;
++mod transport_worker_memory;
++mod reply_cell;
 +mod reply_payload;
 +mod transport_memory;
 +mod capture_text;
@@ -2822,7 +2825,7 @@
  // Clone stream for writing, original goes into BufReader for reading
  let mut write_stream = match stream.try_clone() {
      Ok(s) => ReplyStream::new(s),
-@@ -1236,7 +1251,11 @@
+@@ -1236,7 +1251,13 @@
  
  // Check for PERSISTENT flag and optional TARGET line
  let mut persistent = false;
@@ -2830,7 +2833,9 @@
  let mut resp_tx_opt: Option<mpsc::Sender<crate::types::WriterWake>> = None;
 +let mut view_slot_opt: Option<crate::types::FrameSlot> = None;
 +let reply_gate = crate::reply_flow::Gate::new(crate::reply_flow::MAX_PENDING);
-+let reply_pool = crate::reply_payload::Allowance::new();
++let Some(reply_pool) = crate::reply_payload::Allowance::new() else {
++    let _ = crate::reply_line::line(&mut write_stream, "ERROR: terminal resource limit"); return;
++};
  let mut global_target_win: Option<usize> = None;
  let mut global_target_win_is_id = false;
  let mut global_target_win_name: Option<String> = None;
@@ -3093,7 +3098,7 @@
  {
  let tx = &targeted_tx;
  match cmd {
-@@ -2468,17 +2556,49 @@
+@@ -2468,17 +2556,53 @@
          if !persistent && pending_chain.is_empty() { break; }
      }
      "dump-state" | "dump" => {
@@ -3116,7 +3121,11 @@
 +                }
 +            }
 +        } else { None };
-+        let (rtx, rrx) = crate::reply_payload::channel(reply_pool.clone(), resp_tx_opt.clone());
++        let Some((rtx, rrx)) = crate::reply_payload::channel(reply_pool.clone(), resp_tx_opt.clone()) else {
++            if let Some(ref slot) = view_slot_opt { if let Ok(mut slot) = slot.lock() { slot.offer(crate::transport_memory::resource_error()); } }
++            if let Some(ref wake) = resp_tx_opt { let _ = wake.send(crate::types::WriterWake::Frame); }
++            return;
++        };
          let _ = tx.send(CtrlReq::DumpState(rtx, persistent, client_id));
          if let Some(ref rtx_bg) = resp_tx_opt {
              // Persistent mode: hand off to writer thread (non-blocking).
@@ -3148,7 +3157,7 @@
              }
              if !persistent && pending_chain.is_empty() { break; }
          }
-@@ -6701,10 +6821,18 @@
+@@ -6701,10 +6821,20 @@
              true
          }
          "dump-state" | "dump" => {
@@ -3157,7 +3166,9 @@
 +                let _ = resp_tx.send("\u{0001}ERR\u{0001}terminal resource limit".to_string());
 +                return true;
 +            };
-+            let (rtx, rrx) = crate::reply_payload::channel(crate::reply_payload::Allowance::new(), None);
++            let Some((rtx, rrx)) = crate::reply_payload::Allowance::new().and_then(|a| crate::reply_payload::channel(a, None)) else {
++                let _ = resp_tx.send("\u{0001}ERR\u{0001}terminal resource limit".to_string()); return true;
++            };
              let _ = tx.send(CtrlReq::DumpState(rtx, false, client_id));
              if let Ok(text) = rrx.recv_timeout(Duration::from_secs(5)) {
 -                let _ = resp_tx.send(text);
@@ -4429,3 +4440,11 @@
          }
      }
  }
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -2222,3 +2222,4 @@
+-                thread::spawn(move || {
++                let _ = thread::Builder::new()
++                    .stack_size(crate::transport_worker_memory::READER_STACK).spawn(move || {
+                     connection::handle_connection(stream, tx, &session_key_clone, aliases);
+                 }); // end per-connection thread

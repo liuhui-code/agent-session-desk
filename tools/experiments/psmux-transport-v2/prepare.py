@@ -10,6 +10,9 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "transport_io_observation.rs": "src/transport_io_observation.rs",
+    "transport_worker_memory.rs": "src/transport_worker_memory.rs",
+    "reply_cell.rs": "src/reply_cell.rs",
  "transport_resync_control_tests.rs": "src/transport_resync_control_tests.rs",
     "transport_line.rs": "src/transport_line.rs",
     "transport_copy_policy.rs": "src/transport_copy_policy.rs",

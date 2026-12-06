@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；已有A1／A2局部和B多项隔离候选，含身份、输入／mouse／wheel、可靠host、copy手势、接管ACK与自动checkpoint同步；交互策略收尾、完整资源／公平性、行delta／resync、生产注册及Windows验收仍未完成
+- 状态：已接受的完整目标设计；显式候选已接输入／mouse／wheel、可靠 host、身份／删除代次、自动 checkpoint、行 delta 和有界 resync；资源及固定 runtime 有本地局部证据，完整计费／公平性、正式整包与 Windows 验收仍未签收，默认 v2 不启用
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -762,6 +762,18 @@ A2兼容实现细化：共享画面／行cache／去重签名与回复使用共�
 [后续回归](../testing/results/2026-12-05-terminal-native-saturation.md)使用固定真实psmux及Go dispatcher，在同一认证连接保留59个已完成ping、30个已完成input与1个完整checkpoint的调用方结果，不提前消费。60个普通control与30个普通input同时占用时，实际应用完整view后ACK、程序OSC52接管／显式拒绝消费、真实10s空闲后的自动health及同pane第二client仍前进；再消费原结果并检验原shell及最后owner释放。测试保留结果的接口只存在`*_test.go`，不添加生产入口。
 
 该回归使用正常120×32和公开合成内容，5个独立夹具race通过；故意移除各保留槽的overlay负控分别失败。它证明这个实际组合，不是所有owner同时执行／全部慢writer、慢host、持续输出、500×200或1000输入×5性能／30分钟资源验收。更不替代Windows实体与第9节全部门禁；生产能力继续关闭。
+
+### 6.3 描述符、线程栈与固定验收 runtime（2026-12-07）
+
+从 `faf98bb2` 补齐一段实际账目：[资源与固定 runtime 记录](../testing/results/2026-12-07-terminal-resource-runtime-acceptance.md)。原 `reply_payload::Sender.sent` 已把每个 request 的回复限制为一条；不能把标准库 channel 的“无界类型”直接说成存在无限正文积压。本次改用可核对布局的单回复 `Mutex<Option<Reply>>`／Condvar，保留 Empty、Timeout、Disconnected、取消和单次交付语义，不新增 executor。
+
+- Allowance 的池／失败标记／终态槽／共享租约在分配前收费；单回复槽也先收费，拒绝时不投递 Main 请求。已交付 Reply 的 Charge 保留同一描述符租约，避免连接退出后 local pool 仍活着却先归还账目。多个 Arc owner 不重复收费，最后 owner 退出才归还。
+- 显式 reader 栈为 2MiB，v2 watch／writer 栈为 256／512KiB。v2 Socket 计 reader 请求容量，两个 scoped worker 启动前一起预留，保留到 scope 的原 join 完成；不把“撤权”当“OS 调用已退出”。这是用户态请求容量／owner 账，不是 OS 实际提交、kernel socket buffer 或总 RSS 的原子上限。认证前连接、旧 CONTROL 及旧 overlay／结构 cache 的完整边界仍须单列，不能用这个局部补账签收整个 32MiB／OS 预算。
+- 固定结构计数 `v2-write-active/completed/max-us` 不含正文、地址或凭据。真正停读的 TCP client 与“Write 完成后 sleep”分开验证；只失败／关闭该 client，原 pane 与另一 binding 继续服务。它不证明所有原生调用或 Main 工作可抢占。
+- `prepare_candidate_runtime.py` 只在通过原 AUTH 后注册完整候选能力 16383，改动两处入口，不装 spy、延迟或 bypass，不改 dependency lock。原 `prepare.py` 和 Go 默认 selector 仍不启用 v2；与故障夹具分别建 target、冻结摘要。
+- `transportv2runtime` 是显式验收构建的固定 runtime／updater 身份，psmux.exe SHA256 为 `bf105f049f28cce146ff755e3289ab3eec01ef89956c99fc47e94071679f162b`。ConPTY／OpenConsole 维持既有摘要。普通／compact 构建不因此接受新 runtime；tag 本身也不打开默认 v2。协议兼容与安装兼容分开：旧客户端可走原协议，program-only U/R 仍不能跨 runtime 摘要，完整包必须沿原 Windows 原生合同和门禁。
+
+同条件实测、原失败、恢复的固定上游测试输入、完整 Go 检查及 Windows 范围均见记录。新增五 Session／五 backend 的受控原 native Write 停顿，普通和 race 各五轮，其他四个原目标各 1000 输入仍前进；正常无延迟 runtime 必须使探针因未建立停顿而失败。最终无 spy runtime 30 分钟长测完成；恢复后的完整 Main Rust 套件仍有 91 个与原发布源码共有失败和一项旧新均不稳定的原计时失败，不能标绿。慢宿主下 Bubble Tea renderer 锁、同步 Main resize／编码和任意 off-focus pane 的边界仍是实现／验收事项；不把同 pane 快慢 client、五个独立 Session server 或交叉构建合并成“全公平性已通过”。
 
 ## 7. 期限、健康和FREE／LINK分层
 

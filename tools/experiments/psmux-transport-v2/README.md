@@ -324,3 +324,18 @@ checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部regi
 原生mouse前置见[ADR-0097 §4.19](../../../docs/adr/0097-bounded-terminal-transport-and-independent-health.md#419-原生鼠标调用先取得同序完成证据)：原writer有限作业／双路预付／实际计数，不公布mouse feature。`check_native_delivery.py`运行原队列及受控native callback；`check_console_mouse.py`提取原helper并替换外部API，`--legacy-bool-completion`仅临时负控，必须失败，不改变原产品源。真实Windows模式／记录、手势release、wire和UI未由这些探针证明。
 
 原生release预付候选见[ADR-0097 §4.20](../../../docs/adr/0097-bounded-terminal-transport-and-independent-health.md#420-释放预留必须覆盖后续准入层)与[合同](../../../docs/TERMINAL_TRANSPORT_GESTURES.md)。`check_native_delivery.py`覆盖原native队列64项、tracker32项及普通Main4项饱和时的预付查询／激活、scope／关闭／stale与rollback；它不是实际wire Main调度或Windows证明。原生owner及future 4KiB帧／4KiB metadata尚未被Go outbox／receiver／dispatcher消费，mouse feature与默认入口继续关闭。
+
+
+## 固定验收 runtime 与资源闭合切片（2026-12-07）
+
+见 [ADR-0097 §6.3](../../../docs/adr/0097-bounded-terminal-transport-and-independent-health.md#63-描述符线程栈与固定验收-runtime2026-12-07) 及[实际记录](../../../docs/testing/results/2026-12-07-terminal-resource-runtime-acceptance.md)。`prepare_candidate_runtime.py` 只接受有 manifest 的固定源，生成两处入口改动、无 spy／fault 的完整候选；不要把 `prepare_endpoint_fixture.py --clipboard-spy` 的二进制当交付 runtime。每类 source/target/二进制分别冻结。
+
+`transportv2runtime` 只选择验收用固定 runtime 与 updater 摘要，不启用默认 v2；普通发行 profile 不变。`tools/ci/windows-transport-v2.ps1 -RuntimeDirectory ABSOLUTE_DIR ...` 用同份三文件 bundle 与该 tag 实际运行原生身份／完整能力／原 shell 闲置入口；省略参数仍是独立 system-ConPTY 路径。Windows 未执行时只记录 cross-build，不生成或伪造 native update contract。
+
+真实 TCP 背压／零 view 基线／本地表单可分别用 `ASD_V2_SLOW_SOCKET_ROUNDS=5`、`ASD_V2_STARTUP_ROUNDS=5`、`ASD_V2_HOST_BUDGET_ROUNDS=5` 启动对应 `TestNativeKernelBackpressureKeepsSiblingClientResponsive`、`TestNativeWholeViewStartupResourceProbe`、`TestTransportHostBudgetProbe`。`probe_native_threads.py` 只观察它新建的五个 Session，按固定源码编译 `thread_peer.go.txt` 后传入绝对 peer／backend 和摘要；它用 Darwin `ps -M -c` 与 `lsof -Fft`，不是跨平台 OS 计量。
+
+固定源码 ZIP 不含完整 tests-rs。`prepare_upstream_tests.py` 可从官方固定 commit `20aa1d7254ee93f64dafa059ef89341d9767470a` 的摘要固定归档恢复测试输入到新副本；核对 108 份原始文件关系、224 份现有文件不变及十份已存在同字节测试，不覆盖生产代码／锁文件或修改过的测试。恢复输入不等于测试已通过；执行记录必须保留真实失败及后续结果。
+
+`--adapt-for-asd` 另显式应用 `upstream-test-adaptation.patch`，manifest 记录六文件前后摘要；只改测试和原 cfg(test) stub 必需的 Unix 接口，Main `?` 分类回归保留且新增未分类 IO 的负控，500ms 性能门槛不变。准备器补归档不会保留的两个 Windows inline module 空目录；不添加假的测试或 AppState 布局。恢复的 Main 套件仍有原失败及计时失败，不能用 Windows 目标编译替代通过。
+
+跨 Session 原 native Write 停顿探针：从同份固定源另建 `prepare_endpoint_fixture.py --capabilities --native-write-delay-ms 1500`，设置该二进制为 `ASD_V2_CROSS_NATIVE_BACKEND`、`ASD_V2_CROSS_NATIVE_ROUNDS=5`，运行 `TestNativeSlowCallKeepsOtherSessionInputsResponsive` 普通和 race。每轮五个新 Session，一个原 write 暂停、另外四个各 1000 次输入；核对原调用仍未完成及最后原 shell。正常 runtime 没有暂停标记必须失败，不把未建立压力记为公平性通过。没有产品延迟环境开关，原生 Windows API 及 split pane 不由此证明。

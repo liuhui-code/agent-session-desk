@@ -76,7 +76,7 @@ fn run(
         client: client.clone(),
         tx: tx.clone(),
     });
-    let allowance = Allowance::new();
+    let allowance = Allowance::new().ok_or_else(|| error("resource-limit"))?;
     let (view, info) = capture(&client, true, 1, 1, None, &allowance, tx)?;
     let bound = transport_bind::encode_bound(Bound {
         request: client.bound_request(request_id, features, info.meta),

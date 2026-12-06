@@ -17,6 +17,7 @@ pub(crate) struct Charge {
     _global: Reservation,
     _local: Reservation,
     _transport: Reservation,
+    _descriptor: Arc<Reservation>,
 }
 
 #[derive(Clone)]
@@ -25,24 +26,40 @@ pub struct Allowance {
     global: Arc<Bytes>,
     failed: Arc<AtomicBool>,
     terminal: Arc<OnceLock<Weak<Mutex<crate::view_slot::Slot>>>>,
+    transport: Arc<Bytes>,
+    _memory: Arc<Reservation>,
 }
 impl Allowance {
-    pub fn new() -> Self {
-        Self {
+    pub fn new() -> Option<Self> {
+        Self::in_transport(crate::transport_memory::global())
+    }
+    fn in_transport(transport: Arc<Bytes>) -> Option<Self> {
+        // Four owned Arc allocations: local pool, failure flag, terminal slot,
+        // and this shared lease. The static global pool is reserved once.
+        let bytes = std::mem::size_of::<Bytes>()
+            + std::mem::size_of::<AtomicBool>()
+            + std::mem::size_of::<OnceLock<Weak<Mutex<crate::view_slot::Slot>>>>()
+            + std::mem::size_of::<Reservation>()
+            + 8 * std::mem::size_of::<usize>();
+        let memory = transport.take(bytes)?;
+        Some(Self {
             local: Bytes::new(MAX_CLIENT_BYTES),
             global: Arc::clone(&GLOBAL),
             failed: Arc::new(AtomicBool::new(false)),
             terminal: Arc::new(OnceLock::new()),
-        }
+            transport,
+            _memory: Arc::new(memory),
+        })
     }
     fn take(&self, size: usize, transport: usize) -> Option<Charge> {
         let global = self.global.take(size)?;
         let local = self.local.take(size)?;
-        let transport = crate::transport_memory::global().take(transport)?;
+        let transport = self.transport.take(transport)?;
         Some(Charge {
             _global: global,
             _local: local,
             _transport: transport,
+            _descriptor: self._memory.clone(),
         })
     }
     pub fn failed(&self) -> bool {
@@ -83,12 +100,10 @@ impl Allowance {
     }
     #[cfg(test)]
     fn with_limits(local: usize, global: usize) -> Self {
-        Self {
-            local: Bytes::new(local),
-            global: Bytes::new(global),
-            failed: Arc::new(AtomicBool::new(false)),
-            terminal: Arc::new(OnceLock::new()),
-        }
+        let mut owner = Self::new().unwrap();
+        owner.local = Bytes::new(local);
+        owner.global = Bytes::new(global);
+        owner
     }
 }
 
@@ -127,33 +142,32 @@ impl fmt::Display for Reply {
 }
 
 pub struct Sender {
-    sender: mpsc::Sender<Reply>,
-    alive: Arc<AtomicBool>,
+    cell: Arc<crate::reply_cell::Cell<Reply>>,
     sent: AtomicBool,
     allowance: Allowance,
     wake: Option<mpsc::Sender<Wake>>,
 }
 pub struct Receiver {
-    receiver: mpsc::Receiver<Reply>,
-    alive: Arc<AtomicBool>,
+    cell: Arc<crate::reply_cell::Cell<Reply>>,
 }
-pub fn channel(allowance: Allowance, wake: Option<mpsc::Sender<Wake>>) -> (Sender, Receiver) {
-    let (sender, receiver) = mpsc::channel();
-    let alive = Arc::new(AtomicBool::new(true));
-    (
+pub fn channel(
+    allowance: Allowance,
+    wake: Option<mpsc::Sender<Wake>>,
+) -> Option<(Sender, Receiver)> {
+    let cell = crate::reply_cell::Cell::new(&allowance.transport)?;
+    Some((
         Sender {
-            sender,
-            alive: Arc::clone(&alive),
+            cell: cell.clone(),
             sent: AtomicBool::new(false),
             allowance,
             wake,
         },
-        Receiver { receiver, alive },
-    )
+        Receiver { cell },
+    ))
 }
 impl Sender {
     pub fn closed(&self) -> bool {
-        !self.alive.load(Ordering::Acquire) || self.allowance.view_failed()
+        self.cell.closed() || self.allowance.view_failed()
     }
     // Ok(true) means a retained payload was transferred, never native input acceptance.
     // Ok(false) is the reserved static resource error; no truncated payload is sent.
@@ -200,7 +214,7 @@ impl Sender {
             self.allowance.failed.store(true, Ordering::Release);
         }
         let accepted = !reply.failure;
-        self.sender.send(reply).map_err(|_| ())?;
+        self.cell.send(reply).map_err(|_| ())?;
         if let Some(wake) = &self.wake {
             let _ = wake.send(Wake::Frame);
         }
@@ -209,18 +223,18 @@ impl Sender {
 }
 impl Receiver {
     pub fn recv(&self) -> Result<Reply, mpsc::RecvError> {
-        self.receiver.recv()
+        self.cell.recv()
     }
     pub fn recv_timeout(&self, timeout: Duration) -> Result<Reply, mpsc::RecvTimeoutError> {
-        self.receiver.recv_timeout(timeout)
+        self.cell.recv_timeout(timeout)
     }
     pub fn try_recv(&self) -> Result<Reply, mpsc::TryRecvError> {
-        self.receiver.try_recv()
+        self.cell.try_recv()
     }
 }
 impl Drop for Receiver {
     fn drop(&mut self) {
-        self.alive.store(false, Ordering::Release);
+        self.cell.close_receiver();
     }
 }
 pub fn stats() -> String {
@@ -236,3 +250,9 @@ pub fn stats() -> String {
 #[cfg(test)]
 #[path = "reply_payload_tests.rs"]
 mod tests;
+
+impl Drop for Sender {
+    fn drop(&mut self) {
+        self.cell.close_sender();
+    }
+}

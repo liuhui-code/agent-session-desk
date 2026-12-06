@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 import subprocess
 
-MODULES = ("reply_flow", "reply_payload", "view_work", "compact_view",
-           "transport_memory", "capture_text", "snapshot", "snapshot_memory", "frame_json", "frame_text",
+MODULES = ("reply_flow", "reply_cell", "reply_payload", "view_work", "compact_view",
+           "transport_io_observation", "transport_memory", "capture_text", "snapshot", "snapshot_memory", "frame_json", "frame_text",
            "view_slot", "reply_line", "wire_record", "transport_view", "delivery_ledger",
            "transport_identity", "transport_scope", "native_payload", "input_observation", "input_origin")
 
@@ -28,7 +28,7 @@ fn boundary(frame_slot: &Arc<Mutex<Slot>>, mut ws_bg: &mut Vec<u8>,
 #[test]
 fn closed_reader_still_delivers_a_known_reply_refusal() {
     let slot=Arc::new(Mutex::new(Slot::new()));
-    let allowance=Allowance::new(); assert!(allowance.bind_view(&slot));
+    let allowance=Allowance::new().unwrap(); assert!(allowance.bind_view(&slot));
     let (tx,_rx)=mpsc::channel();
     let origin=Origin::new(&slot,tx,allowance.clone()).unwrap();
     let gate=Gate::new(0); assert!(gate.enter().is_none());
@@ -39,7 +39,7 @@ fn closed_reader_still_delivers_a_known_reply_refusal() {
 #[test]
 fn closed_reader_preserves_the_earlier_view_reason() {
     let slot=Arc::new(Mutex::new(Slot::new()));
-    let allowance=Allowance::new(); assert!(allowance.bind_view(&slot));
+    let allowance=Allowance::new().unwrap(); assert!(allowance.bind_view(&slot));
     let (tx,_rx)=mpsc::channel();
     let origin=Origin::new(&slot,tx,allowance.clone()).unwrap();
     slot.lock().unwrap().offer(crate::view_slot::refusal("ASD-VIEW-ERROR frame-limit"));
@@ -50,7 +50,7 @@ fn closed_reader_preserves_the_earlier_view_reason() {
 #[test]
 fn normal_reader_close_does_not_invent_a_refusal() {
     let slot=Arc::new(Mutex::new(Slot::new()));
-    let allowance=Allowance::new(); assert!(allowance.bind_view(&slot));
+    let allowance=Allowance::new().unwrap(); assert!(allowance.bind_view(&slot));
     let (tx,_rx)=mpsc::channel();
     let origin=Origin::new(&slot,tx,allowance.clone()).unwrap(); origin.close();
     let mut wire=Vec::new(); boundary(&slot,&mut wire,&origin,&Gate::new(1),&allowance);

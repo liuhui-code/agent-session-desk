@@ -8,8 +8,8 @@ import re
 import subprocess
 
 MODULES = ("transport_input_outcome", "transport_mouse_encoding", "transport_copy_schema", "transport_input", "transport_ingress", "transport_bind", "transport_capability",
-           "wire_record", "wire_message", "wire_json", "transport_memory", "reply_flow",
-           "native_payload", "delivery_ledger", "reply_payload", "view_slot", "reply_line")
+           "wire_record", "wire_message", "wire_json", "transport_io_observation", "transport_memory", "reply_flow",
+           "native_payload", "delivery_ledger", "reply_cell", "reply_payload", "view_slot", "reply_line")
 
 
 def registry(path):

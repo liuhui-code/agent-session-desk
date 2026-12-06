@@ -5,7 +5,7 @@ use super::*;
 fn replies_and_shared_views_cannot_each_claim_a_separate_full_transport_pool() {
     let mut held = Vec::new();
     for _ in 0..reply_flow::MAX_VIEWS {
-        let (sender, receiver) = reply_payload::channel(reply_payload::Allowance::new(), None);
+        let (sender, receiver) = reply_payload::channel(reply_payload::Allowance::new().unwrap(), None).unwrap();
         assert!(sender
             .send("x".repeat(reply_payload::MAX_CLIENT_BYTES - 4096))
             .unwrap());
@@ -39,7 +39,7 @@ fn shared_reply_does_not_duplicate_a_screen_and_keeps_its_lease_through_delivery
     let screen_bytes = transport_memory::global()
         .used
         .load(std::sync::atomic::Ordering::Acquire);
-    let (sender, receiver) = reply_payload::channel(reply_payload::Allowance::new(), None);
+    let (sender, receiver) = reply_payload::channel(reply_payload::Allowance::new().unwrap(), None).unwrap();
     assert!(sender.send_shared(screen.clone()).unwrap());
     let queued = transport_memory::global()
         .used
@@ -59,6 +59,8 @@ fn shared_reply_does_not_duplicate_a_screen_and_keeps_its_lease_through_delivery
         queued
     );
     drop(reply);
+    // Empty descriptors remain live until their actual owners exit.
+    drop((sender, receiver));
     assert_eq!(
         transport_memory::global()
             .used

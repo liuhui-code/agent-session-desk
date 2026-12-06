@@ -49,14 +49,17 @@ func prepareTerminalBundle(opts Options, kind string) (string, error) {
 func validateTerminalBundle(dir string) error {
 	for name, expected := range terminalBundleHashes {
 		if err := verifyBundleFile(filepath.Join(dir, name), expected); err != nil {
+			compatible := false
 			if name == "psmux.exe" {
-				other := compactPSMuxHash
-				if expected == compactPSMuxHash {
-					other = legacyPSMuxHash
+				for _, other := range []string{legacyPSMuxHash, compactPSMuxHash} {
+					if other != expected && verifyBundleFile(filepath.Join(dir, name), other) == nil {
+						compatible = true
+						break
+					}
 				}
-				if verifyBundleFile(filepath.Join(dir, name), other) == nil {
-					continue
-				}
+			}
+			if compatible {
+				continue
 			}
 			return fmt.Errorf("terminal bundle %s: %w", name, err)
 		}

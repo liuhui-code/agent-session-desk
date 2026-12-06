@@ -91,7 +91,9 @@ pub fn serve(
         None
     };
     let observed = scope.as_ref().map(|(_, cell)| cell.clone());
-    let (response, receiver) = crate::reply_payload::channel(allowance, None);
+    let Some((response, receiver)) = crate::reply_payload::channel(allowance, None) else {
+        record_error(out, "ASD-PROBE-ERROR resource-limit"); return true;
+    };
     if tx
         .send(CtrlReq::TransportCapture(Request {
             pane: pane.unwrap(),

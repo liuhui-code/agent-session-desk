@@ -12,7 +12,7 @@ import shutil
 import subprocess
 
 MODULES = (
-    'transport_memory', 'capture_text', 'wire_record', 'frame_text', 'snapshot',
+    'transport_worker_memory', 'transport_io_observation', 'transport_memory', 'capture_text', 'wire_record', 'frame_text', 'snapshot',
     'snapshot_memory', 'transport_view', 'wire_message', 'wire_json',
     'transport_capability', 'transport_bind', 'transport_endpoint_control',
 )

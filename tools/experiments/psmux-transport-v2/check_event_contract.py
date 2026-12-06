@@ -20,7 +20,7 @@ def main():
     if out.exists() or out.is_symlink():
         parser.error("fresh isolated destination required")
     out.mkdir(parents=True)
-    names = ["transport_memory", "capture_text", "wire_record", "transport_identity",
+    names = ["transport_io_observation", "transport_memory", "capture_text", "wire_record", "transport_identity",
              "transport_scope", "event_payload", "event_slots"]
     hashes = {name: sha(source / (name + ".rs")) for name in names}
     code = "#![allow(dead_code)]\n"

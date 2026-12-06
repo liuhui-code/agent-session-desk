@@ -14,6 +14,7 @@ import (
 
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
 // Isolated explicit candidate only. The fixed production bundle selector is
@@ -42,6 +43,15 @@ func TestWindowsTransportV2CandidateOrdinaryShellIdleAndOriginalRun(t *testing.T
 		t.Fatal(e)
 	}
 	s := h.start(session.Launch{Name: "Owned v2 idle shell", Executable: shell, Args: []string{"-NoLogo", "-NoProfile"}, Dir: h.dir, Env: []string{"USERPROFILE=" + profile, "HOME=" + profile, "APPDATA=" + profile, "LOCALAPPDATA=" + profile}})
+	dial, options, e := h.b.terminalEndpoint(ctx, s, 191, 69)
+	if e != nil {
+		t.Fatal(e)
+	}
+	offer, e := terminal.ProbePSMuxTransport(ctx, dial, options)
+	if e != nil || offer.Protocol != terminal.PSMuxV2 || offer.Features != wirev2.Features(16383) {
+		t.Fatal("complete fixed transport candidate capabilities required", offer, e)
+	}
+	t.Logf("fixed offered_features=%d pinned_bundle=%t", offer.Features, h.b.bundle != "")
 	live, e := h.b.OpenTerminalV2Candidate(ctx, s, 191, 69)
 	if e != nil {
 		t.Fatal(e)

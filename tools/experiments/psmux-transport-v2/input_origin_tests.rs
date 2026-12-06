@@ -2,7 +2,7 @@ use super::*;
 use std::sync::atomic::Ordering;
 fn fixture() -> (Origin, Arc<Mutex<Slot>>, mpsc::Receiver<Wake>) {
     let slot = Arc::new(Mutex::new(Slot::new()));
-    let allowance = Allowance::new();
+    let allowance = Allowance::new().unwrap();
     assert!(allowance.bind_view(&slot));
     let (tx, rx) = mpsc::channel();
     (Origin::new(&slot, tx, allowance).unwrap(), slot, rx)

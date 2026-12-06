@@ -21,7 +21,7 @@ def main():
     if out.exists() or out.is_symlink():
         parser.error("fresh owned destination required")
     out.mkdir(parents=True)
-    names = ["transport_memory", "wire_record", "transport_endpoint_state",
+    names = ["transport_worker_memory", "transport_io_observation", "transport_memory", "wire_record", "transport_endpoint_state",
              "transport_endpoint_watch", "transport_endpoint_io", "transport_identity",
              "transport_scope", "capture_text", "event_payload", "event_slots", "transport_ingress"]
     hashes = {name: sha(source / (name + ".rs")) for name in names}

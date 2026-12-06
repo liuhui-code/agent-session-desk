@@ -239,7 +239,8 @@ pub fn request(
         )
         .ok_or_else(|| error("resource-limit"))?;
     let info = Cell::new()?;
-    let (response, receiver) = reply_payload::channel(allowance, None);
+    let (response, receiver) = reply_payload::channel(allowance, None)
+        .ok_or_else(|| error("resource-limit"))?;
     Ok((
         Request {
             update: false,

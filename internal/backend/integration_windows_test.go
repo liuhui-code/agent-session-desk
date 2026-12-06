@@ -85,6 +85,12 @@ func newNativeHarness(t *testing.T) *nativeHarness {
 		t.Fatal(err)
 	}
 	opts := Options{Binary: psmux, RuntimeDir: filepath.Join(dir, "运行 data"), Namespace: "asd-native-" + id[:12]}
+	if bundle := os.Getenv("ASD_V2_WINDOWS_BUNDLE"); bundle != "" {
+		if !filepath.IsAbs(bundle) || !strings.EqualFold(filepath.Clean(psmux), filepath.Join(filepath.Clean(bundle), "psmux.exe")) {
+			t.Fatal("explicit candidate bundle must own the selected native binary")
+		}
+		opts.Binary, opts.TerminalBundle = "", bundle
+	}
 	b, err := New(opts)
 	if err != nil {
 		t.Fatal(err)

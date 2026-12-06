@@ -20,7 +20,7 @@ def main():
     if out.exists() or out.is_symlink():
         parser.error("fresh isolated destination required")
     out.mkdir(parents=True)
-    names = ["transport_memory", "capture_text", "wire_record", "transport_identity",
+    names = ["transport_io_observation", "transport_memory", "capture_text", "wire_record", "transport_identity",
              "transport_scope", "event_payload", "event_slots", "event_source"]
     extra = ["event_future", "event_future_tests", "transport_memory_unit",
              "capture_text_tests", "wire_record_tests", "transport_identity_tests",

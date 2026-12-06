@@ -38,7 +38,7 @@ def main():
     queue += '\nfn console_interrupt_router(_:u32)->crate::native_interrupt::Attempt {panic!("interrupt source outside native queue probe")}\n'
     queue += '\nfn console_mode_query(_:u32)->Option<u32> {panic!("mode query outside native queue probe")}\n'
     queue += '\nfn console_mouse_injector(_: &crate::native_mouse::Job)->crate::native_mouse::Attempt {panic!("mouse source outside native queue probe")}\n'
-    modules = ("transport_mouse_gestures", "input_admission", "native_mouse_release", "native_mouse", "native_mouse_budget", "reply_flow", "reply_payload", "view_slot", "reply_line", "transport_memory", "native_paste_budget", "native_key", "native_interrupt", "native_mode",
+    modules = ("transport_mouse_gestures", "input_admission", "native_mouse_release", "native_mouse", "native_mouse_budget", "reply_flow", "reply_cell", "reply_payload", "view_slot", "reply_line", "transport_io_observation", "transport_memory", "native_paste_budget", "native_key", "native_interrupt", "native_mode",
                "delivery_ledger", "wire_record", "transport_identity", "native_payload", "input_observation", "transport_scope")
     lib = '#![allow(dead_code)]\n'
     lib += ''.join('#[path=' + json.dumps(str(source / "src" / (m + ".rs"))) + ']\nmod ' + m + ';\n' for m in modules)

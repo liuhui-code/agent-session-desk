@@ -3,9 +3,9 @@ use super::*;
 #[test]
 fn pending_producer_is_nonblocking_and_does_not_reorder_replies() {
     let gate = Gate::new(MAX_PENDING);
-    let allowance = crate::reply_payload::Allowance::new();
-    let (one, one_rx) = crate::reply_payload::channel(allowance.clone(), None);
-    let (two, two_rx) = crate::reply_payload::channel(allowance, None);
+    let allowance = crate::reply_payload::Allowance::new().unwrap();
+    let (one, one_rx) = crate::reply_payload::channel(allowance.clone(), None).unwrap();
+    let (two, two_rx) = crate::reply_payload::channel(allowance, None).unwrap();
     let mut queue = WriterQueue::new();
     queue
         .push(Pending::new(one_rx, gate.enter().unwrap()))
@@ -29,11 +29,11 @@ fn pending_producer_is_nonblocking_and_does_not_reorder_replies() {
 #[test]
 fn paused_consumer_accepts_exactly_budget_and_cancel_releases_every_credit() {
     let gate = Gate::new(MAX_PENDING);
-    let allowance = crate::reply_payload::Allowance::new();
+    let allowance = crate::reply_payload::Allowance::new().unwrap();
     let mut queue = WriterQueue::new();
     let mut senders = Vec::new();
     for _ in 0..MAX_PENDING {
-        let (sender, receiver) = crate::reply_payload::channel(allowance.clone(), None);
+        let (sender, receiver) = crate::reply_payload::channel(allowance.clone(), None).unwrap();
         queue
             .push(Pending::new(receiver, request(&gate).unwrap()))
             .unwrap();
@@ -56,7 +56,7 @@ fn producer_timeout_is_not_idle_screen_timeout_and_batch_is_fair() {
         .is_none());
     let gate = Gate::new(1);
     let (_sender, receiver) =
-        crate::reply_payload::channel(crate::reply_payload::Allowance::new(), None);
+        crate::reply_payload::channel(crate::reply_payload::Allowance::new().unwrap(), None).unwrap();
     let pending = Pending::new(receiver, gate.enter().unwrap());
     let deadline = pending.started + Duration::from_secs(5);
     queue.push(pending).unwrap();

@@ -261,7 +261,7 @@ fn join_in(pool: &Arc<Pool>, parts: &[&str]) -> Option<SharedText> {
 pub fn stats() -> String {
     format!("ASD-MEMORY-WORK 1 transport-bytes={} transport-limit={} transport-high={} transport-refused={}",
         GLOBAL.used.load(Ordering::Acquire), LIMIT,
-        GLOBAL.high.load(Ordering::Relaxed), GLOBAL.refused.load(Ordering::Relaxed))
+        GLOBAL.high.load(Ordering::Relaxed), GLOBAL.refused.load(Ordering::Relaxed)) + " " + &crate::transport_io_observation::stats()
 }
 
 #[cfg(test)]

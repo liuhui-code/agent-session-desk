@@ -10,7 +10,7 @@ import (
 )
 
 func TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallation(t *testing.T) {
-	for _, name := range []string{"legacy-to-compact", "compact-to-legacy"} {
+	for _, name := range []string{"legacy-to-compact", "compact-to-legacy", "legacy-to-v2", "v2-to-legacy", "compact-to-v2", "v2-to-compact"} {
 		t.Run(name, func(t *testing.T) {
 			e, c, p := setup(t)
 			before := map[string][]byte{}
@@ -40,7 +40,7 @@ func TestProgramOnlyUpdateRejectsBothRuntimeDirectionsWithoutChangingInstallatio
 }
 
 func TestProgramOnlyRollbackRejectsPreviousRuntimeContractWithoutSwitching(t *testing.T) {
-	for _, name := range []string{"legacy-to-compact", "compact-to-legacy"} {
+	for _, name := range []string{"legacy-to-compact", "compact-to-legacy", "legacy-to-v2", "v2-to-legacy", "compact-to-v2", "v2-to-compact"} {
 		t.Run(name, func(t *testing.T) {
 			e, c, p := setup(t)
 			ctx := context.Background()

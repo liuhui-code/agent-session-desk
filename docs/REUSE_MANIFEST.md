@@ -230,3 +230,5 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 2026-12-05 wheel-v1为ASD独立MIT语义协议／类型结果／权限实现。原copy滚轮与mouse encoder/native fence继续调用已固定psmux MIT实现，未复制iTerm2 GPL代码、未引入新依赖或改变Cargo.lock。借鉴机制与固定上游链接沿ADR-0097 §11；执行范围见[报告](testing/results/2026-12-05-terminal-semantic-wheel.md)。
 
 2026-12-05 clipboard-off策略分离、负订阅观察与authority撤权是ASD独立MIT实现；沿固定psmux原copy引擎保留本地缓冲，不复制iTerm2代码、不增加依赖或改锁。实际源／构建／负控及故障门禁见[报告](testing/results/2026-12-05-terminal-copy-policy.md)，不声明Windows验收。
+
+2026-12-07 ADR-0097：固定 psmux MIT 提交 `20aa1d7254ee93f64dafa059ef89341d9767470a` 的官方归档用于补回发布 ZIP 未收录的原始 tests-rs／fixture；完整来源与两个归档 SHA256 见[实际记录](testing/results/2026-12-07-terminal-resource-runtime-acceptance.md)。准备器先核对原 108 文件的关系，不覆盖产品固定源／Cargo.lock；可选六文件测试适配 patch 留原归属与 manifest，仅 cfg(test) 原 stub 补 Unix 接口，测试按 ASD 实际 API 调用，原计时门槛保持。测试源只在隔离副本恢复，未整份迁入仓库，无 iTerm2 GPL 实现复用或生产依赖升级。固定完整候选仍显式选择，正式 runtime／默认 v2 门禁不变。

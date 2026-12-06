@@ -1,0 +1,46 @@
+[
+  {
+    "attempt": "99-windows-rust-test-build",
+    "errors": [
+      {
+        "message": "couldn't read `src/platform/process_kill/../../../tests-rs/test_issue447_kill_pid_reuse.rs`: No such file or directory (os error 2)",
+        "spans": [
+          {
+            "file": "src/platform.rs",
+            "line": 3901
+          }
+        ]
+      }
+    ],
+    "artifacts": [],
+    "executed": false
+  },
+  {
+    "attempt": "102-windows-rust-test-build",
+    "errors": [
+      {
+        "message": "couldn't read `src/platform/process_info/../../../tests-rs/test_proc_table_cache.rs`: No such file or directory (os error 2)",
+        "spans": [
+          {
+            "file": "src/platform.rs",
+            "line": 5246
+          }
+        ]
+      }
+    ],
+    "artifacts": [],
+    "executed": false
+  },
+  {
+    "attempt": "103-windows-rust-test-build",
+    "errors": [],
+    "artifacts": [
+      {
+        "file": "psmux-8ee53254b111f39d.exe",
+        "bytes": 30970880,
+        "sha256": "537b5151db8c14e259e63ebd7f70799cd0f409cf79681d0c8823a7c041c5b9dc"
+      }
+    ],
+    "executed": false
+  }
+]

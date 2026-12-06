@@ -885,3 +885,6 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 
 2026-12-06 ADR-0097 §5.5（FL-007／FL-015／FL-018）：显式候选新增独立协商的有界基线恢复，保留原连接／pane及本地Session/Run／删除代次；合法旧画面退休、原首帧／总期限、恢复父子Write及末帧owner保护，最多两次连续恢复，正常更新ACK才清零。Connection/UI暂停旧格链接／表单授权和导航，保留pending为WAIT?、显示独立SYNC。实际PTY恢复、服务端旧ACK／限额、合成故障、1/5会话资源与Windows可执行验收入口见[记录](testing/results/2026-12-06-terminal-bounded-resynchronization.md)。本地证据不提升为Windows纯闲置已修或全C/D通过，固定runtime／默认v2继续关闭；没有推送或发布。
+
+
+2026-12-07 ADR-0097 §6.3（FL-007／FL-015／FL-018）：补单回复槽、Allowance／已交付 Reply 描述符和请求栈容量计费；真实停读 TCP 的同 pane 快 client、五 Session 从零 view 的资源、实际线程／TCP FD 回收，以及固定无 spy runtime、历史 Alpha 5 Go 对照和独立验收 profile 见[记录](testing/results/2026-12-07-terminal-resource-runtime-acceptance.md)。普通／compact profile、默认 selector、program-only 跨 runtime 拒绝及发布状态保持；最终普通／race 各 3174 通过，五 Session 受控慢 native 与 30 分钟长测单列；恢复原始 Rust 测试后完整 Main 仍未标绿。Windows 原生整包／资源／8h、完整计费及 Main／原生调用公平性仍不得用本地部分证据签收。
