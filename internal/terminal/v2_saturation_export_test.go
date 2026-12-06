@@ -73,3 +73,12 @@ func V2OwnerStatsForTest(c *PSMuxV2View) (control, input, total int, bytes uint6
 	}
 	return control, input, total, c.budget.Used()
 }
+
+// A deliberately lost receiver baseline, without changing identity or the old
+// public owner's reference. Only test binaries expose this fault injector.
+func DropV2BaselineForTest(c *PSMuxV2View) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.baseline.Release()
+	c.baseline = nil
+}

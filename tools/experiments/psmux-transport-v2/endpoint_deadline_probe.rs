@@ -53,6 +53,8 @@ fn state_contracts() {
             let mut v = s.state.lock().unwrap();
             v.phase = Phase::Capturing;
             v.pending = Some(Pending {
+                update: false,
+                resync: false,
                 dispatch: None,
                 receiver: reply_payload::receiver(delivered),
                 info: test_cell(result),

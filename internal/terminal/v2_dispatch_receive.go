@@ -62,6 +62,7 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	wheelResult, we := wirev2.DecodeWheelResult(data)
 	copyResult, ce := wirev2.DecodeCopyStateResult(data)
 	changed, che := wirev2.DecodeViewChanged(data)
+	recovered, recoveryErr := wirev2.DecodeViewResyncResult(data)
 	c.mu.Lock()
 	defer func() {
 		if failure != nil {
@@ -71,6 +72,9 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	}()
 	if c.closed {
 		return c.firstErr
+	}
+	if recoveryErr == nil {
+		return c.acceptResyncResultLocked(recovered)
 	}
 	if che == nil {
 		if !c.viewNotifications || changed.Binding != c.scope.Binding || changed.Seq > c.seq || changed.Epoch > c.epoch {
@@ -99,12 +103,16 @@ func (c *PSMuxV2View) acceptControl(data []byte) (failure error) {
 	}
 	if re == nil || isUpdate {
 		op := c.opLocked(result.RequestID)
-		if op == nil || !op.started || op.finished || op.kind != v2Checkpoint || op.deltaUpdate != isUpdate || result.Binding != c.scope.Binding || result.Seq <= c.seq || result.Epoch < c.epoch || op.expected.Seq != 0 {
+		if op == nil || !op.started || op.finished || op.kind != v2Checkpoint || op.deltaUpdate != isUpdate || result.Binding != c.scope.Binding || result.Seq <= c.seq || result.Epoch < c.epoch || op.expected.Seq != 0 || op.recoveryView {
 			return wirev2.NewFailure("session", "checkpoint-order", 0, 0, nil)
 		}
 		op.expected = result
+		if c.viewResync {
+			op.viewUntil = time.Now().Add(30 * time.Second)
+		}
 		op.phase = "view-start"
 		op.deadline = time.Now().Add(5 * time.Second)
+		op.viewStartUntil = op.deadline
 		c.controlEvidenceLocked(time.Now())
 		c.notify()
 		return nil
@@ -157,7 +165,7 @@ func (c *PSMuxV2View) acceptViewDecode(decode func() (*wirev2.DecodedView, error
 	c.mu.Lock()
 	op := c.pendingView
 	valid := !c.closed && op != nil && !op.finished && op.expected.Seq != 0
-	if !valid {
+	if !valid && (!c.viewResync || c.closed) {
 		cause := c.failStateLocked(wirev2.NewFailure("view-read", "unexpected-message", 0, 0, nil))
 		c.mu.Unlock()
 		return cause
@@ -166,6 +174,17 @@ func (c *PSMuxV2View) acceptViewDecode(decode func() (*wirev2.DecodedView, error
 	v, e := decode()
 	if e != nil {
 		return c.rejectPeer(e)
+	}
+	if c.viewResync {
+		handled, err := c.retireOrRecover(op, v)
+		if handled {
+			v.Release()
+			return err
+		}
+	}
+	if !valid {
+		v.Release()
+		return c.rejectPeer(wirev2.NewFailure("view-read", "unexpected-message", 0, 0, nil))
 	}
 	incomingDelta, incomingBytes := v.Header().Delta, uint64(v.EncodedBytes())
 	v, e = c.reconstructLineView(op, v)
@@ -198,7 +217,9 @@ func (c *PSMuxV2View) acceptViewDecode(decode func() (*wirev2.DecodedView, error
 		v.Retain()
 		old := c.baseline
 		c.baseline = v
-		old.Release()
+		if old != nil {
+			old.Release()
+		}
 	}
 	if incomingDelta {
 		c.viewStats.Deltas++
@@ -206,6 +227,15 @@ func (c *PSMuxV2View) acceptViewDecode(decode func() (*wirev2.DecodedView, error
 		c.viewStats.Checkpoints++
 	}
 	c.viewStats.JSONBytes += incomingBytes
+	c.goodUpdateSeq = 0
+	if op.deltaUpdate && !op.recoveryView {
+		c.goodUpdateSeq = h.Seq
+	}
+	if op.recoveryView {
+		if child := c.opLocked(op.recoveryChild); child != nil {
+			c.finishLocked(child, nil, nil)
+		}
+	}
 	if op.resync {
 		c.needsView, c.mutationCapture = false, false
 	}

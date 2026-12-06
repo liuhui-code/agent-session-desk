@@ -15,6 +15,7 @@ func TestObservationSilenceCannotInventTransportFailure(t *testing.T) {
 		view session.AttentionSnapshot
 		want string
 	}{
+		{"bounded-frame-recovery", session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationFresh, Stream: session.StreamObservation{Health: session.StreamSynchronizing}}, "SYNC"},
 		{"never-observed", session.AttentionSnapshot{}, "SYNC"},
 		{"expired-metadata-with-connected-stream", session.AttentionSnapshot{ObservedAt: now.Add(-session.AttentionFreshFor), Freshness: session.ObservationFresh, Stream: session.StreamObservation{Health: session.StreamConnected}}, "SYNC"},
 		{"confirmed-failed-stream", session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationFresh, Stream: session.StreamObservation{Health: session.StreamFailed}}, "LINK"},

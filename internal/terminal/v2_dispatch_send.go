@@ -40,6 +40,10 @@ func (c *PSMuxV2View) sendLoop() {
 			if e := op.ctx.Err(); e != nil {
 				c.cancelQueuedLocked(op, e)
 				c.mu.Unlock()
+				if op.recoveryParent != 0 {
+					c.fail(wirev2.NewFailure("view-resync", "cancelled", 0, 0, e))
+					return
+				}
 				continue
 			}
 			if op.kind == v2Input {
@@ -103,6 +107,11 @@ func (c *PSMuxV2View) writeOperation(op *v2Operation) bool {
 	if !op.finished {
 		if op.kind == v2Ack || op.internal {
 			if op.kind == v2Ack {
+				c.ackEpoch, c.ackSeq = op.epoch, op.seq
+				if c.goodUpdateSeq == op.seq {
+					c.resyncAttempts = 0
+					c.abandoned = [2]v2ExpiredView{}
+				}
 				c.acked = true
 			}
 			c.finishLocked(op, nil, nil)

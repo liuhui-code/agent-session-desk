@@ -43,6 +43,9 @@ func (w *workspaceState) sealCopyMotion() {
 func (m *Model) writeCopyMotion(action workspaceInput) (tea.Cmd, bool, bool) {
 	w := m.workspace
 	op := w.copyPointer
+	if m.pauseSynchronizingInput(action) {
+		return nil, false, op != nil && (!op.direct || op.begun)
+	}
 	// Pinned psmux scrolls on the first/last visible row too, not just outside.
 	interior := op != nil && action.kind == "pointer" && action.text == "drag" && action.x > 0 && action.x < min(op.geometry.width, op.width)-1 && action.y > 0 && action.y < min(op.geometry.height, op.height)-1
 	if interior {

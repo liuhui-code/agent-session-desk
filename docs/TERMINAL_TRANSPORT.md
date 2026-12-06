@@ -1,5 +1,7 @@
 # 终端传输 v2 实施合同
 
+2026-12-06 当前接入：[正常行增量及有界基线恢复](TERMINAL_TRANSPORT_DELTA.md)已接显式候选与 Connection/UI。正常 runtime 注册和默认选择器保持关闭；完整资源／公平性、固定整包和 Windows 门禁未通过。下文日期较早的“尚未接入”属于对应阶段的历史记录。
+
 2026-12-05后续：[自动checkpoint与接管ACK](TERMINAL_TRANSPORT_SYNC.md)已在显式候选接通有界变化通知、同一次capture的来源修订、metadata到期及原Connection/UI身份屏障。仍是完整checkpoint，不是行delta。下文早期阶段边界保留为历史；完整A/B资源公平性、C/D和默认启用尚未通过。
 
 权威设计为 [ADR-0097](adr/0097-bounded-terminal-transport-and-independent-health.md)。本文集中固定首批 wire 合同；当前实现信封／分片、[JSON结构预检](TERMINAL_TRANSPORT_JSON.md)及[Go typed view候选](TERMINAL_TRANSPORT_VIEW.md)，后续[stateful服务](testing/results/2026-12-04-terminal-stateful-binding-service.md)在测试注册入口接通实际AUTH／Main／native checkpoint。**完整base未完成，正常端点不注册或宣告v2，默认仍用旧PERSISTENT／compact-v1。** 不要仅凭二进制含codec、导出的只读API或目录名就启用v2。

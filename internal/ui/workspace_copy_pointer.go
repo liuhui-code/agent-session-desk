@@ -42,6 +42,9 @@ func (m *Model) startCopyPointer(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 	if msg.X < g.x || msg.X >= g.x+width || msg.Y < g.y || msg.Y >= g.y+height {
 		return nil, false
 	}
+	if m.pauseSynchronizingInput(workspaceInput{kind: "pointer", text: "down"}) {
+		return nil, true
+	}
 	w.copyPointer = &workspaceCopyPointer{generation: w.generation, geometry: g, width: w.screen.Width, height: w.screen.Height, anchorX: msg.X - g.x, anchorY: msg.Y - g.y, direct: !w.screen.CopyMode, observed: w.screen.CopyMode}
 	if w.copyPointer.direct {
 		return nil, true // A click/jitter alone must not open copy mode.

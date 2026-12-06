@@ -63,6 +63,7 @@ pub enum Phase {
     NeedsView,
 }
 pub struct Pending {
+    pub resync: bool,
     pub update: bool,
     pub dispatch: Option<Box<crate::transport_endpoint_rpc::Request>>,
     pub receiver: crate::reply_payload::Receiver,
@@ -95,6 +96,10 @@ impl Pending {
     }
 }
 pub struct State {
+    pub ack_epoch: u64,
+    pub ack_seq: u64,
+    pub resyncs: u8,
+    pub last_update: bool,
     pub closed: bool,
     pub failure: Option<Error>,
     pub phase: Phase,
@@ -161,6 +166,10 @@ impl Shared {
             .ok_or_else(|| error("resource-limit"))?;
         Ok(Arc::new(Self {
             state: Mutex::new(State {
+                ack_epoch: 0,
+                ack_seq: 0,
+                resyncs: 0,
+                last_update: false,
                 closed: false,
                 failure: None,
                 phase: Phase::Publishing,

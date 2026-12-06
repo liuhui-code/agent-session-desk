@@ -44,6 +44,9 @@ func (m *Model) startProgramPointer(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 	if msg.X < g.x || msg.X >= g.x+width || msg.Y < g.y || msg.Y >= g.y+height {
 		return nil, false
 	}
+	if m.pauseSynchronizingInput(workspaceInput{kind: "program-mouse", text: "down"}) {
+		return nil, true
+	}
 	op := &workspaceProgramPointer{button: msg.Button, buttonName: button, modifiers: modifiers, generation: w.generation, geometry: g, width: width, height: height, screenWidth: w.screen.Width, screenHeight: w.screen.Height}
 	w.programPointer = op
 	before := w.pending

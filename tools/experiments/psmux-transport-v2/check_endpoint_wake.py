@@ -32,6 +32,10 @@ def main():
 
 // Explicit layout-only dependencies: these probes do not execute input.
 mod delivery_ledger {pub trait CompletionWake:Send+Sync {fn wake(&self);}}
+mod transport_copy_gesture {
+    pub struct Gestures;
+    impl Gestures {pub fn new()->Self{Self} pub fn cancel(&mut self){}}
+}
 mod transport_mouse_gestures {
     pub struct Gestures;
     impl Gestures {pub fn new(_: [u8;16])->Self{Self} pub fn close(&mut self){}}

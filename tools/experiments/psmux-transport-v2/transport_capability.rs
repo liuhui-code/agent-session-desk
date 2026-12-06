@@ -5,8 +5,8 @@ pub const UNSUPPORTED: &str = "ERROR: unknown command: ASD-TRANSPORT-CAPABILITIE
 pub const START: &str = "PERSISTENT ASD-TRANSPORT-2\n";
 pub const ACK: &str = "ASD-TRANSPORT 2 2097152 65536\n";
 pub const BASE: u16 = 15;
-pub const ALL: u16 = 8191;
-const NAMES: [&str; 13] = [
+pub const ALL: u16 = 16383;
+const NAMES: [&str; 14] = [
     "bounded-control-v1",
     "checkpoint-v1",
     "event-v1",
@@ -20,6 +20,7 @@ const NAMES: [&str; 13] = [
     "copy-pointer-v1",
     "wheel-v1",
     "view-notify-v1",
+    "view-resync-v1",
 ];
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Features(pub u16);
@@ -28,12 +29,13 @@ fn error(reason: &'static str) -> Error {
 }
 impl Features {
     pub fn valid(self) -> bool {
-        self.0 & BASE == BASE
+        (self.0 & 8192 == 0 || self.0 & 32 != 0)
+            && self.0 & BASE == BASE
             && self.0 & !ALL == 0
             && (self.0 & (64 | 128 | 256 | 512 | 1024) == 0 || self.0 & 16 != 0)
             && (self.0 & 512 == 0 || self.0 & 128 != 0)
             && (self.0 & 1024 == 0 || self.0 & 512 != 0)
-            && (self.0 & 2048 == 0 || self.0 & (16|128|256) == 16|128|256)
+            && (self.0 & 2048 == 0 || self.0 & (16 | 128 | 256) == 16 | 128 | 256)
     }
     pub fn supports(self, selected: Self) -> bool {
         self.valid() && selected.valid() && selected.0 & !self.0 == 0

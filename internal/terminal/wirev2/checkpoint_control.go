@@ -46,6 +46,9 @@ func DecodeCheckpointResult(data []byte) (CheckpointResult, error) {
 func DecodeViewUpdateResult(data []byte) (CheckpointResult, error) {
 	return decodeCaptureResult(data, "view_update_result")
 }
+func DecodeViewResyncResult(data []byte) (CheckpointResult, error) {
+	return decodeCaptureResult(data, "view_resync_result")
+}
 func decodeCaptureResult(data []byte, kind string) (CheckpointResult, error) {
 	var zero CheckpointResult
 	if _, e := InspectJSON(Control, data); e != nil {

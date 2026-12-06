@@ -27,6 +27,9 @@ func (c *PSMuxV2View) ControlHealth() PSMuxControlHealth {
 // redraws. Consumers must re-read ControlHealth rather than count this channel.
 func (c *PSMuxV2View) HealthChanges() <-chan struct{} { return c.healthWake }
 func (c *PSMuxV2View) setHealthLocked(state string) {
+	if c.syncing && state == "ready" {
+		state = "resyncing"
+	}
 	if c.healthState == state {
 		return
 	}
@@ -109,12 +112,21 @@ func (c *PSMuxV2View) watchLoop() {
 					next = op.writeUntil
 				}
 			}
+			if !op.finished && !op.viewUntil.IsZero() {
+				if !op.viewUntil.After(now) {
+					fatal = wirev2.NewFailure("view-read", "total-timeout", 0, 0, nil)
+					break
+				}
+				if op.viewUntil.Before(next) {
+					next = op.viewUntil
+				}
+			}
 			if op.finished || op.deadline.IsZero() {
 				continue
 			}
 			if !op.deadline.After(now) {
 				if !op.started {
-					if op.automatic || op.internal {
+					if op.automatic || op.internal || op.kind == v2Recovery {
 						phase := "health"
 						if op.internal {
 							phase = "event-control"

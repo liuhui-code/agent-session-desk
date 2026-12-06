@@ -2,6 +2,7 @@ package ui
 
 import (
 	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 	"time"
 )
 
@@ -17,6 +18,8 @@ func (m *Model) attentionSnapshotAt(now time.Time) session.AttentionSnapshot {
 		s.Stream.Source = w.streamSource
 		if w.err != nil {
 			s.Stream.Health = session.StreamFailed
+		} else if w.conn != nil && terminal.SynchronizationPending(w.conn) {
+			s.Stream.Health = session.StreamSynchronizing
 		} else if w.conn != nil && !w.busy {
 			s.Stream.Health = session.StreamConnected
 		}

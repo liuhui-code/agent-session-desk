@@ -17,6 +17,7 @@ import (
 )
 
 type writerFixture struct {
+	pid     int // isolated registry-owned backend, for opt-in structural resource probes
 	options terminal.PSMuxOptions
 	dial    func(context.Context) (net.Conn, error)
 	command func(...string) []byte
@@ -86,7 +87,10 @@ func ownedWriterFixtureEnv(t *testing.T, extra []string) writerFixture {
 	if err != nil {
 		t.Fatal("invalid owned pane id")
 	}
-	return writerFixture{options: terminal.PSMuxOptions{Key: strings.TrimSpace(string(key)), Session: session, Pane: pane, Width: 120, Height: 32},
+	pidData, _ := os.ReadFile(base + ".pid")
+	pidText, _, _ := strings.Cut(strings.TrimSpace(string(pidData)), ":")
+	pid, _ := strconv.Atoi(pidText)
+	return writerFixture{pid: pid, options: terminal.PSMuxOptions{Key: strings.TrimSpace(string(key)), Session: session, Pane: pane, Width: 120, Height: 32},
 		dial: func(ctx context.Context) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "tcp", net.JoinHostPort("127.0.0.1", strings.TrimSpace(string(port))))
 		}, command: command, attempt: attempt}

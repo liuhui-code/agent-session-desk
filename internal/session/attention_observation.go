@@ -20,6 +20,7 @@ const (
 	StreamUnobserved StreamHealth = iota
 	StreamConnected
 	StreamFailed
+	StreamSynchronizing
 )
 
 // StreamObservation concerns one original pane, never every Session in a scope.
@@ -54,7 +55,7 @@ func (s AttentionSnapshot) Clone() AttentionSnapshot {
 
 func (s AttentionSnapshot) TargetAvailable(item AttentionItem) bool {
 	t := s.Stream.Source
-	return item.TerminalAvailable && !(s.Stream.Health == StreamFailed &&
+	return item.TerminalAvailable && !((s.Stream.Health == StreamFailed || s.Stream.Health == StreamSynchronizing) &&
 		t.ID == item.Source.ID && t.RunID == item.Source.RunID && t.BackendID == item.Source.BackendID)
 }
 

@@ -2,6 +2,7 @@ package ui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
 type workspaceProgramHover struct{ running, latest *workspaceProgramPointer }
@@ -14,7 +15,7 @@ func (m *Model) hoverProgramPointer(msg tea.MouseMotionMsg) (tea.Cmd, bool) {
 	w := m.workspace
 	_, supported := programMouseConnection(w.conn)
 	modifiers, valid := programMouseModifiers(msg.Mod)
-	if msg.Button != tea.MouseNone || !valid || modifiers != 0 || !supported || !m.programPointerReady() {
+	if msg.Button != tea.MouseNone || !valid || modifiers != 0 || !supported || !m.programPointerReady() || terminal.SynchronizationPending(w.conn) {
 		w.programHover.latest = nil
 		return nil, false
 	}

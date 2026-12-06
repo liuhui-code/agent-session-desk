@@ -7,6 +7,7 @@ pub enum Control {
     Ack { id: u64, epoch: u64, seq: u64 },
     Checkpoint { id: u64 },
     Update { id: u64, epoch: u64, seq: u64 },
+    Resync { id: u64, epoch: u64, seq: u64 },
     Ping { id: u64, nonce: u64 },
     Subscribe { id: u64 },
     Received { id: u64, seq: u64 },
@@ -81,6 +82,13 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64) -> Result<Control, Erro
             epoch,
             seq,
         }),
+        ("view_resync", Some(epoch), Some(seq), None) if epoch > 0 && seq > 0 => {
+            Ok(Control::Resync {
+                id: r.request_id,
+                epoch,
+                seq,
+            })
+        }
         ("view_update", Some(epoch), Some(seq), None) if epoch > 0 && seq > 0 => {
             Ok(Control::Update {
                 id: r.request_id,
@@ -96,3 +104,7 @@ pub fn parse(data: &[u8], binding: [u8; 16], prior: u64) -> Result<Control, Erro
         _ => Err(error("control-schema")),
     }
 }
+
+#[cfg(test)]
+#[path = "transport_resync_control_tests.rs"]
+mod resync_tests;

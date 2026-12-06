@@ -338,11 +338,11 @@ func (c *PSMuxV2Connection) input(ctx context.Context, perform func(context.Cont
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	if e := c.enter(ctx, true); e != nil {
-		return e
+		return c.inputWaitError(e)
 	}
 	defer c.leave()
 	if e := c.settle(ctx); e != nil {
-		return e
+		return c.inputWaitError(e)
 	}
 	r, e := perform(ctx)
 	if e != nil {

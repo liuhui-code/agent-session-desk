@@ -692,7 +692,23 @@ Go原reader校验协商与身份，将通知合并为一个预付信号；原Con
 
 客户端仅显式候选选择能力；固定reader在锁外按§5.3原子组装，成功后以独立完整owner替换传输基线，既有Connection／UI仍只看完整Screen并维持原Session/Run／删除代次授权。ACK写完前不接下一刷新，旧owner按原预算存活／退休；关闭时等原worker及操作owner退休后释放基线。既有无能力路径及正常runtime注册保持。
 
-本步骤不将基线错误当成可恢复信号；有限resync及旧／重复seq恢复矩阵仍须后续实现与验收。不得据局部正常链路宣告整个C、资源公平性或Windows门禁完成。
+e197f9ce 步骤尚不将基线错误当成可恢复信号；后续已按下节独立协商接通恢复，原无能力路径保持硬失败。不得据局部正常链路宣告整个C、资源公平性或Windows门禁完成。
+
+### 5.5 有界恢复与重复画面（实施合同）
+
+独立可选`view-resync-v1`（bit8192，要求line-delta-v1）才允许恢复及重复ACK语义；旧line-delta runtime不获隐含能力。正常缺口须是完整且合法、同scope／当前坐标空间、准确对应当前更新结果的delta，仅base不匹配或本地完整基线丢失；身份、schema、record边界、尺寸矛盾及超限仍硬失败。
+
+`view_resync`引用本次放弃的`view_epoch/seq`，服务端仅对当前已提供的画面接管一次恢复，在原binding、原Main/FIFO上生成新epoch与更大seq的完整checkpoint；先发`view_resync_result`显式标明重建，不重置解码器或重放输入。恢复复用view进展保留槽，至多一项在途；原更新和恢复Write均退休后才向调用者交付成功，额度不提前归还。原请求的30s完整画面期限不因旧帧、pong或重建续期。
+
+连续恢复预算最多两次；恢复checkpoint本身不清零，只有之后正常更新得到一致完整画面并实际写完ACK，才证明基线可持续并清零。恢复结果损坏／身份错误／超时立即终止，不为了用满次数盲目重试。两次恢复后再次缺口只读失败；正常空闲不挂恢复期限。
+
+合法旧／重复逻辑seq在完整校验后丢弃，不改变画面、基线、输入权限或health证据；最多复用一项保留owner回送已实际写完的累计ACK。弃用画面单独留两项固定身份，不ACK弃用帧。服务端重复旧ACK是无权限效果的幂等操作，不回退已确认seq或释放当前画面信用。重复物理record ID、未来epoch／错误身份及畸形旧帧不在此容忍范围。
+
+恢复期间保留末帧并标同步，暂停旧帧鼠标／文档／表单推断授权；可选Connection freshness精确校验当前frame，异步文档还复核epoch，沿现有一秒观察给宠物独立SYNC／原pending WAIT?，隐藏旧输入光标，不增加worker或轮询。新完整画面仍经原本地Session/Run、View、删除代次和UI呈现复核，不换Run、不自动新建终端。完整资源／公平性、固定包和Windows门禁仍须分别完成，不能以恢复功能绿替代。
+
+只暂停真正缺口恢复的新准入，不把正常复制／resize的待重建状态等同恢复而丢掉已接受的拖动。新文本／paste／按键／鼠标按下及移动在准入前明确拒绝，原松开／取消保持FIFO与预留；复制移动不能再改写已接受的合并槽。进入native操作之前的View等待取消／超时，可同时保留context原因和NotSent证据，不能据此终止仍活的binding；已有physical／copy松开义务或binding已失败时不使用此宽免，仍按原不确定／失败合同处理，不补发松开或输入。
+
+本地原生 PTY 缺口恢复、服务端两次限额／旧ACK、丢失基线、旧帧时钟、Write所有权、Session/Run／删除及UI投影证据见[实施报告](../testing/results/2026-12-06-terminal-bounded-resynchronization.md)。普通runtime仍不注册v2；本切片不代表完整C或D通过。
 
 ## 6. 反压、预算与调度
 

@@ -14,7 +14,7 @@ func OpenPSMuxV2LineDelta(ctx context.Context, conn net.Conn, opts PSMuxOptions,
 	return openPSMuxV2(ctx, conn, opts, offered, selected)
 }
 
-type ViewTransferStats struct{ Checkpoints, Deltas, JSONBytes uint64 }
+type ViewTransferStats struct{ Checkpoints, Deltas, JSONBytes, Resyncs, Ignored uint64 }
 
 func (c *PSMuxV2View) ViewTransferStats() ViewTransferStats {
 	c.mu.Lock()

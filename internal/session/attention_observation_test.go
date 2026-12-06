@@ -60,3 +60,17 @@ func TestAttentionNavigationUsesFreshnessAndExactFailedTarget(t *testing.T) {
 		t.Fatal("ended Run prompt authorized")
 	}
 }
+
+func TestSynchronizingTargetPausesOnlyItsOwnNavigationAndPreservesPending(t *testing.T) {
+	now := time.Now()
+	source := Session{ID: "s", RunID: "r", BackendID: "pane"}
+	item := AttentionItem{AttentionEvent: AttentionEvent{State: "pending"}, Source: source, TerminalAvailable: true}
+	observation := AttentionSnapshot{ObservedAt: now, Freshness: ObservationFresh, Stream: StreamObservation{Health: StreamSynchronizing, Source: source}, Items: []AttentionItem{item}}
+	if observation.CanNavigate(item, now) || observation.Items[0].State != "pending" {
+		t.Fatal("recovery resolved or authorized original prompt")
+	}
+	item.Source.RunID = "different"
+	if !observation.CanNavigate(item, now) {
+		t.Fatal("unrelated Run poisoned")
+	}
+}

@@ -40,6 +40,9 @@ func (m *Model) workspaceWrite(action workspaceInput) tea.Cmd {
 func (m *Model) queueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 	w := m.workspace
 	w.sealCopyMotion()
+	if m.pauseSynchronizingInput(action) {
+		return nil, false
+	}
 	if len(action.text) > terminal.MaxInputBytes || len(action.key.Text) > terminal.MaxInputBytes {
 		m.status = "Terminal input exceeds byte limit; not sent"
 		return nil, false

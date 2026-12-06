@@ -24,11 +24,12 @@ const (
 	CopyPointer
 	Wheel
 	ViewNotify
+	ViewResync
 	BaseFeatures = BoundedControl | Checkpoint | ReliableEvent | Health
-	allFeatures  = BaseFeatures | InputReceipt | LineDelta | Viewport | CopyState | ProgramMouse | CopyInteraction | CopyPointer | Wheel | ViewNotify
+	allFeatures  = BaseFeatures | InputReceipt | LineDelta | Viewport | CopyState | ProgramMouse | CopyInteraction | CopyPointer | Wheel | ViewNotify | ViewResync
 )
 
-var featureNames = [...]string{"bounded-control-v1", "checkpoint-v1", "event-v1", "health-v1", "input-receipt-v1", "line-delta-v1", "viewport-v1", "copy-state-v1", "program-mouse-v1", "copy-interaction-v1", "copy-pointer-v1", "wheel-v1", "view-notify-v1"}
+var featureNames = [...]string{"bounded-control-v1", "checkpoint-v1", "event-v1", "health-v1", "input-receipt-v1", "line-delta-v1", "viewport-v1", "copy-state-v1", "program-mouse-v1", "copy-interaction-v1", "copy-pointer-v1", "wheel-v1", "view-notify-v1", "view-resync-v1"}
 
 // ParseCapability requires the entire LF-terminated record. Only the exact
 // unsupported error permits fallback; success does not imply an authenticated
@@ -50,7 +51,7 @@ func ParseCapability(data []byte) (Features, bool, error) {
 
 func capabilityError(reason string) error { return &Error{Phase: "capability", Reason: reason} }
 func (f Features) Valid() bool {
-	return f&BaseFeatures == BaseFeatures && f&^allFeatures == 0 && (f&(Viewport|CopyState|ProgramMouse|CopyInteraction|CopyPointer) == 0 || f&InputReceipt != 0) && (f&CopyInteraction == 0 || f&CopyState != 0) && (f&CopyPointer == 0 || f&CopyInteraction != 0) && (f&Wheel == 0 || f&(InputReceipt|CopyState|ProgramMouse) == InputReceipt|CopyState|ProgramMouse)
+	return (f&ViewResync == 0 || f&LineDelta != 0) && f&BaseFeatures == BaseFeatures && f&^allFeatures == 0 && (f&(Viewport|CopyState|ProgramMouse|CopyInteraction|CopyPointer) == 0 || f&InputReceipt != 0) && (f&CopyInteraction == 0 || f&CopyState != 0) && (f&CopyPointer == 0 || f&CopyInteraction != 0) && (f&Wheel == 0 || f&(InputReceipt|CopyState|ProgramMouse) == InputReceipt|CopyState|ProgramMouse)
 }
 func (f Features) Supports(selected Features) bool {
 	return f.Valid() && selected.Valid() && selected&^f == 0

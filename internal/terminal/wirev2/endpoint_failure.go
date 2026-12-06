@@ -63,6 +63,11 @@ func DecodeEndpointFailure(data []byte) (error, bool) {
 	}
 	p, r := "peer", "refused"
 	switch string(phase) + "/" + string(reason) {
+	case "endpoint/resync-order":
+		p, r = "peer-endpoint", "resync-order"
+	case "endpoint/update-baseline":
+		p, r = "peer-endpoint", "update-baseline"
+
 	case "copy/selection-work-limit":
 		p, r = "peer-copy", "selection-work-limit"
 	case "copy/selection-text-limit":

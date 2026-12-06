@@ -37,7 +37,7 @@ func (m *Model) renderWorkspace() string {
 	}
 	content = fitFrame(content, g.width, g.height)
 	frameStyle := m.styles.terminalFrame
-	if w.focused {
+	if w.focused && !terminal.SynchronizationPending(w.conn) {
 		frameStyle = m.styles.terminalFocused
 	}
 	right := frameStyle.Width(g.outerWidth).Height(g.terminalHeight).Render(content)
@@ -75,6 +75,9 @@ func (m *Model) renderWorkspace() string {
 
 func (m *Model) workspaceCursor() *tea.Cursor {
 	w := m.workspace
+	if terminal.SynchronizationPending(w.conn) {
+		return nil
+	}
 	if _, cursor := m.workspaceCopyPrompt(); cursor != nil {
 		return cursor
 	}

@@ -27,15 +27,20 @@ const (
 	v2EventConsumed
 	v2Input
 	v2Update
+	v2Recovery
+	v2AckRepeat
 )
 
 type v2Operation struct {
-	deltaUpdate bool
-	memory      *wirev2.ViewLease
-	mouseMemory *wirev2.ViewLease
-	mouseAction wirev2.MouseAction
-	copyAction  wirev2.CopyAction
-	gesture     uint64
+	recoveryParent, recoveryChild uint64
+	recoveryView                  bool
+	viewUntil, viewStartUntil     time.Time
+	deltaUpdate                   bool
+	memory                        *wirev2.ViewLease
+	mouseMemory                   *wirev2.ViewLease
+	mouseAction                   wirev2.MouseAction
+	copyAction                    wirev2.CopyAction
+	gesture                       uint64
 
 	input                                          *wirev2.OutgoingInput
 	inputSeq                                       uint64
@@ -113,7 +118,11 @@ func (c *PSMuxV2View) finishLocked(op *v2Operation, v *wirev2.DecodedView, e err
 	c.releaseLocked(op)
 }
 func (c *PSMuxV2View) deliverLocked(op *v2Operation) {
-	if op.finished && !op.signalled && (!op.started || op.writeEnded) {
+	if op.finished && !op.signalled && (!op.started || op.writeEnded) && c.recoveryDependencyDoneLocked(op) {
+		if op.recoveryView && op.err == nil {
+			c.syncing = false
+			c.setHealthLocked("ready")
+		}
 		if c.mutationPending == op {
 			c.mutationPending = nil
 			if !op.started {
@@ -125,7 +134,7 @@ func (c *PSMuxV2View) deliverLocked(op *v2Operation) {
 	}
 }
 func (c *PSMuxV2View) releaseLocked(op *v2Operation) {
-	if op.finished && op.consumed && op.dequeued && (!op.started || op.writeEnded) && c.ops[op.slot] == op {
+	if op.finished && op.consumed && op.dequeued && (!op.started || op.writeEnded) && c.recoveryDependencyDoneLocked(op) && c.ops[op.slot] == op {
 		if op.kind == v2Input {
 			c.releaseInputLocked(op)
 		}
@@ -133,6 +142,11 @@ func (c *PSMuxV2View) releaseLocked(op *v2Operation) {
 		op.memory = nil
 		op.payload = nil
 		c.ops[op.slot] = nil
+		if parent := c.opLocked(op.recoveryParent); op.recoveryParent != 0 && parent != nil {
+			parent.recoveryChild = 0
+			c.deliverLocked(parent)
+			c.releaseLocked(parent)
+		}
 		c.releaseCoreMemoryLocked()
 	}
 }
@@ -199,7 +213,7 @@ func (c *PSMuxV2View) reserveOperation(ctx context.Context, kind v2OpKind, nonce
 	return c.reserveOperationLocked(ctx, kind, nonce, epoch, seq, automatic)
 }
 func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind, nonce, epoch, seq uint64, automatic bool) (*v2Operation, error) {
-	update := kind == v2Update && c.lineDelta && c.baseline != nil && !c.needsView
+	update := kind == v2Update && c.lineDelta && !c.needsView
 	if kind == v2Update {
 		kind = v2Checkpoint
 	}
@@ -254,7 +268,7 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	slot := -1
 	reserved := -1
 	switch kind {
-	case v2Ack:
+	case v2Ack, v2Recovery, v2AckRepeat:
 		reserved = v2ViewProgressSlot
 	case v2EventReceived:
 		reserved = v2EventReceivedSlot
@@ -305,7 +319,9 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	}()
 	var payload []byte
 	switch kind {
-	case v2Ack:
+	case v2Recovery:
+		payload, e = wirev2.EncodeViewResyncRequest(id, c.scope.Binding, epoch, seq)
+	case v2Ack, v2AckRepeat:
 		payload, e = wirev2.EncodeViewAcknowledgement(id, c.scope.Binding, epoch, seq)
 	case v2Checkpoint:
 		if update {
@@ -329,8 +345,8 @@ func (c *PSMuxV2View) reserveOperationLocked(ctx context.Context, kind v2OpKind,
 	op := &v2Operation{memory: memory, kind: kind, id: id, nonce: nonce, epoch: epoch, seq: seq, slot: slot, ctx: ctx, payload: payload, done: make(chan struct{}), deadline: time.Now().Add(3 * time.Second), phase: "queue"}
 	op.automatic = automatic
 	op.deltaUpdate = update
-	op.internal = kind == v2EventReceived || kind == v2EventConsumed
-	op.consumed = automatic || op.internal
+	op.internal = kind == v2EventReceived || kind == v2EventConsumed || kind == v2AckRepeat
+	op.consumed = automatic || op.internal || kind == v2Recovery
 	op.issuedAt = time.Now()
 	op.evidence = c.responses
 	c.ops[slot] = op

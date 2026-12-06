@@ -99,3 +99,5 @@ Rust借用解码沿固定Serde1.0.229／serde_json1.0.151，无新runtime依赖�
 只读`PSMuxV2View`的ACK／Checkpoint／Probe通过有界FIFO交给固定writer，固定reader保留同decoder并按已开始的request及binding关联。Probe可穿过checkpoint等待／半view；最多单个在途probe，已有probe返回暂时probe-pending。63普通＋1保留health owner，回应／原Write返回／消费分别完成后回收；已开始取消不重放，未开始取消可明确拒绝原请求。
 
 `ControlHealth`为控制证据与binding终止首因，ReceivedViewSeq是已收到序列，不是应用／宿主已显示；ready不是输入或Agent readiness。`HealthChanges`只合并状态变化，不逐pong重绘／续metadata。10s／5s／两次失败、独立write／view时钟及旧owner合同见[报告](testing/results/2026-12-04-terminal-client-dispatcher.md)。完整base及默认Dial仍关闭；后端、input/event/credit和UI代次门禁不因此关闭。
+
+2026-12-06 能力追加：规范顺序继续含 `program-mouse-v1,copy-interaction-v1,copy-pointer-v1,wheel-v1,view-notify-v1,view-resync-v1`，精确位与依赖以 `wirev2/capability.go` 及对应固定 Rust 合同为准。最后一项 bit8192 要求 line-delta-v1，未选时不发送恢复控制或改变重复 ACK 合同；正常 runtime 不宣告这些实验能力。严格 parser 不接受未知未来名字，旧已发布默认协议不受该实验能力列表升级影响。恢复及其门禁见[行增量合同](TERMINAL_TRANSPORT_DELTA.md)。

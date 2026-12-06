@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
 type markdownService interface {
@@ -20,6 +21,7 @@ type documentOpen struct {
 	cancel     context.CancelFunc
 	copyMode   bool
 	offset     uint64
+	frame      terminal.FrameIdentity
 }
 type documentResolved struct {
 	operation *documentOpen
@@ -35,6 +37,9 @@ func (m *Model) startDocumentClick(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 	w := m.workspace
 	locks := tea.ModCapsLock | tea.ModNumLock | tea.ModScrollLock
 	if msg.Button != tea.MouseLeft || msg.Mod & ^locks != tea.ModCtrl || !w.focused || w.conn == nil || w.busy || w.err != nil || w.transition != workspaceIdle || len(w.tabs) == 0 || w.programPointer != nil || w.copyPointer != nil {
+		return nil, false
+	}
+	if !terminal.FrameSynchronized(w.conn, w.screen) {
 		return nil, false
 	}
 	g := m.workspaceGeometry()
@@ -63,6 +68,7 @@ func (m *Model) startDocumentClick(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 	}
 	ctx, cancel := context.WithTimeout(w.ctx, 5*time.Second)
 	op := &documentOpen{generation: w.generation, target: w.tabs[w.active].session, ctx: ctx, cancel: cancel, copyMode: w.screen.CopyMode, offset: w.screen.ScrollbackOffset}
+	op.frame, _ = w.screen.FrameIdentity()
 	// The async resolver must not pin a borrowed typed frame via a small link.
 	ref = strings.Clone(ref)
 	w.document = op
@@ -89,7 +95,7 @@ func (m *Model) documentEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if op == nil || w.document != op {
 			return nil, true
 		}
-		if v.err == nil && (op.generation != w.generation || w.conn == nil || w.err != nil || w.transition != workspaceIdle || len(w.tabs) == 0 || !sameStopTarget(w.tabs[w.active].session, op.target) || op.copyMode != w.screen.CopyMode || op.offset != w.screen.ScrollbackOffset) {
+		if v.err == nil && (op.generation != w.generation || w.conn == nil || w.err != nil || w.transition != workspaceIdle || len(w.tabs) == 0 || !sameStopTarget(w.tabs[w.active].session, op.target) || op.copyMode != w.screen.CopyMode || op.offset != w.screen.ScrollbackOffset || !terminal.FrameSynchronized(w.conn, w.screen) || !documentFrameEpochMatches(op.frame, w.screen)) {
 			v.err = fmt.Errorf("original view changed")
 		}
 		if v.err != nil {
@@ -114,4 +120,9 @@ func (m *Model) documentEvent(msg tea.Msg) (tea.Cmd, bool) {
 		return nil, true
 	}
 	return nil, false
+}
+
+func documentFrameEpochMatches(original terminal.FrameIdentity, screen terminal.Screen) bool {
+	current, live := screen.FrameIdentity()
+	return original.Epoch == 0 || live && original.Binding == current.Binding && original.Epoch == current.Epoch
 }

@@ -1,5 +1,7 @@
 # ADR-0097 传输实施记录
 
+2026-12-06 当前进度补记：显式候选已接通[正常行增量](2026-12-06-terminal-line-update-chain.md)及[有界基线恢复／本地后续验收](2026-12-06-terminal-bounded-resynchronization.md)，含 Connection/UI 旧格权限和独立 SYNC 投影。下表及后文的“未开始／未接入”是对应早期切片的历史状态，不代表当前源码。正常注册／默认启用仍关闭，完整资源公平性、固定整包与 Windows 门禁尚未通过。
+
 起点 `a7654f4`，目标保持 [ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md) 全部阶段。下表于2026-12-04按`be366d9`及本轮mode准备候选更新；后文保留各次历史来源和结果。已有A1／A2局部及实际v2绑定／控制／事件／text、key与paste候选；**完整UI／输入／host、A2整体预算、公平性、自动推送、行delta、Windows门禁尚未完成**。不是完整目标验收，不推送／发布，不操作用户安装或会话。
 
 | ADR门禁 | 当前实际状态 | 下一项可验证工作 |

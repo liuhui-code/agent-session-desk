@@ -16,6 +16,10 @@ import (
 // explicit OpenPSMuxV2Input selects the partial native input API. Neither grants
 // Agent readiness or local Run/deletion authority. Default Dial does not use v2.
 type PSMuxV2View struct {
+	viewResync, syncing                        bool
+	resyncAttempts                             uint8
+	abandoned                                  [2]v2ExpiredView
+	ackEpoch, ackSeq, goodUpdateSeq            uint64
 	lineDelta                                  bool
 	baseline                                   *wirev2.DecodedView
 	viewStats                                  ViewTransferStats
@@ -76,6 +80,9 @@ func OpenPSMuxV2View(ctx context.Context, conn net.Conn, opts PSMuxOptions, offe
 func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered, selected wirev2.Features) (*PSMuxV2View, *wirev2.DecodedView, error) {
 	// Only explicit interactive candidates opt into invalidation-driven
 	// checkpoints. Read-only/manual cores retain their original contract.
+	if selected&wirev2.LineDelta != 0 {
+		selected |= offered & wirev2.ViewResync
+	}
 	if selected&wirev2.InputReceipt != 0 {
 		selected |= offered & wirev2.ViewNotify
 	}
@@ -99,6 +106,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 	}
 	c.binding = b
 	c.lineDelta = selected&wirev2.LineDelta != 0
+	c.viewResync = selected&wirev2.ViewResync != 0
 	c.viewNotifications = selected&wirev2.ViewNotify != 0
 	c.inputs.enabled = selected&wirev2.InputReceipt != 0
 	c.inputs.viewport = selected&wirev2.Viewport != 0

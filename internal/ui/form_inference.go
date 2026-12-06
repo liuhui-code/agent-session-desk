@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
 // Only the validated current stream is observed. Preview text, warm snapshots
@@ -13,7 +14,7 @@ import (
 // This runs on the existing one-second poll, never per frame/mouse/key event.
 func (m *Model) pollForms(now time.Time) {
 	w := m.workspace
-	if w != nil && w.conn != nil && !w.busy && w.err == nil && w.transition == workspaceIdle && !m.attaching && !m.closed && w.active >= 0 && w.active < len(w.tabs) {
+	if w != nil && w.conn != nil && terminal.FrameSynchronized(w.conn, w.screen) && !w.busy && w.err == nil && w.transition == workspaceIdle && !m.attaching && !m.closed && w.active >= 0 && w.active < len(w.tabs) {
 		source := w.streamSource
 		for _, live := range m.sessions {
 			if sameRun(live, source) && live.BackendID == source.BackendID && live.TerminalState == session.TerminalAvailable && live.PaneExit == nil {

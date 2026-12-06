@@ -1,6 +1,6 @@
 # 行增量与完整画面：C 阶段合同
 
-沿 [ADR-0097 §5](adr/0097-bounded-terminal-transport-and-independent-health.md#5-一致视图行增量与缺口恢复)。当前显式候选已接后端编码基线、正常更新接收和 Connection／Backend；正常 runtime 注册与默认选择器不变。有限 resync 尚未接通。
+沿 [ADR-0097 §5](adr/0097-bounded-terminal-transport-and-independent-health.md#5-一致视图行增量与缺口恢复)。当前显式候选已接后端编码基线、正常更新接收和 Connection／Backend；正常 runtime 注册与默认选择器不变。独立协商的有界 resync 已接显式候选，完整资源／Windows 门禁仍开放。
 
 | 环节 | 当前状态 |
 | --- | --- |
@@ -8,7 +8,7 @@
 | `wirev2.ApplyLineDelta(base, delta)` | 已实现，返回独立完整 DecodedView，原输入 owner 不变 |
 | 真实后端已 ACK 基线、delta／checkpoint 成本选择 | 显式候选已接；一份有预算的完整编码、固定行索引，非历史或重复终端 |
 | 主接收正常更新、协商／ACK、Connection／Backend | 已接显式候选；UI仍接完整Screen，旧无能力路径保持完整checkpoint |
-| 有限 resync、旧／重复 seq恢复矩阵 | 未接通；错误基线仍硬失败只读，不自动重连或重放 |
+| 有限 resync、旧／重复 seq恢复矩阵 | 已接显式能力；合法缺口有界重建，硬错误仍只读失败，无重连／重放 |
 | Windows 原生、运行时全包与生产默认 | 未验收／未启用，不公布 line-delta-v1 |
 
 ## 独立组装 API
@@ -57,4 +57,24 @@
 
 ACK只标记准确序号；一份更新未确认前不能再刷新。固定reader在Core锁外组装并校验完整owner，再更新当前传输基线；Connection仍独立复核本地Session/Run／View／删除代次并保持原UI呈现授权。核心基线在原worker和操作owner退休后释放，不保留祖先链、不增加线程或timer。`ViewTransferStats`只记录接收的完整／增量逻辑JSON字节与计数，不含终端正文；不等同TCP／物理header／宿主呈现量。
 
-真实191×69单行Unicode／OSC8、强制完整对照、500×200重建、copy转换、双client和拒绝路径见[接入报告](testing/results/2026-12-06-terminal-line-update-chain.md)。后端不支持或未选择时仍用原路径。有限缺口恢复与完整C验收、Windows实机／portable／默认启用保持开放。
+真实191×69单行Unicode／OSC8、强制完整对照、500×200重建、copy转换、双client和拒绝路径见[接入报告](testing/results/2026-12-06-terminal-line-update-chain.md)。后端不支持或未选择时仍用原路径。有限缺口恢复随后在下节接通；完整C资源验收、Windows实机／portable／默认启用保持开放。
+
+## 有界基线恢复（显式候选）
+
+2026-12-06 后续沿 ADR-0097 §5.5 接通 `view-resync-v1`。它是 `line-delta-v1` 之外的独立可选能力；仅正常更新的完整合法 delta 在同一 scope、epoch、坐标空间中有 base 缺口／本地基线丢失时可申请。损坏、身份错误、超限、未来画面及几何矛盾仍硬失败，不自动换协议、连接或 Run。
+
+```json
+{"schema":1,"type":"view_resync","request_id":8,"binding":"01010101010101010101010101010101","view_epoch":1,"seq":5}
+```
+
+服务端对准确的当前已提供画面，在原连接上回复 `view_resync_result`，随后交付更大 epoch／seq 的完整 checkpoint。客户端原更新 owner 等待这份完整结果；恢复子操作使用原 ACK 进展槽，不占第 61 个普通槽。原更新与恢复 Write 都结束后才交付成功，不提前归还额度、不补发终端输入。
+
+一次缺口只申请一次重建；连续预算最多两次。恢复 checkpoint 和其 ACK 不清零预算，只有之后正常更新成功且 ACK 实际写完才清零。恢复失败直接终止；第三次连续缺口报 `view-resync/attempt-limit`。服务端另有限额，不信任客户端自限。原请求的 30 秒总期限不续期；完整合法旧画面不能清除原 5 秒首帧期限。物理记录和逻辑消息的既有进度／总期限仍分别监督。
+
+合法旧／重复逻辑画面经严格 typed 验证后忽略，最多回送一份已有累计 ACK；不 ACK 弃用的缺口帧、不推进当前序号或健康证据。服务端只在已协商恢复能力时把旧累计 ACK 视为幂等，无权释放新画面的信用。物理 ID 重用仍拒绝。最多两项固定弃用身份，无历史或重放队列。
+
+恢复期间最后完整 Screen 仍可只读显示；旧格不授权 Markdown 点击或表单识别。`FrameSynchronizationConnection` 精确复核当前完整 frame，文档异步解析另核对原 epoch。`SynchronizationPendingConnection` 将已有一秒观察投影为独立 SYNC，暂停原目标导航、隐藏旧输入光标；已有 pending 保留为 WAIT?，不清除／批准。恢复完的新 Screen 仍须按原本地 Session／Run／View／删除代次 Apply，才能恢复交互。
+
+新 Go 对无该能力的 line runtime 保持原硬失败合同；发布过的旧默认客户端继续旧 compact／legacy 协议。严格 feature parser 不承诺任意历史实验版 v2 客户端能读未来能力字符串。同 pane 混合 wire 子集与 legacy 的本地验证、实际原生恢复／故障及剩余门禁见[报告](testing/results/2026-12-06-terminal-bounded-resynchronization.md)。正常注册／默认选择器、固定 runtime profile、更新兼容边界及 Windows 待验状态不变。
+
+新准入暂停仅限真正 resync；普通复制变更后的完整基线重建仍保留原接收／排空语义。已有松开／取消可走原队列，未接受的移动不能改写已接受的copy合并槽。未进入native输入的View等待超时／取消标明NotSent并保留context原因；不能将它伪装为流故障，也不能在仍有原松开义务时用NotSent掩盖不确定性。

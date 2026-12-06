@@ -57,6 +57,7 @@ fn receive(
                 | Control::Ack { id, .. }
                 | Control::Checkpoint { id }
                 | Control::Update { id, .. }
+                | Control::Resync { id, .. }
                 | Control::Subscribe { id }
                 | Control::Received { id, .. }
                 | Control::Consumed { id, .. } => *id,
@@ -77,18 +78,48 @@ fn receive(
                     state.last_request = id;
                 }
                 Control::Ack { id, epoch, seq } => {
+                    if client.features.0 & 8192 != 0
+                        && epoch <= state.ack_epoch
+                        && seq <= state.ack_seq
+                    {
+                        state.last_request = id;
+                        return Ok(());
+                    }
                     if epoch != state.info.epoch
                         || seq != state.info.seq
                         || !matches!(state.phase, Phase::Publishing | Phase::AwaitAck(_))
                     {
                         return Err(error("control-order"));
                     }
+                    state.ack_epoch = epoch;
+                    state.ack_seq = seq;
+                    if state.last_update {
+                        state.resyncs = 0;
+                    }
                     client.acknowledge(seq);
                     state.phase = Phase::Idle;
                     state.last_request = id;
                 }
-                Control::Checkpoint { id } | Control::Update { id, .. } => {
+                Control::Checkpoint { id }
+                | Control::Update { id, .. }
+                | Control::Resync { id, .. } => {
                     let update = matches!(command, Control::Update { .. });
+                    let resync = matches!(command, Control::Resync { .. });
+                    if let Control::Resync { epoch, seq, .. } = command {
+                        if client.features.0 & 8192 == 0
+                            || epoch != state.info.epoch
+                            || seq != state.info.seq
+                            || state.resyncs >= 2
+                            || state.pending.is_some()
+                            || state.inputs.barrier.is_some()
+                            || !matches!(
+                                state.phase,
+                                Phase::Idle | Phase::Publishing | Phase::AwaitAck(_)
+                            )
+                        {
+                            return Err(error("resync-order"));
+                        }
+                    }
                     if let Control::Update { epoch, seq, .. } = command {
                         if client.features.0 & 32 == 0
                             || !matches!(state.phase, Phase::Idle)
@@ -98,7 +129,7 @@ fn receive(
                             return Err(error("update-baseline"));
                         }
                     }
-                    if !matches!(state.phase, Phase::Idle | Phase::NeedsView) {
+                    if !resync && !matches!(state.phase, Phase::Idle | Phase::NeedsView) {
                         return Err(error("view-credit"));
                     }
                     let seq = state
@@ -109,7 +140,7 @@ fn receive(
                     let (mut request, receiver, info) = rpc::request(
                         client,
                         false,
-                        if matches!(state.phase, Phase::NeedsView) {
+                        if resync || matches!(state.phase, Phase::NeedsView) {
                             state
                                 .info
                                 .epoch
@@ -119,7 +150,7 @@ fn receive(
                             state.info.epoch
                         },
                         seq,
-                        if matches!(state.phase, Phase::NeedsView) {
+                        if resync || matches!(state.phase, Phase::NeedsView) {
                             None
                         } else {
                             Some(state.info.meta)
@@ -128,10 +159,14 @@ fn receive(
                         Some(shared.wake.clone()),
                     )?;
                     request.update = update;
+                    if resync {
+                        state.resyncs += 1;
+                    }
                     state.phase = Phase::Capturing;
                     state.last_request = id;
                     state.pending = Some(Pending {
                         update,
+                        resync,
                         dispatch: Some(Box::new(request)),
                         receiver,
                         info,
@@ -283,7 +318,7 @@ fn write_loop(
                     p.poll()?;
                     p.ready
                         .take()
-                        .map(|(view, info)| (view, info, p.request, p.update))
+                        .map(|(view, info)| (view, info, p.request, p.update, p.resync))
                 } else {
                     None
                 }
@@ -292,7 +327,7 @@ fn write_loop(
                     v
                 }))
             })?;
-            if let Some((view, info, request, update)) = ready {
+            if let Some((view, info, request, update, resync)) = ready {
                 let view = Active::new(view);
                 {
                     let mut state = shared.state.lock().unwrap();
@@ -300,11 +335,12 @@ fn write_loop(
                         return state.failure.clone().map_or(Ok(()), Err);
                     }
                     state.info = info;
+                    state.last_update = update;
                     state.phase = Phase::Publishing;
                     state.view_until = Some(view.end);
                 }
                 shared.wake.pulse();
-                output.control_until(format!("{{\"schema\":1,\"type\":\"{}\",\"request_id\":{},\"view_epoch\":{},\"seq\":{},\"binding\":\"{}\"}}",if update { "view_update_result" } else { "checkpoint_result" },request,info.epoch,info.seq,binding).as_bytes(),Some(view.end))?;
+                output.control_until(format!("{{\"schema\":1,\"type\":\"{}\",\"request_id\":{},\"view_epoch\":{},\"seq\":{},\"binding\":\"{}\"}}",if resync {"view_resync_result"} else if update { "view_update_result" } else { "checkpoint_result" },request,info.epoch,info.seq,binding).as_bytes(),Some(view.end))?;
                 active = Some(view);
             }
         }
