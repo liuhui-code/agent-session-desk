@@ -110,3 +110,7 @@ Windows 仍未运行：固定 DLL 实际加载、system／bundle 两路径、完
 | Windows 实体与长时 | bundle/system-ConPTY 分别执行，8h 从启动就不进 Agent 的 shell、Agent 退出回 shell、Ctrl+V/Enter/IME／复制链接与实体反馈，保留同 Session/Run/PID。现有纯闲置 freeze 根因仍未现场复现，不能宣称已修。 |
 
 默认 v2／正常注册及发布状态保持。当前无可用 Windows／PowerShell 执行环境；未为验收连接日常机器或对现有会话做 repair／restart。所有本地成果和失败证据保存，不以交叉构建、替身或单个负控替代完整验收。
+
+本轮实现与首批证据保存为本地 `bf48d5c95fd595155908515aa1218bcfdb2897a7`。随后从该准确干净提交重新以 `transportv2runtime` 交叉构建四个 Go Windows 目标，均核对 build-info 中完整 revision 与 modified=false；asd.exe 27,485,184B，SHA256 `6c8321008e87a8c0fb69f3a61a98af87cd6b23db910675c1426909ae6af1442e`，其余见 clean-go-builds。backend Windows 测试目标也编译成功。994 份 Go／module 指纹与最终完整测试仍相同；先前 dirty 产物及证据未覆盖。材料的 clean-program-bf48 仍不含原生 update contract，不提升 Windows／整包／默认启用门禁。
+
+最后只读审计本轮31个去重后的精确临时映像路径，0匹配；没有读取进程参数或追加终止动作，不是全OS／Windows清理证明。证据目录校验摘要逐项通过。

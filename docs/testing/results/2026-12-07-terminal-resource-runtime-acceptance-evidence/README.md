@@ -19,3 +19,5 @@
 所有 PTY 内容均为公开合成夹具，不采集用户会话、输入或表单；原始测试的认证值只经私有管道传递，不写证据。未将原生 Windows、实体 Windows Terminal、8h 闲置、完整包事务及完整 ADR 签收记为通过。
 
 `113/114/116` 是五 Session 慢 native 原调用的普通／race 五轮与无压力负控；`115` 及 `closure-*` 是最终完整 Go 检查。`117/118/119` 是源码上限／catalog／工具回归。`120/121/122` 和 `reproduced-*` 验证当前准备器从固定归档得到逐文件相同的被测源。`124-vt-*` 是全部12个 VT unit/integration target 共198项通过，非 Windows 执行。
+
+`clean-go-builds.json`／`clean-*.build-info` 是本地提交 bf48d5c95fd595155908515aa1218bcfdb2897a7 的四目标干净交叉构建，`clean-windows-backend-test.json` 是测试目标编译；全部 Windows execution=false。`final-owned-image-audit.json` 只读核对31个去重临时映像路径，0匹配，无追加终止。
