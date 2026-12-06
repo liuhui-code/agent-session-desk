@@ -74,6 +74,8 @@ macOS darwin/amd64，Go1.27.4／Rust1.95.0；实际 500×200（用 Header 复核
 
 最终四个Go Windows目标及backend测试可执行文件交叉构建通过；asd.exe 27,484,672 B、SHA256 `cdf01c2a2d0c8071f89dc4a63516cd17682db7c37b97426abac7b2fdc99e39d5`，其他摘要及build-info分别归档。编译时工作树尚未提交，build-info如实标记modified=true；未伪造clean/native update contract。发布工具7项测试通过，不等于已打出或运行完整便携包。最后27个精确冻结映像路径审计0匹配，不读取进程参数、无额外终止动作；不是全OS或Windows清理证明。
 
+本地实现／ADR／回归与证据提交为 `d2d23c91e3be7c0614ef00a9e40f966872dd2091`。随后从这份准确干净提交重新交叉构建四个Go Windows目标，均验证build-info含该完整revision及modified=false；71与clean-build-info保留独立摘要。清洁构建的asd.exe仍27,484,672 B、SHA256 `69f35c8a006a386c7a2463d6f4a1ed01e0df5c763b51b9e364414fae5cfd168c`。VCS信息改变使它与先前dirty产物字节不同，未覆盖旧证据；源代码986份指纹保持不变。仍没有Windows执行、native update contract或整包接受，不因清洁cross-build提升门禁状态。
+
 ## Windows、固定包、更新与仍未通过项
 
 - 新增 `internal/backend/transport_v2_windows_test.go` 与 `tools/ci/windows-transport-v2.ps1`：显式 opt-in、固定源码提交／psmux SHA、全新证据目录与临时 Session，普通 PowerShell 从开始不进入 Agent；固定本地 Session／Run、绑定与实际 PID，闲置后输入、resize及清理。10s／30m 不能冒充8h；脚本对 skip／失败拒绝通过，并分别标记桌面=false。临时 profile 环境避免读取／写入日常 shell 历史。仅交叉编译，未执行。

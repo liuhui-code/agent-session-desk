@@ -15,6 +15,7 @@
 - `ASD_*-build/prepare`、`fault-rebuild-manifest`、`fault-*-source-manifest`：19个故障角色在当前相同固定源码上的重新构建，原始参数、源码和冻结字节哈希均在。历史golden／兼容对照不重写为本轮源码。
 - `final-source-build-audit`、`go-windows-frozen-manifest`、`*-build-info`：normal与私有Windows／native分别列出；四个Go Windows目标及backend测试仅交叉构建。私有runtime含测试注册／clipboard spy，不能发布。
 - `67–69`：500行／339设计catalog检查与27个精确映像路径审计；不读argv，无额外kill，不作完整OS／Windows审计。
+- `71`／`clean-*-build-info`：准确干净实现提交d2d23c91上的四个Go Windows交叉构建，独立保留modified=false及摘要。没有Windows执行／update contract／便携包验收；前面dirty产物未被覆盖。
 
 `index.json`给出解压前原始大小及压缩文件哈希，`SHA256SUMS`可独立核对归档。二进制、上游源码和临时安装不纳入Git；所有终端内容仅来自公开合成夹具，没有真实Agent／用户终端正文、剪贴板、凭据或内容hash。源／程序哈希只用于构建证据。
 
