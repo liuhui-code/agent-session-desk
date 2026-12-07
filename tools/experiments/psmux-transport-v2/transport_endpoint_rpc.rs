@@ -22,13 +22,15 @@ fn error(reason: &'static str) -> Error {
     Error::new("endpoint-bind", reason, 0, 0)
 }
 pub struct Client {
+    pub(crate) self_weak: std::sync::Weak<Self>,
+    pub(crate) resize: Mutex<Option<Box<crate::native_resize_plan::Plan>>>,
     pub(crate) lines: Mutex<crate::transport_view::line::State>,
     pub(crate) acknowledged: AtomicU64,
     pub watch: Option<Arc<crate::transport_view_notify::Watch>>,
     pub(crate) id: u64,
     pub(crate) closed: AtomicBool,
     session: String,
-    pane: u64,
+    pub(crate) pane: u64,
     cols: u16,
     rows: u16,
     seed: Seed,
@@ -50,7 +52,11 @@ impl Client {
         app: &mut AppState,
         v: crate::transport_input::Viewport,
     ) -> Result<crate::transport_viewport::Applied, Error> {
-        crate::transport_viewport::apply(self, self.id, app, v)
+        self.resize_viewport_until(app, v, Instant::now() + std::time::Duration::from_secs(3))
+    }
+    pub(crate) fn resize_viewport_until(&self, app: &mut AppState, v: crate::transport_input::Viewport,
+        until: Instant) -> Result<crate::transport_viewport::Applied, Error> {
+        crate::transport_viewport::apply(self, self.id, app, v, until)
     }
     pub fn check_input(&self, app: &AppState) -> Result<Scope, Error> {
         if self.closed.load(Ordering::Acquire) {
@@ -64,6 +70,10 @@ impl Client {
             self.seed.binding,
             scope,
         )?;
+        let p = app.windows.get(app.active_idx)
+            .and_then(|w| crate::tree::active_pane(&w.root, &w.active_path))
+            .ok_or_else(|| error("target-missing"))?;
+        if p.writer.resize_failed() { return Err(error("native-resize-uncertain")); }
         Ok(scope)
     }
     pub fn subscribe_events(
@@ -110,14 +120,16 @@ impl Client {
             .take(std::mem::size_of::<Self>() + 2 * std::mem::size_of::<usize>() + r.session.len())
             .ok_or_else(|| error("resource-limit"))?;
         let seed = Seed::fresh()?; // OS entropy is on the connection worker.
-        Ok(Arc::new(Self {
+        let watch = if r.features.0 & crate::transport_view_notify::FEATURE != 0 {
+            Some(crate::transport_view_notify::Watch::new(r.pane)?)
+        } else { None };
+        let permit = permit.take().ok_or_else(|| error("closed"))?;
+        Ok(Arc::new_cyclic(|weak| Self {
+            self_weak: weak.clone(),
+            resize: Mutex::new(None),
             lines: Mutex::new(Default::default()),
             acknowledged: AtomicU64::new(0),
-            watch: if r.features.0 & crate::transport_view_notify::FEATURE != 0 {
-                Some(crate::transport_view_notify::Watch::new(r.pane)?)
-            } else {
-                None
-            },
+            watch,
             id,
             closed: AtomicBool::new(false),
             session: r.session.to_owned(),
@@ -128,7 +140,7 @@ impl Client {
             scope: OnceLock::new(),
             features: r.features,
             encoder,
-            _permit: permit.take().ok_or_else(|| error("closed"))?,
+            _permit: permit,
             _memory: memory,
         }))
     }
@@ -153,6 +165,8 @@ impl Client {
                 watch.close();
             }
             self.encoder.cancel(self.id);
+            crate::transport_main_deferred::cancel(self.id);
+            self.resize.lock().unwrap().take();
             let _ = tx.send(CtrlReq::TransportEndpointClose(self.clone()));
         }
     }
@@ -174,11 +188,14 @@ impl Client {
             crate::event_rpc::unsubscribe(app, self.pane, scope.binding);
         }
         // A view close is not the legacy destroy-unattached operation.
-        if app.session_name == self.session
-            && app.reap_client(self.id)
-            && crate::resize_window::refresh_dynamic_window_sizes(app)
-        {
-            crate::tree::resize_all_panes(app);
+        if app.session_name == self.session && app.reap_client(self.id) {
+            if crate::native_resize_plan::Plan::core(app, |app| {
+                if crate::resize_window::refresh_dynamic_window_sizes(app) {
+                    crate::tree::resize_all_panes(app);
+                }
+            }).is_err() {
+                app.status_message = Some(("Terminal geometry update unavailable".into(), Instant::now(), None));
+            }
         }
     }
 }
@@ -215,6 +232,7 @@ pub struct Request {
     pub update: bool,
     pub(crate) client: Arc<Client>,
     pub(crate) first: bool,
+    pub(crate) initialized: bool,
     pub(crate) epoch: u64,
     pub(crate) seq: u64,
     pub(crate) prior: Option<Metadata>,
@@ -228,10 +246,12 @@ pub struct Request {
 }
 fn capture(
     app: &mut AppState,
-    r: &Request,
+    r: &mut Request,
 ) -> Result<(crate::transport_capture::Captured, Info), Error> {
     if Instant::now() >= r.until {
-        return Err(error("capture-expired"));
+        return Err(if r.client.resize.lock().unwrap().is_some() {
+            Error::new("viewport", "native-uncertain", 0, 0)
+        } else { error("capture-expired") });
     }
     let c = &r.client;
     // Never resize or capture a different active pane by accident. General
@@ -246,22 +266,12 @@ fn capture(
     {
         return Err(error("target-mismatch"));
     }
-    if r.first {
+    if r.first && !r.initialized {
         if c.scope.get().is_some() {
             return Err(error("already-bound"));
         }
-        app.register_client_with_pid(c.id, false, None);
-        app.client_sizes.insert(c.id, (c.cols, c.rows));
-        app.latest_client_id = Some(c.id);
-        app.latest_size_client_id = Some(c.id);
-        app.client_area = ratatui::layout::Rect::new(0, 0, c.cols, c.rows);
-        if let Some(info) = app.client_registry.get_mut(&c.id) {
-            info.width = c.cols;
-            info.height = c.rows;
-            info.last_activity = Instant::now();
-        }
-        crate::resize_window::refresh_dynamic_window_sizes(app);
-        crate::tree::resize_all_panes(app);
+        crate::transport_viewport::bind(c, c.id, app, c.cols, c.rows, r.until)?;
+        r.initialized = true;
     }
     if !r.first {
         let scope = *c.scope.get().ok_or_else(|| error("not-bound"))?;
@@ -305,7 +315,7 @@ pub fn handle(app: &mut AppState, mut r: Box<Request>) -> bool {
     }
     let changed = r.first && matches!(r.step, Step::Capture);
     let result = match std::mem::replace(&mut r.step, Step::Capture) {
-        Step::Capture => match capture(app, &r) {
+        Step::Capture => match capture(app, &mut r) {
             Ok((captured, info)) => {
                 match crate::transport_encode_work::enqueue(r, captured, info) {
                     Ok(()) => return changed,
@@ -313,6 +323,13 @@ pub fn handle(app: &mut AppState, mut r: Box<Request>) -> bool {
                         r = original;
                         Err(e)
                     }
+                }
+            }
+            Err(e) if e.phase == "view-capture" && e.reason == "parser-busy"
+                || e.phase == "viewport" && e.reason == "native-pending" => {
+                match crate::transport_main_deferred::capture(r) {
+                    Ok(()) => return false,
+                    Err(original) => { r = original; Err(error("resource-limit")) }
                 }
             }
             Err(e) => Err(e),

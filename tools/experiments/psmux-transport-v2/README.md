@@ -1,5 +1,7 @@
 # ADR-0097 隔离传输候选
 
+2026-12-07 最新切片：[Main capture／native resize记录](../../../docs/testing/results/2026-12-07-terminal-main-operations.md)。`prepare.py`包含固定补丁及新增短模块；候选首帧／viewport／关闭政策使用原pane writer异步resize，捕获忙时延后同一原owner。正常无标签默认仍关闭。`prepare_resize_fault.py`只生成独立测试源，原native调用前延迟900ms；同Session实际发现的后台pane由私有arm文件指定。用该产物设置`ASD_V2_RESIZE_FAIR_BACKEND`，运行`TestV2SlowBackgroundResizeKeepsSiblingCaptureAndInputResponsive`；不用它作为runtime或资源RSS基线。原生copy键／复杂格式／CONTROL完整producer计费与Windows仍有明确门槛。
+
 2026-12-05后续：[自动checkpoint／接管ACK合同](../../../docs/TERMINAL_TRANSPORT_SYNC.md)及[实际记录](../../../docs/testing/results/2026-12-05-terminal-automatic-checkpoints.md)接通可选4096 `view-notify-v1`、metadata到期与无回显输入的取屏边界。正常入口仍不注册；下文历史切片的“当时未接通”保留，不把本轮当完整base／行delta／Windows验收。
 
 `prepare_endpoint_fixture.py --view-notify`要求`--capabilities`，仅私有注册构建才公布该位。对应本机回归使用`ASD_V2_NOTIFY_BACKEND`指向私有产物，运行`TestNativeViewNotification*`／`TestNativeNotifiedNoEchoInput*`。本轮候选使用clipboard spy，未触碰系统剪贴板。

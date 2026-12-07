@@ -47,6 +47,7 @@ pub fn request(
             update: false,
             client: client.clone(),
             first,
+            initialized: false,
             epoch,
             seq,
             prior,

@@ -1,0 +1,36 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -51,6 +51,10 @@
+ mod control_dynamic;
+ mod connection_readers;
+ mod main_batch;
++mod transport_capture_source;
++mod transport_main_deferred;
++mod native_resize_job;
++mod native_resize_plan;
+ mod transport_encode_queue;
+ mod transport_encode_runtime;
+ mod transport_encode_work;
+--- a/src/window_ops.rs
++++ b/src/window_ops.rs
+@@ -2518,6 +2518,9 @@
+ mod window_ops_tests {
+     include!("transport_copy_authority_native_tests.rs");
+     include!("transport_encode_native_tests.rs");
++    include!("transport_capture_fairness_native_tests.rs");
++    include!("native_resize_fairness_native_tests.rs");
++    include!("native_resize_lifecycle_native_tests.rs");
+     include!("transport_overlay_native_tests.rs");
+     include!("control_queue_native_tests.rs");
+     include!("control_dynamic_native_tests.rs");
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -8072,6 +8072,8 @@
+         if state_dirty {
+             crate::copy_mode::tick_auto_refresh(&mut app);
+         }
++        if crate::native_resize_plan::poll(&mut app) { state_dirty = true; meta_dirty = true; }
++        if let Some(tx) = app.control_tx.as_ref() { crate::transport_main_deferred::dispatch(tx); }
+         crate::transport_view_notify::publish(&app);
+         let owe_push = (state_dirty || meta_dirty) && crate::types::has_frame_receivers();
+         push_deferred = owe_push && pty_batch_pending;

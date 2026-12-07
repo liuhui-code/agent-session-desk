@@ -67,9 +67,9 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
         return Err(error("bounds"));
     }
     let in_copy = app.mode.in_copy();
-    crate::copy_mode::sync_copy_snapshot(app);
-    crate::layout::sync_copy_freeze(app, in_copy);
-    let copy_stamp = app.asd_copy_authority.stamp();
+    // The legacy layout walk synchronizes every pane, including unrelated
+    // busy background parsers. A single-pane view never needs that walk.
+    crate::transport_capture_source::prepare(app, pane_id)?;
     let p = app
         .windows
         .get_mut(app.active_idx)
@@ -80,14 +80,28 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
     }
     let (cols, rows) = (p.last_cols, p.last_rows);
     let shape = p.cursor_shape.load(Ordering::Acquire);
+    let mut parser = crate::transport_capture_source::parser(&p.term)?;
+    if parser.screen().frozen() != in_copy {
+        parser.screen_mut().set_frozen(in_copy);
+        if !in_copy {
+            parser.screen_mut().set_scrollback(0);
+        }
+    }
+    if in_copy {
+        let offset = parser.screen().scrollback();
+        if app.copy_scroll_offset != offset {
+            app.asd_copy_authority.changed();
+            app.copy_scroll_offset = offset;
+        }
+    }
+    app.copy_pos_published = if in_copy { app.copy_anchor.and(app.copy_pos) } else { None };
+    let copy_stamp = app.asd_copy_authority.stamp();
     let mut blank_revision = 0;
     let mut blank_offset = 0;
     let squelched = if p.squelch_until.is_some() {
-        let mut parser = p.term.lock().map_err(|_| error("parser-unavailable"))?;
         blank_revision = parser.view_revision();
         blank_offset = parser.screen().scrollback() as u64;
         let arrived = parser.take_squelch_cleared();
-        drop(parser);
         if arrived
             || p.squelch_until
                 .is_some_and(|t| std::time::Instant::now() >= t)
@@ -118,7 +132,6 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
             blank_revision,
         )
     } else {
-        let parser = p.term.lock().map_err(|_| error("parser-unavailable"))?;
         let screen = parser.screen();
         let (cursor_row, cursor_col) = screen.cursor_position();
         let copy = in_copy || p.copy_state.is_some();
@@ -142,7 +155,9 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
         let cells =
             Snapshot::capture_v2(screen, rows, cols).map_err(|_| error("resource-limit"))?;
         (meta, cells, parser.view_revision())
-    }; // Parser mutex ends before metadata formatting and view encoding.
+    };
+    let history = parser.screen().scrollback_filled();
+    drop(parser); // Ends before metadata formatting and view encoding.
        // Change detection describes the source, including while the published
        // grid is deliberately blank during respawn squelch. It must not claim
        // blank cursor/mode metadata is the live parser's source stamp.
@@ -183,7 +198,7 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
         .copy_pos
         .filter(|&(r, c)| meta.copy && r < rows && c < cols);
     let highlights = if meta.copy {
-        crate::transport_capture_meta::highlights(app, memory, rows, cols, meta.offset as usize)?
+        crate::transport_capture_meta::highlights(app, memory, rows, cols, meta.offset as usize, history)?
     } else {
         Vec::new()
     };

@@ -110,3 +110,5 @@ Screen的统一行访问使用`RowCount/RowAt/RunCount/RunAt`，managed native�
 2026-12-07普通入口状态（ADR-0097 §6.5）：显式 `transportv2runtime` 验收构建已由普通 `Backend.OpenTerminal` 选择协商v2；UI只调用原Service接口，Manager在实际绑定后复核删除／取消并先撤权后Close。生产／compact profile仍关闭v2选择。unsupported旧runtime允许v1；无效offer、必需能力不足及绑定失败不隐藏回退。已确认v1表示只再认证并打开一次view，不二次probe。实际证据与尚未闭合的CONTROL／同步native及Windows门槛见[记录](testing/results/2026-12-07-terminal-default-rollout.md)，不将接线或交叉构建写成默认交付。
 
 2026-12-07命令/调度续作（ADR-0097 §6.6）：候选runtime在AUTH之前支付并限制原连接reader；AUTH/selector、CONTROL、后续legacy命令必须完整LF，半行/坏UTF-8/超限不投递，读超时保留部分记录；画面2MiB合同不变。CONTROL解析owner和最多64个未完成Main请求、动态订阅/窗口保留状态、完整响应block有相应额度；Main每轮最多64项，view观察不等待忙parser。详见[实际证据及未关闭边界](testing/results/2026-12-07-terminal-control-admission.md)。普通无标签profile仍须完整验收后推广，不把资源子项或Windows交叉构建当默认可用。
+
+2026-12-07 Main 操作续作（ADR-0097 §6.7）：候选 capture 只锁原目标一次，parser忙保留同Box／身份／原期限，固定五槽延后回原Main队列；native resize 经原pane writer FIFO，OS＋parser完成且句柄真实退休后Main才报告有效尺寸。一个pane在途一个作业、backend最多16个句柄；旧输入不跨越resize、不重放。源码／双pane原生延迟／基线失败对照见[报告](testing/results/2026-12-07-terminal-main-operations.md)。此不宣称任意copy／legacy路径、完整CONTROL结果producer、普通默认或Windows整包门禁已完成。

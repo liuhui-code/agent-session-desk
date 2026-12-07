@@ -197,7 +197,7 @@ pub fn disarm(phase:&str){
         text = path.read_text();marker = "            self.copy_gesture.cancel();"
         if text.count(marker) != 1: raise ValueError("copy close seam differs")
         path.write_text(text.replace(marker, marker + '\n            crate::transport_copy_pressure::disarm("closed");', 1))
-        path = root / "src/transport_input_rpc.rs"
+        path = root / "src/transport_input_main.rs"
         text = path.read_text();marker = "            match crate::transport_copy::apply("
         if text.count(marker) != 1: raise ValueError("copy admission seam differs")
         path.write_text(text.replace(marker, "            if r.input.copy.is_some_and(|v| matches!(v.action, crate::transport_copy_schema::Action::Pointer(2, ..))) { crate::transport_copy_pressure::admit(); }\n" + marker, 1))
@@ -353,7 +353,7 @@ pub fn retired(action:Option<Action>){
                      + str(args.mode_query_delay_ms) + "));\n")
         pane.write_text(text.replace(marker, marker + injection, 1))
     if args.mode_handoff_delay_ms:
-        path = root / "src/transport_input_rpc.rs"
+        path = root / "src/transport_input_main.rs"
         text = path.read_text()
         marker = "Ok(StartPhase::Query(ticket)) => {"
         if text.count(marker) != 1:

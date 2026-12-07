@@ -20,7 +20,7 @@ fn error(reason: &'static str) -> Error {
     Error::new("input", reason, 0, 0)
 }
 pub struct Request {
-    client: Arc<Client>,
+    pub(crate) client: Arc<Client>,
     shared: Weak<Shared>,
     input: Input,
     response: mpsc::SyncSender<Submission>,
@@ -406,77 +406,6 @@ fn deliver(response: &mpsc::SyncSender<Submission>, shared: &Weak<Shared>, value
         shared.wake.pulse();
     }
 }
-pub fn handle(app: &mut AppState, mut r: Box<Request>) {
-    if !r.input.copy.is_some_and(|v| v.action.pointer()) {
-        if let Some(shared) = r.shared.upgrade() {
-            if shared.transition(|s| { s.copy_gesture.cancel(); Ok(()) }).is_err() { return; }
-        }
-    }
-    if r.input.viewport.is_some() || r.input.copy.is_some() {
-        let result = (|| {
-            let shared = r.shared.upgrade().ok_or_else(|| error("closed"))?;
-            shared.transition(|_| Ok(()))?;
-            if Instant::now() >= r.until {
-                return Ok(Submission::Rejected("expired"));
-            }
-            if shared.transition(|s| Ok(s.gestures.is_open()))? {
-                return Ok(Submission::Rejected("mode-refused"));
-            }
-            if let Some(viewport) = r.input.viewport {
-                return r
-                    .client
-                    .resize_viewport(app, viewport)
-                    .map(|value| Submission::Applied(StateApplied::Viewport(value)));
-            }
-            match crate::transport_copy::apply(
-                &r.client,
-                app,
-                r.input.copy.ok_or_else(|| error("operation"))?,
-                &r.input.text,
-                &shared,
-                r.input.request,
-                r.copy_release.take(),
-            )? {
-                Ok(value) => Ok(Submission::Applied(StateApplied::Copy(value))),
-                Err(reason) => Ok(Submission::Rejected(reason)),
-            }
-        })();
-        match result {
-            Ok(value) => {
-                deliver(&r.response, &r.shared, value);
-            }
-            Err(e) => {
-                if let Some(shared) = r.shared.upgrade() {
-                    shared.finish(Some(e));
-                }
-            }
-        }
-        return;
-    }
-    let phase = prepare(app, &mut r);
-    let response = r.response.clone();
-    let owner = r.shared.clone();
-    let result = match phase {
-        Ok(StartPhase::Query(ticket)) => {
-            deliver(&response, &owner, Submission::Preparing(r, ticket));
-            return;
-        }
-        Ok(StartPhase::ReleaseQuery) => {
-            deliver(&response, &owner, Submission::PreparingRelease(r));
-            return;
-        }
-        Ok(StartPhase::Rejected(reason)) => Ok(Submission::Rejected(reason)),
-        Ok(StartPhase::Ready(snapshot)) => perform(app, &mut r, snapshot),
-        Err(e) => Err(e),
-    };
-    match result {
-        Ok(value) => {
-            deliver(&response, &owner, value);
-        }
-        Err(e) => {
-            if let Some(shared) = r.shared.upgrade() {
-                shared.finish(Some(e));
-            }
-        }
-    }
-}
+#[path = "transport_input_main.rs"]
+mod main_handler;
+pub use main_handler::handle;

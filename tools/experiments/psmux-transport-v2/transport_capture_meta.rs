@@ -155,18 +155,10 @@ pub fn highlights(
     rows: u16,
     cols: u16,
     offset: usize,
+    hist: usize,
 ) -> Result<Vec<[u16; 4]>, Error> {
-    let p = app
-        .windows
-        .get(app.active_idx)
-        .and_then(|w| crate::tree::active_pane(&w.root, &w.active_path))
-        .ok_or_else(|| error("target-missing"))?;
-    let hist = p
-        .term
-        .lock()
-        .map_err(|_| error("parser-unavailable"))?
-        .screen()
-        .scrollback_filled();
+    // History is from the SAME locked source as the captured rows, not a
+    // second live-parser observation that could block or change the origin.
     let offset = offset.min(hist);
     let mut out = Vec::new();
     let mut push = |v| {

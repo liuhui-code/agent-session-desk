@@ -1,0 +1,150 @@
+--- a/crates/portable-pty-psmux/src/lib.rs
++++ b/crates/portable-pty-psmux/src/lib.rs
+@@ -85,7 +85,15 @@
+ }
+ 
+ /// Represents the master/control end of the pty
++/// A narrow owned resize capability for execution on the existing pane FIFO.
++/// Creating it does not resize, create a PTY, take a writer or spawn a child.
++pub trait ResizeHandle: Send {
++    fn resize(&mut self, size: PtySize) -> Result<(), Error>;
++}
+ pub trait MasterPty: Downcast + Send {
++    fn try_clone_resizer(&self) -> Result<Box<dyn ResizeHandle>, Error> {
++        Err(anyhow::anyhow!("native resize handle unavailable"))
++    }
+     /// Inform the kernel and thus the child process that the window resized.
+     /// It will update the winsize information maintained by the kernel,
+     /// and generate a signal for the child to notice and update its state.
+--- a/crates/portable-pty-psmux/src/unix.rs
++++ b/crates/portable-pty-psmux/src/unix.rs
+@@ -340,7 +340,14 @@
+     }
+ }
+ 
++struct UnixResizeHandle { fd: PtyFd }
++impl crate::ResizeHandle for UnixResizeHandle {
++    fn resize(&mut self, size: PtySize) -> Result<(), Error> { self.fd.resize(size) }
++}
+ impl MasterPty for UnixMasterPty {
++    fn try_clone_resizer(&self) -> Result<Box<dyn crate::ResizeHandle>, Error> {
++        Ok(Box::new(UnixResizeHandle { fd: PtyFd(self.fd.try_clone()?) }))
++    }
+     fn resize(&self, size: PtySize) -> Result<(), Error> {
+         self.fd.resize(size)
+     }
+--- a/crates/portable-pty-psmux/src/win/conpty.rs
++++ b/crates/portable-pty-psmux/src/win/conpty.rs
+@@ -134,7 +134,17 @@
+     inner: Arc<Mutex<Inner>>,
+ }
+ 
++struct ConPtyResizeHandle { inner: Arc<Mutex<Inner>> }
++impl crate::ResizeHandle for ConPtyResizeHandle {
++    fn resize(&mut self, size: PtySize) -> Result<(), Error> {
++        self.inner.lock().map_err(|_| anyhow::anyhow!("resize state unavailable"))?
++            .resize(size.rows, size.cols, size.pixel_width, size.pixel_height)
++    }
++}
+ impl MasterPty for ConPtyMasterPty {
++    fn try_clone_resizer(&self) -> Result<Box<dyn crate::ResizeHandle>, Error> {
++        Ok(Box::new(ConPtyResizeHandle { inner: self.inner.clone() }))
++    }
+     fn resize(&self, size: PtySize) -> anyhow::Result<()> {
+         let mut inner = self.inner.lock().unwrap();
+         inner.resize(size.rows, size.cols, size.pixel_width, size.pixel_height)
+--- a/src/pane.rs
++++ b/src/pane.rs
+@@ -42,6 +42,8 @@
+ /// bytes are delivered in order, and backpressure is absorbed by memory
+ /// exactly like tmux's event buffer.
+ struct QueuedPaneWriter {
++    resize_pending: Option<crate::native_resize_job::Ticket>,
++    resize_failed: bool,
+     tx: std::sync::mpsc::Sender<PaneInput>,
+     /// Set when the pane drops its writer.  Whatever is still queued then
+     /// (the rest of a large paste into a pane being killed or respawned) is
+@@ -114,6 +116,19 @@
+ }
+ 
+ impl PaneInputSink for QueuedPaneWriter {
++    fn resize_owner(&self)->Option<Arc<crate::native_payload::State>> {Some(self.closed.clone())}
++    fn resize_ticket(&self)->Option<crate::native_resize_job::Ticket> {self.resize_pending.clone()}
++    fn resize_failed(&self)->bool {self.resize_failed}
++    fn fail_resize(&mut self) {self.resize_failed=true;}
++    fn retire_resize(&mut self,failed:bool) {self.resize_failed=failed;self.resize_pending=None;}
++    fn queue_resize(&mut self,job:Box<crate::native_resize_job::Job>)->Result<(),Box<crate::native_resize_job::Job>> {
++        if self.resize_pending.is_some() || !job.ticket().for_owner(&self.closed) {return Err(job);}
++        self.resize_pending=Some(job.ticket());
++        self.tx.send(PaneInput::Resize(job)).map_err(|e|{
++            self.resize_pending=None;
++            match e.0 {PaneInput::Resize(job)=>job,_=>unreachable!("resize job")}
++        })
++    }
+     fn query_console_mode(&mut self,pid:u32,wake:Arc<dyn crate::delivery_ledger::CompletionWake>)->Result<crate::native_mode::Ticket,crate::delivery_ledger::Refusal>{
+         use crate::delivery_ledger::Refusal;
+         if self.identity.is_none(){return Err(Refusal::Unavailable);}
+@@ -264,6 +279,7 @@
+ /// thing that delivers input to the pane child, so whatever reaches the child
+ /// reaches it in the order the server queued it, whichever channel carries it.
+ pub(crate) enum PaneInput {
++    Resize(Box<crate::native_resize_job::Job>),
+     ModeQuery(Box<crate::native_mode::Job>),
+     Interrupt(Box<crate::native_payload::Tracked<crate::native_interrupt::Queued>>),
+     NativeKey(Box<crate::native_payload::Tracked<crate::native_key::Queued>>),
+@@ -304,6 +320,12 @@
+ /// the paste in order with its bytes (a test stand in) hands the job back and
+ /// the caller writes the paste to the pipe instead.
+ pub trait PaneInputSink: std::io::Write + Send {
++    fn resize_owner(&self)->Option<Arc<crate::native_payload::State>> {None}
++    fn resize_ticket(&self)->Option<crate::native_resize_job::Ticket> {None}
++    fn resize_failed(&self)->bool {false}
++    fn fail_resize(&mut self) {}
++    fn retire_resize(&mut self,_failed:bool) {}
++    fn queue_resize(&mut self,job:Box<crate::native_resize_job::Job>)->Result<(),Box<crate::native_resize_job::Job>> {Err(job)}
+     fn reserve_mouse_release(&mut self,_scope:crate::native_mouse_release::Scope,_pid:u32,_wake:Arc<dyn crate::delivery_ledger::CompletionWake>)->Result<Box<crate::native_mouse_release::Reservation>,crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
+     fn query_mouse_release(&mut self,_release:&mut crate::native_mouse_release::Reservation,_scope:crate::native_mouse_release::Scope)->Result<(),crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
+     fn begin_mouse_release(&mut self,_release:&mut crate::native_mouse_release::Reservation,_scope:crate::native_mouse_release::Scope)->Result<(crate::delivery_ledger::Start,crate::native_mode::Observation),crate::delivery_ledger::Refusal>{Err(crate::delivery_ledger::Refusal::Unavailable)}
+@@ -607,6 +629,7 @@
+                     other => (other, None),
+                 };
+                 match item {
++                    PaneInput::Resize(job) => { job.run(); }
+                     PaneInput::ModeQuery(job) => {
+                         if broken {job.unavailable();} else {job.run(&query);}
+                     }
+@@ -721,7 +744,7 @@
+                 }
+             }
+         });
+-    Box::new(QueuedPaneWriter { tx, closed, payload_refused: false, prepaid: None, paste_prepaid: None, mouse_prepaid: None, text_delivery: false, key_reporter: None, delivery, identity: None, event_source: None })
++    Box::new(QueuedPaneWriter { resize_pending: None, resize_failed: false, tx, closed, payload_refused: false, prepaid: None, paste_prepaid: None, mouse_prepaid: None, text_delivery: false, key_reporter: None, delivery, identity: None, event_source: None })
+ }
+ 
+ /// Cached resolved shell path to avoid repeated `which::which()` PATH scans.
+--- a/src/tree.rs
++++ b/src/tree.rs
+@@ -369,7 +369,10 @@
+                     // rounded up here.
+                     let (inner_height, inner_width) = pane_inner_size(*rect, border_rows);
+ 
+-                    if pane.last_rows != inner_height || pane.last_cols != inner_width {
++                    if pane.last_rows != inner_height || pane.last_cols != inner_width || pane.writer.resize_failed() {
++                        if crate::native_resize_plan::stage(pane, portable_pty::PtySize {
++                            rows: inner_height, cols: inner_width, pixel_width: 0, pixel_height: 0,
++                        }) { return; }
+                         let _ = crate::resize_observation::record(pane.master.resize(portable_pty::PtySize {
+                             rows: inner_height,
+                             cols: inner_width,
+@@ -409,8 +412,9 @@
+     // background window resizing (resize_all_panes walks every window) would
+     // otherwise measure its own pane's retained depth and apply the shift to
+     // the pane the user is actually looking at.
+-    let copy_view_before = if window_index == app.active_idx
+-        && app.mode.in_copy()
++    let copy_view_before = if !crate::native_resize_plan::active()
++        && !crate::native_resize_plan::any_pending(app)
++        && window_index == app.active_idx && app.mode.in_copy()
+     {
+         let win = &app.windows[window_index];
+         active_pane(&win.root, &win.active_path).map(|p| {

@@ -825,6 +825,18 @@ A2兼容实现细化：共享画面／行cache／去重签名与回复使用共�
 
 **仍须关闭的本地边界：**原格式展开器的中间分配、递归/loop及`#(command)`同步子进程，原CONTROL结果producer和其他source/cache的完整账目（包括没有v2 delivery tracker时原生writer的legacy Bytes/InjectPaste保留，以及完整paste准入，不能只付到Main交接），慢native resize及capture/copy parser锁，off-focus pane及完整慢宿主公平性。保留原复杂格式语义，没有静默把不支持格式当空字符串，也不因本节的保留状态上限假称求值已经有限。修这些边界及原Rust失败门禁，不能归因于Windows离线。Windows整包、原生升级/回退及第9节D依旧单列；通过后才原子推广固定runtime和普通无标签构建的v2选择，不能先改默认再写“待验”。
 
+### 6.7 Main 操作延期与原 native resize FIFO（2026-12-07，实施中）
+
+延续 c49fe58a。capture 只同步自己有权查看的目标，不为一个 pane 的画面遍历／冻结其他 pane。目标 parser 采用非阻塞获取；忙不是断线、空画面或基线变化，保留同一请求、截止时间、许可与 Box，在原 Main 后续 turn 有界恢复。行、历史原点和高亮使用同次锁内观察。固定延期描述符在冷启动付费，取消先撤权，恢复仍复核原 Session／native pane；不能重建请求或重新延长3s期限。
+
+native resize 的实现方向是同一 pane 既有 writer FIFO 中的有界作业，不加每请求线程。平台层只提供窄的可移动 resize handle：Windows共享原ConPTY对象，Unix复制同一PTY的控制描述符；不生成新PTY、进程或Run。复制句柄在调用原 resize 时不得占Main。原尺寸政策在Main计算，实际OS调用与同一pane live／copy parser尺寸更新在原worker执行，Main只消费完成结果并更新有效尺寸。入队不能报告applied，未完成工作继续保留资源；3s终止或关闭View不能假称任意OS调用已取消，也不能重放输入。每pane同一时间至多一个resize作业，原输入顺序不跨越它。
+
+每个作业在取得句柄／分配前预留描述符、native队列槽和共享容量，句柄总数另设固定上界；原调用与句柄实际释放后才归还相应额度。第一条画面、后续viewport和关闭后的尺寸政策须使用同一完成屏障；旧runtime不虚构此能力。复制重锚仍采用原history trim规则，scope／writer被替换后完成结果不得改新pane。原复杂格式、CONTROL结果、legacy共存与跨pane整体公平性继续实际回归，不因本节方向接受而签收。
+
+本节的单目标 capture 与 v2 native resize 已接入显式候选正式端点：capture 锁忙保留原 Box 和期限、每 10ms 返同一 Main FIFO；不再走无关 pane 的全局 copy 同步。resize 使用原 pane writer，先预留全部作业再入队，每 pane 一个在途作业、backend 最多 16 个移动句柄。Main 只非阻塞消费实际完成结果；句柄和原队列租约真正析构后才发布完成。原有效尺寸、history trim、writer／parser 身份及三秒原期限保持；取消不等于 OS 调用已退出，失败不重放。关闭 view 后的尺寸政策保留一个最新描述符，不把尚未完成的尺寸当成已应用。
+
+[Main 操作实际记录](../testing/results/2026-12-07-terminal-main-operations.md)保留 parser 200ms／native 200ms 的 RED，及同后台 pane 原 native resize 900ms＋有限输出的五轮 GREEN。恢复的完整 Rust 套件较同条件基线增加 12 项通过，92 项既有失败集合相同，仍不是全绿。新 runtime 仅更新 `transportv2runtime` 验收 pin；正常无标签仍关闭 v2。复制帧取得不再等 live parser，不等于所有原生 copy 键、刷新、搜索或 legacy capture 都已隔离。复杂格式／CONTROL producer 完整计费、任意后台 pane／legacy 共存的公平性仍须继续实现；Windows 整包／实体与八小时闲置门槛保持，不能只把剩余工作归为实机不可用。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

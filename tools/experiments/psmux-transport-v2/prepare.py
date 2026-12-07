@@ -10,6 +10,14 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "transport_input_main.rs": "src/transport_input_main.rs",
+    "native_resize_job.rs": "src/native_resize_job.rs",
+    "native_resize_plan.rs": "src/native_resize_plan.rs",
+    "native_resize_fairness_native_tests.rs": "src/native_resize_fairness_native_tests.rs",
+    "native_resize_lifecycle_native_tests.rs": "src/native_resize_lifecycle_native_tests.rs",
+    "transport_capture_source.rs": "src/transport_capture_source.rs",
+    "transport_main_deferred.rs": "src/transport_main_deferred.rs",
+    "transport_capture_fairness_native_tests.rs": "src/transport_capture_fairness_native_tests.rs",
     "main_batch.rs": "src/main_batch.rs",
     "connection_readers.rs": "src/connection_readers.rs",
     "connection_readers_tests.rs": "src/connection_readers_tests.rs",
@@ -183,6 +191,14 @@ def prepare(archive, destination):
     check_added_whitespace(admission_patch)
     for extra in [["--check"], []]:
         subprocess.run(["git", "apply", *extra, str(admission_patch)], cwd=root, check=True, capture_output=True)
+    main_operations_patch = HERE / "main-operations.patch"
+    check_added_whitespace(main_operations_patch)
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(main_operations_patch)], cwd=root, check=True, capture_output=True)
+    native_resize_patch = HERE / "native-resize.patch"
+    check_added_whitespace(native_resize_patch)
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(native_resize_patch)], cwd=root, check=True, capture_output=True)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -200,6 +216,8 @@ def prepare(archive, destination):
         "resource_patch_sha256": sha(resource_patch),
         "control_patch_sha256": sha(control_patch),
         "control_admission_patch_sha256": sha(admission_patch),
+        "native_resize_patch_sha256": sha(native_resize_patch),
+        "main_operations_patch_sha256": sha(main_operations_patch),
         "modules": {name: sha(HERE / name) for name in MODULES},
         "dependency_lock_unchanged": files["Cargo.lock"] == compact["source_files"]["Cargo.lock"],
         "windows_features_added": ["Win32_Security_Cryptography"],
