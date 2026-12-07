@@ -54,3 +54,11 @@ source-limit／catalog／准备器8项及Python CI／release模型测试通过�
 ## 限制及剩余门禁
 
 本地 macOS PTY不代表Windows ConPTY；Windows当前未启动。完整原生三文件模块加载、便携包原生update contract、升级回退、Windows Terminal物理按键／IME／宿主滚动条与8h普通shell闲置均未执行。固定源码恢复的完整Rust套件已有原发布源码共有失败，必须逐项对照，不能称全套通过。同步resize／parser锁、off-focus pane、慢宿主renderer锁及旧CONTROL／overlay账目仍有本地实现范围，不归为Windows离线。默认v2／发布接受保持关闭。
+
+## 本地提交、干净构建与交付状态
+
+实现与首批完整证据保存为本地 `17ed7ca93699642ba57786c9d859656e7d917a64`。从该准确干净提交重新以 `transportv2runtime` 构建四个Go Windows目标，逐个核对完整revision、`vcs.modified=false`及Windows/amd64；backend测试目标也交叉编译通过。asd.exe为27,559,424B／SHA256 `d574afbfe97b2c3d19c70f46dbc4ce26b12a311bca9e941a96b48276a32ea6a4`，全部原始build-info与摘要见`133`。`136`～`138`从同提交重新准备正常／固定源码，各229文件与实际被测源码逐字摘要相同，生成source ZIP成员也完全一致。
+
+`build/transport-v2-encoder-20261207`保留独立的三文件runtime、固定源ZIP／manifest及`clean-program-17ed`；没有update-contract，不替代既有正式packager的原生Probe／Check／Backup／Stage／Apply／Rollback与整包门禁。旧材料、旧runtime和用户安装均未覆盖。最后只读检查38个去重后的精确登记映像路径，0匹配；只读取PID/可执行文件，未保留参数或无关进程，不称完整OS子树／Windows清理证明。
+
+本轮关闭Main编码隔离这一局部实现／验收边界。完整ADR-0097仍有本地旧CONTROL／metadata cache和overlay账目、同步native resize／capture锁及慢host renderer公平性等具体工作，另有原Rust失败与Windows原生／实体门禁；不能只因Windows离线把其余实现项都列为外部阻塞。默认v2／正常注册继续关闭，未推送、未发布。
