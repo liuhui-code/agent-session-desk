@@ -19,6 +19,8 @@
 | 32–34 | 所有构建／其他检查结束后的安静20资源子场景、原5轮／尺寸／样式／预算与分位数 |
 | 35 | 相同产品代码追加5轮AUTH无-p后端错误回复；不是CLI无-p显示／exit-code证明，不重计25顶层数 |
 | 36–39 | 三类源manifest、产物／DLL摘要、500行及两只精确private image的PID／comm匹配0；无参数／环境读取或信号，不作整棵子树／Windows清理证明 |
+| 40／41 | 干净代码提交0a989534的普通／验收8程序Windows cross-build，逐个vcs.modified=false；14文件配对材料与286源成员摘要，不是原生安装验收 |
+| 42／43 | 新profile对旧runtime目录的预期hash拒绝；负例exit1且验证具体SHA-256错误，没有忽略实际门禁失败 |
 
 固定输入／许可沿前轮：source ZIP SHA256 `536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767`；MIT上游`20aa1d7254ee93f64dafa059ef89341d9767470a` tests tar SHA256 `1eec5930cf878ee543488400c4038becded815cee3f7c63b47528b34b9805844`。Go1.27.4、Rust1.95.0、Python3.9及原离线依赖；本轮未改锁／版本／checksum或上游断言。
 

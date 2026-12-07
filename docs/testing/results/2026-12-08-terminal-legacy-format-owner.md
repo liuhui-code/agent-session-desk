@@ -2,6 +2,8 @@
 
 从`4df9a33a`接续ADR-0097 §6.14，保留typed展开、updater、删除、输入／paste、stream与resize／capture修复。前轮是实际进展，本轮修复它尚未覆盖的普通CLI只读格式路径。**普通默认v2仍未完成**；没有推送、发布、Windows连接或用户安装／会话操作。
 
+代码／ADR／第一批证据提交为本地`0a989534b0ac6b173024429626086960338a81ca`。随后在该干净提交上交叉构建普通／验收两个profile的asd、asd-launch、asd-fixture、asd-pet共8程序，逐个核对同revision与vcs.modified=false。配对材料位于本地`build/transport-v2-legacy-format-0a989534-20261208`：8程序、新psmux／原ConPTY／OpenConsole、286源成员逐字节核对的确定性ZIP、source manifest和MIT许可证，共14文件。40／41记录全部大小与SHA256；42／43验证新profile明确拒绝旧runtime目录。它是审查材料，不是已通过原生启动／升级／回退的可发布便携包。
+
 [原始证据与复跑](2026-12-08-terminal-legacy-format-owner-evidence/README.md)区分实际原生／合同／交叉构建及中间树。源码、格式和终端正文均不用于用户诊断；原生探针只使用公开夹具及结构指标。
 
 ## 断点与修改
