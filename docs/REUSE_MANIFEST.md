@@ -252,3 +252,5 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 2026-12-08 ADR-0097 §6.11：`format-context.patch`及`format_context_local`适配固定psmux MIT `20aa1d7254ee93f64dafa059ef89341d9767470a`原格式求值／shorthand／搜索代码，保留Copyright (c) 2025 Godwin Sam Josh和原LICENSE；Context trait、求值Frame与新合同为ASD独立MIT。未复制iTerm2／tmux代码、克隆AppState或更换依赖。详见[源码及完整回归记录](testing/results/2026-12-08-terminal-format-context.md)，worker／RPC和普通默认尚未接入。
 
 2026-12-08 ADR-0097 §6.12：`format-tasks.patch`继续适配MIT固定psmux `20aa1d7254ee93f64dafa059ef89341d9767470a`，C搜索保持原语义并保留上游版权；调度／RPC／身份与辅助进程封装为独立ASD MIT实现。Windows API依据windows-sys 0.61.2及微软官方Job／Thread／Pipe文档；Unix新增对锁中已有libc 0.2.190的直接依赖边，Cargo.lock根dependency列表变化，包版本／checksum未变。未复制iTerm2 GPL代码。具体源码、锁与构建摘要见[记录](testing/results/2026-12-08-terminal-format-jobs.md)。
+
+2026-12-08 ADR-0097 §6.13：`format-expansion.patch`适配MIT固定psmux `20aa1d7254ee93f64dafa059ef89341d9767470a`内部展开／CLI交接，`format_expansion`及typed错误流为ASD独立MIT。保留原LICENSE，未复制iTerm2代码或变更依赖。新增上游test适配仅改test_set_option_control.rs的内部请求匹配和Ok包装，原断言保持；源及失败集合见[实际记录](testing/results/2026-12-08-terminal-checked-expansion.md)。

@@ -1,0 +1,301 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -63,6 +63,7 @@
+ mod format_lock;
+ mod format_context;
+ mod format_task;
++mod format_expansion;
+ mod format_task_context;
+ mod format_task_topology;
+ mod format_task_rpc;
+@@ -4191,11 +4192,10 @@
+                             }
+                             return Ok(());
+                         }
+-                        // No server reachable: fall through and run locally with
+-                        // the format text unexpanded. That is the pre-existing
+-                        // behaviour, and it beats refusing to run at all.
++                        // A failed handoff is uncertain. Never run the body locally
++                        // after it may already have reached the original server.
+                         Err(e) => {
+-                            eprintln!("run-shell: {} (running without format expansion)", e);
++                            return Err(e);
+                         }
+                     }
+                 }
+@@ -4832,8 +4832,9 @@
+                     // process used to run it verbatim: `if-shell 'guard
+                     // #{pid}'` handed the guard the literal `#{pid}` (issue
+                     // #734 follow up).
+-                    if !format_mode && cond.contains('#') {
++                    if format_mode || cond.contains('#') {
+                         let mut line = String::from("if-shell");
++                        if format_mode { line.push_str(" -F"); }
+                         if background { line.push_str(" -b"); }
+                         if let Some(t) = &target {
+                             line.push_str(" -t ");
+@@ -4854,9 +4855,8 @@
+                                 if !resp.is_empty() { print!("{}", resp); }
+                                 return Ok(());
+                             }
+-                            // No server reachable: run it here unexpanded, the
+-                            // old behaviour, rather than not at all.
+-                            Err(e) => eprintln!("if-shell: {} (running without format expansion)", e),
++                            // Never select a local branch after a failed handoff.
++                            Err(e) => return Err(e),
+                         }
+                     }
+                     if background && !format_mode {
+@@ -4884,13 +4884,8 @@
+                         return Ok(());
+                     }
+ 
+-                    let success = if format_mode {
+-                        // Expand format string via server before evaluating
+-                        let fmt_cmd = format!("display-message -p {}\n", crate::util::quote_arg(&cond));
+-                        let expanded = send_control_with_response(fmt_cmd).unwrap_or_default();
+-                        let expanded = expanded.trim_end_matches('\n');
+-                        !expanded.is_empty() && expanded != "0"
+-                    } else if cond == "true" || cond == "1" {
++                    // Format conditions returned from the server above.
++                    let success = if cond == "true" || cond == "1" {
+                         true
+                     } else if cond == "false" || cond == "0" {
+                         false
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -3540,7 +3540,8 @@
+     /// motivating caller: its command was never expanded at all, so a bind like
+     /// `run-shell "helper --path '#{pane_current_path}'"` handed the helper that
+     /// literal string.
+-    ExpandFormat(String, mpsc::Sender<String>),
++    ExpandChecked { format: String, untimed: bool, client: Option<ClientSel>,
++        response: mpsc::Sender<crate::format_expansion::Reply> },
+     /// move-window. `src`/`dst` are RAW tmux target specs, resolved on the
+     /// server against the live window list by `AppState::resolve_window_spec`.
+     ///
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -3538,15 +3538,18 @@
+                         format!("{}\n", line)
+                     });
+                 }
+-                CtrlReq::ExpandFormat(fmt, resp) => {
+-                    // Synchronous by design: the caller is a connection thread
+-                    // that is about to run the expanded string, and it has
+-                    // already decided the round trip is worth it (it only sends
+-                    // this when the command actually contains a `#`).
+-                    // Untimed, like tmux's format_expand: every sender is a
+-                    // shell command or a set-option -F value, where `%` is
+-                    // not strftime (issue #734 follow up).
+-                    let _ = resp.send(crate::format::expand_format_untimed(&fmt, &app));
++                CtrlReq::ExpandChecked { format, untimed, response, client } => {
++                    let value = crate::format_expansion::evaluate(|| match client {
++                        Some(client) => {
++                            let id = crate::format::resolve_client_sel(&app, &client);
++                            let mut frame = crate::format::eval_frame::capture(); frame.client = id;
++                            frame.run(|| if untimed { crate::format::expand_format_untimed(&format, &app) }
++                                else { crate::format::expand_format(&format, &app) })
++                        }
++                        None => if untimed { crate::format::expand_format_untimed(&format, &app) }
++                            else { crate::format::expand_format(&format, &app) },
++                    });
++                    let _ = response.send(value);
+                 }
+                 CtrlReq::ClientAttach(cid, pid) => {
+                     // Registration and the attached counter are one idempotent
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -174,51 +174,43 @@
+     })
+ }
+ 
+-/// Expand a `set-option -F` value as a format before it is stored.
+-///
+-/// tmux's set-option takes `-F` and runs the value through format_expand before
+-/// writing it, and psmux's config-file parser has always done the same. The
+-/// CLI and TCP paths could not, because format expansion needs the AppState
+-/// that lives on the server thread, so `-F` was rejected outright. Both
+-/// set-option handlers now route their value through here, which asks the
+-/// server thread to expand it with the same CtrlReq the bind-key path uses.
+-/// Without `-F`, or for an empty value, this is the identity.
+-fn expand_set_option_value(
+-    tx: &TargetedSender,
+-    format_expand: bool,
+-    value: String,
+-) -> String {
+-    if !format_expand || value.is_empty() {
+-        return value;
+-    }
+-    let (rtx, rrx) = mpsc::channel::<String>();
+-    if tx.send(CtrlReq::ExpandFormat(value.clone(), rtx)).is_err() {
+-        return value;
+-    }
+-    // On timeout keep the unexpanded text: storing the literal format is no
+-    // worse than dropping the assignment.
+-    rrx.recv_timeout(Duration::from_secs(5)).unwrap_or(value)
++// Failed expansion is never a raw command, option value or false branch.
++fn checked_expand(tx: &TargetedSender, format: String, untimed: bool,
++    client: Option<crate::types::ClientSel>) -> crate::format_expansion::Reply {
++    let (response, receiver) = mpsc::channel();
++    tx.send(CtrlReq::ExpandChecked { format, untimed, client, response })
++        .map_err(|_| crate::format_expansion::error("closed"))?;
++    crate::format_expansion::receive(receiver, Duration::from_secs(5))
+ }
+-
+-/// Format expand the shell command of if-shell or run-shell before it runs.
+-///
+-/// tmux expands it unconditionally (cmd-if-shell.c:86
+-/// format_single_from_target, cmd-run-shell.c:144 format_expand), against the
+-/// command's target, or with no session at all on an empty server, where
+-/// server variables such as `#{pid}` still resolve. A command with no `#` in
+-/// it expands to itself, so the round trip to the server thread is skipped.
+-/// The expansion is untimed: a `%` in a shell command is not strftime.
+-fn expand_shell_command(tx: &TargetedSender, cmd: String) -> String {
+-    if !cmd.contains('#') {
+-        return cmd;
+-    }
+-    let (rtx, rrx) = mpsc::channel::<String>();
+-    if tx.send(CtrlReq::ExpandFormat(cmd.clone(), rtx)).is_err() {
+-        return cmd;
+-    }
+-    // On timeout run the unexpanded text: no worse than not expanding, and
+-    // better than dropping the command silently.
+-    rrx.recv_timeout(Duration::from_secs(5)).unwrap_or(cmd)
++fn expand_set_option_value(tx: &TargetedSender, expand: bool, value: String)
++    -> crate::format_expansion::Reply {
++    if !expand || value.is_empty() { return Ok(value); }
++    checked_expand(tx, value, true, None)
++}
++fn expand_shell_command(tx: &TargetedSender, command: String) -> crate::format_expansion::Reply {
++    if !command.contains('#') { return Ok(command); }
++    checked_expand(tx, command, true, None)
++}
++macro_rules! checked_stream {
++    ($value:expr, $tx:expr, $stream:expr, $persistent:expr, $pending:expr, $line:expr) => {
++        match $value {
++            Ok(value) => value,
++            Err(error) => {
++                let message = crate::control_format_result::message(&error);
++                if $persistent { let _ = $tx.send(CtrlReq::StatusMessage(message.into())); }
++                else { let _ = writeln!($stream, "ERROR: {}", message); let _ = $stream.flush(); }
++                $pending.clear(); $line.clear(); continue;
++            }
++        }
++    }
++}
++macro_rules! checked_control {
++    ($value:expr, $response:expr) => {
++        match $value {
++            Ok(value) => value,
++            Err(error) => { let _ = $response.send(crate::format_expansion::failure(error)); return true; }
++        }
++    }
+ }
+ 
+ /// The sender a command's handler sends its requests through.  When the
+@@ -4076,7 +4068,7 @@
+                 String::new()
+             } else {
+                 let joined = non_flag_args[1..].join(" ").trim_matches('"').to_string();
+-                expand_set_option_value(&tx, has_f, joined)
++                checked_stream!(expand_set_option_value(&tx, has_f, joined), tx, write_stream, persistent, pending_chain, line)
+             };
+             let (rtx, rrx) = mpsc::channel::<String>();
+             let _ = tx.send(CtrlReq::SetWindowOption {
+@@ -4110,7 +4102,7 @@
+                         String::new()
+                     } else {
+                         let joined = non_flag_args[1..].join(" ").trim_matches('"').to_string();
+-                        expand_set_option_value(&tx, has_f, joined)
++                        checked_stream!(expand_set_option_value(&tx, has_f, joined), tx, write_stream, persistent, pending_chain, line)
+                     };
+                     let (rtx, rrx) = mpsc::channel::<String>();
+                     let _ = tx.send(CtrlReq::SetPaneOption {
+@@ -4141,7 +4133,7 @@
+         } else if non_flag_args.len() >= 2 {
+             let option = non_flag_args[0].to_string();
+             let value = non_flag_args[1..].join(" ");
+-            let value = expand_set_option_value(&tx, has_f, value);
++            let value = checked_stream!(expand_set_option_value(&tx, has_f, value), tx, write_stream, persistent, pending_chain, line);
+             if option == "window-size" && !global {
+                 let _ = tx.send(CtrlReq::SetWindowSize(Some(value)));
+             } else if has_a {
+@@ -4748,7 +4740,7 @@
+         match crate::environ::parse_set_environment(&args) {
+             Ok(mut parsed) => {
+                 if let Some(v) = parsed.value.take() {
+-                    parsed.value = Some(expand_set_option_value(tx, parsed.format, v));
++                    parsed.value = Some(checked_stream!(expand_set_option_value(tx, parsed.format, v), tx, write_stream, persistent, pending_chain, line));
+                 }
+                 let _ = tx.send(CtrlReq::SetEnvironment(parsed));
+             }
+@@ -5170,7 +5162,7 @@
+         // literal text `#{pane_id}`; with `-b` swallowing the spawn result, the
+         // bind then failed completely silently. Every `#` sequence counts, not
+         // only `#{`: tmux turns `##` into `#` and `#S` into the session name.
+-        let shell_cmd = expand_shell_command(tx, shell_cmd);
++        let shell_cmd = checked_stream!(expand_shell_command(tx, shell_cmd), tx, write_stream, persistent, pending_chain, line);
+         // Expand ~ to home directory + XDG fallback for plugin paths
+         let shell_cmd = crate::util::expand_run_shell_path(&shell_cmd);
+         if shell_cmd.is_empty() {
+@@ -5287,11 +5279,10 @@
+             let true_cmd = &positional[1];
+             let false_cmd = positional.get(2);
+             let success = if format_mode {
+-                let (rtx, rrx) = std::sync::mpsc::channel::<String>();
+-                // An attached client's own if-shell -F is about that client.
++                // Preserve the original attached-client and timed policy.
+                 let client = persistent.then_some(crate::types::ClientSel::Id(client_id));
+-                let _ = tx.send(CtrlReq::DisplayMessage(rtx, condition.to_string(), None, false, None, client));
+-                let expanded = rrx.recv().unwrap_or_default();
++                let expanded = checked_stream!(checked_expand(tx, condition.to_string(), false, client),
++                    tx, write_stream, persistent, pending_chain, line);
+                 !expanded.is_empty() && expanded != "0"
+             } else {
+                 // The shell command is format expanded before it runs, like
+@@ -5299,7 +5290,7 @@
+                 // a guard such as `if-shell 'check #{pid}'` saw the literal
+                 // `#{pid}` while `if-shell -F` and run-shell expanded theirs
+                 // (issue #734 follow up).
+-                let condition = expand_shell_command(tx, condition.to_string());
++                let condition = checked_stream!(expand_shell_command(tx, condition.to_string()), tx, write_stream, persistent, pending_chain, line);
+                 if condition == "true" || condition == "1" {
+                     true
+                 } else if condition == "false" || condition == "0" {
+@@ -6237,7 +6228,7 @@
+                     String::new()
+                 } else if positional.len() >= 2 {
+                     let value = positional[1..].join(" ").trim_matches('"').to_string();
+-                    expand_set_option_value(tx, format_expand, value)
++                    checked_control!(expand_set_option_value(tx, format_expand, value), resp_tx)
+                 } else {
+                     let _ = resp_tx.send("ERROR: set-option -p: option and value required".to_string());
+                     return true;
+@@ -6273,7 +6264,7 @@
+                     String::new()
+                 } else {
+                     let joined = positional[1..].join(" ").trim_matches('"').to_string();
+-                    expand_set_option_value(tx, format_expand, joined)
++                    checked_control!(expand_set_option_value(tx, format_expand, joined), resp_tx)
+                 };
+                 let (rtx, rrx) = mpsc::channel::<String>();
+                 let _ = tx.send(CtrlReq::SetWindowOption {
+@@ -6299,7 +6290,7 @@
+             } else if positional.len() >= 2 {
+                 let key = positional[0].to_string();
+                 let val = positional[1..].join(" ").trim_matches('"').to_string();
+-                let val = expand_set_option_value(tx, format_expand, val);
++                let val = checked_control!(expand_set_option_value(tx, format_expand, val), resp_tx);
+                 if key == "window-size" && !global {
+                     let _ = tx.send(CtrlReq::SetWindowSize(Some(val)));
+                 } else if append {
+@@ -6786,7 +6777,7 @@
+             match crate::environ::parse_set_environment(args) {
+                 Ok(mut parsed) => {
+                     if let Some(v) = parsed.value.take() {
+-                        parsed.value = Some(expand_set_option_value(tx, parsed.format, v));
++                        parsed.value = Some(checked_control!(expand_set_option_value(tx, parsed.format, v), resp_tx));
+                     }
+                     let _ = tx.send(CtrlReq::SetEnvironment(parsed));
+                     let _ = resp_tx.send(String::new());

@@ -18,7 +18,15 @@ import (
 // original native shell. The command is finite and writes only public markers
 // in its owned directory. No Agent, user files, clipboard or Windows claims.
 func TestControlShellFormatDoesNotBlockSiblingPaneAndExecutesOnce(t *testing.T) {
-	binary := os.Getenv("ASD_CONTROL_SHELL_BACKEND")
+	exerciseSlowControlFormat(t, os.Getenv("ASD_CONTROL_SHELL_BACKEND"), false)
+}
+
+func TestControlCheckedSlowExpansionKeepsSiblingResponsiveAndCommitsOnce(t *testing.T) {
+	exerciseSlowControlFormat(t, os.Getenv("ASD_CHECKED_FORMAT_BACKEND"), true)
+}
+
+func exerciseSlowControlFormat(t *testing.T, binary string, checked bool) {
+	t.Helper()
 	if binary == "" {
 		t.Skip("explicit isolated shell-format runtime required")
 	}
@@ -51,6 +59,9 @@ func TestControlShellFormatDoesNotBlockSiblingPaneAndExecutesOnce(t *testing.T) 
 	root := t.TempDir()
 	entered, count := filepath.Join(root, "entered"), filepath.Join(root, "count")
 	command := fmt.Sprintf("display-message -p -t %s '#(printf X >> %s; printf ready > %s; sleep 0.7; printf PUBLIC_SHELL_RESULT)'\n", background, count, entered)
+	if checked {
+		command = fmt.Sprintf("set-option -gF -t %s @public_slow '#(printf X >> %s; printf ready > %s; sleep 0.7; printf PUBLIC_SHELL_RESULT)'\n", background, count, entered)
+	}
 	if _, err := io.WriteString(control, command); err != nil {
 		t.Fatal("owned format command was not submitted")
 	}
@@ -93,6 +104,11 @@ func TestControlShellFormatDoesNotBlockSiblingPaneAndExecutesOnce(t *testing.T) 
 		t.Fatalf("independent CONTROL blocked behind format helper: elapsed=%s", controlElapsed)
 	}
 	failed, body, err := formatControlReply(reader)
+	if checked && err == nil && !failed {
+		if _, err = io.WriteString(control, "display-message -p '#{@public_slow}'\n"); err == nil {
+			failed, body, err = formatControlReply(reader)
+		}
+	}
 	if err != nil || failed || strings.Count(body, "\nPUBLIC_SHELL_RESULT\n") != 1 {
 		t.Fatalf("one-shot format lost its actual result: error=%v failed=%t bytes=%d begin=%d end=%d capture_us=%d", err, failed, len(body), strings.Count(body, "%begin "), strings.Count(body, "%end "), elapsed.Microseconds())
 	}

@@ -111,6 +111,12 @@ def prepare(source, base, archive, destination, adapt_for_asd=False):
             for extra in (['--check'], []):
                 subprocess.run(['git', 'apply', *extra, str(control_patch.resolve())], cwd=root,
                                capture_output=True, check=True)
+        checked_patch = None
+        if (root / 'src/format_expansion.rs').is_file():
+            checked_patch = Path(__file__).with_name('upstream-checked-expansion-test-adaptation.patch')
+            for extra in (['--check'], []):
+                subprocess.run(['git', 'apply', *extra, str(checked_patch.resolve())], cwd=root,
+                               capture_output=True, check=True)
         adapted = inputs(root)
         changed = sorted(p for p in after if adapted.get(p) != after[p])
         expected = sorted(['src/util.rs', 'tests-rs/test_select_pane_input_off.rs',
@@ -120,10 +126,13 @@ def prepare(source, base, archive, destination, adapt_for_asd=False):
                            'tests-rs/test_respawn_pane_refusal_survives.rs'])
         if control_patch:
             expected = sorted(expected + ['tests-rs/test_resize_window_compat.rs'])
+        if checked_patch:
+            expected = sorted(expected + ['tests-rs/test_set_option_control.rs'])
         if changed != expected or set(adapted) != set(after):
             raise ValueError('test adaptation changed an unexpected file')
         adaptation = {'sha256': sha(patch), 'changed_files': changed,
                       'control_fixture_patch_sha256': sha(control_patch) if control_patch else None,
+                      'checked_fixture_patch_sha256': sha(checked_patch) if checked_patch else None,
                       'util_scope': 'cfg(test) existing StubMasterPty/StubChild only',
                       'before': {name: after[name] for name in changed},
                       'after': {name: adapted[name] for name in changed}}

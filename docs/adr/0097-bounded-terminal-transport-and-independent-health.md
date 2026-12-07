@@ -898,6 +898,17 @@ scoped CONTROL格式的最终8KiB限额不替代中间值准入。捕获组替�
 
 实际双pane原生探针已从700ms同步阻塞变为约2ms前台capture，并覆盖等待期间输入／独立控制、懒求值、同脚本两occurrence各一次、输出字面性、整结果拒绝／超时后原shell与连接、同panebusy、删除撤权。完整Rust失败集合仍与前轮相同；见[实际报告及复跑证据](../testing/results/2026-12-08-terminal-format-jobs.md)。这只关闭CONTROL-owned只读格式中的已证实`Command::output`阻塞，**legacy无owner格式、ExpandFormat、动态订阅／status、getter内原生调用和其余producer预算仍开放**。验收runtime pin及普通构建默认不随局部结果切换；Windows整包升级／回退、真实交互与8小时闲置仍独立待验。
 
+
+### 6.13 格式展开失败不得成为配置或分支（有限入口已接入）
+
+从`776cc571`接续，`ExpandFormat(String, Sender<String>)`改为内部`ExpandChecked`，结果是`Result<String, Error>`；set-option／set-environment的-F、run-shell／if-shell命令展开及if-shell -F均在副作用之前检查结果。发送失败、断开、超时、预算失败不能回退原文本、空串或真假值，也不把错误文字当作格式数据。合法空值和看似旧错误sentinel的文字仍是Ok；可信错误类型才中止。失败只返回固定安全类别，不暴露脚本、终端、环境值或OS正文。
+
+CONTROL-owned展开复用§6.12固定worker、同Main FIFO观察、原Session／pane／代次、3s绝对任务期和8KiB结果预算；成功后才发送原配置变更。untimed和附着client的原求值语义显式保留。原子语义是“展开失败不提交变更／不选择任何分支”，不宣称配置写入本身新增数据库事务。非CONTROL旧路径也增加解释器预算与typed失败，但仍在Main求值，其owner／结果保留额度和慢native完整隔离未闭合。
+
+CLI的if-shell -F不再另发display查询并把任意字符串当布尔，而是把整个条件与分支交给原server，在typed条件成功后选分支。格式相关run-shell／if-shell交接失败后不再本地执行未展开命令，避免不确定交接的重复副作用；无server且需要格式状态时明确失败。legacy原始回复的错误文字／exit-code合同仍不同于CONTROL结构回复，不能根据任意branch输出猜测一个新退出码；本轮没有为raw protocol凭空宣告结构化错误能力。
+
+公开9KiB padding样例复现旧CONTROL的成功回复与旧CLI条件未报告错误；新路径在不变8KiB门槛拒绝，原值保持，条件的两个分支都不执行，正常0／1分支保持。原上游set-option fixture只适配内部请求／成功回复类型，不改断言。完整源码、原生回归、失败集合、构建及剩余门槛见[实际记录](../testing/results/2026-12-08-terminal-checked-expansion.md)。这不是legacy／动态格式全部异步化或v2默认启用。新旧client实际互通后，显式transportv2runtime验收profile更新到本轮固定Windows产物；普通默认仍旧，Windows实机门槛保持。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

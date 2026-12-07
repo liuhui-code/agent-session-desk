@@ -1,0 +1,13 @@
+--- a/tests-rs/test_set_option_control.rs
++++ b/tests-rs/test_set_option_control.rs
+@@ -12,8 +12,8 @@
+         let mut assignment = None;
+         while let Ok(request) = request_rx.recv_timeout(Duration::from_secs(10)) {
+             match request {
+-                CtrlReq::ExpandFormat(_, resp) => {
+-                    let _ = resp.send(expansion.clone());
++                CtrlReq::ExpandChecked { response: resp, .. } => {
++                    let _ = resp.send(Ok(expansion.clone()));
+                 }
+                 CtrlReq::SetOptionQuiet(name, value, _)
+                 | CtrlReq::SetOption(name, value) => {

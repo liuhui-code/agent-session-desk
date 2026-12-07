@@ -9,11 +9,8 @@ pub fn evaluate(work: impl FnOnce() -> String) -> Result<String, Error> {
     let scope = Scope::enter()?;
     scope.finish_control(work())
 }
-pub fn failure(response: &Sender<String>, error: Error) {
-    // Existing fixed CONTROL sentinel maps to one complete %error block.
-    // No input, format text, URL, process or shell command is logged/replayed.
-    crate::control_command::format_failed();
-    let message = match error.reason {
+pub fn message(error: &Error) -> &'static str {
+    match error.reason {
         "busy" => "terminal format pane busy",
         "target-changed" => "terminal format target changed",
         "job-timeout" => "terminal format request timed out",
@@ -22,8 +19,13 @@ pub fn failure(response: &Sender<String>, error: Error) {
         "closed" => "terminal format connection closed",
         "evaluation-failed" => "terminal format evaluation failed",
         _ => "terminal format resource limit",
-    };
-    let _ = response.send(format!("\u{0001}ERR\u{0001}{}", message));
+    }
+}
+pub fn failure(response: &Sender<String>, error: Error) {
+    // Existing fixed CONTROL sentinel maps to one complete %error block.
+    // No input, format text, URL, process or shell command is logged/replayed.
+    crate::control_command::format_failed();
+    let _ = response.send(format!("\u{0001}ERR\u{0001}{}", message(&error)));
 }
 pub fn send(response: &Sender<String>, work: impl FnOnce() -> String) {
     match evaluate(work) {

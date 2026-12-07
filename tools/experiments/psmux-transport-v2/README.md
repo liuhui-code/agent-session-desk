@@ -1,6 +1,8 @@
 # ADR-0097 隔离传输候选
 
-2026-12-08 最新切片：[CONTROL格式作业及原生慢脚本回归](../../../docs/testing/results/2026-12-08-terminal-format-jobs.md)。`format-tasks.patch`在原解释器接4项有界作业／Main观察，不重放`#()`；真实双pane probe验证慢脚本期间其他pane继续capture／input／control。legacy无owner／ExpandFormat／动态格式／若干producer与Windows仍待闭合，普通默认和验收runtime pin没有切换。
+2026-12-08 最新切片：[typed展开与副作用边界](../../../docs/testing/results/2026-12-08-terminal-checked-expansion.md)。`format-expansion.patch`在设置选项／环境、shell展开和条件分支前检查typed结果；CONTROL-owned复用4项作业，格式交接失败不本地重放。验收profile pin更新到当前Windows产物，普通默认仍关闭。无owner／内部AppState／动态格式及若干producer与Windows门槛仍待闭合。
+
+前轮：[CONTROL格式作业及原生慢脚本回归](../../../docs/testing/results/2026-12-08-terminal-format-jobs.md)。`format-tasks.patch`在原解释器接4项有界作业／Main观察，不重放`#()`；真实双pane probe验证慢脚本期间其他pane继续capture／input／control。
 
 2026-12-07 最新切片：[Main capture／native resize记录](../../../docs/testing/results/2026-12-07-terminal-main-operations.md)。`prepare.py`包含固定补丁及新增短模块；候选首帧／viewport／关闭政策使用原pane writer异步resize，捕获忙时延后同一原owner。正常无标签默认仍关闭。`prepare_resize_fault.py`只生成独立测试源，原native调用前延迟900ms；同Session实际发现的后台pane由私有arm文件指定。用该产物设置`ASD_V2_RESIZE_FAIR_BACKEND`，运行`TestV2SlowBackgroundResizeKeepsSiblingCaptureAndInputResponsive`；不用它作为runtime或资源RSS基线。原生copy键／复杂格式／CONTROL完整producer计费与Windows仍有明确门槛。
 

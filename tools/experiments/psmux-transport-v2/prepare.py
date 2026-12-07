@@ -10,6 +10,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "format_expansion.rs": "src/format_expansion.rs",
     "format_task.rs": "src/format_task.rs",
     "format_task_fault.rs": "src/format_task_fault.rs",
     "format_task_native_tests.rs": "src/format_task_native_tests.rs",
@@ -257,6 +258,8 @@ def prepare(archive, destination):
     expected = before_lock[:begin] + section.replace(' "glob",\n', ' "glob",\n "libc",\n') + before_lock[end:]
     if (root / "Cargo.lock").read_text() != expected:
         raise ValueError("Only the existing locked libc root edge may change")
+    checked_patch = HERE / "format-expansion.patch"
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(checked_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -268,7 +271,7 @@ def prepare(archive, destination):
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
         "phase": "ADR-0097-A1/A2 and B stateful view/control service candidate; production entry/base/input/events/full health not enabled",
-        "format_context_dispatch": "CONTROL-owned read-only format jobs; legacy/dynamic/ExpandFormat remain",
+        "format_context_dispatch": "CONTROL-owned read-only/checked expansion jobs; legacy/dynamic remain",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),
@@ -282,6 +285,7 @@ def prepare(archive, destination):
         "format_operators_patch_sha256": sha(format_operators_patch),
         "format_context_patch_sha256": sha(format_context_patch),
         "format_tasks_patch_sha256": sha(format_tasks_patch),
+        "format_expansion_patch_sha256": sha(checked_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

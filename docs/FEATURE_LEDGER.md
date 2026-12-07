@@ -907,3 +907,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-08 ADR-0097 §6.11（FL-007／FL-015／FL-018辅助收尾）：原格式解释器接只读Context，AppState adapter保持旧语义；求值Frame与无原生状态provider合同验证懒分支／每occurrence顺序、旧借用调用和标志恢复。见[记录](testing/results/2026-12-08-terminal-format-context.md)。这是worker前的源码边界重构；Main RPC／实际有界脚本作业未接通，同步`#()`仍阻塞Main。未改runtime pin／普通默认，未提升Windows或catalog执行状态，没有推送发布。
 
 2026-12-08 ADR-0097 §6.12：FL-018／终端v2候选接通CONTROL-owned只读格式的4项固定作业与同Main FIFO观察，真实慢`#()`不再阻塞兄弟pane；原输入／控制回归、完整Rust差异、资源及Windows交叉构建见[实际记录](testing/results/2026-12-08-terminal-format-jobs.md)。这不是全部CONTROL／动态格式计费完成，也未启用普通默认或完成Windows实机门禁；没有推送／发布。
+
+2026-12-08 ADR-0097 §6.13：FL-018候选将格式展开结果改为typed成功／失败，失败不会写入选项／环境或选择if-shell分支；CONTROL-owned复用固定作业，原生CLI的-F条件回原server且格式交接失败不本地重放。实际9KiB RED／GREEN、正常分支、超时／慢展开及完整对照见[记录](testing/results/2026-12-08-terminal-checked-expansion.md)。legacy owner／动态格式预算、Windows和默认启用仍待完成，不推送／发布。

@@ -40,13 +40,25 @@ impl State {
     }
     pub fn valid(&self, app: &AppState) -> Result<(), Error> { self.live()?; self.topology.valid(app) }
 }
-enum Kind { Display(Option<usize>), ById(usize), Sessions, Windows, Panes, AllPanes, Clients(Option<String>), Buffers }
+#[derive(Clone)]
+enum Response { Text(mpsc::Sender<String>), Checked(mpsc::Sender<crate::format_expansion::Reply>) }
+impl Response {
+    fn send(&self, value: String) { match self {
+        Self::Text(tx) => { let _ = tx.send(value); }
+        Self::Checked(tx) => { let _ = tx.send(Ok(value)); }
+    }}
+    fn fail(&self, error: Error) { match self {
+        Self::Text(tx) => crate::control_format_result::failure(tx, error),
+        Self::Checked(tx) => { crate::control_command::format_failed(); let _ = tx.send(Err(error)); }
+    }}
+}
+enum Kind { Expand(bool), Display(Option<usize>), ById(usize), Sessions, Windows, Panes, AllPanes, Clients(Option<String>), Buffers }
 struct Job {
-    format: String, kind: Kind, frame: Frame, response: mpsc::Sender<String>,
+    format: String, kind: Kind, frame: Frame, response: Response,
     status: bool, duration: Option<u64>, owner: Option<Detached>, remote: Remote,
 }
 pub struct Complete {
-    result: Result<String, Error>, response: mpsc::Sender<String>,
+    result: Result<String, Error>, response: Response,
     status: bool, duration: Option<u64>, owner: Detached, state: Arc<State>,
 }
 impl Complete {
@@ -56,9 +68,9 @@ impl Complete {
         match result {
             Ok(value) => {
                 if self.status { app.status_message = Some((value.clone(), Instant::now(), self.duration)); }
-                let _ = self.response.send(value); self.status
+                self.response.send(value); self.status
             }
-            Err(error) => { crate::control_format_result::failure(&self.response, error); false }
+            Err(error) => { self.response.fail(error); false }
         }
     }
 }
@@ -66,6 +78,8 @@ impl Job {
     fn evaluate(&self) -> String {
         let remote = &self.remote;
         match &self.kind {
+            Kind::Expand(true) => crate::format::expand_format_untimed(&self.format, remote),
+            Kind::Expand(false) => crate::format::expand_format(&self.format, remote),
             Kind::Display(Some(pane)) => crate::format::expand_format_for_pane(&self.format, remote, remote.state.topology.active, *pane),
             Kind::Display(None) => crate::format::expand_format(&self.format, remote),
             Kind::ById(id) => crate::format::expand_format_for_pane_by_id(&self.format, remote, *id),
@@ -109,12 +123,12 @@ impl Job {
         }
     }
     fn run(mut self) {
-        struct FailureReply { response: mpsc::Sender<String>, witness: Witness, armed: bool }
+        struct FailureReply { response: Response, witness: Witness, armed: bool }
         impl Drop for FailureReply {
             fn drop(&mut self) {
                 if self.armed {
                     self.witness.format_failed();
-                    let _ = self.response.send("\u{0001}ERR\u{0001}terminal format evaluation failed".into());
+                    self.response.fail(error("evaluation-failed"));
                 }
             }
         }
@@ -180,21 +194,22 @@ pub fn initialize() -> bool {
     }).is_some()
 }
 pub fn supports(request: &CtrlReq) -> bool {
-    matches!(request, CtrlReq::DisplayMessage(..) | CtrlReq::DisplayMessageById(..) |
+    matches!(request, CtrlReq::ExpandChecked { .. } | CtrlReq::DisplayMessage(..) | CtrlReq::DisplayMessageById(..) |
         CtrlReq::SessionInfoFormat(..) | CtrlReq::ListWindowsFormat(..) | CtrlReq::ListPanesFormat(..) |
         CtrlReq::ListAllPanesFormat(..) | CtrlReq::ListClients(..) | CtrlReq::ListClientsFormat(..) | CtrlReq::ListBuffersFormat(..))
 }
 pub fn submit(request: CtrlReq, app: &AppState, guard: Guard) {
     let (response, format, kind, status, duration, client) = match request {
-        CtrlReq::DisplayMessage(response, format, pane, status, duration, client) => (response, format, Kind::Display(pane), status, duration, client),
-        CtrlReq::DisplayMessageById(response, format, pane, status, duration, client) => (response, format, Kind::ById(pane), status, duration, client),
-        CtrlReq::SessionInfoFormat(response, format) => (response, format, Kind::Sessions, false, None, None),
-        CtrlReq::ListWindowsFormat(response, format) => (response, format, Kind::Windows, false, None, None),
-        CtrlReq::ListPanesFormat(response, format) => (response, format, Kind::Panes, false, None, None),
-        CtrlReq::ListAllPanesFormat(response, format) => (response, format, Kind::AllPanes, false, None, None),
-        CtrlReq::ListClients(response) => (response, crate::format::default_list_clients_format().to_string(), Kind::Clients(None), false, None, None),
-        CtrlReq::ListClientsFormat(response, format, filter) => (response, format, Kind::Clients(filter), false, None, None),
-        CtrlReq::ListBuffersFormat(response, format) => (response, format, Kind::Buffers, false, None, None),
+        CtrlReq::ExpandChecked { response, format, untimed, client } => (Response::Checked(response), format, Kind::Expand(untimed), false, None, client),
+        CtrlReq::DisplayMessage(response, format, pane, status, duration, client) => (Response::Text(response), format, Kind::Display(pane), status, duration, client),
+        CtrlReq::DisplayMessageById(response, format, pane, status, duration, client) => (Response::Text(response), format, Kind::ById(pane), status, duration, client),
+        CtrlReq::SessionInfoFormat(response, format) => (Response::Text(response), format, Kind::Sessions, false, None, None),
+        CtrlReq::ListWindowsFormat(response, format) => (Response::Text(response), format, Kind::Windows, false, None, None),
+        CtrlReq::ListPanesFormat(response, format) => (Response::Text(response), format, Kind::Panes, false, None, None),
+        CtrlReq::ListAllPanesFormat(response, format) => (Response::Text(response), format, Kind::AllPanes, false, None, None),
+        CtrlReq::ListClients(response) => (Response::Text(response), crate::format::default_list_clients_format().to_string(), Kind::Clients(None), false, None, None),
+        CtrlReq::ListClientsFormat(response, format, filter) => (Response::Text(response), format, Kind::Clients(filter), false, None, None),
+        CtrlReq::ListBuffersFormat(response, format) => (Response::Text(response), format, Kind::Buffers, false, None, None),
         _ => unreachable!("format job admission"),
     };
     let owner = guard.detach();
@@ -219,14 +234,14 @@ pub fn submit(request: CtrlReq, app: &AppState, guard: Guard) {
     })();
     let (remote, frame) = match result {
         Ok(value) => value,
-        Err(error) => { let _guard = owner.enter(); crate::control_format_result::failure(&response, error); return; }
+        Err(error) => { let _guard = owner.enter(); response.fail(error); return; }
     };
     let job = Job { remote, owner: Some(owner), frame, kind, format, response, status, duration };
     match WORK.get().and_then(Option::as_ref).unwrap().try_send(job) {
         Ok(()) => {}
         Err(error) => {
             let mut job = match error { mpsc::TrySendError::Full(job) | mpsc::TrySendError::Disconnected(job) => job }; let _guard = job.owner.take().unwrap().enter();
-            crate::control_format_result::failure(&job.response, self::error("busy"));
+            job.response.fail(self::error("busy"));
         }
     }
 }
