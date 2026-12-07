@@ -2,11 +2,15 @@ use super::*;
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicIsize, AtomicUsize, Ordering};
 
+#[path = "format_allocation_probe.rs"]
+pub(crate) mod allocation_probe;
+
 struct CountAlloc;
 static ALLOCS: AtomicUsize = AtomicUsize::new(0);
 static LIVE: AtomicIsize = AtomicIsize::new(0);
 unsafe impl GlobalAlloc for CountAlloc {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        allocation_probe::observe(l.size());
         ALLOCS.fetch_add(1, Ordering::Relaxed);
         let p = unsafe { System.alloc(l) };
         if !p.is_null() {
@@ -19,6 +23,7 @@ unsafe impl GlobalAlloc for CountAlloc {
         unsafe { System.dealloc(p, l) }
     }
     unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+        allocation_probe::observe(n);
         ALLOCS.fetch_add(1, Ordering::Relaxed);
         let next = unsafe { System.realloc(p, l, n) };
         if !next.is_null() {

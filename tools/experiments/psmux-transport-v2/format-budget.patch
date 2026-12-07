@@ -1,0 +1,431 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -55,6 +55,9 @@
+ mod transport_main_deferred;
+ mod native_resize_job;
+ mod native_resize_plan;
++mod format_budget;
++mod format_text;
++mod control_format_result;
+ mod transport_encode_queue;
+ mod transport_encode_runtime;
+ mod transport_encode_work;
+--- a/src/window_ops.rs
++++ b/src/window_ops.rs
+@@ -2524,6 +2524,7 @@
+     include!("transport_overlay_native_tests.rs");
+     include!("control_queue_native_tests.rs");
+     include!("control_dynamic_native_tests.rs");
++    include!("format_budget_native_tests.rs");
+     use super::swap_pane_with_path;
+     use crate::proxy_pane::create_proxy_pane;
+     use crate::types::{AppState, LayoutKind, Mode, Node, Window};
+--- a/src/format.rs
++++ b/src/format.rs
+@@ -115,7 +115,7 @@
+     if ci.readonly { flags.push("read-only"); }
+     // Every psmux client speaks UTF-8 (the client forces the console code page).
+     flags.push("UTF-8");
+-    flags.join(",")
++    crate::format_text::join(&flags, ",")
+ }
+ 
+ /// Seconds since the Unix epoch of a moment `ago` in the past.
+@@ -137,9 +137,12 @@
+ /// One line per registered client, oldest first, each expanded for its own
+ /// client. A filter that expands false drops the row (`list-clients -f`).
+ pub fn format_list_clients(app: &AppState, fmt: &str, filter: Option<&str>) -> String {
++    if !crate::format_budget::workspace(app.client_registry.len().saturating_mul(4 * std::mem::size_of::<&crate::types::ClientInfo>())) {
++        return String::new();
++    }
+     let mut clients: Vec<&crate::types::ClientInfo> = app.client_registry.values().collect();
+     clients.sort_by_key(|c| c.id);
+-    let mut out = String::new();
++    let mut out = crate::format_text::Text::with_capacity(0);
+     for ci in clients {
+         let line = with_format_client(Some(ci.id), || {
+             if let Some(f) = filter {
+@@ -154,7 +157,7 @@
+             out.push('\n');
+         }
+     }
+-    out
++    out.into_string()
+ }
+ 
+ /// tmux's format_true: empty and "0" are false, anything else is true.
+@@ -260,11 +263,13 @@
+ 
+ /// Expand tmux format strings for a specific window index.
+ pub fn expand_format_for_window(fmt: &str, app: &AppState, win_idx: usize) -> String {
++    let Some(_depth) = crate::format_budget::enter() else { return String::new(); };
++    if !crate::format_budget::steps(fmt.len()) { return String::new(); }
+     // No session means no window or pane either: the shorthands below that
+     // describe them are empty, as in tmux (see `no_session_var`).
+     let no_session = sessionless();
+     let shorthand_idx = if no_session { usize::MAX } else { win_idx };
+-    let mut result = String::with_capacity(fmt.len() * 2);
++    let mut result = crate::format_text::Text::with_capacity(fmt.len().saturating_mul(2));
+     let bytes = fmt.as_bytes();
+     let len = bytes.len();
+     let mut i = 0;
+@@ -275,6 +280,7 @@
+     let has_strftime = !NO_STRFTIME.get() && fmt.contains('%');
+ 
+     while i < len {
++        if crate::format_budget::failed() { return String::new(); }
+         if bytes[i] == b'#' && i + 1 < len {
+             if bytes[i + 1] == b'{' {
+                 // #{...} expression
+@@ -409,13 +415,13 @@
+         // will only interpret the real strftime codes from the original format.
+         use std::fmt::Write;
+         let formatted = chrono::Local::now().format(&result);
+-        let mut buf = String::with_capacity(result.len() + 32);
++        let mut buf = crate::format_text::Text::with_capacity(result.len().saturating_add(32));
+         if write!(buf, "{}", formatted).is_ok() {
+             result = buf;
+         }
+         // On error, keep the pre-strftime result as-is
+     }
+-    result
++    result.into_string()
+ }
+ 
+ // NOTE: this doc block used to sit here, detached, describing `run_shell_command`
+@@ -656,6 +662,9 @@
+                     (inner_fmt, inner_fmt)
+                 };
+                 let two_arg = args.len() >= 2;
++                if !crate::format_budget::workspace(app.windows.len().saturating_mul(3 * std::mem::size_of::<String>())) {
++                    return String::new();
++                }
+                 let mut parts = Vec::new();
+                 for wi in 0..app.windows.len() {
+                     let fmt = if wi == real_active_idx(app) { current_fmt } else { normal_fmt };
+@@ -664,13 +673,17 @@
+                 // Two-argument form joins without separator (user controls layout),
+                 // single-argument form joins with spaces (backward compatible).
+                 let sep = if two_arg { "" } else { " " };
+-                return parts.join(sep);
++                return crate::format_text::join(&parts, sep);
+             }
+             b'P' => {
+                 // #{P:fmt} — expand fmt once per pane in the current window
+                 let inner_fmt = &expr[2..];
+                 let mut parts = Vec::new();
+                 if let Some(win) = app.windows.get(win_idx) {
++                    let count = count_panes(&win.root).saturating_add(win.floating.len());
++                    if !crate::format_budget::workspace(count.saturating_mul(4 * (std::mem::size_of::<String>() + std::mem::size_of::<usize>()))) {
++                        return String::new();
++                    }
+                     let mut pane_ids = Vec::new();
+                     collect_pane_ids(&win.root, &mut pane_ids);
+                     // tmux format_loop_panes walks w->panes, floats included (#767).
+@@ -681,7 +694,7 @@
+                         PANE_POS_OVERRIDE.set(None);
+                     }
+                 }
+-                return parts.join(" ");
++                return crate::format_text::join(&parts, " ");
+             }
+             b'S' => {
+                 // #{S:fmt} — expand fmt once per session (single session in psmux)
+@@ -871,10 +884,9 @@
+         let mut value = if needs_raw_target {
+             // Expand each comma-separated part individually
+             let parts = split_at_depth0(target, b',');
+-            parts.iter()
++            crate::format_text::join(&parts.iter()
+                 .map(|p| expand_var_or_format(p, app, win_idx))
+-                .collect::<Vec<_>>()
+-                .join(",")
++                .collect::<Vec<_>>(), ",")
+         } else {
+             expand_var_or_format(target, app, win_idx)
+         };
+@@ -939,6 +951,8 @@
+ 
+ /// Parse a modifier chain string (e.g. "s|foo|bar|;=5" ) into modifiers.
+ fn parse_modifier_chain(spec: &str) -> Vec<Modifier> {
++    if !crate::format_budget::steps(spec.len()) { return Vec::new(); }
++    if !crate::format_budget::workspace(spec.len().saturating_mul(3 * std::mem::size_of::<Modifier>())) { return Vec::new(); }
+     let mut modifiers = Vec::new();
+     let parts = split_at_depth0(spec, b';');
+     for part in &parts {
+@@ -1034,6 +1048,12 @@
+ 
+ /// Apply a modifier to a value.
+ fn apply_modifier(m: &Modifier, value: &str, app: &AppState, win_idx: usize) -> String {
++    let estimate = match m {
++        Modifier::MathExpr { decimals, .. } => value.len().checked_add(*decimals as usize)
++            .and_then(|n| n.checked_add(512)),
++        _ => Some(value.len()),
++    };
++    if !estimate.is_some_and(crate::format_budget::allocation) { return String::new(); }
+     match m {
+         Modifier::Time => {
+             if let Ok(ts) = value.parse::<i64>() {
+@@ -1126,6 +1146,9 @@
+             let chars_len = value.chars().count();
+             if chars_len >= abs_n { return value.to_string(); }
+             let pad = abs_n - chars_len;
++            if !value.len().checked_add(pad).is_some_and(crate::format_budget::allocation) {
++                return String::new();
++            }
+             let spaces: String = " ".repeat(pad);
+             if n > 0 { format!("{}{}", value, spaces) }
+             else { format!("{}{}", spaces, value) }
+@@ -1323,7 +1346,7 @@
+         "monitor-silence" => Some(app.monitor_silence.to_string()),
+         "bell-action" => Some(app.bell_action.clone()),
+         "visual-bell" => Some(if app.visual_bell { "on".into() } else { "off".into() }),
+-        "terminal-overrides" => Some(app.terminal_overrides.join(",")),
++        "terminal-overrides" => Some(crate::format_text::join(&app.terminal_overrides, ",")),
+         "claude-code-fix-tty" => Some(if app.claude_code_fix_tty { "on".into() } else { "off".into() }),
+         "claude-code-force-interactive" => Some(if app.claude_code_force_interactive { "on".into() } else { "off".into() }),
+         _ => {
+@@ -2571,6 +2594,7 @@
+ }
+ 
+ fn find_matching_brace(s: &str, start: usize) -> Option<usize> {
++    if !crate::format_budget::steps(s.len().saturating_sub(start)) { return None; }
+     let bytes = s.as_bytes();
+     let mut depth = 1usize;
+     let mut i = start;
+@@ -2588,6 +2612,8 @@
+ }
+ 
+ fn split_at_depth0(s: &str, delim: u8) -> Vec<String> {
++    if !crate::format_budget::steps(s.len()) { return Vec::new(); }
++    if !crate::format_budget::workspace(s.len().saturating_mul(96)) { return Vec::new(); }
+     let bytes = s.as_bytes();
+     let mut parts = Vec::new();
+     let mut start = 0;
+@@ -2637,11 +2663,14 @@
+         0 => (String::new(), String::new(), String::new()),
+         1 => (parts[0].clone(), String::new(), String::new()),
+         2 => (parts[0].clone(), parts[1].clone(), String::new()),
+-        _ => (parts[0].clone(), parts[1].clone(), parts[2..].join(",")),
++        _ => (parts[0].clone(), parts[1].clone(), crate::format_text::join(&parts[2..], ",")),
+     }
+ }
+ 
+ fn glob_match(pattern: &str, text: &str, case_insensitive: bool) -> bool {
++    if !crate::format_budget::steps(pattern.len().saturating_add(text.len()))
++        || !crate::format_budget::allocation(pattern.len().saturating_mul(3))
++        || !crate::format_budget::allocation(text.len().saturating_mul(3)) { return false; }
+     let p = if case_insensitive { pattern.to_lowercase() } else { pattern.to_string() };
+     let t = if case_insensitive { text.to_lowercase() } else { text.to_string() };
+     glob_match_impl(p.as_bytes(), t.as_bytes())
+@@ -2653,6 +2682,7 @@
+     let mut star_pi = usize::MAX;
+     let mut star_ti = 0;
+     while ti < text.len() {
++        if !crate::format_budget::steps(1) { return false; }
+         if pi < pattern.len() && (pattern[pi] == b'?' || pattern[pi] == text[ti]) {
+             pi += 1; ti += 1;
+         } else if pi < pattern.len() && pattern[pi] == b'*' {
+@@ -2691,11 +2721,14 @@
+ 
+ /// Format a list of windows using a format string.
+ pub fn format_list_windows(app: &AppState, fmt: &str) -> String {
++    if !crate::format_budget::workspace(app.windows.len().saturating_mul(3 * std::mem::size_of::<String>())) {
++        return String::new();
++    }
+     let mut lines = Vec::with_capacity(app.windows.len());
+     for (i, _win) in app.windows.iter().enumerate() {
+         lines.push(expand_format_for_window(fmt, app, i));
+     }
+-    lines.join("\n")
++    crate::format_text::join(&lines, "\n")
+ }
+ 
+ /// Format a list of sessions using a format string. psmux is single-session
+@@ -2711,17 +2744,22 @@
+         Some(w) => w,
+         None => return String::new(),
+     };
++    let count = count_panes(&win.root).saturating_add(win.floating.len());
++    if !crate::format_budget::workspace(count.saturating_mul(4 * (std::mem::size_of::<String>() + std::mem::size_of::<usize>()))) {
++        return String::new();
++    }
+     let mut ids = Vec::new();
+     collect_pane_ids(&win.root, &mut ids);
+     // Floating panes follow the tiled ones, as tmux lists them (#767): they
+     // were missing, so a script walking list-panes could never find one.
+     ids.extend(win.floating.iter().map(|fp| fp.id));
+-    ids.iter().enumerate().map(|(pos, _pid)| {
++    let lines = ids.iter().enumerate().map(|(pos, _pid)| {
+         PANE_POS_OVERRIDE.set(Some(pos));
+         let line = expand_format_for_window(fmt, app, win_idx);
+         PANE_POS_OVERRIDE.set(None);
+         line
+-    }).collect::<Vec<_>>().join("\n")
++    }).collect::<Vec<_>>();
++    crate::format_text::join(&lines, "\n")
+ }
+ 
+ fn collect_pane_ids(node: &Node, ids: &mut Vec<usize>) {
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -3520,8 +3520,10 @@
+                     let _ = resp.send(line);
+                 }
+                 CtrlReq::SessionInfoFormat(resp, fmt) => {
+-                    let line = crate::format::format_list_sessions(&app, &fmt);
+-                    let _ = resp.send(format!("{}\n", line));
++                    crate::control_format_result::send(&resp, || {
++                        let line = crate::format::format_list_sessions(&app, &fmt);
++                        format!("{}\n", line)
++                    });
+                 }
+                 CtrlReq::ExpandFormat(fmt, resp) => {
+                     // Synchronous by design: the caller is a connection thread
+@@ -4187,7 +4189,7 @@
+                 }
+                 CtrlReq::ListWindows(resp) => { helpers::propagate_osc_titles(&mut app); let json = list_windows_json(&app)?; let _ = resp.send(json); }
+                 CtrlReq::ListWindowsTmux(resp) => { helpers::propagate_osc_titles(&mut app); let text = list_windows_tmux(&app); let _ = resp.send(text); }
+-                CtrlReq::ListWindowsFormat(resp, fmt) => { helpers::propagate_osc_titles(&mut app); let text = format_list_windows(&app, &fmt); let _ = resp.send(text); }
++                CtrlReq::ListWindowsFormat(resp, fmt) => { helpers::propagate_osc_titles(&mut app); crate::control_format_result::send(&resp, || format_list_windows(&app, &fmt)); }
+                 CtrlReq::ListTree(resp) => { let json = list_tree_json(&app)?; let _ = resp.send(json); }
+                 CtrlReq::WindowLayout(wid, resp) => {
+                     let json = crate::util::window_layout_json(&app, wid)
+@@ -4559,8 +4561,7 @@
+                 }
+                 CtrlReq::ListPanesFormat(resp, fmt) => {
+                     helpers::propagate_osc_titles(&mut app);
+-                    let text = format_list_panes(&app, &fmt, app.active_idx);
+-                    let _ = resp.send(text);
++                    crate::control_format_result::send(&resp, || format_list_panes(&app, &fmt, app.active_idx));
+                 }
+                 CtrlReq::ListAllPanes(resp) => {
+                     let mut output = String::new();
+@@ -4582,11 +4583,17 @@
+                     let _ = resp.send(output);
+                 }
+                 CtrlReq::ListAllPanesFormat(resp, fmt) => {
+-                    let mut lines = Vec::new();
+-                    for wi in 0..app.windows.len() {
+-                        lines.push(format_list_panes(&app, &fmt, wi));
+-                    }
+-                    let _ = resp.send(lines.join("\n"));
++                    crate::control_format_result::send(&resp, || {
++                        if !crate::format_budget::workspace(app.windows.len().saturating_mul(3 * std::mem::size_of::<String>())) {
++                            return String::new();
++                        }
++                        let mut lines = Vec::new();
++                        for wi in 0..app.windows.len() {
++                            lines.push(format_list_panes(&app, &fmt, wi));
++                            if crate::format_budget::failed() { break; }
++                        }
++                        crate::format_text::join(&lines, "\n")
++                    });
+                 }
+                 CtrlReq::KillWindow => {
+                     let active = app.active_idx;
+@@ -5159,6 +5166,11 @@
+                     let _ = resp.send(output);
+                 }
+                 CtrlReq::ListBuffersFormat(resp, fmt) => {
++                    crate::control_format_result::send(&resp, || {
++                    let cost = app.paste_buffers.len().saturating_add(app.named_buffers.len())
++                        .saturating_mul(3 * std::mem::size_of::<String>())
++                        .saturating_add(app.named_buffers.len().saturating_mul(3 * std::mem::size_of::<&String>()));
++                    if !crate::format_budget::workspace(cost) { return String::new(); }
+                     let mut output = Vec::new();
+                     for (i, _buf) in app.paste_buffers.iter().enumerate() {
+                         set_buffer_idx_override(Some(i));
+@@ -5166,14 +5178,16 @@
+                         set_buffer_idx_override(None);
+                     }
+                     // Named buffers with format: use name override
+-                    let mut names: Vec<String> = app.named_buffers.keys().cloned().collect();
++                    let mut names: Vec<&String> = app.named_buffers.keys().collect();
+                     names.sort();
+                     for name in &names {
+-                        set_named_buffer_override(Some(name.clone()));
++                        if !crate::format_budget::allocation(name.len()) { break; }
++                        set_named_buffer_override(Some((*name).clone()));
+                         output.push(expand_format(&fmt, &app));
+                         set_named_buffer_override(None);
+                     }
+-                    let _ = resp.send(output.join("\n"));
++                    crate::format_text::join(&output, "\n")
++                    });
+                 }
+                 CtrlReq::ShowBuffer(resp) => {
+                     let content = app.paste_buffers.first().cloned().unwrap_or_default();
+@@ -5214,14 +5228,17 @@
+                     // client tmux cannot find is not an error for this command
+                     // (CMD_CLIENT_CANFAIL): the best client answers instead.
+                     let client = client_sel.as_ref().and_then(|s| crate::format::resolve_client_sel(&app, s));
+-                    let result = crate::format::with_format_client(client, || if let Some(pane_idx) = target_pane_idx {
++                    let result = match crate::control_format_result::evaluate(|| crate::format::with_format_client(client, || if let Some(pane_idx) = target_pane_idx {
+                         // -t targeting: evaluate format for the specific pane
+                         // using PANE_POS_OVERRIDE so #{pane_active} reflects
+                         // the REAL active pane, not the target (#113)
+                         crate::format::expand_format_for_pane(&fmt, &app, app.active_idx, pane_idx)
+                     } else {
+                         expand_format(&fmt, &app)
+-                    });
++                    })) {
++                        Ok(value) => value,
++                        Err(error) => { crate::control_format_result::failure(&resp, error); continue; }
++                    };
+                     if set_status_bar {
+                         app.status_message = Some((result.clone(), Instant::now(), duration_ms));
+                         state_dirty = true;
+@@ -5234,9 +5251,12 @@
+                     // PANE_POS_OVERRIDE pointing at it.
+                     helpers::propagate_osc_titles(&mut app);
+                     let client = client_sel.as_ref().and_then(|s| crate::format::resolve_client_sel(&app, s));
+-                    let result = crate::format::with_format_client(client, || {
++                    let result = match crate::control_format_result::evaluate(|| crate::format::with_format_client(client, || {
+                         crate::format::expand_format_for_pane_by_id(&fmt, &app, pane_id)
+-                    });
++                    })) {
++                        Ok(value) => value,
++                        Err(error) => { crate::control_format_result::failure(&resp, error); continue; }
++                    };
+                     if set_status_bar {
+                         app.status_message = Some((result.clone(), Instant::now(), duration_ms));
+                         state_dirty = true;
+@@ -6429,14 +6449,14 @@
+                     // Issue #724: the row is tmux's LIST_CLIENTS_TEMPLATE,
+                     // expanded for each client in turn.
+                     let fmt = crate::format::default_list_clients_format();
+-                    let _ = resp.send(crate::format::format_list_clients(&app, fmt, None));
++                    crate::control_format_result::send(&resp, || crate::format::format_list_clients(&app, fmt, None));
+                 }
+                 CtrlReq::ListClientsFormat(resp, fmt, filter) => {
+                     // Every row is expanded for ITS client, so `#{client_pid}`,
+                     // `#{client_readonly}` and the rest tell clients apart
+                     // (issue #724; this used to be a string replace of eight
+                     // names that the CLI never even forwarded -F to).
+-                    let _ = resp.send(crate::format::format_list_clients(&app, &fmt, filter.as_deref()));
++                    crate::control_format_result::send(&resp, || crate::format::format_list_clients(&app, &fmt, filter.as_deref()));
+                 }
+                 CtrlReq::SetClientReadonly(cid, readonly) => {
+                     if let Some(info) = app.client_registry.get_mut(&cid) {
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -1645,6 +1645,7 @@
+         };
+         let trimmed: &str = trimmed_owned.trim();
+         if trimmed.is_empty() { continue; }
++        if !command_scope.as_ref().is_some_and(|scope| scope.next_command()) { break; }
+ 
+         cmd_counter += 1;
+         let ts = chrono::Utc::now().timestamp();
+@@ -5882,7 +5883,9 @@
+             }
+             if let Ok(text) = rrx.recv_timeout(Duration::from_secs(5)) {
+                 // Same visual encoding as the one-shot route above (#647).
+-                let text = if print_mode { crate::util::visual_escape_message(&text) } else { text };
++                let text = if print_mode && !crate::control_command::current_format_failed() {
++                    crate::util::visual_escape_message(&text)
++                } else { text };
+                 let _ = resp_tx.send(text);
+             }
+             true

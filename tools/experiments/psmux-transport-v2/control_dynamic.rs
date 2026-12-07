@@ -93,9 +93,21 @@ pub(crate) fn poll_at(app: &mut AppState, now: Instant) {
         let Some((name, format)) = next else {
             continue;
         };
-        // Original format semantics retained. This function bounds retained
-        // state, not the legacy evaluator's intermediate allocations or #().
+        let budget = match crate::format_budget::Scope::enter() {
+            Ok(scope) => scope,
+            Err(_) => {
+                if let Some(cc) = app.control_clients.get(&id) { cc.notification_tx.close(); }
+                continue;
+            }
+        };
         let value = crate::format::expand_format(&format, app);
+        let value = match budget.finish(value) {
+            Ok(value) => value,
+            Err(_) => {
+                if let Some(cc) = app.control_clients.get(&id) { cc.notification_tx.close(); }
+                continue;
+            }
+        };
         let Some(win) = app.windows.get(app.active_idx) else {
             continue;
         };

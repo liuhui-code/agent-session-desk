@@ -10,6 +10,11 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "format_text.rs": "src/format_text.rs",
+    "control_format_result.rs": "src/control_format_result.rs",
+    "format_budget.rs": "src/format_budget.rs",
+    "format_allocation_probe.rs": "src/format_allocation_probe.rs",
+    "format_budget_native_tests.rs": "src/format_budget_native_tests.rs",
     "transport_input_main.rs": "src/transport_input_main.rs",
     "native_resize_job.rs": "src/native_resize_job.rs",
     "native_resize_plan.rs": "src/native_resize_plan.rs",
@@ -199,6 +204,10 @@ def prepare(archive, destination):
     check_added_whitespace(native_resize_patch)
     for extra in [["--check"], []]:
         subprocess.run(["git", "apply", *extra, str(native_resize_patch)], cwd=root, check=True, capture_output=True)
+    format_budget_patch = HERE / "format-budget.patch"
+    check_added_whitespace(format_budget_patch)
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(format_budget_patch)], cwd=root, check=True, capture_output=True)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -218,6 +227,7 @@ def prepare(archive, destination):
         "control_admission_patch_sha256": sha(admission_patch),
         "native_resize_patch_sha256": sha(native_resize_patch),
         "main_operations_patch_sha256": sha(main_operations_patch),
+        "format_budget_patch_sha256": sha(format_budget_patch),
         "modules": {name: sha(HERE / name) for name in MODULES},
         "dependency_lock_unchanged": files["Cargo.lock"] == compact["source_files"]["Cargo.lock"],
         "windows_features_added": ["Win32_Security_Cryptography"],

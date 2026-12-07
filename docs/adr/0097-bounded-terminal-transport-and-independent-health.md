@@ -837,6 +837,20 @@ native resize 的实现方向是同一 pane 既有 writer FIFO 中的有界作�
 
 [Main 操作实际记录](../testing/results/2026-12-07-terminal-main-operations.md)保留 parser 200ms／native 200ms 的 RED，及同后台 pane 原 native resize 900ms＋有限输出的五轮 GREEN。恢复的完整 Rust 套件较同条件基线增加 12 项通过，92 项既有失败集合相同，仍不是全绿。新 runtime 仅更新 `transportv2runtime` 验收 pin；正常无标签仍关闭 v2。复制帧取得不再等 live parser，不等于所有原生 copy 键、刷新、搜索或 legacy capture 都已隔离。复杂格式／CONTROL producer 完整计费、任意后台 pane／legacy 共存的公平性仍须继续实现；Windows 整包／实体与八小时闲置门槛保持，不能只把剩余工作归为实机不可用。
 
+### 6.8 受控格式求值与结果生产（实施中）
+
+继承同一32MiB池，CONTROL格式结果的8KiB上限必须在生产过程中执行，不能等大String／Vec生成后只拒绝缓存。每次求值保留原来源、scope和失败首因；分配前支付临时对象及旧新buffer并存的保守容量，结果和临时容量分开。首个实现的求值临时累计额度2MiB、单中间字符串64KiB、递归深度32、求值步数65536，仍不扩大既有8KiB结果上限。该累计额度可保守覆盖已释放临时值，不宣称是OS堆内存的精确测量；额度不足拒绝整项，不发布前缀或合法空值。
+
+优先接入动态CONTROL订阅，再覆盖同步read-only命令和结果聚合。内部函数因失败停止展开时的空占位不得越过scope的最终检查；普通输出为空和资源失败保持可区分。求值失败不提交订阅缓存，也不为另一个client消耗重试或关闭其连接。与此不同，`#()`所触发的原生子进程不能靠返回旧cache／第一次空值来逃避等待；仍需保留单次执行、取消、结果与资源生命周期的异步owner。没有完成此部分及其他变量／regex／parser路径的审计前，不声称整个格式器已有限或所有Main阻塞已隔离。
+
+测试只对固定真实格式器使用已有test allocator的线程内观测；不替换产品allocator、采集格式正文或把微基准当Windows反馈。后续超额拒绝、递归／循环、扩张modifier、结果聚合及慢格式与其他pane的公平性逐项RED→GREEN，保持原正常格式语义、旧客户端兼容与默认启用门槛。
+
+本地续作接入动态订阅及read-only的session／window／pane／buffer／client列表和display-message。Root、列表／loop join及字符缓冲在增长前准入；modifier链／拆分／集合描述符有保守workspace额度；Root／括号／拆分扫描和glob回退有累计work计数。**这不是所有getter、regex引擎或系统调用的工作量上限。** `#()`和具有副作用的ExpandFormat消费者尚未接通，不能把失败占位当合法命令执行，亦不能用异步cache空值替代一次性真实结果。
+
+同步CONTROL的原Main guard携带命令代次。结果成功后将实际String capacity＋描述符额度移交原连接writer scope；临时额度立即退休，不把整次求值2MiB累计额度留给慢writer。失败销毁值后才归还容量，期限／EOF仍由原owner管理。display-message只凭原命令失败标记绕过可视化转义，普通文本即使含旧SOH ERR前缀仍是成功数据；迟到旧命令的失败不能覆盖新代次。本轮实际范围、RED／GREEN、固定源及剩余条件见[格式生产记录](../testing/results/2026-12-07-terminal-format-production.md)，不得用局部预算或交叉构建签收默认v2。
+
+本节无故障Windows候选10,279,424B，SHA256 `d5af5d754ec74c476afd265194293c4fd3a60f7b1d6519bd3fb03b32c5d7a842`，接续§6.7仅显式profile的`7dcfe3…`；两个DLL不变，program-only升级／回退仍不能跨runtime摘要。完整Rust本轮无新增失败，原91／92失败不标绿；普通默认及Windows D门禁不因本地通过而变更。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

@@ -5,16 +5,22 @@ use crate::transport_memory::{global, Lease};
 use crate::types::CtrlReq;
 use std::cell::RefCell;
 use std::sync::{mpsc, Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 // Includes coalesced send's <=3x hex projection and simultaneously live token,
 // normalized/clustered argument vectors (including their geometric capacities).
 const PARSE_BYTES_PER_INPUT_BYTE: usize = 256;
 thread_local! { static CURRENT: RefCell<Option<Arc<Owner>>> = const { RefCell::new(None) }; }
+thread_local! { static MAIN: RefCell<Option<Origin>> = const { RefCell::new(None) }; }
+#[derive(Clone)]
+struct Origin { owner: Arc<Owner>, generation: u64 }
 struct Owner {
     client: Sender,
     expires: Instant,
     memory: Mutex<Lease>,
+    generation: AtomicU64,
+    format_failed: AtomicU64,
 }
 pub struct Scope {
     owner: Arc<Owner>,
@@ -23,6 +29,7 @@ pub struct Scope {
 pub struct Request {
     request: CtrlReq,
     owner: Arc<Owner>,
+    generation: u64,
     _permit: Permit,
     _memory: Lease,
 }
@@ -46,6 +53,8 @@ impl Scope {
             client: client.clone(),
             expires: Instant::now() + Duration::from_secs(30),
             memory: Mutex::new(memory),
+            generation: AtomicU64::new(1),
+            format_failed: AtomicU64::new(0),
         });
         let previous = CURRENT.with(|slot| slot.replace(Some(owner.clone())));
         Some(Self { owner, previous })
@@ -58,6 +67,12 @@ impl Scope {
         if !ok {
             self.owner.client.close();
         }
+        ok
+    }
+    pub fn next_command(&self) -> bool {
+        let ok = self.owner.generation.fetch_update(Ordering::AcqRel, Ordering::Acquire,
+            |n| n.checked_add(1)).is_ok();
+        if !ok { self.owner.client.close(); }
         ok
     }
 }
@@ -84,6 +99,7 @@ pub fn send(tx: &mpsc::Sender<CtrlReq>, request: CtrlReq) -> Result<(), mpsc::Se
             let client = owner.client.clone();
             let result = tx.send(CtrlReq::ControlOwned(Box::new(Request {
                 request,
+                generation: owner.generation.load(Ordering::Acquire),
                 owner,
                 _permit: permit,
                 _memory: memory,
@@ -108,6 +124,7 @@ fn unpack_at(request: CtrlReq, now: Instant) -> Option<(CtrlReq, Option<Guard>)>
             let Request {
                 request,
                 owner,
+                generation,
                 _permit,
                 _memory,
             } = *request;
@@ -115,9 +132,11 @@ fn unpack_at(request: CtrlReq, now: Instant) -> Option<(CtrlReq, Option<Guard>)>
                 owner.client.close();
                 return None;
             }
+            let previous = MAIN.with(|slot| slot.replace(Some(Origin { owner: owner.clone(), generation })));
             Some((
                 request,
                 Some(Guard {
+                    previous,
                     _owner: owner,
                     _permit,
                     _memory,
@@ -128,9 +147,33 @@ fn unpack_at(request: CtrlReq, now: Instant) -> Option<(CtrlReq, Option<Guard>)>
     }
 }
 pub struct Guard {
+    previous: Option<Origin>,
     _owner: Arc<Owner>,
     _permit: Permit,
     _memory: Lease,
+}
+impl Drop for Guard {
+    fn drop(&mut self) { MAIN.with(|slot| { slot.replace(self.previous.take()); }); }
+}
+pub fn main_owned() -> bool { MAIN.with(|slot| slot.borrow().is_some()) }
+pub fn retain_result(memory: Lease) -> Result<(), Lease> {
+    let owner = MAIN.with(|slot| slot.borrow().as_ref().map(|o| o.owner.clone()));
+    let Some(owner) = owner else { return Err(memory) };
+    if owner.client.failed() || Instant::now() >= owner.expires { return Err(memory); }
+    let result = owner.memory.lock().unwrap().merge(memory);
+    result
+}
+pub fn format_failed() {
+    MAIN.with(|slot| {
+        if let Some(origin) = slot.borrow().as_ref() {
+            origin.owner.format_failed.fetch_max(origin.generation, Ordering::AcqRel);
+        }
+    });
+}
+pub fn current_format_failed() -> bool {
+    CURRENT.with(|slot| slot.borrow().as_ref().is_some_and(|owner| {
+        owner.format_failed.load(Ordering::Acquire) == owner.generation.load(Ordering::Acquire)
+    }))
 }
 // Preserve Main's existing input-before-capture sort across the owner envelope.
 pub fn peek(request: &CtrlReq) -> &CtrlReq {

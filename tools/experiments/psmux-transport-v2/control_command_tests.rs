@@ -1,6 +1,30 @@
 use super::*;
 use std::sync::atomic::Ordering;
 #[test]
+fn late_format_failure_cannot_reclassify_a_different_command_or_hide_its_error() {
+    let (client, _receiver) = crate::control_queue::channel(None).unwrap();
+    let scope = Scope::enter(&client, 32).unwrap();
+    let (tx, rx) = mpsc::channel();
+    assert!(scope.next_command());
+    send(&tx, CtrlReq::FocusPane(1)).unwrap();
+    let old = rx.recv().unwrap();
+    assert!(scope.next_command());
+    send(&tx, CtrlReq::FocusPane(2)).unwrap();
+    let next = rx.recv().unwrap();
+    let (_, old_guard) = unpack(old).unwrap();
+    format_failed();
+    assert!(!current_format_failed(), "old result poisoned the next command");
+    let (_, next_guard) = unpack(next).unwrap();
+    format_failed();
+    assert!(current_format_failed());
+    drop(next_guard);
+    format_failed(); // Late older result cannot overwrite a newer real error.
+    assert!(current_format_failed());
+    drop(old_guard);
+    assert!(scope.next_command());
+    assert!(!current_format_failed());
+}
+#[test]
 fn late_main_request_retains_parse_and_request_memory_after_scope_exit() {
     let before = global().used.load(Ordering::Acquire);
     let (client, receiver) = crate::control_queue::channel(None).unwrap();

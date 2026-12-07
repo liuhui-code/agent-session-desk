@@ -269,3 +269,6 @@ impl JsonDecoder {
 #[cfg(test)]
 #[path = "wire_json_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+pub(crate) use tests::allocation_probe;

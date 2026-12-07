@@ -56,6 +56,15 @@ impl Lease {
     pub fn bytes(&self) -> usize {
         self.size
     }
+    // Transfer existing capacity to its original writer owner; do not release
+    // and reclaim while the produced value is still alive.
+    pub(crate) fn merge(&mut self, mut other: Lease) -> Result<(), Lease> {
+        if !Arc::ptr_eq(&self.pool, &other.pool) { return Err(other); }
+        let Some(size) = self.size.checked_add(other.size) else { return Err(other); };
+        self.size = size;
+        other.size = 0;
+        Ok(())
+    }
     pub fn grow(&mut self, size: usize) -> bool {
         let Some(next) = self.size.checked_add(size) else {
             return false;
