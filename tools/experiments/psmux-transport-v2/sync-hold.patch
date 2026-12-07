@@ -1,0 +1,23 @@
+--- a/src/pane.rs
++++ b/src/pane.rs
+@@ -3957,7 +3957,9 @@
+         self.open = match open_at {
+             Some(_) if flush => true,
+             Some(at) if data.len() - at <= SYNC_MAX_HELD => {
+-                self.held = data.split_off(at);
++                // No released prefix: transfer the existing buffer, rather
++                // than allocating/copying an empty result on every read.
++                self.held = if at == 0 { std::mem::take(&mut data) } else { data.split_off(at) };
+                 true
+             }
+             _ => false,
+@@ -4930,6 +4932,9 @@
+ #[cfg(test)]
+ #[path = "../tests-rs/test_sync_output_gate.rs"]
+ mod test_sync_output_gate;
++#[cfg(test)]
++#[path = "sync_hold_tests.rs"]
++mod asd_sync_hold_tests;
+ 
+ #[cfg(test)]
+ #[path = "../tests-rs/test_issue597_xtversion_reply.rs"]

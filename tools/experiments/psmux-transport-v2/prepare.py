@@ -10,6 +10,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "sync_hold_tests.rs": "src/sync_hold_tests.rs",
     "format_values.rs": "src/format_values.rs",
     "format_values_tests.rs": "src/format_values_tests.rs",
     "listing_io.rs": "src/listing_io.rs",
@@ -273,6 +274,8 @@ def prepare(archive, destination):
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(listing_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     legacy_checked_patch = HERE / "legacy-checked-owner.patch"
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(legacy_checked_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    sync_hold_patch = HERE / "sync-hold.patch"
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(sync_hold_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -302,6 +305,7 @@ def prepare(archive, destination):
         "legacy_format_owner_patch_sha256": sha(legacy_format_patch),
         "listing_response_patch_sha256": sha(listing_patch),
         "legacy_checked_owner_patch_sha256": sha(legacy_checked_patch),
+        "sync_hold_patch_sha256": sha(sync_hold_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

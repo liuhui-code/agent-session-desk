@@ -1087,3 +1087,13 @@ I/O在锁外执行，在结果边界先提交EOF／失败，再做native client�
 这只闭合展开值与后继Main在途生命周期，不将AppState最终保存的所有option／env／动态状态计费冒称完成，也未隔离内部原生getter／动态status或所有内部调用。原32MiB池、8KiB结果、64KiB格式、CONTROL期限与输入／paste上限保持。新增实现独立撰写，沿固定MIT psmux边界接入，不复制iTerm2源码。
 
 [实际记录](../testing/results/2026-12-08-terminal-legacy-checked-owner.md)保存raw AUTH RED／GREEN、2s失败不变更、2300ms正文一次执行、条件分支和原shell证据。完整Rust／Windows交叉构建及配套产物按实际证据补齐，不以局部测试或新模型签收普通默认。Windows实机及§9门槛保持。
+
+### 6.17 同步输出没有释放前缀时移交原缓冲
+
+从`11c9c57f`接续。原4MiB sync gate计时门槛在旧、新冻结程序各3轮均未通过，不能以它是历史失败就签收。固定MIT psmux的扫描范围已经是新字节＋尾部，另一个开销是每次open更新仍执行`data.split_off(0)`，产生一个长度为零但容量随held增长的返回Vec。实际生产函数片段RED在4,177,928输入字节／255批上观察到空返回容量累计1,061,212,136B；这是累计容器容量，不是峰值RSS或唯一物理分配。
+
+在没有可释放前缀（at=0）时，直接将data移交held并留下空Vec；有前缀时仍沿原split路径。不反复制造已有held的副本／大容量空输出，也不增加cache、worker、队列、协议cap或窗口上限。原1s超时、4MiB实际held上限、query flush保持open、结束标记、EOF、原字节顺序与下游parser入口不变。未扩大本轮到部分begin标记的旧检测语义或重写整个同步输出架构。
+
+新回归给4MiB输入的空结果累计容量设16MiB上限（允许按输入批次有界复用），旧路径RED、新路径0B GREEN；逐字节分片覆盖前缀、多帧、Unicode和OSC8字节，另覆盖query／timeout／EOF／超限释放。生产函数片段probe验证manifest与原片段SHA，不能以它替代完整backend或Windows。实际owned PTY另核对完整帧可见性、1s无新输出flush和原Session／pane／shell输入连续性。
+
+[实际记录](../testing/results/2026-12-08-terminal-sync-gate.md)保留分配RED、未改变的500ms旧／新对照、完整Rust与原生／交叉构建的不同证据。只减少原同步缓冲的累计容量申请／复制，不宣称已给全部native解析／history／OS内存建立新总预算，也不以此认定Windows纯闲置、宿主滚动条或所有Agent卡顿根因已解决。其余本地预算／getter及Windows／普通默认门槛保持。

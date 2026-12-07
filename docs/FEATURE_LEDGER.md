@@ -915,3 +915,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-08 ADR-0097 §6.15：FL-018候选补普通列表CLI完整回复／EOF、绝对期限与有界缓冲，修复慢格式被500ms读错误变成空成功；真实后端与受控CLI证据分开见[记录](testing/results/2026-12-08-terminal-listing-response.md)。普通默认、剩余原生／动态预算及Windows门槛保持，没有推送发布。
 
 2026-12-08 ADR-0097 §6.16：FL-018候选给真实raw checked展开独立阶段owner，后继值以额度Hold随原Main请求退休，避免短格式deadline影响后续长正文。实际raw双pane RED及失败／正文／条件生命周期见[记录](testing/results/2026-12-08-terminal-legacy-checked-owner.md)。内部getter／动态状态、Windows及默认推广仍开放，不推送发布。
+
+2026-12-08 ADR-0097 §6.17：FL-018候选在同步输出未释放前缀时移交已有buffer，消除大容量空Vec的逐批重复生产；原4MiB容量／1s超时／字节语义保持。[记录](testing/results/2026-12-08-terminal-sync-gate.md)区分生产函数片段、实际PTY、完整Rust及Windows交叉构建。普通默认及其余预算／实体门槛未因该局部修复提升，不推送发布。
