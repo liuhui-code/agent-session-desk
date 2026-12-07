@@ -59,3 +59,9 @@ ConPTY／OpenConsole 两份 DLL 维持前轮固定字节。`88` 对真实三文�
 Windows 单列：固定三文件加载、完整 portable 和实际升级／回退、普通 shell／真实 Agent 的键鼠／clipboard／IME、慢宿主／Windows Terminal 右侧滚动条／最小化恢复、保持原 PID／Session／Run 的八小时纯闲置后输入，均未执行。
 
 普通无标签 selector 仍为 false。显式验收构建的普通 OpenTerminal 路径已有局部实际证据；只有 ADR-0097 适用 A/B/C 与 D 通过后才切普通默认并重验。本轮未将 goal 标完成，没有推送、发布或替换安装。
+
+## 本地提交与干净构建
+
+实现、ADR及首批证据保存为`11c75f3fd2f621624d5e630be6b8c701848bc2cc`；其祖先保留c49fe58a及此前updater／删除／传输工作。`110/111`从该准确干净提交，使用`-trimpath -buildvcs=true`交叉构建ordinary与transportv2runtime两种profile的asd／asd-launch／asd-fixture／asd-pet，共八份，均核对revision及`vcs.modified=false`。构建通过不是Windows执行。
+
+`113`将八份程序、显式candidate三文件、253成员逐个验证的源码ZIP及摘要保存于本地`build/transport-v2-main-11c75f3f-20261207`。ordinary程序与candidate材料分角色存放，不能视作已验收普通包；无原生update-contract，无正式portable接受。`112`只读核对20个本轮私有精确映像路径为0匹配，没有读参数／环境，未终止其他进程；不作完整OS子树或Windows清理证明。未推送、发布或替换用户安装。

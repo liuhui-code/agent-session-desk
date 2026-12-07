@@ -1,6 +1,6 @@
 # Main 操作隔离证据
 
-基线 `c49fe58a`，私有工作根 `/private/tmp/asd-v2-main-operations-20261207`。原始文本以 gzip（mtime=0）保存；[index.json](index.json)同时列出解压前／后 SHA256，169 份文件。`run_tests.py`是原测试驱动的逐字留存，使用私有 HOME／registry／空配置、固定测试线程和有限超时；不是产品入口。可将 gzip 解开后检查原日志；不要重写旧日志里的失败。
+基线 `c49fe58a`，私有工作根 `/private/tmp/asd-v2-main-operations-20261207`。原始文本以 gzip（mtime=0）保存；[index.json](index.json)同时列出解压前／后 SHA256，181 份文件。`run_tests.py`是原测试驱动的逐字留存，使用私有 HOME／registry／空配置、固定测试线程和有限超时；不是产品入口。可将 gzip 解开后检查原日志；不要重写旧日志里的失败。
 
 产物角色：
 
@@ -54,3 +54,5 @@ ASD_V2_RESIZE_FAIR_BACKEND=/isolated/frozen/psmux \
 完整Rust输入用`prepare_upstream_tests.py --source ... --base ... --archive ... --destination ... --adapt-for-asd`，归档固定官方`20aa1d7`测试。`cargo test --offline --locked --bin psmux --no-run --message-format=json`后可用留存驱动逐组运行`asd_capture_`、`asd_native_resize_`及空过滤器完整套件，串行、不删原92失败。参考主报告的工具链、source manifest和外部门槛。
 
 Windows整包／真实ConPTY交互／8小时闲置与原生更新回退未执行；复杂格式和其他同步copy／legacy／后台pane仍是本地实现事项，不能把剩余工作全部归因于Windows离线。普通默认未切换，未推送或发布。
+
+`110/111`来自干净代码提交`11c75f3f`的八份Windows交叉构建；各build-info独立压缩留存。`112`只读核对20个私有精确映像，0匹配，不读参数／环境，不作完整OS子树或Windows清理证明。`113`本地材料与253成员源码ZIP摘要，不是portable发布或原生更新合同。
