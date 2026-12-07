@@ -20,6 +20,11 @@
 | 65 | 最终真实CONTROL完整错误、正常命令及原shell输入五轮 |
 | 66／73 | 完整Rust 4,822／91／1，无新增失败；原计时失败一项本次未复现 |
 | 51／77／82 | Go普通和race各2,939通过、203skip，显式native另列 |
+| 83–91 | release／Windows候选与实际bundle、双pane五轮、178通过／17skip矩阵及普通OpenTerminal |
+| 94 | 干净b627cfef的两profile八份Windows交叉构建，全部modified=false |
+| 95–97 | 独立20资源子场景／15,000输入、RSS及关闭容量，原预算不变 |
+| 98–100 | Windows backend验收程序仅构建、本地材料和私有精确映像审计 |
+| 101 | Windows完整Rust Main测试目标交叉构建通过，没有执行 |
 
 02重复定义已有test allocator、10错误cwd、18借用生命周期编译失败、41生成器引号失败后误编译旧源、43聚合闭包生成错误、47在编译完成前读取artifact，均是保留的夹具／实施过程失败，不作产品RED。观察器最终复用已有allocator，产品未替换allocator。手工overlay测试树不是最终source；58／59重新正式准备后才执行64／66。
 

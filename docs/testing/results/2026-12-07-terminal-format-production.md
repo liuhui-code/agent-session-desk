@@ -44,6 +44,16 @@
 
 86／89：实际三文件bundle的显式profile backend／updater／CLI race合同251通过、2skip，普通profile明确拒绝该candidate。87／91：最终无故障release的native／协议矩阵178通过、17skip，包含历史Alpha5 runtime与历史／当前Go客户端；故障夹具、spy及长测未配置项明确保留跳过。90：显式profile的普通及candidate `OpenTerminal`各三轮通过，夹具只强制Unix的adapter选择并镜像endpoint拼写，不是Windows `cmd/asd`执行证据。
 
+95–97在编译和功能矩阵结束后独立执行原20个资源子场景：500×200、两样式run／行、1／5会话各五轮10,000次输入，p99=241–364µs、max=279–652µs；真实TCP停读五轮5,000次输入，p99=242–473µs、max=389–1,752µs。五会话120×32启动RSS增量3,084,288–3,166,208B，加入一份100色run／行的密集500×200后13,766,656–14,249,984B，仍低于原8MiB／16MiB目标。关闭后Go quote为0；保留原shell/history的OS RSS不保证回基线，实测仍高13,574,144–14,057,472B。没有把native输入回执延迟当TUI／Agent回显、Windows working set或宿主滚动条反馈。
+
+## 本地提交与材料
+
+实现、ADR及首批证据已保存为`b627cfefa4e1c977449213fffb837ac9a1f22bed`。94从该干净提交交叉构建ordinary／transportv2runtime两种profile的asd、asd-launch、asd-fixture、asd-pet八份程序，均核对revision和`vcs.modified=false`。98另构建Windows backend native验收测试程序，未执行。
+
+99将八份程序、candidate三文件、258成员逐个核对的源码ZIP、manifest及原psmux MIT许可保存在本地`build/transport-v2-format-b627cfef-20261207`。ordinary与candidate分角色，不是完整portable或已验收原生升级包。100只读核对本轮精确映像路径为0匹配，不读参数／环境、不作完整OS子树或Windows清理证明。没有推送、发布、替换安装。
+
+101从同一最终恢复输入交叉编译Windows完整Rust Main测试目标通过，未执行。它与98的Go native验收程序分别留存构建日志，不把测试可编译等同于Windows门禁通过。
+
 ## 未完成条件
 
 本地仍有同步`#()`的单次执行／异步owner、regex及部分getter／parser／进程信息调用、ExpandFormat消费者的失败合同、具有副作用命令和其他非format结果producer的预算；legacy Bytes／InjectPaste及整次paste准入；原生copy／search／freeze退出和一般后台pane公平性。这些不会因局部预算测试绿而自动完成。
