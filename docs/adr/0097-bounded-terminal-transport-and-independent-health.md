@@ -909,6 +909,19 @@ CLI的if-shell -F不再另发display查询并把任意字符串当布尔，而�
 
 公开9KiB padding样例复现旧CONTROL的成功回复与旧CLI条件未报告错误；新路径在不变8KiB门槛拒绝，原值保持，条件的两个分支都不执行，正常0／1分支保持。原上游set-option fixture只适配内部请求／成功回复类型，不改断言。完整源码、原生回归、失败集合、构建及剩余门槛见[实际记录](../testing/results/2026-12-08-terminal-checked-expansion.md)。这不是legacy／动态格式全部异步化或v2默认启用。新旧client实际互通后，显式transportv2runtime验收profile更新到本轮固定Windows产物；普通默认仍旧，Windows实机门槛保持。
 
+
+### 6.14 原生只读格式请求复用有界作业（有限入口已接入）
+
+从`4df9a33a`接续。普通CLI／legacy连接的只读格式原先没有原请求owner，仍在Main同步执行`#()`。在已完成AUTH的真实raw连接上，为每个TargetedSender显式启用legacy-format owner；默认构造器不代表来自已认证socket，不凭空造CONTROL客户端。只匹配display、session／window／pane／client／buffer格式及默认list-clients，自动携带原owner后复用§6.12的同Main FIFO与固定4项worker；输入／paste／创建／变更及ExpandChecked不纳入该分类。
+
+新Legacy client仅持原命令生命期、每backend进程独立全局8项source准入和每source64项请求额度，不占CONTROL连接槽、没有伪造writer／notification队列。源额度在预留后分配owner／gate，原Source parse倍率用于后续请求／结果保留；legacy原始解码／分词发生在此之前，其完整前置计费仍待闭合，不能声称整个入口已收费。目标／格式／client选择器合计64KiB、完整结果8KiB、同32MiB共享池；超额拒绝整个结果，不截断。
+
+legacy来源从首个格式投递起绝对2s，给现有普通CLI约3s等待留出回复空间；它不是socket到达或目标校验的整条期限。作业截止点取原source期限与既有3s工作期的较早值，不因入队／观察刷新续期。格式回复等待有5s兜底，断开／超时返回固定ERROR并撤销该owner，不能成为空成功；旧请求／helper仍持租约与slot，实际退休前不提前退款。Scope显式不跨线程，跨Main／worker只移交原Detached权利。
+
+失败根据原owner的失败标记区分，legacy使用原ERROR表示、CONTROL保留原sentinel／结构回复；文字恰含sentinel不算错误。无-p显示失败也不静默丢失。成功metadata仍按原target／Session／native incarnation完成；普通输入、旧最大paste、EOF接受合同和未发送输入不重放保持。legacy reply的某些CLI会重写ERROR前缀／exit-code，不能因此猜正文或宣布raw protocol有新的结构能力。
+
+[实际记录](../testing/results/2026-12-08-terminal-legacy-format-owner.md)保存713ms实际RED、CLI与原生AUTH格式矩阵、4个真实CONTROL共存、2s超时／清理、64KiB paste、精确Rust差异及配套产物。list-sessions的CLI前端仍有独立500ms等待并忽略read错误；本轮只验证对应AUTH后端，不能把它当Windows文件枚举或该前端已完成。raw checked展开、内部AppState getter／执行、动态status／订阅、剩余预算及Windows门槛仍待完成；普通默认不切换，仅推进显式验收pin。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

@@ -25,7 +25,8 @@ pub fn failure(response: &Sender<String>, error: Error) {
     // Existing fixed CONTROL sentinel maps to one complete %error block.
     // No input, format text, URL, process or shell command is logged/replayed.
     crate::control_command::format_failed();
-    let _ = response.send(format!("\u{0001}ERR\u{0001}{}", message(&error)));
+    let prefix = if crate::control_command::legacy_owned() { "ERROR: " } else { "\u{0001}ERR\u{0001}" };
+    let _ = response.send(format!("{}{}", prefix, message(&error)));
 }
 pub fn send(response: &Sender<String>, work: impl FnOnce() -> String) {
     match evaluate(work) {

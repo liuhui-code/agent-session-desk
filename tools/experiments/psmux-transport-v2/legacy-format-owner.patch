@@ -1,0 +1,142 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -48,6 +48,8 @@
+ mod control_queue;
+ mod control_line;
+ mod control_command;
++mod command_client;
++mod legacy_format;
+ mod control_dynamic;
+ mod connection_readers;
+ mod main_batch;
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -226,15 +226,30 @@
+     inner: &'a mpsc::Sender<CtrlReq>,
+     target: Option<crate::types::TempTarget>,
+     input_origin: Option<&'a crate::input_origin::Origin>,
++    legacy_formats: Option<crate::legacy_format::Owner>,
+ }
+ 
+ impl<'a> TargetedSender<'a> {
+     pub(crate) fn new(inner: &'a mpsc::Sender<CtrlReq>, target: Option<crate::types::TempTarget>) -> Self {
+-        TargetedSender { inner, target, input_origin: None }
+-    }
+-
++        TargetedSender { inner, target, input_origin: None, legacy_formats: None }
++    }
++
++    fn with_legacy_formats(mut self) -> Self {
++        self.legacy_formats = Some(crate::legacy_format::Owner::new()); self
++    }
++    fn format_reply(&self, receiver: mpsc::Receiver<String>, timeout: Option<Duration>) -> Result<String, ()> {
++        if let Some(owner) = self.legacy_formats.as_ref().filter(|owner| owner.active()) {
++            return Ok(owner.receive(receiver));
++        }
++        match timeout { Some(timeout) => receiver.recv_timeout(timeout).map_err(|_| ()),
++            None => receiver.recv().map_err(|_| ()) }
++    }
++    fn format_failed(&self) -> bool { self.legacy_formats.as_ref().is_some_and(|owner| owner.failed()) }
+     pub(crate) fn with_input_origin(mut self, origin: Option<&'a crate::input_origin::Origin>) -> Self { self.input_origin = origin; self }
+     pub(crate) fn send(&self, req: CtrlReq) -> Result<(), mpsc::SendError<CtrlReq>> {
++        if self.legacy_formats.as_ref().is_some_and(|owner| !owner.admit(&req)) {
++            return Err(mpsc::SendError(req));
++        }
+         let req = if let Some(origin) = self.input_origin {
+             match crate::input_operation::Input::from_request(req) {
+                 Ok(input) => return match crate::input_request::wrap(origin, &self.target, input) {
+@@ -2381,7 +2396,7 @@
+         }
+     }
+ }
+-let targeted_tx = TargetedSender::new(&tx, command_target).with_input_origin(input_origin_guard.get());
++let targeted_tx = TargetedSender::new(&tx, command_target).with_input_origin(input_origin_guard.get()).with_legacy_formats();
+ {
+ let tx = &targeted_tx;
+ match cmd {
+@@ -2766,7 +2781,7 @@
+         if let Some(fmt_str) = fmt {
+             let (rtx, rrx) = mpsc::channel::<String>();
+             let _ = tx.send(CtrlReq::ListWindowsFormat(rtx, fmt_str));
+-            if let Ok(text) = rrx.recv() {
++            if let Ok(text) = tx.format_reply(rrx, None) {
+                 if persistent {
+                     let _ = tx.send(CtrlReq::ShowTextPopup("list-windows".to_string(), text));
+                 } else {
+@@ -2777,7 +2792,7 @@
+             // JSON output for programmatic use
+             let (rtx, rrx) = mpsc::channel::<String>();
+             let _ = tx.send(CtrlReq::ListWindows(rtx));
+-            if let Ok(text) = rrx.recv() {
++            if let Ok(text) = tx.format_reply(rrx, None) {
+                 if persistent {
+                     let _ = tx.send(CtrlReq::ShowTextPopup("list-windows".to_string(), text));
+                 } else {
+@@ -2788,7 +2803,7 @@
+             // tmux-compatible text output (default)
+             let (rtx, rrx) = mpsc::channel::<String>();
+             let _ = tx.send(CtrlReq::ListWindowsTmux(rtx));
+-            if let Ok(text) = rrx.recv() {
++            if let Ok(text) = tx.format_reply(rrx, None) {
+                 if persistent {
+                     let _ = tx.send(CtrlReq::ShowTextPopup("list-windows".to_string(), text));
+                 } else {
+@@ -3100,7 +3115,7 @@
+                 let _ = tx.send(CtrlReq::ListPanes(rtx));
+             }
+         }
+-        if let Ok(text) = rrx.recv() {
++        if let Ok(text) = tx.format_reply(rrx, None) {
+             if persistent {
+                 let _ = tx.send(CtrlReq::ShowTextPopup("list-panes".to_string(), text));
+             } else {
+@@ -3379,7 +3394,7 @@
+         } else {
+             let _ = tx.send(CtrlReq::ListBuffers(rtx));
+         }
+-        if let Ok(text) = rrx.recv() {
++        if let Ok(text) = tx.format_reply(rrx, None) {
+             if persistent {
+                 let _ = tx.send(CtrlReq::ShowTextPopup("list-buffers".to_string(), text));
+             } else {
+@@ -3506,8 +3521,11 @@
+         } else {
+             let _ = tx.send(CtrlReq::DisplayMessage(rtx, fmt, target_pane, !print_stdout, duration_ms, client_sel));
+         }
+-        if let Ok(text) = rrx.recv() {
+-            if print_stdout {
++        if let Ok(text) = tx.format_reply(rrx, None) {
++            if !print_stdout && tx.format_failed() {
++                if persistent { let _ = tx.send(CtrlReq::ShowTextPopup("display-message".into(), text)); }
++                else { let _ = writeln!(write_stream, "{}", text); let _ = write_stream.flush(); }
++            } else if print_stdout {
+                 // #647 (WIN-03): tmux prints `display-message -p` through
+                 // server_client_print(tc, 0, evb) (cmd-display-message.c:152),
+                 // whose parse == 0 arm always visually encodes the result with
+@@ -4630,7 +4648,7 @@
+     "list-clients" | "lsc" => {
+         let (rtx, rrx) = mpsc::channel::<String>();
+         let _ = tx.send(list_clients_request(&args, rtx));
+-        if let Ok(text) = rrx.recv() {
++        if let Ok(text) = tx.format_reply(rrx, None) {
+             if persistent {
+                 let _ = tx.send(CtrlReq::ShowTextPopup("list-clients".to_string(), text));
+             } else {
+@@ -5334,7 +5352,7 @@
+         if let Some(fmt_str) = fmt {
+             let (rtx, rrx) = mpsc::channel::<String>();
+             let _ = tx.send(CtrlReq::DisplayMessage(rtx, fmt_str, None, false, None, None));
+-            if let Ok(text) = rrx.recv() {
++            if let Ok(text) = tx.format_reply(rrx, None) {
+                 if persistent {
+                     let _ = tx.send(CtrlReq::ShowTextPopup("list-sessions".to_string(), text));
+                 } else {
+@@ -5344,7 +5362,7 @@
+         } else {
+             let (rtx, rrx) = mpsc::channel::<String>();
+             let _ = tx.send(CtrlReq::SessionInfo(rtx));
+-            if let Ok(text) = rrx.recv() {
++            if let Ok(text) = tx.format_reply(rrx, None) {
+                 if persistent {
+                     let _ = tx.send(CtrlReq::ShowTextPopup("list-sessions".to_string(), text));
+                 } else {

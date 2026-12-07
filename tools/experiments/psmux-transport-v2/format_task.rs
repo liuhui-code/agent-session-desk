@@ -224,7 +224,7 @@ pub fn submit(request: CtrlReq, app: &AppState, guard: Guard) {
         let topology = Topology::capture(app, matches!(kind, Kind::Clients(_)), matches!(kind, Kind::Buffers))?;
         scope.finish_value(String::new())?;
         let main = app.control_tx.clone().ok_or_else(|| error("closed"))?;
-        let state = Arc::new(State { topology, witness: owner.witness(), deadline: Instant::now() + Duration::from_secs(3), cancelled: AtomicBool::new(false), _slot: slot, _memory: memory });
+        let state = Arc::new(State { topology, witness: owner.witness(), deadline: owner.witness().deadline().min(Instant::now() + Duration::from_secs(3)), cancelled: AtomicBool::new(false), _slot: slot, _memory: memory });
         {
             let mut tracked = TRACKED.lock().unwrap();
             let slot = tracked.iter_mut().find(|slot| slot.strong_count() == 0).ok_or_else(|| error("resource-limit"))?;

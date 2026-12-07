@@ -1,6 +1,7 @@
 // ASD original MIT. A CONTROL parse batch owns its late Main requests.
 use crate::control_queue::Sender;
 use crate::reply_flow::Permit;
+use crate::command_client::Client;
 use crate::transport_memory::{global, Lease};
 use crate::types::CtrlReq;
 use std::cell::RefCell;
@@ -16,7 +17,7 @@ thread_local! { static MAIN: RefCell<Option<Origin>> = const { RefCell::new(None
 #[derive(Clone)]
 struct Origin { owner: Arc<Owner>, generation: u64 }
 struct Owner {
-    client: Sender,
+    client: Client,
     expires: Instant,
     memory: Mutex<Lease>,
     generation: AtomicU64,
@@ -25,6 +26,7 @@ struct Owner {
 pub struct Scope {
     owner: Arc<Owner>,
     previous: Option<Arc<Owner>>,
+    _thread: std::marker::PhantomData<std::rc::Rc<()>>,
 }
 pub struct Request {
     request: CtrlReq,
@@ -34,30 +36,33 @@ pub struct Request {
     _memory: Lease,
 }
 impl Scope {
-    pub fn enter(client: &Sender, bytes: usize) -> Option<Self> {
-        if bytes > crate::control_line::LIMIT {
-            client.close();
-            return None;
-        }
-        // Covers source/split/normalized token buffers, Vec/String descriptors
-        // and target/argument copies. Outputs and native payloads retain their
-        // own producer budgets; this is not a general allocator quota.
-        let size = bytes
-            .checked_mul(PARSE_BYTES_PER_INPUT_BYTE)?
+    fn reserve(bytes: usize) -> Option<Lease> {
+        if bytes > crate::control_line::LIMIT { return None; }
+        let size = bytes.checked_mul(PARSE_BYTES_PER_INPUT_BYTE)?
             .checked_add(std::mem::size_of::<Owner>() + 512)?;
-        let Some(memory) = global().take(size) else {
-            client.close();
-            return None;
-        };
-        let owner = Arc::new(Owner {
-            client: client.clone(),
-            expires: Instant::now() + Duration::from_secs(30),
-            memory: Mutex::new(memory),
-            generation: AtomicU64::new(1),
-            format_failed: AtomicU64::new(0),
-        });
+        global().take(size)
+    }
+    fn install(client: Client, memory: Lease, deadline: Duration) -> Self {
+        let owner = Arc::new(Owner { client, expires: Instant::now() + deadline,
+            memory: Mutex::new(memory), generation: AtomicU64::new(1), format_failed: AtomicU64::new(0) });
         let previous = CURRENT.with(|slot| slot.replace(Some(owner.clone())));
-        Some(Self { owner, previous })
+        Self { owner, previous, _thread: std::marker::PhantomData }
+    }
+    pub fn enter(client: &Sender, bytes: usize) -> Option<Self> {
+        let Some(memory) = Self::reserve(bytes) else { client.close(); return None; };
+        Some(Self::install(Client::control(client), memory, Duration::from_secs(30)))
+    }
+    pub fn enter_legacy(bytes: usize) -> Option<Self> {
+        let memory = Self::reserve(bytes)?;
+        Some(Self::install(Client::legacy()?, memory, Duration::from_secs(2)))
+    }
+    pub fn expired(&self) -> bool { Instant::now() >= self.owner.expires }
+    pub fn failed_format(&self) -> bool {
+        self.owner.format_failed.load(Ordering::Acquire) == self.owner.generation.load(Ordering::Acquire)
+    }
+    pub fn cancel(&self) {
+        self.owner.client.close();
+        self.owner.format_failed.fetch_max(self.owner.generation.load(Ordering::Acquire), Ordering::AcqRel);
     }
     pub fn alias(&self, bytes: usize) -> bool {
         let ok = bytes <= crate::control_line::LIMIT
@@ -160,6 +165,7 @@ pub struct Detached {
 pub struct Witness(Origin);
 pub struct Observation { previous: Option<Origin> }
 impl Witness {
+    pub fn deadline(&self) -> Instant { self.0.owner.expires }
     pub fn format_failed(&self) {
         self.0.owner.format_failed.fetch_max(self.0.generation, Ordering::AcqRel);
     }
@@ -186,6 +192,8 @@ impl Guard {
 impl Drop for Guard {
     fn drop(&mut self) { MAIN.with(|slot| { slot.replace(self.previous.take()); }); }
 }
+pub fn source_owned() -> bool { CURRENT.with(|slot| slot.borrow().is_some()) }
+pub fn legacy_owned() -> bool { MAIN.with(|slot| slot.borrow().as_ref().is_some_and(|o| o.owner.client.is_legacy())) }
 pub fn main_owned() -> bool { MAIN.with(|slot| slot.borrow().is_some()) }
 pub fn retain_result(memory: Lease) -> Result<(), Lease> {
     let owner = MAIN.with(|slot| slot.borrow().as_ref().map(|o| o.owner.clone()));
