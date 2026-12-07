@@ -50,4 +50,10 @@
 
 81–83原20个资源子场景通过，保持窗口／样式／原预算：500×200两样式run／行、1／5会话各五轮共10,000输入，p99=369–708µs、max=454–30,488µs；最大值的单次尖峰完整保留。真实TCP停读五轮5,000输入，p99=282–561µs、max=385–933µs。五会话120×32 view启动RSS增量3,227,648–3,276,800B，加入一个100色run／行的密集500×200后14,409,728–14,553,088B，低于原8MiB／16MiB门槛。关闭后Go quote为0；保留原shell/history的OS RSS仍高14,135,296–14,270,464B，不填作0或承诺即时退回基线。没有把native回执、macOS RSS等同于TUI／Agent回显、Windows working set或宿主滚动条验收。
 
+## 本地提交与干净构建
+
+代码、ADR及首批原始记录保存在`59689baa4bdd07445864e71b646e757831a7f04a`，祖先保留`8a07fbf7`和此前全部成果。88从该准确干净提交构建ordinary／transportv2runtime两种profile的asd、asd-launch、asd-fixture、asd-pet八份Windows程序，逐份核对revision和`vcs.modified=false`。
+
+89将这些程序、隔离candidate三文件、逐成员核对的263文件源码ZIP／manifest及psmux MIT许可保存在本地`build/transport-v2-legacy-59689baa-20261208`。材料分ordinary／candidate角色，不是已验收portable、原生更新／回退或可部署默认。90只读核对本轮精确映像为0匹配，未读参数／环境、未结束其他进程；不作完整OS子树或Windows清理证明。没有推送、发布或替换安装。
+
 本地仍须处理同步`#()`、其他格式getter／regex／CONTROL结果producer、原生copy／search／冻结退出、一般后台／混合pane和完整元数据队列预算。Windows整包升级／回退、真实shell／Agent键鼠／clipboard／IME、慢宿主和右侧滚动条、八小时原shell闲置恢复均未执行。普通默认和goal继续未完成，不因本轮局部通过改变ADR门槛。

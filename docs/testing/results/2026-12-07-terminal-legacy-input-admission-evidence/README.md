@@ -25,6 +25,7 @@
 | 72–76／79 | 实际bundle／升级边界、179通过／17skip矩阵、普通OpenTerminal显式profile |
 | 77／78 | Windows完整Rust Main和Go backend测试目标仅交叉构建 |
 | 80–84 | 编译结束后的双pane五轮与原20资源子场景；所有最大值／RSS保留 |
+| 87–90 | 本地59689baa提交，干净源码两profile八程序、材料及精确映像审计 |
 
 shell诊断01／02错误地把CONTROL echo也计入结果次数，属夹具错误；03先复现约714ms共享Main阻塞，04用计算标记排除shell回显伪证，约706ms仍为RED。没有用无输出判断Agent阻塞；不是Windows现场或纯闲置已修证明。
 

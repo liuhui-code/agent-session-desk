@@ -882,6 +882,96 @@
     "gzip_sha256": "0821ee7acf8a6b1f740ac04013128f0a5143ea6ad3845aa9c1a23850bb4b7ba1"
   },
   {
+    "file": "legacy/87-local-commit.log.gz",
+    "raw_bytes": 20450,
+    "raw_sha256": "6bcc9553773f6dbf1ba10277e25108c41543511e58f84480b3bdfd66957c5ad1",
+    "gzip_sha256": "30a65b53f50507ff6892cb144d953e9d42fa9d9c62f47b775e516a7e2d2ccb6c"
+  },
+  {
+    "file": "legacy/88-buildinfo-acceptance-asd-fixture.log.gz",
+    "raw_bytes": 1148,
+    "raw_sha256": "508750f068eae52a6cf8c851e97c2b71d5cb690bb5c996795be7d9a6596a688b",
+    "gzip_sha256": "d4a0593a6440c315d6a1952e304b6856ff3df3fed7969e1d5c39560c1c418646"
+  },
+  {
+    "file": "legacy/88-buildinfo-acceptance-asd-launch.log.gz",
+    "raw_bytes": 1146,
+    "raw_sha256": "476ff56b5f5ec3c1223c3d958eae77fb9b921f2598d741d9e35ac2df5c5a3f6f",
+    "gzip_sha256": "913794f074ff77f894afde3e6147c2114e7b3c6787ae06a1f5f48eb45998263c"
+  },
+  {
+    "file": "legacy/88-buildinfo-acceptance-asd-pet.log.gz",
+    "raw_bytes": 3124,
+    "raw_sha256": "500a2c614eb355d5b1582fd02c2536141cd75979fd9656191c310a5677c5f9dc",
+    "gzip_sha256": "8482111025df00230dbf34cc5eed7ba11617c1b69341bf8c634772cdeb6d8dfc"
+  },
+  {
+    "file": "legacy/88-buildinfo-acceptance-asd.log.gz",
+    "raw_bytes": 3116,
+    "raw_sha256": "d7357c5af1f1fe5f7b11bd6d6f080f42633a7e037523787842a65ddd86cf6c48",
+    "gzip_sha256": "000cd9d5130e23b5f429c540532f23a2036439c8aa4ec3a7a4a9a713b082e11a"
+  },
+  {
+    "file": "legacy/88-buildinfo-ordinary-asd-fixture.log.gz",
+    "raw_bytes": 1114,
+    "raw_sha256": "e93d5081d27873cd65eac703c16a6591dfec635594b9c96c14733826c1eec094",
+    "gzip_sha256": "a95c28843c164ead234c459f473beab3b03e93f9d3325c14d8112c089324d9c0"
+  },
+  {
+    "file": "legacy/88-buildinfo-ordinary-asd-launch.log.gz",
+    "raw_bytes": 1112,
+    "raw_sha256": "aa8ff8d69ea9acc83c7b89a18acf5c5626b7202dbe2b4bc9880d2a43f9e8d43f",
+    "gzip_sha256": "35e6ab1d8d127ebc72da3fb433ce60af67512dce3c83494e3a4e1794d161f836"
+  },
+  {
+    "file": "legacy/88-buildinfo-ordinary-asd-pet.log.gz",
+    "raw_bytes": 3090,
+    "raw_sha256": "c8cc2944d5bfa0d14e57a42006daa3885c022f819b99fc81a90b3ccdc3e86b65",
+    "gzip_sha256": "a7a3acce7c552df2e2be7a43b100ceb6012ae67f7d594d63e95a65917bd41aa9"
+  },
+  {
+    "file": "legacy/88-buildinfo-ordinary-asd.log.gz",
+    "raw_bytes": 3082,
+    "raw_sha256": "71b463b4f0a210d02316f51c6d00e4ee9ce6f0bda65cb90ee1cd8613195819b9",
+    "gzip_sha256": "bd938a8e9f4427317181c5d2df67bc2c6f98946af5b8ce856f71b896efa8dcec"
+  },
+  {
+    "file": "legacy/88-clean-go-build.json.gz",
+    "raw_bytes": 2013,
+    "raw_sha256": "de6be0d7fe797147e7538e1442cc1b97154dde2fefe2d8d7ebfda9cda334541d",
+    "gzip_sha256": "b9e26459c96d96b10999e5a9e40ff31a6d962ac4fbbd8675757aa044ee2b0062"
+  },
+  {
+    "file": "legacy/88-clean-go-build.log.gz",
+    "raw_bytes": 1762,
+    "raw_sha256": "c4164938641f96c2c4dbea04f6cd36d11e382d6653a3acc006cdea672de5a680",
+    "gzip_sha256": "44b60bd91fa6131dfb96b1f5693fc0d5cb3b805c234832b9335b168ebf0ae215"
+  },
+  {
+    "file": "legacy/89-local-materials.json.gz",
+    "raw_bytes": 2351,
+    "raw_sha256": "aebbbad06227c5380d52dc941e03c344bf3858001ae9a9452623c10c03d1c9ef",
+    "gzip_sha256": "59aa2c315dc9b5a526c9c915821f83e524262dd98e4292b9f87f3981f3fe87d3"
+  },
+  {
+    "file": "legacy/90-owned-image-audit.json.gz",
+    "raw_bytes": 163,
+    "raw_sha256": "1418430aab58e3194984511444511c46691fbc4449c63f769d1a29efe964280c",
+    "gzip_sha256": "301ba32ebfa86e81be41a819c1d919f5d4adb9343c69154ae9f7024674151de6"
+  },
+  {
+    "file": "legacy/91-source-limits-final.log.gz",
+    "raw_bytes": 47,
+    "raw_sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d",
+    "gzip_sha256": "e95992fefb82ba24fdf0ea5cc75ba7ae09e18cf3ebf2c81d48c97008c6527b4b"
+  },
+  {
+    "file": "legacy/92-catalog-final.log.gz",
+    "raw_bytes": 257,
+    "raw_sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538",
+    "gzip_sha256": "0821ee7acf8a6b1f740ac04013128f0a5143ea6ad3845aa9c1a23850bb4b7ba1"
+  },
+  {
     "file": "shell/01-main-shell-red.log.gz",
     "raw_bytes": 315,
     "raw_sha256": "4c5f31c70fbc297bb8e6de26dcb319786aa9f40550b27a213b48d66c2dfbee14",
