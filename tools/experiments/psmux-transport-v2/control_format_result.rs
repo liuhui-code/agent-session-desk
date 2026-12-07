@@ -9,11 +9,13 @@ pub fn evaluate(work: impl FnOnce() -> String) -> Result<String, Error> {
     let scope = Scope::enter()?;
     scope.finish_control(work())
 }
-pub fn failure(response: &Sender<String>, _error: Error) {
+pub fn failure(response: &Sender<String>, error: Error) {
     // Existing fixed CONTROL sentinel maps to one complete %error block.
     // No input, format text, URL, process or shell command is logged/replayed.
     crate::control_command::format_failed();
-    let _ = response.send("\u{0001}ERR\u{0001}terminal format resource limit".into());
+    let message = if error.reason == "busy" { "terminal format pane busy" }
+        else { "terminal format resource limit" };
+    let _ = response.send(format!("\u{0001}ERR\u{0001}{}", message));
 }
 pub fn send(response: &Sender<String>, work: impl FnOnce() -> String) {
     match evaluate(work) {

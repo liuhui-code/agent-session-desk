@@ -901,3 +901,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-07 ADR-0097 §6.8（FL-007／FL-015／FL-018）：[CONTROL格式生产](testing/results/2026-12-07-terminal-format-production.md)增加Root／join／modifier扩张的预付预算、递归／部分扫描与glob工作步、同步read-only结果的原writer容量所有权及失败代次。实际精度panic／原Main退出、过大中间值、递归和join、临时额度过度保留均有RED／GREEN；正常格式、独立订阅和原shell输入复验。同步`#()`、其他getter／regex／结果producer、legacy及一般后台公平性仍有本地事项，Windows D另列；保持普通默认关闭，不提高设计catalog或发布状态。
 
 2026-12-07／08 ADR-0097 §6.9（FL-007／FL-015／FL-018）：[legacy输入准入](testing/results/2026-12-07-terminal-legacy-input-admission.md)补无tracker的数据／注入计费、实际Main整次paste预付及未接管连续字节的有界合并，原64项／256KiB／32MiB不放宽；原100KB压力和注入FIFO均复验。新注册6项旧native合同，不回填历史执行。同步格式子进程双pane仍有约706ms真实RED，原无界大paste接受门禁冲突明确保留；本地余项、完整Rust和Windows D未签收，普通默认继续关闭，不推送发布。
+
+2026-12-08 ADR-0097 §6.10（FL-007／FL-015／FL-018）：候选格式捕获替换先算完整大小再生产，极值／Unicode裁剪去掉未计费rune数组，16处scoped parser读取不再等待繁忙pane。动态订阅保留旧值及原节奏，一次性busy只返回原命令的一个错误，不重放／关闭原连接。RED／GREEN、固定源、原始Rust对照及actual CONTROL证据见[记录](testing/results/2026-12-08-terminal-format-operators.md)。同步`#()`、完整格式／native资源公平性和Windows门槛未完成，普通默认不提升，没有推送发布。

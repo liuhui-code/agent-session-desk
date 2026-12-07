@@ -20,6 +20,13 @@ pub fn refuse() {
         }
     });
 }
+pub fn busy() {
+    ACTIVE.with(|slot| {
+        if let Some(state) = slot.borrow_mut().as_mut() {
+            state.failure.get_or_insert_with(|| bad("busy"));
+        }
+    });
+}
 impl Scope {
     pub fn enter() -> Result<Self, Error> {
         ACTIVE.with(|slot| {

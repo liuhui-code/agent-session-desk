@@ -10,6 +10,11 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "format_lock.rs": "src/format_lock.rs",
+    "format_trim.rs": "src/format_trim.rs",
+    "format_replace.rs": "src/format_replace.rs",
+    "format_replace_tests.rs": "src/format_replace_tests.rs",
+    "format_operator_native_tests.rs": "src/format_operator_native_tests.rs",
     "format_text.rs": "src/format_text.rs",
     "native_payload_contract_tests.rs": "src/native_payload_contract_tests.rs",
     "legacy_paste_native_tests.rs": "src/legacy_paste_native_tests.rs",
@@ -217,6 +222,10 @@ def prepare(archive, destination):
     check_added_whitespace(legacy_admission_patch)
     for extra in [["--check"], []]:
         subprocess.run(["git", "apply", *extra, str(legacy_admission_patch)], cwd=root, check=True, capture_output=True)
+    format_operators_patch = HERE / "format-operators.patch"
+    check_added_whitespace(format_operators_patch)
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(format_operators_patch)], cwd=root, check=True, capture_output=True)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -238,6 +247,7 @@ def prepare(archive, destination):
         "main_operations_patch_sha256": sha(main_operations_patch),
         "format_budget_patch_sha256": sha(format_budget_patch),
         "legacy_admission_patch_sha256": sha(legacy_admission_patch),
+        "format_operators_patch_sha256": sha(format_operators_patch),
         "modules": {name: sha(HERE / name) for name in MODULES},
         "dependency_lock_unchanged": files["Cargo.lock"] == compact["source_files"]["Cargo.lock"],
         "windows_features_added": ["Win32_Security_Cryptography"],

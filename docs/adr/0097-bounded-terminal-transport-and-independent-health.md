@@ -865,6 +865,16 @@ ASD既有paste上限64KiB UTF-8不变。实际Main paste路由在生产第一段
 
 [本轮记录](../testing/results/2026-12-07-terminal-legacy-input-admission.md)保存合法200KB注入、100KB突发和64KiB实际legacy粘贴的修复／回归，以及原始大paste门禁冲突。显式candidate的Windows交叉构建为10,284,032B／SHA256 `f8113b02c9911f00219fe4a45f7bb83e7139341357583e8d3975d5306a2ff16c`，接续§6.8的验收pin；DLL、普通profile及program-only跨runtime拒绝不变。这不是完整A/B/C/D通过或默认推广。
 
+### 6.10 格式替换、裁剪与繁忙parser（实施中）
+
+scoped CONTROL格式的最终8KiB限额不替代中间值准入。捕获组替换先遍历公开replacement语法计算完整UTF-8字节数（含前后未匹配正文），超过原64KiB单字符串限额则不生产任何成功前缀；通过后再用已计费Text写出。沿用固定regex的首次替换、`$0`／命名／可选捕获、`${…}`、`$$`及无效引用语义，不以保守的“最长捕获×模板长度”误拒合法小值。这里不宣称Regex::new的编译／DFA缓存等预算已闭合。
+
+裁剪沿原Unicode scalar语义在借用的UTF-8边界上取prefix／suffix；不用完整Vec<char>，以unsigned_abs处理i32最小负数，marker／最终副本仍预付。不是改变为grapheme或显示格裁剪。
+
+所有16处scoped格式parser读取用try_lock。繁忙是一次读取未取得证据：一次性CONTROL查询只发一次明确pane-busy错误，不发送伪造零值、成功前缀或输入，不关闭仍可用的原命令连接；动态订阅保留最后值和原每秒轮转，下一次原有poll再观察，不增加轮询／线程／无界队列。原命令代次、截止、reply owner和32MiB池保持。未进入Scope的legacy／status格式读取不据此宣称非阻塞；同步`#()`、进程查询和其余getter／producer继续列本地待办。
+
+[实际记录](../testing/results/2026-12-08-terminal-format-operators.md)保留524,288B隐藏中间值、debug最小负数取负panic及504ms忙pane阻塞的RED／GREEN、原Rust完整对照和固定候选指纹。新模块为ASD独立MIT实现，未复制上游源码，Cargo.lock及psmux固定来源不变。普通默认、完整A/B/C及Windows D门槛不因本节局部通过而放开。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

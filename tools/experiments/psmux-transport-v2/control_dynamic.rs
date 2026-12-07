@@ -103,6 +103,9 @@ pub(crate) fn poll_at(app: &mut AppState, now: Instant) {
         let value = crate::format::expand_format(&format, app);
         let value = match budget.finish(value) {
             Ok(value) => value,
+            // A busy pane is not a changed value or a broken subscription.
+            // Keep the last observation and original bounded poll cadence.
+            Err(error) if error.reason == "busy" => continue,
             Err(_) => {
                 if let Some(cc) = app.control_clients.get(&id) { cc.notification_tx.close(); }
                 continue;
