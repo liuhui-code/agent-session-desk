@@ -2,6 +2,8 @@
 
 从本地`fa38bda8`接续ADR-0097 §6.15，保留既有updater／删除／终端修复。**普通默认v2仍未完成**；本轮不推送发布、不连接Windows、不改变用户环境。
 
+代码／ADR／首批证据保存在本地`4a02ca06dafeb403a961a4ab11f4d077b69dc75a`。40／41在干净提交上交叉构建ordinary／transportv2runtime两profile的asd、asd-launch、asd-fixture、asd-pet共8程序，逐个核对同revision、vcs.modified=false。配对目录`build/transport-v2-listing-response-4a02ca06-20261208`含8程序、三个runtime文件、288成员逐字节校验的确定性source ZIP、manifest与MIT许可证，共14文件。完整大小／SHA256见40／41；只是本地审查材料，不是已执行Windows portable安装／升级／回退。50只审计三个精确private测试镜像路径，零匹配，无参数／环境读取或信号，不冒称完整子树审计。
+
 [原始证据与复跑](2026-12-08-terminal-listing-response-evidence/README.md)区分原生server、受控协议peer、恢复上游测试及交叉构建。
 
 ## 断点与修改
