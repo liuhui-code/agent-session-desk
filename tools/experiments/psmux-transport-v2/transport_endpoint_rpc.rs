@@ -1,7 +1,9 @@
 // ASD original MIT. Main-loop native binding/capture, no socket I/O or input.
 use crate::reply_flow::Permit;
-use crate::reply_payload::{self, Allowance, Receiver, Sender};
+use crate::reply_payload::Sender;
 use crate::transport_bind;
+pub use crate::transport_encode_work::request;
+use crate::transport_encode_work::Step;
 use crate::transport_memory::{global, Lease};
 use crate::transport_scope::{Scope, Seed};
 use crate::transport_view::Metadata;
@@ -11,7 +13,7 @@ use std::sync::{
     atomic::{AtomicBool, AtomicU64, Ordering},
     mpsc, Arc, Mutex, OnceLock,
 };
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 pub fn enter_request() -> Option<Permit> {
     crate::input_admission::ordinary()
@@ -20,11 +22,11 @@ fn error(reason: &'static str) -> Error {
     Error::new("endpoint-bind", reason, 0, 0)
 }
 pub struct Client {
-    lines: Mutex<crate::transport_view::line::State>,
-    acknowledged: AtomicU64,
+    pub(crate) lines: Mutex<crate::transport_view::line::State>,
+    pub(crate) acknowledged: AtomicU64,
     pub watch: Option<Arc<crate::transport_view_notify::Watch>>,
-    id: u64,
-    closed: AtomicBool,
+    pub(crate) id: u64,
+    pub(crate) closed: AtomicBool,
     session: String,
     pane: u64,
     cols: u16,
@@ -32,6 +34,7 @@ pub struct Client {
     seed: Seed,
     scope: OnceLock<Scope>,
     pub features: crate::transport_capability::Features,
+    pub(crate) encoder: Arc<crate::transport_encode_runtime::Encoder>,
     _permit: Permit,
     _memory: Lease,
 }
@@ -101,6 +104,7 @@ impl Client {
         id: u64,
         r: transport_bind::Request<'_>,
         permit: &mut Option<Permit>,
+        encoder: Arc<crate::transport_encode_runtime::Encoder>,
     ) -> Result<Arc<Self>, Error> {
         let memory = global()
             .take(std::mem::size_of::<Self>() + 2 * std::mem::size_of::<usize>() + r.session.len())
@@ -123,6 +127,7 @@ impl Client {
             seed,
             scope: OnceLock::new(),
             features: r.features,
+            encoder,
             _permit: permit.take().ok_or_else(|| error("closed"))?,
             _memory: memory,
         }))
@@ -147,11 +152,16 @@ impl Client {
             if let Some(watch) = &self.watch {
                 watch.close();
             }
+            self.encoder.cancel(self.id);
             let _ = tx.send(CtrlReq::TransportEndpointClose(self.clone()));
         }
     }
     pub fn finish_close(&self, app: &mut AppState) {
-        self.lines.lock().unwrap().clear();
+        // An encoder may own this baseline. Main must never wait for it;
+        // the original worker clears it after observing the closed flag.
+        if let Ok(mut lines) = self.lines.try_lock() {
+            lines.clear();
+        }
         if let Some(watch) = &self.watch {
             let weak = Arc::downgrade(watch);
             for slot in &mut app.asd_view_watches {
@@ -185,7 +195,7 @@ pub struct Cell {
     _memory: Lease,
 }
 impl Cell {
-    fn new() -> Result<Arc<Self>, Error> {
+    pub(crate) fn new() -> Result<Arc<Self>, Error> {
         let memory = global()
             .take(std::mem::size_of::<Self>() + 2 * std::mem::size_of::<usize>())
             .ok_or_else(|| error("resource-limit"))?;
@@ -203,164 +213,127 @@ impl Cell {
 }
 pub struct Request {
     pub update: bool,
-    client: Arc<Client>,
-    first: bool,
-    epoch: u64,
-    seq: u64,
-    prior: Option<Metadata>,
-    response: Sender,
-    info: Arc<Cell>,
-    until: Instant,
-    _permit: Permit,
-    _memory: Lease,
-    _wake: crate::transport_endpoint_state::WakeOnDrop,
+    pub(crate) client: Arc<Client>,
+    pub(crate) first: bool,
+    pub(crate) epoch: u64,
+    pub(crate) seq: u64,
+    pub(crate) prior: Option<Metadata>,
+    pub(crate) response: Sender,
+    pub(crate) info: Arc<Cell>,
+    pub(crate) until: Instant,
+    pub(crate) _permit: Option<Permit>,
+    pub(crate) _memory: Lease,
+    pub(crate) _wake: crate::transport_endpoint_state::WakeOnDrop,
+    pub(crate) step: Step,
 }
-pub fn request(
-    client: &Arc<Client>,
-    first: bool,
-    epoch: u64,
-    seq: u64,
-    prior: Option<Metadata>,
-    allowance: Allowance,
-    wake: Option<Arc<crate::transport_endpoint_state::Notify>>,
-) -> Result<(Request, Receiver, Arc<Cell>), Error> {
-    if client.closed.load(Ordering::Acquire) || epoch == 0 || seq == 0 {
-        return Err(error("closed"));
+fn capture(
+    app: &mut AppState,
+    r: &Request,
+) -> Result<(crate::transport_capture::Captured, Info), Error> {
+    if Instant::now() >= r.until {
+        return Err(error("capture-expired"));
     }
-    let permit = enter_request().ok_or_else(|| error("resource-limit"))?;
-    let memory = global()
-        .take(
-            std::mem::size_of::<Request>()
-                + if client.features.0 & 32 != 0 {
-                    3 * std::mem::size_of::<crate::transport_view::line::Index>() + 2048
-                } else {
-                    0
-                },
-        )
-        .ok_or_else(|| error("resource-limit"))?;
-    let info = Cell::new()?;
-    let (response, receiver) = reply_payload::channel(allowance, None)
-        .ok_or_else(|| error("resource-limit"))?;
-    Ok((
-        Request {
-            update: false,
-            client: client.clone(),
-            first,
-            epoch,
-            seq,
-            prior,
-            response,
-            info: info.clone(),
-            until: Instant::now() + Duration::from_secs(3),
-            _permit: permit,
-            _memory: memory,
-            _wake: crate::transport_endpoint_state::WakeOnDrop(wake),
-        },
-        receiver,
-        info,
-    ))
+    let c = &r.client;
+    // Never resize or capture a different active pane by accident. General
+    // off-focus/copy-state projection is a separate endpoint prerequisite.
+    if app.session_name != c.session
+        || app
+            .windows
+            .get(app.active_idx)
+            .and_then(|w| crate::tree::active_pane(&w.root, &w.active_path))
+            .map(|p| p.id as u64)
+            != Some(c.pane)
+    {
+        return Err(error("target-mismatch"));
+    }
+    if r.first {
+        if c.scope.get().is_some() {
+            return Err(error("already-bound"));
+        }
+        app.register_client_with_pid(c.id, false, None);
+        app.client_sizes.insert(c.id, (c.cols, c.rows));
+        app.latest_client_id = Some(c.id);
+        app.latest_size_client_id = Some(c.id);
+        app.client_area = ratatui::layout::Rect::new(0, 0, c.cols, c.rows);
+        if let Some(info) = app.client_registry.get_mut(&c.id) {
+            info.width = c.cols;
+            info.height = c.rows;
+            info.last_activity = Instant::now();
+        }
+        crate::resize_window::refresh_dynamic_window_sizes(app);
+        crate::tree::resize_all_panes(app);
+    }
+    if !r.first {
+        let scope = *c.scope.get().ok_or_else(|| error("not-bound"))?;
+        crate::transport_native_scope::check(app, &c.session, c.pane, c.seed.binding, scope)?;
+    }
+    let captured = crate::transport_capture::capture(app, c.pane)?;
+    if let Some(watch) = &c.watch {
+        if r.first {
+            crate::transport_view_notify::register(app, watch)?;
+        }
+    }
+    let key = |m: Metadata| (m.cols, m.rows, m.alternate, m.copy, m.offset);
+    let epoch = if r.prior.is_some_and(|m| key(m) != key(captured.meta)) {
+        r.epoch
+            .checked_add(1)
+            .ok_or_else(|| error("sequence-exhausted"))?
+    } else {
+        r.epoch
+    };
+    let scope = if r.first {
+        crate::transport_native_scope::establish(app, &c.session, c.pane, c.seed)?
+    } else {
+        *c.scope.get().ok_or_else(|| error("not-bound"))?
+    };
+    crate::transport_native_scope::check(app, &c.session, c.pane, c.seed.binding, scope)?;
+    let info = Info {
+        copy_stamp: app.asd_copy_authority.stamp(),
+        scope,
+        meta: captured.meta,
+        epoch,
+        seq: r.seq,
+    };
+    if r.first {
+        c.scope.set(scope).map_err(|_| error("already-bound"))?;
+    }
+    Ok((captured, info))
 }
-pub fn handle(app: &mut AppState, r: Request) -> bool {
+pub fn handle(app: &mut AppState, mut r: Box<Request>) -> bool {
     if r.response.closed() || r.client.closed.load(Ordering::Acquire) {
         return false;
     }
-    let result = (|| {
-        if Instant::now() >= r.until {
-            return Err(error("capture-expired"));
-        }
-        let c = &r.client;
-        // Never resize or capture a different active pane by accident. General
-        // off-focus/copy-state projection is a separate endpoint prerequisite.
-        if app.session_name != c.session
-            || app
-                .windows
-                .get(app.active_idx)
-                .and_then(|w| crate::tree::active_pane(&w.root, &w.active_path))
-                .map(|p| p.id as u64)
-                != Some(c.pane)
-        {
-            return Err(error("target-mismatch"));
-        }
-        if r.first {
-            if c.scope.get().is_some() {
-                return Err(error("already-bound"));
+    let changed = r.first && matches!(r.step, Step::Capture);
+    let result = match std::mem::replace(&mut r.step, Step::Capture) {
+        Step::Capture => match capture(app, &r) {
+            Ok((captured, info)) => {
+                match crate::transport_encode_work::enqueue(r, captured, info) {
+                    Ok(()) => return changed,
+                    Err((original, e)) => {
+                        r = original;
+                        Err(e)
+                    }
+                }
             }
-            app.register_client_with_pid(c.id, false, None);
-            app.client_sizes.insert(c.id, (c.cols, c.rows));
-            app.latest_client_id = Some(c.id);
-            app.latest_size_client_id = Some(c.id);
-            app.client_area = ratatui::layout::Rect::new(0, 0, c.cols, c.rows);
-            if let Some(info) = app.client_registry.get_mut(&c.id) {
-                info.width = c.cols;
-                info.height = c.rows;
-                info.last_activity = Instant::now();
+            Err(e) => Err(e),
+        },
+        Step::Publish(captured, info, result) => (|| {
+            if Instant::now() >= r.until {
+                return Err(crate::transport_endpoint_state::error("producer-timeout"));
             }
-            crate::resize_window::refresh_dynamic_window_sizes(app);
-            crate::tree::resize_all_panes(app);
-        }
-        if !r.first {
-            let scope = *c.scope.get().ok_or_else(|| error("not-bound"))?;
-            crate::transport_native_scope::check(app, &c.session, c.pane, c.seed.binding, scope)?;
-        }
-        let captured = crate::transport_capture::capture(app, c.pane)?;
-        if let Some(watch) = &c.watch {
-            if r.first {
-                crate::transport_view_notify::register(app, watch)?;
+            if r.client.check_input(app)? != info.scope
+                || !app.client_registry.contains_key(&r.client.id)
+            {
+                return Err(error("target-mismatch"));
             }
-        }
-        let key = |m: Metadata| (m.cols, m.rows, m.alternate, m.copy, m.offset);
-        let epoch = if r.prior.is_some_and(|m| key(m) != key(captured.meta)) {
-            r.epoch
-                .checked_add(1)
-                .ok_or_else(|| error("sequence-exhausted"))?
-        } else {
-            r.epoch
-        };
-        let scope = if r.first {
-            crate::transport_native_scope::establish(app, &c.session, c.pane, c.seed)?
-        } else {
-            *c.scope.get().ok_or_else(|| error("not-bound"))?
-        };
-        crate::transport_native_scope::check(app, &c.session, c.pane, c.seed.binding, scope)?;
-        let view = captured.view(
-            scope.binding.bytes(),
-            scope.backend.bytes(),
-            scope.pane.bytes(),
-            epoch,
-            r.seq,
-        );
-        let shared = if c.features.0 & 32 != 0 {
-            let (full, index) = crate::transport_view::indexed(&view)?;
-            c.lines.lock().unwrap().choose(
-                &view,
-                full,
-                index,
-                c.acknowledged.load(Ordering::Acquire),
-                r.update,
-            )?
-        } else {
-            crate::transport_view::encode(&view)?
-                .into_shared()
-                .map_err(|_| error("resource-limit"))?
-        };
-        if c.closed.load(Ordering::Acquire) {
-            return Err(error("closed"));
-        }
-        let info = Info {
-            copy_stamp: app.asd_copy_authority.stamp(),
-            scope,
-            meta: captured.meta,
-            epoch,
-            seq: r.seq,
-        };
-        if let Some(watch) = &c.watch {
-            watch.captured(captured.observed, &captured.status, captured.prompt);
-        }
-        if r.first {
-            c.scope.set(scope).map_err(|_| error("already-bound"))?;
-        }
-        Ok((info, shared))
-    })();
+            let shared = result?;
+            if let Some(watch) = &r.client.watch {
+                watch.captured(captured.observed, &captured.status, captured.prompt);
+            }
+            Ok((info, shared))
+        })(),
+        Step::Encode(..) => Err(error("producer-order")),
+    };
     match result {
         Ok((info, shared)) => {
             let _ = r.info.value.set(Ok(info));
@@ -371,5 +344,5 @@ pub fn handle(app: &mut AppState, r: Request) -> bool {
             let _ = r.response.send("ASD-ENDPOINT-ERROR".into());
         }
     }
-    r.first && app.client_registry.contains_key(&r.client.id)
+    changed && app.client_registry.contains_key(&r.client.id)
 }

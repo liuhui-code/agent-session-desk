@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-MODULES = ("reply_flow", "reply_cell", "reply_payload", "view_work", "compact_view",
+MODULES = ("transport_encode_queue", "reply_flow", "reply_cell", "reply_payload", "view_work", "compact_view",
            "transport_io_observation", "transport_memory", "capture_text", "snapshot", "snapshot_memory", "frame_json", "frame_text",
            "view_slot", "reply_line", "wire_record", "transport_view", "delivery_ledger",
            "transport_identity", "transport_scope", "native_payload", "input_observation", "input_origin")
@@ -71,7 +71,7 @@ def main():
     fixture = Path(__file__).with_name("transport_memory_tests.rs")
     files = [source / "src" / (name + ".rs") for name in MODULES]
     files += [source / "src" / name for name in (
-        "reply_flow_tests.rs", "reply_payload_tests.rs", "view_work_tests.rs",
+        "transport_encode_queue_tests.rs", "reply_flow_tests.rs", "reply_payload_tests.rs", "view_work_tests.rs",
         "transport_memory_unit.rs", "capture_text_tests.rs", "snapshot_tests.rs", "snapshot_memory_tests.rs", "frame_json_tests.rs", "frame_text_tests.rs",
         "view_slot_tests.rs", "reply_line_tests.rs", "wire_record_tests.rs",
         "transport_view_json.rs", "transport_view_validate.rs", "transport_view_tests.rs",

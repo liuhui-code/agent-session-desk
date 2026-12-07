@@ -232,3 +232,5 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 2026-12-05 clipboard-off策略分离、负订阅观察与authority撤权是ASD独立MIT实现；沿固定psmux原copy引擎保留本地缓冲，不复制iTerm2代码、不增加依赖或改锁。实际源／构建／负控及故障门禁见[报告](testing/results/2026-12-05-terminal-copy-policy.md)，不声明Windows验收。
 
 2026-12-07 ADR-0097：固定 psmux MIT 提交 `20aa1d7254ee93f64dafa059ef89341d9767470a` 的官方归档用于补回发布 ZIP 未收录的原始 tests-rs／fixture；完整来源与两个归档 SHA256 见[实际记录](testing/results/2026-12-07-terminal-resource-runtime-acceptance.md)。准备器先核对原 108 文件的关系，不覆盖产品固定源／Cargo.lock；可选六文件测试适配 patch 留原归属与 manifest，仅 cfg(test) 原 stub 补 Unix 接口，测试按 ASD 实际 API 调用，原计时门槛保持。测试源只在隔离副本恢复，未整份迁入仓库，无 iTerm2 GPL 实现复用或生产依赖升级。固定完整候选仍显式选择，正式 runtime／默认 v2 门禁不变。
+
+2026-12-07 ADR-0097 §6.4：固定FIFO／按需编码线程／Main发布重验及合成延迟准备器为ASD独立MIT实现。仅调用既有固定psmux编码、native scope和MIT AppState测试fixture，原ZIP／官方commit／Cargo.lock不变；原大文件只增加模块入口、同一Box转交和cfg(test) include。不复制iTerm2／tmux实现，不把参考机制转成GPL代码复用；实际验证与被拒候选见[编码隔离记录](testing/results/2026-12-07-terminal-encoder-isolation.md)。

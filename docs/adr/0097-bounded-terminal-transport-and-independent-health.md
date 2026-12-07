@@ -775,6 +775,21 @@ A2兼容实现细化：共享画面／行cache／去重签名与回复使用共�
 
 同条件实测、原失败、恢复的固定上游测试输入、完整 Go 检查及 Windows 范围均见记录。新增五 Session／五 backend 的受控原 native Write 停顿，普通和 race 各五轮，其他四个原目标各 1000 输入仍前进；正常无延迟 runtime 必须使探针因未建立停顿而失败。最终无 spy runtime 30 分钟长测完成；恢复后的完整 Main Rust 套件仍有 91 个与原发布源码共有失败和一项旧新均不稳定的原计时失败，不能标绿。慢宿主下 Bubble Tea renderer 锁、同步 Main resize／编码和任意 off-focus pane 的边界仍是实现／验收事项；不把同 pane 快慢 client、五个独立 Session server 或交叉构建合并成“全公平性已通过”。
 
+### 6.4 Main 捕获、按需单编码执行器与发布重验（2026-12-07）
+
+延续 §2.4／6 的单执行器、身份、额度和公平性合同，Main 只捕获有租约的不可变源画面及结构身份；CPU 编码交给**每 backend 一条按需、有界的编码线程**，完成后回 Main 复核。普通 prepare 及默认 Go selector 仍关闭 v2。本节实际证据见[编码隔离记录](../testing/results/2026-12-07-terminal-encoder-isolation.md)。
+
+- 初版尝试复用连接 reader／writer：同 pane 输入能前进，但同连接 pong 在 900ms 编码停顿下超过原 250ms 回归期限，而旧 Main 编码的 pong 约 196µs。该方案不能交付；不能用输入吞吐改善掩盖控制链倒退。另一版本的全局排队会让仍处在原控制 Write 内的 writer 占队首，也已拒绝。
+- 每 request 一个预付描述符，捕获／排队／编码／发布复用同一 Box；同 View 至多一个未完成画面。backend 固定四项 FIFO，**排队＋执行总数不超过四**；无每帧线程、无无界作业 channel。取消移除该 client 的排队项，保留其他项顺序；活跃 owner 直到原工作结束才退休。源 snapshot、请求、索引工作区和新旧编码继续计同一 32MiB 池。
+- 唯一编码线程请求栈 512KiB，执行器及固定队列布局先付费。首个合法绑定启动，多个 View 共用；最后一个连接 reader 关闭队列并执行原 join，栈额度保留到原 join 返回。Client／Request 仅持执行器，不持 Attachment／JoinHandle，Main 从不 join。启动／停止期间新 reader 受原 3s 期限有界等待，不能重叠启动替代线程。worker 失败撤销等待受众；已关闭队列不能接受新 binding。
+- Main 捕获完成即归还普通 Main 准入；编码发布仍受原四 View 的总 owner 数约束，不能增加输入并发名额。独立 reader／writer／health 继续服务，不将编码排入 socket writer。原 View Write 未物理退出前的 next-capture fence 保持，不能靠移动编码越过它。
+- 原 3s 生产 deadline 覆盖等待、编码及回 Main 发布；不因捕获元数据已完成而退休。最终 Main 重新核对 native scope、同 Session／pane epoch、client 关闭和期限，才发送一次原 reply；错误／迟到工作不恢复交互、不重放或切换 pane。首屏完整编码和复核前不发送 bound。
+- Main 关闭不等待 line baseline mutex：先撤权，worker 原工作结束清除 baseline；未结束时保留实际 owner 和租约。实际 native 输入 `written` 仍只表示原写边界，不升级为 shell／Agent 接受；1000 条传输的回归另由原 PTY raw reader核对字节、顺序和重复。
+
+本段新的显式验收 runtime 为 Windows psmux.exe 10,203,648B／SHA256 `4edd1a30969c006ee9545a62e019e5dd547f01b964d3da4412b9855a7dfb2831`；§6.3 的 `bf105f…` 保留为当时证据，当前 `transportv2runtime` pin 由本段接续，两个 DLL 摘要不变。即使同称 v2 候选，program-only U/R 仍不能跨 runtime 摘要；不据此覆盖旧 bundle。
+
+本节关闭的是 Main 的画面编码阻塞边界，**没有**把同步 native resize、capture parser 锁、任意 off-focus pane、旧 CONTROL／overlay 全账目和慢宿主 renderer 锁解释为已经解决。实际资源、固定新 runtime／旧协议互通、故障与 Windows 实机分别记录；不提升第9节生产启用门槛。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

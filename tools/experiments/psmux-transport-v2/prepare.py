@@ -10,6 +10,11 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "transport_encode_queue.rs": "src/transport_encode_queue.rs",
+    "transport_encode_queue_tests.rs": "src/transport_encode_queue_tests.rs",
+    "transport_encode_runtime.rs": "src/transport_encode_runtime.rs",
+    "transport_encode_native_tests.rs": "src/transport_encode_native_tests.rs",
+    "transport_encode_work.rs": "src/transport_encode_work.rs",
     "transport_io_observation.rs": "src/transport_io_observation.rs",
     "transport_worker_memory.rs": "src/transport_worker_memory.rs",
     "reply_cell.rs": "src/reply_cell.rs",

@@ -1670,7 +1670,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,78 @@
+@@ -3,7 +3,81 @@
  #![allow(dead_code)]
  
  mod types;
@@ -1713,6 +1713,9 @@
 +mod transport_io_observation;
 +mod transport_worker_memory;
 +mod reply_cell;
++mod transport_encode_queue;
++mod transport_encode_runtime;
++mod transport_encode_work;
 +mod reply_payload;
 +mod transport_memory;
 +mod capture_text;
@@ -2853,7 +2856,7 @@
 +
 +if crate::transport_capture_probe::serve(line.trim(), write_stream.socket(), &tx, reply_pool.clone()) { return; }
 +if line.trim() == "ASD-MEMORY-WORK ; display-message -p ASD-MEMORY-UNSUPPORTED" {
-+    let _ = writeln!(write_stream, "{} {} {}", crate::transport_memory::stats(), crate::capture_text::stats(), crate::snapshot_memory::stats());
++    let _ = writeln!(write_stream, "{} {} {} {}", crate::transport_memory::stats(), crate::capture_text::stats(), crate::snapshot_memory::stats(),crate::transport_encode_runtime::stats());
 +    let _ = write_stream.flush();
 +    return;
 +}
@@ -3432,7 +3435,7 @@
                  }
 +                CtrlReq::TransportCapture(request) => { crate::transport_capture_probe::handle(&mut app, request); }
 +                CtrlReq::TransportEndpoint(request) => {
-+                    if crate::transport_endpoint_rpc::handle(&mut app, *request) {
++                    if crate::transport_endpoint_rpc::handle(&mut app, request) {
 +                        let sync = crate::warm_pane_sync::for_resize(&app, app.client_area.height, app.client_area.width);
 +                        crate::warm_pane_sync::apply(&mut app, &*pty_system, sync);
 +                        state_dirty = true; meta_dirty = true;
@@ -4421,11 +4424,12 @@
      // Every exit from this function is logged under PSMUX_MOUSE_DEBUG=1.  The
      // wheel has many ways to end up doing nothing (mouse off, popup open, a
      // pane the gate hands to its child, wheel-down at a live prompt), and with
-@@ -2500,6 +2516,7 @@
+@@ -2500,6 +2516,8 @@
  
  #[cfg(test)]
  mod window_ops_tests {
 +    include!("transport_copy_authority_native_tests.rs");
++    include!("transport_encode_native_tests.rs");
      use super::swap_pane_with_path;
      use crate::proxy_pane::create_proxy_pane;
      use crate::types::{AppState, LayoutKind, Mode, Node, Window};

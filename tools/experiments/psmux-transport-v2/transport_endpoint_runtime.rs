@@ -416,12 +416,14 @@ pub fn run(
     request: u64,
 ) -> Result<(), Error> {
     let shared = Shared::new(info, request)?;
+    client.encoder.subscribe(client.id, &shared)?;
     if let Some(watch) = &client.watch {
         watch.attach(&shared);
     }
     let mut output = socket.output()?;
-    let _worker_memory = crate::transport_worker_memory::reserve(
-        &crate::transport_memory::global()).ok_or_else(|| error("resource-limit"))?;
+    let _worker_memory =
+        crate::transport_worker_memory::reserve(&crate::transport_memory::global())
+            .ok_or_else(|| error("resource-limit"))?;
     std::thread::scope(|scope| {
         let watch_shared = shared.clone();
         let watcher = std::thread::Builder::new()

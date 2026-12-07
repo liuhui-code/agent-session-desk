@@ -290,11 +290,11 @@ pub fn retired(action:Option<Action>){
     if args.capture_delay_ms:
         rpc = root / "src/transport_endpoint_rpc.rs"
         text = rpc.read_text()
-        marker = "pub fn handle(app: &mut AppState, r: Request) -> bool {"
+        marker = "pub fn handle(app: &mut AppState, mut r: Box<Request>) -> bool {"
         if text.count(marker) != 1:
             raise ValueError("fixed capture seam differs")
         injection = ("\n// TEST ONLY: stall actual Main, never replace capture or socket service.\n"
-                     "if !r.first { std::thread::sleep(std::time::Duration::from_millis("
+                     "if !r.first && matches!(r.step, crate::transport_encode_work::Step::Capture) { std::thread::sleep(std::time::Duration::from_millis("
                      + str(args.capture_delay_ms) + ")); }\n")
         rpc.write_text(text.replace(marker, marker + injection, 1))
     if args.control_delay_ms:

@@ -140,8 +140,8 @@ def main():
                     raise RuntimeError('original peer owners did not exit')
             record['phases']['closed'] = sample(pids)
             before, during, closed = [record['phases'][key] for key in ('before', 'five_views', 'closed')]
-            if during['minimum_total'] != before['minimum_total'] + 15:
-                raise RuntimeError('five v2 clients did not match fixed three-worker topology')
+            if during['minimum_total'] != before['minimum_total'] + 20:
+                raise RuntimeError('five v2 clients did not match fixed three per-view workers plus one shared encoder per backend')
             if closed['maximum_total'] > before['maximum_total']:
                 raise RuntimeError('native thread count did not return to baseline')
             if closed['tcp_fd_maximum'] > before['tcp_fd_maximum']:

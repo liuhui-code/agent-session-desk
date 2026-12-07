@@ -63,6 +63,9 @@ func (f writerFixture) structuralStats(t *testing.T, command, fallback string) m
 
 func TestWriterBackendViewCloseReleasesAdmissionWithoutNewRun(t *testing.T) {
 	f := ownedWriterFixture(t)
+	// The structural query itself owns an Allowance. Compare the same query
+	// before/after views instead of treating its own paid descriptor as a leak.
+	baseline := f.memoryStats(t)["transport-bytes"]
 	ctx, stop := context.WithTimeout(context.Background(), 10*time.Second)
 	defer stop()
 	var clients []*terminal.PSMux
@@ -124,7 +127,7 @@ func TestWriterBackendViewCloseReleasesAdmissionWithoutNewRun(t *testing.T) {
 	until = time.Now().Add(2 * time.Second)
 	for {
 		memory := f.memoryStats(t)
-		if memory["transport-bytes"] == 0 {
+		if memory["transport-bytes"] == baseline {
 			break
 		}
 		if time.Now().After(until) {

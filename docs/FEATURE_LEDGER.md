@@ -888,3 +888,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 
 2026-12-07 ADR-0097 §6.3（FL-007／FL-015／FL-018）：补单回复槽、Allowance／已交付 Reply 描述符和请求栈容量计费；真实停读 TCP 的同 pane 快 client、五 Session 从零 view 的资源、实际线程／TCP FD 回收，以及固定无 spy runtime、历史 Alpha 5 Go 对照和独立验收 profile 见[记录](testing/results/2026-12-07-terminal-resource-runtime-acceptance.md)。普通／compact profile、默认 selector、program-only 跨 runtime 拒绝及发布状态保持；最终普通／race 各 3174 通过，五 Session 受控慢 native 与 30 分钟长测单列；恢复原始 Rust 测试后完整 Main 仍未标绿。Windows 原生整包／资源／8h、完整计费及 Main／原生调用公平性仍不得用本地部分证据签收。
+
+2026-12-07 FL-007/015/018：ADR-0097 §6.4 [Main编码隔离](testing/results/2026-12-07-terminal-encoder-isolation.md)实施 Main 捕获→按需单编码线程→Main 身份/期限发布重验；固定排队＋执行四项，栈和描述符先付费，最后连接原 join 退休。原 Main 阻塞／writer-reuse 控制倒退均保留 RED；原 PTY 字节、同连接 pong、慢 writer、公平性及关闭回收分别验证。它不是生产默认启用、同步resize／off-focus／完整旧CONTROL账目闭合或Windows接受；完整记录保留资源、固定新runtime兼容和门禁结果，不变339设计状态、不推送发布。

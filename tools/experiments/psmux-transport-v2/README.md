@@ -339,3 +339,7 @@ checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部regi
 `--adapt-for-asd` 另显式应用 `upstream-test-adaptation.patch`，manifest 记录六文件前后摘要；只改测试和原 cfg(test) stub 必需的 Unix 接口，Main `?` 分类回归保留且新增未分类 IO 的负控，500ms 性能门槛不变。准备器补归档不会保留的两个 Windows inline module 空目录；不添加假的测试或 AppState 布局。恢复的 Main 套件仍有原失败及计时失败，不能用 Windows 目标编译替代通过。
 
 跨 Session 原 native Write 停顿探针：从同份固定源另建 `prepare_endpoint_fixture.py --capabilities --native-write-delay-ms 1500`，设置该二进制为 `ASD_V2_CROSS_NATIVE_BACKEND`、`ASD_V2_CROSS_NATIVE_ROUNDS=5`，运行 `TestNativeSlowCallKeepsOtherSessionInputsResponsive` 普通和 race。每轮五个新 Session，一个原 write 暂停、另外四个各 1000 次输入；核对原调用仍未完成及最后原 shell。正常 runtime 没有暂停标记必须失败，不把未建立压力记为公平性通过。没有产品延迟环境开关，原生 Windows API 及 split pane 不由此证明。
+
+2026-12-07：Main 编码隔离（ADR-0097 §6.4）将不变 snapshot 经固定四项队列交给按需单编码线程，再回 Main 复核同一 scope／期限后回复，始终复用原 Box。连接 reader／writer 保持独立；最后 reader 原 join 退出后才退休512KiB请求栈。普通 prepare 不注册 v2，显式 runtime 的三文件／updater pin 随实际重新构建更新；旧候选不能沿 program-only 更新跨新摘要。实际证据与被拒 writer-reuse 候选见[记录](../../../docs/testing/results/2026-12-07-terminal-encoder-isolation.md)。
+
+`prepare_encode_fixture.py --source FIXED/psmux-alpha.1 --destination FRESH --delay-ms 900` 只在新隔离副本的 seq=2 原编码前注入有界暂停；可用 `--delay-ms 0 --control-return-delay-ms 900 --ready-marker` 对照原控制 Write 和 Main handoff。原编码、AUTH、依赖锁不替换。`ASD_V2_ENCODE_DELAY_BACKEND`／`ASD_V2_ENCODE_CONTROL_BACKEND` 激活同 pane 原始字节、同连接 pong、跨 client 与原 join 回收回归；`ASD_V2_ENCODE_WIRE_RETURN_BACKEND` 使用既有4000ms View返回夹具保护原物理Write fence。探针不含产品开关，NativeWritten 不等于 Agent 接受，Windows执行另列。

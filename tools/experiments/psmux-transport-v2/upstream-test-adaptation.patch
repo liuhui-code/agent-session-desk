@@ -194,7 +194,7 @@
 +                   "CtrlReq::TransportEndpoint", "TcpListener::bind", "reap_children"] {
 +        assert!(body.contains(anchor), "actor source anchor missing: {anchor}");
 +    }
-+    let _: fn(&mut crate::types::AppState, crate::transport_endpoint_rpc::Request) -> bool = crate::transport_endpoint_rpc::handle;
++    let _: fn(&mut crate::types::AppState, Box<crate::transport_endpoint_rpc::Request>) -> bool = crate::transport_endpoint_rpc::handle;
 +    let _: fn(&mut crate::types::AppState, Box<crate::transport_input_rpc::Request>) = crate::transport_input_rpc::handle;
 +    let question_marks = question_mark_lines(body);
 +    assert!(question_marks.iter().any(|line| line.contains("TcpListener::bind")));

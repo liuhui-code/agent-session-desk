@@ -19,6 +19,7 @@ fn error(reason: &'static str) -> Error {
 struct Guard {
     client: Arc<Client>,
     tx: mpsc::Sender<CtrlReq>,
+    _encoder: crate::transport_encode_runtime::Attachment,
 }
 impl Drop for Guard {
     fn drop(&mut self) {
@@ -65,16 +66,24 @@ fn run(
     let size = socket
         .control(Some(Instant::now() + Duration::from_secs(3)))?
         .ok_or_else(|| error("bind-missing"))?;
-    let (client, request_id, features) = {
+    let (client, request_id, features, attachment) = {
         let r = transport_bind::parse_request(
             socket.payload(size),
             Features(BASE | 16 | 64 | 128 | 256 | 512),
         )?;
-        (Client::new(id, r, permit)?, r.id, r.features)
+        let attachment =
+            crate::transport_encode_runtime::attach(tx, Instant::now() + Duration::from_secs(3))?;
+        (
+            Client::new(id, r, permit, attachment.encoder.clone())?,
+            r.id,
+            r.features,
+            attachment,
+        )
     };
     *guard = Some(Guard {
         client: client.clone(),
         tx: tx.clone(),
+        _encoder: attachment,
     });
     let allowance = Allowance::new().ok_or_else(|| error("resource-limit"))?;
     let (view, info) = capture(&client, true, 1, 1, None, &allowance, tx)?;

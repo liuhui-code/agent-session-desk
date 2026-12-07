@@ -14,7 +14,7 @@ pub struct Notify {
     _memory: Lease,
 }
 impl Notify {
-    fn new() -> Result<Arc<Self>, Error> {
+    pub(crate) fn new() -> Result<Arc<Self>, Error> {
         let memory = global()
             .take(std::mem::size_of::<Self>() + 2 * std::mem::size_of::<usize>())
             .ok_or_else(|| error("resource-limit"))?;
