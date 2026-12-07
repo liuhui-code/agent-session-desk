@@ -2,6 +2,8 @@
 
 从本地`11c9c57f`接续ADR-0097 §6.17，保留列表回复、raw checked owner、updater、删除及终端输入／流改动。普通默认仍未启用，无推送发布、Windows连接或用户环境操作。
 
+代码／ADR／第一批证据保存在本地`d866b8d1f1baefa90b5c5cc2e3025ba28ef47315`。40／41在干净提交上交叉构建ordinary／transportv2runtime两个profile的asd、asd-launch、asd-fixture、asd-pet共8程序，逐项核对相同revision、vcs.modified=false。配对目录`build/transport-v2-sync-gate-d866b8d1-20261208`含8程序、三个runtime文件、291成员逐字节验证的确定性source ZIP、manifest和MIT许可证，共14文件；全部大小与SHA256保留。这是本地审查材料，普通程序与candidate runtime仍有不同合同，不是可发布便携包或Windows原生升级／回退验收。
+
 [原始证据与复跑](2026-12-08-terminal-sync-gate-evidence/README.md)区分实际生产函数片段、真实owned PTY、完整恢复Rust及交叉构建。
 
 ## 断点与修复
@@ -36,7 +38,7 @@
 | Windows optimized psmux.exe | 10525696 | `6de20dab815b67c6c380722918bcc575e483168bf5356cbf3decf43968df83fe` |
 | conpty.dll／OpenConsole.exe | 原pin | 30完整摘要，未更换 |
 
-仅显式transportv2runtime pin对应该Windows产物，普通profile保持。配对材料／清理证据以40／41／52为准，不宣称可发布或Windows实际升级回退。
+仅显式transportv2runtime pin对应该Windows产物，普通profile保持。配对材料见40／41；52只读审计七个精确private镜像路径，零匹配，不读参数／环境、不发送信号，不冒称完整子树审计。没有可发布或Windows实际升级回退结论。
 
 ## 剩余边界
 
