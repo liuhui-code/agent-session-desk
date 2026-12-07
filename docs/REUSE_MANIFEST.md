@@ -241,6 +241,8 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 
 2026-12-07 CONTROL 格式生产：`format-budget.patch`适配同一固定MIT源的`src/format.rs`和`src/server/{mod,connection}.rs`，保留原求值语义、原测试及许可证；新`format_budget`／`format_text`／`control_format_result`及容量／命令代次接口为ASD独立实现。测试扩展既有test-only allocator观察，不在产品替换allocator；没有复制iTerm2实现、引入GPL或更换依赖。源、补丁和实际运行角色见[记录](testing/results/2026-12-07-terminal-format-production.md)，完整格式／native公平性及默认推广门槛继续保留。
 
+2026-12-07／08 legacy输入：`legacy-admission.patch`适配同一psmux MIT固定源的`src/pane.rs`／`src/input.rs`，保留原规范化、注入余段和native FIFO；`native_legacy_paste`／`native_byte_batch`为ASD独立实现，没有复制iTerm2或改变依赖。完整原始上游输入仍由固定归档恢复，没有删改无界大paste测试来制造通过；原始失败、后来修复及门禁差异见[实际记录](testing/results/2026-12-07-terminal-legacy-input-admission.md)。
+
 2026-12-07 ADR-0097 §6.6：CONTROL 完整记录、命令 owner／动态保留状态、认证前原 reader 准入及 Main 批次模块为 ASD 独立 MIT 实现。固定 psmux 发布 ZIP、官方 `20aa1d7254ee93f64dafa059ef89341d9767470a` 测试输入及 Cargo.lock 均不变；原复杂格式与命令语义保留，未复制 iTerm2／tmux 实现。新增原 connection-loop TCP 测试仅由 `prepare_upstream_tests.py --adapt-for-asd` 注册到隔离 cfg(test) 树，不写入生产 source manifest。原 MIT LICENSE／版权保留。见[实际记录](testing/results/2026-12-07-terminal-control-admission.md)，剩余资源与 Windows 门槛不豁免。
 
 2026-12-07 ADR-0097 §6.7：`native-resize.patch`在相同固定 psmux／portable-pty MIT 源上增加窄 ResizeHandle，Windows共享原 ConPTY、Unix复制同一控制 FD；原许可头和 Cargo.lock 不变。作业／计划／延后捕获模块为 ASD 原创 MIT，不复制 iTerm2 实现，不新增依赖；复用的上游长文件仍按固定来源补丁管理，自有 Rust 模块最大475行。新正常／候选253成员指纹、真实测试树对照、新PE及执行边界见[报告](testing/results/2026-12-07-terminal-main-operations.md)。显式验收 pin 改为新候选，普通产品 runtime／默认仍不变。

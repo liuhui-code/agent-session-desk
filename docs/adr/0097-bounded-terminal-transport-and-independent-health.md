@@ -851,6 +851,20 @@ native resize 的实现方向是同一 pane 既有 writer FIFO 中的有界作�
 
 本节无故障Windows候选10,279,424B，SHA256 `d5af5d754ec74c476afd265194293c4fd3a60f7b1d6519bd3fb03b32c5d7a842`，接续§6.7仅显式profile的`7dcfe3…`；两个DLL不变，program-only升级／回退仍不能跨runtime摘要。完整Rust本轮无新增失败，原91／92失败不标绿；普通默认及Windows D门禁不因本地通过而变更。
 
+### 6.9 legacy原生输入与整次paste准入（实施中）
+
+native writer是否持有v2 delivery tracker只影响回执能力，不决定数据是否计费。legacy和v2在同一pane writer的State共用64项／256KiB保留限额及原全局32MiB池，包含排队和已进入native调用的payload。逐次写最大64KiB，拒绝先于队列副本分配；合并增长支付旧／新／源buffer并存，不因scope关闭提前退款。legacy仍不获得虚构的native成功回执、自动重试或输入重放。
+
+ASD既有paste上限64KiB UTF-8不变。实际Main paste路由在生产第一段、复制InjectPaste字符串或调用注入之前，一次预留完整payload＋12字节最坏bracket及64KiB工作区；不能只让第一片进入队列，再因尾部marker没额度而失败。v2已持有的Reservation沿用，不重复认领；legacy用短生命周期guard，剩余未用额度在scratch销毁后退休，已入队额度保留至实际native完成。scope中的资源失败不得改道／重放；无tracker的独立后继操作在空间恢复后可尝试准入，不永久锁死原shell。
+
+字节数未满并不保证项槽足够：100,000B分成98次写可以在native consumer获调度前触及64项。本节允许同writer**尚未被worker接管的连续字节**在生产端几何合并，保留全部字节／次序，容量仍≤64KiB；增长继续支付旧／新／来源并存，不提高256KiB／64项／32MiB。Main只try_lock短缓冲锁，consumer在native调用前取走并封闭buffer；任何非字节项（包括fence、attach/detach、resize、注入和mode query）均切断合并，已预付的text/paste等操作继续原路径。不得跨这些边界修改已排队的数据或把多个可靠事件当一个事件。缓存只持弱引用，控制块和固定生产者元数据分别计费；实际worker退出关闭原State，不能向失去consumer的缓存宣称写成功。
+
+直接native注入的200,000B字符串在原256KiB预算内可保留，不能误套64KiB的byte chunk限额；ASD／v2入口上限仍为64KiB。超过预算的原无界上游接受测试与此合同存在差异，必须保留原输入量与失败记录，补完整拒绝／恢复和合法边界证据。未解决的门禁不能靠缩小压力、提高额度、跳过或将原失败改写为绿来签收。
+
+这是终端数据队列／paste生产的边界，不代表全部CONTROL／native元数据或同步格式子进程已验收。同步`#()`的本地双pane实测仍会阻塞Main；必须保留一次性执行和实际结果，不能用首次空缓存或回放原命令绕开。正式完成状态以本轮实际回归记录为准，普通默认及Windows D门槛保持。
+
+[本轮记录](../testing/results/2026-12-07-terminal-legacy-input-admission.md)保存合法200KB注入、100KB突发和64KiB实际legacy粘贴的修复／回归，以及原始大paste门禁冲突。显式candidate的Windows交叉构建为10,284,032B／SHA256 `f8113b02c9911f00219fe4a45f7bb83e7139341357583e8d3975d5306a2ff16c`，接续§6.8的验收pin；DLL、普通profile及program-only跨runtime拒绝不变。这不是完整A/B/C/D通过或默认推广。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

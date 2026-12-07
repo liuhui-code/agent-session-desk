@@ -1,0 +1,98 @@
+//go:build !windows
+
+package terminal_test
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+// One actual background-pane CONTROL format, shared Main, foreground view and
+// original native shell. The command is finite and writes only public markers
+// in its owned directory. No Agent, user files, clipboard or Windows claims.
+func TestControlShellFormatDoesNotBlockSiblingPaneAndExecutesOnce(t *testing.T) {
+	binary := os.Getenv("ASD_CONTROL_SHELL_BACKEND")
+	if binary == "" {
+		t.Skip("explicit isolated shell-format runtime required")
+	}
+	t.Setenv("ASD_CONTROL_RECORDS_BACKEND", binary)
+	f, control, reader := controlRecordsFixture(t)
+	f.command("set-option", "-g", "-t", f.options.Session, "default-shell", "/bin/sh")
+	f.command("split-window", "-h", "-d", "-t", f.options.Session)
+	var background string
+	for _, pane := range strings.Fields(string(f.command("list-panes", "-t", f.options.Session, "-F", "#{pane_id}"))) {
+		id, err := strconv.Atoi(strings.TrimPrefix(pane, "%"))
+		if err != nil {
+			t.Fatal("invalid owned pane identity")
+		}
+		if id != f.options.Pane {
+			background = pane
+		}
+	}
+	if background == "" {
+		t.Fatal("background pane was not established")
+	}
+	endpointShellMarker(t, f, `ASD_FORMAT_SHELL_PID=$$; printf '\033[HFORMAT_SHELL_BASE'`, "FORMAT_SHELL_BASE")
+	peer, first := viewportClient(t, f)
+	scope := first.Header().Scope
+	if _, err := io.WriteString(control, "display-message -p 'PUBLIC_CONTROL_BASE'\n"); err != nil {
+		t.Fatal("baseline control write failed")
+	}
+	if failed, body, err := formatControlReply(reader); err != nil || failed || strings.Count(body, "\nPUBLIC_CONTROL_BASE\n") != 1 {
+		t.Fatalf("baseline control result failed: error=%v failed=%t bytes=%d", err, failed, len(body))
+	}
+	root := t.TempDir()
+	entered, count := filepath.Join(root, "entered"), filepath.Join(root, "count")
+	command := fmt.Sprintf("display-message -p -t %s '#(printf X >> %s; printf ready > %s; sleep 0.7; printf PUBLIC_SHELL_RESULT)'\n", background, count, entered)
+	if _, err := io.WriteString(control, command); err != nil {
+		t.Fatal("owned format command was not submitted")
+	}
+	until := time.Now().Add(2 * time.Second)
+	for {
+		if _, err := os.Stat(entered); err == nil {
+			break
+		}
+		if time.Now().After(until) {
+			t.Fatal("actual format child did not enter controlled wait")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	started := time.Now()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	next, err := peer.Checkpoint(ctx)
+	cancel()
+	elapsed := time.Since(started)
+	if err != nil {
+		t.Fatal("sibling Main checkpoint failed", err)
+	}
+	if next.Header().Scope != scope {
+		t.Fatal("format operation changed original foreground scope")
+	}
+	ackInputClient(t, peer, next)
+	next.Release()
+	failed, body, err := formatControlReply(reader)
+	if err != nil || failed || strings.Count(body, "\nPUBLIC_SHELL_RESULT\n") != 1 {
+		t.Fatalf("one-shot format lost its actual result: error=%v failed=%t bytes=%d begin=%d end=%d capture_us=%d", err, failed, len(body), strings.Count(body, "%begin "), strings.Count(body, "%end "), elapsed.Microseconds())
+	}
+	data, err := os.ReadFile(count)
+	if err != nil || string(data) != "X" {
+		t.Fatal("format shell command was executed more than once", err)
+	}
+	ctx, cancel = context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if _, err = peer.SubmitText(ctx, "test \"$$\" = \"$ASD_FORMAT_SHELL_PID\" && printf '\\033[HFORMAT_SHELL_ORIGINAL_%s\\n' PID\r"); err != nil {
+		t.Fatal("foreground native input failed", err)
+	}
+	waitPublicMarker(t, f, "FORMAT_SHELL_ORIGINAL_PID")
+	t.Logf("panes=2 finite_shell_wait_ms=700 sibling_main_capture_us=%d actual_shell_executions=1 original_scope=true", elapsed.Microseconds())
+	if elapsed > 250*time.Millisecond {
+		t.Fatalf("synchronous background format blocked sibling Main for %s", elapsed)
+	}
+}

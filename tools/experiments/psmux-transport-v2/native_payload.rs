@@ -166,6 +166,9 @@ impl<T> Tracked<T> {
     }
 }
 impl Tracked<Vec<u8>> {
+    pub fn append(&mut self, more: &Self) -> bool {
+        Self::merge_into(&mut self.value, &mut self.hold, more)
+    }
     pub fn reserved(hold: Hold, bytes: &[u8]) -> Option<Box<Self>> {
         if bytes.len() > hold.bytes || bytes.len() > MAX_CHUNK {
             return None;
@@ -198,14 +201,20 @@ impl Tracked<Vec<u8>> {
         let Some(size) = value.len().checked_add(more.value.len()) else {
             return false;
         };
-        if size > MAX_CHUNK || !hold.grow(size) {
+        if size > MAX_CHUNK { return false; }
+        if size <= value.capacity() {
+            value.extend_from_slice(&more.value);
+            return true;
+        }
+        let capacity = size.max(value.capacity().saturating_mul(2)).min(MAX_CHUNK);
+        if !hold.grow(capacity) {
             return false;
         }
         // Old + replacement + source remain paid until each is destroyed.
-        let mut replacement = Vec::with_capacity(size);
-        if replacement.capacity() != size {
+        let mut replacement = Vec::with_capacity(capacity);
+        if replacement.capacity() != capacity {
             drop(replacement);
-            hold.release(size);
+            hold.release(capacity);
             return false;
         }
         replacement.extend_from_slice(value);
@@ -221,3 +230,7 @@ impl Tracked<Vec<u8>> {
 #[cfg(test)]
 #[path = "native_payload_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "native_payload_contract_tests.rs"]
+mod contract_tests;

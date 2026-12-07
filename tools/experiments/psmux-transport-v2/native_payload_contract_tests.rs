@@ -418,3 +418,47 @@ fn prepaid_text_is_one_write_and_cannot_report_success_for_an_extra_write() {
     drop(f.writer.take());
     assert_eq!(f.ended.recv_timeout(Duration::from_secs(2)).unwrap(), 12);
 }
+
+#[test]
+fn legacy_native_queue_pays_blocked_and_queued_bytes_without_a_delivery_tracker() {
+    use std::sync::atomic::Ordering;
+    let mut f = Fixture::new();
+    let baseline = crate::transport_memory::global().used.load(Ordering::Acquire);
+    let block = vec![b'L'; 64 * 1024];
+    f.writer.as_mut().unwrap().write_all(&block).unwrap();
+    f.entered.recv_timeout(Duration::from_secs(2)).unwrap();
+    for _ in 0..3 { f.writer.as_mut().unwrap().write_all(&block).unwrap(); }
+    let held = crate::transport_memory::global().used.load(Ordering::Acquire);
+    assert!(held >= baseline + 256 * 1024, "legacy payload escaped native budget");
+    assert!(f.writer.as_mut().unwrap().write_all(&block).is_err(),
+        "legacy queue retained more than 256KiB");
+    assert_eq!(crate::transport_memory::global().used.load(Ordering::Acquire), held);
+    f.release();
+    let mut total = 0;
+    while total < 256 * 1024 { total = f.progress.recv_timeout(Duration::from_secs(2)).unwrap(); }
+    // A later independent legacy write can proceed once space is available.
+    f.writer.as_mut().unwrap().write_all(b"Z").unwrap();
+    assert_eq!(f.progress.recv_timeout(Duration::from_secs(2)).unwrap(), 256 * 1024 + 1);
+    drop(f.writer.take());
+    assert_eq!(f.ended.recv_timeout(Duration::from_secs(2)).unwrap(), 256 * 1024 + 1);
+}
+
+#[test]
+fn legacy_inject_paste_prepays_retained_string_and_native_workspace_without_a_tracker() {
+    use std::sync::atomic::Ordering;
+    let mut f = Fixture::new();
+    f.writer.as_mut().unwrap().write_all(b"hold").unwrap();
+    f.entered.recv_timeout(Duration::from_secs(2)).unwrap();
+    let before = crate::transport_memory::global().used.load(Ordering::Acquire);
+    let mut text = String::with_capacity(4096);
+    text.push('X');
+    let capacity = text.capacity();
+    assert!(f.writer.as_mut().unwrap().queue_inject_paste(crate::pane::InjectPaste {
+        pid: 1, text, normalize: true,
+    }).is_ok());
+    let held = crate::transport_memory::global().used.load(Ordering::Acquire) - before;
+    assert!(held >= capacity + crate::native_paste_budget::WORKSPACE,
+        "unscoped injection omitted its retained workspace: {}", held);
+}
+
+include!("native_byte_batch_contract_tests.rs");
