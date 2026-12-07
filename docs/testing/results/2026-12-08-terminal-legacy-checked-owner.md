@@ -2,6 +2,8 @@
 
 从本地`3df714a4`接续ADR-0097 §6.16，保留已提交列表完整回复、updater、删除、输入／流修复。普通默认v2仍未完成；没有推送发布、Windows连接或用户环境操作。
 
+代码／ADR／第一批证据保存在本地`d8f8a62bbbf205d935eea03cbe054e1afff8304e`。40／41在该干净提交上交叉构建ordinary／transportv2runtime两profile的asd、asd-launch、asd-fixture、asd-pet共8程序，逐个核对相同revision、vcs.modified=false。配对目录`build/transport-v2-legacy-checked-d8f8a62b-20261208`含8程序、新psmux与原ConPTY／OpenConsole、290源成员逐字节核对的确定性ZIP、manifest及MIT许可证，共14文件；大小／SHA256完整记录。它是本地审查材料，不是可用便携包或已执行的Windows升级／回退，也不将ordinary程序与candidate runtime的不同合同混淆。
+
 [原始证据与复跑](2026-12-08-terminal-legacy-checked-owner-evidence/README.md)区分真实AUTH raw、CLI、受控租约、完整恢复Rust及交叉构建。
 
 ## 实际断点
@@ -46,6 +48,6 @@
 
 ## 剩余完成条件
 
-内部AppState原生getter／执行、动态status／订阅及最终存储的option／env等状态仍需完整预算与公平性核对；既有4MiB同步输出500ms计时门槛也仍未通过。本轮只保证展开结果与后继Main在途，不把最终AppState长期状态计费签收，也不等于整个raw前置解码预算闭合。
+内部AppState原生getter／执行、动态status／订阅及最终存储的option／env等状态仍需完整预算与公平性核对；既有4MiB同步输出500ms计时门槛也仍未通过。本轮只保证展开结果与后继Main在途，不把最终AppState长期状态计费签收，也不等于整个raw前置解码预算闭合。任意run-shell正文输出的原执行／收集路径没有被本轮有限正文测试替代，不据此宣告其全部预算完成。
 
 Windows整包实际启动／升级／回退，普通shell／真实Agent键鼠／IME／剪贴板、慢宿主／最右侧滚动条、8小时普通shell闲置恢复仍单列待验。普通无标签默认不切换；goal保持未完成。
