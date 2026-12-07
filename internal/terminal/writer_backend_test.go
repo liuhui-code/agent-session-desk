@@ -17,11 +17,13 @@ import (
 )
 
 type writerFixture struct {
-	pid     int // isolated registry-owned backend, for opt-in structural resource probes
-	options terminal.PSMuxOptions
-	dial    func(context.Context) (net.Conn, error)
-	command func(...string) []byte
-	attempt func(...string) ([]byte, error)
+	registry string // private fixture root, for explicit enumeration-path probes
+	pid      int    // isolated registry-owned backend, for opt-in structural resource probes
+	options  terminal.PSMuxOptions
+	dial     func(context.Context) (net.Conn, error)
+	command  func(...string) []byte
+	attempt  func(...string) ([]byte, error)
+	client   func(string, ...string) ([]byte, error) // same private environment, explicit client version
 }
 
 func writerRowStarts(frame terminal.Screen, prefix string) bool {
@@ -58,13 +60,14 @@ func ownedWriterFixtureEnv(t *testing.T, extra []string) writerFixture {
 		"XDG_CONFIG_HOME=" + filepath.Join(root, "config-home"), "XDG_STATE_HOME=" + filepath.Join(root, "state")}
 	env = append(env, extra...)
 	const namespace, session = "asd_writer_probe", "owned_shell"
-	attempt := func(args ...string) ([]byte, error) {
+	client := func(program string, args ...string) ([]byte, error) {
 		ctx, stop := context.WithTimeout(context.Background(), 10*time.Second)
 		defer stop()
-		c := exec.CommandContext(ctx, binary, append([]string{"-L", namespace}, args...)...)
+		c := exec.CommandContext(ctx, program, append([]string{"-L", namespace}, args...)...)
 		c.Dir, c.Env = root, env
 		return c.CombinedOutput()
 	}
+	attempt := func(args ...string) ([]byte, error) { return client(binary, args...) }
 	command := func(args ...string) []byte {
 		t.Helper()
 		output, err := attempt(args...)
@@ -91,10 +94,10 @@ func ownedWriterFixtureEnv(t *testing.T, extra []string) writerFixture {
 	pidData, _ := os.ReadFile(base + ".pid")
 	pidText, _, _ := strings.Cut(strings.TrimSpace(string(pidData)), ":")
 	pid, _ := strconv.Atoi(pidText)
-	return writerFixture{pid: pid, options: terminal.PSMuxOptions{Key: strings.TrimSpace(string(key)), Session: session, Pane: pane, Width: 120, Height: 32},
+	return writerFixture{registry: filepath.Join(root, "registry"), pid: pid, options: terminal.PSMuxOptions{Key: strings.TrimSpace(string(key)), Session: session, Pane: pane, Width: 120, Height: 32},
 		dial: func(ctx context.Context) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "tcp", net.JoinHostPort("127.0.0.1", strings.TrimSpace(string(port))))
-		}, command: command, attempt: attempt}
+		}, command: command, attempt: attempt, client: client}
 }
 
 func TestWriterBackendViewAdmissionRejectsOnlyExcessClient(t *testing.T) {

@@ -1,0 +1,84 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -50,6 +50,7 @@
+ mod control_command;
+ mod command_client;
+ mod legacy_format;
++mod listing_io;
+ mod control_dynamic;
+ mod connection_readers;
+ mod main_batch;
+@@ -1750,8 +1751,10 @@
+                 // matches nothing on a live server is an empty listing at
+                 // exit 0, and the two must stay distinguishable to scripts.
+                 let mut live_servers: usize = 0;
++                let listing_deadline = std::time::Instant::now() + Duration::from_secs(4);
+                 if let Ok(entries) = std::fs::read_dir(&dir) {
+                     for e in entries.flatten() {
++                        crate::listing_io::remaining(listing_deadline)?;
+                         if let Some(name) = e.file_name().to_str() {
+                             if let Some((base, ext)) = name.rsplit_once('.') {
+                                 if ext == "port" {
+@@ -1779,51 +1782,34 @@
+                                             let addr = format!("127.0.0.1:{}", port_str.trim());
+                                             let conn = std::net::TcpStream::connect_timeout(
+                                                 &addr.parse().unwrap(),
+-                                                Duration::from_millis(200)
++                                                Duration::from_millis(200).min(crate::listing_io::remaining(listing_deadline)?)
+                                             );
+                                             // Only prune a session that ACTIVELY refused (truly dead);
+                                             // a timeout means busy-but-alive and must not be deleted.
+                                             let refused = matches!(&conn, Err(e) if e.kind() == io::ErrorKind::ConnectionRefused);
+-                                            if let Ok(mut s) = conn {
+-                                                // Format expansion for variables like
+-                                                // pane_current_command/pane_current_path can
+-                                                // take 40+ ms each (OS process queries), so
+-                                                // 50 ms was too tight for multi-variable
+-                                                // format strings (e.g. libtmux's 123-field
+-                                                // format). 500 ms allows complex formats
+-                                                // while still detecting dead sessions quickly.
+-                                                let _ = s.set_read_timeout(Some(Duration::from_millis(500)));
+-                                                // Read session key and authenticate
++                                            if let Err(error) = &conn {
++                                                if !refused { return Err(crate::listing_io::error(error.kind(), "terminal listing connect failed")); }
++                                            }
++                                            if let Ok(s) = conn {
++                                                // A response must reach EOF within both budgets.
++                                                // No idle timeout or partial line is a successful listing.
++                                                let deadline = (std::time::Instant::now()+Duration::from_secs(3)).min(listing_deadline);
+                                                 let key_path = crate::paths::key_file(&base);
+-                                                if let Ok(key) = std::fs::read_to_string(&key_path) {
+-                                                    let _ = std::io::Write::write_all(&mut s, format!("AUTH {}\n", key.trim()).as_bytes());
+-                                                }
++                                                let key = crate::listing_io::key(std::path::Path::new(&key_path),deadline)?;
+                                                 // Use -F format if provided, otherwise session-info
+                                                 let query = if let Some(ref fmt) = format_str {
+                                                     format!("list-sessions -F {}\n", crate::util::quote_arg(&fmt))
+                                                 } else {
+                                                     "session-info\n".to_string()
+                                                 };
+-                                                let _ = std::io::Write::write_all(&mut s, query.as_bytes());
+-                                                let mut br = std::io::BufReader::new(s);
+-                                                let mut line = String::new();
+-                                                // Skip "OK" response from AUTH
+-                                                let _ = br.read_line(&mut line);
+-                                                if line.trim() == "OK" {
+-                                                    line.clear();
+-                                                    let _ = br.read_line(&mut line);
+-                                                }
+-                                                if line.trim() == "ERROR: Authentication required" {
+-                                                    // Auth failed, skip this session
+-                                                    continue;
+-                                                }
++                                                let line = crate::listing_io::query(s,&key,&query,deadline)?;
+                                                 live_servers += 1;
+                                                 // When -F format is provided, the server already
+                                                 // expanded it; use the result even if empty (tmux
+                                                 // prints an empty line for unknown format vars).
+                                                 // Only fall back to display_name when no -F was given.
+                                                 if format_str.is_some() || !line.trim().is_empty() {
+-                                                    let output = line.trim_end().to_string();
++                                                    let output = line.trim_end();
+                                                     // Apply -f filter if provided.
+                                                     // tmux -f accepts format expressions; support
+                                                     // the common #{==:#{session_name},NAME} pattern
