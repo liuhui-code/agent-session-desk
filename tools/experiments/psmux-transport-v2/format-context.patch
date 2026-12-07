@@ -1,0 +1,454 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -61,6 +61,7 @@
+ mod format_replace;
+ mod format_trim;
+ mod format_lock;
++mod format_context;
+ mod transport_encode_queue;
+ mod transport_encode_runtime;
+ mod transport_encode_work;
+--- a/src/format.rs
++++ b/src/format.rs
+@@ -13,6 +13,10 @@
+ use crate::types::{AppState, Node, LayoutKind, Pane, Mode, VERSION};
+ use crate::tree::{split_with_gaps, get_active_pane_id, active_pane, count_panes};
+ use crate::config::format_key_binding;
++#[path = "format_context_local.rs"]
++mod context_local;
++#[path = "format_eval_frame.rs"]
++pub(crate) mod eval_frame;
+ 
+ // Thread-local override for per-pane format expansion in list-panes.
+ // When set to Some(pos), pane_* variables resolve for the Nth pane (0-based)
+@@ -136,15 +140,11 @@
+ 
+ /// One line per registered client, oldest first, each expanded for its own
+ /// client. A filter that expands false drops the row (`list-clients -f`).
+-pub fn format_list_clients(app: &AppState, fmt: &str, filter: Option<&str>) -> String {
+-    if !crate::format_budget::workspace(app.client_registry.len().saturating_mul(4 * std::mem::size_of::<&crate::types::ClientInfo>())) {
+-        return String::new();
+-    }
+-    let mut clients: Vec<&crate::types::ClientInfo> = app.client_registry.values().collect();
+-    clients.sort_by_key(|c| c.id);
++pub fn format_list_clients(app: &impl crate::format_context::Context, fmt: &str, filter: Option<&str>) -> String {
++    let clients = app.clients();
+     let mut out = crate::format_text::Text::with_capacity(0);
+     for ci in clients {
+-        let line = with_format_client(Some(ci.id), || {
++        let line = with_format_client(Some(ci), || {
+             if let Some(f) = filter {
+                 if !format_truthy(&expand_format(f, app)) {
+                     return None;
+@@ -233,8 +233,8 @@
+ 
+ /// Expand tmux format strings for the active window.
+ #[inline]
+-pub fn expand_format(fmt: &str, app: &AppState) -> String {
+-    expand_format_for_window(fmt, app, app.active_idx)
++pub fn expand_format(fmt: &str, app: &impl crate::format_context::Context) -> String {
++    expand_format_for_window(fmt, app, app.active_idx())
+ }
+ 
+ /// Expand a format WITHOUT the strftime pass, the way tmux's format_expand
+@@ -244,7 +244,7 @@
+ /// value go through plain format_expand (cmd-if-shell.c:86,
+ /// cmd-run-shell.c:144, cmd-set-option.c). A shell command is full of `%`
+ /// that is not strftime: cmd's `%VAR%`, PowerShell's `%` alias, `100%`.
+-pub fn expand_format_untimed(fmt: &str, app: &AppState) -> String {
++pub fn expand_format_untimed(fmt: &str, app: &impl crate::format_context::Context) -> String {
+     let prev = NO_STRFTIME.replace(true);
+     let out = expand_format(fmt, app);
+     NO_STRFTIME.set(prev);
+@@ -257,18 +257,17 @@
+ /// "active" means to the user, so `#{window_active}` and the `*` flag must
+ /// compare against it (issue #551 — `display-message -t <win>` reported
+ /// every targeted window as active).
+-fn real_active_idx(app: &AppState) -> usize {
+-    app.temp_focus_saved_active.unwrap_or(app.active_idx)
++fn real_active_idx(app: &impl crate::format_context::Context) -> usize {
++    app.real_active_idx()
+ }
+ 
+ /// Expand tmux format strings for a specific window index.
+-pub fn expand_format_for_window(fmt: &str, app: &AppState, win_idx: usize) -> String {
++pub fn expand_format_for_window(fmt: &str, app: &impl crate::format_context::Context, win_idx: usize) -> String {
+     let Some(_depth) = crate::format_budget::enter() else { return String::new(); };
+     if !crate::format_budget::steps(fmt.len()) { return String::new(); }
+     // No session means no window or pane either: the shorthands below that
+     // describe them are empty, as in tmux (see `no_session_var`).
+     let no_session = sessionless();
+-    let shorthand_idx = if no_session { usize::MAX } else { win_idx };
+     let mut result = crate::format_text::Text::with_capacity(fmt.len().saturating_mul(2));
+     let bytes = fmt.as_bytes();
+     let len = bytes.len();
+@@ -300,7 +299,7 @@
+                 // #(command) — shell command execution (tmux compat)
+                 if let Some(end) = fmt[i + 2..].find(')') {
+                     let cmd = &fmt[i + 2..i + 2 + end];
+-                    let output = run_shell_command(cmd, app);
++                    let output = app.shell(cmd);
+                     if has_strftime {
+                         result.push_str(&escape_strftime_percent(&output));
+                     } else {
+@@ -316,82 +315,13 @@
+                 i += 2;
+                 continue;
+             }
+-            // Shorthand #X
++            // Preserve the original shorthand spelling and strftime policy.
+             match bytes[i + 1] {
+-                b'S' => {
+-                    if no_session {
+-                        // empty, like #{session_name} with no session
+-                    } else if has_strftime {
+-                        result.push_str(&escape_strftime_percent(&app.session_name));
+-                    } else {
+-                        result.push_str(&app.session_name);
+-                    }
+-                    i += 2; continue;
+-                }
+-                b'I' => {
+-                    if !no_session {
+-                        let n = if win_idx < app.windows.len() { app.win_display_index(win_idx) } else { 0 };
+-                        result.push_str(&n.to_string());
+-                    }
+-                    i += 2; continue;
+-                }
+-                b'W' => {
+-                    if let Some(w) = app.windows.get(shorthand_idx) {
+-                        if has_strftime {
+-                            result.push_str(&escape_strftime_percent(&w.name));
+-                        } else {
+-                            result.push_str(&w.name);
+-                        }
+-                    }
+-                    i += 2; continue;
+-                }
+-                b'T' => {
+-                    if let Some(w) = app.windows.get(shorthand_idx) {
+-                        let title = active_pane(&w.root, &w.active_path)
+-                            .map(|p| &p.title[..])
+-                            .filter(|t| !t.is_empty())
+-                            .unwrap_or("");
+-                        let title = if title.is_empty() { hostname_cached() } else { title.to_string() };
+-                        if has_strftime {
+-                            result.push_str(&escape_strftime_percent(&title));
+-                        } else {
+-                            result.push_str(&title);
+-                        }
+-                    }
+-                    i += 2; continue;
+-                }
+-                b'P' => {
+-                    if let Some(w) = app.windows.get(shorthand_idx) {
+-                        let active_id = get_active_pane_id(&w.root, &w.active_path).unwrap_or(0);
+-                        let pos = crate::tree::get_pane_position_in_window(&w.root, active_id).unwrap_or(0);
+-                        result.push_str(&(pos + app.pane_base_index).to_string());
+-                    }
+-                    i += 2; continue;
+-                }
+-                b'F' => {
+-                    if no_session {}
+-                    else if win_idx == real_active_idx(app) { result.push('*'); }
+-                    else if win_idx == app.last_window_idx { result.push('-'); }
+-                    i += 2; continue;
+-                }
+-                b'H' | b'h' => {
+-                    if has_strftime {
+-                        result.push_str(&escape_strftime_percent(&hostname_cached()));
+-                    } else {
+-                        result.push_str(&hostname_cached());
+-                    }
+-                    i += 2; continue;
+-                }
+-                b'D' => {
+-                    // tmux: #D = unique pane id (like %0, %1)
+-                    if let Some(w) = app.windows.get(shorthand_idx) {
+-                        let active_id = get_active_pane_id(&w.root, &w.active_path).unwrap_or(0);
+-                        if has_strftime {
+-                            // Escape the '%' so chrono doesn't misinterpret %0, %1, etc.
+-                            result.push_str(&format!("%%{}", active_id));
+-                        } else {
+-                            result.push_str(&format!("%{}", active_id));
+-                        }
++                code @ (b'S' | b'I' | b'W' | b'T' | b'P' | b'F' | b'H' | b'h' | b'D') => {
++                    if !no_session || matches!(code, b'H' | b'h') {
++                        let value = app.shorthand(code, win_idx);
++                        if has_strftime { result.push_str(&escape_strftime_percent(&value)); }
++                        else { result.push_str(&value); }
+                     }
+                     i += 2; continue;
+                 }
+@@ -584,7 +514,7 @@
+ /// Expand format for a specific pane (used by list-panes -F, loops, etc).
+ pub fn expand_format_for_pane(
+     fmt: &str,
+-    app: &AppState,
++    app: &impl crate::format_context::Context,
+     win_idx: usize,
+     pane_pos: usize,
+ ) -> String {
+@@ -599,16 +529,10 @@
+ /// pane with that id exists. (Issue #332.)
+ pub fn expand_format_for_pane_by_id(
+     fmt: &str,
+-    app: &AppState,
++    app: &impl crate::format_context::Context,
+     pane_id: usize,
+ ) -> String {
+-    if let Some((win_idx, pos)) = crate::tree::find_pane_by_id_global(app, pane_id) {
+-        expand_format_for_pane(fmt, app, win_idx, pos)
+-    } else if let Some((win_idx, pos)) = app.windows.iter().enumerate().find_map(|(wi, w)| {
+-        // A floating pane: its position follows the tiled panes (#767).
+-        w.floating.iter().position(|fp| fp.id == pane_id)
+-            .map(|fi| (wi, count_panes(&w.root) + fi))
+-    }) {
++    if let Some((win_idx, pos)) = app.find_pane(pane_id) {
+         expand_format_for_pane(fmt, app, win_idx, pos)
+     } else {
+         expand_format(fmt, app)
+@@ -618,7 +542,7 @@
+ // ─────────────────── expression dispatcher ───────────────────────
+ 
+ /// Expand a `#{...}` expression (the content between `#{` and `}`).
+-fn expand_expression(expr: &str, app: &AppState, win_idx: usize) -> String {
++fn expand_expression(expr: &str, app: &impl crate::format_context::Context, win_idx: usize) -> String {
+     if expr.is_empty() {
+         return String::new();
+     }
+@@ -662,11 +586,11 @@
+                     (inner_fmt, inner_fmt)
+                 };
+                 let two_arg = args.len() >= 2;
+-                if !crate::format_budget::workspace(app.windows.len().saturating_mul(3 * std::mem::size_of::<String>())) {
++                if !crate::format_budget::workspace(app.window_count().saturating_mul(3 * std::mem::size_of::<String>())) {
+                     return String::new();
+                 }
+                 let mut parts = Vec::new();
+-                for wi in 0..app.windows.len() {
++                for wi in 0..app.window_count() {
+                     let fmt = if wi == real_active_idx(app) { current_fmt } else { normal_fmt };
+                     parts.push(expand_format_for_window(fmt, app, wi));
+                 }
+@@ -676,23 +600,16 @@
+                 return crate::format_text::join(&parts, sep);
+             }
+             b'P' => {
+-                // #{P:fmt} — expand fmt once per pane in the current window
+                 let inner_fmt = &expr[2..];
++                let count = app.pane_count(win_idx);
++                if !crate::format_budget::workspace(count.saturating_mul(4 * (std::mem::size_of::<String>() + std::mem::size_of::<usize>()))) {
++                    return String::new();
++                }
+                 let mut parts = Vec::new();
+-                if let Some(win) = app.windows.get(win_idx) {
+-                    let count = count_panes(&win.root).saturating_add(win.floating.len());
+-                    if !crate::format_budget::workspace(count.saturating_mul(4 * (std::mem::size_of::<String>() + std::mem::size_of::<usize>()))) {
+-                        return String::new();
+-                    }
+-                    let mut pane_ids = Vec::new();
+-                    collect_pane_ids(&win.root, &mut pane_ids);
+-                    // tmux format_loop_panes walks w->panes, floats included (#767).
+-                    pane_ids.extend(win.floating.iter().map(|fp| fp.id));
+-                    for (pos, _pid) in pane_ids.iter().enumerate() {
+-                        PANE_POS_OVERRIDE.set(Some(pos));
+-                        parts.push(expand_format_for_window(inner_fmt, app, win_idx));
+-                        PANE_POS_OVERRIDE.set(None);
+-                    }
++                for pos in 0..count {
++                    PANE_POS_OVERRIDE.set(Some(pos));
++                    parts.push(expand_format_for_window(inner_fmt, app, win_idx));
++                    PANE_POS_OVERRIDE.set(None);
+                 }
+                 return crate::format_text::join(&parts, " ");
+             }
+@@ -817,7 +734,7 @@
+ }
+ 
+ /// Try to parse and apply modifier chain(s). Returns None if expr is a plain variable.
+-fn try_expand_modifier_chain(expr: &str, app: &AppState, win_idx: usize) -> Option<String> {
++fn try_expand_modifier_chain(expr: &str, app: &impl crate::format_context::Context, win_idx: usize) -> Option<String> {
+     let bytes = expr.as_bytes();
+     let first = bytes[0];
+ 
+@@ -1047,7 +964,7 @@
+ }
+ 
+ /// Apply a modifier to a value.
+-fn apply_modifier(m: &Modifier, value: &str, app: &AppState, win_idx: usize) -> String {
++fn apply_modifier(m: &Modifier, value: &str, app: &impl crate::format_context::Context, win_idx: usize) -> String {
+     let estimate = match m {
+         Modifier::MathExpr { decimals, .. } => value.len().checked_add(*decimals as usize)
+             .and_then(|n| n.checked_add(512)),
+@@ -1177,39 +1094,7 @@
+             }
+         }
+         Modifier::SearchContent { _regex, _case_insensitive } => {
+-            // #{C:pattern} — Search for pattern in pane content, return line number or empty
+-            let pattern = value;
+-            if pattern.is_empty() { return String::new(); }
+-            if let Some(w) = app.windows.get(win_idx) {
+-                if let Some(p) = active_pane(&w.root, &w.active_path) {
+-                    if let Ok(parser) = crate::format_lock::acquire(&p.term) {
+-                        let screen = parser.screen();
+-                        let re_result = if *_regex {
+-                            let pat = if *_case_insensitive { format!("(?i){}", pattern) } else { pattern.to_string() };
+-                            regex::Regex::new(&pat).ok()
+-                        } else {
+-                            let escaped = regex::escape(pattern);
+-                            let pat = if *_case_insensitive { format!("(?i){}", escaped) } else { escaped };
+-                            regex::Regex::new(&pat).ok()
+-                        };
+-                        if let Some(re) = re_result {
+-                            for r in 0..p.last_rows {
+-                                let mut row_text = String::with_capacity(p.last_cols as usize);
+-                                for c in 0..p.last_cols {
+-                                    if let Some(cell) = screen.cell(r, c) {
+-                                        let t = cell.contents();
+-                                        if t.is_empty() { row_text.push(' '); } else { row_text.push_str(t); }
+-                                    } else { row_text.push(' '); }
+-                                }
+-                                if re.is_match(&row_text) {
+-                                    return r.to_string();
+-                                }
+-                            }
+-                        }
+-                    }
+-                }
+-            }
+-            String::new()
++            app.search(value, *_regex, *_case_insensitive, win_idx)
+         }
+         Modifier::Width => {
+             value.chars().count().to_string()
+@@ -1219,7 +1104,7 @@
+ }
+ 
+ /// Expand something that could be a variable name or a format string.
+-fn expand_var_or_format(target: &str, app: &AppState, win_idx: usize) -> String {
++fn expand_var_or_format(target: &str, app: &impl crate::format_context::Context, win_idx: usize) -> String {
+     if target.contains("#{") {
+         expand_format_for_window(target, app, win_idx)
+     } else {
+@@ -1233,16 +1118,16 @@
+         // literal text "pane_path" whenever no OSC 7 had arrived yet — every
+         // modifier over an optional variable echoed its own name instead of
+         // rendering nothing.
+-        let val = expand_var_inner(target, app, win_idx);
+-        if val == UNKNOWN_VAR {
++        let val = app.variable(target, win_idx, false);
++        if val.is_none() {
+             // Try as option
+-            if let Some(opt_val) = lookup_option(target, app) {
++            if let Some(opt_val) = app.option(target) {
+                 return opt_val;
+             }
+             // Not a known variable — return as literal
+             return target.to_string();
+         }
+-        val
++        val.unwrap_or_default()
+     }
+ }
+ 
+@@ -1338,7 +1223,7 @@
+ // ─────────────────── comparison operators ─────────────────────────
+ 
+ /// Try to match a comparison operator at the start of expr.
+-fn try_comparison_op(expr: &str, app: &AppState, win_idx: usize) -> Option<String> {
++fn try_comparison_op(expr: &str, app: &impl crate::format_context::Context, win_idx: usize) -> Option<String> {
+     let ops: &[(&str, fn(&str, &str) -> bool)] = &[
+         ("<=:", |a, b| a <= b),
+         (">=:", |a, b| a >= b),
+@@ -1360,7 +1245,7 @@
+     None
+ }
+ 
+-fn expand_boolean_or(body: &str, app: &AppState, win_idx: usize) -> String {
++fn expand_boolean_or(body: &str, app: &impl crate::format_context::Context, win_idx: usize) -> String {
+     let parts = split_at_depth0(body, b',');
+     for part in &parts {
+         let val = expand_var_or_format(part, app, win_idx);
+@@ -1369,7 +1254,7 @@
+     "0".into()
+ }
+ 
+-fn expand_boolean_and(body: &str, app: &AppState, win_idx: usize) -> String {
++fn expand_boolean_and(body: &str, app: &impl crate::format_context::Context, win_idx: usize) -> String {
+     let parts = split_at_depth0(body, b',');
+     for part in &parts {
+         let val = expand_var_or_format(part, app, win_idx);
+@@ -1385,7 +1270,7 @@
+ 
+ // ─────────────────── conditional ─────────────────────────────────
+ 
+-fn expand_conditional(body: &str, app: &AppState, win_idx: usize) -> String {
++fn expand_conditional(body: &str, app: &impl crate::format_context::Context, win_idx: usize) -> String {
+     let (cond, true_branch, false_branch) = split_conditional(body);
+ 
+     let is_true = if let Some((lhs_str, op, rhs_str)) = find_comparison_in_cond(&cond) {
+@@ -1548,12 +1433,9 @@
+     })
+ }
+ 
+-pub fn expand_var(var: &str, app: &AppState, win_idx: usize) -> String {
+-    if var.starts_with("client_") {
+-        if let Some(v) = expand_client_var(var, app) { return v; }
+-    }
+-    let v = expand_var_inner(var, app, win_idx);
+-    if v == UNKNOWN_VAR { String::new() } else { v }
++pub fn expand_var(var: &str, app: &impl crate::format_context::Context, win_idx: usize) -> String {
++    let v = app.variable(var, win_idx, true);
++    v.unwrap_or_default()
+ }
+ 
+ /// Whether `var` describes a session, window or pane, so that a server with
+@@ -2689,12 +2571,12 @@
+ }
+ 
+ /// Format a list of windows using a format string.
+-pub fn format_list_windows(app: &AppState, fmt: &str) -> String {
+-    if !crate::format_budget::workspace(app.windows.len().saturating_mul(3 * std::mem::size_of::<String>())) {
++pub fn format_list_windows(app: &impl crate::format_context::Context, fmt: &str) -> String {
++    if !crate::format_budget::workspace(app.window_count().saturating_mul(3 * std::mem::size_of::<String>())) {
+         return String::new();
+     }
+-    let mut lines = Vec::with_capacity(app.windows.len());
+-    for (i, _win) in app.windows.iter().enumerate() {
++    let mut lines = Vec::with_capacity(app.window_count());
++    for i in 0..app.window_count() {
+         lines.push(expand_format_for_window(fmt, app, i));
+     }
+     crate::format_text::join(&lines, "\n")
+@@ -2703,26 +2585,17 @@
+ /// Format a list of sessions using a format string. psmux is single-session
+ /// per server, so this returns one line for the current session (matching
+ /// what tmux would emit for that server's session in its list-sessions -F).
+-pub fn format_list_sessions(app: &AppState, fmt: &str) -> String {
++pub fn format_list_sessions(app: &impl crate::format_context::Context, fmt: &str) -> String {
+     expand_format(fmt, app)
+ }
+ 
+ /// Format a list of panes for the active window.
+-pub fn format_list_panes(app: &AppState, fmt: &str, win_idx: usize) -> String {
+-    let win = match app.windows.get(win_idx) {
+-        Some(w) => w,
+-        None => return String::new(),
+-    };
+-    let count = count_panes(&win.root).saturating_add(win.floating.len());
++pub fn format_list_panes(app: &impl crate::format_context::Context, fmt: &str, win_idx: usize) -> String {
++    let count = app.pane_count(win_idx);
+     if !crate::format_budget::workspace(count.saturating_mul(4 * (std::mem::size_of::<String>() + std::mem::size_of::<usize>()))) {
+         return String::new();
+     }
+-    let mut ids = Vec::new();
+-    collect_pane_ids(&win.root, &mut ids);
+-    // Floating panes follow the tiled ones, as tmux lists them (#767): they
+-    // were missing, so a script walking list-panes could never find one.
+-    ids.extend(win.floating.iter().map(|fp| fp.id));
+-    let lines = ids.iter().enumerate().map(|(pos, _pid)| {
++    let lines = (0..count).map(|pos| {
+         PANE_POS_OVERRIDE.set(Some(pos));
+         let line = expand_format_for_window(fmt, app, win_idx);
+         PANE_POS_OVERRIDE.set(None);

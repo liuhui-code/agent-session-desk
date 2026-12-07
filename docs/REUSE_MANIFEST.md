@@ -248,3 +248,5 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 2026-12-07 ADR-0097 §6.7：`native-resize.patch`在相同固定 psmux／portable-pty MIT 源上增加窄 ResizeHandle，Windows共享原 ConPTY、Unix复制同一控制 FD；原许可头和 Cargo.lock 不变。作业／计划／延后捕获模块为 ASD 原创 MIT，不复制 iTerm2 实现，不新增依赖；复用的上游长文件仍按固定来源补丁管理，自有 Rust 模块最大475行。新正常／候选253成员指纹、真实测试树对照、新PE及执行边界见[报告](testing/results/2026-12-07-terminal-main-operations.md)。显式验收 pin 改为新候选，普通产品 runtime／默认仍不变。
 
 2026-12-08 ADR-0097 §6.10：`format-operators.patch`适配同一固定psmux MIT源，`format_replace`／`format_trim`／`format_lock`及回归为ASD独立MIT实现。参考固定regex 1.13.1公开replacement语法，commit `2b527599eb9eea0dcc288c704584f242f26a5c61`来自crate VCS元数据；原MIT／Apache-2.0许可、Cargo.lock及psmux版权不变。未复制regex、iTerm2或tmux源码，没有依赖升级；固定来源和差分测试见[记录](testing/results/2026-12-08-terminal-format-operators.md)。
+
+2026-12-08 ADR-0097 §6.11：`format-context.patch`及`format_context_local`适配固定psmux MIT `20aa1d7254ee93f64dafa059ef89341d9767470a`原格式求值／shorthand／搜索代码，保留Copyright (c) 2025 Godwin Sam Josh和原LICENSE；Context trait、求值Frame与新合同为ASD独立MIT。未复制iTerm2／tmux代码、克隆AppState或更换依赖。详见[源码及完整回归记录](testing/results/2026-12-08-terminal-format-context.md)，worker／RPC和普通默认尚未接入。

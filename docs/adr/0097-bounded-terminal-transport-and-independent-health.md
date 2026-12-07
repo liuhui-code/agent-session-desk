@@ -875,6 +875,16 @@ scoped CONTROL格式的最终8KiB限额不替代中间值准入。捕获组替�
 
 [实际记录](../testing/results/2026-12-08-terminal-format-operators.md)保留524,288B隐藏中间值、debug最小负数取负panic及504ms忙pane阻塞的RED／GREEN、原Rust完整对照和固定候选指纹。新模块为ASD独立MIT实现，未复制上游源码，Cargo.lock及psmux固定来源不变。普通默认、完整A/B/C及Windows D门槛不因本节局部通过而放开。
 
+### 6.11 格式解释器与状态观察分离（边界已接入，作业未接入）
+
+为解除同步`#()`对Main的依赖，先让原格式解释器依赖只读Context，而不是克隆AppState、PTY／进程句柄或整屏／历史。Context提供变量／option／shorthand、窗口／pane／client枚举、搜索及shell操作；当前AppState adapter保持原同步／status异步cache语义，原解释器仍负责条件、循环、modifier、E/T间接展开与strftime。同步一次性作业只执行真正求值到的shell occurrence；两个相同文本的occurrence各执行一次，不能按命令字符串合并，也不能预执行未选分支。status原TTL cache另按既有合同保持。普通shell结果是字面数据，只有显式原E/T语义才进一步展开。
+
+跨执行位置的Frame只携带原7项求值标志（pane／buffer／named buffer／client override、untimed、sessionless、async），RAII在返回和unwind恢复。在active format Scope内，named-buffer名称复制前计费；无Scope调用保持旧合同，不能据此宣称已闭合资源或作业owner。Frame不是Session/Run授权或目标身份；未知key的None也不是断线／过期／繁忙的替代值，观察失败须先令原format Scope失败，不能把失败当未知键后继续执行其他脚本。
+
+后续必须以固定且计费的worker／队列执行实际解释器，原CONTROL owner／permit／期限随作业保留；Main仅处理有界且身份复核的观察／完成消息，不等待子进程或worker。枚举位置不是身份，需按原pane／native owner和Session/Run／删除代次复核；无效不回退其他pane/client。每worker最多一个在途观察，全部计入原32MiB池；子命令必须有有界stdout／stderr、取消和总期限，不用首次空cache、复制整AppState、重放脚本或广播中断取代完成。ExpandFormat的失败不得回退成可执行原始命令。这是剩余实现要求，不是本节已经通过的门禁。
+
+[本轮记录](../testing/results/2026-12-08-terminal-format-context.md)区分source adapter已接入、无原生状态provider测试、Windows cross-build及尚未接入的worker／Main RPC。准备manifest明确`local-only`。普通默认、验收profile runtime pin与既有部署均保持；同步`#()`仍未修复，§6.10／§6.9及A/B/C/D剩余项不因结构重构消失。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

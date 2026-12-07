@@ -10,6 +10,10 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "format_context.rs": "src/format_context.rs",
+    "format_context_local.rs": "src/format_context_local.rs",
+    "format_context_tests.rs": "src/format_context_tests.rs",
+    "format_eval_frame.rs": "src/format_eval_frame.rs",
     "format_lock.rs": "src/format_lock.rs",
     "format_trim.rs": "src/format_trim.rs",
     "format_replace.rs": "src/format_replace.rs",
@@ -226,6 +230,10 @@ def prepare(archive, destination):
     check_added_whitespace(format_operators_patch)
     for extra in [["--check"], []]:
         subprocess.run(["git", "apply", *extra, str(format_operators_patch)], cwd=root, check=True, capture_output=True)
+    format_context_patch = HERE / "format-context.patch"
+    check_added_whitespace(format_context_patch)
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(format_context_patch)], cwd=root, check=True, capture_output=True)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -237,6 +245,7 @@ def prepare(archive, destination):
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
         "phase": "ADR-0097-A1/A2 and B stateful view/control service candidate; production entry/base/input/events/full health not enabled",
+        "format_context_dispatch": "local-only; bounded Main job/RPC not connected",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),
@@ -248,6 +257,7 @@ def prepare(archive, destination):
         "format_budget_patch_sha256": sha(format_budget_patch),
         "legacy_admission_patch_sha256": sha(legacy_admission_patch),
         "format_operators_patch_sha256": sha(format_operators_patch),
+        "format_context_patch_sha256": sha(format_context_patch),
         "modules": {name: sha(HERE / name) for name in MODULES},
         "dependency_lock_unchanged": files["Cargo.lock"] == compact["source_files"]["Cargo.lock"],
         "windows_features_added": ["Win32_Security_Cryptography"],

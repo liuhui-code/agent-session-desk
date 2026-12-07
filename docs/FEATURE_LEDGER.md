@@ -903,3 +903,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-07／08 ADR-0097 §6.9（FL-007／FL-015／FL-018）：[legacy输入准入](testing/results/2026-12-07-terminal-legacy-input-admission.md)补无tracker的数据／注入计费、实际Main整次paste预付及未接管连续字节的有界合并，原64项／256KiB／32MiB不放宽；原100KB压力和注入FIFO均复验。新注册6项旧native合同，不回填历史执行。同步格式子进程双pane仍有约706ms真实RED，原无界大paste接受门禁冲突明确保留；本地余项、完整Rust和Windows D未签收，普通默认继续关闭，不推送发布。
 
 2026-12-08 ADR-0097 §6.10（FL-007／FL-015／FL-018）：候选格式捕获替换先算完整大小再生产，极值／Unicode裁剪去掉未计费rune数组，16处scoped parser读取不再等待繁忙pane。动态订阅保留旧值及原节奏，一次性busy只返回原命令的一个错误，不重放／关闭原连接。RED／GREEN、固定源、原始Rust对照及actual CONTROL证据见[记录](testing/results/2026-12-08-terminal-format-operators.md)。同步`#()`、完整格式／native资源公平性和Windows门槛未完成，普通默认不提升，没有推送发布。
+
+2026-12-08 ADR-0097 §6.11（FL-007／FL-015／FL-018辅助收尾）：原格式解释器接只读Context，AppState adapter保持旧语义；求值Frame与无原生状态provider合同验证懒分支／每occurrence顺序、旧借用调用和标志恢复。见[记录](testing/results/2026-12-08-terminal-format-context.md)。这是worker前的源码边界重构；Main RPC／实际有界脚本作业未接通，同步`#()`仍阻塞Main。未改runtime pin／普通默认，未提升Windows或catalog执行状态，没有推送发布。
