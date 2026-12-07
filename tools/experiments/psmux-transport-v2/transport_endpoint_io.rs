@@ -20,7 +20,8 @@ fn error(reason: &'static str) -> Error {
 }
 impl Socket {
     pub fn new(reader: BufReader<TcpStream>) -> Result<Self, Error> {
-        let Some(memory) = global().take(reader.capacity() + std::mem::size_of::<Self>() + crate::transport_worker_memory::READER_STACK) else {
+        // Original reader stack is prepaid at accept, through native join.
+        let Some(memory) = global().take(reader.capacity() + std::mem::size_of::<Self>()) else {
             let mut writer = BoundedWriter {
                 socket: reader.get_ref(),
                 end: Instant::now() + Duration::from_secs(3),

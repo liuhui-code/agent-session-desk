@@ -1,0 +1,106 @@
+[
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCoalescedLiteralSendReturnsEndForQueuedWholeBytes"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCoalescedLiteralSendReturnsEndForQueuedWholeBytes",
+    "Elapsed": 1.2
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlNormalEOFDrainsWholeCommandWaitingBehindMain"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlNormalEOFDrainsWholeCommandWaitingBehindMain",
+    "Elapsed": 15.35
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentCommandKeepsPartialUnicodeThroughIdleReadTimeout"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentCommandKeepsPartialUnicodeThroughIdleReadTimeout",
+    "Elapsed": 1.61
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCoalescedLiteralSendReturnsEndForQueuedWholeBytes"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCoalescedLiteralSendReturnsEndForQueuedWholeBytes",
+    "Elapsed": 0.35
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlNormalEOFDrainsWholeCommandWaitingBehindMain"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlNormalEOFDrainsWholeCommandWaitingBehindMain",
+    "Elapsed": 15.37
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentCommandKeepsPartialUnicodeThroughIdleReadTimeout"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentCommandKeepsPartialUnicodeThroughIdleReadTimeout",
+    "Elapsed": 1.56
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCoalescedLiteralSendReturnsEndForQueuedWholeBytes"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCoalescedLiteralSendReturnsEndForQueuedWholeBytes",
+    "Elapsed": 0.35
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlNormalEOFDrainsWholeCommandWaitingBehindMain"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlNormalEOFDrainsWholeCommandWaitingBehindMain",
+    "Elapsed": 15.35
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentCommandKeepsPartialUnicodeThroughIdleReadTimeout"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentCommandKeepsPartialUnicodeThroughIdleReadTimeout",
+    "Elapsed": 1.58
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Elapsed": 54.051
+  }
+]

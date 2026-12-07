@@ -75,17 +75,24 @@ impl Key {
             && self.stamp.is_some()
     }
 }
-fn sample(app: &AppState, pane: u64) -> Option<Key> {
-    let p = app
+fn sample(app: &AppState, pane: u64) -> Result<Option<Key>, ()> {
+    let Some(p) = app
         .windows
         .get(app.active_idx)
-        .and_then(|w| crate::tree::active_pane(&w.root, &w.active_path))?;
+        .and_then(|w| crate::tree::active_pane(&w.root, &w.active_path))
+    else {
+        return Ok(None);
+    };
     if p.id as u64 != pane {
-        return None;
+        return Ok(None);
     }
-    let parser = p.term.lock().ok()?;
+    let parser = match p.term.try_lock() {
+        Ok(parser) => parser,
+        Err(std::sync::TryLockError::WouldBlock) => return Err(()),
+        Err(std::sync::TryLockError::Poisoned(_)) => return Ok(None),
+    };
     let copy = app.mode.in_copy() || p.copy_state.is_some();
-    Some(Key {
+    Ok(Some(Key {
         parser: Arc::downgrade(&p.term),
         revision: parser.view_revision(),
         cols: p.last_cols,
@@ -99,7 +106,7 @@ fn sample(app: &AppState, pane: u64) -> Option<Key> {
         },
         stamp: app.asd_copy_authority.stamp(),
         squelch: p.squelch_until.map(|at| (at, Instant::now() >= at)),
-    })
+    }))
 }
 struct State {
     key: Option<Key>,
@@ -222,10 +229,12 @@ pub fn register(app: &mut AppState, watch: &Arc<Watch>) -> Result<(), Error> {
 pub fn publish(app: &AppState) {
     for slot in &app.asd_view_watches {
         if let Some(watch) = slot.as_ref().and_then(Weak::upgrade) {
-            watch.changed(
-                sample(app, watch.pane),
-                crate::transport_capture_meta::status_parts(app),
-            );
+            // Busy is not missing identity, an invalid baseline or a new frame.
+            // Main calls publish every turn; defer this replaceable observation
+            // without holding Main or synthesizing a capture request.
+            if let Ok(key) = sample(app, watch.pane) {
+                watch.changed(key, crate::transport_capture_meta::status_parts(app));
+            }
         }
     }
 }

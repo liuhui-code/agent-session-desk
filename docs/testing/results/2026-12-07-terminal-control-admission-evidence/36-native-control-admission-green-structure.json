@@ -1,0 +1,181 @@
+[
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestUnauthenticatedReadersHaveBoundedAdmissionAndDoNotStopOriginalV2"
+  },
+  {
+    "structural": "connection_admission_backend_test.go:82: 16 raw peers, refused=7, 200 original-v2 probes, max=757us, shared high=33372221 bytes"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestUnauthenticatedReadersHaveBoundedAdmissionAndDoNotStopOriginalV2",
+    "Elapsed": 0.73
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCompleteRecordsPreserveQuotesAndPartialUnicodeAcrossReadTimeout"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCompleteRecordsPreserveQuotesAndPartialUnicodeAcrossReadTimeout",
+    "Elapsed": 5.65
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlPartialEOFNeverInjectsIntoOriginalShell"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlPartialEOFNeverInjectsIntoOriginalShell",
+    "Elapsed": 0.42
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlOversizedCommandClosesOnlyItsConnection"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlOversizedCommandClosesOnlyItsConnection",
+    "Elapsed": 0.38
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops",
+    "Elapsed": 2.68
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestUnauthenticatedReadersHaveBoundedAdmissionAndDoNotStopOriginalV2"
+  },
+  {
+    "structural": "connection_admission_backend_test.go:82: 16 raw peers, refused=7, 200 original-v2 probes, max=642us, shared high=33372221 bytes"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestUnauthenticatedReadersHaveBoundedAdmissionAndDoNotStopOriginalV2",
+    "Elapsed": 0.67
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCompleteRecordsPreserveQuotesAndPartialUnicodeAcrossReadTimeout"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCompleteRecordsPreserveQuotesAndPartialUnicodeAcrossReadTimeout",
+    "Elapsed": 5.65
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlPartialEOFNeverInjectsIntoOriginalShell"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlPartialEOFNeverInjectsIntoOriginalShell",
+    "Elapsed": 0.41
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlOversizedCommandClosesOnlyItsConnection"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlOversizedCommandClosesOnlyItsConnection",
+    "Elapsed": 0.38
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops",
+    "Elapsed": 2.24
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestUnauthenticatedReadersHaveBoundedAdmissionAndDoNotStopOriginalV2"
+  },
+  {
+    "structural": "connection_admission_backend_test.go:82: 16 raw peers, refused=7, 200 original-v2 probes, max=632us, shared high=33372221 bytes"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestUnauthenticatedReadersHaveBoundedAdmissionAndDoNotStopOriginalV2",
+    "Elapsed": 0.68
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCompleteRecordsPreserveQuotesAndPartialUnicodeAcrossReadTimeout"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCompleteRecordsPreserveQuotesAndPartialUnicodeAcrossReadTimeout",
+    "Elapsed": 5.65
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlPartialEOFNeverInjectsIntoOriginalShell"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlPartialEOFNeverInjectsIntoOriginalShell",
+    "Elapsed": 0.4
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlOversizedCommandClosesOnlyItsConnection"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlOversizedCommandClosesOnlyItsConnection",
+    "Elapsed": 0.35
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops",
+    "Elapsed": 2.15
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Elapsed": 31.141
+  }
+]

@@ -211,3 +211,39 @@ fn asd_encoding_main_close_never_waits_for_the_encoder_baseline_lock() {
         elapsed
     );
 }
+
+#[test]
+fn asd_observation_does_not_wait_for_busy_parser_and_next_tick_observes_it() {
+    let mut f = AsdEncodingFixture::new();
+    let watch = crate::transport_view_notify::Watch::new(41).unwrap();
+    crate::transport_view_notify::register(&mut f.app, &watch).unwrap();
+    let parser = crate::tree::active_pane(&f.app.windows[0].root, &Vec::new())
+        .unwrap()
+        .term
+        .clone();
+    let (ready, held) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        let mut p = parser.lock().unwrap();
+        ready.send(()).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        p.process(b"PUBLIC_OBSERVED");
+    });
+    held.recv().unwrap();
+    let before = crate::transport_view_notify::stats().0;
+    let at = std::time::Instant::now();
+    crate::transport_view_notify::publish(&f.app);
+    let elapsed = at.elapsed();
+    worker.join().unwrap();
+    assert!(
+        elapsed < std::time::Duration::from_millis(30),
+        "busy parser held Main for {:?}",
+        elapsed
+    );
+    assert_eq!(
+        crate::transport_view_notify::stats().0,
+        before,
+        "busy is not a dirty frame or lost baseline"
+    );
+    crate::transport_view_notify::publish(&f.app);
+    assert!(crate::transport_view_notify::stats().0 > before);
+}

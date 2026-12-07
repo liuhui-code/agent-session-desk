@@ -810,6 +810,21 @@ A2兼容实现细化：共享画面／行cache／去重签名与回复使用共�
 
 同步 native resize、capture／copy 的 parser锁和 off-focus pane 公平性仍有本地实现项；正式入口已接线不等于这些阶段或 Windows门禁完成。只有第9节全通过才原子推广正式 runtime 与普通 profile 的选择策略，不能仅看到能力16383或一次pong就切默认，也不能把尚未完成的本地事项归为Windows离线。
 
+### 6.6 命令记录、动态状态与 Main 批次（本地续作）
+
+从 `573bdd6c` 继续，实施与原始失败／复验见[CONTROL 准入与公平性记录](../testing/results/2026-12-07-terminal-control-admission.md)。本节只关闭列明的子项，不替代第9节，也不改变普通 profile 的启用条件。
+
+- **在 AUTH 之前接纳原 reader。** 原 listener 保留最多12个 reader（4 view／4 query／4 CONTROL 的硬上界，仍可能先触及共享32MiB池）。创建原线程前支付2MiB请求栈、1MiB初始记录读入存储包络及描述符；只在原 thread 已完成且真正 join 后退休。accept 时顺便回收完成项，不新增轮询、执行线程或每事件任务；无后续 accept 时完成项可保留到下次接纳，仍计费且有界。v2 Socket 与 CONTROL 不再重复收取这个 reader 栈。饱和只关闭新 socket，listener 不等慢客户端写拒绝记录；结构计数不带端点、密钥或正文。AUTH 调试不再输出原行和双方 key。
+- **完整 LF 命令记录。** AUTH≤256B、首条 selector/legacy命令≤256KiB，均含LF；不完整EOF不当成命令。CONTROL记录≤64KiB，TARGET／PERSISTENT后续命令≤256KiB（保留64KiB native payload的hex表示空间）；懒创建的有限reader在读超时／半个UTF-8字符之间保留同一部分记录，完成后只投递一次。30s部分记录绝对期限从首字节起算，正常空闲没有这个期限。超额、坏UTF-8、半行EOF整条拒绝，不截断，不以新记录重放前缀。这些限制是命令输入，与ASD的2MiB完整画面记录限额不同。
+- **CONTROL解析与迟到Main所有权。** 拆分/合并send/normalize/alias之前支付保守解析包络，按原始字节256倍覆盖hex转换及并存的String/Vec容量；alias按其字节另取得同类额度，超过64KiB拒绝。每CONTROL连接最多64个未完成Main请求，额度跨多个输入记录共享。Owner跟随原FIFO的请求wrapper到Main原处理结束，调用方超时或Scope退出不提前回收；正常EOF仅停止新接纳，已接管完整命令仍按原FIFO排空；独立的终止状态区分正常结束与资源失败，先到原因锁存。30s到期／明确资源失败后不再执行对应迟到请求，不重放。原稳定的input-before-capture分类穿透wrapper，未启用该scope的原内部sender保持原样。响应完整block使用预付CaptureText；失败不发合法前缀。coalescer生成的`send -H`补原普通send相同的空响应，避免已排队却因响应sender被丢弃而错误报timeout；这里只是handoff，不升级为native写入成功。此项不冒充所有原命令结果producer或异步业务任务已计费。
+- **CONTROL保留的动态状态。** 原CONTROL owner另预付2MiB包络；最多64个订阅，name容量≤256B、target≤1KiB、format≤4KiB、缓存value≤8KiB；pane/window tracking各≤256项。检查实际String容量，既有key在满额时可替换，新增或超额关闭对应client。poll只保留当前一份工作格式／值，通知借用后把同一个value移入cache，移除原四阶段全量clone图。每client每轮至多一个due项，client及订阅使用独立轮转，2ms让步预算在每次求值之间检查；只承诺单项最多每秒一次，不保证64项都在1s内更新。不能把“先find第一个due”当公平调度：50ms cadence的实际算法反例只能服务前20项，专门回归保留。
+- **Main的有限批次。** 单轮最多接纳64个原FIFO请求，再执行原稳定优先级排序，尾项留在原队列；Vec增长old/new并存及稳定排序scratch在冷启动任何AppState／registry／listener／shell建立前支付；不足仅拒绝冷启动，不能在运行中的Main因这个常驻额度退出整个会话。不是丢弃输入、跳过release或改变消息序号，也不是证明所有原内部source队列已有限，或64个可能阻塞的handler具备绝对2ms执行期限。
+- **观察不等待parser。** v2可替换的view invalidation采样采用try_lock；WouldBlock保留旧key／dirty／announced状态，由原每轮publish再观察，不把busy伪造为丢失身份或新基线。poison／目标不匹配仍走原失效语义。这只处理观察，不能据此称同步capture/copy/resize已隔离。
+
+本节固定Windows候选为10,213,376B／SHA256 `8cc34b0d76f8feed5aee3f1d97469ea9d209396c19afe09e1b3617d7ea7af1f5`，只更新显式验收profile；ConPTY／OpenConsole不变。原release同条件20场景通过，10,000正常／5,000慢TCP输入和RSS仍过原局部门槛；完整Rust仍有91项原失败，无新增，不构成全绿。最终Go／交互／材料及失败修正索引见本节报告；普通无标签构建不提前切换。
+
+**仍须关闭的本地边界：**原格式展开器的中间分配、递归/loop及`#(command)`同步子进程，原CONTROL结果producer和其他source/cache的完整账目（包括没有v2 delivery tracker时原生writer的legacy Bytes/InjectPaste保留，以及完整paste准入，不能只付到Main交接），慢native resize及capture/copy parser锁，off-focus pane及完整慢宿主公平性。保留原复杂格式语义，没有静默把不支持格式当空字符串，也不因本节的保留状态上限假称求值已经有限。修这些边界及原Rust失败门禁，不能归因于Windows离线。Windows整包、原生升级/回退及第9节D依旧单列；通过后才原子推广固定runtime和普通无标签构建的v2选择，不能先改默认再写“待验”。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

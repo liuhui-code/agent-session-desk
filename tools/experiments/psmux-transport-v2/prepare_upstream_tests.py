@@ -128,6 +128,24 @@ def prepare(source, base, archive, destination, adapt_for_asd=False):
                       'before': {name: after[name] for name in changed},
                       'after': {name: adapted[name] for name in changed}}
         after = adapted
+        if (root / 'src/connection_readers.rs').is_file():
+            # Original connection-loop contract test is registered only in
+            # this restored test tree. The production source/bundle is unchanged.
+            owned = Path(__file__).with_name('control_connection_native_tests.rs')
+            if owned.is_symlink() or len(owned.read_text().splitlines()) > 500:
+                raise ValueError('invalid owned connection test')
+            registration = root / 'src/main.rs'
+            prior = sha(registration)
+            text = registration.read_text()
+            if 'mod control_connection_native_tests;' in text:
+                raise ValueError('connection test is already registered')
+            registration.write_text(text + '\n#[cfg(test)]\nmod control_connection_native_tests;\n')
+            shutil.copyfile(owned, root / 'src' / owned.name)
+            adaptation['additional_asd_tests'] = {
+                'file': 'src/' + owned.name, 'sha256': sha(owned),
+                'registration': 'src/main.rs', 'before': prior,
+                'after': sha(registration), 'scope': 'cfg(test) only; real TCP and original connection loop'}
+            after = inputs(root)
     record = {'upstream_commit': COMMIT, 'upstream_archive_sha256': UPSTREAM,
               'base_archive_sha256': BASE, 'base_upstream_differences': differences,
               'existing_files_unchanged': len(before), 'identical_existing_tests': identical, 'restored_tests': restored,

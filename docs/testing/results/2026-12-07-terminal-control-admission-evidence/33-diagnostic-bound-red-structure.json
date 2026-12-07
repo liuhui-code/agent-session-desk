@@ -1,0 +1,18 @@
+[
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops",
+    "Elapsed": 0.41
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Elapsed": 1.407
+  }
+]

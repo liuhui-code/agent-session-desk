@@ -1,0 +1,490 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -46,6 +46,11 @@
+ mod control_output;
+ mod control_collect;
+ mod control_queue;
++mod control_line;
++mod control_command;
++mod control_dynamic;
++mod connection_readers;
++mod main_batch;
+ mod transport_encode_queue;
+ mod transport_encode_runtime;
+ mod transport_encode_work;
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -3053,6 +3053,7 @@
+ }
+ 
+ pub enum CtrlReq {
++    ControlOwned(Box<crate::control_command::Request>),
+     Input(crate::input_operation::Input),
+     OwnedInput(Box<crate::input_request::Request>),
+     TransportCapture(crate::transport_capture_probe::Request),
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -246,15 +246,15 @@
+         let req = if let Some(origin) = self.input_origin {
+             match crate::input_operation::Input::from_request(req) {
+                 Ok(input) => return match crate::input_request::wrap(origin, &self.target, input) {
+-                    Ok(req) => self.inner.send(req),
++                    Ok(req) => crate::control_command::send(self.inner, req),
+                     Err(input) => Err(mpsc::SendError(input.into_request())),
+                 },
+                 Err(other) => other,
+             }
+         } else { req };
+         match &self.target {
+-            Some(t) => self.inner.send(CtrlReq::Targeted(t.clone(), Box::new(req))),
+-            None => self.inner.send(req),
++            Some(t) => crate::control_command::send(self.inner, CtrlReq::Targeted(t.clone(), Box::new(req))),
++            None => crate::control_command::send(self.inner, req),
+         }
+     }
+ 
+@@ -268,7 +268,7 @@
+     /// that already carries `target()` inside it.  A send fails only when the
+     /// server loop is gone, and the caller's reply wait then returns at once.
+     pub(crate) fn send_unwrapped(&self, req: CtrlReq) {
+-        let _ = self.inner.send(req);
++        let _ = crate::control_command::send(self.inner, req);
+     }
+ }
+ 
+@@ -286,7 +286,7 @@
+     target: crate::types::TempTarget,
+ ) -> Result<crate::types::TempTarget, String> {
+     let (s, r) = mpsc::channel::<Result<crate::types::TempTarget, String>>();
+-    if tx.send(CtrlReq::ValidateTarget { target, resp: s }).is_err() {
++    if crate::control_command::send(tx, CtrlReq::ValidateTarget { target, resp: s }).is_err() {
+         return Err("server is shutting down".to_string());
+     }
+     match r.recv_timeout(Duration::from_secs(60)) {
+@@ -1217,7 +1217,7 @@
+ 
+ // Read the authentication line
+ let mut auth_line = String::new();
+-if r.read_line(&mut auth_line).is_err() {
++if crate::connection_readers::initial(&mut r, &mut auth_line, 256).is_err() {
+     auth_debug(&format!("client_id={} reject: auth read_line error/timeout", client_id));
+     return;
+ }
+@@ -1225,7 +1225,7 @@
+ // Verify session key
+ let auth_line = auth_line.trim();
+ if !auth_line.starts_with("AUTH ") {
+-    auth_debug(&format!("client_id={} reject: no AUTH prefix, line={:?}", client_id, auth_line));
++    auth_debug(&format!("client_id={} reject: no AUTH prefix", client_id));
+     // Legacy client without auth - reject for security
+     let _ = write_stream.write_all(b"ERROR: Authentication required\n");
+     let _ = write_stream.flush();
+@@ -1234,8 +1234,8 @@
+ let provided_key = auth_line.strip_prefix("AUTH ").unwrap_or("");
+ if provided_key != session_key {
+     auth_debug(&format!(
+-        "client_id={} reject: key mismatch provided={:?} expected={:?}",
+-        client_id, provided_key, session_key
++        "client_id={} reject: key mismatch",
++        client_id
+     ));
+     let _ = write_stream.write_all(b"ERROR: Invalid session key\n");
+     let _ = write_stream.flush();
+@@ -1263,8 +1263,9 @@
+ let mut global_target_win_name: Option<String> = None;
+ let mut global_target_pane: Option<usize> = None;
+ let mut global_pane_is_id = false;
++let mut legacy_records = None;
+ let mut line = String::new();
+-if r.read_line(&mut line).is_err() {
++if crate::connection_readers::initial(&mut r, &mut line, 256 * 1024).is_err() {
+     return;
+ }
+ 
+@@ -1491,7 +1492,7 @@
+     });
+     resp_tx_opt = Some(resp_tx);
+     line.clear();
+-    if r.read_line(&mut line).is_err() {
++    if crate::connection_readers::legacy(&mut legacy_records, &mut r, &mut line).is_err() {
+         return;
+     }
+ }
+@@ -1515,6 +1516,8 @@
+     let Some((notif_tx, notif_rx))=crate::control_queue::channel(Some(socket)) else {
+         let _=crate::reply_line::line(&mut write_stream,"ERROR: terminal resource limit");return;
+     };
++
++    let Some(mut command_reader) = crate::control_line::Reader::new() else { notif_tx.close(); return; };
+ 
+     // Wrap the write stream in a mutex so that the notification writer
+     // thread and the command-response loop never interleave bytes on
+@@ -1597,14 +1600,15 @@
+     // sendCommandList joins many commands with "; " into one wire line and
+     // expects one %begin/%end pair per sub-command.
+     let mut pending: std::collections::VecDeque<String> = std::collections::VecDeque::new();
++    let mut command_scope: Option<crate::control_command::Scope> = None;
+ 
+     loop {
+         let trimmed_owned: String = if let Some(s) = pending.pop_front() {
+             s
+         } else {
+-            line.clear();
+-            match r.read_line(&mut line) {
+-                Ok(0) => break, // EOF
++            command_scope = None;
++            let record = match command_reader.read(&mut r) {
++                Ok(None) => break, // EOF only at a complete record boundary
+                 Err(e) => {
+                     // A read budget that expired is not a client that died.
+                     if is_read_retry(&e) {
+@@ -1612,15 +1616,17 @@
+                     }
+                     break;
+                 }
+-                Ok(_) => {}
+-            }
++                Ok(Some(record)) => record,
++            };
++            command_scope = crate::control_command::Scope::enter(&notif_tx, record.len());
++            if command_scope.is_none() { break; }
+ 
+             // Strip leading ASCII control characters (e.g., \x03 Ctrl-C) that
+             // iTerm2 sends when entering tmux gateway mode. Real tmux's command
+             // parser silently ignores these; without this strip they get glued
+             // onto the first command name (e.g. "\x03phony-command") and are
+             // rejected as "unknown command", causing iTerm2 to detach.
+-            let trimmed_raw = line.trim();
++            let trimmed_raw = record.trim();
+             let stripped = trimmed_raw.trim_start_matches(|c: char| (c as u32) < 0x20 && c != '\t');
+             if stripped.is_empty() { continue; }
+ 
+@@ -1648,7 +1654,7 @@
+         let raw_cmd = parsed.first().map(|s| s.as_str()).unwrap_or("");
+ 
+         if raw_cmd.is_empty() {
+-            let mut out = String::new();
++            let mut out = crate::capture_text::CaptureText::new();
+             if control_echo {
+                 out.push_str(trimmed);
+                 out.push('\n');
+@@ -1657,6 +1663,7 @@
+             out.push('\n');
+             out.push_str(&control::format_end(ts, cmd_counter));
+             out.push('\n');
++            if out.failed() { notif_tx.close(); break; }
+             let mut ws = write_lock.lock().unwrap();
+             let _ = ws.write_all(out.as_bytes());
+             let _ = ws.flush();
+@@ -1665,12 +1672,15 @@
+ 
+         // Check aliases
+         let alias_expanded = if let Ok(map) = aliases_ctrl.read() {
+-            map.get(raw_cmd).cloned()
++            if let Some(value) = map.get(raw_cmd) {
++                if !command_scope.as_ref().is_some_and(|scope| scope.alias(value.len())) { break; }
++                Some(value.clone())
++            } else { None }
+         } else { None };
+ 
+         let (cmd_name, cmd_args): (&str, Vec<&str>) = if let Some(ref expanded) = alias_expanded {
+             let parts: Vec<&str> = expanded.split_whitespace().collect();
+-            let mut all: Vec<&str> = parts[1..].to_vec();
++            let mut all: Vec<&str> = parts.get(1..).unwrap_or_default().to_vec();
+             all.extend(parsed.iter().skip(1).map(|s| s.as_str()));
+             (parts.first().copied().unwrap_or(raw_cmd), all)
+         } else {
+@@ -1817,7 +1827,7 @@
+                     ctrl_raw_target.as_deref(), ctrl_target_win, ctrl_target_win_is_id,
+                     ctrl_target_win_name.as_deref(), ctrl_target_pane, ctrl_pane_is_id,
+                 ) {
+-                    let _ = tx_ctrl.send(req);
++                    let _ = crate::control_command::send(&tx_ctrl, req);
+                 }
+             } else if is_focus_cmd {
+                 // #693 item 4: select-window resolves its whole `-t` through
+@@ -1829,7 +1839,7 @@
+                     ctrl_target_win_is_id, ctrl_target_win_name.as_deref());
+                 let decided = !reqs.is_empty();
+                 for req in reqs {
+-                    let _ = tx_ctrl.send(req);
++                    let _ = crate::control_command::send(&tx_ctrl, req);
+                 }
+                 if let Some(r) = resp_r {
+                     if let Ok(Err(e)) = r.recv_timeout(Duration::from_secs(5)) {
+@@ -1839,19 +1849,19 @@
+                 if !decided {
+                     if let Some(wid) = ctrl_target_win {
+                         if ctrl_target_win_is_id {
+-                            let _ = tx_ctrl.send(CtrlReq::FocusWindowById(wid));
++                            let _ = crate::control_command::send(&tx_ctrl, CtrlReq::FocusWindowById(wid));
+                         } else {
+-                            let _ = tx_ctrl.send(CtrlReq::FocusWindow(wid));
++                            let _ = crate::control_command::send(&tx_ctrl, CtrlReq::FocusWindow(wid));
+                         }
+                     } else if let Some(ref wname) = ctrl_target_win_name {
+-                        let _ = tx_ctrl.send(CtrlReq::FocusWindowByName(wname.clone()));
++                        let _ = crate::control_command::send(&tx_ctrl, CtrlReq::FocusWindowByName(wname.clone()));
+                     }
+                 }
+                 if let Some(pid) = ctrl_target_pane {
+                     if ctrl_pane_is_id {
+-                        let _ = tx_ctrl.send(CtrlReq::FocusPane(pid));
++                        let _ = crate::control_command::send(&tx_ctrl, CtrlReq::FocusPane(pid));
+                     } else {
+-                        let _ = tx_ctrl.send(CtrlReq::FocusPaneByIndex(pid));
++                        let _ = crate::control_command::send(&tx_ctrl, CtrlReq::FocusPaneByIndex(pid));
+                     }
+                 }
+             } else {
+@@ -1912,7 +1922,7 @@
+         // The whole block (echo, %begin, body, %end or %error) is built
+         // first and sent with one write under the lock, so a reply leaves
+         // in one send instead of one per line; the bytes are unchanged.
+-        let mut out = String::new();
++        let mut out = crate::capture_text::CaptureText::new();
+ 
+         // Echo the command if -C mode
+         if control_echo {
+@@ -1958,6 +1968,7 @@
+                 out.push('\n');
+             }
+         }
++        if out.failed() { notif_tx.close(); break; }
+         let mut ws = write_lock.lock().unwrap();
+         let _ = ws.write_all(out.as_bytes());
+         let _ = ws.flush();
+@@ -1968,7 +1979,7 @@
+     // The CLIENT emits %exit + ST to stdout (matching real tmux's
+     // client.c), so the server does not need to write ST here.
+     let _ = tx.send(CtrlReq::ControlDeregister { client_id: ctrl_client_id });
+-    notif_tx.close();
++    notif_tx.finish();
+     let _ = notif_thread.join();
+     return;
+ }
+@@ -1990,7 +2001,7 @@
+     global_pane_is_id = parsed.pane_is_id;
+     // Now read the actual command line
+     line.clear();
+-    if r.read_line(&mut line).is_err() {
++    if crate::connection_readers::legacy(&mut legacy_records, &mut r, &mut line).is_err() {
+         return;
+     }
+ }
+@@ -2037,7 +2048,7 @@
+     } else if line.trim().is_empty() {
+         // Try to read another command with timeout
+         line.clear();
+-        match r.read_line(&mut line) {
++        match crate::connection_readers::legacy(&mut legacy_records, &mut r, &mut line) {
+             Ok(0) => {
+                 // EOF - client disconnected. A zero byte read is EOF here, but
+                 // it is also how a timed out socket read surfaces on some
+@@ -5718,7 +5729,7 @@
+     }
+     // Try to read next command for batching (with timeout)
+     line.clear();
+-    match r.read_line(&mut line) {
++    match crate::connection_readers::legacy(&mut legacy_records, &mut r, &mut line) {
+         Ok(0) => {
+             // EOF - client disconnected. Logged for the same reason as the
+             // batching read above, and closed for real: a client whose reader
+@@ -6016,6 +6027,10 @@
+                 if !bytes.is_empty() {
+                     let _ = tx.send(CtrlReq::SendBytes(bytes));
+                 }
++                // Match named/literal-key handoff semantics. The coalescer
++                // produces -H; dropping this response sender reported a false
++                // command timeout even though the bytes were already queued.
++                let _ = resp_tx.send(String::new());
+                 return true;
+             }
+             // Convert real-tmux 0xNN hex codepoint syntax (used by iTerm2 for
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -1962,6 +1962,11 @@
+ 
+ 
+ pub fn run_server(session_name: String, socket_name: Option<String>, initial_command: Option<String>, raw_command: Option<Vec<String>>, start_dir: Option<String>, window_name: Option<String>, init_size: Option<(u16, u16)>, group_target: Option<String>, env_vars: Vec<(String, String)>) -> io::Result<()> {
++    // Cold-start precondition, before AppState, panic hook, registry, listener
++    // or original shell exists. A routine request can never reach this refusal.
++    let Some(_main_batch_memory) = crate::main_batch::reserve() else {
++        return Err(io::Error::new(io::ErrorKind::OutOfMemory, "terminal Main batch resource limit"));
++    };
+     crate::startup_trace::mark("srv.entry");
+     // From here on this process is the server: a console injection must leave
+     // it detached rather than move it into its parent's console, which for a
+@@ -2196,6 +2201,7 @@
+     let shared_aliases_main = shared_aliases.clone();
+ 
+     thread::spawn(move || {
++        let Some(mut readers) = crate::connection_readers::Readers::new() else { return; };
+         for conn in listener.incoming() {
+             if let Ok(stream) = conn {
+                 // Accepted control sockets must NOT be inheritable: the server
+@@ -2219,8 +2225,7 @@
+                 let tx = tx.clone();
+                 let session_key_clone = session_key.clone();
+                 let aliases = shared_aliases.clone();
+-                let _ = thread::Builder::new()
+-                    .stack_size(crate::transport_worker_memory::READER_STACK).spawn(move || {
++                readers.spawn(move || {
+                     connection::handle_connection(stream, tx, &session_key_clone, aliases);
+                 }); // end per-connection thread
+             }
+@@ -2727,7 +2732,7 @@
+                         }
+                         if let Some(pause_secs) = client.pause_after_secs {
+                             // Track output timing per pane
+-                            let last = client.pane_last_output.entry(*pane_id).or_insert(now);
++                            let Some(last) = crate::control_dynamic::pause_entry(client, *pane_id, now) else { continue; };
+                             let age = now.duration_since(*last);
+                             *last = now;
+                             if age.as_secs() >= pause_secs {
+@@ -2908,11 +2913,7 @@
+         }
+         if let Some(rx) = app.control_rx.as_ref() {
+             if let Ok(req) = rx.recv_timeout(Duration::from_millis(timeout_ms)) {
+-                let mut pending = vec![req];
+-                // Drain any additional queued messages without blocking
+-                while let Ok(r) = rx.try_recv() {
+-                    pending.push(r);
+-                }
++                let mut pending = crate::main_batch::collect(req, rx);
+                 // A PtyWake is the loop's own plumbing, not a client talking,
+                 // so it must not restamp the activity clock: doing so would
+                 // pin an unattended but chatty session at the 5ms cadence
+@@ -2958,7 +2959,7 @@
+                 // Process key/command inputs BEFORE dump-state requests.
+                 // This ensures ConPTY receives keystrokes before we serialize
+                 // the screen, reducing stale-frame responses.
+-                pending.sort_by_key(|r| match r {
++                pending.sort_by_key(|r| match crate::control_command::peek(r) {
+                     CtrlReq::DumpState(..) | CtrlReq::TransportCapture(..) | CtrlReq::TransportEndpoint(..) | CtrlReq::TransportEventSubscribe(..) | CtrlReq::TransportInput(..) => 1,
+                     CtrlReq::DumpLayout(_) => 1,
+                     CtrlReq::WindowDump(..) => 1,
+@@ -2970,6 +2971,7 @@
+                     // switched (one whose arm skipped the restore at the end
+                     // of its iteration) is put back before this one runs.
+                     temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
++                    let Some((req, _control_owner)) = crate::control_command::unpack(req) else { continue; };
+                     let (req, input_context, input_target) = crate::input_request::unpack(req);
+                     if input_context.as_ref().is_some_and(|ctx| !ctx.may_execute()) { continue; }
+                     if let Some(target) = input_target {
+@@ -3503,7 +3505,7 @@
+                 }
+                 // Unwrapped at the top of this loop; TargetedSender never
+                 // nests one inside another.
+-                CtrlReq::Targeted(..) => {}
++                CtrlReq::Targeted(..) | CtrlReq::ControlOwned(..) => {}
+                 CtrlReq::SessionInfo(resp) => {
+                     let num_attached = app.client_registry.len();
+                     let attached = if num_attached > 0 { " (attached)" } else { "" };
+@@ -7491,7 +7493,7 @@
+                     if let Some(client) = app.control_clients.get_mut(&client_id) {
+                         if let Some(window_id) = window_id {
+                             if let Some(size) = size {
+-                                client.window_sizes.insert(window_id, size);
++                                if !crate::control_dynamic::window(client, window_id, size) { continue; }
+                             } else {
+                                 client.window_sizes.remove(&window_id);
+                             }
+@@ -7706,10 +7708,7 @@
+                 }
+                 CtrlReq::ControlSubscribe { client_id, name, target, format } => {
+                     if let Some(cc) = app.control_clients.get_mut(&client_id) {
+-                        cc.subscriptions.insert(name.clone(), (target, format));
+-                        // Clear cached value so the first check always emits
+-                        cc.subscription_values.remove(&name);
+-                        cc.subscription_last_check.remove(&name);
++                        crate::control_dynamic::subscribe(cc, name, target, format);
+                     }
+                 }
+                 CtrlReq::ControlUnsubscribe { client_id, name } => {
+@@ -8305,74 +8304,7 @@
+                 state_dirty = true;
+             }
+         }
+-        // ── Subscription check: expand format strings and emit %subscription-changed ──
+-        // Zero cost when no clients have subscriptions.
+-        if !app.control_clients.is_empty() {
+-            let now_sub = std::time::Instant::now();
+-            // Phase 1: collect (client_id, sub_name, format) pairs that need checking
+-            let mut to_check: Vec<(u64, String, String)> = Vec::new();
+-            for client in app.control_clients.values_mut() {
+-                if client.subscriptions.is_empty() {
+-                    continue;
+-                }
+-                let sub_names: Vec<String> = client.subscriptions.keys().cloned().collect();
+-                for name in sub_names {
+-                    // Rate limit: at most once per second per subscription
+-                    if let Some(last) = client.subscription_last_check.get(&name) {
+-                        if now_sub.duration_since(*last).as_secs() < 1 {
+-                            continue;
+-                        }
+-                    }
+-                    client.subscription_last_check.insert(name.clone(), now_sub);
+-                    let format = client.subscriptions[&name].1.clone();
+-                    to_check.push((client.client_id, name, format));
+-                }
+-            }
+-            // Phase 2: expand formats with immutable borrow of app
+-            let mut sub_results: Vec<(u64, String, String)> = Vec::new();
+-            for (cid, name, format) in &to_check {
+-                let expanded = crate::format::expand_format(format, &app);
+-                sub_results.push((*cid, name.clone(), expanded));
+-            }
+-            // Phase 3: compare and emit notifications
+-            let active_win = &app.windows[app.active_idx];
+-            let win_id = active_win.id;
+-            let pane_id = get_active_pane_id(&active_win.root, &active_win.active_path).unwrap_or(0);
+-            let session_id = app.session_id;
+-            let win_idx = app.active_idx;
+-            let mut sub_notifs: Vec<(u64, crate::types::ControlNotification)> = Vec::new();
+-            for (cid, name, expanded) in sub_results {
+-                if let Some(cc) = app.control_clients.get(&cid) {
+-                    let changed = match cc.subscription_values.get(&name) {
+-                        Some(prev) => prev != &expanded,
+-                        None => true,
+-                    };
+-                    if changed {
+-                        sub_notifs.push((cid, crate::types::ControlNotification::SubscriptionChanged {
+-                            name: name.clone(),
+-                            session_id,
+-                            window_id: win_id,
+-                            window_index: win_idx,
+-                            pane_id,
+-                            value: expanded.clone(),
+-                        }));
+-                    }
+-                }
+-            }
+-            // Phase 4: update cached values and send notifications
+-            for (cid, ref notif) in &sub_notifs {
+-                if let Some(cc) = app.control_clients.get_mut(cid) {
+-                    if let crate::types::ControlNotification::SubscriptionChanged { name, value, .. } = notif {
+-                        cc.subscription_values.insert(name.clone(), value.clone());
+-                    }
+-                }
+-            }
+-            for (cid, notif) in sub_notifs {
+-                if let Some(cc) = app.control_clients.get(&cid) {
+-                    let _ = cc.notification_tx.try_send(&notif);
+-                }
+-            }
+-        }
++        crate::control_dynamic::poll(&mut app);
+         // ── PaneChooser timeout ──
+         // Auto-close display-panes overlay after display-panes-time (default 1000ms).
+         if let Mode::PaneChooser { opened_at } = &app.mode {
+--- a/src/window_ops.rs
++++ b/src/window_ops.rs
+@@ -2520,6 +2520,7 @@
+     include!("transport_encode_native_tests.rs");
+     include!("transport_overlay_native_tests.rs");
+     include!("control_queue_native_tests.rs");
++    include!("control_dynamic_native_tests.rs");
+     use super::swap_pane_with_path;
+     use crate::proxy_pane::create_proxy_pane;
+     use crate::types::{AppState, LayoutKind, Mode, Node, Window};

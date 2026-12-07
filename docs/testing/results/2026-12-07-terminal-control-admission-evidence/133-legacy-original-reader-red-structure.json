@@ -1,0 +1,21 @@
+[
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentEncodedTextKeepsRecordThroughIdleReadTimeout"
+  },
+  {
+    "structural": "legacy_command_records_backend_test.go:83: discard-only legacy sink read 1204336 bytes"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentEncodedTextKeepsRecordThroughIdleReadTimeout",
+    "Elapsed": 3.66
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Elapsed": 4.23
+  }
+]

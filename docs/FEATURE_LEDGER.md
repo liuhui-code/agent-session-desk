@@ -893,3 +893,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 
 2026-12-07 ADR-0097 普通入口续作：FL-013/015/018/019 增加 [实际记录](testing/results/2026-12-07-terminal-default-rollout.md)。显式验收 runtime 通过普通 `OpenTerminal` 协商 v2；旧 runtime fallback、硬失败不回退、post-bind删除／取消撤权、overlay及CONTROL通知预付和原 join、原宿主 Write期间表单前进已落地。固定 Bubble Tea 2.1.2小补丁、MIT原文／原测试／500行分片有独立验证；未升级版本。生产普通 profile 仍 v1：完整CONTROL命令／动态状态预算、同步resize／capture锁、公平性、Rust既有失败和Windows整包／实体门槛未闭合。未推送／发布，不能标记目标完整或 Windows已修复。
+
+2026-12-07 ADR-0097 §6.6（FL-007／FL-015／FL-018）：从573bdd6c补原reader在AUTH前的有限接纳及原join计费，完整LF/半UTF-8跨超时命令、CONTROL解析与迟到Main owner、动态保留状态和轮转、Main64项批次、非阻塞view观察。实际RED/GREEN及兼容/资源/构建记录见[本轮记录](testing/results/2026-12-07-terminal-control-admission.md)。原结果/格式producer、同步native/capture与off-focus、本轮固定整包/Windows门禁仍须逐项核对；不因这些子项通过改变339设计catalog或宣称生产默认完整完成。未推送、发布或操作用户安装。

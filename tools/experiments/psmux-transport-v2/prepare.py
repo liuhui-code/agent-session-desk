@@ -10,6 +10,15 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "main_batch.rs": "src/main_batch.rs",
+    "connection_readers.rs": "src/connection_readers.rs",
+    "connection_readers_tests.rs": "src/connection_readers_tests.rs",
+    "control_dynamic.rs": "src/control_dynamic.rs",
+    "control_dynamic_native_tests.rs": "src/control_dynamic_native_tests.rs",
+    "control_line.rs": "src/control_line.rs",
+    "control_line_tests.rs": "src/control_line_tests.rs",
+    "control_command.rs": "src/control_command.rs",
+    "control_command_tests.rs": "src/control_command_tests.rs",
     "control_collect.rs": "src/control_collect.rs",
     "control_output.rs": "src/control_output.rs",
     "control_queue.rs": "src/control_queue.rs",
@@ -170,6 +179,10 @@ def prepare(archive, destination):
     check_added_whitespace(control_patch)
     for extra in [["--check"], []]:
         subprocess.run(["git", "apply", *extra, str(control_patch)], cwd=root, check=True, capture_output=True)
+    admission_patch = HERE / "control-admission.patch"
+    check_added_whitespace(admission_patch)
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(admission_patch)], cwd=root, check=True, capture_output=True)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -186,6 +199,7 @@ def prepare(archive, destination):
         "patch_sha256": sha(patch),
         "resource_patch_sha256": sha(resource_patch),
         "control_patch_sha256": sha(control_patch),
+        "control_admission_patch_sha256": sha(admission_patch),
         "modules": {name: sha(HERE / name) for name in MODULES},
         "dependency_lock_unchanged": files["Cargo.lock"] == compact["source_files"]["Cargo.lock"],
         "windows_features_added": ["Win32_Security_Cryptography"],

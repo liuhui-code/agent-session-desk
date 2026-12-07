@@ -1,0 +1,1104 @@
+{
+  "04-line-red.log": {
+    "source_sha256": "5a5af5c37ee9fafe79a461b5bedb76eae0a67067ab3d76159e8c85a54489bff5",
+    "tests": [
+      [
+        "control_line::tests::bounded_complete_record_is_never_a_valid_prefix",
+        "FAILED"
+      ],
+      [
+        "control_line::tests::one_record_does_not_consume_the_next_or_replay_old_text",
+        "ok"
+      ],
+      [
+        "control_line::tests::partial_eof_is_not_a_complete_side_effecting_command",
+        "FAILED"
+      ],
+      [
+        "control_line::tests::retry_keeps_partial_utf8_and_original_command",
+        "FAILED"
+      ],
+      [
+        "transport_memory::tests::diagnostic_formatting_never_includes_the_retained_text",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::full_or_overflowed_pool_refuses_without_losing_existing_ownership",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::future_text_adopts_its_prepaid_piece_at_full_pool_without_new_quota",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::mutable_leases_reject_overflow_and_over_release_without_corrupting_other_owners",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::prepaid_lease_partition_keeps_full_pool_and_returns_only_its_piece",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::prepaid_partition_is_same_pool_and_can_adopt_without_a_second_claim",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::shared_storage_is_charged_once_until_the_last_owner_finishes",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::underfunded_future_text_is_refused_and_only_its_owner_retires",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": [
+      "thread 'control_line::tests::bounded_complete_record_is_never_a_valid_prefix' (73369708) panicked at /Users/liuhui/Documents/code/agent-session-desk/tools/experiments/psmux-transport-v2/control_line_tests.rs:40:58:",
+      "thread 'control_line::tests::partial_eof_is_not_a_complete_side_effecting_command' (73369710) panicked at /Users/liuhui/Documents/code/agent-session-desk/tools/experiments/psmux-transport-v2/control_line_tests.rs:47:57:",
+      "thread 'control_line::tests::retry_keeps_partial_utf8_and_original_command' (73369711) panicked at /Users/liuhui/Documents/code/agent-session-desk/tools/experiments/psmux-transport-v2/control_line_tests.rs:57:41:"
+    ]
+  },
+  "06-line-green.log": {
+    "source_sha256": "3b18c82021c60b87924e53caa3e436d9c4989cacaea5324654c5a2d9228d826a",
+    "tests": [
+      [
+        "control_line::tests::bounded_complete_record_is_never_a_valid_prefix",
+        "ok"
+      ],
+      [
+        "control_line::tests::fixed_deadline_starts_with_partial_record_not_idle_connection",
+        "ok"
+      ],
+      [
+        "control_line::tests::full_record_limit_includes_lf_and_rejects_invalid_utf8",
+        "ok"
+      ],
+      [
+        "control_line::tests::one_record_does_not_consume_the_next_or_replay_old_text",
+        "ok"
+      ],
+      [
+        "control_line::tests::partial_eof_is_not_a_complete_side_effecting_command",
+        "ok"
+      ],
+      [
+        "control_line::tests::retry_keeps_partial_utf8_and_original_command",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::diagnostic_formatting_never_includes_the_retained_text",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::full_or_overflowed_pool_refuses_without_losing_existing_ownership",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::future_text_adopts_its_prepaid_piece_at_full_pool_without_new_quota",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::mutable_leases_reject_overflow_and_over_release_without_corrupting_other_owners",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::prepaid_lease_partition_keeps_full_pool_and_returns_only_its_piece",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::prepaid_partition_is_same_pool_and_can_adopt_without_a_second_claim",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::shared_storage_is_charged_once_until_the_last_owner_finishes",
+        "ok"
+      ],
+      [
+        "transport_memory::tests::underfunded_future_text_is_refused_and_only_its_owner_retires",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "47-main-batch-red-0.log": {
+    "source_sha256": "4191e17ea6fb06834dc535dc4b4a2f8be94e4805274e32bc387a88d7b09380bd",
+    "tests": [
+      [
+        "main_batch::tests::continuous_queue_cannot_extend_one_main_turn_and_fifo_tail_survives",
+        "FAILED"
+      ],
+      [
+        "main_batch::tests::disconnected_or_quiet_source_does_not_drop_first_request",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 4884 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": [
+      "thread 'main_batch::tests::continuous_queue_cannot_extend_one_main_turn_and_fifo_tail_survives' (73403535) panicked at src/main_batch.rs:29:9:",
+      "  left: 129",
+      " right: 64"
+    ]
+  },
+  "65-subscription-turn-red-0.log": {
+    "source_sha256": "bd32c9b0303afbf2de57e67c23f4f142937825255096f07a540065aca3b78346",
+    "tests": [
+      [
+        "main_batch::tests::continuous_queue_cannot_extend_one_main_turn_and_fifo_tail_survives",
+        "ok"
+      ],
+      [
+        "main_batch::tests::disconnected_or_quiet_source_does_not_drop_first_request",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4885 filtered out; finished in 0.01s"
+    ],
+    "assertion_metadata": []
+  },
+  "65-subscription-turn-red-1.log": {
+    "source_sha256": "89e710978e9cf63d7aebf6933b5c194554c741795af63e1af36e5805920ee4f5",
+    "tests": [
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_due_early_names_cannot_starve_tail_subscriptions",
+        "FAILED"
+      ]
+    ],
+    "summary": [
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4886 filtered out; finished in 0.02s"
+    ],
+    "assertion_metadata": [
+      "thread 'window_ops::window_ops_tests::asd_control_dynamic_due_early_names_cannot_starve_tail_subscriptions' (73412277) panicked at src/control_dynamic_native_tests.rs:150:5:",
+      "  left: 20",
+      " right: 64"
+    ]
+  },
+  "86-drain-red-0.log": {
+    "source_sha256": "ceac6e5564dfb6dd189b53b9f50e4a6a462fc350d7804cfc81397578973f0803",
+    "tests": [
+      [
+        "control_command::tests::normal_peer_finish_drains_accepted_whole_commands_after_reader_scope_exit",
+        "FAILED"
+      ]
+    ],
+    "summary": [
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4888 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": [
+      "thread 'control_command::tests::normal_peer_finish_drains_accepted_whole_commands_after_reader_scope_exit' (73443364) panicked at src/control_command_tests.rs:95:40:"
+    ]
+  },
+  "22-red-observer-0.log": {
+    "source_sha256": "bbf6b43e979db8965305a88d2ab0a45d505ebc6d0d442590a4f414324de02fbd",
+    "tests": [
+      [
+        "window_ops::window_ops_tests::asd_observation_does_not_wait_for_busy_parser_and_next_tick_observes_it",
+        "FAILED"
+      ]
+    ],
+    "summary": [
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4881 filtered out; finished in 0.16s"
+    ],
+    "assertion_metadata": [
+      "thread 'window_ops::window_ops_tests::asd_observation_does_not_wait_for_busy_parser_and_next_tick_observes_it' (73381166) panicked at src/transport_encode_native_tests.rs:237:5:"
+    ]
+  },
+  "22-red-observer-1.log": {
+    "source_sha256": "b126bf127f8129c696ad4154ca7c94329163f01111902650262cadcba53681d7",
+    "tests": [
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_large_value_refuses_only_original_client_without_cache_commit",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_original_notification_value_is_moved_once_and_unchanged_is_silent",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_pane_and_window_state_is_bounded_and_existing_entries_work",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_rejects_retained_capacity_not_only_visible_string_length",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_subscriptions_replace_at_limit_but_new_name_is_refused",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 4877 filtered out; finished in 0.01s"
+    ],
+    "assertion_metadata": []
+  },
+  "22-red-observer-2.log": {
+    "source_sha256": "1042d06634410c7f381ae1d601296f537b08594661d87282b2a2422e787f2c80",
+    "tests": [
+      [
+        "connection_readers::tests::exhausted_pool_never_starts_an_unpaid_reader",
+        "ok"
+      ],
+      [
+        "connection_readers::tests::original_reader_stack_stays_paid_until_native_thread_join",
+        "ok"
+      ],
+      [
+        "connection_readers::tests::preauth_record_requires_boundary_and_does_not_read_unbounded_input",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4879 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "22-red-observer-3.log": {
+    "source_sha256": "2d1923265099b25adcc51e653f5227395bf837f04ed75d17312535920decac1d",
+    "tests": [
+      [
+        "control_command::tests::late_main_request_retains_parse_and_request_memory_after_scope_exit",
+        "ok"
+      ],
+      [
+        "control_command::tests::original_noncontrol_sender_is_unchanged_and_nested_scope_restores_owner",
+        "ok"
+      ],
+      [
+        "control_command::tests::pending_limit_is_per_client_across_different_parse_batches",
+        "ok"
+      ],
+      [
+        "control_command::tests::saturated_control_batch_closes_only_its_client_and_never_dispatches_prefix",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 4878 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "22-red-observer-4.log": {
+    "source_sha256": "5937cd47f7faa9c4a126e7fd25e94173c274c23a6670ff3c7f277279245bfa81",
+    "tests": [
+      [
+        "control_line::tests::bounded_complete_record_is_never_a_valid_prefix",
+        "ok"
+      ],
+      [
+        "control_line::tests::fixed_deadline_starts_with_partial_record_not_idle_connection",
+        "ok"
+      ],
+      [
+        "control_line::tests::full_record_limit_includes_lf_and_rejects_invalid_utf8",
+        "ok"
+      ],
+      [
+        "control_line::tests::one_record_does_not_consume_the_next_or_replay_old_text",
+        "ok"
+      ],
+      [
+        "control_line::tests::partial_eof_is_not_a_complete_side_effecting_command",
+        "ok"
+      ],
+      [
+        "control_line::tests::retry_keeps_partial_utf8_and_original_command",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4876 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "22-red-observer-5.log": {
+    "source_sha256": "1b07dc17bb52febea022aa87cced094016b0200d75e3251e9f2859dec4eb3cdb",
+    "tests": [
+      [
+        "control_queue::tests::byte_budget_and_shared_pressure_refuse_before_payload_allocation",
+        "ok"
+      ],
+      [
+        "control_queue::tests::exact_record_limit_is_accepted_and_one_extra_byte_is_refused",
+        "ok"
+      ],
+      [
+        "control_queue::tests::notification_items_bytes_and_original_writer_lifetime_are_charged",
+        "ok"
+      ],
+      [
+        "control_queue::tests::notification_original_wire_bytes_and_escaping_are_preserved",
+        "ok"
+      ],
+      [
+        "control_queue::tests::overflow_closes_only_its_client_and_never_delivers_a_silent_gap",
+        "ok"
+      ],
+      [
+        "control_queue::tests::record_limit_is_whole_record_and_never_a_valid_partial_output",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4876 filtered out; finished in 0.22s"
+    ],
+    "assertion_metadata": []
+  },
+  "22-red-observer-6.log": {
+    "source_sha256": "e7057f4225b701305f0f83d2eca2e1224ce789a37a68543dcf87f506575b1f29",
+    "tests": [
+      [
+        "control::tests::test_emit_notification_skips_paused_pane",
+        "ok"
+      ],
+      [
+        "control::tests::test_emit_notification_to_clients",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_backslash",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_control_chars",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_empty",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_high_bytes",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_mixed",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_printable",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_tab_passthrough",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_begin_end_error",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_client_detached",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_client_session_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_continue_pause",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_exit",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_extended_output",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_extended_output_with_escape",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_layout_change",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_message",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_output",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_pane_mode_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_paste_buffer_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_paste_buffer_deleted",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_session_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_session_renamed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_session_window_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_sessions_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_subscription_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_subscription_changed_empty_value",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_window_add",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_window_close",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_window_pane_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_window_renamed",
+        "ok"
+      ],
+      [
+        "control::tests::test_has_control_clients_empty",
+        "ok"
+      ],
+      [
+        "control::tests::test_has_control_clients_with_client",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 4848 filtered out; finished in 0.01s"
+    ],
+    "assertion_metadata": []
+  },
+  "26-green-observer-0.log": {
+    "source_sha256": "f94ae2bdbf8409bea739e509de4c0db4275da4c884919a1efe35512939ea493d",
+    "tests": [
+      [
+        "window_ops::window_ops_tests::asd_observation_does_not_wait_for_busy_parser_and_next_tick_observes_it",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4881 filtered out; finished in 0.16s"
+    ],
+    "assertion_metadata": []
+  },
+  "26-green-observer-1.log": {
+    "source_sha256": "b126bf127f8129c696ad4154ca7c94329163f01111902650262cadcba53681d7",
+    "tests": [
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_large_value_refuses_only_original_client_without_cache_commit",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_original_notification_value_is_moved_once_and_unchanged_is_silent",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_pane_and_window_state_is_bounded_and_existing_entries_work",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_rejects_retained_capacity_not_only_visible_string_length",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_subscriptions_replace_at_limit_but_new_name_is_refused",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 4877 filtered out; finished in 0.01s"
+    ],
+    "assertion_metadata": []
+  },
+  "26-green-observer-2.log": {
+    "source_sha256": "1042d06634410c7f381ae1d601296f537b08594661d87282b2a2422e787f2c80",
+    "tests": [
+      [
+        "connection_readers::tests::exhausted_pool_never_starts_an_unpaid_reader",
+        "ok"
+      ],
+      [
+        "connection_readers::tests::original_reader_stack_stays_paid_until_native_thread_join",
+        "ok"
+      ],
+      [
+        "connection_readers::tests::preauth_record_requires_boundary_and_does_not_read_unbounded_input",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4879 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "26-green-observer-3.log": {
+    "source_sha256": "2d1923265099b25adcc51e653f5227395bf837f04ed75d17312535920decac1d",
+    "tests": [
+      [
+        "control_command::tests::late_main_request_retains_parse_and_request_memory_after_scope_exit",
+        "ok"
+      ],
+      [
+        "control_command::tests::original_noncontrol_sender_is_unchanged_and_nested_scope_restores_owner",
+        "ok"
+      ],
+      [
+        "control_command::tests::pending_limit_is_per_client_across_different_parse_batches",
+        "ok"
+      ],
+      [
+        "control_command::tests::saturated_control_batch_closes_only_its_client_and_never_dispatches_prefix",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 4878 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "26-green-observer-4.log": {
+    "source_sha256": "5937cd47f7faa9c4a126e7fd25e94173c274c23a6670ff3c7f277279245bfa81",
+    "tests": [
+      [
+        "control_line::tests::bounded_complete_record_is_never_a_valid_prefix",
+        "ok"
+      ],
+      [
+        "control_line::tests::fixed_deadline_starts_with_partial_record_not_idle_connection",
+        "ok"
+      ],
+      [
+        "control_line::tests::full_record_limit_includes_lf_and_rejects_invalid_utf8",
+        "ok"
+      ],
+      [
+        "control_line::tests::one_record_does_not_consume_the_next_or_replay_old_text",
+        "ok"
+      ],
+      [
+        "control_line::tests::partial_eof_is_not_a_complete_side_effecting_command",
+        "ok"
+      ],
+      [
+        "control_line::tests::retry_keeps_partial_utf8_and_original_command",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4876 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "26-green-observer-5.log": {
+    "source_sha256": "1b07dc17bb52febea022aa87cced094016b0200d75e3251e9f2859dec4eb3cdb",
+    "tests": [
+      [
+        "control_queue::tests::byte_budget_and_shared_pressure_refuse_before_payload_allocation",
+        "ok"
+      ],
+      [
+        "control_queue::tests::exact_record_limit_is_accepted_and_one_extra_byte_is_refused",
+        "ok"
+      ],
+      [
+        "control_queue::tests::notification_items_bytes_and_original_writer_lifetime_are_charged",
+        "ok"
+      ],
+      [
+        "control_queue::tests::notification_original_wire_bytes_and_escaping_are_preserved",
+        "ok"
+      ],
+      [
+        "control_queue::tests::overflow_closes_only_its_client_and_never_delivers_a_silent_gap",
+        "ok"
+      ],
+      [
+        "control_queue::tests::record_limit_is_whole_record_and_never_a_valid_partial_output",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4876 filtered out; finished in 0.22s"
+    ],
+    "assertion_metadata": []
+  },
+  "26-green-observer-6.log": {
+    "source_sha256": "4f882da8d5264cd0b4962d90d3833d4453b488dde42aecf0a50c1b6f3328c9e3",
+    "tests": [
+      [
+        "control::tests::test_emit_notification_skips_paused_pane",
+        "ok"
+      ],
+      [
+        "control::tests::test_emit_notification_to_clients",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_backslash",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_control_chars",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_empty",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_high_bytes",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_mixed",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_printable",
+        "ok"
+      ],
+      [
+        "control::tests::test_escape_output_tab_passthrough",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_begin_end_error",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_client_detached",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_client_session_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_continue_pause",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_exit",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_extended_output",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_extended_output_with_escape",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_layout_change",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_message",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_output",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_pane_mode_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_paste_buffer_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_paste_buffer_deleted",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_session_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_session_renamed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_session_window_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_sessions_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_subscription_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_subscription_changed_empty_value",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_window_add",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_window_close",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_window_pane_changed",
+        "ok"
+      ],
+      [
+        "control::tests::test_format_notification_window_renamed",
+        "ok"
+      ],
+      [
+        "control::tests::test_has_control_clients_empty",
+        "ok"
+      ],
+      [
+        "control::tests::test_has_control_clients_with_client",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 4848 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "96-command-drain-green-3.log": {
+    "source_sha256": "fb8fd0f7bfd29dcc1a9caa9daaefa28c9e53df1dd4b9d2cd36ee2b073abb1b23",
+    "tests": [
+      [
+        "window_ops::test_respawn_pane_refusal_survives::a_refusal_leaves_the_session_untouched",
+        "ok"
+      ],
+      [
+        "window_ops::test_respawn_pane_refusal_survives::actor_question_mark_audit_rejects_a_new_unclassified_call",
+        "ok"
+      ],
+      [
+        "window_ops::test_respawn_pane_refusal_survives::both_respawn_arms_report_the_error_to_the_requesting_client",
+        "ok"
+      ],
+      [
+        "window_ops::test_respawn_pane_refusal_survives::every_question_mark_in_the_event_loop_is_a_classified_one",
+        "ok"
+      ],
+      [
+        "window_ops::test_respawn_pane_refusal_survives::k_on_a_live_pane_and_a_bare_respawn_of_a_dead_pane_both_pass_the_guard",
+        "ok"
+      ],
+      [
+        "window_ops::test_respawn_pane_refusal_survives::live_pane_without_k_is_refused_as_a_value",
+        "ok"
+      ],
+      [
+        "window_ops::test_respawn_pane_refusal_survives::no_respawn_call_in_the_event_loop_uses_the_question_mark",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 4883 filtered out; finished in 0.05s"
+    ],
+    "assertion_metadata": []
+  },
+  "96-command-drain-green-2.log": {
+    "source_sha256": "9a9af51379ef288bd97c671f3a01843102553f6c88ace33af82be2a768dd3214",
+    "tests": [
+      [
+        "main_batch::tests::cold_budget_refusal_precedes_registry_listener_and_session_creation",
+        "ok"
+      ],
+      [
+        "main_batch::tests::continuous_queue_cannot_extend_one_main_turn_and_fifo_tail_survives",
+        "ok"
+      ],
+      [
+        "main_batch::tests::disconnected_or_quiet_source_does_not_drop_first_request",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4887 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "96-command-drain-green-0.log": {
+    "source_sha256": "9bec76c90e1edfbbc4e4b3a6eccc70c4a8c9dcd287d7612cc21d78ebf3bd1a58",
+    "tests": [
+      [
+        "control_command::tests::expired_queued_command_is_never_dispatched_or_replayed",
+        "ok"
+      ],
+      [
+        "control_command::tests::late_main_request_retains_parse_and_request_memory_after_scope_exit",
+        "ok"
+      ],
+      [
+        "control_command::tests::missing_main_refuses_the_owner_without_a_successful_handoff",
+        "ok"
+      ],
+      [
+        "control_command::tests::normal_peer_finish_drains_accepted_whole_commands_after_reader_scope_exit",
+        "ok"
+      ],
+      [
+        "control_command::tests::original_noncontrol_sender_is_unchanged_and_nested_scope_restores_owner",
+        "ok"
+      ],
+      [
+        "control_command::tests::pending_limit_is_per_client_across_different_parse_batches",
+        "ok"
+      ],
+      [
+        "control_command::tests::saturated_control_batch_closes_only_its_client_and_never_dispatches_prefix",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 4883 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "96-command-drain-green-1.log": {
+    "source_sha256": "8b13ea9226ffe1bdc32b0e1753f19b11476c7da7bfacab8d8aab7a8f4d0930b5",
+    "tests": [
+      [
+        "control_queue::tests::byte_budget_and_shared_pressure_refuse_before_payload_allocation",
+        "ok"
+      ],
+      [
+        "control_queue::tests::exact_record_limit_is_accepted_and_one_extra_byte_is_refused",
+        "ok"
+      ],
+      [
+        "control_queue::tests::notification_items_bytes_and_original_writer_lifetime_are_charged",
+        "ok"
+      ],
+      [
+        "control_queue::tests::notification_original_wire_bytes_and_escaping_are_preserved",
+        "ok"
+      ],
+      [
+        "control_queue::tests::overflow_closes_only_its_client_and_never_delivers_a_silent_gap",
+        "ok"
+      ],
+      [
+        "control_queue::tests::record_limit_is_whole_record_and_never_a_valid_partial_output",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4884 filtered out; finished in 0.23s"
+    ],
+    "assertion_metadata": []
+  },
+  "96-command-drain-green-5.log": {
+    "source_sha256": "241bd546b23fc0b76740439e4d894553162b1abc95ca267bc88d42038e4d2fbe",
+    "tests": [
+      [
+        "window_ops::window_ops_tests::asd_observation_does_not_wait_for_busy_parser_and_next_tick_observes_it",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4889 filtered out; finished in 0.16s"
+    ],
+    "assertion_metadata": []
+  },
+  "96-command-drain-green-4.log": {
+    "source_sha256": "c8da355cb67c4b9bef99d09ea358f7f6e9323def0942189beacbf322e7baa140",
+    "tests": [
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_due_early_names_cannot_starve_tail_subscriptions",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_large_value_refuses_only_original_client_without_cache_commit",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_original_notification_value_is_moved_once_and_unchanged_is_silent",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_pane_and_window_state_is_bounded_and_existing_entries_work",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_rejects_retained_capacity_not_only_visible_string_length",
+        "ok"
+      ],
+      [
+        "window_ops::window_ops_tests::asd_control_dynamic_subscriptions_replace_at_limit_but_new_name_is_refused",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4884 filtered out; finished in 0.01s"
+    ],
+    "assertion_metadata": []
+  },
+  "96-command-drain-green-6.log": {
+    "source_sha256": "dd6b4f6aed4f99b0b9f0fdb03b9b08f13d3c408281c398579bce9fdfc4b09ea8",
+    "tests": [
+      [
+        "connection_readers::tests::exhausted_pool_never_starts_an_unpaid_reader",
+        "ok"
+      ],
+      [
+        "connection_readers::tests::legacy_projection_accepts_native_hex_size_and_refuses_partial_prefix",
+        "ok"
+      ],
+      [
+        "connection_readers::tests::original_reader_stack_stays_paid_until_native_thread_join",
+        "ok"
+      ],
+      [
+        "connection_readers::tests::preauth_record_requires_boundary_and_does_not_read_unbounded_input",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 4886 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "96-command-drain-green-7.log": {
+    "source_sha256": "44ef82422a02759c3034e44f86b3678af7308c04656881a4d842cada5ec48774",
+    "tests": [
+      [
+        "control_line::tests::bounded_complete_record_is_never_a_valid_prefix",
+        "ok"
+      ],
+      [
+        "control_line::tests::fixed_deadline_starts_with_partial_record_not_idle_connection",
+        "ok"
+      ],
+      [
+        "control_line::tests::full_record_limit_includes_lf_and_rejects_invalid_utf8",
+        "ok"
+      ],
+      [
+        "control_line::tests::one_record_does_not_consume_the_next_or_replay_old_text",
+        "ok"
+      ],
+      [
+        "control_line::tests::partial_eof_is_not_a_complete_side_effecting_command",
+        "ok"
+      ],
+      [
+        "control_line::tests::retry_keeps_partial_utf8_and_original_command",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4884 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "137-final-native-tests-4.log": {
+    "source_sha256": "bc757c47fcfc9e52e9ce7528b17d1416e8f2e2423a39b0a68c4dd79856507a13",
+    "tests": [],
+    "summary": [
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4891 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "137-final-native-tests-5.log": {
+    "source_sha256": "bc757c47fcfc9e52e9ce7528b17d1416e8f2e2423a39b0a68c4dd79856507a13",
+    "tests": [],
+    "summary": [
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4891 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "137-final-native-tests-6.log": {
+    "source_sha256": "bc757c47fcfc9e52e9ce7528b17d1416e8f2e2423a39b0a68c4dd79856507a13",
+    "tests": [],
+    "summary": [
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4891 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "137-final-native-tests-2.log": {
+    "source_sha256": "bc757c47fcfc9e52e9ce7528b17d1416e8f2e2423a39b0a68c4dd79856507a13",
+    "tests": [],
+    "summary": [
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4891 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "137-final-native-tests-3.log": {
+    "source_sha256": "bc757c47fcfc9e52e9ce7528b17d1416e8f2e2423a39b0a68c4dd79856507a13",
+    "tests": [],
+    "summary": [
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4891 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "137-final-native-tests-1.log": {
+    "source_sha256": "9bd536d94e2e7581367b5977182cd6c71b5cdebf959b69b53440d418558fc3c1",
+    "tests": [
+      [
+        "main_batch::tests::cold_budget_refusal_precedes_registry_listener_and_session_creation",
+        "ok"
+      ],
+      [
+        "main_batch::tests::continuous_queue_cannot_extend_one_main_turn_and_fifo_tail_survives",
+        "ok"
+      ],
+      [
+        "main_batch::tests::disconnected_or_quiet_source_does_not_drop_first_request",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4888 filtered out; finished in 0.00s"
+    ],
+    "assertion_metadata": []
+  },
+  "137-final-native-tests-0.log": {
+    "source_sha256": "3690fd5e3f1417920c0f8e10d6d590bcdcc3b08c2215ba83d6ed07cc98795cdb",
+    "tests": [
+      [
+        "control_connection_native_tests::persistent_original_connection_preserves_partial_utf8_across_batch_timeout",
+        "ok"
+      ]
+    ],
+    "summary": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4890 filtered out; finished in 0.06s"
+    ],
+    "assertion_metadata": []
+  }
+}

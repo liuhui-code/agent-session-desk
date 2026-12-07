@@ -30,7 +30,9 @@ func (f writerFixture) structuralStats(t *testing.T, command, fallback string) m
 	}
 	defer c.Close()
 	c.SetDeadline(time.Now().Add(time.Second))
-	r := bufio.NewReaderSize(c, 512)
+	// Fixed structural counters now include connection admission. Preserve a
+	// finite observation bound; a terminal/data record still cannot enter here.
+	r := bufio.NewReaderSize(c, 1024)
 	if _, err = fmt.Fprintf(c, "AUTH %s\n", f.options.Key); err != nil {
 		t.Fatal("owned auth write failed")
 	}
@@ -43,7 +45,7 @@ func (f writerFixture) structuralStats(t *testing.T, command, fallback string) m
 	}
 	line, err = r.ReadSlice('\n')
 	if err != nil {
-		t.Fatal("owned bounded query incomplete")
+		t.Fatalf("owned bounded query incomplete (%d bytes): %v", len(line), err)
 	}
 	fields := strings.Fields(string(line))
 	if len(fields) < 3 || fields[0] != command || fields[1] != "1" {

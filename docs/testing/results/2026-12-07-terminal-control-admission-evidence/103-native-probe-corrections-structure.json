@@ -1,0 +1,29 @@
+[
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlNormalEOFDrainsWholeCommandWaitingBehindMain"
+  },
+  {
+    "Action": "pass",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlNormalEOFDrainsWholeCommandWaitingBehindMain",
+    "Elapsed": 0.48
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentCommandKeepsPartialUnicodeThroughIdleReadTimeout"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestLegacyPersistentCommandKeepsPartialUnicodeThroughIdleReadTimeout",
+    "Elapsed": 6.66
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Elapsed": 8.193
+  }
+]

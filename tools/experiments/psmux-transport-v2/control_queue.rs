@@ -7,7 +7,7 @@ use crate::types::ControlNotification;
 use std::fmt::{self, Write};
 use std::net::{Shutdown, TcpStream};
 use std::sync::{
-    atomic::{AtomicBool, AtomicUsize, Ordering},
+    atomic::{AtomicU8, AtomicUsize, Ordering},
     mpsc, Arc, LazyLock,
 };
 use std::time::Duration;
@@ -26,18 +26,34 @@ enum Failure {
 }
 pub fn stats() -> String {
     format!("control-notify-record={} control-notify-bytes={} control-notify-shared={} control-notify-items={}",
- REFUSED[0].load(Ordering::Acquire),REFUSED[1].load(Ordering::Acquire),REFUSED[2].load(Ordering::Acquire),REFUSED[3].load(Ordering::Acquire))
+ REFUSED[0].load(Ordering::Acquire),REFUSED[1].load(Ordering::Acquire),REFUSED[2].load(Ordering::Acquire),REFUSED[3].load(Ordering::Acquire)) + " " + &crate::connection_readers::stats()
 }
 struct State {
-    closed: AtomicBool,
+    terminal: AtomicU8,
     bytes: Arc<Pool>,
     socket: Option<TcpStream>,
     _client: Permit,
     _memory: Lease,
+    commands: Arc<Gate>,
+    subscription_turn: AtomicUsize,
 }
 impl State {
-    fn close(&self) -> bool {
-        if !self.closed.swap(true, Ordering::AcqRel) {
+    fn closed(&self) -> bool {
+        self.terminal.load(Ordering::Acquire) != 0
+    }
+    fn close(&self, failure: bool) -> bool {
+        // First terminal cause wins. A normal EOF cannot be retroactively
+        // turned into an overflow by a writer racing the original shutdown.
+        if self
+            .terminal
+            .compare_exchange(
+                0,
+                if failure { 2 } else { 1 },
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            )
+            .is_ok()
+        {
             if let Some(socket) = &self.socket {
                 let _ = socket.shutdown(Shutdown::Both);
             }
@@ -76,19 +92,22 @@ impl Write for Measure {
 pub fn channel(socket: Option<TcpStream>) -> Option<(Sender, Receiver)> {
     let client = CLIENTS.enter()?;
     // Fixed channel/Arc bookkeeping, every descriptor and original writer's
-    // requested stack plus the admitted connection reader. Remains paid through join and late Main deregistration.
+    // requested writer stack. Reader admission owns its original stack through
+    // native join, before AUTH; no second charge on protocol selection.
     let memory = global().take(
-        crate::transport_worker_memory::READER_STACK
-            + crate::transport_worker_memory::WRITER_STACK
+        crate::transport_worker_memory::WRITER_STACK
             + ITEMS * (std::mem::size_of::<Envelope>() + 64)
-            + 4096,
+            + 4096
+            + crate::control_dynamic::BYTES,
     )?;
     let state = Arc::new(State {
-        closed: AtomicBool::new(false),
+        terminal: AtomicU8::new(0),
         bytes: Pool::new(BYTES),
         socket,
         _client: client,
         _memory: memory,
+        commands: Gate::new(64),
+        subscription_turn: AtomicUsize::new(0),
     });
     let (tx, rx) = mpsc::sync_channel(ITEMS);
     Some((
@@ -100,11 +119,23 @@ pub fn channel(socket: Option<TcpStream>) -> Option<(Sender, Receiver)> {
     ))
 }
 impl Sender {
+    pub fn finish(&self) {
+        self.state.close(false);
+    }
+    pub fn failed(&self) -> bool {
+        self.state.terminal.load(Ordering::Acquire) == 2
+    }
+    pub fn subscription_offset(&self, count: usize) -> usize {
+        self.state.subscription_turn.fetch_add(1, Ordering::Relaxed) % count.max(1)
+    }
+    pub fn command(&self) -> Option<Permit> {
+        self.state.commands.enter()
+    }
     pub fn close(&self) {
-        self.state.close();
+        self.state.close(true);
     }
     pub fn closed(&self) -> bool {
-        self.state.closed.load(Ordering::Acquire)
+        self.state.closed()
     }
     pub fn try_send(&self, notif: &ControlNotification) -> Result<(), ()> {
         self.enqueue(
@@ -140,7 +171,7 @@ impl Sender {
         match result {
             Ok(()) => Ok(()),
             Err(failure) => {
-                if self.state.close() {
+                if self.state.close(true) {
                     REFUSED[failure as usize].fetch_add(1, Ordering::AcqRel);
                 }
                 Err(())
@@ -151,7 +182,7 @@ impl Sender {
 impl Receiver {
     pub fn recv(&self) -> Result<Envelope, ()> {
         loop {
-            if self.state.closed.load(Ordering::Acquire) {
+            if self.state.closed() {
                 return Err(());
             }
             match self.rx.recv_timeout(Duration::from_millis(100)) {
@@ -163,7 +194,7 @@ impl Receiver {
     }
     #[cfg(test)]
     pub fn try_recv(&self) -> Result<Envelope, ()> {
-        if self.state.closed.load(Ordering::Acquire) {
+        if self.state.closed() {
             return Err(());
         }
         self.rx.try_recv().map_err(|_| ())
@@ -175,6 +206,6 @@ mod tests;
 
 impl Drop for Receiver {
     fn drop(&mut self) {
-        self.state.close();
+        self.state.close(false);
     }
 }

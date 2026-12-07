@@ -1,0 +1,37 @@
+[
+  {
+    "filter": "persistent_original_connection_",
+    "exit": 0,
+    "seconds": 1.754
+  },
+  {
+    "filter": "main_batch::tests",
+    "exit": 0,
+    "seconds": 0.024
+  },
+  {
+    "filter": "control_dynamic_native_tests",
+    "exit": 0,
+    "seconds": 0.025
+  },
+  {
+    "filter": "control_command_tests",
+    "exit": 0,
+    "seconds": 0.024
+  },
+  {
+    "filter": "control_line_tests",
+    "exit": 0,
+    "seconds": 0.026
+  },
+  {
+    "filter": "connection_readers_tests",
+    "exit": 0,
+    "seconds": 0.025
+  },
+  {
+    "filter": "control_queue_tests",
+    "exit": 0,
+    "seconds": 0.027
+  }
+]

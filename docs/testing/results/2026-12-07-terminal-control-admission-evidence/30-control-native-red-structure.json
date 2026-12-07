@@ -1,0 +1,40 @@
+[
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCompleteRecordsPreserveQuotesAndPartialUnicodeAcrossReadTimeout"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlCompleteRecordsPreserveQuotesAndPartialUnicodeAcrossReadTimeout",
+    "Elapsed": 5.66
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlPartialEOFNeverInjectsIntoOriginalShell"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlPartialEOFNeverInjectsIntoOriginalShell",
+    "Elapsed": 0.46
+  },
+  {
+    "Action": "run",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlOversizedCommandClosesOnlyItsConnection"
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Test": "TestControlOversizedCommandClosesOnlyItsConnection",
+    "Elapsed": 15.34
+  },
+  {
+    "Action": "fail",
+    "Package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+    "Elapsed": 23.415
+  }
+]

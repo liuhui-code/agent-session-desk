@@ -1,0 +1,8 @@
+warning: /private/tmp/asd-v2-control-admission-20261207/final7-fixed/psmux-alpha.1/Cargo.toml: file `/private/tmp/asd-v2-control-admission-20261207/final7-fixed/psmux-alpha.1/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `pmux`
+  * `bin` target `psmux`
+  * `bin` target `tmux`
+   Compiling psmux v3.4.0 (/private/tmp/asd-v2-control-admission-20261207/final7-fixed/psmux-alpha.1)
+   Compiling vt100-psmux v0.16.13 (/private/tmp/asd-v2-control-admission-20261207/final7-fixed/psmux-alpha.1/crates/vt100-psmux)
+   Compiling portable-pty-psmux v0.9.8 (/private/tmp/asd-v2-control-admission-20261207/final7-fixed/psmux-alpha.1/crates/portable-pty-psmux)
+    Finished `release` profile [optimized] target(s) in 4m 07s

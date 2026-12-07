@@ -1,0 +1,35 @@
+{
+  "scenarios": 20,
+  "normal_samples": 10000,
+  "slow_samples": 5000,
+  "normal_write_p99_us": [
+    245,
+    338
+  ],
+  "normal_write_max_us": 701,
+  "slow_write_p99_us": [
+    218,
+    539
+  ],
+  "slow_write_max_us": 1425,
+  "startup_phases": [
+    "all-views-closed-shells-still-live",
+    "five-normal-120x32",
+    "one-dense-500x200"
+  ],
+  "native_windows": false,
+  "tui_feedback": false,
+  "profile": "final7-fixed release; no heavy concurrent builds or tests",
+  "rss_delta_five-normal-120x32": [
+    3207168,
+    3289088
+  ],
+  "rss_delta_all-views-closed-shells-still-live": [
+    13578240,
+    14008320
+  ],
+  "rss_delta_one-dense-500x200": [
+    13864960,
+    14299136
+  ]
+}
