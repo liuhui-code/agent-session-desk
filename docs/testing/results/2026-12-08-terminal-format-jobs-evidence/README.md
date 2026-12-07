@@ -21,6 +21,7 @@
 | 31 | 显式验收profile下candidate和OpenTerminal各3轮；Unix adapter／endpoint夹具，不是无标签默认或Windows |
 | 32／33 | 基础／实际候选／恢复上游测试源manifest及产物摘要；不混淆源角色 |
 | 34／35 | 仅两只精确private image的PID／comm只读审计匹配0、最终500行检查；不读取参数／环境，不发信号，不作整棵子树或Windows证明 |
+| 33-clean-go-build／33-buildinfo／36 | 本地代码提交99140bef干净树上，普通／验收各4个Windows Go程序交叉构建；逐个核对revision和vcs.modified=false。原runtime pin不变，不是配对新runtime的整包或Windows执行 |
 
 固定输入：`fixed-source.zip` SHA256 `536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767`；上游 `20aa1d7254ee93f64dafa059ef89341d9767470a` test tar SHA256 `1eec5930cf878ee543488400c4038becded815cee3f7c63b47528b34b9805844`。沿既有离线缓存、Go1.27.4、Rust1.95.0，Python3.9即可；libc／windows-sys版本不变，根dependency边有意变化。完整manifest和lock摘要见主报告。
 

@@ -2,6 +2,8 @@
 
 从`e7aff20c`接续 ADR-0097 §6.12，保留此前同步 native resize／capture 的拆分、updater、会话删除、输入与帧修复。本轮实际接通 CONTROL-owned 只读格式的后台作业，解除已复现的慢 `#()` 对 Main 的阻塞。**不是整个 v2 默认可用目标完成**，普通默认和验收 runtime pin保持原值，没有推送、发布、连接 Windows 或操作用户安装／会话。
 
+代码、ADR与第一批证据已保存为本地提交 `99140bef29c893ada28d4a3ab303d5422901f677`。随后在该干净提交上交叉构建普通／显式验收两个profile的 `asd`、`asd-launch`、`asd-fixture`、`asd-pet`，8个程序全部成功，均核对 `vcs.modified=false`及同一revision。材料位于本地 `build/transport-v2-jobs-99140bef-20261208`；它们仍使用原profile pin，不是已配对本轮新runtime、可推广的完整便携包。构建摘要沿33／36，Windows未执行。
+
 [原始证据、摘要与复跑](2026-12-08-terminal-format-jobs-evidence/README.md)按原始／中间／最终角色保存。正文只描述实际执行；交叉构建、无 AppState provider、原生 Unix PTY 和 Windows 待验分别标注。
 
 ## 实际修复边界
