@@ -1,0 +1,182 @@
+{
+  "commit": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+  "programs": {
+    "ordinary/asd.exe": {
+      "bytes": 27975168,
+      "sha256": "02015481312bae3614a02dadd0b720614e15837465b60c7e972cfcebf1ff7f3b",
+      "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+      "modified": false,
+      "tags": [],
+      "native_windows_executed": false
+    },
+    "ordinary/asd-launch.exe": {
+      "bytes": 7848448,
+      "sha256": "f32f55f09f1e0694f0a51151bdf0f59b3bc5e4ec30805a27a876bdcb03eb58b3",
+      "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+      "modified": false,
+      "tags": [],
+      "native_windows_executed": false
+    },
+    "ordinary/asd-fixture.exe": {
+      "bytes": 5583360,
+      "sha256": "73c324bc5add60427e014c7b987ba778dc3a8fe9a6bbc3da35f8ead0d47e659d",
+      "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+      "modified": false,
+      "tags": [],
+      "native_windows_executed": false
+    },
+    "ordinary/asd-pet.exe": {
+      "bytes": 27975168,
+      "sha256": "9c0840cb7ed73efedf78ce0711b4d7f1e5761c75117a8f3a2c6ac0cd0c3690ca",
+      "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+      "modified": false,
+      "tags": [],
+      "native_windows_executed": false
+    },
+    "acceptance/asd.exe": {
+      "bytes": 27974656,
+      "sha256": "7d672c23164b7597c53c0b9decdc52f3da18b3f1ce2bec4e148601ee65c05221",
+      "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+      "modified": false,
+      "tags": [
+        "-tags=transportv2runtime"
+      ],
+      "native_windows_executed": false
+    },
+    "acceptance/asd-launch.exe": {
+      "bytes": 7847936,
+      "sha256": "d9817018459346c4d3fb4057a557a8726a11542b317be1d53d6fea347744a67a",
+      "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+      "modified": false,
+      "tags": [
+        "-tags=transportv2runtime"
+      ],
+      "native_windows_executed": false
+    },
+    "acceptance/asd-fixture.exe": {
+      "bytes": 5583360,
+      "sha256": "125abb0ed6b8a6a65bcdd03c93023269b895a05fcc42b29424e2db93d1130c21",
+      "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+      "modified": false,
+      "tags": [
+        "-tags=transportv2runtime"
+      ],
+      "native_windows_executed": false
+    },
+    "acceptance/asd-pet.exe": {
+      "bytes": 27975680,
+      "sha256": "7e10399ca556663ba617fa823150581d81827d10586c3ae0e58a1eed483b54b1",
+      "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+      "modified": false,
+      "tags": [
+        "-tags=transportv2runtime"
+      ],
+      "native_windows_executed": false
+    }
+  },
+  "runtime": {
+    "conpty.dll": {
+      "bytes": 119608,
+      "sha256": "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492"
+    },
+    "OpenConsole.exe": {
+      "bytes": 1089336,
+      "sha256": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775"
+    },
+    "psmux.exe": {
+      "bytes": 10213376,
+      "sha256": "8cc34b0d76f8feed5aee3f1d97469ea9d209396c19afe09e1b3617d7ea7af1f5"
+    }
+  },
+  "source_members_verified": 245,
+  "native_windows_executed": false,
+  "native_update_contract": null,
+  "portable_release_accepted": false,
+  "ordinary_default_v2": false,
+  "files": {
+    "programs/acceptance/asd-fixture.build-info": {
+      "bytes": 1104,
+      "sha256": "fe37495d8c7565576bc84db35a749966e1d31012d1a7ec91796a19bbcee3efc5"
+    },
+    "programs/acceptance/asd-fixture.exe": {
+      "bytes": 5583360,
+      "sha256": "125abb0ed6b8a6a65bcdd03c93023269b895a05fcc42b29424e2db93d1130c21"
+    },
+    "programs/acceptance/asd-launch.build-info": {
+      "bytes": 1102,
+      "sha256": "4a4561c3b85c56309fb572d3caba0cdaf821262fd7b788af9b44e23f038ebddf"
+    },
+    "programs/acceptance/asd-launch.exe": {
+      "bytes": 7847936,
+      "sha256": "d9817018459346c4d3fb4057a557a8726a11542b317be1d53d6fea347744a67a"
+    },
+    "programs/acceptance/asd-pet.build-info": {
+      "bytes": 3080,
+      "sha256": "3f596e585eb2be7210a2dcd351bc52bf354b8a5a3ac777e8a59479295eba0055"
+    },
+    "programs/acceptance/asd-pet.exe": {
+      "bytes": 27975680,
+      "sha256": "7e10399ca556663ba617fa823150581d81827d10586c3ae0e58a1eed483b54b1"
+    },
+    "programs/acceptance/asd.build-info": {
+      "bytes": 3072,
+      "sha256": "b90ecc3af9a468ff808a7b7061f308c9d40f14231bde49bfc69f922382a9999c"
+    },
+    "programs/acceptance/asd.exe": {
+      "bytes": 27974656,
+      "sha256": "7d672c23164b7597c53c0b9decdc52f3da18b3f1ce2bec4e148601ee65c05221"
+    },
+    "programs/ordinary/asd-fixture.build-info": {
+      "bytes": 1070,
+      "sha256": "3c68396832bc8922b72d17d9b05f76d8b58d93bbed2598b9e93ec65e3f30af59"
+    },
+    "programs/ordinary/asd-fixture.exe": {
+      "bytes": 5583360,
+      "sha256": "73c324bc5add60427e014c7b987ba778dc3a8fe9a6bbc3da35f8ead0d47e659d"
+    },
+    "programs/ordinary/asd-launch.build-info": {
+      "bytes": 1068,
+      "sha256": "0543d35395bd3c9890201f0bcdaeab445adbe00f518b349a6f7a1efdc0b5c867"
+    },
+    "programs/ordinary/asd-launch.exe": {
+      "bytes": 7848448,
+      "sha256": "f32f55f09f1e0694f0a51151bdf0f59b3bc5e4ec30805a27a876bdcb03eb58b3"
+    },
+    "programs/ordinary/asd-pet.build-info": {
+      "bytes": 3046,
+      "sha256": "0f2e1b4583db77a0c289daaec0c75deacfb5e097195428c6dc126de59b1de984"
+    },
+    "programs/ordinary/asd-pet.exe": {
+      "bytes": 27975168,
+      "sha256": "9c0840cb7ed73efedf78ce0711b4d7f1e5761c75117a8f3a2c6ac0cd0c3690ca"
+    },
+    "programs/ordinary/asd.build-info": {
+      "bytes": 3038,
+      "sha256": "a80b9b96919c358584167d3ea1ea94524c3182e9f31201f86ddbb3bfe7111e3a"
+    },
+    "programs/ordinary/asd.exe": {
+      "bytes": 27975168,
+      "sha256": "02015481312bae3614a02dadd0b720614e15837465b60c7e972cfcebf1ff7f3b"
+    },
+    "psmux-source.zip": {
+      "bytes": 1618134,
+      "sha256": "efb8993439145f1f7f892585509f22cc70123e0b4202983dba5578e8b8667b5a"
+    },
+    "source-manifest.json": {
+      "bytes": 25409,
+      "sha256": "8eddabdb3ec4e5cecefc93b84818031c0e67bfdd0fa411282c44179d9113f6fe"
+    },
+    "terminal-runtime/OpenConsole.exe": {
+      "bytes": 1089336,
+      "sha256": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775"
+    },
+    "terminal-runtime/conpty.dll": {
+      "bytes": 119608,
+      "sha256": "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492"
+    },
+    "terminal-runtime/psmux.exe": {
+      "bytes": 10213376,
+      "sha256": "8cc34b0d76f8feed5aee3f1d97469ea9d209396c19afe09e1b3617d7ea7af1f5"
+    }
+  }
+}

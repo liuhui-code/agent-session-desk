@@ -1,0 +1,74 @@
+{
+  "ordinary/asd.exe": {
+    "bytes": 27975168,
+    "sha256": "02015481312bae3614a02dadd0b720614e15837465b60c7e972cfcebf1ff7f3b",
+    "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+    "modified": false,
+    "tags": [],
+    "native_windows_executed": false
+  },
+  "ordinary/asd-launch.exe": {
+    "bytes": 7848448,
+    "sha256": "f32f55f09f1e0694f0a51151bdf0f59b3bc5e4ec30805a27a876bdcb03eb58b3",
+    "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+    "modified": false,
+    "tags": [],
+    "native_windows_executed": false
+  },
+  "ordinary/asd-fixture.exe": {
+    "bytes": 5583360,
+    "sha256": "73c324bc5add60427e014c7b987ba778dc3a8fe9a6bbc3da35f8ead0d47e659d",
+    "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+    "modified": false,
+    "tags": [],
+    "native_windows_executed": false
+  },
+  "ordinary/asd-pet.exe": {
+    "bytes": 27975168,
+    "sha256": "9c0840cb7ed73efedf78ce0711b4d7f1e5761c75117a8f3a2c6ac0cd0c3690ca",
+    "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+    "modified": false,
+    "tags": [],
+    "native_windows_executed": false
+  },
+  "acceptance/asd.exe": {
+    "bytes": 27974656,
+    "sha256": "7d672c23164b7597c53c0b9decdc52f3da18b3f1ce2bec4e148601ee65c05221",
+    "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+    "modified": false,
+    "tags": [
+      "-tags=transportv2runtime"
+    ],
+    "native_windows_executed": false
+  },
+  "acceptance/asd-launch.exe": {
+    "bytes": 7847936,
+    "sha256": "d9817018459346c4d3fb4057a557a8726a11542b317be1d53d6fea347744a67a",
+    "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+    "modified": false,
+    "tags": [
+      "-tags=transportv2runtime"
+    ],
+    "native_windows_executed": false
+  },
+  "acceptance/asd-fixture.exe": {
+    "bytes": 5583360,
+    "sha256": "125abb0ed6b8a6a65bcdd03c93023269b895a05fcc42b29424e2db93d1130c21",
+    "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+    "modified": false,
+    "tags": [
+      "-tags=transportv2runtime"
+    ],
+    "native_windows_executed": false
+  },
+  "acceptance/asd-pet.exe": {
+    "bytes": 27975680,
+    "sha256": "7e10399ca556663ba617fa823150581d81827d10586c3ae0e58a1eed483b54b1",
+    "revision": "1e617d2e3c675adb0339e790f44ded2abb7817b5",
+    "modified": false,
+    "tags": [
+      "-tags=transportv2runtime"
+    ],
+    "native_windows_executed": false
+  }
+}

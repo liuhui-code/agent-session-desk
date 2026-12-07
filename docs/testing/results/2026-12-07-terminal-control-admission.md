@@ -76,3 +76,13 @@ Windows外部门槛：固定三文件原生加载及真实ConPTY；完整portabl
 `151/153/155`按原release配置、500×200、样式密度及五轮执行20个资源子场景；重负载构建／测试结束后测量。正常10,000次写入回执p99=245–338µs，max=701µs；真实TCP停读5,000次p99=218–539µs，max=1,425µs。五会话120×32 RSS增量3,207,168–3,289,088B，加入一个密集500×200后13,864,960–14,299,136B，均低于原8MiB／16MiB目标；未提高预算。Go quote在关闭后0；native按原owner退休另查，不要求OS RSS立刻回基线。这些不是TUI实体反馈或Windows working set。`151`选择器只执行第一组，另外两组在`152`因缺独立开关skip，`153`显式开关补齐并实际通过，未把skip冒作通过。
 
 `154`除普通生产source／manifest逐字重现外，也从该正常源重新运行正式candidate准备器，验收source与整个manifest逐字一致。普通manifest为`48d09c023ce2673971a8f423e440617f721cb257f4cea5b49a6d5992d9c3225d`；候选只改变所声明的两处能力注册／feature入口，生产仍未启用。
+
+## 本地提交与干净构建
+
+代码及首批证据保存在`1e617d2e3c675adb0339e790f44ded2abb7817b5`，其祖先保留573bdd6c及此前全部工作。`156`从此准确干净提交构建 ordinary无标签／transportv2runtime验收两种profile，各四个Windows目标 asd／asd-launch／asd-fixture／asd-pet；八份build-info均核对完整revision及`vcs.modified=false`。只交叉构建，未执行Windows程序。
+
+`157`用最终恢复测试树重新交叉编译完整Windows Rust测试目标通过，仍未运行；与`127`的较早测试树分开。生产PE未改变，新增connection-loop test只在cfg(test)树，不能据此重新声明runtime身份或执行证据。
+
+`159`在`build/transport-v2-control-1e617d2e-20261207`保留两种程序、三文件candidate runtime和精确源ZIP，245个源成员逐个核对manifest。ordinary程序与candidate runtime材料分别存放：前者仍要求旧runtime合同，不能把二者装配为已验收普通包。没有native update-contract，没有正式portable包，不绕过Check/Stage/Apply/Rollback门禁。八份程序及材料摘要见证据索引。
+
+`158`只读核对本轮23个去重精确映像路径，0匹配；没有读取进程参数或环境，不称完整OS子树或Windows清理证明。用户安装与日常会话未操作，没有推送／发布。当前剩余本地事项及Windows外部门槛仍以上节为准，目标没有被标成完成。
