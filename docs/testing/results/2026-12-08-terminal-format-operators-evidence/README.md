@@ -25,6 +25,8 @@
 | 27–29 | 全部编译／功能检查结束后的同条件20资源子场景及原RSS门槛检查 |
 | 30 | 显式profile candidate／OpenTerminal各三轮实际Unix PTY，非ordinary默认或Windows |
 | 31／32 | 逐成员摘要／实际执行计数及8个精确自有映像只读匹配；0匹配不等于完整子树或Windows清理证明 |
+| 33／34 | 干净5a7bd5b3代码的八程序Windows交叉构建及14项本地材料摘要；非发布包或原生执行 |
+| 35 | 实际两个regex crate各自VCS及接口源码哈希，不更换依赖 |
 
 中间准备目录和test binary只保存在私有临时根，不能将04／07 overlay的manifest当最终构建输入。final与final-fixed逐成员manifest另存归档，fixed只改变经过AUTH的端点注册／能力位；没有fault hook／clipboard spy。原始上游恢复／测试适配器保持，不删除或缩小四项超额paste测试。
 
