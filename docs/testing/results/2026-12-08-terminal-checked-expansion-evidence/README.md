@@ -20,6 +20,8 @@
 | 36–38 | 无构建／其他探针并行的同条件20资源场景及摘要，原5轮／窗口／样式／阈值 |
 | 39／40 | 最终基础／候选／测试source manifest与runtime／DLL摘要，严格分角色 |
 | 41／42 | 500行检查及两只精确private image只读PID／comm匹配0；不读参数／环境、不发信号，不作整棵子树／Windows清理证明 |
+| 43／44 | 干净代码提交fe9cf0a5的8个Windows Go程序，vcs.modified=false；14文件配对材料、283源成员逐字节校验及摘要。不是Windows执行或已接受portable发布 |
+| 45 | 新验收profile对旧runtime目录的预期hash拒绝，负例exit1，防止把换Go exe等同于升级runtime |
 
 固定输入沿前轮：source ZIP SHA256 `536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767`；上游`20aa1d7254ee93f64dafa059ef89341d9767470a` test tar SHA256 `1eec5930cf878ee543488400c4038becded815cee3f7c63b47528b34b9805844`。Go1.27.4、Rust1.95.0、Python3.9及既有离线依赖；本轮没有版本／checksum／lock变化。只适配test_set_option_control.rs内部请求及Ok包装，原断言保持；适配摘要见39-tests manifest。
 

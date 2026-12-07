@@ -2,6 +2,8 @@
 
 从本地`776cc571`接续ADR-0097 §6.13。上一轮的真实CONTROL格式作业是实际进展；本轮接通此前遗漏的配置／条件展开，保留updater、删除会话、键盘、流、resize／capture与有界作业成果。**仍未完成普通默认v2目标**，没有推送、发布、连接Windows或修改用户安装／会话。
 
+代码、ADR及第一批证据已提交本地 `fe9cf0a5fe3eb6b9ce0f68a5f2d4bf5378c07320`。随后在该干净提交交叉构建普通／验收两个profile的asd、asd-launch、asd-fixture、asd-pet共8程序，逐个核对同revision和vcs.modified=false。配对材料保存在本地 `build/transport-v2-checked-fe9cf0a5-20261208`：8程序、新psmux／原ConPTY／OpenConsole、283成员逐字节验证的确定性source ZIP、source manifest与MIT许可证，共14文件。43／44保存全部大小和SHA256。它是本地审查材料，不是已通过Windows原生升级／回退或可发布的完整便携包。
+
 [证据及复跑](2026-12-08-terminal-checked-expansion-evidence/README.md)区分中间／最终源、纯合同、原生Unix PTY、历史client与Windows交叉构建；不是Windows实体反馈结论。
 
 ## 根因与实际入口
@@ -56,7 +58,7 @@ CONTROL-owned checked展开沿上一轮的原连接／命令generation、Session
 
 32实际新／Alpha5 runtime及历史／当前Go client各3轮通过：新runtime协商16383，v2连接保持时依次与当前v1／历史client共存；Alpha5正确不报v2，两个client按原协议回退，原pane／shell保留。不是同时三client或Windows整包执行。
 
-33先证明旧pin拒绝新Windows exe；随后只更新`transportv2runtime`验收profile，34核对新exe与原ConPTY／OpenConsole全三文件摘要，通过。普通profile的accepted runtime和v2=false不变，用户安装未替换；旧profile材料也不会被冒充包含本次修复。新runtime整包材料、干净提交交叉构建及源成员摘要将在本地代码提交后另记，不等同于原生安装／更新验收。
+33先证明旧pin拒绝新Windows exe；随后只更新`transportv2runtime`验收profile，34核对新exe与原ConPTY／OpenConsole全三文件摘要，通过。45反向用旧runtime目录确认新profile拒绝错配，是预期负例而非通过的安装执行。普通profile的accepted runtime和v2=false不变，用户安装未替换；旧profile材料也不会被冒充包含本次修复。
 
 ## 仍需完成
 
