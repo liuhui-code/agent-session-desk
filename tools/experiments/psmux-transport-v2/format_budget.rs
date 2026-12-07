@@ -27,7 +27,22 @@ pub fn busy() {
         }
     });
 }
+pub fn fail(error: Error) {
+    ACTIVE.with(|slot| {
+        if let Some(state) = slot.borrow_mut().as_mut() { state.failure.get_or_insert(error); }
+    });
+}
 impl Scope {
+    // Internal observation replies keep their original job's prepaid 256KiB
+    // scratch owner. They are not public CONTROL results (which stay <=8KiB).
+    pub fn finish_value(self, value: String) -> Result<String, Error> {
+        let error = ACTIVE.with(|slot| slot.borrow().as_ref().and_then(|s| s.failure.clone()));
+        if let Some(error) = error { drop(value); return Err(error); }
+        if value.len() > STRING || value.capacity() > STRING {
+            drop(value); return Err(bad("resource-limit"));
+        }
+        Ok(value)
+    }
     pub fn enter() -> Result<Self, Error> {
         ACTIVE.with(|slot| {
             let mut slot = slot.borrow_mut();

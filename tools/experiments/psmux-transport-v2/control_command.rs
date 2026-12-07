@@ -137,9 +137,9 @@ fn unpack_at(request: CtrlReq, now: Instant) -> Option<(CtrlReq, Option<Guard>)>
                 request,
                 Some(Guard {
                     previous,
-                    _owner: owner,
-                    _permit,
-                    _memory,
+                    data: Some(Detached {
+                        origin: Origin { owner, generation }, _permit, _memory,
+                    }),
                 }),
             ))
         }
@@ -148,9 +148,40 @@ fn unpack_at(request: CtrlReq, now: Instant) -> Option<(CtrlReq, Option<Guard>)>
 }
 pub struct Guard {
     previous: Option<Origin>,
-    _owner: Arc<Owner>,
+    data: Option<Detached>,
+}
+// Move the original permit/lease, rather than creating a second Main owner.
+pub struct Detached {
+    origin: Origin,
     _permit: Permit,
     _memory: Lease,
+}
+#[derive(Clone)]
+pub struct Witness(Origin);
+pub struct Observation { previous: Option<Origin> }
+impl Witness {
+    pub fn format_failed(&self) {
+        self.0.owner.format_failed.fetch_max(self.0.generation, Ordering::AcqRel);
+    }
+    pub fn valid(&self) -> bool {
+        !self.0.owner.client.failed() && Instant::now() < self.0.owner.expires
+    }
+    pub fn observe(&self) -> Observation {
+        Observation { previous: MAIN.with(|slot| slot.replace(Some(self.0.clone()))) }
+    }
+}
+impl Drop for Observation {
+    fn drop(&mut self) { MAIN.with(|slot| { slot.replace(self.previous.take()); }); }
+}
+impl Detached {
+    pub fn witness(&self) -> Witness { Witness(self.origin.clone()) }
+    pub fn enter(self) -> Guard {
+        let previous = MAIN.with(|slot| slot.replace(Some(self.origin.clone())));
+        Guard { previous, data: Some(self) }
+    }
+}
+impl Guard {
+    pub fn detach(mut self) -> Detached { self.data.take().expect("original CONTROL owner") }
 }
 impl Drop for Guard {
     fn drop(&mut self) { MAIN.with(|slot| { slot.replace(self.previous.take()); }); }

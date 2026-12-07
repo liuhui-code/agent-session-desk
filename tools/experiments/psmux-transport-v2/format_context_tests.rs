@@ -25,7 +25,7 @@ impl Context for Probe {
     fn shorthand(&self, code: u8, window: usize) -> String {
         match code { b'I' => window.to_string(), b'W' => format!("window{}", window), _ => "public".into() }
     }
-    fn shell(&self, command: &str) -> String {
+    fn shell(&self, command: &str, _window: usize) -> String {
         self.events.borrow_mut().push(command.into());
         if command == "literal" { return "#{name}|#(must-not-run)".into(); }
         format!("result:{}", command)

@@ -905,3 +905,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-08 ADR-0097 §6.10（FL-007／FL-015／FL-018）：候选格式捕获替换先算完整大小再生产，极值／Unicode裁剪去掉未计费rune数组，16处scoped parser读取不再等待繁忙pane。动态订阅保留旧值及原节奏，一次性busy只返回原命令的一个错误，不重放／关闭原连接。RED／GREEN、固定源、原始Rust对照及actual CONTROL证据见[记录](testing/results/2026-12-08-terminal-format-operators.md)。同步`#()`、完整格式／native资源公平性和Windows门槛未完成，普通默认不提升，没有推送发布。
 
 2026-12-08 ADR-0097 §6.11（FL-007／FL-015／FL-018辅助收尾）：原格式解释器接只读Context，AppState adapter保持旧语义；求值Frame与无原生状态provider合同验证懒分支／每occurrence顺序、旧借用调用和标志恢复。见[记录](testing/results/2026-12-08-terminal-format-context.md)。这是worker前的源码边界重构；Main RPC／实际有界脚本作业未接通，同步`#()`仍阻塞Main。未改runtime pin／普通默认，未提升Windows或catalog执行状态，没有推送发布。
+
+2026-12-08 ADR-0097 §6.12：FL-018／终端v2候选接通CONTROL-owned只读格式的4项固定作业与同Main FIFO观察，真实慢`#()`不再阻塞兄弟pane；原输入／控制回归、完整Rust差异、资源及Windows交叉构建见[实际记录](testing/results/2026-12-08-terminal-format-jobs.md)。这不是全部CONTROL／动态格式计费完成，也未启用普通默认或完成Windows实机门禁；没有推送／发布。

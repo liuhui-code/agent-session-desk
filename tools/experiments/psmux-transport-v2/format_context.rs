@@ -13,7 +13,7 @@ pub trait Context {
     fn variable(&self, name: &str, window: usize, client: bool) -> Option<String>;
     fn option(&self, name: &str) -> Option<String>;
     fn shorthand(&self, code: u8, window: usize) -> String;
-    fn shell(&self, command: &str) -> String;
+    fn shell(&self, command: &str, window: usize) -> String;
     fn search(&self, pattern: &str, regex: bool, insensitive: bool, window: usize) -> String;
 }
 
@@ -33,7 +33,7 @@ macro_rules! borrowed {
             }
             fn option(&self, name: &str) -> Option<String> { T::option(&**self, name) }
             fn shorthand(&self, code: u8, window: usize) -> String { T::shorthand(&**self, code, window) }
-            fn shell(&self, command: &str) -> String { T::shell(&**self, command) }
+            fn shell(&self, command: &str, window: usize) -> String { T::shell(&**self, command, window) }
             fn search(&self, pattern: &str, regex: bool, insensitive: bool, window: usize) -> String {
                 T::search(&**self, pattern, regex, insensitive, window)
             }

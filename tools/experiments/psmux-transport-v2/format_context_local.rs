@@ -32,7 +32,7 @@ impl Context for AppState {
         if value == super::UNKNOWN_VAR { None } else { Some(value) }
     }
     fn option(&self, name: &str) -> Option<String> { super::lookup_option(name, self) }
-    fn shell(&self, command: &str) -> String { super::run_shell_command(command, self) }
+    fn shell(&self, command: &str, _window: usize) -> String { super::run_shell_command(command, self) }
     fn shorthand(&self, code: u8, index: usize) -> String {
         let window = self.windows.get(index);
         match code {

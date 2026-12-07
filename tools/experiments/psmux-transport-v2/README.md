@@ -1,5 +1,7 @@
 # ADR-0097 隔离传输候选
 
+2026-12-08 最新切片：[CONTROL格式作业及原生慢脚本回归](../../../docs/testing/results/2026-12-08-terminal-format-jobs.md)。`format-tasks.patch`在原解释器接4项有界作业／Main观察，不重放`#()`；真实双pane probe验证慢脚本期间其他pane继续capture／input／control。legacy无owner／ExpandFormat／动态格式／若干producer与Windows仍待闭合，普通默认和验收runtime pin没有切换。
+
 2026-12-07 最新切片：[Main capture／native resize记录](../../../docs/testing/results/2026-12-07-terminal-main-operations.md)。`prepare.py`包含固定补丁及新增短模块；候选首帧／viewport／关闭政策使用原pane writer异步resize，捕获忙时延后同一原owner。正常无标签默认仍关闭。`prepare_resize_fault.py`只生成独立测试源，原native调用前延迟900ms；同Session实际发现的后台pane由私有arm文件指定。用该产物设置`ASD_V2_RESIZE_FAIR_BACKEND`，运行`TestV2SlowBackgroundResizeKeepsSiblingCaptureAndInputResponsive`；不用它作为runtime或资源RSS基线。原生copy键／复杂格式／CONTROL完整producer计费与Windows仍有明确门槛。
 
 2026-12-05后续：[自动checkpoint／接管ACK合同](../../../docs/TERMINAL_TRANSPORT_SYNC.md)及[实际记录](../../../docs/testing/results/2026-12-05-terminal-automatic-checkpoints.md)接通可选4096 `view-notify-v1`、metadata到期与无回显输入的取屏边界。正常入口仍不注册；下文历史切片的“当时未接通”保留，不把本轮当完整base／行delta／Windows验收。

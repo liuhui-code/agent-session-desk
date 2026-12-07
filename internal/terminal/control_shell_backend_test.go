@@ -77,6 +77,21 @@ func TestControlShellFormatDoesNotBlockSiblingPaneAndExecutesOnce(t *testing.T) 
 	}
 	ackInputClient(t, peer, next)
 	next.Release()
+	started = time.Now()
+	ctx, cancel = context.WithTimeout(context.Background(), 250*time.Millisecond)
+	_, err = peer.SubmitText(ctx, "printf '\\033[HFORMAT_WHILE_%s\\n' WAITING\r")
+	cancel()
+	inputElapsed := time.Since(started)
+	if err != nil {
+		t.Fatal("sibling input blocked behind format helper", err)
+	}
+	waitPublicMarker(t, f, "FORMAT_WHILE_WAITING")
+	started = time.Now()
+	ordinary := string(f.command("display-message", "-p", "-t", f.options.Session, "PUBLIC_SIBLING_CONTROL"))
+	controlElapsed := time.Since(started)
+	if !strings.Contains(ordinary, "PUBLIC_SIBLING_CONTROL") || controlElapsed > 250*time.Millisecond {
+		t.Fatalf("independent CONTROL blocked behind format helper: elapsed=%s", controlElapsed)
+	}
 	failed, body, err := formatControlReply(reader)
 	if err != nil || failed || strings.Count(body, "\nPUBLIC_SHELL_RESULT\n") != 1 {
 		t.Fatalf("one-shot format lost its actual result: error=%v failed=%t bytes=%d begin=%d end=%d capture_us=%d", err, failed, len(body), strings.Count(body, "%begin "), strings.Count(body, "%end "), elapsed.Microseconds())
@@ -91,7 +106,7 @@ func TestControlShellFormatDoesNotBlockSiblingPaneAndExecutesOnce(t *testing.T) 
 		t.Fatal("foreground native input failed", err)
 	}
 	waitPublicMarker(t, f, "FORMAT_SHELL_ORIGINAL_PID")
-	t.Logf("panes=2 finite_shell_wait_ms=700 sibling_main_capture_us=%d actual_shell_executions=1 original_scope=true", elapsed.Microseconds())
+	t.Logf("panes=2 finite_shell_wait_ms=700 sibling_main_capture_us=%d sibling_input_us=%d independent_control_us=%d actual_shell_executions=1 original_scope=true", elapsed.Microseconds(), inputElapsed.Microseconds(), controlElapsed.Microseconds())
 	if elapsed > 250*time.Millisecond {
 		t.Fatalf("synchronous background format blocked sibling Main for %s", elapsed)
 	}

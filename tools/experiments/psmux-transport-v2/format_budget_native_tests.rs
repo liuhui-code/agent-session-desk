@@ -1,5 +1,6 @@
 // ASD original MIT. Observe actual Main CONTROL evaluation, not its final size.
 include!("format_operator_native_tests.rs");
+include!("format_task_native_tests.rs");
 fn asd_control_format_refuses_unpaid_intermediate(format: &str) {
     let mut f = AsdEncodingFixture::new();
     let (tx, rx) = crate::control_queue::channel(None).unwrap();

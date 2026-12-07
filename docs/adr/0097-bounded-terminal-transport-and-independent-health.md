@@ -885,6 +885,19 @@ scoped CONTROL格式的最终8KiB限额不替代中间值准入。捕获组替�
 
 [本轮记录](../testing/results/2026-12-08-terminal-format-context.md)区分source adapter已接入、无原生状态provider测试、Windows cross-build及尚未接入的worker／Main RPC。准备manifest明确`local-only`。普通默认、验收profile runtime pin与既有部署均保持；同步`#()`仍未修复，§6.10／§6.9及A/B/C/D剩余项不因结构重构消失。
 
+
+### 6.12 CONTROL 格式作业离开 Main（有限入口已接通）
+
+从`e7aff20c`接续，保持§6.11同一解释器，不预扫描／预执行`#()`，不重放表达式。CONTROL-owned 的display／list只读格式请求转入4个固定worker、全局4项准入；原请求guard移交原permit、memory、连接及命令代次，不创建第二份执行权限。每worker最多一个观察请求，经原Main FIFO取得按原pane身份重映射的变量／选项／parser引用，Main不等待作业；完成时再次核对原session、native pane incarnation／epoch与死亡转换。窗口改名／重排和冻结copy parser不是新Run；pane删除、替换或死亡撤销旧结果。保守地撤销包含已消失成员的旧拓扑，不把新pane或当前焦点当替身。
+
+原生命令与C搜索只在实际求值到该分支时获取同pane辅助调用slot；同pane并发辅助调用返回busy，普通输入／查询和其他pane继续使用Main。作业自准入起绝对3s，输出64KiB、公开CONTROL结果8KiB；超额拒绝整个结果，不截断或返回部分成功。每作业预留拓扑256KiB、一次观察scratch256KiB及描述符8192B；解释器原2MiB／深度／步数预算另外计费。4个512KiB线程栈、缓存512KiB和调度描述符16KiB以进程生命周期lease持有；晚到查询仍持State，不能提前退款。不是整个后端所有旧字段已收费的声明。
+
+辅助shell仅处理受控格式子任务，stdin／stderr关闭，stdout有界非阻塞读。Unix以未reap的自有child作为PGID锚，先终止自有组再wait，ECHILD撤销PID信号权限；不承诺回收主动逃离组的后代或主进程异常退出后所有子树。Windows创建暂停child，先加入KILL_ON_JOB_CLOSE Job再恢复原线程，Job仅拥有本辅助任务；失败关闭自有Job／handle，绝不广播控制事件或向原shell／其他pane发终止信号。Windows部分目前仅完整交叉构建，未实际执行。输出与OS错误均不进入结构诊断。
+
+成功结果只发送一次，按原CONTROL代次记录失败；脚本非零退出沿原空结果语义，失败连接可继续处理下一命令。共享cache只做有界、best-effort的新条目更新；既有status／动态订阅cache和旧调用的完整计费尚未闭合。原有客户端命令／输入FIFO不改，作业通过同一Main队列观察，不建立无界代理队列。
+
+实际双pane原生探针已从700ms同步阻塞变为约2ms前台capture，并覆盖等待期间输入／独立控制、懒求值、同脚本两occurrence各一次、输出字面性、整结果拒绝／超时后原shell与连接、同panebusy、删除撤权。完整Rust失败集合仍与前轮相同；见[实际报告及复跑证据](../testing/results/2026-12-08-terminal-format-jobs.md)。这只关闭CONTROL-owned只读格式中的已证实`Command::output`阻塞，**legacy无owner格式、ExpandFormat、动态订阅／status、getter内原生调用和其余producer预算仍开放**。验收runtime pin及普通构建默认不随局部结果切换；Windows整包升级／回退、真实交互与8小时闲置仍独立待验。
+
 ## 7. 期限、健康和FREE／LINK分层
 
 ### 7.1 时钟与超时分类

@@ -132,3 +132,31 @@ fn missing_main_refuses_the_owner_without_a_successful_handoff() {
     assert!(client.closed());
     assert!(client.failed());
 }
+
+#[test]
+fn detached_owner_moves_to_worker_without_refund_or_losing_generation() {
+    let (client, _receiver) = crate::control_queue::channel(None).unwrap();
+    let scope = Scope::enter(&client, 32).unwrap();
+    let (tx, rx) = mpsc::channel();
+    send(&tx, CtrlReq::FocusPane(1)).unwrap();
+    let (_, guard) = unpack(rx.recv().unwrap()).unwrap();
+    let held = global().used.load(Ordering::Acquire);
+    let detached = guard.unwrap().detach();
+    assert!(!main_owned());
+    assert_eq!(global().used.load(Ordering::Acquire), held);
+    let witness = detached.witness();
+    std::thread::spawn(move || {
+        assert!(!main_owned());
+        let guard = detached.enter();
+        assert!(main_owned());
+        format_failed();
+        drop(guard);
+        assert!(!main_owned());
+    }).join().unwrap();
+    assert!(current_format_failed());
+    assert!(witness.valid());
+    assert!(scope.next_command());
+    assert!(!current_format_failed());
+    client.close();
+    assert!(!witness.valid());
+}
