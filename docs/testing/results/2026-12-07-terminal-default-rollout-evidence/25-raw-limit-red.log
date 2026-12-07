@@ -1,0 +1,6 @@
+=== RUN   TestWorkspaceRawLimitKeepsOriginalWriteAndRejectsUnsentBytes
+    transport_host_fairness_test.go:178: oversized queued Raw was neither refused nor bounded
+--- FAIL: TestWorkspaceRawLimitKeepsOriginalWriteAndRejectsUnsentBytes (1.09s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	2.231s
+FAIL

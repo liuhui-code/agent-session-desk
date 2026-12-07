@@ -1,0 +1,5 @@
+=== RUN   TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops
+    v2_control_queue_backend_test.go:118: 100 same-pane v2 probes while legacy output congested: us={P50:151 P95:223 P99:342 Max:342} control_bytes_before_close=656251
+--- PASS: TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops (2.57s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	3.556s

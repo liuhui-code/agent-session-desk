@@ -1,0 +1,6 @@
+=== RUN   TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops
+    writer_backend_test.go:71: owned fixture command failed: exit status 1 (64 diagnostic bytes omitted)
+--- FAIL: TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops (1.30s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	2.000s
+FAIL

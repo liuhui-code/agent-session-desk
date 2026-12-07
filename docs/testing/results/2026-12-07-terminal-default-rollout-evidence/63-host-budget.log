@@ -1,0 +1,34 @@
+=== RUN   TestTransportHostBudgetProbe
+=== RUN   TestTransportHostBudgetProbe/0s/0
+    transport_host_budget_test.go:109: {"bytes":5297,"cols":191,"inputs":1000,"max_us":19591,"p50_us":3937,"p95_us":4367,"p99_us":4604,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":0,"writes":19}
+=== RUN   TestTransportHostBudgetProbe/0s/1
+    transport_host_budget_test.go:109: {"bytes":2892,"cols":191,"inputs":1000,"max_us":16788,"p50_us":3940,"p95_us":4356,"p99_us":4486,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":0,"writes":19}
+=== RUN   TestTransportHostBudgetProbe/0s/2
+    transport_host_budget_test.go:109: {"bytes":2882,"cols":191,"inputs":1000,"max_us":16598,"p50_us":3935,"p95_us":4371,"p99_us":4490,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":0,"writes":19}
+=== RUN   TestTransportHostBudgetProbe/0s/3
+    transport_host_budget_test.go:109: {"bytes":2883,"cols":191,"inputs":1000,"max_us":16622,"p50_us":3938,"p95_us":4386,"p99_us":4546,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":0,"writes":19}
+=== RUN   TestTransportHostBudgetProbe/0s/4
+    transport_host_budget_test.go:109: {"bytes":2892,"cols":191,"inputs":1000,"max_us":16787,"p50_us":3937,"p95_us":4368,"p99_us":4554,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":0,"writes":19}
+=== RUN   TestTransportHostBudgetProbe/100ms/0
+    transport_host_budget_test.go:109: {"bytes":2550,"cols":191,"inputs":1000,"max_us":16379,"p50_us":3949,"p95_us":4430,"p99_us":4823,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":100,"writes":4}
+=== RUN   TestTransportHostBudgetProbe/100ms/1
+    transport_host_budget_test.go:109: {"bytes":2550,"cols":191,"inputs":1000,"max_us":16305,"p50_us":3943,"p95_us":4369,"p99_us":4507,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":100,"writes":4}
+=== RUN   TestTransportHostBudgetProbe/100ms/2
+    transport_host_budget_test.go:109: {"bytes":2550,"cols":191,"inputs":1000,"max_us":17315,"p50_us":3934,"p95_us":4374,"p99_us":4482,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":100,"writes":4}
+=== RUN   TestTransportHostBudgetProbe/100ms/3
+    transport_host_budget_test.go:109: {"bytes":2550,"cols":191,"inputs":1000,"max_us":16780,"p50_us":3913,"p95_us":4449,"p99_us":4654,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":100,"writes":4}
+=== RUN   TestTransportHostBudgetProbe/100ms/4
+    transport_host_budget_test.go:109: {"bytes":2550,"cols":191,"inputs":1000,"max_us":21105,"p50_us":3866,"p95_us":4397,"p99_us":4654,"rows":69,"scope":"actual ASD form/Tea output; not physical host display","sink_delay_ms":100,"writes":4}
+--- PASS: TestTransportHostBudgetProbe (40.88s)
+    --- PASS: TestTransportHostBudgetProbe/0s/0 (4.05s)
+    --- PASS: TestTransportHostBudgetProbe/0s/1 (4.04s)
+    --- PASS: TestTransportHostBudgetProbe/0s/2 (4.04s)
+    --- PASS: TestTransportHostBudgetProbe/0s/3 (4.04s)
+    --- PASS: TestTransportHostBudgetProbe/0s/4 (4.04s)
+    --- PASS: TestTransportHostBudgetProbe/100ms/0 (4.16s)
+    --- PASS: TestTransportHostBudgetProbe/100ms/1 (4.14s)
+    --- PASS: TestTransportHostBudgetProbe/100ms/2 (4.14s)
+    --- PASS: TestTransportHostBudgetProbe/100ms/3 (4.13s)
+    --- PASS: TestTransportHostBudgetProbe/100ms/4 (4.10s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/ui	41.688s

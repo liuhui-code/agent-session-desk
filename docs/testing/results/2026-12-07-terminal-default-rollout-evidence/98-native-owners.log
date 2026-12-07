@@ -1,0 +1,11 @@
+=== RUN   TestV2AndControlCloseReturnOriginalTransportPool
+    v2_control_queue_backend_test.go:194: two v2 / CONTROL open-close cycles returned to original query baseline=129 bytes
+--- PASS: TestV2AndControlCloseReturnOriginalTransportPool (0.49s)
+=== RUN   TestV2AndControlCloseReturnOriginalTransportPool
+    v2_control_queue_backend_test.go:194: two v2 / CONTROL open-close cycles returned to original query baseline=129 bytes
+--- PASS: TestV2AndControlCloseReturnOriginalTransportPool (0.58s)
+=== RUN   TestV2AndControlCloseReturnOriginalTransportPool
+    v2_control_queue_backend_test.go:194: two v2 / CONTROL open-close cycles returned to original query baseline=129 bytes
+--- PASS: TestV2AndControlCloseReturnOriginalTransportPool (0.58s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	3.715s

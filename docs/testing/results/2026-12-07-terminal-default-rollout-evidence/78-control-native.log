@@ -1,0 +1,6 @@
+=== RUN   TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops
+    v2_control_queue_backend_test.go:64: owned fixture command "send-keys" failed: exit status 1 (64 diagnostic bytes omitted)
+--- FAIL: TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops (0.40s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	1.159s
+FAIL

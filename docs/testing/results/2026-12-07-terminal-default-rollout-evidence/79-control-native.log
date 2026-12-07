@@ -1,0 +1,6 @@
+=== RUN   TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops
+    v2_control_queue_backend_test.go:82: slow CONTROL did not terminate after its bounded queue filled 98656 read tcp 127.0.0.1:<owned-port>->127.0.0.1:<owned-port>: i/o timeout
+--- FAIL: TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops (2.45s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal	3.153s
+FAIL

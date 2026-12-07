@@ -86,3 +86,12 @@ psmux发布ZIP仍 `536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588
 
 
 暂存检查`106`发现固定上游的三份issue/workflow模板原有空白及unified patch上下文被当作Go缩进，未改写校验源。只对三份原样非产品模板保留字节空白，对patch容器的上下文关闭对应误判；准备器另严格拒绝真正新增Go行的尾空白／space-before-tab，正反输入保护和17项CI工具测试在`107`通过。生成Go仍接受普通源码空白与500行检查，未放宽产品门槛。
+
+
+## 本地代码提交与干净构建
+
+代码与首批证据提交为`e73a6cb939a9e6468dcdc7fa095b3c782794fa3a`，保留40757e65及其全部祖先。`109`从该准确干净提交构建四个Windows Go目标，逐个确认完整revision、`vcs.modified=false`、Windows/amd64；仅交叉构建，未执行。build-info／大小／摘要见证据索引。
+
+`111`在`build/transport-v2-default-e73-20261207`保留独立三文件runtime、固定源ZIP／manifest和干净Go程序；236份源成员逐个按原manifest复核，不复用历史native contract。没有新update-contract或正式便携包，没有绕过原packager原生Check／Stage／Apply／Rollback条件。`110`只读核对28个去重后的精确登记临时映像，0匹配；不读取进程参数／环境，不称完整OS子树或Windows清理证明。
+
+最后补存被全局log忽略规则隐藏的本目录已脱敏结构日志；不修改生产源，不覆盖代码提交。未推送／发布，未改变用户安装。

@@ -1,0 +1,500 @@
+--- FAIL: TestViewModel (0.00s)
+    --- FAIL: TestViewModel/kitty_stop_startreleases (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>3u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>3u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>3u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>3u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            \ No newline at end of file
+    --- FAIL: TestViewModel/altscreen (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            \ No newline at end of file
+    --- FAIL: TestViewModel/cursor_hideshow (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[1 q\r\x1b[Jsuccess\r\x1b[?25h\x1b[>4m\x1b[<1u\x1b[J\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[1 q\r\x1b[Jsuccess\r\x1b[?25h\x1b[>4m\x1b[<1u\x1b[J\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[1 q\r\x1b[Jsuccess\r\x1b[?25h\x1b[>4m\x1b[<1u\x1b[J\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[1 q\r\x1b[Jsuccess\r\x1b[?25h\x1b[>4m\x1b[<1u\x1b[J\x1b[?2004l
+            \ No newline at end of file
+    --- FAIL: TestViewModel/bp_stop_start (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            \ No newline at end of file
+    --- FAIL: TestViewModel/mouse_cellmotion (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[?1002h\x1b[?1006h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[?1002h\x1b[?1006h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?1002l\x1b[?1003l\x1b[?1006l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[?1002h\x1b[?1006h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[?1002h\x1b[?1006h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?1002l\x1b[?1003l\x1b[?1006l
+            \ No newline at end of file
+    --- FAIL: TestViewModel/mouse_allmotion (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[?1003h\x1b[?1006h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[?1003h\x1b[?1006h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?1002l\x1b[?1003l\x1b[?1006l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[?1003h\x1b[?1006h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[?1003h\x1b[?1006h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?1002l\x1b[?1003l\x1b[?1006l
+            \ No newline at end of file
+    --- FAIL: TestViewModel/bg_set_color (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b]11;#ffffff\a\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b]111\a\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b]11;#ffffff\a\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b]111\a
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b]11;#ffffff\a\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b]111\a\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b]11;#ffffff\a\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b]111\a
+            \ No newline at end of file
+    --- FAIL: TestViewModel/cursor_hide (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            \ No newline at end of file
+    --- FAIL: TestViewModel/mouse_disable (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            \ No newline at end of file
+    --- FAIL: TestViewModel/altscreen_autoexit (0.01s)
+        screen_test.go:159: output does not match, expected:
+            
+            \x1b[>4m\x1b[?1049h\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[H\x1b[2Jsuccess\x1b[>4m\x1b[<1u\x1b[24;1H\x1b[?1049l\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[>4m\x1b[?1049h\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[H\x1b[2Jsuccess\x1b[>4m\x1b[<1u\x1b[24;1H\x1b[?1049l\x1b[?25h\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[>4m\x1b[?1049h\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[H\x1b[2Jsuccess\x1b[>4m\x1b[<1u\x1b[24;1H\x1b[?1049l\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[>4m\x1b[?1049h\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[H\x1b[2Jsuccess\x1b[>4m\x1b[<1u\x1b[24;1H\x1b[?1049l\x1b[?25h\x1b[?2004l
+            \ No newline at end of file
+--- FAIL: TestClearMsg (0.00s)
+    --- FAIL: TestClearMsg/read_set_clipboard (0.00s)
+        screen_test.go:207: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p\x1b]52;c;?\a\x1b]52;c;c3VjY2Vzcw==\a
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p\x1b]52;c;?\a\x1b]52;c;c3VjY2Vzcw==\a
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            \ No newline at end of file
+    --- FAIL: TestClearMsg/bg_fg_cur_color (0.00s)
+        screen_test.go:207: output does not match, expected:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p\x1b]10;?\a\x1b]11;?\a\x1b]12;?\a
+            
+            got:
+            
+            \x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p\x1b]10;?\a\x1b]11;?\a\x1b]12;?\a
+            \ No newline at end of file
+            +\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            \ No newline at end of file
+    --- FAIL: TestClearMsg/clear_screen (0.00s)
+        screen_test.go:207: output does not match, expected:
+            
+            \x1b[?25l\r\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            
+            got:
+            
+            \x1b[?25l\r\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            
+            diff:
+            
+            --- golden
+            +++ run
+            @@ -1 +1 @@
+            -\x1b[?25l\r\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l\x1b[?2026$p\x1b[?2027$p
+            \ No newline at end of file
+            +\x1b[?25l\r\x1b[?2004h\x1b[>4;2m\x1b[>1u\x1b[Jsuccess\x1b[>4m\x1b[<1u\r\x1b[J\x1b[?25h\x1b[?2004l
+            \ No newline at end of file
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+goroutine 303 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+goroutine 662 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+goroutine 302 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+goroutine 301 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+goroutine 659 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+goroutine 660 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+goroutine 658 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+goroutine 657 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+Caught panic:
+
+testing goroutine panic behavior
+
+Restoring terminal...
+
+goroutine 661 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+goroutine 304 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromGoPanic(0xc000270008, {0x6c8fbd8, 0x6c47870})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:60 +0x25a
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2.1()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:237 +0x3f
+panic({0x6c8fbd8?, 0x6c47870?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.panicCmd()
+	$EVIDENCE/tea-patched4/tea_test.go:30 +0x2b
+charm.land/bubbletea/v2.(*Program).execBatchMsg.func2()
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:242 +0x139
+created by charm.land/bubbletea/v2.(*Program).execBatchMsg in goroutine 300
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:231 +0x21f
+
+Caught panic:
+
+testing panic behavior
+
+Restoring terminal...
+
+goroutine 454 [running]:
+runtime/debug.Stack()
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/debug/stack.go:26 +0x67
+charm.land/bubbletea/v2.(*Program).recoverFromPanic(0xc0004be008, {0x6c8fbd8, 0x6c47880})
+	$EVIDENCE/tea-patched4/asd_00026_05_tea.go:35 +0x25a
+charm.land/bubbletea/v2.(*Program).Run.func3()
+	$EVIDENCE/tea-patched4/asd_00026_04_tea.go:107 +0x205
+panic({0x6c8fbd8?, 0x6c47880?})
+	$TOOLCHAIN_BASE/toolchain/go/src/runtime/panic.go:859 +0x125
+charm.land/bubbletea/v2.(*testModel).Update(0xc00050f0e0, {0x6c950d0, 0x6d96c00})
+	$EVIDENCE/tea-patched4/tea_test.go:63 +0x28b
+charm.land/bubbletea/v2.(*Program).eventLoop(0xc0004be008, {0x6cc57d8, 0xc00050f0e0}, 0xc0000029a0)
+	$EVIDENCE/tea-patched4/asd_00026_03_tea.go:159 +0x151c
+charm.land/bubbletea/v2.(*Program).Run(0xc0004be008)
+	$EVIDENCE/tea-patched4/asd_00026_04_tea.go:253 +0x1c47
+charm.land/bubbletea/v2.TestTeaPanic(0xc000262d88)
+	$EVIDENCE/tea-patched4/tea_test.go:731 +0x307
+testing.tRunner(0xc000262d88, 0x6cc6a48)
+	$TOOLCHAIN_BASE/toolchain/go/src/testing/testing.go:2195 +0x21d
+created by testing.(*T).Run in goroutine 1
+	$TOOLCHAIN_BASE/toolchain/go/src/testing/testing.go:2260 +0xb13
+
+--- FAIL: TestTeaNoCapabilityQueryWithoutInput (0.00s)
+    --- FAIL: TestTeaNoCapabilityQueryWithoutInput/input_enabled (0.00s)
+        tea_test.go:883: capability query present = false, want true; output: "\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[J\x1b[>4m\x1b[<1u\x1b[A\x1b[J\x1b[?25h\x1b[?2004l"
+--- FAIL: TestTeaNoTerminalQueriesWithoutInput (0.00s)
+    --- FAIL: TestTeaNoTerminalQueriesWithoutInput/input_enabled (0.00s)
+        tea_test.go:982: query "\x1b]52;c;?\a" present = false, want true; output: "\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[J\x1b[>4m\x1b[<1u\x1b[A\x1b[J\x1b[?25h\x1b[?2004l"
+        tea_test.go:982: query "\x1b]52;p;?\a" present = false, want true; output: "\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[J\x1b[>4m\x1b[<1u\x1b[A\x1b[J\x1b[?25h\x1b[?2004l"
+        tea_test.go:982: query "\x1b]11;?\a" present = false, want true; output: "\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[J\x1b[>4m\x1b[<1u\x1b[A\x1b[J\x1b[?25h\x1b[?2004l"
+        tea_test.go:982: query "\x1b]10;?\a" present = false, want true; output: "\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[J\x1b[>4m\x1b[<1u\x1b[A\x1b[J\x1b[?25h\x1b[?2004l"
+        tea_test.go:982: query "\x1b]12;?\a" present = false, want true; output: "\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[J\x1b[>4m\x1b[<1u\x1b[A\x1b[J\x1b[?25h\x1b[?2004l"
+        tea_test.go:982: query "\x1b[>q" present = false, want true; output: "\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[J\x1b[>4m\x1b[<1u\x1b[A\x1b[J\x1b[?25h\x1b[?2004l"
+        tea_test.go:982: query "\x1bP+q544E\x1b\\" present = false, want true; output: "\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[J\x1b[>4m\x1b[<1u\x1b[A\x1b[J\x1b[?25h\x1b[?2004l"
+        tea_test.go:982: query "\x1b[6n" present = false, want true; output: "\x1b[?25l\x1b[?2004h\x1b[>4;2m\x1b[>1u\r\x1b[J\x1b[>4m\x1b[<1u\x1b[A\x1b[J\x1b[?25h\x1b[?2004l"
+FAIL
+FAIL	charm.land/bubbletea/v2	2.886s
+FAIL

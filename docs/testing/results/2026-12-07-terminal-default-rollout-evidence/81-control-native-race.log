@@ -1,0 +1,17 @@
+=== RUN   TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops
+    v2_control_queue_backend_test.go:131: same-pane v2 probes before refusal=104; 100 more after refusal: us={P50:487 P95:665 P99:815 Max:833} control_bytes_before_close=655639
+--- PASS: TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops (2.10s)
+=== RUN   TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops
+    v2_control_queue_backend_test.go:131: same-pane v2 probes before refusal=103; 100 more after refusal: us={P50:447 P95:649 P99:861 Max:994} control_bytes_before_close=655611
+--- PASS: TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops (2.08s)
+=== RUN   TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops
+    v2_control_queue_backend_test.go:131: same-pane v2 probes before refusal=104; 100 more after refusal: us={P50:466 P95:663 P99:761 Max:853} control_bytes_before_close=655687
+--- PASS: TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops (2.08s)
+=== RUN   TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops
+    v2_control_queue_backend_test.go:131: same-pane v2 probes before refusal=106; 100 more after refusal: us={P50:470 P95:679 P99:834 Max:874} control_bytes_before_close=655651
+--- PASS: TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops (2.12s)
+=== RUN   TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops
+    v2_control_queue_backend_test.go:131: same-pane v2 probes before refusal=103; 100 more after refusal: us={P50:490 P95:682 P99:823 Max:1084} control_bytes_before_close=655686
+--- PASS: TestV2RemainsUsableWhenLegacyControlNotificationConsumerStops (2.11s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	12.539s

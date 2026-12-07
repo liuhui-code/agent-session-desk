@@ -1,0 +1,8 @@
+--- FAIL: TestOrdinaryTerminalSelectionCompatibilityAndHardFailure (0.00s)
+    --- FAIL: TestOrdinaryTerminalSelectionCompatibilityAndHardFailure/accepted-profile-old-legacy (0.00s)
+        terminal_selection_test.go:144: unexpected retry, bind or fallback 4 [ASD-TRANSPORT-CAPABILITIES ; display-message -p ASD-TRANSPORT-UNSUPPORTED ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED PERSISTENT]
+    --- FAIL: TestOrdinaryTerminalSelectionCompatibilityAndHardFailure/accepted-profile-old-compact (0.00s)
+        terminal_selection_test.go:144: unexpected retry, bind or fallback 4 [ASD-TRANSPORT-CAPABILITIES ; display-message -p ASD-TRANSPORT-UNSUPPORTED ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED PERSISTENT ASD-VIEW-1]
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/backend	0.962s
+FAIL

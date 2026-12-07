@@ -1,0 +1,18 @@
+=== RUN   TestFixedRuntimeWithHistoricalAndCurrentGoClients
+=== RUN   TestFixedRuntimeWithHistoricalAndCurrentGoClients/ASD_V2_FIXED_RUNTIME
+    v2_historical_compat_test.go:104: historical Alpha5 and current Go fallback succeeded; original pane retained; native Unix, not Windows package execution
+=== RUN   TestFixedRuntimeWithHistoricalAndCurrentGoClients/ASD_V2_ALPHA5_RUNTIME
+    v2_historical_compat_test.go:104: historical Alpha5 and current Go fallback succeeded; original pane retained; native Unix, not Windows package execution
+--- PASS: TestFixedRuntimeWithHistoricalAndCurrentGoClients (0.92s)
+    --- PASS: TestFixedRuntimeWithHistoricalAndCurrentGoClients/ASD_V2_FIXED_RUNTIME (0.48s)
+    --- PASS: TestFixedRuntimeWithHistoricalAndCurrentGoClients/ASD_V2_ALPHA5_RUNTIME (0.44s)
+=== RUN   TestFixedRuntimeWithHistoricalAndCurrentGoClients
+=== RUN   TestFixedRuntimeWithHistoricalAndCurrentGoClients/ASD_V2_FIXED_RUNTIME
+    v2_historical_compat_test.go:104: historical Alpha5 and current Go fallback succeeded; original pane retained; native Unix, not Windows package execution
+=== RUN   TestFixedRuntimeWithHistoricalAndCurrentGoClients/ASD_V2_ALPHA5_RUNTIME
+    v2_historical_compat_test.go:104: historical Alpha5 and current Go fallback succeeded; original pane retained; native Unix, not Windows package execution
+--- PASS: TestFixedRuntimeWithHistoricalAndCurrentGoClients (0.89s)
+    --- PASS: TestFixedRuntimeWithHistoricalAndCurrentGoClients/ASD_V2_FIXED_RUNTIME (0.46s)
+    --- PASS: TestFixedRuntimeWithHistoricalAndCurrentGoClients/ASD_V2_ALPHA5_RUNTIME (0.43s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/terminal	3.533s

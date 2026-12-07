@@ -1,0 +1,18 @@
+
+running 1 test
+test window_ops::window_ops_tests::asd_control_emit_keeps_its_queued_output_in_the_shared_pool ... FAILED
+
+failures:
+
+---- window_ops::window_ops_tests::asd_control_emit_keeps_its_queued_output_in_the_shared_pool stdout ----
+
+thread 'window_ops::window_ops_tests::asd_control_emit_keeps_its_queued_output_in_the_shared_pool' (73227264) panicked at src/control_queue_native_tests.rs:16:2:
+CONTROL cloned queued bytes without a transport lease
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    window_ops::window_ops_tests::asd_control_emit_keeps_its_queued_output_in_the_shared_pool
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4854 filtered out; finished in 0.00s
+

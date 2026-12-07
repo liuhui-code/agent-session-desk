@@ -1,0 +1,57 @@
+{
+  "source_commit": "e73a6cb939a9e6468dcdc7fa095b3c782794fa3a",
+  "scope": "local acceptance materials only; no native contract/install/release",
+  "windows_executed": false,
+  "production_default_v2": false,
+  "source_members": 236,
+  "files": {
+    "README.md": {
+      "bytes": 472,
+      "sha256": "748c6f151adc8838f1ba7663a3437d67ef6912ab5f7e6cf0be7384d2ca5e09d6"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "bytes": 16944,
+      "sha256": "349f886a14d3cc04ed2ae4afd8c8b1d1b93853da4a47d0dd74e57760583d33b1"
+    },
+    "clean-windows-manifest.json": {
+      "bytes": 1068,
+      "sha256": "aed90738c05220cdff2d4f548ca68aa688ecfda82ac572f86bfcdbe8bf33872e"
+    },
+    "clean-windows-programs/asd-fixture.exe": {
+      "bytes": 5554688,
+      "sha256": "6fd24790370599e2a82529c29c65999148e0e9cefb23cc23e9eea8ba6340093a"
+    },
+    "clean-windows-programs/asd-launch.exe": {
+      "bytes": 7804416,
+      "sha256": "0d90a84d90826774fe19dd0264756f88811c19717becbc3e20e0a9ff665b921c"
+    },
+    "clean-windows-programs/asd-pet.exe": {
+      "bytes": 27901440,
+      "sha256": "27d1312cd63889a73ff23df4ca4ee32afc970e12059a7ce7a542d2240d52cac2"
+    },
+    "clean-windows-programs/asd.exe": {
+      "bytes": 27900416,
+      "sha256": "12f0a29dad955cda473b871484e9efef1ee22e939de46a9a048facc1d6b93367"
+    },
+    "psmux-source-manifest.json": {
+      "bytes": 24501,
+      "sha256": "d2205d9255b7cfb2d0153b96650ad52ee6b85556002658a422d72fefd83e1871"
+    },
+    "psmux-source.zip": {
+      "bytes": 1603939,
+      "sha256": "0d358c874cf13fa848600e854e2b5992d4c92ae7cd5381a2b84c3fc000005bb4"
+    },
+    "terminal-runtime/OpenConsole.exe": {
+      "bytes": 1089336,
+      "sha256": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775"
+    },
+    "terminal-runtime/conpty.dll": {
+      "bytes": 119608,
+      "sha256": "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492"
+    },
+    "terminal-runtime/psmux.exe": {
+      "bytes": 10196992,
+      "sha256": "902631263c3f8cf90eb85880ff4314c6db15a409ab598235c853b77c5357222a"
+    }
+  }
+}
