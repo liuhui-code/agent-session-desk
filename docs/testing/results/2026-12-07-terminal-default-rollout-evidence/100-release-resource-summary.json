@@ -1,0 +1,24 @@
+{
+  "scenarios": 20,
+  "normal_samples": 10000,
+  "slow_samples": 5000,
+  "normal_write_p99_us": [
+    248,
+    327
+  ],
+  "slow_write_p99_us": [
+    280,
+    529
+  ],
+  "slow_write_max_us": 1546,
+  "normal_five_rss_delta": [
+    2977792,
+    3043328
+  ],
+  "dense_rss_delta": [
+    13967360,
+    14172160
+  ],
+  "native_windows": false,
+  "profile": "release; fixed input; source same as Windows candidate"
+}

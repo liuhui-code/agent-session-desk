@@ -17,11 +17,14 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
-// Isolated explicit candidate only. The fixed production bundle selector is
-// deliberately unchanged; this is not Windows Terminal/IME/desktop acceptance.
+// Isolated acceptance profile through ordinary OpenTerminal. Production
+// promotion and Windows Terminal/IME/desktop acceptance remain separate.
 func TestWindowsTransportV2CandidateOrdinaryShellIdleAndOriginalRun(t *testing.T) {
 	if os.Getenv("ASD_V2_WINDOWS_CANDIDATE") != "1" {
 		t.Skip("explicit isolated v2 Windows candidate required")
+	}
+	if !selectedV2Transport {
+		t.Fatal("ordinary v2 acceptance profile required; compile with transportv2runtime")
 	}
 	if len(os.Getenv("ASD_PSMUX_TEST_SHA256")) != 64 {
 		t.Fatal("exact candidate SHA256 required")
@@ -52,7 +55,7 @@ func TestWindowsTransportV2CandidateOrdinaryShellIdleAndOriginalRun(t *testing.T
 		t.Fatal("complete fixed transport candidate capabilities required", offer, e)
 	}
 	t.Logf("fixed offered_features=%d pinned_bundle=%t", offer.Features, h.b.bundle != "")
-	live, e := h.b.OpenTerminalV2Candidate(ctx, s, 191, 69)
+	live, e := h.b.OpenTerminal(ctx, s, 191, 69)
 	if e != nil {
 		t.Fatal(e)
 	}

@@ -1670,7 +1670,7 @@
  /// Apply a named layout to the current window.
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -3,7 +3,81 @@
+@@ -3,7 +3,85 @@
  #![allow(dead_code)]
  
  mod types;
@@ -1713,6 +1713,10 @@
 +mod transport_io_observation;
 +mod transport_worker_memory;
 +mod reply_cell;
++mod transport_overlay_rows;
++mod control_output;
++mod control_collect;
++mod control_queue;
 +mod transport_encode_queue;
 +mod transport_encode_runtime;
 +mod transport_encode_work;
@@ -2856,7 +2860,7 @@
 +
 +if crate::transport_capture_probe::serve(line.trim(), write_stream.socket(), &tx, reply_pool.clone()) { return; }
 +if line.trim() == "ASD-MEMORY-WORK ; display-message -p ASD-MEMORY-UNSUPPORTED" {
-+    let _ = writeln!(write_stream, "{} {} {} {}", crate::transport_memory::stats(), crate::capture_text::stats(), crate::snapshot_memory::stats(),crate::transport_encode_runtime::stats());
++    let _ = writeln!(write_stream, "{} {} {} {} {}", crate::transport_memory::stats(), crate::capture_text::stats(), crate::snapshot_memory::stats(),crate::transport_encode_runtime::stats(),crate::control_queue::stats());
 +    let _ = write_stream.flush();
 +    return;
 +}
@@ -4424,12 +4428,14 @@
      // Every exit from this function is logged under PSMUX_MOUSE_DEBUG=1.  The
      // wheel has many ways to end up doing nothing (mouse off, popup open, a
      // pane the gate hands to its child, wheel-down at a live prompt), and with
-@@ -2500,6 +2516,8 @@
+@@ -2500,6 +2516,10 @@
  
  #[cfg(test)]
  mod window_ops_tests {
 +    include!("transport_copy_authority_native_tests.rs");
 +    include!("transport_encode_native_tests.rs");
++    include!("transport_overlay_native_tests.rs");
++    include!("control_queue_native_tests.rs");
      use super::swap_pane_with_path;
      use crate::proxy_pane::create_proxy_pane;
      use crate::types::{AppState, LayoutKind, Mode, Node, Window};

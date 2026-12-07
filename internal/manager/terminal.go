@@ -33,7 +33,11 @@ func (m *Manager) OpenTerminal(ctx context.Context, s session.Session, width, he
 			return nil, err
 		}
 	}
-	return backend.OpenTerminal(ctx, s, width, height)
+	conn, err := backend.OpenTerminal(ctx, s, width, height)
+	if err != nil {
+		return nil, err
+	}
+	return m.validateOpenedTerminal(ctx, s, conn)
 }
 
 // Attach also refuses a stale app identity before preparing any native client.
@@ -44,4 +48,23 @@ func (m *Manager) Attach(ctx context.Context, s session.Session) (*exec.Cmd, err
 		}
 	}
 	return m.Terminal.Attach(ctx, s)
+}
+
+// A bind can finish after deletion/cancellation. Revalidate the original
+// identity before any ordinary UI caller receives authority to use the view.
+func (m *Manager) validateOpenedTerminal(ctx context.Context, s session.Session, conn terminal.Connection) (terminal.Connection, error) {
+	err := ctx.Err()
+	if err == nil && m.metadata != nil {
+		err = m.metadata.CheckSessionNotDeleted(ctx, s.ID)
+	}
+	if err != nil {
+		if conn != nil {
+			if c, ok := conn.(terminal.ViewTargetConnection); ok {
+				c.RevokeViewTarget()
+			}
+			_ = conn.Close()
+		}
+		return nil, err
+	}
+	return conn, nil
 }

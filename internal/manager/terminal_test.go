@@ -131,17 +131,34 @@ type deletionDuringOpenTerminal struct {
 }
 type closedView struct {
 	term.Connection
-	closed bool
+	closed                     bool
+	revoked, revokedAfterClose bool
 }
 
-func (c *closedView) Close() error { c.closed = true; return nil }
+func (c *closedView) Close() error                                       { c.closed = true; return nil }
+func (c *closedView) BindViewTarget(term.ViewTarget) error               { return nil }
+func (c *closedView) ApplyViewTarget(term.Screen, term.ViewTarget) error { return nil }
+func (c *closedView) RevokeViewTarget()                                  { c.revoked = true; c.revokedAfterClose = c.closed }
 func (f *deletionDuringOpenTerminal) OpenTerminalV2Candidate(context.Context, session.Session, int, int) (term.Connection, error) {
 	if err := f.delete(); err != nil {
 		return nil, err
 	}
 	return f.opened, nil
 }
+func (f *deletionDuringOpenTerminal) OpenTerminal(ctx context.Context, s session.Session, w, h int) (term.Connection, error) {
+	return f.OpenTerminalV2Candidate(ctx, s, w, h)
+}
+
+func TestDeletionDuringDefaultOpenCannotDeliverOldView(t *testing.T) {
+	testDeletionDuringOpen(t, false)
+}
+
 func TestDeletionDuringCandidateOpenCannotDeliverOldView(t *testing.T) {
+	testDeletionDuringOpen(t, true)
+}
+
+func testDeletionDuringOpen(t *testing.T, candidate bool) {
+	t.Helper()
 	ctx := context.Background()
 	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "db"), "v2-open-race")
 	if err != nil {
@@ -159,11 +176,39 @@ func TestDeletionDuringCandidateOpenCannotDeliverOldView(t *testing.T) {
 	view := &closedView{}
 	backend := &deletionDuringOpenTerminal{workspaceTerminal: &workspaceTerminal{terminal: &terminal{}}, opened: view, delete: func() error { return db.DeleteSession(ctx, review) }}
 	m := manager.New(backend, db)
-	conn, err := m.OpenTerminalV2Candidate(ctx, target, 80, 20)
-	if conn != nil || !errors.Is(err, store.ErrSessionDeleted) || !view.closed {
+	var conn term.Connection
+	if candidate {
+		conn, err = m.OpenTerminalV2Candidate(ctx, target, 80, 20)
+	} else {
+		conn, err = m.OpenTerminal(ctx, target, 80, 20)
+	}
+	if conn != nil || !errors.Is(err, store.ErrSessionDeleted) || !view.closed || !view.revoked || view.revokedAfterClose {
 		t.Fatal("late candidate escaped deletion", err, view.closed)
 	}
 	if backend.starts != 0 || backend.stops != 0 {
 		t.Fatal("revoking a view changed process lifetime")
+	}
+}
+
+func TestCancellationDuringOrdinaryOrCandidateOpenRevokesBeforeClose(t *testing.T) {
+	for _, candidate := range []bool{false, true} {
+		ctx, cancel := context.WithCancel(context.Background())
+		view := &closedView{}
+		backend := &deletionDuringOpenTerminal{workspaceTerminal: &workspaceTerminal{terminal: &terminal{}}, opened: view, delete: func() error { cancel(); return nil }}
+		m := manager.New(backend, nil)
+		var c term.Connection
+		var err error
+		if candidate {
+			c, err = m.OpenTerminalV2Candidate(ctx, observed(), 80, 20)
+		} else {
+			c, err = m.OpenTerminal(ctx, observed(), 80, 20)
+		}
+		cancel()
+		if c != nil || !errors.Is(err, context.Canceled) || !view.closed || !view.revoked || view.revokedAfterClose {
+			t.Fatal("late cancelled view escaped or retired in the wrong order", candidate, err)
+		}
+		if backend.starts != 0 || backend.stops != 0 {
+			t.Fatal("view revocation changed the original Run")
+		}
 	}
 }

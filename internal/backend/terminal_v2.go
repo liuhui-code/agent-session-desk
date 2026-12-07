@@ -3,6 +3,7 @@ package backend
 import (
 	"context"
 	"errors"
+	"net"
 
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
@@ -26,6 +27,38 @@ func (b *Backend) OpenTerminalV2Candidate(ctx context.Context, s session.Session
 	required := wirev2.BaseFeatures | wirev2.InputReceipt | wirev2.Viewport | wirev2.CopyState
 	if offer.Protocol != terminal.PSMuxV2 || !offer.Features.Supports(required) {
 		return nil, errors.New("runtime does not provide the explicit v2 candidate")
+	}
+	return openPSMuxV2(ctx, dial, options, offer)
+}
+
+// Ordinary OpenTerminal uses this policy boundary. Capability absence is the
+// only fallback; malformed offers and failed authenticated binds stay errors.
+func openTerminalTransport(ctx context.Context, dial func(context.Context) (net.Conn, error), options terminal.PSMuxOptions, preferV2 bool) (terminal.Connection, error) {
+	if preferV2 {
+		offer, err := terminal.ProbePSMuxTransport(ctx, dial, options)
+		if err != nil {
+			return nil, err
+		}
+		if offer.Protocol == terminal.PSMuxV2 {
+			return openPSMuxV2(ctx, dial, options, offer)
+		}
+		client, err := terminal.DialPSMuxV1Offer(ctx, dial, options, offer)
+		if err != nil {
+			return nil, err
+		}
+		return client, nil
+	}
+	client, err := terminal.DialPSMux(ctx, dial, options)
+	if err != nil {
+		return nil, err
+	}
+	return client, nil
+}
+
+func openPSMuxV2(ctx context.Context, dial func(context.Context) (net.Conn, error), options terminal.PSMuxOptions, offer terminal.PSMuxTransportOffer) (terminal.Connection, error) {
+	required := wirev2.BaseFeatures | wirev2.InputReceipt | wirev2.Viewport | wirev2.CopyState
+	if options.SessionID == "" || options.RunID == "" || !offer.Features.Supports(required) {
+		return nil, errors.New("runtime v2 offer lacks the required terminal contract")
 	}
 	conn, e := dial(ctx)
 	if e != nil {
@@ -51,5 +84,5 @@ func (b *Backend) OpenTerminalV2Candidate(ctx context.Context, s session.Session
 	if e != nil {
 		return nil, e
 	}
-	return terminal.NewPSMuxV2Connection(core, first, string(s.ID), string(s.RunID))
+	return terminal.NewPSMuxV2Connection(core, first, options.SessionID, options.RunID)
 }

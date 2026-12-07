@@ -45,6 +45,10 @@ impl Budget {
             LIVE.fetch_sub(size, Ordering::AcqRel);
         }
     }
+    // Prepay conservative temporary storage owned by this exact operation.
+    pub fn storage(&mut self, bytes: usize) -> Result<(), ()> {
+        self.charge(bytes)
+    }
     pub fn push<T>(&mut self, values: &mut Vec<T>, value: T) -> Result<(), ()> {
         if values.len() == values.capacity() {
             let capacity = values.capacity().checked_mul(2).ok_or(())?.max(4);

@@ -11,16 +11,35 @@ pub trait Buffer: Write + Deref<Target = str> {
         let _ = self.write_char(value);
     }
     fn pop(&mut self) -> Option<char>;
+    fn reject_resource(&mut self);
 }
 impl Buffer for String {
+    fn reject_resource(&mut self) {
+        self.clear();
+        self.push_str("ERROR: terminal resource limit");
+    }
     fn pop(&mut self) -> Option<char> {
         String::pop(self)
     }
 }
 impl Buffer for CaptureText {
+    fn reject_resource(&mut self) {
+        CaptureText::reject_resource(self);
+    }
     fn pop(&mut self) -> Option<char> {
         CaptureText::pop(self)
     }
+}
+// Lowercasing also owns storage: keep it in the same transport pool.
+pub fn lowercase(text: &str) -> CaptureText {
+    let mut out = CaptureText::new();
+    for ch in text.chars().flat_map(char::to_lowercase) {
+        out.push(ch);
+        if out.failed() {
+            break;
+        }
+    }
+    out
 }
 pub struct Escaped<'a>(pub &'a str);
 impl fmt::Display for Escaped<'_> {

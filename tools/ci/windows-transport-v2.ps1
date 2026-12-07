@@ -41,8 +41,7 @@ try {
     $env:ASD_V2_WINDOWS_CANDIDATE = '1'
     $env:ASD_V2_WINDOWS_IDLE = $IdleDuration
     $env:ASD_V2_WINDOWS_BUNDLE = $bundle
-    $testArgs = @('test', '-json', '-count=1', '-timeout=9h', '-run', '^TestWindowsTransportV2Candidate')
-    if ($bundle) { $testArgs += @('-tags', 'transportv2runtime') }
+    $testArgs = @('test', '-tags', 'transportv2runtime', '-json', '-count=1', '-timeout=9h', '-run', '^TestWindowsTransportV2Candidate')
     $testArgs += './internal/backend'
     & go @testArgs 2>&1 |
         Out-File -LiteralPath (Join-Path $evidence 'test.jsonl') -Encoding utf8
@@ -56,8 +55,11 @@ try {
         revision = $ExpectedRevision; candidate_sha256 = $actual; exit_code = $exit
         idle_duration = $IdleDuration; passes = $passes.Count; skips = $skips.Count
         native_executed = ($exit -eq 0 -and $passes.Count -eq 1 -and $skips.Count -eq 0); windows_terminal_desktop = $false
+        ordinary_open_terminal = $true; production_default_enabled = $false
         fixed_runtime_bundle = [bool]$bundle
-        full_8h_gate = ($exit -eq 0 -and $passes.Count -eq 1 -and $skips.Count -eq 0 -and $IdleDuration -eq '8h')
+        full_bundle_8h_gate = ($exit -eq 0 -and $passes.Count -eq 1 -and $skips.Count -eq 0 -and $IdleDuration -eq '8h' -and [bool]$bundle)
+        idle_8h_gate = ($exit -eq 0 -and $passes.Count -eq 1 -and $skips.Count -eq 0 -and $IdleDuration -eq '8h')
+        full_8h_gate = ($exit -eq 0 -and $passes.Count -eq 1 -and $skips.Count -eq 0 -and $IdleDuration -eq '8h' -and [bool]$bundle)
     }
     $summary | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'summary.json') -Encoding utf8
     if ($exit -ne 0 -or $passes.Count -ne 1 -or $skips.Count -ne 0) { throw 'Native candidate test failed or skipped; evidence retained' }

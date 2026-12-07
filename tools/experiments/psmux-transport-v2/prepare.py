@@ -10,6 +10,13 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "control_collect.rs": "src/control_collect.rs",
+    "control_output.rs": "src/control_output.rs",
+    "control_queue.rs": "src/control_queue.rs",
+    "control_queue_tests.rs": "src/control_queue_tests.rs",
+    "control_queue_native_tests.rs": "src/control_queue_native_tests.rs",
+    "transport_overlay_rows.rs": "src/transport_overlay_rows.rs",
+    "transport_overlay_native_tests.rs": "src/transport_overlay_native_tests.rs",
     "transport_encode_queue.rs": "src/transport_encode_queue.rs",
     "transport_encode_queue_tests.rs": "src/transport_encode_queue_tests.rs",
     "transport_encode_runtime.rs": "src/transport_encode_runtime.rs",
@@ -155,6 +162,14 @@ def prepare(archive, destination):
     for extra in [["--check"], []]:
         subprocess.run(["git", "apply", *extra, str(patch)], cwd=root,
                        check=True, capture_output=True)
+    resource_patch = HERE / "resource.patch"
+    check_added_whitespace(resource_patch)
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(resource_patch)], cwd=root, check=True, capture_output=True)
+    control_patch = HERE / "control.patch"
+    check_added_whitespace(control_patch)
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(control_patch)], cwd=root, check=True, capture_output=True)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -169,6 +184,8 @@ def prepare(archive, destination):
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),
+        "resource_patch_sha256": sha(resource_patch),
+        "control_patch_sha256": sha(control_patch),
         "modules": {name: sha(HERE / name) for name in MODULES},
         "dependency_lock_unchanged": files["Cargo.lock"] == compact["source_files"]["Cargo.lock"],
         "windows_features_added": ["Win32_Security_Cryptography"],

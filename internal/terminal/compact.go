@@ -110,3 +110,21 @@ func producerViewError(line []byte) error {
 	}
 	return fmt.Errorf("terminal producer rejected %d-byte snapshot above %d-byte stream limit; Run state is unknown", n, MaxFrameBytes)
 }
+
+// DialPSMuxV1Offer opens an already-discovered v1 representation once, on the
+// same validated endpoint. The new socket still authenticates and checks the
+// first frame identity; a capability offer grants no input authority.
+func DialPSMuxV1Offer(ctx context.Context, dial func(context.Context) (net.Conn, error), opts PSMuxOptions, offer PSMuxTransportOffer) (*PSMux, error) {
+	if !validPSMuxOptions(opts) || offer.Features != 0 || (offer.Protocol != PSMuxLegacy && offer.Protocol != PSMuxCompact) {
+		return nil, errors.New("invalid negotiated v1 terminal offer")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	conn, err := dial(ctx)
+	if err != nil {
+		return nil, errors.New("could not connect to product terminal endpoint")
+	}
+	opts.compact = offer.Protocol == PSMuxCompact
+	return OpenPSMux(ctx, conn, opts)
+}

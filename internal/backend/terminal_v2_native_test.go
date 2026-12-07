@@ -19,6 +19,18 @@ import (
 // binary, auth, metadata, capability, pane, writer and shell run normally.
 // This is not Windows process/DLL/bundle or desktop evidence.
 func TestPSMuxCandidateBackendOnOwnedUnixPTY(t *testing.T) {
+	testPSMuxBackendOnOwnedUnixPTY(t, false)
+}
+
+func TestPSMuxOrdinaryOpenOnOwnedUnixPTY(t *testing.T) {
+	if !selectedV2Transport {
+		t.Skip("ordinary v2 promotion profile is not selected")
+	}
+	testPSMuxBackendOnOwnedUnixPTY(t, true)
+}
+
+func testPSMuxBackendOnOwnedUnixPTY(t *testing.T, ordinary bool) {
+	t.Helper()
 	binary := os.Getenv("ASD_V2_CANDIDATE_BACKEND")
 	if binary == "" {
 		t.Skip("set isolated test-capability psmux candidate")
@@ -57,7 +69,12 @@ func TestPSMuxCandidateBackendOnOwnedUnixPTY(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	conn, e := b.OpenTerminalV2Candidate(ctx, target, 80, 20)
+	var conn terminal.Connection
+	if ordinary {
+		conn, e = b.OpenTerminal(ctx, target, 80, 20)
+	} else {
+		conn, e = b.OpenTerminalV2Candidate(ctx, target, 80, 20)
+	}
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -221,8 +238,22 @@ func TestPSMuxCandidateBackendOnOwnedUnixPTY(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer normal.Close()
-	if _, v2 := normal.(*terminal.PSMuxV2Connection); v2 {
-		t.Fatal("default selector silently enabled v2")
+	if _, v2 := normal.(*terminal.PSMuxV2Connection); v2 != selectedV2Transport {
+		t.Fatal("ordinary selector differs from the selected acceptance policy", v2)
+	}
+	if authority, ok := normal.(terminal.ViewTargetConnection); ok {
+		if e = authority.BindViewTarget(local); e != nil {
+			t.Fatal(e)
+		}
+		screen, e := normal.Next(ctx)
+		if e != nil {
+			t.Fatal(e)
+		}
+		e = authority.ApplyViewTarget(screen, local)
+		screen.Release()
+		if e != nil {
+			t.Fatal(e)
+		}
 	}
 	if e = normal.SendText(ctx, `test "$$" = "$ASD_V2_OWNED_PID" && ASD_V2_OWNED_COUNT=$((ASD_V2_OWNED_COUNT+1)); printf '\033[HOWNED_ORIGINAL_SHELL_%s\n' "$ASD_V2_OWNED_COUNT"`+"\r"); e != nil {
 		t.Fatal(e)

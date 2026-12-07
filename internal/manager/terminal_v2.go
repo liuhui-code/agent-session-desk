@@ -28,18 +28,5 @@ func (m *Manager) OpenTerminalV2Candidate(ctx context.Context, s session.Session
 	if e != nil {
 		return nil, e
 	}
-	e = ctx.Err()
-	if e == nil && m.metadata != nil {
-		e = m.metadata.CheckSessionNotDeleted(ctx, s.ID)
-	}
-	if e != nil {
-		if conn != nil {
-			if c, ok := conn.(terminal.ViewTargetConnection); ok {
-				c.RevokeViewTarget()
-			}
-			_ = conn.Close()
-		}
-		return nil, e
-	}
-	return conn, nil
+	return m.validateOpenedTerminal(ctx, s, conn)
 }

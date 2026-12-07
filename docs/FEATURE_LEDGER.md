@@ -890,3 +890,6 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-07 ADR-0097 §6.3（FL-007／FL-015／FL-018）：补单回复槽、Allowance／已交付 Reply 描述符和请求栈容量计费；真实停读 TCP 的同 pane 快 client、五 Session 从零 view 的资源、实际线程／TCP FD 回收，以及固定无 spy runtime、历史 Alpha 5 Go 对照和独立验收 profile 见[记录](testing/results/2026-12-07-terminal-resource-runtime-acceptance.md)。普通／compact profile、默认 selector、program-only 跨 runtime 拒绝及发布状态保持；最终普通／race 各 3174 通过，五 Session 受控慢 native 与 30 分钟长测单列；恢复原始 Rust 测试后完整 Main 仍未标绿。Windows 原生整包／资源／8h、完整计费及 Main／原生调用公平性仍不得用本地部分证据签收。
 
 2026-12-07 FL-007/015/018：ADR-0097 §6.4 [Main编码隔离](testing/results/2026-12-07-terminal-encoder-isolation.md)实施 Main 捕获→按需单编码线程→Main 身份/期限发布重验；固定排队＋执行四项，栈和描述符先付费，最后连接原 join 退休。原 Main 阻塞／writer-reuse 控制倒退均保留 RED；原 PTY 字节、同连接 pong、慢 writer、公平性及关闭回收分别验证。它不是生产默认启用、同步resize／off-focus／完整旧CONTROL账目闭合或Windows接受；完整记录保留资源、固定新runtime兼容和门禁结果，不变339设计状态、不推送发布。
+
+
+2026-12-07 ADR-0097 普通入口续作：FL-013/015/018/019 增加 [实际记录](testing/results/2026-12-07-terminal-default-rollout.md)。显式验收 runtime 通过普通 `OpenTerminal` 协商 v2；旧 runtime fallback、硬失败不回退、post-bind删除／取消撤权、overlay及CONTROL通知预付和原 join、原宿主 Write期间表单前进已落地。固定 Bubble Tea 2.1.2小补丁、MIT原文／原测试／500行分片有独立验证；未升级版本。生产普通 profile 仍 v1：完整CONTROL命令／动态状态预算、同步resize／capture锁、公平性、Rust既有失败和Windows整包／实体门槛未闭合。未推送／发布，不能标记目标完整或 Windows已修复。

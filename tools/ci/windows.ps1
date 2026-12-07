@@ -53,7 +53,7 @@ function Invoke-Recorded {
 
 function Get-SourceManifest {
     $hashes = [ordered]@{}
-    foreach ($path in (& git ls-files cmd internal go.mod go.sum | Sort-Object)) {
+    foreach ($path in (& git ls-files cmd internal third_party/bubbletea tools/experiments/tea-output-isolation go.mod go.sum | Sort-Object)) {
         $hashes[$path] = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
     }
     return $hashes
@@ -70,6 +70,8 @@ try {
     $sourceBefore | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $evidence 'source-before.json')
     Invoke-Recorded 'psmux-version' $psmux @('-V')
     Invoke-Recorded 'go-version' 'go' @('version')
+    Invoke-Recorded 'fixed-tea-source' 'python' @('-B', 'tools/ci/verify_fixed_tea.py')
+    Invoke-Recorded 'fixed-tea-tests' 'python' @('-B', 'tools/ci/test_fixed_tea.py', '--output', (Join-Path $evidence 'fixed-tea-tests'))
     Invoke-Recorded 'modules' 'go' @('mod', 'verify')
     Invoke-Recorded 'unit' 'go' @('test', '-count=1', '-timeout=5m', '-json', './...')
     Invoke-Recorded 'race' 'go' @('test', '-race', '-count=1', '-timeout=5m', './...')

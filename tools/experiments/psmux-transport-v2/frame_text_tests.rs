@@ -17,3 +17,17 @@ fn borrowed_escaping_preserves_legacy_bytes_and_unicode() {
     legacy.push_str("\"}");
     assert_eq!(&*bounded.finish().unwrap(), legacy);
 }
+
+#[test]
+fn lowercase_matches_the_original_unicode_projection_and_obeys_the_pool() {
+    let input = "İßẞ界ABC\"";
+    let out = lowercase(input);
+    assert_eq!(&*out, input.to_lowercase());
+    drop(out);
+    let pool = crate::transport_memory::global();
+    let used = pool.used.load(std::sync::atomic::Ordering::Acquire);
+    let pressure = pool.take(crate::transport_memory::LIMIT - used).unwrap();
+    let out = lowercase(input);
+    assert!(out.failed() && out.is_empty());
+    drop(pressure);
+}

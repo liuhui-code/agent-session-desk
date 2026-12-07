@@ -3,6 +3,10 @@
 package backend
 
 // ADR-0097 acceptance-only fixed artifact, without spies or fault injection.
-// This tag selects its updater/runtime identity, not the default v2 transport.
+// This explicit acceptance profile exercises v2 through ordinary OpenTerminal.
 // Source and cross-build evidence are linked from ADR-0097 §6.3/§9.
-const selectedPSMuxHash = "4edd1a30969c006ee9545a62e019e5dd547f01b964d3da4412b9855a7dfb2831"
+const selectedPSMuxHash = "902631263c3f8cf90eb85880ff4314c6db15a409ab598235c853b77c5357222a"
+
+// Normal OpenTerminal policy for this runtime profile; production promotion
+// remains gated by ADR-0097 native Windows acceptance.
+const selectedV2Transport = true

@@ -25,11 +25,7 @@ func (b *Backend) OpenTerminal(ctx context.Context, s session.Session, width, he
 	if err != nil {
 		return nil, err
 	}
-	client, err := terminal.DialPSMux(ctx, dial, options)
-	if err != nil {
-		return nil, err
-	} // Never put a typed nil in Connection.
-	return client, nil
+	return openTerminalTransport(ctx, dial, options, selectedV2Transport)
 }
 func (b *Backend) terminalEndpoint(ctx context.Context, s session.Session, width, height int) (func(context.Context) (net.Conn, error), terminal.PSMuxOptions, error) {
 	if b.kind != "psmux" {

@@ -1,0 +1,48 @@
+[
+  {
+    "check": "go-test",
+    "exit_code": 0,
+    "seconds": 90.301469736,
+    "pass": 2946,
+    "skip": 196,
+    "fail": 0
+  },
+  {
+    "check": "go-race",
+    "exit_code": 0,
+    "seconds": 96.03468936099999,
+    "pass": 2946,
+    "skip": 196,
+    "fail": 0
+  },
+  {
+    "check": "go-vet",
+    "exit_code": 0,
+    "seconds": 1.2728653419999887
+  },
+  {
+    "check": "go-mod",
+    "exit_code": 0,
+    "seconds": 1.990700827000012
+  },
+  {
+    "check": "catalog",
+    "exit_code": 0,
+    "seconds": 0.19103709099999833
+  },
+  {
+    "check": "source",
+    "exit_code": 0,
+    "seconds": 1.0030779200000097
+  },
+  {
+    "check": "fixed-tea",
+    "exit_code": 0,
+    "seconds": 0.14243493899999748
+  },
+  {
+    "check": "ci-tools",
+    "exit_code": 0,
+    "seconds": 0.4208469940000157
+  }
+]

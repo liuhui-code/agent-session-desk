@@ -1,0 +1,206 @@
+--- a/tea.go
++++ b/tea.go
+@@ -40,6 +40,10 @@
+ 
+ // ErrProgramKilled is returned by [Program.Run] when the program gets killed.
+ var ErrProgramKilled = errors.New("program was killed")
++
++// ASD: fixed Raw admission budget; native pane input is not this stream.
++const asdPendingOutputLimit = 512 * 1024
++var errPendingOutputLimit = errors.New("program terminal output limit exceeded")
+ 
+ // ErrInterrupted is returned by [Program.Run] when the program get a SIGINT
+ // signal, or when it receives a [InterruptMsg].
+@@ -536,6 +540,9 @@
+ 	// where to send output, this will usually be os.Stdout.
+ 	output    io.Writer
+ 	outputBuf bytes.Buffer // buffer used to queue commands to be sent to the output
++	outputMu sync.Mutex // serialize original writes, not command admission
++	outputFailed atomic.Bool
++	outputErr error // first cause, committed with outputFailed under mu
+ 
+ 	// ttyOutput is null if output is not a TTY.
+ 	ttyOutput           term.File
+@@ -1321,10 +1328,32 @@
+ 
+ // execute writes the given sequence to the program output.
+ func (p *Program) execute(seq string) {
+-	p.mu.Lock()
+-	_, _ = p.outputBuf.WriteString(seq)
+-	p.mu.Unlock()
+-	p.wakeRenderer()
++    if p.outputFailed.Load() {return}
++    p.mu.Lock()
++    if p.outputFailed.Load(){p.mu.Unlock();return}
++    if len(seq)>asdPendingOutputLimit-p.outputBuf.Len() {
++        p.mu.Unlock()
++        p.failOutput(errPendingOutputLimit)
++        return
++    }
++    need:=p.outputBuf.Len()+len(seq)
++    if need>p.outputBuf.Cap() {
++        capacity:=min(asdPendingOutputLimit,max(need,max(256,2*p.outputBuf.Cap())))
++        next:=bytes.NewBuffer(make([]byte,0,capacity))
++        _,_=next.Write(p.outputBuf.Bytes())
++        p.outputBuf=*next
++    }
++    _,_=p.outputBuf.WriteString(seq)
++    p.mu.Unlock()
++    p.wakeRenderer()
++}
++func (p *Program) failOutput(err error) {
++    p.mu.Lock()
++    if p.outputFailed.Load(){p.mu.Unlock();return}
++    p.outputErr=err
++    p.outputFailed.Store(true)
++    p.mu.Unlock()
++    select {case p.errs<-err:default:}
+ }
+ 
+ // executeQuery writes a terminal query to the program output. Queries expect a
+@@ -1345,21 +1374,26 @@
+ 
+ // flush flushes the output buffer to the program output.
+ func (p *Program) flush() error {
+-	p.mu.Lock()
+-	defer p.mu.Unlock()
+-
+-	if p.outputBuf.Len() == 0 {
+-		return nil
+-	}
+-	if p.logger != nil {
+-		p.logger.Printf("output: %q", p.outputBuf.String())
+-	}
+-	_, err := p.output.Write(p.outputBuf.Bytes())
+-	p.outputBuf.Reset()
+-	if err != nil {
+-		return fmt.Errorf("error writing to output: %w", err)
+-	}
+-	return nil
++    p.outputMu.Lock()
++    defer p.outputMu.Unlock()
++    p.mu.Lock()
++    if p.outputFailed.Load(){err:=p.outputErr;p.mu.Unlock();return err}
++    if p.outputBuf.Len()==0 {p.mu.Unlock();return nil}
++    // Transfer the existing bytes once. No asynchronous stdout executor or
++    // byte replay; subsequent Raw admission uses one independent buffer.
++    buf:=p.outputBuf
++    p.outputBuf=bytes.Buffer{}
++    logger:=p.logger
++    p.mu.Unlock()
++    if logger!=nil {logger.Printf("output: %q",buf.String())}
++    n,err:=p.output.Write(buf.Bytes())
++    if err==nil && n!=buf.Len(){err=io.ErrShortWrite}
++    buf.Reset()
++    p.mu.Lock()
++    if p.outputBuf.Len()==0 && p.outputBuf.Cap()<buf.Cap(){p.outputBuf=buf}
++    p.mu.Unlock()
++    if err!=nil{return fmt.Errorf("error writing to output: %w",err)}
++    return nil
+ }
+ 
+ // shutdown performs operations to free up resources and restore the terminal
+@@ -1547,6 +1581,7 @@
+ 				return
+ 
+ 			case <-p.rendererWake:
++				if p.outputFailed.Load() {continue}
+ 				if !parked {
+ 					continue
+ 				}
+@@ -1561,8 +1596,14 @@
+ 					realign = false
+ 					ticker.Reset(framerate)
+ 				}
+-				_ = p.flush()
+-				if drew, _ := p.renderer.flush(false); drew {
++                if p.outputFailed.Load(){ticker.Stop();parked=true;continue}
++                if err:=p.flush();err!=nil {
++                    p.failOutput(err);ticker.Stop();parked=true;continue
++                }
++                if p.outputFailed.Load(){ticker.Stop();parked=true;continue}
++                drew,err:=p.renderer.flush(false)
++                if err!=nil {p.failOutput(err);ticker.Stop();parked=true;continue}
++                if drew {
+ 					idle = 0
+ 				} else if idle++; idle >= idleFrames {
+ 					// Nothing is changing. Stop waking up every frame until
+@@ -1584,7 +1625,7 @@
+ 		p.rendererDone <- struct{}{}
+ 	})
+ 
+-	if !kill {
++	if !kill && !p.outputFailed.Load() {
+ 		// flush locks the mutex
+ 		_, _ = p.renderer.flush(true)
+ 	}
+--- a/cursed_renderer.go
++++ b/cursed_renderer.go
+@@ -25,6 +25,7 @@
+ 	term          string // the terminal type $TERM
+ 	width, height int
+ 	mu            sync.Mutex
++	outputMu      sync.Mutex // serialize physical writes, never View submission
+ 	profile       colorprofile.Profile
+ 	logger        uv.Logger
+ 	view          View
+@@ -179,6 +180,8 @@
+ 
+ // close implements renderer.
+ func (s *cursedRenderer) close() (err error) {
++	s.outputMu.Lock()
++	defer s.outputMu.Unlock()
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+ 
+@@ -300,8 +303,11 @@
+ 
+ // flush implements renderer.
+ func (s *cursedRenderer) flush(closing bool) (bool, error) {
+-	s.mu.Lock()
+-	defer s.mu.Unlock()
++    s.outputMu.Lock()
++    defer s.outputMu.Unlock()
++    s.mu.Lock()
++    locked := true
++    defer func(){if locked {s.mu.Unlock()}}()
+ 
+ 	if !closing && s.viewStale {
+ 		return false, nil
+@@ -642,14 +648,19 @@
+ 	s.buf.Reset()
+ 
+ 	// If our updates flush buffer has content, write it to the output writer.
+-	if buf.Len() > 0 {
+-		if s.logger != nil {
+-			s.logger.Printf("output: %q", buf.String())
+-		}
+-		if _, err := io.Copy(s.w, &buf); err != nil {
+-			return true, fmt.Errorf("bubbletea: error flushing update to the writer: %w", err)
+-		}
+-	}
++    if buf.Len() > 0 {
++        logger := s.logger
++        // buf owns the prepared bytes. Keep the physical output order, but
++        // allow View/mouse/resize state to advance during the ORIGINAL I/O.
++        s.mu.Unlock()
++        locked = false
++        if logger != nil {logger.Printf("output: %q",buf.String())}
++        if _,err := io.Copy(s.w,&buf); err != nil {
++            return true,fmt.Errorf("bubbletea: error flushing update to the writer: %w",err)
++        }
++        s.mu.Lock()
++        locked = true
++    }
+ 
+ 	s.lastView = &view
+ 
+@@ -802,6 +813,8 @@
+ 
+ // insertAbove implements renderer.
+ func (s *cursedRenderer) insertAbove(str string) error {
++	s.outputMu.Lock()
++	defer s.outputMu.Unlock()
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+ 

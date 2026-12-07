@@ -66,9 +66,10 @@ func ownedWriterFixtureEnv(t *testing.T, extra []string) writerFixture {
 		return c.CombinedOutput()
 	}
 	command := func(args ...string) []byte {
+		t.Helper()
 		output, err := attempt(args...)
 		if err != nil {
-			t.Fatalf("owned fixture command failed: %v (%d diagnostic bytes omitted)", err, len(output))
+			t.Fatalf("owned fixture command %q failed: %v (%d diagnostic bytes omitted)", args[0], err, len(output))
 		}
 		return output
 	}

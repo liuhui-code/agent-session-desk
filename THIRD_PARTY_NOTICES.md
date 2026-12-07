@@ -33,7 +33,7 @@ ASMGR 与 Agent of Empires 在这一切片中仅作为流程/视觉参考，没�
 
 psmux 缩高历史[实验补丁](tools/experiments/psmux-resize-history/candidate.patch)基于 `20aa1d7254ee93f64dafa059ef89341d9767470a` 的 `crates/vt100-psmux/src/grid.rs`，包含原始上下文及本项目修改，仅供隔离验证，未应用于默认产品安装依赖。psmux 为 MIT、Copyright (c) 2025 Godwin Sam Josh；保留[原文](third_party/psmux/LICENSE)。vt100-psmux 继承 MIT、Copyright (c) 2016 Jesse Luehrs；保留[原文](third_party/vt100-psmux/LICENSE)。本项目修改为缩高前保留被挤出的主屏幕历史行；来源、哈希与适用边界见[执行报告](docs/testing/results/2026-11-23-resize-history.md)。
 
-Go 模块由 `go.mod` 与 `go.sum` 锁定，通过模块系统取得，没有复制进本仓库。发布包必须另外收集并核对实际包含的直接、间接依赖许可证，不能用本文件代替发行物审计。
+Go 模块由 `go.mod` 与 `go.sum` 锁定；除下列有原始许可和显式 replace 的固定 Bubble Tea 副本外，通过模块系统取得。发布包必须另外收集并核对实际包含的直接、间接依赖许可证，不能用本文件代替发行物审计。
 
 新增直接依赖 `github.com/BurntSushi/toml v1.6.0`：MIT，Copyright (c) 2013 TOML authors；[固定版本许可](https://github.com/BurntSushi/toml/blob/v1.6.0/COPYING)。通过模块使用，未复制其解析器源码；发行物仍须收集实际依赖许可。Agent Deck 调色板从 styles.go 移到 design_tokens.go 后沿用原归属。
 
@@ -90,3 +90,7 @@ ADR-0024 从同一固定提交选择性适配 `confirm_dialog.go`／`home_keys_d
 2026-11-24 ADR-0038：固定 psmux `20aa1d7254ee93f64dafa059ef89341d9767470a`／MIT 的 pane-mouse 仅作三按钮、修饰与悬停的协议核对；Bubble Tea 2.1.2 与既有 Ultraviolet 类型通过已锁定模块使用。新 Go 路由／有界合并为本项目实现，没有复制 Rust、增加 UI 来源或改变依赖，原许可／归属保持。精确来源与限制见[报告](docs/testing/results/2026-11-24-program-mouse-buttons.md)。
 
 2026-12-03 ADR-0095：[紧凑视图候选补丁](tools/experiments/psmux-compact-view/candidate.patch)以固定发布 psmux 源归档为基线；原上下文仍归 psmux／MIT、Copyright (c) 2025 Godwin Sam Josh，[许可原文](third_party/psmux/LICENSE)保留。独立 `compact_view.rs` 及 Go 协商／结构计数由本项目编写，未复制 iTerm2 GPL 源码；上游 iTerm2／tmux 仅作机制研究。新后端只用于隔离验证，Windows 原生／发布仍待验，见[报告](docs/testing/results/2026-12-03-negotiated-compact-views.md)。
+
+## Bubble Tea 固定版本输出隔离补丁（ADR-0097）
+
+`charm.land/bubbletea/v2 v2.1.2`／Copyright (c) 2020–2026 Charmbracelet, Inc.，MIT [原文](third_party/bubbletea/LICENSE)。固定 ZIP SHA256 `234d50d77b43e87b1629c43295be45799352b1d088871eddf292a9bf950e1627`。本地源码位于 `third_party/bubbletea`，通过明确的 Go replace 使用，版本未升级。修改只分离原物理输出与 View／Raw 准入锁、限制待写 Raw 容量并报告写出失败；未新增异步 stdout 执行器。原始声明经 AST 分片满足500物理行要求；保留上游测试、版权和 LICENSE。逐文件上游／补丁／生成摘要见 `ASD_SOURCE.json`；可重复准备工具和补丁位于 `tools/experiments/tea-output-isolation`。这不构成 Windows 实机或 v2 默认启用验收。

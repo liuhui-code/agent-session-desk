@@ -54,7 +54,8 @@ func TestFixedRuntimeWithHistoricalAndCurrentGoClients(t *testing.T) {
 				ackFirst(t, v, first)
 				first.Release()
 			}
-			// The current DEFAULT selector remains v1, even on the candidate.
+			// The explicit v1 API remains compatible on the candidate. Ordinary
+			// Backend.OpenTerminal selection has its own profile/identity tests.
 			current, err := terminal.DialPSMux(ctx, f.dial, f.options)
 			if err != nil {
 				t.Fatal("current client fallback failed", err)

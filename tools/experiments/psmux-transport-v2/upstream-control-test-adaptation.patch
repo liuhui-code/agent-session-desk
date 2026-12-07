@@ -1,0 +1,11 @@
+--- a/tests-rs/test_resize_window_compat.rs
++++ b/tests-rs/test_resize_window_compat.rs
+@@ -52,7 +52,7 @@
+     size: Option<(u16, u16)>,
+     window_sizes: &[(usize, (u16, u16))],
+ ) -> ControlClient {
+-    let (notification_tx, _notification_rx) = std::sync::mpsc::sync_channel(1);
++    let (notification_tx, _notification_rx) = crate::control_queue::channel(None).unwrap();
+     ControlClient {
+         client_id,
+         cmd_counter: 0,

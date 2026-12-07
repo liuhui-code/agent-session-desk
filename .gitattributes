@@ -73,3 +73,17 @@ tools/experiments/psmux-transport-v2/candidate.patch whitespace=-blank-at-eol
 tools/experiments/psmux-transport-v2/upstream-test-adaptation.patch whitespace=-blank-at-eol
 # Raw `go version -m`: retain the empty trailing module checksum column.
 docs/testing/results/2026-12-07-terminal-resource-runtime-acceptance-evidence/clean-*.build-info -text whitespace=-blank-at-eol
+
+# Fixed source/patch manifests and golden bytes must survive Windows checkout.
+third_party/bubbletea/** -text
+tools/experiments/tea-output-isolation/** -text
+tools/experiments/psmux-transport-v2/*.rs text eol=lf
+tools/experiments/psmux-transport-v2/*.patch -text whitespace=-blank-at-eol
+docs/testing/results/2026-12-07-terminal-default-rollout-evidence/** -text -whitespace
+
+# Original checksummed upstream issue templates are retained byte-for-byte.
+third_party/bubbletea/.github/ISSUE_TEMPLATE/bug.yml whitespace=-blank-at-eof
+third_party/bubbletea/.github/ISSUE_TEMPLATE/bug_report.md whitespace=-blank-at-eol
+third_party/bubbletea/.github/workflows/examples.yml whitespace=-blank-at-eof
+# Validate actual added Go via prepare.py; unified context is not Go indentation.
+tools/experiments/tea-output-isolation/output.patch whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof

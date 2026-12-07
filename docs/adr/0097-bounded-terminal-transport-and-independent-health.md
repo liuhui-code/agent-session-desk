@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；显式候选已接输入／mouse／wheel、可靠 host、身份／删除代次、自动 checkpoint、行 delta 和有界 resync；资源及固定 runtime 有本地局部证据，完整计费／公平性、正式整包与 Windows 验收仍未签收，默认 v2 不启用
+- 状态：已接受的完整目标设计；显式验收 profile 的普通入口已接协商v2，输入／mouse／wheel、可靠 host、身份／删除代次、自动 checkpoint、行 delta 和有界 resync有局部证据；overlay／CONTROL通知／慢宿主继续补齐；完整计费／同步native公平性、正式整包与 Windows 验收仍未签收，生产默认 v2 不启用
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)
@@ -789,6 +789,26 @@ A2兼容实现细化：共享画面／行cache／去重签名与回复使用共�
 本段新的显式验收 runtime 为 Windows psmux.exe 10,203,648B／SHA256 `4edd1a30969c006ee9545a62e019e5dd547f01b964d3da4412b9855a7dfb2831`；§6.3 的 `bf105f…` 保留为当时证据，当前 `transportv2runtime` pin 由本段接续，两个 DLL 摘要不变。即使同称 v2 候选，program-only U/R 仍不能跨 runtime 摘要；不据此覆盖旧 bundle。
 
 本节关闭的是 Main 的画面编码阻塞边界，**没有**把同步 native resize、capture parser 锁、任意 off-focus pane、旧 CONTROL／overlay 全账目和慢宿主 renderer 锁解释为已经解决。实际资源、固定新 runtime／旧协议互通、故障与 Windows 实机分别记录；不提升第9节生产启用门槛。
+
+### 6.5 普通启动目标与慢宿主输出边界（2026-12-07，实施中）
+
+用户将完成条件明确为普通用户打开Session默认走已验收v2。实现须接入原 `Backend.OpenTerminal→Manager.OpenTerminal→UI`，协商旧runtime回原表示；硬失败不可自动fallback掩盖错误。默认入口、原身份、终端键鼠／paste／可靠host效果及闲置分别回归；通过第9节及Windows整包／实体门禁才正式切默认。外部环境缺失时继续完成本地实现，不以显式候选接通冒充默认交付。
+
+慢宿主确定性探针在固定Bubble Tea 2.1.2复现两处：renderer flush持界面mutex做实际Write，Raw flush持Program输出mutex做实际Write，后续Update／Raw入队因此等待。采用固定版本小范围本地MIT补丁：只有原输出执行序列调用物理Write；先在锁内准备独立不可变字节并释放界面／入队锁，再执行I/O。可替换View仍只有最新槽，不加异步stdout字节队列、不提前成功或退休原Write。Raw保持有序、有界、单次投递及完整错误；关闭等待原调用退出，不伪称取消任意OS Write。物理输出完成不等于实体已显示，指针与已接管手势、可靠效果继续核对原代次。
+
+上游源输入固定 `charm.land/bubbletea/v2 v2.1.2`，Go校验 `h1:vB3XAcHhLB2gR3HOHpwO3lHB3nbvaowIgL3e5x/DUZo=`，module ZIP SHA256 `234d50d77b43e87b1629c43295be45799352b1d088871eddf292a9bf950e1627`；MIT，Copyright 2020–2026 Charmbracelet。保留原LICENSE与来源manifest，在复制前记录许可；不升级依赖版本。Context7索引只返回beta.6，不以其断言2.1.2 API；行为依据已校验固定源。若需要本地replacement，明确记录go.mod与发行归属；原始改动保留小patch，生成Go文件按顶层声明分片≤500行，不修改大小门槛或用巨大vendor隐藏产品改动。所有原行为测试、race、输出顺序／失败／关闭和实际慢sink预算须通过后才能推广。
+
+本地实施与实际回归见[普通入口、overlay／CONTROL与慢宿主记录](../testing/results/2026-12-07-terminal-default-rollout.md)：
+
+- `transportv2runtime` 验收构建的普通 `Backend.OpenTerminal` 现在协商并选择 v2，复用同一绑定实现；无需 UI 调用 candidate 方法。普通与 compact 产品构建仍 `selectedV2Transport=false`，原生产门槛不变。旧 runtime 的 unsupported→v1 只复用已确认的表示并新建一次认证 view，不重复 v1 probe；无效／缺少必需能力或绑定失败不 fallback，不重复输入。
+- 普通与 candidate 的 Manager 均在 backend 返回后再检查取消及 Session 删除；先撤销 view authority，再关闭该连接，不停止原 Run。该屏障修复了旧普通入口缺少 post-bind 删除复核的确定性竞态。
+- overlay、float 的 rows／Unicode lower-case／status 拼接改为共享池的预付缓冲，保留原字段及样式。超限锁存失败，拒绝整份回复，不能把缺少 overlay 的前缀当成完整画面。
+- CONTROL 通知从逐客户端 enum/String clone 改为借用格式化、精确预付完整记录；每连接64项／1MiB（包括正在原 Write 中的项）、单记录256KiB、最多4个 CONTROL owner，共用32MiB池。连接被接纳后 reader／writer 请求栈及队列描述符计费，原 writer 512KiB、真实 join 后回收；这**不覆盖接纳之前的 AUTH 线程峰值**。通知池／项／字节拒绝关闭对应客户端，不再静默丢通知；原生 TCP 写出失败、退出与早退清理均唤醒并注销相应 owner。结构聚合计数区别 record／bytes／shared／items，无正文、端点或输入日志。
+- 原 CONTROL ring 收集在 drain 和 UTF-8投影前支付保守临时容量，分配精确，锁被占用时留在原 ring 延后；原 ring 覆盖和 lossy UTF-8 语义没有升级为可靠增量流。CONTROL 的命令／回复、动态订阅／窗口／binding cache 等仍需完整计费与准入审查，不能凭通知子项关闭整个 CONTROL 资源门禁。
+- Bubble Tea 采用明确的 `go.mod replace` 固定副本，原文件／patch／AST分片有各自摘要，原MIT LICENSE与上游完整测试保留；CI额外校验副本并执行嵌套模块原测试。Raw待写容量512KiB，原 Write与待写区分离，错误／短写不重放；正常退出仍排空已接受查询，不能因有界清理吞掉 capability 查询。完整原库测试捕获过此候选回归，修正后再通过。
+- 本轮 Windows psmux 交叉构建 SHA256 `902631263c3f8cf90eb85880ff4314c6db15a409ab598235c853b77c5357222a`／10,196,992B，仅替换显式验收 profile 的固定身份；ConPTY／OpenConsole摘要不变。与历史4edd候选、正式旧runtime的安装合同不同，program-only升级不得跨越；原生整包／升级回退仍须执行，交叉构建不签收。
+
+同步 native resize、capture／copy 的 parser锁和 off-focus pane 公平性仍有本地实现项；正式入口已接线不等于这些阶段或 Windows门禁完成。只有第9节全通过才原子推广正式 runtime 与普通 profile 的选择策略，不能仅看到能力16383或一次pong就切默认，也不能把尚未完成的本地事项归为Windows离线。
 
 ## 7. 期限、健康和FREE／LINK分层
 

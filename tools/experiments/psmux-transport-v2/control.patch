@@ -1,0 +1,232 @@
+--- a/src/control.rs
++++ b/src/control.rs
+@@ -165,7 +165,7 @@
+ }
+ 
+ /// Emit a control notification to all connected control mode clients.
+-/// Non-blocking: if a client's channel is full, the notification is dropped for that client.
++/// Non-blocking: overflow explicitly closes only this client; no silent incremental gap.
+ pub fn emit_notification(app: &AppState, notif: ControlNotification) {
+     for client in app.control_clients.values() {
+         if let ControlNotification::Output { pane_id, .. } = &notif {
+@@ -173,14 +173,14 @@
+                 continue;
+             }
+         }
+-        let _ = client.notification_tx.try_send(notif.clone());
++        let _ = client.notification_tx.try_send(&notif);
+     }
+ }
+ 
+ /// Send a notification to a single control client by id (no-op if unknown).
+ pub fn emit_to_client(app: &AppState, client_id: u64, notif: ControlNotification) {
+     if let Some(client) = app.control_clients.get(&client_id) {
+-        let _ = client.notification_tx.try_send(notif);
++        let _ = client.notification_tx.try_send(&notif);
+     }
+ }
+ 
+@@ -383,7 +383,7 @@
+     #[test]
+     fn test_has_control_clients_with_client() {
+         let mut app = AppState::new("test".to_string());
+-        let (tx, _rx) = std::sync::mpsc::sync_channel(16);
++        let (tx, _rx) = crate::control_queue::channel(None).unwrap();
+         app.control_clients.insert(1, crate::types::ControlClient {
+             client_id: 1,
+             cmd_counter: 0,
+@@ -405,7 +405,7 @@
+     #[test]
+     fn test_emit_notification_to_clients() {
+         let mut app = AppState::new("test".to_string());
+-        let (tx, rx) = std::sync::mpsc::sync_channel(16);
++        let (tx, rx) = crate::control_queue::channel(None).unwrap();
+         app.control_clients.insert(1, crate::types::ControlClient {
+             client_id: 1,
+             cmd_counter: 0,
+@@ -423,13 +423,13 @@
+         });
+         emit_notification(&app, ControlNotification::WindowAdd { window_id: 5 });
+         let notif = rx.try_recv().unwrap();
+-        assert!(matches!(notif, ControlNotification::WindowAdd { window_id: 5 }));
++        assert_eq!(&*notif.text, "%window-add @5\n");
+     }
+ 
+     #[test]
+     fn test_emit_notification_skips_paused_pane() {
+         let mut app = AppState::new("test".to_string());
+-        let (tx, rx) = std::sync::mpsc::sync_channel(16);
++        let (tx, rx) = crate::control_queue::channel(None).unwrap();
+         let mut paused = std::collections::HashSet::new();
+         paused.insert(3usize);
+         app.control_clients.insert(1, crate::types::ControlClient {
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -75,7 +75,7 @@
+     pub client_id: u64,
+     pub cmd_counter: u64,
+     pub echo_enabled: bool,
+-    pub notification_tx: mpsc::SyncSender<ControlNotification>,
++    pub notification_tx: crate::control_queue::Sender,
+     pub paused_panes: HashSet<usize>,
+     /// `refresh-client -B name:what:format` subscriptions.
+     /// Key = subscription name, Value = (target, format_string).
+@@ -3829,7 +3829,7 @@
+     ControlRegister {
+         client_id: u64,
+         echo: bool,
+-        notif_tx: mpsc::SyncSender<ControlNotification>,
++        notif_tx: crate::control_queue::Sender,
+         /// The control client's process id, read from the connection (#724).
+         pid: Option<u32>,
+     },
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -1505,9 +1505,16 @@
+     let _ = r.get_ref().set_read_timeout(Some(Duration::from_millis(5000)));
+ 
+     let ctrl_client_id = crate::types::next_client_id();
++    struct ControlStreamGuard(u64);
++    impl Drop for ControlStreamGuard {fn drop(&mut self){crate::types::deregister_persistent_stream(self.0);}}
++    let _stream_guard=ControlStreamGuard(ctrl_client_id);
+     crate::types::register_persistent_stream(ctrl_client_id, &write_stream);
+ 
+-    let (notif_tx, notif_rx) = std::sync::mpsc::sync_channel::<ControlNotification>(4096);
++    let socket = match r.get_ref().try_clone() { Ok(s)=>s, Err(_)=>return };
++    clear_inherit(&socket);
++    let Some((notif_tx, notif_rx))=crate::control_queue::channel(Some(socket)) else {
++        let _=crate::reply_line::line(&mut write_stream,"ERROR: terminal resource limit");return;
++    };
+ 
+     // Wrap the write stream in a mutex so that the notification writer
+     // thread and the command-response loop never interleave bytes on
+@@ -1518,15 +1525,15 @@
+     // Spawn notification writer thread BEFORE writing DCS or registering,
+     // so it is ready to drain notifications as soon as they arrive.
+     let ws_notif = write_lock.clone();
+-    let notif_thread = std::thread::spawn(move || {
++    let notif_thread = std::thread::Builder::new().name("asd-control-output".into())
++      .stack_size(crate::transport_worker_memory::WRITER_STACK).spawn(move || {
+         while let Ok(notif) = notif_rx.recv() {
+-            let is_exit = matches!(notif, ControlNotification::Exit { .. });
+-            let formatted = control::format_notification(&notif);
++            let is_exit = notif.exit;
+             let mut ws = match ws_notif.lock() {
+                 Ok(ws) => ws,
+                 Err(_) => break,
+             };
+-            if writeln!(ws, "{}", formatted).is_err() { break; }
++            if ws.write_all(notif.text.as_bytes()).is_err() { break; }
+             if ws.flush().is_err() { break; }
+             // Exit notification written — now signal the client to exit.
+             // Writing %exit through the DCS stream (before TCP close) lets
+@@ -1535,6 +1542,7 @@
+             if is_exit { break; }
+         }
+     });
++    let notif_thread = match notif_thread {Ok(thread)=>thread,Err(_)=>{notif_tx.close();return;}};
+ 
+     // For -CC (no-echo) mode, emit the DCS opening sequence "\033P1000p"
+     // before anything else. Real tmux writes exactly 7 bytes with NO
+@@ -1575,7 +1583,7 @@
+     let _ = tx.send(CtrlReq::ControlRegister {
+         client_id: ctrl_client_id,
+         echo: control_echo,
+-        notif_tx: notif_tx,
++        notif_tx: notif_tx.clone(),
+         // `#{client_pid}` of a -CC client is the process at the other end (#724).
+         pid: connection_peer_pid(r.get_ref()),
+     });
+@@ -1960,7 +1968,8 @@
+     // The CLIENT emits %exit + ST to stdout (matching real tmux's
+     // client.c), so the server does not need to write ST here.
+     let _ = tx.send(CtrlReq::ControlDeregister { client_id: ctrl_client_id });
+-    drop(notif_thread);
++    notif_tx.close();
++    let _ = notif_thread.join();
+     return;
+ }
+ 
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -2713,21 +2713,10 @@
+             // Drain output ring buffers and send %output notifications to control clients
+             if !app.control_clients.is_empty() {
+                 // Collect output from all panes first, then dispatch to clients
+-                let mut pane_outputs: Vec<(usize, String)> = Vec::new();
+-                for win in &app.windows {
+-                    crate::tree::for_each_pane(&win.root, &mut |pane: &crate::types::Pane| {
+-                        if let Ok(mut ring) = pane.output_ring.lock() {
+-                            if !ring.is_empty() {
+-                                let bytes: Vec<u8> = ring.drain(..).collect();
+-                                let data = String::from_utf8_lossy(&bytes).to_string();
+-                                pane_outputs.push((pane.id, data));
+-                            }
+-                        }
+-                    });
+-                }
++                let pane_outputs = crate::control_collect::collect(&app);
+                 // Dispatch to each control client with pause-after logic
+                 let now = std::time::Instant::now();
+-                for (pane_id, data) in &pane_outputs {
++                for (pane_id, data) in &pane_outputs.values {
+                     for client in app.control_clients.values_mut() {
+                         if client.paused_panes.contains(pane_id) {
+                             continue;
+@@ -2745,27 +2734,16 @@
+                                 // Client fell behind: pause this pane
+                                 client.output_paused_panes.insert(*pane_id);
+                                 let _ = client.notification_tx.try_send(
+-                                    crate::types::ControlNotification::Pause { pane_id: *pane_id }
++                                    &crate::types::ControlNotification::Pause { pane_id: *pane_id }
+                                 );
+                                 continue;
+                             }
+                             // Send as extended-output with age
+                             let age_ms = age.as_millis() as u64;
+-                            let _ = client.notification_tx.try_send(
+-                                crate::types::ControlNotification::ExtendedOutput {
+-                                    pane_id: *pane_id,
+-                                    age_ms,
+-                                    data: data.clone(),
+-                                }
+-                            );
++                            let _ = client.notification_tx.try_output(*pane_id,Some(age_ms),data);
+                         } else {
+                             // No pause-after: send normal %output
+-                            let _ = client.notification_tx.try_send(
+-                                crate::types::ControlNotification::Output {
+-                                    pane_id: *pane_id,
+-                                    data: data.clone(),
+-                                }
+-                            );
++                            let _ = client.notification_tx.try_output(*pane_id,None,data);
+                         }
+                     }
+                 }
+@@ -7692,6 +7670,7 @@
+                     }
+                 }
+                 CtrlReq::ControlRegister { client_id, echo, notif_tx, pid } => {
++                    if notif_tx.closed() {continue;}
+                     app.control_clients.insert(client_id, crate::types::ControlClient {
+                         client_id,
+                         cmd_counter: 0,
+@@ -7754,7 +7733,7 @@
+                     if let Some(cc) = app.control_clients.get_mut(&client_id) {
+                         if cc.output_paused_panes.remove(&pane_id) {
+                             let _ = cc.notification_tx.try_send(
+-                                crate::types::ControlNotification::Continue { pane_id }
++                                &crate::types::ControlNotification::Continue { pane_id }
+                             );
+                         }
+                     }
+@@ -8390,7 +8369,7 @@
+             }
+             for (cid, notif) in sub_notifs {
+                 if let Some(cc) = app.control_clients.get(&cid) {
+-                    let _ = cc.notification_tx.try_send(notif);
++                    let _ = cc.notification_tx.try_send(&notif);
+                 }
+             }
+         }

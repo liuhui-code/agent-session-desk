@@ -1,0 +1,107 @@
+{
+  "normal_samples": 10000,
+  "normal_write_p99_us": [
+    743,
+    799
+  ],
+  "normal_write_max_us": 1024,
+  "slow_samples": 5000,
+  "slow_write_p99_us": [
+    563,
+    626
+  ],
+  "slow_write_max_us": 1535,
+  "native_high_max": 25746417,
+  "startup": [
+    {
+      "phase": "five-normal-120x32",
+      "backend_rss_delta": 7499776,
+      "go_quote": 340065,
+      "native_quote": 20051600
+    },
+    {
+      "phase": "one-dense-500x200",
+      "backend_rss_delta": 18087936,
+      "go_quote": 464370,
+      "native_quote": 20160489
+    },
+    {
+      "phase": "all-views-closed-shells-still-live",
+      "backend_rss_delta": 16056320,
+      "go_quote": 0,
+      "native_quote": 773
+    },
+    {
+      "phase": "five-normal-120x32",
+      "backend_rss_delta": 7503872,
+      "go_quote": 340065,
+      "native_quote": 20051600
+    },
+    {
+      "phase": "one-dense-500x200",
+      "backend_rss_delta": 18030592,
+      "go_quote": 464370,
+      "native_quote": 20160489
+    },
+    {
+      "phase": "all-views-closed-shells-still-live",
+      "backend_rss_delta": 15953920,
+      "go_quote": 0,
+      "native_quote": 773
+    },
+    {
+      "phase": "five-normal-120x32",
+      "backend_rss_delta": 7495680,
+      "go_quote": 340065,
+      "native_quote": 20051600
+    },
+    {
+      "phase": "one-dense-500x200",
+      "backend_rss_delta": 18178048,
+      "go_quote": 464370,
+      "native_quote": 20160489
+    },
+    {
+      "phase": "all-views-closed-shells-still-live",
+      "backend_rss_delta": 16093184,
+      "go_quote": 0,
+      "native_quote": 773
+    },
+    {
+      "phase": "five-normal-120x32",
+      "backend_rss_delta": 7475200,
+      "go_quote": 340065,
+      "native_quote": 20051600
+    },
+    {
+      "phase": "one-dense-500x200",
+      "backend_rss_delta": 18051072,
+      "go_quote": 464370,
+      "native_quote": 20160489
+    },
+    {
+      "phase": "all-views-closed-shells-still-live",
+      "backend_rss_delta": 15953920,
+      "go_quote": 0,
+      "native_quote": 773
+    },
+    {
+      "phase": "five-normal-120x32",
+      "backend_rss_delta": 7479296,
+      "go_quote": 340065,
+      "native_quote": 20051600
+    },
+    {
+      "phase": "one-dense-500x200",
+      "backend_rss_delta": 18079744,
+      "go_quote": 464370,
+      "native_quote": 20160489
+    },
+    {
+      "phase": "all-views-closed-shells-still-live",
+      "backend_rss_delta": 15978496,
+      "go_quote": 0,
+      "native_quote": 773
+    }
+  ]
+}

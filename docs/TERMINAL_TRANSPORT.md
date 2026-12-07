@@ -105,3 +105,6 @@ Screen的统一行访问使用`RowCount/RowAt/RunCount/RunAt`，managed native�
 ## 可靠宿主权限与输出 fence（2026-12-05）
 
 [ADR-0097 §4.24](adr/0097-bounded-terminal-transport-and-independent-health.md#424-可靠宿主请求的本地权限与物理输出完成实施中)接通程序 OSC52 的独立事件与工作台唯一 output；`NextHostClipboard` 不授予 host 权限，`Claim` 须匹配本地目标，`Complete` 不重放。`Model.ObserveHostOutput` 必须在 Program.Run 前安装，Run 返回后 Close；保留原 Fd 与终端模式。只把 Write 返回称为 request_sent，不查询剪贴板／宣称已接受。实际范围及未完成门禁见[本地记录](testing/results/2026-12-05-terminal-reliable-host-output.md)。
+
+
+2026-12-07普通入口状态（ADR-0097 §6.5）：显式 `transportv2runtime` 验收构建已由普通 `Backend.OpenTerminal` 选择协商v2；UI只调用原Service接口，Manager在实际绑定后复核删除／取消并先撤权后Close。生产／compact profile仍关闭v2选择。unsupported旧runtime允许v1；无效offer、必需能力不足及绑定失败不隐藏回退。已确认v1表示只再认证并打开一次view，不二次probe。实际证据与尚未闭合的CONTROL／同步native及Windows门槛见[记录](testing/results/2026-12-07-terminal-default-rollout.md)，不将接线或交叉构建写成默认交付。
