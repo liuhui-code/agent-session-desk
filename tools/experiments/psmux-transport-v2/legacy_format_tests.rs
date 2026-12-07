@@ -79,3 +79,42 @@ fn real_control_owner_is_not_replaced_by_a_legacy_client() {
     assert!(owner.scope.borrow().is_none()); drop(owner); drop(scope);
     assert!(!crate::control_command::source_owned());
 }
+#[test]
+fn checked_phase_releases_current_but_keeps_result_for_later_mutation() {
+    let owner=Owner::new();let phase=owner.begin_checked(16).unwrap().unwrap();
+    assert!(crate::control_command::source_owned());
+    owner.finish_checked(&phase,true).unwrap();drop(phase);
+    assert!(!crate::control_command::source_owned());assert!(!owner.active());
+    let request=owner.preserve(CtrlReq::FocusPane(4)).unwrap();
+    assert!(matches!(request,CtrlReq::FormatValues(_)));
+    let (request,keep)=crate::format_values::unpack(request);
+    assert!(matches!(request,CtrlReq::FocusPane(4)));drop(keep);
+}
+#[test]
+fn checked_phase_never_replaces_a_real_control_owner() {
+    let (client,_)=crate::control_queue::channel(None).unwrap();let _phase=Scope::enter(&client,16).unwrap();
+    let owner=Owner::new();assert!(owner.begin_checked(16).unwrap().is_none());
+    assert!(matches!(owner.preserve(CtrlReq::FocusPane(4)).unwrap(),CtrlReq::FocusPane(4)));
+}
+#[test]
+fn failed_checked_phase_does_not_retain_a_successful_value() {
+    let owner=Owner::new();let phase=owner.begin_checked(16).unwrap().unwrap();
+    owner.finish_checked(&phase,false).unwrap();assert!(phase.failed_format());drop(phase);
+    assert!(!crate::control_command::source_owned());
+    assert!(matches!(owner.preserve(CtrlReq::FocusPane(4)).unwrap(),CtrlReq::FocusPane(4)));
+}
+#[test]
+fn refused_value_handoff_cannot_restart_via_another_format_or_unwrapped_send() {
+    use std::sync::atomic::Ordering;
+    let owner=Owner::new();let phase=owner.begin_checked(16).unwrap().unwrap();
+    owner.finish_checked(&phase,true).unwrap();drop(phase);
+    let pressure=crate::transport_memory::global().take(crate::transport_memory::LIMIT
+        -crate::transport_memory::global().used.load(Ordering::Acquire)).unwrap();
+    assert!(owner.preserve(CtrlReq::FocusPane(1)).is_err());drop(pressure);
+    let (tx,_)=mpsc::channel();
+    assert!(!owner.admit(&CtrlReq::DisplayMessage(tx,"#(must-not-run)".into(),None,false,None,None)));
+    assert!(owner.begin_checked(16).is_err());
+    assert!(!crate::control_command::source_owned());
+    assert!(!owner.admit(&CtrlReq::FocusPane(2)));
+    assert!(owner.preserve(CtrlReq::FocusPane(3)).is_err());
+}

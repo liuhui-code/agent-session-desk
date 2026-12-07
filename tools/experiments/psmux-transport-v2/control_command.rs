@@ -23,6 +23,10 @@ struct Owner {
     generation: AtomicU64,
     format_failed: AtomicU64,
 }
+// No CURRENT/MAIN installation: only the original memory and bounded permit.
+#[derive(Clone)]
+pub struct Hold(Arc<Owner>);
+impl Hold { pub fn command(&self) -> Option<Permit> { self.0.client.command() } }
 pub struct Scope {
     owner: Arc<Owner>,
     previous: Option<Arc<Owner>>,
@@ -56,6 +60,7 @@ impl Scope {
         let memory = Self::reserve(bytes)?;
         Some(Self::install(Client::legacy()?, memory, Duration::from_secs(2)))
     }
+    pub fn hold(&self) -> Hold { Hold(self.owner.clone()) }
     pub fn expired(&self) -> bool { Instant::now() >= self.owner.expires }
     pub fn failed_format(&self) -> bool {
         self.owner.format_failed.load(Ordering::Acquire) == self.owner.generation.load(Ordering::Acquire)
@@ -218,6 +223,7 @@ pub fn current_format_failed() -> bool {
 pub fn peek(request: &CtrlReq) -> &CtrlReq {
     match request {
         CtrlReq::ControlOwned(request) => &request.request,
+        CtrlReq::FormatValues(request) => peek(&request.request),
         other => other,
     }
 }

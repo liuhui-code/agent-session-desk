@@ -1075,3 +1075,15 @@ I/O在锁外执行，在结果边界先提交EOF／失败，再做native client�
 本机实际套接字证明双FIN后更新SO_RCVTIMEO可能返回EINVAL，即使仍有缓冲数据；因此发送之前设置最多50ms固定读量子，读取循环独立复核原绝对期限，只在量子超时继续，不吞实际I/O错误。正常EOF立即结束，期限的OS唤醒误差不等于新增重试预算。key采用257字节固定缓冲及普通文件检查，诊断不包含key／请求／正文；文件系统open／read本身不能由socket期限打断，不能承诺整个OS调用硬实时。原目录／port扫描、raw checked展开、动态格式、原生getter及完整资源／Windows门槛未因此闭合。
 
 [实际记录](../testing/results/2026-12-08-terminal-listing-response.md)保存真实CLI的700ms RED／GREEN、真实socket／受控CLI故障矩阵、全套差异和配对构建证据；受控peer与原生server分开，强制Unix的Windows式文件名镜像不作为Windows枚举验收。普通无标签默认保持旧协议，显式验收pin仅对应本轮核对的固定产物。
+
+### 6.16 raw checked 展开的阶段 owner 与后继值租约
+
+从`3df714a4`接续。真实AUTH raw的`set-option -F`仍无source owner，713ms双pane RED证明`#()`在Main同步执行；普通CLI的dispatch不能替代该raw路径证据。只在真实raw TargetedSender显式启用的legacy owner上，在`checked_expand`发送前建立独立2s阶段scope，复用原typed成功／失败、固定4项worker、目标身份和同Main FIFO；已有CONTROL／来源scope不替换、不重复预留。未经真实AUTH的默认构造器仍不伪造来源。
+
+该scope只覆盖展开，不能将2s期限套给随后set／if分支或正常长命令。成功返回前，`format_values::Values`保存原owner的只保留额度的Hold；退出阶段恢复CURRENT，不给后继操作假造格式焦点或格式deadline。后继Main请求用独立FormatValues封装，保留原结果／参数额度、每来源64项permit及实际描述符额度；Main在原unpack之前取出keep，维持到该次消费结束，peek保留原输入优先／稳定排序及Targeted身份。keep没有执行权、不替换原target、不重放或扩大请求额度。取消展开不保存成功值，迟到作业仍按原witness／2s期限拒绝。
+
+每raw命令最多持有原legacy准入的8个来源；旧引用／排队请求／长正文仍占原source slot与额度直到实际退休，不因阶段过期提前退款，也不宣称该保守保留是零成本。描述符／permit准入失败使本命令sticky拒绝，raw返回固定ERROR并清除pending chain，不在额度恢复后继续该命令。前面已经接受的操作不广播取消；独立后续命令可重新准入。仅资源Hold不会让新变更因已完成展开的deadline而失效，原请求自身的身份／输入／排空合同不变。
+
+这只闭合展开值与后继Main在途生命周期，不将AppState最终保存的所有option／env／动态状态计费冒称完成，也未隔离内部原生getter／动态status或所有内部调用。原32MiB池、8KiB结果、64KiB格式、CONTROL期限与输入／paste上限保持。新增实现独立撰写，沿固定MIT psmux边界接入，不复制iTerm2源码。
+
+[实际记录](../testing/results/2026-12-08-terminal-legacy-checked-owner.md)保存raw AUTH RED／GREEN、2s失败不变更、2300ms正文一次执行、条件分支和原shell证据。完整Rust／Windows交叉构建及配套产物按实际证据补齐，不以局部测试或新模型签收普通默认。Windows实机及§9门槛保持。

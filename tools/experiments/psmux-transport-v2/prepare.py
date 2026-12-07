@@ -10,6 +10,8 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "format_values.rs": "src/format_values.rs",
+    "format_values_tests.rs": "src/format_values_tests.rs",
     "listing_io.rs": "src/listing_io.rs",
     "listing_io_tests.rs": "src/listing_io_tests.rs",
     "command_client.rs": "src/command_client.rs",
@@ -269,6 +271,8 @@ def prepare(archive, destination):
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(legacy_format_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     listing_patch = HERE / "listing-response.patch"
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(listing_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    legacy_checked_patch = HERE / "legacy-checked-owner.patch"
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(legacy_checked_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -280,7 +284,7 @@ def prepare(archive, destination):
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
         "phase": "ADR-0097-A1/A2 and B stateful view/control service candidate; production entry/base/input/events/full health not enabled",
-        "format_context_dispatch": "CONTROL and legacy read-only format jobs; raw checked/dynamic remain",
+        "format_context_dispatch": "CONTROL and legacy read-only/checked jobs; dynamic/internal remain",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),
@@ -297,6 +301,7 @@ def prepare(archive, destination):
         "format_expansion_patch_sha256": sha(checked_patch),
         "legacy_format_owner_patch_sha256": sha(legacy_format_patch),
         "listing_response_patch_sha256": sha(listing_patch),
+        "legacy_checked_owner_patch_sha256": sha(legacy_checked_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

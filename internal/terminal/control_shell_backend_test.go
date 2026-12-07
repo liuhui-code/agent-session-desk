@@ -25,7 +25,12 @@ func TestControlCheckedSlowExpansionKeepsSiblingResponsiveAndCommitsOnce(t *test
 	exerciseSlowControlFormat(t, os.Getenv("ASD_CHECKED_FORMAT_BACKEND"), true)
 }
 
-func exerciseSlowControlFormat(t *testing.T, binary string, checked bool) {
+func TestLegacyCheckedSlowExpansionKeepsSiblingResponsiveAndCommitsOnce(t *testing.T) {
+	exerciseSlowControlFormat(t, os.Getenv("ASD_LEGACY_CHECKED_BACKEND"), true, true)
+}
+
+func exerciseSlowControlFormat(t *testing.T, binary string, checked bool, raw ...bool) {
+	legacy := len(raw) > 0 && raw[0]
 	t.Helper()
 	if binary == "" {
 		t.Skip("explicit isolated shell-format runtime required")
@@ -62,7 +67,28 @@ func exerciseSlowControlFormat(t *testing.T, binary string, checked bool) {
 	if checked {
 		command = fmt.Sprintf("set-option -gF -t %s @public_slow '#(printf X >> %s; printf ready > %s; sleep 0.7; printf PUBLIC_SHELL_RESULT)'\n", background, count, entered)
 	}
-	if _, err := io.WriteString(control, command); err != nil {
+	type outcome struct {
+		body []byte
+		err  error
+	}
+	var rawReply chan outcome
+	if legacy {
+		rawReply = make(chan outcome, 1)
+		script := fmt.Sprintf("#(printf X >> %s; printf ready > %s; sleep 0.7; printf PUBLIC_SHELL_RESULT)", count, entered)
+		done := make(chan struct{})
+		go func() {
+			body, err := ownedRawFormatQuery(t, f, fmt.Sprintf("set-option -gF -t %s @public_slow '%s'", background, script))
+			rawReply <- outcome{body, err}
+			close(done)
+		}()
+		t.Cleanup(func() {
+			select {
+			case <-done:
+			case <-time.After(11 * time.Second):
+				t.Error("owned legacy expansion did not finish")
+			}
+		})
+	} else if _, err := io.WriteString(control, command); err != nil {
 		t.Fatal("owned format command was not submitted")
 	}
 	until := time.Now().Add(2 * time.Second)
@@ -103,7 +129,16 @@ func exerciseSlowControlFormat(t *testing.T, binary string, checked bool) {
 	if !strings.Contains(ordinary, "PUBLIC_SIBLING_CONTROL") || controlElapsed > 250*time.Millisecond {
 		t.Fatalf("independent CONTROL blocked behind format helper: elapsed=%s", controlElapsed)
 	}
-	failed, body, err := formatControlReply(reader)
+	var failed bool
+	var body string
+	if legacy {
+		result := <-rawReply
+		if result.err != nil {
+			t.Fatalf("legacy expansion failed: error=%v bytes=%d", result.err, len(result.body))
+		}
+	} else {
+		failed, body, err = formatControlReply(reader)
+	}
 	if checked && err == nil && !failed {
 		if _, err = io.WriteString(control, "display-message -p '#{@public_slow}'\n"); err == nil {
 			failed, body, err = formatControlReply(reader)

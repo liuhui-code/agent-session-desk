@@ -1,0 +1,103 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -51,6 +51,7 @@
+ mod command_client;
+ mod legacy_format;
+ mod listing_io;
++mod format_values;
+ mod control_dynamic;
+ mod connection_readers;
+ mod main_batch;
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -3054,6 +3054,7 @@
+ 
+ pub enum CtrlReq {
+     ControlOwned(Box<crate::control_command::Request>),
++    FormatValues(Box<crate::format_values::Request>),
+     FormatQuery(Box<crate::format_task_rpc::Query>),
+     FormatComplete(Box<crate::format_task::Complete>),
+     Input(crate::input_operation::Input),
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -2973,6 +2973,7 @@
+                     // switched (one whose arm skipped the restore at the end
+                     // of its iteration) is put back before this one runs.
+                     temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
++                    let (req, _format_values) = crate::format_values::unpack(req);
+                     let Some((req, mut _control_owner)) = crate::control_command::unpack(req) else { continue; };
+                     let (req, input_context, input_target) = crate::input_request::unpack(req);
+                     if input_context.as_ref().is_some_and(|ctx| !ctx.may_execute()) { continue; }
+@@ -3517,7 +3518,7 @@
+                 }
+                 // Unwrapped at the top of this loop; TargetedSender never
+                 // nests one inside another.
+-                CtrlReq::Targeted(..) | CtrlReq::ControlOwned(..) => {}
++                CtrlReq::Targeted(..) | CtrlReq::ControlOwned(..) | CtrlReq::FormatValues(..) => {}
+                 CtrlReq::FormatQuery(..) | CtrlReq::FormatComplete(..) => unreachable!("internal format dispatch"),
+                 CtrlReq::SessionInfo(resp) => {
+                     let num_attached = app.client_registry.len();
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -177,10 +177,19 @@
+ // Failed expansion is never a raw command, option value or false branch.
+ fn checked_expand(tx: &TargetedSender, format: String, untimed: bool,
+     client: Option<crate::types::ClientSel>) -> crate::format_expansion::Reply {
+-    let (response, receiver) = mpsc::channel();
+-    tx.send(CtrlReq::ExpandChecked { format, untimed, client, response })
+-        .map_err(|_| crate::format_expansion::error("closed"))?;
+-    crate::format_expansion::receive(receiver, Duration::from_secs(5))
++    let phase = match &tx.legacy_formats {
++        Some(owner) => owner.begin_checked(format.len())?, None => None,
++    };
++    let result = (|| {
++        let (response, receiver) = mpsc::channel();
++        tx.send(CtrlReq::ExpandChecked { format, untimed, client, response })
++            .map_err(|_| crate::format_expansion::error("closed"))?;
++        crate::format_expansion::receive(receiver, Duration::from_secs(5))
++    })();
++    if let Some(phase) = phase {
++        tx.legacy_formats.as_ref().unwrap().finish_checked(&phase,result.is_ok())?;
++    }
++    result
+ }
+ fn expand_set_option_value(tx: &TargetedSender, expand: bool, value: String)
+     -> crate::format_expansion::Reply {
+@@ -259,10 +268,11 @@
+                 Err(other) => other,
+             }
+         } else { req };
+-        match &self.target {
+-            Some(t) => crate::control_command::send(self.inner, CtrlReq::Targeted(t.clone(), Box::new(req))),
+-            None => crate::control_command::send(self.inner, req),
+-        }
++        let req = match &self.target {
++            Some(t) => CtrlReq::Targeted(t.clone(), Box::new(req)), None => req,
++        };
++        let req = match &self.legacy_formats { Some(owner) => owner.preserve(req)?, None => req };
++        crate::control_command::send(self.inner, req)
+     }
+ 
+     /// The validated target this sender wraps requests in, for a request that
+@@ -275,7 +285,9 @@
+     /// that already carries `target()` inside it.  A send fails only when the
+     /// server loop is gone, and the caller's reply wait then returns at once.
+     pub(crate) fn send_unwrapped(&self, req: CtrlReq) {
+-        let _ = crate::control_command::send(self.inner, req);
++        if self.legacy_formats.as_ref().is_some_and(|owner| !owner.admit(&req)) { return; }
++        let req = match &self.legacy_formats { Some(owner) => owner.preserve(req), None => Ok(req) };
++        if let Ok(req) = req { let _ = crate::control_command::send(self.inner, req); }
+     }
+ }
+ 
+@@ -5724,6 +5736,10 @@
+     }
+ }
+ }
++    if targeted_tx.legacy_formats.as_ref().is_some_and(|owner| owner.values_refused()) {
++        let _ = writeln!(write_stream,"ERROR: terminal format resource limit");
++        let _ = write_stream.flush(); pending_chain.clear();
++    }
+     // Process pending chained commands before reading from socket. A command
+     // that answered with an error ends the list there, as tmux's cmd-queue.c
+     // removes the rest of a command list after CMD_RETURN_ERROR.

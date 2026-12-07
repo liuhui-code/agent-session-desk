@@ -19,15 +19,30 @@ fn bytes(request: &CtrlReq) -> Option<usize> {
         _ => None, // Includes every key/paste, mutation and ExpandChecked.
     }
 }
-pub struct Owner { scope: RefCell<Option<Scope>>, refused: Cell<bool> }
+pub struct Owner { scope: RefCell<Option<Scope>>, refused: Cell<bool>, values: crate::format_values::Values }
 impl Owner {
-    pub fn new() -> Self { Self { scope: RefCell::new(None), refused: Cell::new(false) } }
+    pub fn new() -> Self { Self { scope: RefCell::new(None), refused: Cell::new(false), values: crate::format_values::Values::new() } }
+    pub fn begin_checked(&self, bytes: usize) -> Result<Option<Scope>,crate::wire_record::Error> {
+        if self.refused.get() || self.values.refused() { return Err(crate::format_expansion::error("resource-limit")); }
+        if crate::control_command::source_owned() { return Ok(None); }
+        Scope::enter_legacy(bytes).map(Some).ok_or_else(|| crate::format_expansion::error("resource-limit"))
+    }
+    pub fn finish_checked(&self, scope: &Scope, success: bool) -> Result<(),crate::wire_record::Error> {
+        if !success { scope.cancel(); return Ok(()); }
+        let result = self.values.retain(scope);
+        if result.is_err() { scope.cancel(); } result
+    }
+    pub fn preserve(&self, request: CtrlReq) -> Result<CtrlReq,mpsc::SendError<CtrlReq>> {
+        if self.values.refused() { return Err(mpsc::SendError(request)); }
+        if crate::control_command::source_owned() { Ok(request) } else { self.values.wrap(request) }
+    }
+    pub fn values_refused(&self) -> bool { self.values.refused() }
     pub fn active(&self) -> bool { self.refused.get() || self.scope.borrow().is_some() }
     pub fn failed(&self) -> bool {
         self.refused.get() || self.scope.borrow().as_ref().is_some_and(Scope::failed_format)
     }
     pub fn admit(&self, request: &CtrlReq) -> bool {
-        if self.refused.get() { return false; }
+        if self.refused.get() || self.values.refused() { return false; }
         let Some(bytes) = bytes(request) else { return true; };
         if crate::control_command::source_owned() { return true; }
         let Some(scope) = Scope::enter_legacy(bytes) else { self.refused.set(true); return false; };
