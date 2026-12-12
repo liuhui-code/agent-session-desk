@@ -609,6 +609,13 @@
     "gzip_sha256": "6ead16604c4f53930344f9b60c55f19cd66281e78d061e3018be18cbc978c45f"
   },
   {
+    "file": "48-private-image-audit.json.gz",
+    "raw_bytes": 166,
+    "raw_sha256": "3f5e49e4bc1468d4d1e43cd94a5a86332969c3acd0eb8db0b6b44be6e4bdce95",
+    "gzip_bytes": 145,
+    "gzip_sha256": "db06b47ed86b1e45624ffb15b57c7b34453e55ac7a95117fcd479ac1794ce88a"
+  },
+  {
     "file": "70-catalog.log.gz",
     "raw_bytes": 257,
     "raw_sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538",
@@ -693,6 +700,90 @@
     "gzip_sha256": "dbe39ddcd793bfe9ab6b6660ab4272eead0f35485f0bbb63f1875e0ef1509e69"
   },
   {
+    "file": "92-build-summary.log.gz",
+    "raw_bytes": 1762,
+    "raw_sha256": "ac08269da3803b6f96bb7bb57a1beda2197658725e2b8b4706c59ce08eaa11b5",
+    "gzip_bytes": 534,
+    "gzip_sha256": "7b44163d142d3243fad5e1523fc01dfcc59c9de7a2624953bbe1cbbcb58ef8d4"
+  },
+  {
+    "file": "92-buildinfo-acceptance-asd-fixture.log.gz",
+    "raw_bytes": 1155,
+    "raw_sha256": "7b4b6838bf1f66cd6ec0858e890fa90a4d06bbd78caafa9a0c3ea3c5a2ef69d5",
+    "gzip_bytes": 709,
+    "gzip_sha256": "fec64502f3127af078816efe4db5e559bdb74a061d439e7dd57712a5c1d654fd"
+  },
+  {
+    "file": "92-buildinfo-acceptance-asd-launch.log.gz",
+    "raw_bytes": 1153,
+    "raw_sha256": "d204f6697234028fde34eaa35c6e587a80a289225ee9b5b02edfa79bf67ace67",
+    "gzip_bytes": 707,
+    "gzip_sha256": "57cede31a5d870c52ffd827c070f4fffb41a1419541041ee8933b886692ccc90"
+  },
+  {
+    "file": "92-buildinfo-acceptance-asd-pet.log.gz",
+    "raw_bytes": 3131,
+    "raw_sha256": "fe269481df3d335fb53bfa2e8c9f118a6abd98c461bc3bc4f14688a23bec01f6",
+    "gzip_bytes": 1821,
+    "gzip_sha256": "eb6fb6094bd52c45e18a1c50d40f0a7df66d1d8cb2c771792ba7d0a104fc7917"
+  },
+  {
+    "file": "92-buildinfo-acceptance-asd.log.gz",
+    "raw_bytes": 3123,
+    "raw_sha256": "b4831342afd88f5ee71ab0b1bfc0a3da82a888c3b7ef79c05f349e0b00944200",
+    "gzip_bytes": 1821,
+    "gzip_sha256": "3237a25e8283f93b2bd314bb870637d8755db146446081a14e46d092ddaa8462"
+  },
+  {
+    "file": "92-buildinfo-ordinary-asd-fixture.log.gz",
+    "raw_bytes": 1121,
+    "raw_sha256": "3edcfa97e948f1205d4f6b51194796b8c3db998e5381318004bdf4cdec18170b",
+    "gzip_bytes": 695,
+    "gzip_sha256": "8d7565f2d6e14e45c76e1b403e72999cdbd4c361349258e8f2e7b7ff3143c9b0"
+  },
+  {
+    "file": "92-buildinfo-ordinary-asd-launch.log.gz",
+    "raw_bytes": 1119,
+    "raw_sha256": "64e255ac0006902b147e120d1ea0e7ebad9afe6cd9a5163e9e9aa646a864895f",
+    "gzip_bytes": 694,
+    "gzip_sha256": "f3bd24108d2c7cea92b182642516e836d8a98d939b5b0b7cd674d49a38952e8f"
+  },
+  {
+    "file": "92-buildinfo-ordinary-asd-pet.log.gz",
+    "raw_bytes": 3097,
+    "raw_sha256": "3db743e2bf19cf3b128f675595cb19dfaad2dd394bea12534f85f394fb80254d",
+    "gzip_bytes": 1809,
+    "gzip_sha256": "7cc7f183aa2ef61ffe4b043027b2e1ddd7b4d6cd4ee6ac6a57c5fd79753b697e"
+  },
+  {
+    "file": "92-buildinfo-ordinary-asd.log.gz",
+    "raw_bytes": 3089,
+    "raw_sha256": "4565194f37589a0f1af02c788f92312da03a1023bf03dbed6e5d60ae24a41f6a",
+    "gzip_bytes": 1805,
+    "gzip_sha256": "9b41228b6e6957a8fd26053b7da6e322e5ef58b263dd5a95b00249bd7c662e17"
+  },
+  {
+    "file": "92-clean-go-build.json.gz",
+    "raw_bytes": 2013,
+    "raw_sha256": "22822afe178fb113243463b2bc1a2fef6ad22322a984b88e7c56975d82b13fc5",
+    "gzip_bytes": 551,
+    "gzip_sha256": "f338f132a30919032cc5ae117434dfc51acb5bce516c07114926fe081fedd9f2"
+  },
+  {
+    "file": "93-local-materials.json.gz",
+    "raw_bytes": 2563,
+    "raw_sha256": "9ddcca3bafb1ba1cd5ced3786b297a3add929ff36ed257a5c34b020c3c53a60a",
+    "gzip_bytes": 1056,
+    "gzip_sha256": "6c5e7fcb5f0b926ac2ee2502649286355fe1b105b8b8ffc64db60d6c4cc782a3"
+  },
+  {
+    "file": "93-materials-summary.log.gz",
+    "raw_bytes": 166,
+    "raw_sha256": "33f24c3ff0a8a602170655ca434bf9eb82667e18ebcce03988ef7217edaf52fa",
+    "gzip_bytes": 152,
+    "gzip_sha256": "3aa6a6ccf679fe0bda5f50b9710218a118ceb803471a9fce4c202f365418ef5f"
+  },
+  {
     "file": "adapt_tests.py.gz",
     "raw_bytes": 2468,
     "raw_sha256": "6ef8166a379268b6bfd7c7030427f887570d8b01d2494ddecd5819c7d04c7f43",
@@ -705,6 +796,20 @@
     "raw_sha256": "70260757c69e0c829de6a20e7d266aeae7b734828746b504def35176c6005c31",
     "gzip_bytes": 436,
     "gzip_sha256": "23da04c86e220a2e5253ab3461ae731bd63cbb70bbefdb9910840c1e6312963b"
+  },
+  {
+    "file": "audit_private_images.py.gz",
+    "raw_bytes": 899,
+    "raw_sha256": "69ae2dc4e11164e2a025924218e2b14c4d49e25054f5d5ad4f5e71a8c19f8df5",
+    "gzip_bytes": 549,
+    "gzip_sha256": "2cd9b5ae68541bc7529205ea68c85f88fc91346277d3354b80a3f511a62583d8"
+  },
+  {
+    "file": "build_go.py.gz",
+    "raw_bytes": 1410,
+    "raw_sha256": "5ffa6abd47d19d731dd017bcf71e296f72a1f94097f2ff617b86b1f74de46210",
+    "gzip_bytes": 791,
+    "gzip_sha256": "356f461db2212f882a9fed5c36df03c2ea5844f5e84fcdacbdafd2386debba95"
   },
   {
     "file": "edit.py.gz",
@@ -726,6 +831,13 @@
     "raw_sha256": "a6e074e5d3e8865ec6df1f604ae2e0f936920ddda58d2ac2278cfbc90758ce8e",
     "gzip_bytes": 610,
     "gzip_sha256": "227e6928d21bb6fb24d931926f1783741c5ebe3e5ef21cbdaf1238514a19d276"
+  },
+  {
+    "file": "package_materials.py.gz",
+    "raw_bytes": 2035,
+    "raw_sha256": "7213823251708e5b8aea5cc55e1da556e9dad7da39b3f079b3345cf04a1e33b2",
+    "gzip_bytes": 950,
+    "gzip_sha256": "dc618ed053a961b1ddf3d9f3e69e37a1e0d70ed07606587c5d20bb7fd1bd1570"
   },
   {
     "file": "patch.py.gz",

@@ -72,3 +72,9 @@
 | 全部view关闭、原shell仍活着 | Go quote五轮均0；OS RSS仍较零view多14004224–14315520B，不写成0或完整寿命回收 |
 
 这些是Unix原生writer／取屏／输入与OS样本，不是TUI Update、Windows工作集、宿主实际绘制或8小时空闲验收。32MiB为每backend显式池，不是五进程总RSS帽；前台预留worker名额也不保证共享池已满时仍成功准入。
+
+## 本地提交与配套材料
+
+实现／ADR／当轮证据保存于本地`8122e15258d3c86868862ab9d3868cc6a351b920`。在该干净提交上实际交叉构建ordinary／`transportv2runtime`各4个Go Windows程序（asd／asd-launch／asd-fixture／asd-pet），8份buildinfo全部是准确revision且`vcs.modified=false`。`build/transport-v2-subscriptions-8122e152-20261212`包含八程序、准确三文件runtime、298项确定性source ZIP、manifest及MIT LICENSE，共14文件；逐项大小／SHA见`92/93`。这些仅是本地review材料，ordinary与candidate的runtime合同不同，不称为普通默认便携版或原生升级通过。
+
+`48`只读精确检查8个私有runtime／test image路径，均无剩余匹配；不读取argv／env、不发送信号，不把这个窄检查当作完整shell／进程树验收。原始日志、脚本和每层摘要见[证据索引](2026-12-12-terminal-control-subscriptions-evidence/README.md)。Windows门槛、内部status／其他Main求值与长期动态状态继续开放，目标未完成；本轮未推送、发布或更新用户安装。
