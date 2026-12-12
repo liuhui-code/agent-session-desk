@@ -353,6 +353,7 @@ fn older_native_failure_wins_over_new_scope_admission_failure_before_worker_rebi
 
 #[test]
 fn dropping_writer_and_receipt_cannot_refund_a_native_call_still_in_progress() {
+    let baseline = crate::transport_memory::tests::quiescent_baseline();
     let mut f = Fixture::new();
     let start = f.writer.as_mut().unwrap().begin_delivery().unwrap();
     f.writer
@@ -369,7 +370,7 @@ fn dropping_writer_and_receipt_cannot_refund_a_native_call_still_in_progress() {
         crate::transport_memory::global()
             .used
             .load(std::sync::atomic::Ordering::Acquire)
-            >= 64 * 1024
+            >= baseline + 64 * 1024
     );
     f.release();
     assert_eq!(
@@ -380,7 +381,7 @@ fn dropping_writer_and_receipt_cannot_refund_a_native_call_still_in_progress() {
         crate::transport_memory::global()
             .used
             .load(std::sync::atomic::Ordering::Acquire),
-        0
+        baseline
     );
 }
 

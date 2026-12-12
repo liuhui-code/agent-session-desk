@@ -12,13 +12,17 @@ pub fn run(command: &str, state: &State) -> Result<String, Error> {
     if command.len() > 65536 || !crate::format_budget::workspace(5 * OUTPUT + 8192) {
         return Err(error("resource-limit"));
     }
-    state.live()?;
+    bounded(command, || state.live())
+}
+pub fn bounded(command: &str, mut check: impl FnMut() -> Result<(), Error>) -> Result<String, Error> {
+    if command.len() > 65536 { return Err(error("resource-limit")); }
+    check()?;
     let mut child = native::Process::spawn(command).map_err(|_| error("shell-unavailable"))?;
     let mut output = Vec::with_capacity(OUTPUT);
     let mut eof = false;
     let mut buffer = [0u8; 4096];
     loop {
-        state.live()?;
+        check()?;
         match child.read(&mut buffer) {
             Ok(0) => eof = true,
             Ok(count) => {

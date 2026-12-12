@@ -47,12 +47,14 @@ fn native_scope_header_is_fixed_canonical_and_owner_lives_until_last_reference()
 
 #[test]
 fn seed_rebind_changes_connection_not_backend_and_scope_needs_capacity_first() {
+    let baseline = crate::transport_memory::tests::quiescent_baseline();
     let first = Seed::fresh().unwrap();
     let next = Seed::fresh().unwrap();
     assert!(first.binding != next.binding);
     assert!(first.backend == next.backend);
     assert!(first.candidate_pane != next.candidate_pane);
-    let all = global().take(32 * 1024 * 1024).unwrap();
+    let all = global().take(crate::transport_memory::LIMIT - baseline).unwrap();
+    assert_eq!(global().used.load(std::sync::atomic::Ordering::Acquire), crate::transport_memory::LIMIT);
     assert!(ScopeCell::new().is_none());
     drop(all);
     assert!(ScopeCell::new().is_some());

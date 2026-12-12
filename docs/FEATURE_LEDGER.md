@@ -934,3 +934,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 
 §6.22本地代码`cf772f1a`：900ms后台原parser暂停下，默认列表使checkpoint905934µs的RED降至2520–3513µs；AUTH／CONTROL／CLI完整拒绝与原身份恢复通过。完整Rust4911／95／1无新失败，Go／race各2939通过，原资源门槛与准确runtime／八Go程序分别留证。普通默认及内部native／status／长期状态、Windows整包／真实交互／8小时闲置仍未签收。
+
+2026-12-12 ADR-0097 §6.23（FL-018／FL-015）：内部status/tab的#()刷新接原四worker与后台保留门槛，补有界stdout、typed结果持有、cache寿命／TTL容量与原Run撤权；晚结果不覆写同步新值。原Mutex／键预算／真实三个并行helper的RED、旧语义及后续门禁分别见[记录](testing/results/2026-12-12-terminal-background-format-budget.md)。完整内部求值／长期状态、Windows和普通默认尚未签收，不推送发布。

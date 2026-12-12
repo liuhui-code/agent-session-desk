@@ -14,7 +14,8 @@ const WORKERS: usize = 4;
 const STACK: usize = 512 * 1024;
 const JOB_BYTES: usize = 256 * 1024 + 256 * 1024 + 8192;
 static JOBS: OnceLock<Arc<Gate>> = OnceLock::new();
-static WORK: OnceLock<Option<mpsc::SyncSender<Job>>> = OnceLock::new();
+static WORK: OnceLock<Option<mpsc::SyncSender<Work>>> = OnceLock::new();
+enum Work { Format(Job), Background(Box<crate::format_background::Job>) }
 static TRACKED: Mutex<[Weak<State>; WORKERS]> = Mutex::new([const { Weak::new() }; WORKERS]);
 static NATIVE: Mutex<[Option<(usize, usize)>; WORKERS]> = Mutex::new([None; WORKERS]);
 pub fn error(reason: &'static str) -> Error { Error::new("control-format", reason, 0, 0) }
@@ -165,7 +166,7 @@ pub fn initialize() -> bool {
     WORK.get_or_init(|| {
         crate::format_task_fault::install();
         let memory = global().take(512 * 1024 + 16384)?;
-        let (send, receive) = mpsc::sync_channel::<Job>(WORKERS);
+        let (send, receive) = mpsc::sync_channel::<Work>(WORKERS);
         let receive = Arc::new(Mutex::new(receive));
         let mut threads = Vec::with_capacity(WORKERS);
         let mut stacks = Vec::with_capacity(WORKERS);
@@ -178,7 +179,7 @@ pub fn initialize() -> bool {
                         loop {
                             let job = receive.lock().unwrap().recv();
                             match job {
-                                Ok(job) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::format_task_fault::guarded(|| job.run()))); }
+                                Ok(job) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::format_task_fault::guarded(|| match job { Work::Format(job) => job.run(), Work::Background(job) => job.run() }))); }
                                 Err(_) => break,
                             }
                         }
@@ -201,6 +202,19 @@ pub fn initialize() -> bool {
         LIFETIME.set(Lifetime { _threads: threads, _stacks: stacks, _memory: memory }).ok()?;
         Some(send)
     }).is_some()
+}
+pub fn background_slot() -> Option<Permit> {
+    if !initialize() { return None; }
+    JOBS.get_or_init(|| Gate::new(WORKERS)).enter_reserved(2)
+}
+pub fn background(job: Box<crate::format_background::Job>) -> Result<(), Box<crate::format_background::Job>> {
+    match WORK.get().and_then(Option::as_ref).unwrap().try_send(Work::Background(job)) {
+        Ok(()) => Ok(()),
+        Err(error) => match error {
+            mpsc::TrySendError::Full(Work::Background(job)) | mpsc::TrySendError::Disconnected(Work::Background(job)) => Err(job),
+            _ => unreachable!("background enqueue"),
+        }
+    }
 }
 pub fn supports(request: &CtrlReq) -> bool {
     matches!(request, CtrlReq::ListPanes(_) | CtrlReq::ListAllPanes(_) | CtrlReq::ExpandChecked { .. } | CtrlReq::DisplayMessage(..) | CtrlReq::DisplayMessageById(..) |
@@ -249,10 +263,10 @@ pub fn submit(request: CtrlReq, app: &AppState, guard: Guard) {
         Err(error) => { let _guard = owner.enter(); response.fail(error); return; }
     };
     let job = Job { remote, owner: Some(owner), frame, kind, format, response, status, duration };
-    match WORK.get().and_then(Option::as_ref).unwrap().try_send(job) {
+    match WORK.get().and_then(Option::as_ref).unwrap().try_send(Work::Format(job)) {
         Ok(()) => {}
         Err(error) => {
-            let mut job = match error { mpsc::TrySendError::Full(job) | mpsc::TrySendError::Disconnected(job) => job }; let _guard = job.owner.take().unwrap().enter();
+            let mut job = match error { mpsc::TrySendError::Full(Work::Format(job)) | mpsc::TrySendError::Disconnected(Work::Format(job)) => job, _ => unreachable!("format enqueue") }; let _guard = job.owner.take().unwrap().enter();
             job.response.fail(self::error("busy"));
         }
     }

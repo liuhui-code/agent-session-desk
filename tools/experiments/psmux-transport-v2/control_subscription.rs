@@ -19,13 +19,13 @@ impl Ticket {
 // One compact weak identity, not a duplicate 256-pane topology per cache key.
 pub struct Context { session: usize, window: usize, index: usize, pane: Stamp }
 impl Context {
-    fn capture(app: &AppState) -> Option<Self> {
+    pub(crate) fn capture(app: &AppState) -> Option<Self> {
         let window = app.windows.get(app.active_idx)?;
         let pane = window.floating_focus.and_then(|i| window.floating.get(i).map(|p| &p.pane))
             .or_else(|| crate::tree::active_pane(&window.root, &window.active_path))?;
         Some(Self { session: app.session_id, window: window.id, index: app.active_idx, pane: Stamp::new(pane) })
     }
-    fn valid(&self, app: &AppState) -> bool {
+    pub(crate) fn valid(&self, app: &AppState) -> bool {
         Self::capture(app).is_some_and(|now| self.session == now.session && self.window == now.window
             && self.index == now.index && self.pane.key() == now.pane.key()
             && app.windows.get(now.index).and_then(|w| {

@@ -1,8 +1,10 @@
 use super::*;
 #[test]
 fn metadata_serialization_cannot_allocate_outside_the_full_transport_pool() {
+    let baseline = crate::transport_memory::tests::quiescent_baseline();
     let pool = crate::transport_memory::global();
-    let held = pool.take(crate::transport_memory::LIMIT).unwrap();
+    let held = pool.take(crate::transport_memory::LIMIT - baseline).unwrap();
+    assert_eq!(pool.used.load(std::sync::atomic::Ordering::Acquire), crate::transport_memory::LIMIT);
     let value = serde_json::json!({"style":"owned synthetic metadata"});
     assert!(
         encode(&value).is_err(),

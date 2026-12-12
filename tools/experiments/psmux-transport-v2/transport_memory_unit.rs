@@ -136,3 +136,24 @@ fn underfunded_future_text_is_refused_and_only_its_owner_retires() {
     drop(all);
     assert_eq!(pool.used.load(Ordering::Acquire), 0);
 }
+
+// Match the real server's already-initialized process-lifetime workers.
+// This is a bounded wait on actual outstanding permits, not a zero-counter reset.
+pub(crate) fn quiescent_baseline() -> usize {
+    use std::time::{Duration, Instant};
+    assert!(crate::format_task::initialize());
+    let until = Instant::now() + Duration::from_secs(5);
+    loop {
+        let first = crate::format_task::background_slot();
+        let second = crate::format_task::background_slot();
+        if first.is_some() && second.is_some() {
+            std::thread::yield_now();
+            let bytes = super::global().used.load(std::sync::atomic::Ordering::Acquire);
+            drop((first, second));
+            return bytes;
+        }
+        drop((first, second));
+        assert!(Instant::now() < until, "original format jobs did not retire");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+}

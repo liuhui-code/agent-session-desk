@@ -46,10 +46,12 @@ fn v2_capture_keeps_explicit_identity_but_bounds_repeated_link_storage_before_co
 
 #[test]
 fn a_snapshot_cannot_allocate_outside_an_exhausted_shared_transport_pool() {
+    let baseline = crate::transport_memory::tests::quiescent_baseline();
     let mut parser = vt100::Parser::new(3, 12, 0);
     parser.process(b"\x1b[31mowned\x1b[0m screen");
     let pool = crate::transport_memory::global();
-    let held = pool.take(crate::transport_memory::LIMIT).unwrap();
+    let held = pool.take(crate::transport_memory::LIMIT - baseline).unwrap();
+    assert_eq!(pool.used.load(std::sync::atomic::Ordering::Acquire), crate::transport_memory::LIMIT);
     assert!(
         Snapshot::capture(parser.screen(), 3, 12, true, true).is_err(),
         "typed rows/content bypassed the full shared pool"
@@ -60,10 +62,12 @@ fn a_snapshot_cannot_allocate_outside_an_exhausted_shared_transport_pool() {
 
 #[test]
 fn cached_rows_need_no_typed_storage_and_snapshot_owners_release_the_pool() {
+    let baseline = crate::transport_memory::tests::quiescent_baseline();
     use std::sync::atomic::Ordering;
     let parser = vt100::Parser::new(3, 12, 0);
     let pool = crate::transport_memory::global();
-    let held = pool.take(crate::transport_memory::LIMIT).unwrap();
+    let held = pool.take(crate::transport_memory::LIMIT - baseline).unwrap();
+    assert_eq!(pool.used.load(std::sync::atomic::Ordering::Acquire), crate::transport_memory::LIMIT);
     let empty = Snapshot::capture(parser.screen(), 3, 12, false, false).unwrap();
     assert!(empty.rows_v2.is_empty() && empty.content.is_empty());
     drop((empty, held));

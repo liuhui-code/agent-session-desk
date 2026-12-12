@@ -1,0 +1,144 @@
+--- a/src/format.rs
++++ b/src/format.rs
+@@ -441,62 +441,11 @@
+             Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
+             _ => String::new(),
+         };
+-        // Refresh the cache so a following async status render starts fresh.
+-        if let Ok(mut guard) = app.format_shell_cache.lock() {
+-            guard.insert(cmd.to_string(), crate::types::ShellEntry {
+-                at: std::time::Instant::now(), value: value.clone(), running: false,
+-            });
+-        }
++        let _ = crate::format_background::remember(app, cmd, &value);
+         return value;
+     }
+ 
+-    let ttl = std::time::Duration::from_secs(app.status_interval.max(1));
+-
+-    let mut guard = match app.format_shell_cache.lock() {
+-        Ok(g) => g,
+-        Err(_) => return String::new(),
+-    };
+-
+-    // Fast path: a fresh value, returned without spawning. Otherwise capture the
+-    // last output + freshness base and decide whether to spawn a refresh worker.
+-    let (last_value, base_at, should_spawn) = match guard.get(cmd) {
+-        Some(e) => {
+-            if e.at.elapsed() < ttl {
+-                return e.value.clone();
+-            }
+-            (e.value.clone(), e.at, !e.running)
+-        }
+-        None => (String::new(), std::time::Instant::now(), true),
+-    };
+-
+-    if should_spawn {
+-        if let Some(tx) = app.format_job_tx.as_ref() {
+-            let tx = tx.clone();
+-            let cmd_owned = cmd.to_string();
+-            // Mark in-flight (keeping the old freshness base) before spawning so
+-            // other #() expansions in the same push don't double-spawn.
+-            guard.insert(cmd.to_string(), crate::types::ShellEntry { at: base_at, value: last_value.clone(), running: true });
+-            drop(guard);
+-            std::thread::spawn(move || {
+-                use std::process::Command;
+-                use crate::platform::HideWindowCommandExt;
+-                let output = if cfg!(windows) {
+-                    Command::new("cmd").args(["/C", &cmd_owned]).hide_window().output()
+-                } else {
+-                    Command::new("sh").args(["-c", &cmd_owned]).output()
+-                };
+-                let value = match output {
+-                    Ok(o) if o.status.success() => {
+-                        String::from_utf8_lossy(&o.stdout).trim().to_string()
+-                    }
+-                    _ => String::new(),
+-                };
+-                let _ = tx.send((cmd_owned, value));
+-            });
+-        }
+-    }
+-
+-    last_value
++    crate::format_background::read(app, cmd)
+ }
+ 
+ /// Escape '%' to '%%' in expanded variable content so chrono's strftime
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -68,6 +68,7 @@
+ mod format_lock;
+ mod format_context;
+ mod format_task;
++mod format_background;
+ mod default_listing;
+ mod format_expansion;
+ mod format_task_context;
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -1659,9 +1659,9 @@
+     /// Receiver for async #(command) format-job results (cmd, output).
+     /// Preinitialized in the server loop (unlike run_shell_*) because
+     /// run_shell_command sees only &AppState and can't create it lazily.
+-    pub format_job_rx: Option<mpsc::Receiver<(String, String)>>,
++    pub format_job_rx: Option<mpsc::Receiver<crate::format_background::Reply>>,
+     /// Sender cloned into each #() background worker.
+-    pub format_job_tx: Option<mpsc::Sender<(String, String)>>,
++    pub format_job_tx: Option<mpsc::SyncSender<crate::format_background::Reply>>,
+     pub session_name: String,
+     /// Numeric session ID (tmux-compatible: $0, $1, $2...).
+     pub session_id: usize,
+@@ -1821,6 +1821,8 @@
+     /// at ~280 ms cold-start) onto the server main loop and lags echo.
+     /// Keyed by command string; entries expire after `status_interval`.
+     pub format_shell_cache: std::sync::Mutex<std::collections::HashMap<String, ShellEntry>>,
++    // Drop after the cache; live jobs retain quota until their real return.
++    pub format_cache_owner: crate::format_background::Owner,
+     /// status-justify: left, centre, right, absolute-centre
+     pub status_justify: String,
+     /// main-pane-width: percentage for main pane in main-vertical layout (0 = use 60% heuristic)
+@@ -2862,6 +2864,7 @@
+             status_interval: 15,
+             last_status_interval_fire: std::time::Instant::now(),
+             format_shell_cache: std::sync::Mutex::new(std::collections::HashMap::new()),
++            format_cache_owner: crate::format_background::Owner::new(),
+             status_justify: "left".to_string(),
+             main_pane_width: 0,
+             main_pane_height: 0,
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -2042,7 +2042,7 @@
+     // Preinitialize the async #(command) format-job channel (see the
+     // format_job_rx doc in types.rs).
+     {
+-        let (fjtx, fjrx) = std::sync::mpsc::channel();
++        let (fjtx, fjrx) = std::sync::mpsc::sync_channel(2);
+         app.format_job_tx = Some(fjtx);
+         app.format_job_rx = Some(fjrx);
+     }
+@@ -2913,6 +2913,7 @@
+             }
+         }
+         crate::format_task::poll(&app);
++        crate::format_background::poll(&app);
+         if let Some(rx) = app.control_rx.as_ref() {
+             if let Ok(req) = rx.recv_timeout(Duration::from_millis(timeout_ms)) {
+                 let mut pending = crate::main_batch::collect(req, rx);
+@@ -8080,15 +8081,7 @@
+         }
+         // Drain async #(command) format-job results (non-blocking): refresh the
+         // cache entry and repaint so the fresh output replaces the stale one.
+-        if let Some(rx) = app.format_job_rx.as_ref() {
+-            while let Ok((cmd, output)) = rx.try_recv() {
+-                if let Ok(mut guard) = app.format_shell_cache.lock() {
+-                    let now = std::time::Instant::now();
+-                    guard.insert(cmd, crate::types::ShellEntry { at: now, value: output, running: false });
+-                }
+-                state_dirty = true;
+-            }
+-        }
++        state_dirty |= crate::format_background::drain(&app).0 != 0;
+         // ── Server-push: proactively send frames to attached clients ──
+         // Instead of waiting for clients to poll dump-state, serialize
+         // and push whenever state changed (PTY output, new window, key

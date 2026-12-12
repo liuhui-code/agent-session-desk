@@ -187,3 +187,5 @@ fn asd_control_format_bad_subscription_cannot_close_another_client() {
 include!("metadata_fairness_native_tests.rs");
 
 include!("default_listing_native_tests.rs");
+
+include!("background_cache_native_tests.rs");

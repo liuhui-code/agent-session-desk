@@ -1,0 +1,41 @@
+--- a/tests-rs/test_issue272_format_shell_cache.rs
++++ b/tests-rs/test_issue272_format_shell_cache.rs
+@@ -32,7 +32,7 @@
+     app.status_interval = interval_secs;
+     // Preinitialize the format-job channel exactly as the server loop does, so
+     // the async path can spawn workers and deliver results.
+-    let (tx, rx) = std::sync::mpsc::channel();
++    let (tx, rx) = std::sync::mpsc::sync_channel(2);
+     app.format_job_tx = Some(tx);
+     app.format_job_rx = Some(rx);
+     app
+@@ -93,17 +93,7 @@
+ /// Replicate the server loop's drain: pull completed `#()` results and refresh
+ /// the cache so the next `expand_format` returns the fresh value.
+ fn drain(app: &AppState) -> usize {
+-    let mut n = 0;
+-    if let Some(rx) = app.format_job_rx.as_ref() {
+-        while let Ok((cmd, output)) = rx.try_recv() {
+-            if let Ok(mut g) = app.format_shell_cache.lock() {
+-                let now = Instant::now();
+-                g.insert(cmd, crate::types::ShellEntry { at: now, value: output, running: false });
+-            }
+-            n += 1;
+-        }
+-    }
+-    n
++    crate::format_background::drain(app).0
+ }
+ 
+ fn wait_for_drain(app: &AppState, timeout: Duration) -> usize {
+--- a/tests-rs/test_render_path_async_format.rs
++++ b/tests-rs/test_render_path_async_format.rs
+@@ -78,7 +78,7 @@
+     let mut app = AppState::new("renderpath".to_string());
+     app.window_base_index = 0;
+     app.status_interval = interval_secs;
+-    let (tx, rx) = std::sync::mpsc::channel();
++    let (tx, rx) = std::sync::mpsc::sync_channel(2);
+     app.format_job_tx = Some(tx);
+     app.format_job_rx = Some(rx);
+     app

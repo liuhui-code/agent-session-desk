@@ -77,14 +77,7 @@ impl Query {
                 }
                 Read::Cache(command, value) => {
                     // Best-effort cache, as before; bounded new updates only.
-                    if let Ok(mut cache) = app.format_shell_cache.try_lock() {
-                        let bytes: usize = cache.iter().map(|(k, v)| k.capacity().saturating_add(v.value.capacity())).sum();
-                        if cache.len() < 64 && cache.capacity() <= 128 && bytes <= 128 * 1024
-                            && command.len() + value.len() <= 128 * 1024 {
-                            cache.insert(command, crate::types::ShellEntry { at: std::time::Instant::now(), value, running: false });
-                            dirty = true;
-                        }
-                    }
+                    dirty |= crate::format_background::remember(app, &command, &value);
                     Value::Unit
                 }
                 Read::NativeFinish { hint, settle } => {

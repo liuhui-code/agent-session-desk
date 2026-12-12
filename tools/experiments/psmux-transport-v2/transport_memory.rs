@@ -275,4 +275,4 @@ pub fn stats() -> String {
 
 #[cfg(test)]
 #[path = "transport_memory_unit.rs"]
-mod tests;
+pub(crate) mod tests;

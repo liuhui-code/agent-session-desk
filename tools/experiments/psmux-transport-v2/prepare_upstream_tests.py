@@ -123,6 +123,12 @@ def prepare(source, base, archive, destination, adapt_for_asd=False):
             for extra in (['--check'], []):
                 subprocess.run(['git', 'apply', *extra, str(native_patch.resolve())], cwd=root,
                                capture_output=True, check=True)
+        background_patch = None
+        if (root / 'src/format_background.rs').is_file():
+            background_patch = Path(__file__).with_name('upstream-background-test-adaptation.patch')
+            for extra in (['--check'], []):
+                subprocess.run(['git', 'apply', *extra, str(background_patch.resolve())], cwd=root,
+                               capture_output=True, check=True)
         adapted = inputs(root)
         changed = sorted(p for p in after if adapted.get(p) != after[p])
         expected = sorted(['src/util.rs', 'tests-rs/test_select_pane_input_off.rs',
@@ -136,12 +142,16 @@ def prepare(source, base, archive, destination, adapt_for_asd=False):
             expected = sorted(expected + ['tests-rs/test_set_option_control.rs'])
         if native_patch:
             expected = sorted(expected + ['tests-rs/test_issue615_warm_claim_cwd_hint.rs'])
+        if background_patch:
+            expected = sorted(expected + ['tests-rs/test_issue272_format_shell_cache.rs',
+                                          'tests-rs/test_render_path_async_format.rs'])
         if changed != expected or set(adapted) != set(after):
             raise ValueError('test adaptation changed an unexpected file')
         adaptation = {'sha256': sha(patch), 'changed_files': changed,
                       'control_fixture_patch_sha256': sha(control_patch) if control_patch else None,
                       'checked_fixture_patch_sha256': sha(checked_patch) if checked_patch else None,
                       'native_fixture_patch_sha256': sha(native_patch) if native_patch else None,
+                      'background_fixture_patch_sha256': sha(background_patch) if background_patch else None,
                       'util_scope': 'cfg(test) existing StubMasterPty/StubChild only',
                       'before': {name: after[name] for name in changed},
                       'after': {name: adapted[name] for name in changed}}

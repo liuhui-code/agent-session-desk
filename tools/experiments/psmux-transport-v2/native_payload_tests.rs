@@ -20,8 +20,10 @@ fn native_capacity_is_shared_by_old_and_new_owners_and_merge_pays_peak() {
 
 #[test]
 fn global_rejection_and_quota_rejection_return_original_ownership_without_copy() {
+    let baseline = crate::transport_memory::tests::quiescent_baseline();
     let state = Arc::new(State::new());
-    let all = global().take(crate::transport_memory::LIMIT).unwrap();
+    let all = global().take(crate::transport_memory::LIMIT - baseline).unwrap();
+    assert_eq!(global().used.load(Ordering::Acquire), crate::transport_memory::LIMIT);
     assert!(Tracked::copy(&state, b"refused").is_none());
     let original = String::with_capacity(4096);
     let pointer = original.as_ptr();

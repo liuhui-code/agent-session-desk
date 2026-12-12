@@ -1158,3 +1158,21 @@ CLI仅在默认语法下识别完整且精确的既有错误记录并失败退�
 实际RED／GREEN、原生与受控peer区别、固定Rust失败对照及产物见[记录](../testing/results/2026-12-12-terminal-default-listing-fairness.md)。测试暂停仅在私有fixture的原parser.process之后、原Mutex内；Main marker只写固定ready字样，不记录命令／输出，不进正常runtime。参考原ADR固定tmux默认格式／后台公平原则独立实现，原MIT来源保留，不复制iTerm2代码。
 
 本节不覆盖内部status／shell cache线程、剩余mouse native查询、mixed legacy多pane布局及长期option／env保留预算；Windows整包升级回退、真实交互、慢宿主及8小时原shell闲置仍须按§9执行。普通无标签默认不因本节局部通过提前切换，目标保持未完成。
+
+### 6.23 内部 status helper 共享作业池、缓存与结果持有预算
+
+从`71b55ea5`接续。`AsyncFormatGuard`只保证#()不在Main等待子进程，旧实现仍每过期命令启动一个线程，`Command::output()`无界收集stdout，原cache／完成channel也无项／字节预算。内部cache在原Mutex占锁500ms时读等待约506ms；3个公开60KB命令键留存180045B。真实private PTY／AUTH／Main的status/tab渲染同时启动3个700ms helper，是资源生产RED，与未证明的Windows用户现场卡顿分开。
+
+内部刷新不伪造CONTROL／legacy来源，不另建线程池。原4项format worker接收内部只读Job；后台只在共享在途数小于2时准入，保留另2项前台容量，与§6.20订阅遵守同一gate。每AppState至多2项pending、全局后台最多2项；已有前台占位也参与该判定。没有每事件线程、代理队列或第二PTY。SyncSender容量2，原job permit及768KiB quote随Reply保持到Main实际消费／丢弃；子进程结束但回复未消费不得提前退款。Main每tick最多消费2项；完成空字符串也触发一次有界dirty，使先前忙拒绝的其他status命令有机会在后续渲染准入。
+
+helper复用§6.19已有的私有PGID／Windows JobObject、null stdin/stderr、非阻塞stdout读取／回收，stdout与完成字符串各64KiB完整帽、入队起3s绝对期限。超限／超时／取消丢弃整个新值，保留上次值并按TTL再尝试；普通非0退出仍沿旧合同返回空字符串，不升格为Agent状态。只能停止该helper及其owned子树，不向pane／shell发送输入、控制事件或广播信号。不可中断spawn／native回收晚于期限时，原worker／permit／quote一直持到真实返回，不启动替身退款。Unix进程遭外部SIGKILL的清理不由该RAII保证，Windows JobObject及实体资源行为仍待原门槛验证。
+
+每个AppState cache先取得512KiB lifetime quote，覆盖最多64项／table capacity128、key+value capacity总和128KiB、单项key/value各64KiB及单次Main投影／替换峰值。额度不足直接禁用，不在池外分配空owner。所有生产cache写入集中到同一pre-copy容量检查和try-lock；worker不触碰AppState map。过期且不在真实pending的其他键可回收，当前旧值保留供刷新；不允许64个旧键永久堵住新配置。Owner在map之后drop，仍活worker持原lifetime额度到真实退休。原长期option／env和完整status表达式／最终字符串的预算是另外的范围，不能拿cache quote代证。
+
+每Job绑定原AppState owner、Session以及现有compact active window／pane weak version、writer epoch、PID和dead身份；Main定期撤权，落cache前再验。无pane的session-only求值只在原Session且仍无window时有效。同命令TTL共享cache保持原语义，它是装饰性命令缓存，不能推断Agent readiness／运行／阻塞。新的同步一次性结果会取消同key原pending ticket；迟到结果不能覆写新值／时间或重置其running状态。AppState drop撤销新执行，pending／取消不释放仍在运行的原作业额度。渲染仍只返回最后值或空值；不自动批准、答复或发送终端输入。
+
+完整Rust的全局资源fixture必须计入server已初始化的永久worker额度，不能假定全局0。warm后填满余量并断言仍为32MiB再验证拒绝；原生未退休占用按baseline+实际payload核验，最终须退回baseline，不把永久栈当payload，也不重置池或放宽阈值。
+
+一次性CONTROL／legacy格式继续在原前台worker求值并返回实际stdout；本节只约束它对共享cache的best-effort更新。其他无来源的内部同步#()入口、原生变量／自动命名／mouse console查询、mixed legacy布局和完整状态预算仍须继续，不把本节当所有Main阻塞已移除。
+
+[实际记录](../testing/results/2026-12-12-terminal-background-format-budget.md)保留RED／GREEN、TTL／旧语义、真实双pane与正常artifact、失败和对应来源。固定MIT源／lock沿原ADR，独立适配，不复制iTerm2代码。普通默认和Windows完整包／真实交互／8小时闲置门槛保持，未推送发布。
