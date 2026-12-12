@@ -1097,3 +1097,11 @@ I/O在锁外执行，在结果边界先提交EOF／失败，再做native client�
 新回归给4MiB输入的空结果累计容量设16MiB上限（允许按输入批次有界复用），旧路径RED、新路径0B GREEN；逐字节分片覆盖前缀、多帧、Unicode和OSC8字节，另覆盖query／timeout／EOF／超限释放。生产函数片段probe验证manifest与原片段SHA，不能以它替代完整backend或Windows。实际owned PTY另核对完整帧可见性、1s无新输出flush和原Session／pane／shell输入连续性。
 
 [实际记录](../testing/results/2026-12-08-terminal-sync-gate.md)保留分配RED、未改变的500ms旧／新对照、完整Rust与原生／交叉构建的不同证据。只减少原同步缓冲的累计容量申请／复制，不宣称已给全部native解析／history／OS内存建立新总预算，也不以此认定Windows纯闲置、宿主滚动条或所有Agent卡顿根因已解决。其余本地预算／getter及Windows／普通默认门槛保持。
+
+### 6.18 格式元数据读取的锁与首次复制边界
+
+从`e614c072`接续。`pane_current_path`曾遗漏scoped parser准入，仍在Main直接`Mutex::lock`；占锁500ms的真实格式求值回归复现约501ms等待。改用既有`format_lock::acquire`；锁忙或poison沿既有typed错误退出，不查询原生进程目录、不发布server cwd兜底、不清除订阅或重放命令。无scope的内部读取保持原锁语义。
+
+`pane_path`与`pane_current_path`还曾在后续裁剪之前无条件克隆OSC路径。128KiB合成路径经过只保留一个字符的表达式时，旧求值仍分配131072B。借用的路径和shell-command元数据改在首次拥有副本前使用既有字符串／累计临时预算；拒绝保持sticky，不能以空字符串冒充成功，结果上限、worker数量、原source owner和身份校验不变。不修改或截断parser自身的OSC状态。普通／Unicode及无scope的上游含义沿原解释器保留。
+
+这只关闭已证实的parser等待与首次元数据复制缺口，**不是**将全部原生getter、进程表／PEB／registry调用移出Main；这些原生调用、动态status／订阅及最终AppState长期状态预算仍须继续实现。实际RED／GREEN、完整Rust差异、候选产物及Windows边界见[记录](../testing/results/2026-12-12-terminal-format-observation.md)。普通默认仍按§9门槛，未因局部回归提前推广。独立实现，沿固定MIT来源，不复制iTerm2代码。

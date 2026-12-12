@@ -1,5 +1,7 @@
 # ADR-0097 隔离传输候选
 
+2026-12-12 最新切片：[格式元数据的锁与首次复制](../../../docs/testing/results/2026-12-12-terminal-format-observation.md)。`format-observation.patch`补漏掉的current-path scoped锁，路径／command借用值在首次复制前准入。完整原生getter隔离、动态预算、Windows及普通默认仍待完成。
+
 2026-12-08 最新切片：[legacy只读格式owner](../../../docs/testing/results/2026-12-08-terminal-legacy-format-owner.md)。真实AUTH后的原生只读格式现在带独立8项来源／2s期限并复用固定worker，保留结果租约、4个真实CONTROL共存及64KiB paste。显式验收pin推进，普通默认仍关闭；CLI列表前端、raw checked／内部native／动态格式与Windows仍待闭合。
 
 前轮：[typed展开与副作用边界](../../../docs/testing/results/2026-12-08-terminal-checked-expansion.md)。`format-expansion.patch`在设置选项／环境、shell展开和条件分支前检查typed结果；CONTROL-owned复用4项作业，格式交接失败不本地重放。验收profile pin更新到当前Windows产物，普通默认仍关闭。无owner／内部AppState／动态格式及若干producer与Windows门槛仍待闭合。

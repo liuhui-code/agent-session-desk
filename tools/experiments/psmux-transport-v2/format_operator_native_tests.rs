@@ -88,3 +88,52 @@ fn asd_control_format_busy_one_shot_has_one_error_and_new_generation_recovers() 
     assert!(responses.try_recv().is_err());
     assert!(!client.closed());
 }
+
+#[test]
+fn asd_control_current_path_busy_parser_returns_error_without_main_wait() {
+    use std::sync::{Arc, Barrier};
+    use std::time::{Duration, Instant};
+    let f = AsdEncodingFixture::new();
+    let pane = crate::tree::active_pane(&f.app.windows[0].root, &vec![]).unwrap();
+    let parser = pane.term.clone();
+    let ready = Arc::new(Barrier::new(2));
+    let entered = ready.clone();
+    let holder = std::thread::spawn(move || {
+        let _held = parser.lock().unwrap();
+        entered.wait();
+        std::thread::sleep(Duration::from_millis(500));
+    });
+    ready.wait();
+    let scope = crate::format_budget::Scope::enter().unwrap();
+    let start = Instant::now();
+    let result = scope.finish(crate::format::expand_format("#{pane_current_path}", &f.app));
+    let elapsed = start.elapsed();
+    holder.join().unwrap();
+    eprintln!("public busy-path Main elapsed_us={}", elapsed.as_micros());
+    assert!(elapsed < Duration::from_millis(100), "current path blocked Main for {:?}", elapsed);
+    assert_eq!(result.unwrap_err().reason, "busy", "no fabricated fallback path");
+    let scope = crate::format_budget::Scope::enter().unwrap();
+    assert!(scope.finish(crate::format::expand_format("#{pane_current_path}", &f.app)).is_ok());
+}
+
+#[test]
+fn asd_control_path_observation_admits_before_copy_even_when_trimmed() {
+    let mut f = AsdEncodingFixture::new();
+    let pane = crate::tree::active_pane_mut(&mut f.app.windows[0].root, &vec![]).unwrap();
+    pane.child_pid = None;
+    let public_path = "p".repeat(128 * 1024);
+    pane.term.lock().unwrap().screen_mut().set_path_literal(public_path.as_bytes());
+    for variable in ["pane_path", "pane_current_path"] {
+        let format = format!("#{{=1:#{{{}}}}}", variable);
+        let scope = crate::format_budget::Scope::enter().unwrap();
+        let (value, largest) = crate::wire_json::allocation_probe::measure(|| {
+            crate::format::expand_format(&format, &f.app)
+        });
+        let result = scope.finish(value);
+        eprintln!("public observation={} refused={} largest_allocation={}", variable, result.is_err(), largest);
+        assert!(result.is_err(), "{} hid an unpaid path behind one character", variable);
+        assert!(largest <= 65536, "{} cloned {} bytes before admission", variable, largest);
+    }
+    // Internal/unscoped evaluation keeps the upstream meaning and path bytes.
+    assert_eq!(crate::format::expand_format("#{pane_path}", &f.app), public_path);
+}

@@ -276,6 +276,9 @@ def prepare(archive, destination):
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(legacy_checked_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     sync_hold_patch = HERE / "sync-hold.patch"
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(sync_hold_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    observation_patch = HERE / "format-observation.patch"
+    check_added_whitespace(observation_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(observation_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -306,6 +309,7 @@ def prepare(archive, destination):
         "listing_response_patch_sha256": sha(listing_patch),
         "legacy_checked_owner_patch_sha256": sha(legacy_checked_patch),
         "sync_hold_patch_sha256": sha(sync_hold_patch),
+        "format_observation_patch_sha256": sha(observation_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

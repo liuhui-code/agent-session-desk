@@ -58,3 +58,9 @@ pub fn join<T: std::borrow::Borrow<str>>(parts: &[T], separator: &str) -> String
     }
     output.into_string()
 }
+
+// Borrowed terminal metadata is admitted before its first owned projection.
+// A later trim must not conceal an oversized copy from the producer budget.
+pub fn copy(text: &str) -> String {
+    if budget::allocation(text.len()) { text.to_owned() } else { String::new() }
+}
