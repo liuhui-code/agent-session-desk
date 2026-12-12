@@ -1,0 +1,221 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -74,6 +74,7 @@
+ mod render_native;
+ mod preview_budget;
+ mod preview_capture;
++mod typed_layout;
+ mod render_search;
+ #[cfg(all(test, not(windows)))]
+ mod render_search_probe;
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -4220,11 +4220,11 @@
+                     let _ = resp.send(json);
+                 }
+                 CtrlReq::WindowDump(wid, format, resp) => {
+-                    let result = crate::preview_capture::run(|| crate::layout::dump_window_layout(&mut app, wid)).and_then(|layout| {
++                    let result = crate::preview_capture::run(|| crate::layout::dump_window_layout(&mut app, wid)).and_then(|owned| owned.encode(|layout| {
+                         if format == crate::types::WindowDumpFormat::Layout {
+                             crate::preview_budget::layout(&layout)
+                         } else { crate::preview_budget::state(&app, wid, layout) }
+-                    });
++                    }));
+                     let _ = resp.send(crate::preview_budget::Reply::result(result));
+                 }
+                 CtrlReq::ToggleSync => { app.sync_input = !app.sync_input; }
+--- a/src/layout.rs
++++ b/src/layout.rs
+@@ -375,6 +375,7 @@
+ }
+ 
+ fn dump_layout_inner(app: &mut AppState, win_id_override: Option<usize>) -> io::Result<LayoutJson> {
++    if !crate::typed_layout::windows(app.windows.len()) { return Err(io::Error::from(io::ErrorKind::OutOfMemory)); }
+     let in_copy_mode = app.mode.in_copy();
+     if win_id_override.is_none() {
+         sync_copy_freeze(app, in_copy_mode);
+@@ -385,16 +386,19 @@
+         if crate::preview_capture::failed() {
+             return LayoutJson::Split { kind: String::new(), sizes: Vec::new(), children: Vec::new() };
+         }
++        let Some(_node) = crate::typed_layout::node() else {
++            return LayoutJson::Split { kind: String::new(), sizes: Vec::new(), children: Vec::new() };
++        };
+         match node {
+             Node::Split { kind, sizes, children } => {
+-                let k = match *kind { LayoutKind::Horizontal => "Horizontal".to_string(), LayoutKind::Vertical => "Vertical".to_string() };
++                let k = match *kind { LayoutKind::Horizontal => crate::typed_layout::text("Horizontal"), LayoutKind::Vertical => crate::typed_layout::text("Vertical") };
+                 let mut ch: Vec<LayoutJson> = Vec::new();
+                 for (i, c) in children.iter_mut().enumerate() {
+-                    cur_path.push(i);
+-                    ch.push(build(c, cur_path, active_path, include_full_content));
++                    if !crate::typed_layout::push(cur_path, i) { break; }
++                    crate::typed_layout::push(&mut ch, build(c, cur_path, active_path, include_full_content));
+                     cur_path.pop();
+                 }
+-                LayoutJson::Split { kind: k, sizes: sizes.clone(), children: ch }
++                LayoutJson::Split { kind: k, sizes: crate::typed_layout::copy_slice(sizes), children: ch }
+             }
+             Node::Leaf(p) => {
+                 const FLAG_DIM: u8 = 1;
+@@ -477,6 +481,7 @@
+                     let last_row = p.last_rows.saturating_sub(1);
+                     let mut has_content = false;
+                     for col in 0..p.last_cols {
++                        if !crate::typed_layout::work(1) { break; }
+                         if let Some(cell) = screen.cell(last_row, col) {
+                             let t = cell.contents();
+                             if !t.is_empty() && t != " " {
+@@ -491,14 +496,15 @@
+                     screen.mouse_protocol_mode() != vt100::MouseProtocolMode::None;
+                 let need_full_content = include_full_content && *cur_path == active_path;
+                 let mut lines: Vec<Vec<CellJson>> = if need_full_content {
+-                    Vec::with_capacity(p.last_rows as usize)
++                    crate::typed_layout::vector(p.last_rows as usize)
+                 } else {
+                     Vec::new()
+                 };
+-                let mut rows_v2: Vec<RowRunsJson> = Vec::with_capacity(p.last_rows as usize);
++                let mut rows_v2: Vec<RowRunsJson> = crate::typed_layout::vector(p.last_rows as usize);
+                 for r in 0..p.last_rows {
++                    if crate::preview_capture::failed() { break; }
+                     let mut row: Vec<CellJson> = if need_full_content {
+-                        Vec::with_capacity(p.last_cols as usize)
++                        crate::typed_layout::vector(p.last_cols as usize)
+                     } else {
+                         Vec::new()
+                     };
+@@ -511,6 +517,7 @@
+                     let mut prev_flags: u8 = 0;
+                     let mut prev_link: Option<u32> = None;
+                     while c < p.last_cols {
++                        if crate::preview_capture::failed() { break; }
+                         // Process each cell inline to avoid per-cell String allocation.
+                         // The &str from cell.contents() can only be used inside the
+                         // if-let block (borrows from parser), so run-merging happens
+@@ -522,6 +529,7 @@
+                             let cell_bg = pal_resolve(pal, cell.bgcolor());
+                             let cell_link = cell.hyperlink_id();
+                             let w: u16 = if cell.is_wide() { 2 } else { 1 }; // #749: the grid's width
++                            if !crate::typed_layout::cells(w as usize) { break; }
+                             let mut fl = 0u8;
+                             if cell.dim() { fl |= FLAG_DIM; }
+                             if cell.bold() { fl |= FLAG_BOLD; }
+@@ -531,6 +539,7 @@
+                             if cell.blink() { fl |= FLAG_BLINK; }
+                             if cell.hidden() { fl |= FLAG_HIDDEN; }
+                             if cell.strikethrough() { fl |= FLAG_STRIKETHROUGH; }
++                            if !crate::typed_layout::work(1) { break; }
+                             let (cell_ul, cell_ulc) = cell_underline(cell, pal);
+ 
+                             // Run merging — push &str directly, no String allocation.
+@@ -541,32 +550,32 @@
+                                     && prev_flags == fl && prev_link == Some(cell_link)
+                                     && last.ul == cell_ul && last.ulc == cell_ulc
+                                 {
+-                                    last.text.push_str(t);
++                                    crate::typed_layout::append(&mut last.text, t);
+                                     last.width = last.width.saturating_add(w);
+                                     true
+                                 } else { false }
+                             } else { false };
+                             if !merged {
+-                                let fg = crate::util::color_to_name(cell_fg);
+-                                let bg = crate::util::color_to_name(cell_bg);
++                                let fg = crate::typed_layout::color(cell_fg);
++                                let bg = crate::typed_layout::color(cell_bg);
+                                 let link = if cell_link != 0 {
+-                                    screen.hyperlink_uri(cell_link).map(|s| s.to_string())
++                                    screen.hyperlink_uri(cell_link).map(crate::typed_layout::text)
+                                 } else { None };
+-                                runs.push(CellRunJson { text: t.to_string(), fg: fg.into_owned(), bg: bg.into_owned(), flags: fl, width: w, link, ul: cell_ul, ulc: cell_ulc.clone() });
++                                crate::typed_layout::push(&mut runs, CellRunJson { text: crate::typed_layout::text(t), fg: fg, bg: bg, flags: fl, width: w, link, ul: cell_ul, ulc: crate::typed_layout::optional_text(&cell_ulc) });
+                             }
+ 
+                             if need_full_content {
+-                                let fg_str = crate::util::color_to_name(cell_fg).into_owned();
+-                                let bg_str = crate::util::color_to_name(cell_bg).into_owned();
+-                                row.push(CellJson {
+-                                    text: t.to_string(), fg: fg_str.clone(), bg: bg_str.clone(),
++                                let fg_str = crate::typed_layout::color(cell_fg);
++                                let bg_str = crate::typed_layout::color(cell_bg);
++                                crate::typed_layout::push(&mut row, CellJson {
++                                    text: crate::typed_layout::text(t), fg: crate::typed_layout::text(&fg_str), bg: crate::typed_layout::text(&bg_str),
+                                     bold: cell.bold(), italic: cell.italic(),
+                                     underline: cell.underline(), inverse: cell.inverse(), dim: cell.dim(),
+                                     blink: cell.blink(), hidden: cell.hidden(), strikethrough: cell.strikethrough(),
+                                 });
+                                 for _ in 1..w {
+-                                    row.push(CellJson {
+-                                        text: String::new(), fg: fg_str.clone(), bg: bg_str.clone(),
++                                    crate::typed_layout::push(&mut row, CellJson {
++                                        text: String::new(), fg: crate::typed_layout::text(&fg_str), bg: crate::typed_layout::text(&bg_str),
+                                         bold: cell.bold(), italic: cell.italic(),
+                                         underline: cell.underline(), inverse: cell.inverse(), dim: cell.dim(),
+                                         blink: cell.blink(), hidden: cell.hidden(), strikethrough: cell.strikethrough(),
+@@ -576,22 +585,23 @@
+ 
+                             (w, cell_fg, cell_bg, fl, cell_link)
+                         } else {
++                            if !crate::typed_layout::cells(1) { break; }
+                             // No cell — default space
+                             let merged = if let Some(last) = runs.last_mut() {
+                                 if prev_fg_raw == Some(vt100::Color::Default) && prev_bg_raw == Some(vt100::Color::Default)
+                                     && prev_flags == 0 && prev_link == Some(0)
+                                 {
+-                                    last.text.push(' ');
++                                    crate::typed_layout::append(&mut last.text, " ");
+                                     last.width = last.width.saturating_add(1);
+                                     true
+                                 } else { false }
+                             } else { false };
+                             if !merged {
+-                                runs.push(CellRunJson { text: " ".to_string(), fg: "default".to_string(), bg: "default".to_string(), flags: 0, width: 1, link: None, ul: 0, ulc: None });
++                                crate::typed_layout::push(&mut runs, CellRunJson { text: crate::typed_layout::text(" "), fg: crate::typed_layout::text("default"), bg: crate::typed_layout::text("default"), flags: 0, width: 1, link: None, ul: 0, ulc: None });
+                             }
+                             if need_full_content {
+-                                row.push(CellJson {
+-                                    text: " ".to_string(), fg: "default".to_string(), bg: "default".to_string(),
++                                crate::typed_layout::push(&mut row, CellJson {
++                                    text: crate::typed_layout::text(" "), fg: crate::typed_layout::text("default"), bg: crate::typed_layout::text("default"),
+                                     bold: false, italic: false, underline: false, inverse: false, dim: false,
+                                     blink: false, hidden: false, strikethrough: false,
+                                 });
+@@ -605,11 +615,11 @@
+                         c = c.saturating_add(width.max(1));
+                     }
+                     if need_full_content {
+-                        while row.len() < p.last_cols as usize {
+-                            row.push(CellJson {
+-                                text: " ".to_string(),
+-                                fg: "default".to_string(),
+-                                bg: "default".to_string(),
++                        while row.len() < p.last_cols as usize && !crate::preview_capture::failed() {
++                            crate::typed_layout::push(&mut row, CellJson {
++                                text: crate::typed_layout::text(" "),
++                                fg: crate::typed_layout::text("default"),
++                                bg: crate::typed_layout::text("default"),
+                                 bold: false,
+                                 italic: false,
+                                 underline: false,
+@@ -620,9 +630,9 @@
+                                 strikethrough: false,
+                             });
+                         }
+-                        lines.push(row);
++                        crate::typed_layout::push(&mut lines, row);
+                     }
+-                    rows_v2.push(RowRunsJson { runs });
++                    crate::typed_layout::push(&mut rows_v2, RowRunsJson { runs });
+                 }
+                 LayoutJson::Leaf {
+                     id: p.id,
+@@ -649,7 +659,7 @@
+                     copy_cursor_col: None,
+                     content: lines,
+                     rows_v2,
+-                    title: if p.title.is_empty() { None } else { Some(p.title.clone()) },
++                    title: if p.title.is_empty() { None } else { Some(crate::typed_layout::text(&p.title)) },
+                     copy_hl: Vec::new(),
+                 }
+             }

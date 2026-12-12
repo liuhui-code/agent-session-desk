@@ -1232,3 +1232,15 @@ preview装饰复用原2MiB累计临时／64KiB字符串／65536 work／32深度S
 本节代码／测试及构建结果见[实际记录](../testing/results/2026-12-12-terminal-render-search.md)继续补齐。原typed layout、其他Main原生／tree和长期options/env预算不由本节签收；Windows整包升级回退、真实交互／慢宿主和8小时原shell闲置仍遵守§9。普通默认selector不在缺少门禁时提前启用，不推送发布。
 
 §6.27真实投递补充：只接通非空value change不够。初版真实PTY中匹配消失后status0B、Tab仍1B；原cache清空没有changed，后续空结果又与空cache相等。原owner现锁存失效／淘汰非空值的一次dirty，drain无新Reply也返回changed，Main因此置state_dirty及meta_dirty，重复空读不重复通知。它属于同一有界owner，不增队列或扫描预算；实际RED／GREEN分别保留，不将之前只检查0→1的绿色用例扩大为已验清除。
+
+### 6.28 WindowDump typed graph 的生产端预算与所有权
+
+从`4ebb2ad1`接续。§6.26的输出租约没有覆盖原typed LayoutJson构建：9MiB公开标题被原生产入口直接克隆，最大单次分配9437184B，且没有预算失败。将原preview_capture作用域接入既有snapshot_memory::Budget及32MiB全局池，图仍为8MiB上界，不用最终JSON大小倒推已发生的字段／Vec复制。原builder的Vec创建／增长、路径、split sizes、cell／run文字、颜色、标题、OSC 8目标与复制字段逐项在生成前计费；固定颜色formatter的最大32B结果及每格临时underline颜色由预付信封覆盖。池只剩16KiB仍克隆32783B URI的独立RED已补计费，不以字符串可见等同于预算完备。
+
+preview_capture返回私有Owned<T>，字段先于原Budget退休；encode出口只返回已单独计费的SharedText。完整图／临时容量持有至序列化闭包完成，而不是离开capture就退款。嵌套capture共享同一Rc owner及累计限额，内层失败不能被外层清除，逃逸的内层Owned不得随外层drop提前退费；scope结束／panic恢复原TLS。该Rc不越过Main／socket边界，不克隆AppState、PTY或完整终端历史，不增加线程／队列。原成功JSON、layout/copy/selection、焦点、Run、URI及输入路由不改，额度失败走既有完整resource-limit，忙parser仍按原合同整份不可用。
+
+新增有限结构／工作保护：总100000格沿既有MAX_RUNS，512节点、32深度、256窗口；单字符串64KiB。初版465536工作单位误拒合法500×200组合字符画面，原VT每格最多32B的固定源码边界核对后用4MiB累计工作单位覆盖正常100000格及元数据；该计数限制与8MiB live图、8MiB生成输出、32MiB全局池和2MiB线上完整记录上限分别存在，没有调高这些既定帽。超预算整图拒绝，不截断标题／链接、拼部分JSON或重连／重发输入。其他无preview作用域的旧layout API保留旧行为，不能借此宣称所有legacy Main捕获已异步化或预算完备。
+
+[实际记录](../testing/results/2026-12-12-terminal-typed-layout.md)区分原路径RED、受控池／实际VT格式、debug与release、真实协议及Windows交叉构建。同步typed构建与Main批次下的实际公平性还须实测，内存有界不代表时间已隔离。其余tree/bindings、长期options/env及native全局console路径、Windows整包升级回退／实体交互／8小时闲置仍按§9；默认selector不提前启用，不推送发布。
+
+§6.28实测补充：500×200双pane共99800格，3个辅助query worker×8份完整WindowDump与20次原绑定输入／独立控制并行，三轮最大输入11.291–20.535ms、控制33.178–59.679ms；原Scope／shell命令计数保持。4个query全占时第5条在421µs精确拒绝资源，不能当作Main冻结，也不扩大既有4项准入。该压力通过250ms局部门禁，但同步typed工作／Main批次仍无严格时间隔离证明，不据此签收全部Main路径。23个真实PTY top-level三遍150含subtest通过，兼容9、显式profile78通过；其余预算与Windows门槛保留。
