@@ -1131,3 +1131,15 @@ Windows Child增加只读ProcessObserver。原OwnedHandle由Arc共享，Main仅�
 原每订阅1s节奏、client／名称轮转、4client／64名称／4096B格式／8192B值及2MiB每client保留预算不放宽。观察额外预付1024B ticket／descriptor包络、16KiB来源owner及原请求描述符；复用原job与2MiB临时预算，结果容量由原Hold保留直到通知编码／缓存移交，缓存仅保存一个weak pane stamp，不按64名称复制256-pane拓扑。仅成功入原有界通知队列后才提交缓存。busy、过期、撤权和目标变化表示此次未知，不提交伪值或关闭健康源；实际求值／大小错误仍沿原策略拒绝原client。容量、通知和opaque native调用不是无限等待或全进程RSS硬帽。
 
 [实际记录](../testing/results/2026-12-12-terminal-control-subscriptions.md)分别记录同条件RED／GREEN、原生通知生命周期、资源退还及固定源对照。现有内部status／自动命名／其他AppState格式入口和长期选项／环境状态仍须核对；本节不将它们改为后台订阅，也不签收完整预算或普通默认。Windows整包升级回退、真实交互、8小时闲置及§9默认门槛继续单列；没有推送发布。参考原ADR固定上游机制独立实现，不复制iTerm2源码。
+
+### 6.21 Main 观察忙 pane 时保留未知及原归属，不等待 parser
+
+从`1a4d3911`接续。§6.7的单pane capture和§6.20的格式池并未覆盖Main的数据tick／100ms housekeeping。实际标题／进度／OSC52 helper在原parser占锁500ms时均等待约500ms；双pane真实PTY／AUTH／v2探针中，后台原parser占锁900ms、等过150ms housekeeping后，前台checkpoint仍等待约759ms。只改OSC52后真实路径仍失败；owned进程栈确认另一路为`run_server → for_each_pane_mut → update_mouse_proto_owner → Mutex::lock`，不是把该等待归给网络或Windows。
+
+这四个观察入口改为非阻塞读取。标题忙时保留旧值并继续其他pane，下次观察重试；OSC52未取得锁就不得take，原一次性payload保留在原parser，下次原housekeeping消费，其他已就绪pane可先服务。不同pane不保证全局到达顺序，沿原每次扫描首个**可取得**payload和单槽转发政策；同pane不猜新值、不重放或重复消费。进度忙时不提供观测、不发送`0;0`伪重置；旧client缺字段不写host OSC，下一实际值可再次发送。
+
+鼠标归属在同一次锁内读取协议mode和alternate-screen，锁忙／poison均不改变已有owner或wheel授权。不得用None／false兜底造成鼠标撤权，也不在放锁后为同一判断反复取锁。原进程归属与libuv签名政策不变；它们的原生查询仍是另一个需隔离的入口，不能把本节当作所有原生调用已迁出Main。原reader在放锁后递增data-version、设置PTY_DATA_READY并唤醒Main，保证真实解析的模式转换还有后续data tick，不新增轮询、线程、无界队列或后台pane取屏。
+
+真实模式恢复回归另发现固定源`alternate_on`按active tiled pane取值，命名pane／list-panes格式与target-aware鼠标flag不一致。该字段使用现有target_pane解析（含既有floating选择），仍用scoped非阻塞parser读取，不通过切换真实焦点来取值。保持Session／Run／writer身份及原输入／复制顺序，不更改键位或发送原始OSC到宿主。
+
+[实际记录](../testing/results/2026-12-12-terminal-main-metadata-observation.md)保留分阶段RED／GREEN及没有通过的中间候选，不以helper单测替代整个Main。仅参考原ADR固定上游的异步观察／各pane公平原则，MIT边界内独立改写，不复制iTerm2源码。内部status求值／异步shell cache、其他Main命令producer、完整长期状态预算及Windows整包／真实交互／8小时闲置仍开放；普通无标签默认按§9门槛，不因本节局部通过提前推广。

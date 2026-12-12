@@ -183,3 +183,5 @@ fn asd_control_format_bad_subscription_cannot_close_another_client() {
     assert!(received.try_recv().unwrap().text.contains("ordinary 界🙂"));
     assert!(received.try_recv().is_err(), "unchanged value was emitted twice");
 }
+
+include!("metadata_fairness_native_tests.rs");

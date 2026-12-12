@@ -1,0 +1,72 @@
+--- a/src/server/helpers.rs
++++ b/src/server/helpers.rs
+@@ -720,7 +720,8 @@
+     if pane.dead {
+         return None;
+     }
+-    let parser = pane.term.lock().ok()?;
++    // Missing observation emits no host reset; retry on the next frame.
++    let parser = pane.term.try_lock().ok()?;
+     parser.screen().progress()
+ }
+ 
+@@ -790,7 +791,9 @@
+             if p.dead {
+                 return None;
+             }
+-            let mut parser = p.term.lock().ok()?;
++            // No take on contention: retain this pane's original one-shot
++            // and continue scanning other panes on Main's next observation.
++            let mut parser = p.term.try_lock().ok()?;
+             parser.take_clipboard()
+         }
+         Node::Split { children, .. } => {
+@@ -810,7 +813,8 @@
+             if p.dead || p.title_locked {
+                 return;
+             }
+-            if let Ok(parser) = p.term.lock() {
++            // A slow unrelated parser cannot stop other pane observations.
++            if let Ok(parser) = p.term.try_lock() {
+                 let osc = parser.screen().title();
+                 if !osc.is_empty() {
+                     let osc_owned = osc.to_string();
+--- a/src/window_ops.rs
++++ b/src/window_ops.rs
+@@ -199,8 +199,10 @@
+ ///     spurious tracking and the wheel stays on copy-mode semantics.
+ ///   - protocol unchanged         -> owner kept (one walk per transition)
+ pub(crate) fn update_mouse_proto_owner(pane: &mut Pane) {
+-    let mode = match pane.term.lock() {
+-        Ok(parser) => parser.screen().mouse_protocol_mode(),
++    // The data tick visits unrelated panes. Contention is an unavailable
++    // observation, never a withdrawn mouse protocol or lost authorization.
++    let (mode, alt) = match pane.term.try_lock() {
++        Ok(parser) => (parser.screen().mouse_protocol_mode(), parser.screen().alternate_screen()),
+         Err(_) => return,
+     };
+     if mode == vt100::MouseProtocolMode::None {
+@@ -259,10 +261,10 @@
+         // unreachable for them.  A protocol that was already on before the app
+         // reached the alternate screen produces no transition either, so an
+         // inherited mode is still attributed where it was earned.
+-        let app_owned = fg_shell == Some(false) || pane_in_alt_screen(pane);
++        let app_owned = fg_shell == Some(false) || alt;
+         mouse_log(&format!(
+             "  -> mouse proto {:?} on pane {} (fg_shell={:?} alt={} app_owned={})",
+-            mode, pane.id, fg_shell, pane_in_alt_screen(pane), app_owned));
++            mode, pane.id, fg_shell, alt, app_owned));
+         pane.mouse_proto_owner = Some((mode, app_owned));
+         if app_owned {
+             latch_wheel_auth(pane);
+--- a/src/format.rs
++++ b/src/format.rs
+@@ -2345,7 +2345,7 @@
+             "0".into()
+         }
+         "alternate_on" => {
+-            if let Some(p) = active_pane(&win.root, &win.active_path) {
++            if let Some(p) = target_pane() {
+                 if let Ok(parser) = crate::format_lock::acquire(&p.term) {
+                     if parser.screen().alternate_screen() { return "1".into(); }
+                 }

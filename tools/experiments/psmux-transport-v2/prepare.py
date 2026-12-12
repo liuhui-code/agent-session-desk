@@ -65,6 +65,7 @@ MODULES = {
     "main_batch.rs": "src/main_batch.rs",
     "connection_readers.rs": "src/connection_readers.rs",
     "connection_readers_tests.rs": "src/connection_readers_tests.rs",
+    "metadata_fairness_native_tests.rs": "src/metadata_fairness_native_tests.rs",
     "control_dynamic.rs": "src/control_dynamic.rs",
     "control_subscription.rs": "src/control_subscription.rs",
     "control_dynamic_native_tests.rs": "src/control_dynamic_native_tests.rs",
@@ -292,6 +293,9 @@ def prepare(archive, destination):
     subscription_patch = HERE / "control-subscription.patch"
     check_added_whitespace(subscription_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(subscription_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    metadata_patch = HERE / "metadata-observation.patch"
+    check_added_whitespace(metadata_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(metadata_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -325,6 +329,7 @@ def prepare(archive, destination):
         "format_observation_patch_sha256": sha(observation_patch),
         "format_native_patch_sha256": sha(native_format_patch),
         "control_subscription_patch_sha256": sha(subscription_patch),
+        "metadata_observation_patch_sha256": sha(metadata_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},
