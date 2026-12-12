@@ -47,3 +47,9 @@ Go unit／race各2939通过、235跳过、0失败；显式native探针未启用�
 `83/86`191×69、每组5轮×1000输入、普通与100ms慢sink共11项通过／10条样本；实际ASD表单／Tea写出探针p99普通4964–5211µs、慢sink4703–5211µs，max普通16670–20056µs、慢sink16389–18515µs。每轮1000输入保序、最终画面有效；不代表外层ConPTY或Windows Terminal实体显示。`69`6个精确私有runtime／test image路径零匹配，仅read-only comm审计，不是完整子shell树审计。
 
 复跑依赖固定Go1.27.4、Rust1.95、上列release／upstream archive和lock；证据内`phase.py`／`source_equality.py`重建生产及恢复测试源，`run_tests.py`／`compare_rust.py`复验逐名基线，`run_native_first.py`／`run_compat.py`／`run_resources.py`／`run_host.py`保留本轮命令。脚本中的临时目录与toolchain路径需按本机材料替换，不能把归档脚本里原目录不存在当产品失败。探针仅使用隔离临时HOME、registry及公开fixture，不操作日常会话。
+
+## 本地交付
+
+产品提交`c626f7a7425c62ac8088b7372c512316116995ac`。干净HEAD构建ordinary／transportv2runtime各四个Windows程序，八份buildinfo均精确revision、`vcs.modified=false`。`build/transport-v2-preview-budget-c626f7a7-20261212`含三文件runtime、312源成员确定性ZIP／manifest、MIT及八个Go程序，共14份材料；逐项大小／SHA在`93`。仅本地材料，不是正式portable或已执行Windows升级／回退。ordinary默认仍false，不能把验收profile的runtime复制到普通安装当升级方案。
+
+[118份可复跑证据与索引](2026-12-12-terminal-preview-budget-evidence/README.md)均已验证原文／gzip字节和SHA两层。未推送、发布、连接Windows或替换用户安装。§6.26完成部分producer预算和parser忙拒绝；typed layout、内部搜索及其余原生／长期状态缺口继续保留，v2默认可用目标尚未完成。
