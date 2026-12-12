@@ -969,3 +969,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-12 ADR-0097 §6.32（FL-018／FL-015）：native popup独有String连同原lease保持到Mode实际退休，plain/title／history按生产容量计费；Main popup及floating overlay的parser观察接原有界busy延期，保留请求／CONTROL owner及原target，完整失败而非空白成功。实际400ms持锁407877µs RED→42µs busy，浮动23µs；菜单原始key坏JSON改通用转义，18项定向通过。[实际记录](testing/results/2026-12-12-terminal-popup-storage.md)保留原RED及fixture／零测试错误，完整门禁后续追加。原run-shell生产端／native创建等与Windows实体／整包／8小时门槛保持，不切普通默认、不推送发布。
 
 §6.32实证：Rust5026pass／95同名继承fail／1ignore，无新增；最终28项native三遍165含subtest、popup＋raw race6、兼容9／profile78、五轮资源23及host11通过。raw2473B exact SHA256与原Scope另验；原默认line editor快速burst差额在直接PTY也出现，未把written当接受，计数oracle明确私有关闭line editing。最终Go普通／race各2940pass／242显式环境skip，其余门禁通过，Windows只有构建；长期生产端／实体门槛仍未闭合，不切普通默认。
+
+§6.32本地交付：产品`164e3442`干净树构建ordinary／acceptance共8份Windows EXE，332-member源ZIP／manifest／MIT与runtime3文件共14材料逐项摘要通过；后续证据提交另列。未安装、执行Windows或签收portable升级／回退，普通默认仍false。

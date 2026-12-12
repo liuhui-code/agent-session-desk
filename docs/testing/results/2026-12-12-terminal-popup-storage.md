@@ -41,8 +41,12 @@
 
 最终native psmux 7673952B，SHA256 `4aacfd62352d084df6f4a8c94ce928fb594a20e19ee904de493ff69b87035011`；Windows psmux.exe 10830336B，SHA256 `0a09ebcbaaba0f19b164208b20e33afc09812dc997575d4d64b47a97673b5c0d`。fresh rebuild cache产物分别同摘要；仅推进显式profile pin。ConPTY DLL119608B／SHA `e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492`，OpenConsole1089336B／SHA `b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775`沿原固定包。
 
-干净产品提交后的ordinary／acceptance Windows构建及14项材料校验后追加；这些材料不构成Windows portable发布或安装／升级验收。
+产品提交 `164e344240c1e98d424673785b57b88cbfc24f07` 的干净工作树实际构建ordinary／acceptance各4个Windows程序，8份buildinfo全部为该revision且vcs.modified=false。`build/transport-v2-popup-storage-164e3442-20261212`的8 EXE、固定runtime3文件、332-member源码ZIP／manifest及MIT许可合计14项逐文件大小／SHA256通过；详见归档`92/93/98`。这只是本地材料，ordinary仍是旧accepted runtime contract，不将它与候选runtime任意拼成可安装portable；未做Windows安装／升级／回退验收。后续仅证据文档提交不冒充该binary的源revision。
 
 ## 未完成边界
 
 Windows没有执行：整包安装／升级／回退、Windows Terminal与Agent物理交互、慢宿主、8小时普通shell闲置恢复均待验，不能声称现场freeze已关闭。原VT canonical历史遵循原ADR源状态边界，不冒称transport复制；长期options/env、run-shell生产端、native popup创建／console等Main调用仍须逐项核对。上述本地缺口未闭合且§9实体门禁未通过前，不切普通默认。
+
+## 本地交付与复跑证据
+
+产品提交见上；原始日志、6阶段可重放源码差异、最终fixture角色及脚本在[证据目录](2026-12-12-terminal-popup-storage-evidence/README.md)。索引同时给raw／gzip大小与SHA256，严格核对文件集；构建材料保留在本地build目录，不上传或部署。原默认line editor压力反例、无Windows实体条件及尚未闭合的producer按上节保持，不把局部GREEN写成整个v2完成。
