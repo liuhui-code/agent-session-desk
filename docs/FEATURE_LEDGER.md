@@ -931,3 +931,6 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 §6.21本地代码`ffdeff1d`：后台900ms原parser暂停的前台checkpoint从757381µs降至2132–2807µs，原one-shot／scope／shell及命名pane的mode恢复通过。完整Rust4906／95／1无新失败，Go／race各2939通过，固定runtime／八Go程序及原资源门槛分别留证。内部native／status／其他Main producer和Windows／普通默认仍开放，不推送发布。
 
 2026-12-12 ADR-0097 §6.22（FL-018／FL-015）：默认ListPanes／AllPanes复用原有界格式worker及真实来源预算，关闭带-F与默认路径的Main差异；逐目标history、完整拒绝、默认CLI错误与-F数据边界及-a完整回复见[记录](testing/results/2026-12-12-terminal-default-listing-fairness.md)。实际900ms双pane压力与正常源码／fault分开；内部native／status／长期预算及Windows／普通默认门槛仍开放，不推送发布。
+
+
+§6.22本地代码`cf772f1a`：900ms后台原parser暂停下，默认列表使checkpoint905934µs的RED降至2520–3513µs；AUTH／CONTROL／CLI完整拒绝与原身份恢复通过。完整Rust4911／95／1无新失败，Go／race各2939通过，原资源门槛与准确runtime／八Go程序分别留证。普通默认及内部native／status／长期状态、Windows整包／真实交互／8小时闲置仍未签收。

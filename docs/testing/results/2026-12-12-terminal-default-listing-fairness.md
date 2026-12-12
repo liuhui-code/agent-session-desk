@@ -46,4 +46,6 @@
 
 内部status／原async shell cache的线程和输出、mouse进程／console查询、mixed legacy多pane布局捕获、长期option／env／动态状态及其他命令producer的完整预算仍可在本地继续。Windows固定整包升级回退、真实shell／Agent键鼠／剪贴板／IME／切换、慢宿主反馈及8小时原shell闲置未执行；不能由本节锁等待／跨构建代证，也不宣称所有Windows LINK／freeze已修复。普通无标签默认按ADR §9，目标保持未完成。
 
-[可复跑证据索引](2026-12-12-terminal-default-listing-fairness-evidence/README.md)保留原始失败、复验与两层摘要；本地代码提交及干净提交构建材料待实际完成后补记。
+[可复跑证据索引](2026-12-12-terminal-default-listing-fairness-evidence/README.md)保留原始失败、复验与两层摘要；实现／ADR／证据本地提交为`cf772f1a4e68e0de15b1d5540d0769828181b5f1`。在该干净提交实际交叉构建ordinary／`transportv2runtime`各四个Go Windows程序（asd／asd-launch／asd-fixture／asd-pet），8份buildinfo的revision准确且vcs.modified=false。`build/transport-v2-default-listing-cf772f1a-20261212`保存八程序、准确三文件runtime、301成员确定性source ZIP／manifest和MIT LICENSE共14份，逐项大小／SHA见`92/93`。ordinary与candidate的runtime合同不同，这些是配套复验材料，不能当作普通默认便携包或Windows安装／回退验收。没有推送、发布、替用户更新或启动会话。
+
+后续本地入口继续是mouse原生归属／console查询、DumpState自动命名、内部status／原async cache、mixed legacy布局捕获和长期状态预算。Windows外部条件缺失没有被用来停止这些本地事项；本节是继续进展，不是整体完成或blocked。
