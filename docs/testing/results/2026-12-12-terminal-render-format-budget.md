@@ -29,3 +29,7 @@ Windows实机、整包升级回退、普通shell／Agent真实键鼠／IME／剪
 `80–82`在其他本轮owned构建／测试全部终态后复用原同条件基线：3项／五轮／20场景，含top-level23通过／0失败／0跳过。10000普通输入各轮p99为274–345µs、max347–559µs；5000停读TCP输入p99为324–405µs、max390–760µs。5个120×32普通view的backend RSS增量3063808–3129344B < 原8MiB；一个dense500×200为13811712–14233600B < 原16MiB。全部view关闭、shell仍存活时Go quote五轮均0；OS RSS仍较零view高13635584–14016512B，不标0，不当完整生命周期成本或所有native调用的总帽。
 
 `83/86`正常／100ms慢sink各五轮，11通过／10样本／0失败／0跳过，是原固定Tea实际renderer及ASD本地表单，不是Windows Terminal paint或宿主右侧滚动条。`69`七个精确私有image只读审计无剩余匹配；不包含argv/env/信号，也不是完整shell树清理审计。最终源500行、catalog再次通过。普通默认仍未切：上文列出的本地缺口与Windows门槛继续推进，没有把Windows离线当成所有剩余事项的原因。
+
+本地产品／ADR提交`bd165abe4a9a3eff70f0d3de161d440e95e75d1a`。`87–89`对准确源复查Cargo fresh=true，摘要与冻存runtime一致。`92/93`在该干净提交交叉构建ordinary／acceptance各四个Windows Go程序，八份buildinfo均为准确revision、vcs.modified=false；`build/transport-v2-render-budget-bd165abe-20261212`含八程序、三文件runtime、306成员确定性source ZIP／manifest与MIT共14份，逐项大小及SHA保存。普通与candidate runtime合同不同，材料不等于普通默认portable或更新／回退已验收。没有推送发布。
+
+[125份可复跑证据与两层摘要索引](2026-12-12-terminal-render-format-budget-evidence/README.md)保留源码manifest、RED／GREEN、原失败和最终结果。
