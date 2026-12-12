@@ -953,3 +953,7 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-12 ADR-0097 §6.28（FL-018／FL-015）：辅助WindowDump typed graph接原8MiB snapshot Budget／全局32MiB，预付Vec／文字／颜色／标题／OSC 8，Owned持至序列化后字段退休；结构及工作限额、Unicode正常尺寸兼容见[记录](testing/results/2026-12-12-terminal-typed-layout.md)。同步构建／批次公平性和其余legacy／长期状态及Windows仍需验证，普通默认不提前切换。
 
 §6.28补验：11项typed单测；真实PTY 23个top-level三遍150含subtest、兼容9、显式profile78通过。500×200三并发preview下原输入／控制成功，四query饱和整条资源拒绝；这不是无界查询或同步Main时间隔离保证。Rust95基线失败不变，Windows只有构建，完整预算及默认门槛仍开放。
+
+2026-12-12 ADR-0097 §6.29（FL-018／FL-015）：旧DumpLayout受控parser锁405905µs RED，命令入口复用typed预付预算／SharedText owner，有限freeze journal先全量try-lock后同步，明确busy/resource/invalid且不退出Main；完整编码成功后才发布copy端点。persistent native popup唯一owner移动，不克隆；native核心长期预算另列。[证据](testing/results/2026-12-12-terminal-legacy-layout.md)区分夹具／驱动错误、Unix真实协议和Windows构建；旧自动fast-layout、其他长期状态与默认门槛仍开放。
+
+§6.29实证补充：11新增定向通过；Rust4973pass／95继承fail无新增。真实stdout确认后的120输入／控制、100完整布局／20busy均保持原scope；旧24项三轮153含subtest及强化夹具普通／race各3遍、兼容9／显式profile78通过。原五轮资源门槛通过，Windows只构建，默认未晋级；初版夹具及失败均单列保留。

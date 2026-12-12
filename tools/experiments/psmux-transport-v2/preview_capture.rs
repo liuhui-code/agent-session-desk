@@ -5,9 +5,15 @@ thread_local! {
     static ACTIVE: Cell<bool> = const { Cell::new(false) };
     static FAILURE: Cell<u8> = const { Cell::new(0) };
 }
+pub fn active() -> bool { ACTIVE.get() }
+pub fn reject(error: io::Error) {
+    if ACTIVE.get() && FAILURE.get() == 0 {
+        FAILURE.set(match error.kind() { io::ErrorKind::WouldBlock => 1, io::ErrorKind::OutOfMemory => 3, _ => 2 });
+    }
+}
 pub fn failed() -> bool { (ACTIVE.get() && FAILURE.get() != 0) || crate::typed_layout::failed() }
 fn error() -> io::Error {
-    io::Error::from(if FAILURE.get() == 1 { io::ErrorKind::WouldBlock } else { io::ErrorKind::InvalidData })
+    io::Error::from(match FAILURE.get() { 1 => io::ErrorKind::WouldBlock, 3 => io::ErrorKind::OutOfMemory, _ => io::ErrorKind::InvalidData })
 }
 pub fn run<T>(capture: impl FnOnce() -> io::Result<T>) -> io::Result<crate::typed_layout::Owned<T>> {
     crate::typed_layout::capture(|| run_inner(capture))

@@ -118,6 +118,16 @@ static RESOURCE: LazyLock<SharedText> = LazyLock::new(|| {
     })
 });
 impl Text {
+    // Explicit move into native semantic core storage at Main. Unlike a
+    // transport writer, that storage has its own lifecycle; do not disguise
+    // a shared reply clone as such a handoff or allocate on failure.
+    pub fn into_semantic(shared: SharedText) -> Result<String, SharedText> {
+        if !matches!(&shared.value, Value::Owned(_)) { return Err(shared); }
+        let Self { value, _leases } = Arc::try_unwrap(shared)?;
+        let Value::Owned(text) = value else { unreachable!() };
+        drop(_leases);
+        Ok(text)
+    }
     pub fn as_str(&self) -> &str {
         match &self.value {
             Value::Owned(text) => text,

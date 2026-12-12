@@ -1244,3 +1244,17 @@ preview_capture返回私有Owned<T>，字段先于原Budget退休；encode出口
 [实际记录](../testing/results/2026-12-12-terminal-typed-layout.md)区分原路径RED、受控池／实际VT格式、debug与release、真实协议及Windows交叉构建。同步typed构建与Main批次下的实际公平性还须实测，内存有界不代表时间已隔离。其余tree/bindings、长期options/env及native全局console路径、Windows整包升级回退／实体交互／8小时闲置仍按§9；默认selector不提前启用，不推送发布。
 
 §6.28实测补充：500×200双pane共99800格，3个辅助query worker×8份完整WindowDump与20次原绑定输入／独立控制并行，三轮最大输入11.291–20.535ms、控制33.178–59.679ms；原Scope／shell命令计数保持。4个query全占时第5条在421µs精确拒绝资源，不能当作Main冻结，也不扩大既有4项准入。该压力通过250ms局部门禁，但同步typed工作／Main批次仍无严格时间隔离证明，不据此签收全部Main路径。23个真实PTY top-level三遍150含subtest通过，兼容9、显式profile78通过；其余预算与Windows门槛保留。
+
+### 6.29 旧 dump-layout 的非阻塞冻结同步与完整结果所有权
+
+从`c1027b86`接续。原Main DumpLayout经原typed producer等待parser，受控400ms持锁实测405905µs且成功；单独的WindowDump修复不能覆盖它。该命令沿既有preview／typed budget及frame_json产生SharedText，不再先造未计费String，原Sender／writer保持租约直到真实退休。Main将busy／resource／invalid变为完整、明确的ERROR行，不用`?`结束整个服务，也不发布空对象成功。旧自动fast-layout／dump-state不由此签收。
+
+原freeze同步在该作用域内改为两阶段：256窗口／512节点／32深度、同一32MiB池的有限临时Budget，先借原parser引用、对相同地址去重try-lock并取得全部容量，再按原遍历顺序同步freeze／parked scrollback与offset authority。获取失败前不改冻结、offset或已发布端点；成功不克隆parser／历史，不切焦点或输入。至多512²指针比较；无新增worker、线程、轮询或无界队列。作用域外旧native API仍按原规则，不能推导所有Main同步路径已收尾。
+
+已发布copy端点在完整JSON编码成功后提交；9MiB标题编码拒绝却先更新端点的独立RED已覆盖。拒绝保持上次paint endpoint，而copy模式真实冻结／offset同步与“已绘制”分开；不能把采样或冻结成功当成显示成功。parser busy不伪装无copy／空白成功，不自动重放用户输入。
+
+persistent native popup经新owned请求送Main，只有唯一SharedText可移动原String，无整屏clone；共享或静态owner明确拒绝。该显式交接转入原native语义状态，不把native popup长期存储冒称为传输池仍持有／已完整计费。普通旧ShowTextPopup复用相同native几何：不按行分配Vec，长行／多行用饱和代替u16 wrap；常规尺寸行为对照保持。其他native overlay／长期options/env仍需独立预算。无键位、终端焦点、Session/Run或v2 checkpoint/ACK合同变化。
+
+[实际证据](../testing/results/2026-12-12-terminal-legacy-layout.md)区分原路径RED、错误对照夹具、零测试／未完成构建驱动错误、生命周期GREEN、真实无fault PTY及Windows交叉构建。固定MIT源／lock沿原ADR独立适配，不复制iTerm2代码。普通默认、Windows完整包升级回退、实际交互／慢宿主和8小时原shell闲置仍按§9，不推送发布。
+
+§6.29补验：最终受控400ms parser锁时23µs整条拒绝。真实无fault两pane、后台stdout已在rows_v2确认后，普通／race各三轮共120次原输入、120次控制、100份完整布局／20次busy；原Scope及原shell计数保持，无重送。普通max输入0.402–0.419ms／布局0.906–1.037ms／控制11.039–11.290ms，race分别2.502–6.318／1.761–13.881／19.000–26.147ms；每轮20样本，不冒称分位数或Windows显示。Rust4973通过／95原失败／1忽略，逐名无新增；兼容9、显式profile78通过。详细源版本、初版与最终Go夹具、原五轮资源及剩余门槛见本节记录，未据此启用普通默认。

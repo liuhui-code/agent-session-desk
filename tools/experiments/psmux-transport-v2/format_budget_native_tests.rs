@@ -199,3 +199,5 @@ include!("preview_budget_tests.rs");
 include!("render_search_tests.rs");
 
 include!("typed_layout_tests.rs");
+
+include!("legacy_layout_tests.rs");

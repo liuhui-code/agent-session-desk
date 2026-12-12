@@ -10,6 +10,9 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "legacy_layout.rs": "src/legacy_layout.rs",
+    "legacy_freeze.rs": "src/legacy_freeze.rs",
+    "legacy_layout_tests.rs": "src/legacy_layout_tests.rs",
     "typed_layout.rs": "src/typed_layout.rs",
     "typed_layout_tests.rs": "src/typed_layout_tests.rs",
     "render_search.rs": "src/render_search.rs",
@@ -335,6 +338,9 @@ def prepare(archive, destination):
     typed_layout_patch = HERE / "typed-layout.patch"
     check_added_whitespace(typed_layout_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(typed_layout_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    legacy_layout_patch = HERE / "legacy-layout.patch"
+    check_added_whitespace(legacy_layout_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(legacy_layout_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -376,6 +382,7 @@ def prepare(archive, destination):
         "preview_budget_patch_sha256": sha(preview_budget_patch),
         "render_search_patch_sha256": sha(render_search_patch),
         "typed_layout_patch_sha256": sha(typed_layout_patch),
+        "legacy_layout_patch_sha256": sha(legacy_layout_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

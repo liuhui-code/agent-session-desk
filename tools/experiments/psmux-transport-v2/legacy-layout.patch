@@ -1,0 +1,126 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -75,6 +75,8 @@
+ mod preview_budget;
+ mod preview_capture;
+ mod typed_layout;
++mod legacy_layout;
++mod legacy_freeze;
+ mod render_search;
+ #[cfg(all(test, not(windows)))]
+ mod render_search_probe;
+--- a/src/layout.rs
++++ b/src/layout.rs
+@@ -262,7 +262,16 @@
+     }
+ }
+ 
+-pub fn dump_layout_json(app: &mut AppState) -> io::Result<String> {
++pub fn dump_layout_json(app: &mut AppState) -> io::Result<crate::transport_memory::SharedText> {
++    let result = crate::preview_capture::run(|| dump_layout_inner(app, None))
++        .and_then(|owned| owned.encode(|layout| crate::preview_budget::layout(&layout)));
++    if result.is_ok() {
++        app.copy_pos_published = if app.mode.in_copy() { app.copy_anchor.and(app.copy_pos) } else { None };
++    }
++    result
++}
++#[cfg(test)]
++pub(crate) fn asd_legacy_layout_reference(app: &mut AppState) -> io::Result<String> {
+     serialize_layout(&dump_layout_inner(app, None)?)
+ }
+ 
+@@ -293,6 +302,12 @@
+ /// `app.copy_scroll_offset` the (possibly auto-bumped) parser offset so
+ /// selection math and the client-side scroll indicator stay consistent.
+ pub(crate) fn sync_copy_freeze(app: &mut AppState, in_copy_mode: bool) {
++    if crate::preview_capture::active() {
++        if let Err(error) = crate::legacy_freeze::sync(app, in_copy_mode) {
++            crate::preview_capture::reject(error);
++        }
++        return;
++    }
+     // Remember the endpoint of this frame for the RAW mouse release, which has
+     // no client that can say what it painted: a motion reported together with
+     // the release — a slip as the button comes up, a phone's coarse last
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -3191,7 +3191,7 @@
+     /// read it from the connection, issue #724).
+     ClientAttach(u64, Option<u32>),
+     ClientDetach(u64),
+-    DumpLayout(mpsc::Sender<String>),
++    DumpLayout(mpsc::Sender<crate::legacy_layout::Reply>),
+     DumpState(crate::reply_payload::Sender, bool, u64),  // (resp, allow_nc, client_id)
+     SendText(String),
+     SendKey(String),
+@@ -3830,6 +3830,7 @@
+     /// Show static text in a popup overlay (title, content).
+     /// Used by the persistent client command prompt for list-* commands.
+     ShowTextPopup(String, String),
++    OwnedLayoutPopup(crate::transport_memory::SharedText),
+     /// Set status bar message (fire-and-forget, no response channel needed).
+     StatusMessage(String),
+     /// Clear the command prompt history.
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -3620,8 +3620,8 @@
+                     }
+                 }
+                 CtrlReq::DumpLayout(resp) => {
+-                    let json = dump_layout_json(&mut app)?;
+-                    let _ = resp.send(json);
++                    let result = crate::legacy_layout::Reply::result(dump_layout_json(&mut app));
++                    let _ = resp.send(result);
+                 }
+                 CtrlReq::TransportCapture(request) => { crate::transport_capture_probe::handle(&mut app, request); }
+                 CtrlReq::TransportEndpoint(request) => {
+@@ -7618,19 +7618,13 @@
+                     }
+                 }
+                 CtrlReq::ShowTextPopup(title, content) => {
+-                    let lines: Vec<&str> = content.lines().collect();
+-                    let width = lines.iter().map(|l| l.len()).max().unwrap_or(40).max(20) as u16 + 4;
+-                    let height = (lines.len() as u16 + 2).max(5);
+-                    app.mode = Mode::PopupMode {
+-                        command: title,
+-                        output: content,
+-                        process: None,
+-                        width: width.min(120),
+-                        height,
+-                        close_on_exit: false,
+-                        popup_pane: None,
+-                        scroll_offset: 0,
+-                    };
++                    crate::legacy_layout::popup(&mut app, title, content);
++                    state_dirty = true;
++                }
++                CtrlReq::OwnedLayoutPopup(content) => {
++                    if !crate::legacy_layout::native(&mut app, content) {
++                        app.status_message = Some(("ERROR: terminal layout owner unavailable".into(), Instant::now(), None));
++                    }
+                     state_dirty = true;
+                 }
+                 CtrlReq::StatusMessage(msg) => {
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -2585,13 +2585,16 @@
+         }
+     }
+     "dump-layout" => {
+-        let (rtx, rrx) = mpsc::channel::<String>();
++        let (rtx, rrx) = mpsc::channel::<crate::legacy_layout::Reply>();
+         let _ = tx.send(CtrlReq::DumpLayout(rtx));
+-        if let Ok(text) = rrx.recv() { 
++        if let Ok(reply) = rrx.recv() {
+             if persistent {
+-                let _ = tx.send(CtrlReq::ShowTextPopup("dump-layout".to_string(), text));
++                match reply {
++                    crate::legacy_layout::Reply::Value(value) => { let _ = tx.send(CtrlReq::OwnedLayoutPopup(value)); }
++                    refused => { let _ = tx.send(CtrlReq::StatusMessage(refused.to_string())); }
++                }
+             } else {
+-                let _ = write!(write_stream, "{}\n", text); 
++                let _ = writeln!(write_stream, "{}", reply);
+                 let _ = write_stream.flush();
+             }
+         }
