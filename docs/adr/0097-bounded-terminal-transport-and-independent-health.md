@@ -1176,3 +1176,15 @@ helper复用§6.19已有的私有PGID／Windows JobObject、null stdin/stderr、
 一次性CONTROL／legacy格式继续在原前台worker求值并返回实际stdout；本节只约束它对共享cache的best-effort更新。其他无来源的内部同步#()入口、原生变量／自动命名／mouse console查询、mixed legacy布局和完整状态预算仍须继续，不把本节当所有Main阻塞已移除。
 
 [实际记录](../testing/results/2026-12-12-terminal-background-format-budget.md)保留RED／GREEN、TTL／旧语义、真实双pane与正常artifact、失败和对应来源。固定MIT源／lock沿原ADR，独立适配，不复制iTerm2代码。普通默认和Windows完整包／真实交互／8小时闲置门槛保持，未推送发布。
+
+### 6.24 内部 status / Tab 的完整求值与缓存投影计费
+
+从`4aa5fe61`接续。§6.23只约束#() helper及cache；Main内部的`expand_status_formats`与`list_windows_json_with_tabs`仍能绕过格式求值Scope。公开`#{p1048576:#{l:x}}`在原status／Tab路径分别产生1048576／2097330B最大单次分配。它是本地确定的生产端预算缺口，不等于已复现Windows现场冻结。
+
+两入口沿用原AsyncFormatGuard、原格式语义与§6.14的2MiB累计临时额度、64KiB单字符串、65536工作／32递归深度，预付后分配，不以最终值大小掩盖中间值。status多字段共享一次Scope，status-format和literal数组各最多64项；codepoint-widths／terminal-overrides先校验和计费，不能因某个装饰格式失败丢失合法字符宽度配置。装饰失败退为完整安全默认，literal元数据不能完整表达则拒绝画面。原字段／URI／输入／键位不改，不发送截断格式或执行两次helper。
+
+`StatusFormats`持有原producer Lease至全部字段使用／释放完毕；不在返回多字段后提前退款。status-format JSON经有界格式文本及原JSON escape生产。Tab先收集并计费所有真实window id／name／flags／index，最多256窗口，再做装饰求值；任一装饰失败清掉整组派生标签／styles，保持合法身份。字面身份超限则失败，不能将错误名字或截断名字作为成功缓存。最后直接`frame_json::encode`进CaptureText，返回缓存自己持有真实容量quote；临时WinInfo退休后才退其Scope。
+
+Main两处metadata rebuild不再用Tab错误`?`结束server；缓存失败带拒绝标记，由原完整画面resource-refusal路径处理，后续实际请求／dirty更新可重试。不会将缺少window身份的空字符串拼成成功JSON。已有完整记录边界、2MiB wire上限、v2 Session／Run校验和输入顺序不变；不把本项当行增量或所有长期AppState计费完成。
+
+[本轮记录](../testing/results/2026-12-12-terminal-render-format-budget.md)保存原路径RED、六项定向GREEN、原异步语义、完整Rust逐名对照及真实后端结果。固定MIT源／lock不变，新增模块为独立适配。内部native变量仍可能在Main同步查进程／console，preview装饰、其他tree/bindings缓存／长期options/env、自动命名、mixed legacy捕获还需各自闭合；本节不能证明这些已解决。普通构建默认启用继续遵守§9；Windows整包升级回退、真实交互／慢宿主和8小时原shell闲置单列，不推送发布。

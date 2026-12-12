@@ -189,3 +189,5 @@ include!("metadata_fairness_native_tests.rs");
 include!("default_listing_native_tests.rs");
 
 include!("background_cache_native_tests.rs");
+
+include!("render_budget_native_tests.rs");

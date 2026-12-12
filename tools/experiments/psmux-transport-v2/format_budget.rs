@@ -44,6 +44,13 @@ impl Scope {
         }
         Ok(value)
     }
+    // Internal multi-field results retain their entire producer envelope even
+    // on failure, until the caller drops the fields/frame assembly references.
+    pub fn retain_render(self) -> Result<(Lease, Option<Error>), Error> {
+        if !self.owner { return Err(bad("nested-render")); }
+        let state = ACTIVE.with(|slot| slot.borrow_mut().take()).ok_or_else(|| bad("missing-owner"))?;
+        Ok((state.memory, state.failure))
+    }
     pub fn enter() -> Result<Self, Error> {
         ACTIVE.with(|slot| {
             let mut slot = slot.borrow_mut();

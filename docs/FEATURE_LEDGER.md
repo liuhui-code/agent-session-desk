@@ -939,3 +939,6 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 
 §6.23本地代码`a19ace2c`：真实status/tab从3项并行helper收敛为最多2项，在700ms慢helper／后台输出下前台可用；旧TTL、完整结果、Run撤权与额度保留通过。完整Rust4919／95／1，无新增失败（6项冷池假设有确定warm RED及严格修正），Go／race各2939通过；正常native135、兼容9、显式backend78与原资源门槛通过。Windows只交叉构建，普通默认／全status预算／进程级console锁等仍待闭合，无推送发布。
+
+2026-12-12 ADR-0097 §6.24（FL-018／FL-015）：内部status／Tab求值接原完整producer预算，状态字段持有到frame组装，Tab缓存直接有界序列化；拒绝装饰仍保留窗口身份／合法字宽，资源失败不结束Main。原1MiB padding的status／Tab最大单分配1048576／2097330B降为224／256B。实际回归与剩余范围见[记录](testing/results/2026-12-12-terminal-render-format-budget.md)，不把局部通过当普通默认或Windows验收。
+§6.24实际：六项新Rust＋原9项异步格式通过；完整4925／95／1与基线同95失败。真实native138、兼容9、显式backend78、资源23与host11通过；Go／race各2939通过／232 opt-in跳过。配套Windows runtime只构建／no-run，不签收实体交互。原8／16MiB资源门槛未放宽，普通默认与剩余Main native／长期状态仍开放。

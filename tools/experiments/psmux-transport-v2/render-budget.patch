@@ -1,0 +1,225 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -69,6 +69,8 @@
+ mod format_context;
+ mod format_task;
+ mod format_background;
++mod render_budget;
++mod render_tabs;
+ mod default_listing;
+ mod format_expansion;
+ mod format_task_context;
+--- a/src/render_state.rs
++++ b/src/render_state.rs
+@@ -3,7 +3,7 @@
+ 
+ use crate::pane_border::PaneBorderIndicators;
+ 
+-#[derive(serde::Deserialize, serde::Serialize)]
++#[derive(Default, serde::Deserialize, serde::Serialize)]
+ pub(crate) struct ClientRenderOptions {
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub status_left_style: Option<String>,
+--- a/src/server/helpers.rs
++++ b/src/server/helpers.rs
+@@ -245,6 +245,7 @@
+ /// The fix is structural: one list, one guard, owned by the function. Adding a
+ /// new render path can no longer reintroduce the bug, because there is nothing
+ /// left to remember to do.
++#[derive(Default)]
+ pub(crate) struct StatusFormats {
+     pub status_style: String,
+     pub status_left: String,
+@@ -259,10 +260,12 @@
+     pub message_style: String,
+     pub client_render_options: ClientRenderOptions,
+     /// Pre-built JSON array for the multi-line status bar.
+-    pub status_format_json: String,
++    pub status_format_json: std::borrow::Cow<'static, str>,
+     /// Expanded `set-titles-string`, or `None` when `set-titles` is off. The
+     /// client turns this into an OSC 0 for its host terminal.
+     pub host_title: Option<String>,
++    pub(crate) rejected: bool,
++    pub(crate) memory: Option<crate::transport_memory::Lease>,
+ }
+ 
+ /// Expand every per-frame status/style format in one guarded pass.
+@@ -279,6 +282,7 @@
+     status_style: &str,
+ ) -> StatusFormats {
+     use crate::format::expand_format;
++    let Ok(scope) = crate::format_budget::Scope::enter() else { return crate::render_budget::empty(true); };
+     // The one guard. Everything below expands #() asynchronously against the
+     // TTL cache instead of blocking the event loop.
+     let _async_fmt = crate::format::AsyncFormatGuard::new();
+@@ -296,7 +300,7 @@
+             .map(String::as_str)
+     })
+     .unwrap_or(crate::pane_border::INDICATORS_DEFAULT);
+-    let pane_border_indicators =
++    let pane_border_indicators = if crate::format_budget::allocation(pane_border_indicators.len()) {
+         crate::pane_border::PaneBorderIndicators::parse(pane_border_indicators)
+             .unwrap_or_else(|e| {
+                 if crate::debug_log::server_log_enabled() {
+@@ -306,8 +310,12 @@
+                     );
+                 }
+                 crate::pane_border::PaneBorderIndicators::default()
+-            });
+-    StatusFormats {
++            })
++    } else { crate::pane_border::PaneBorderIndicators::default() };
++    let codepoint_widths = crate::render_budget::words(&app.codepoint_widths);
++    let terminal_overrides = crate::render_budget::words(&app.terminal_overrides);
++    let literal_ok = !crate::format_budget::failed();
++    let value = StatusFormats {
+         status_style: expand_format(status_style, app),
+         status_left: expand_format(&app.status_left, app),
+         status_right: expand_format(&app.status_right, app),
+@@ -348,28 +356,10 @@
+             pane_border_indicators: Some(pane_border_indicators),
+             // Only travels when the user actually set the option, so the
+             // default configuration adds nothing to every render frame.
+-            codepoint_widths: if app.codepoint_widths.is_empty() {
+-                None
+-            } else {
+-                Some(app.codepoint_widths.clone())
+-            },
+-            terminal_overrides: if app.terminal_overrides.is_empty() {
+-                None
+-            } else {
+-                Some(app.terminal_overrides.clone())
+-            },
++            codepoint_widths,
++            terminal_overrides,
+         },
+-        status_format_json: {
+-            let mut sf = String::from("[");
+-            for (i, fmt_str) in app.status_format.iter().enumerate() {
+-                if i > 0 { sf.push(','); }
+-                sf.push('"');
+-                sf.push_str(&json_escape_string(&expand_format(fmt_str, app)));
+-                sf.push('"');
+-            }
+-            sf.push(']');
+-            sf
+-        },
++        status_format_json: crate::render_budget::formats(app),
+         // set-titles-string was expanded outside the guard on BOTH paths, so it
+         // blocked even where the rest of the bar did not. It belongs here.
+         host_title: if app.set_titles {
+@@ -382,7 +372,10 @@
+         } else {
+             None
+         },
+-    }
++        rejected: false,
++        memory: None,
++    };
++    crate::render_budget::finish(scope, value, literal_ok)
+ }
+ 
+ /// Append typed client-render options to a buffer ending in `}`.
+@@ -417,45 +410,8 @@
+ 
+ /// Build windows JSON with pre-expanded tab_text for each window.
+ /// The tab_text is the fully expanded window-status-format / window-status-current-format.
+-pub(crate) fn list_windows_json_with_tabs(app: &AppState) -> io::Result<String> {
+-    // This expands window-status-format once per window, so synchronous #()
+-    // work here would multiply with the window count.
+-    let _async_fmt = crate::format::AsyncFormatGuard::new();
+-    let mut v: Vec<WinInfo> = Vec::new();
+-    for (i, w) in app.windows.iter().enumerate() {
+-        let is_active = i == app.active_idx;
+-        // #648: window-status-format, its -current- twin and the five window
+-        // status styles are WINDOW options. Each window's own entry wins over
+-        // the server wide one; `window_local_option` borrows, so a window that
+-        // set nothing (every window, until someone writes to one) costs no
+-        // allocation on this per-frame path.
+-        let local = |name: &str| crate::server::options::window_local_option(app, i, name);
+-        let fmt = if is_active {
+-            local("window-status-current-format")
+-                .unwrap_or(&app.window_status_current_format)
+-        } else {
+-            local("window-status-format").unwrap_or(&app.window_status_format)
+-        };
+-        let tab = expand_format_for_window(fmt, app, i);
+-        let owned = |name: &str| local(name).map(|value| expand_format_for_window(value, app, i));
+-        v.push(WinInfo {
+-            id: w.id,
+-            name: w.name.clone(),
+-            active: is_active,
+-            activity: w.activity_flag,
+-            bell: w.bell_flag,
+-            last: i == app.last_window_idx,
+-            tab_text: tab,
+-            idx: app.win_display_index(i),
+-            ws_style: owned("window-status-style"),
+-            wsc_style: owned("window-status-current-style"),
+-            wsa_style: owned("window-status-activity-style"),
+-            wsb_style: owned("window-status-bell-style"),
+-            wsl_style: owned("window-status-last-style"),
+-        });
+-    }
+-    serde_json::to_string(&v)
+-        .map_err(|e| io::Error::new(io::ErrorKind::Other, format!("json error: {e}")))
++pub(crate) fn list_windows_json_with_tabs(app: &AppState) -> io::Result<crate::capture_text::CaptureText> {
++    crate::render_tabs::encode(app)
+ }
+ 
+ /// Sum data_version counters across all panes in the active window.
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -2474,7 +2474,7 @@
+     // Cached metadata JSON — windows/tree/prefix change only on structural
+     // mutations, so we rebuild them lazily via `meta_dirty`.
+     let mut meta_dirty = true;
+-    let mut cached_windows_json = String::new();
++    let mut cached_windows_json = crate::capture_text::CaptureText::new();
+     let mut cached_tree_json = String::new();
+     let mut cached_prefix_str = String::new();
+     let mut cached_prefix2_str = String::new();
+@@ -3770,8 +3770,11 @@
+                         continue;
+                     }
+                     // Rebuild metadata cache if structural changes happened.
+-                    if meta_dirty {
+-                        cached_windows_json = list_windows_json_with_tabs(&app)?;
++                    if meta_dirty || cached_windows_json.failed() {
++                        cached_windows_json = list_windows_json_with_tabs(&app).unwrap_or_else(|_| {
++                        let mut refused = crate::capture_text::CaptureText::new();
++                        refused.reject_resource(); refused
++                    });
+                         cached_tree_json = list_tree_json(&app)?;
+                         cached_prefix_str = format_key_binding(&app.prefix_key);
+                         cached_prefix2_str = app.prefix2_key.as_ref().map(|k| format_key_binding(k)).unwrap_or_default();
+@@ -3814,6 +3817,7 @@
+                     // synchronously (see format.rs) without anything to remember
+                     // here.
+                     let sf = helpers::expand_status_formats(&app, &cached_status_style);
++                    if sf.rejected || cached_windows_json.failed() { combined_buf.reject_resource(); }
+                     let ss_escaped = crate::frame_text::Escaped(&sf.status_style);
+                     let sl_expanded = crate::frame_text::Escaped(&sf.status_left);
+                     let sr_expanded = crate::frame_text::Escaped(&sf.status_right);
+@@ -8113,8 +8117,11 @@
+                 crate::commands::fire_hooks(&mut app, event);
+             }
+             // Rebuild metadata cache if structural changes happened.
+-            if meta_dirty {
+-                cached_windows_json = list_windows_json_with_tabs(&app)?;
++            if meta_dirty || cached_windows_json.failed() {
++                cached_windows_json = list_windows_json_with_tabs(&app).unwrap_or_else(|_| {
++                        let mut refused = crate::capture_text::CaptureText::new();
++                        refused.reject_resource(); refused
++                    });
+                 cached_tree_json = list_tree_json(&app)?;
+                 cached_prefix_str = format_key_binding(&app.prefix_key);
+                 cached_prefix2_str = app.prefix2_key.as_ref().map(|k| format_key_binding(k)).unwrap_or_default();
+@@ -8151,6 +8158,7 @@
+             // carry its own copy of the list WITHOUT the async guard, which is
+             // what made every keystroke wait on a status-bar #() spawn.
+             let sf = helpers::expand_status_formats(&app, &cached_status_style);
++                    if sf.rejected || cached_windows_json.failed() { combined_buf.reject_resource(); }
+             let ss_escaped = crate::frame_text::Escaped(&sf.status_style);
+             let sl_expanded = crate::frame_text::Escaped(&sf.status_left);
+             let sr_expanded = crate::frame_text::Escaped(&sf.status_right);
