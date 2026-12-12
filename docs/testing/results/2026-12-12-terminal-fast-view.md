@@ -50,3 +50,9 @@
 ## 下一项仍可本地解决的缺口
 
 固定prepared源码`server/mod.rs:3808/8135`的metadata rebuild仍调用`util.rs:490 list_tree_json`，递归克隆所有pane title／window name并serde成String；`server/helpers.rs:83 serialize_bindings_json`逐binding造key／action／table临时String。它们在fast-layout本体作用域之外，不能由本轮有限格子／节点和输出quote自动签收。`ListTree`辅助入口还单独调用同一producer。下一片应先用公开大title／长action和受控剩余额度建立RED，再以保留原schema／完整拒绝／owner寿命的有限producer接入这些入口，而不是直接调大池或默认启用。这里只记录源码观察，尚无该缺口新的运行根因结论。
+
+## 本地交付与证据
+
+产品提交`97f32c942caf24bcf0d1cfabd5cce1f60c4054aa`。92普通／acceptance各四Windows Go EXE均来自该干净提交，vcs.modified=false；93将它们与三runtime、326成员确定性source ZIP／manifest／MIT组成14份本地材料，逐项大小／SHA256及source内容验证，目录`build/transport-v2-fast-view-97f32c94-20261212`。普通与acceptance角色不混搭，不是发布包或Windows原生升级／回退证明；未替换用户安装。
+
+[可复跑证据](2026-12-12-terminal-fast-view-evidence/README.md)归档246份gzip（约1.25MB）；[index](2026-12-12-terminal-fast-view-evidence/index.json)记录原文及压缩两层大小／SHA256，全部复核。69对16个精确私有image只读审计零匹配，不是完整shell树审计。固定源码、测试binary指纹、失败夹具、阶段结果和驱动均保留；不收集用户终端正文。
