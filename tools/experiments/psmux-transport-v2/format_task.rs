@@ -220,10 +220,11 @@ pub fn submit(request: CtrlReq, app: &AppState, guard: Guard) {
         CtrlReq::ListBuffersFormat(response, format) => (Response::Text(response), format, Kind::Buffers, false, None, None),
         _ => unreachable!("format job admission"),
     };
+    let reserved = if crate::control_command::observing() { 2 } else { 0 };
     let owner = guard.detach();
     let result = (|| {
         if !initialize() || format.len() > 65536 { return Err(error("resource-limit")); }
-        let slot = JOBS.get_or_init(|| Gate::new(WORKERS)).enter().ok_or_else(|| error("busy"))?;
+        let slot = JOBS.get_or_init(|| Gate::new(WORKERS)).enter_reserved(reserved).ok_or_else(|| error("busy"))?;
         let memory = global().take(JOB_BYTES).ok_or_else(|| error("resource-limit"))?;
         let scope = crate::format_budget::Scope::enter()?;
         let mut frame = crate::format::eval_frame::capture();

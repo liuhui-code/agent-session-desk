@@ -921,3 +921,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-12 ADR-0097 §6.18：FL-018候选补漏掉的pane_current_path scoped parser锁和OSC元数据首次复制准入，真实解释器RED／GREEN见[记录](testing/results/2026-12-12-terminal-format-observation.md)。内部原生getter／动态状态及Windows整包、真实交互、8小时闲置仍开放，普通无标签默认尚未推广，不推送发布。
 
 2026-12-12 ADR-0097 §6.19：FL-018候选将格式作业中的current-command/path原生fallback交给既有有界worker，Main只取快照并复核原Run／hint身份；期限／撤权一次回复，额度保留至迟到native真实退休。700ms Main阻塞、超期3500ms及Unicode名称边界的RED／GREEN见[记录](testing/results/2026-12-12-terminal-native-format-observation.md)。内部动态／长期状态与Windows门槛仍开放，普通默认未切换，不推送发布。
+
+2026-12-12 ADR-0097 §6.20：FL-018候选将CONTROL定时订阅接原固定格式池／Main FIFO，后台最多2项并保留2项前台容量；订阅代次、原pane／Run和正常EOF在发布前重验，取消不提前退原生占用。真实700ms阻塞及通知／ABA回归见[记录](testing/results/2026-12-12-terminal-control-subscriptions.md)。内部status／长期状态、完整Rust与Windows门槛继续分别核对；普通默认未切换，不推送发布。

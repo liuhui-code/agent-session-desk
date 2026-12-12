@@ -66,6 +66,7 @@ MODULES = {
     "connection_readers.rs": "src/connection_readers.rs",
     "connection_readers_tests.rs": "src/connection_readers_tests.rs",
     "control_dynamic.rs": "src/control_dynamic.rs",
+    "control_subscription.rs": "src/control_subscription.rs",
     "control_dynamic_native_tests.rs": "src/control_dynamic_native_tests.rs",
     "control_line.rs": "src/control_line.rs",
     "control_line_tests.rs": "src/control_line_tests.rs",
@@ -288,6 +289,9 @@ def prepare(archive, destination):
     native_format_patch = HERE / "format-native.patch"
     check_added_whitespace(native_format_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(native_format_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    subscription_patch = HERE / "control-subscription.patch"
+    check_added_whitespace(subscription_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(subscription_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -299,7 +303,7 @@ def prepare(archive, destination):
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
         "phase": "ADR-0097-A1/A2 and B stateful view/control service candidate; production entry/base/input/events/full health not enabled",
-        "format_context_dispatch": "CONTROL and legacy read-only/checked jobs; dynamic/internal remain",
+        "format_context_dispatch": "CONTROL/legacy read-only/checked and CONTROL subscriptions; internal status remains",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),
@@ -320,6 +324,7 @@ def prepare(archive, destination):
         "sync_hold_patch_sha256": sha(sync_hold_patch),
         "format_observation_patch_sha256": sha(observation_patch),
         "format_native_patch_sha256": sha(native_format_patch),
+        "control_subscription_patch_sha256": sha(subscription_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

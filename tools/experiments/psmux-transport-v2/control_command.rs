@@ -22,11 +22,34 @@ struct Owner {
     memory: Mutex<Lease>,
     generation: AtomicU64,
     format_failed: AtomicU64,
+    observation: Option<Arc<crate::control_subscription::Ticket>>,
 }
 // No CURRENT/MAIN installation: only the original memory and bounded permit.
 #[derive(Clone)]
 pub struct Hold(Arc<Owner>);
 impl Hold { pub fn command(&self) -> Option<Permit> { self.0.client.command() } }
+impl Owner {
+    fn valid(&self, now: Instant) -> bool {
+        !self.client.failed() && now < self.expires
+            && self.observation.as_ref().is_none_or(|ticket| !ticket.cancelled() && !self.client.closed())
+    }
+}
+// Recurring read-only work derives from the actual admitted CONTROL sender.
+// No proxy client, parse batch, extra worker or second Main queue is created.
+pub fn observation(client: &Sender, ticket: Arc<crate::control_subscription::Ticket>) -> Option<(Guard, Hold)> {
+    if client.closed() { return None; }
+    let permit = client.command()?;
+    let memory = global().take(16384)?;
+    let descriptor = global().take(std::mem::size_of::<Detached>() + 128)?;
+    let owner = Arc::new(Owner { client: Client::control(client), expires: Instant::now() + Duration::from_secs(3),
+        memory: Mutex::new(memory), generation: AtomicU64::new(1), format_failed: AtomicU64::new(0), observation: Some(ticket) });
+    let origin = Origin { owner: owner.clone(), generation: 1 };
+    let previous = MAIN.with(|slot| slot.replace(Some(origin.clone())));
+    Some((Guard { previous, data: Some(Detached { origin, _permit: permit, _memory: descriptor }) }, Hold(owner)))
+}
+pub fn observing() -> bool {
+    MAIN.with(|slot| slot.borrow().as_ref().is_some_and(|o| o.owner.observation.is_some()))
+}
 pub struct Scope {
     owner: Arc<Owner>,
     previous: Option<Arc<Owner>>,
@@ -48,7 +71,7 @@ impl Scope {
     }
     fn install(client: Client, memory: Lease, deadline: Duration) -> Self {
         let owner = Arc::new(Owner { client, expires: Instant::now() + deadline,
-            memory: Mutex::new(memory), generation: AtomicU64::new(1), format_failed: AtomicU64::new(0) });
+            memory: Mutex::new(memory), generation: AtomicU64::new(1), format_failed: AtomicU64::new(0), observation: None });
         let previous = CURRENT.with(|slot| slot.replace(Some(owner.clone())));
         Self { owner, previous, _thread: std::marker::PhantomData }
     }
@@ -138,8 +161,8 @@ fn unpack_at(request: CtrlReq, now: Instant) -> Option<(CtrlReq, Option<Guard>)>
                 _permit,
                 _memory,
             } = *request;
-            if owner.client.failed() || now >= owner.expires {
-                owner.client.close();
+            if !owner.valid(now) {
+                if owner.observation.is_none() { owner.client.close(); }
                 return None;
             }
             let previous = MAIN.with(|slot| slot.replace(Some(Origin { owner: owner.clone(), generation })));
@@ -175,7 +198,7 @@ impl Witness {
         self.0.owner.format_failed.fetch_max(self.0.generation, Ordering::AcqRel);
     }
     pub fn valid(&self) -> bool {
-        !self.0.owner.client.failed() && Instant::now() < self.0.owner.expires
+        self.0.owner.valid(Instant::now())
     }
     pub fn observe(&self) -> Observation {
         Observation { previous: MAIN.with(|slot| slot.replace(Some(self.0.clone()))) }
@@ -203,7 +226,7 @@ pub fn main_owned() -> bool { MAIN.with(|slot| slot.borrow().is_some()) }
 pub fn retain_result(memory: Lease) -> Result<(), Lease> {
     let owner = MAIN.with(|slot| slot.borrow().as_ref().map(|o| o.owner.clone()));
     let Some(owner) = owner else { return Err(memory) };
-    if owner.client.failed() || Instant::now() >= owner.expires { return Err(memory); }
+    if !owner.valid(Instant::now()) { return Err(memory); }
     let result = owner.memory.lock().unwrap().merge(memory);
     result
 }

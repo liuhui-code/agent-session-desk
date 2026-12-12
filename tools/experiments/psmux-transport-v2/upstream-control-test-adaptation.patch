@@ -9,3 +9,11 @@
      ControlClient {
          client_id,
          cmd_counter: 0,
+@@ -62,6 +62,7 @@
+         subscriptions: std::collections::HashMap::new(),
+         subscription_values: std::collections::HashMap::new(),
+         subscription_last_check: std::collections::HashMap::new(),
++        subscription_state: Default::default(),
+         pause_after_secs: None,
+         output_paused_panes: std::collections::HashSet::new(),
+         pane_last_output: std::collections::HashMap::new(),

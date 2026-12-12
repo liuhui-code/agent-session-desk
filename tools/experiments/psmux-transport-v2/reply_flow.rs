@@ -38,11 +38,12 @@ impl Gate {
             rejected: AtomicUsize::new(0),
         })
     }
-    pub fn enter(self: &Arc<Self>) -> Option<Permit> {
+    pub fn enter(self: &Arc<Self>) -> Option<Permit> { self.enter_reserved(0) }
+    pub fn enter_reserved(self: &Arc<Self>, reserve: usize) -> Option<Permit> {
         match self
             .used
             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
-                (n < self.limit).then_some(n + 1)
+                (n < self.limit.saturating_sub(reserve)).then_some(n + 1)
             }) {
             Ok(previous) => {
                 self.high.fetch_max(previous + 1, Ordering::Relaxed);

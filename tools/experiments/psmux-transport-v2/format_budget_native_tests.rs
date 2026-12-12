@@ -1,4 +1,4 @@
-// ASD original MIT. Observe actual Main CONTROL evaluation, not its final size.
+// ASD original MIT. Actual evaluator allocations plus asynchronous CONTROL lifecycle.
 include!("format_operator_native_tests.rs");
 include!("format_task_native_tests.rs");
 fn asd_control_format_refuses_unpaid_intermediate(format: &str) {
@@ -8,11 +8,14 @@ fn asd_control_format_refuses_unpaid_intermediate(format: &str) {
     assert!(crate::control_dynamic::subscribe(&mut cc, "public".into(), "".into(),
         format.into()));
     f.app.control_clients.insert(1, cc);
-    let (_, largest) = crate::wire_json::allocation_probe::measure(|| {
-        crate::control_dynamic::poll(&mut f.app);
+    let scope = crate::format_budget::Scope::enter().unwrap();
+    let (value, largest) = crate::wire_json::allocation_probe::measure(|| {
+        crate::format::expand_format(format, &f.app)
     });
+    assert!(scope.finish(value).is_err(), "unpaid producer unexpectedly succeeded");
     assert!(largest <= 65536,
         "final-value validation came after an unpaid intermediate: {} bytes", largest);
+    asd_dynamic_poll(&mut f.app, std::time::Instant::now());
     assert!(f.app.control_clients[&1].notification_tx.closed());
     assert!(f.app.control_clients[&1].subscription_values.is_empty());
     assert!(rx.try_recv().is_err(), "an over-budget prefix was published");
@@ -61,10 +64,13 @@ fn asd_control_format_repeated_metadata_cannot_build_an_unpaid_large_result() {
     let mut cc = asd_control_dynamic_client(tx);
     assert!(crate::control_dynamic::subscribe(&mut cc, "public".into(), "".into(), "#S".repeat(128)));
     f.app.control_clients.insert(1, cc);
-    let (_, largest) = crate::wire_json::allocation_probe::measure(|| {
-        crate::control_dynamic::poll(&mut f.app);
+    let scope = crate::format_budget::Scope::enter().unwrap();
+    let (value, largest) = crate::wire_json::allocation_probe::measure(|| {
+        crate::format::expand_format(&"#S".repeat(128), &f.app)
     });
+    assert!(scope.finish(value).is_err(), "unpaid repeated metadata succeeded");
     assert!(largest <= 65536, "root output grew before budget admission: {}", largest);
+    asd_dynamic_poll(&mut f.app, std::time::Instant::now());
     assert!(f.app.control_clients[&1].notification_tx.closed());
     assert!(f.app.control_clients[&1].subscription_values.is_empty());
     assert!(rx.try_recv().is_err());
@@ -80,7 +86,7 @@ fn asd_control_format_small_indirect_recursion_has_a_bounded_depth() {
     let mut cc = asd_control_dynamic_client(tx);
     assert!(crate::control_dynamic::subscribe(&mut cc, "public".into(), "".into(), "#{E:@r0}".into()));
     f.app.control_clients.insert(1, cc);
-    crate::control_dynamic::poll(&mut f.app);
+    asd_dynamic_poll(&mut f.app, std::time::Instant::now());
     assert!(f.app.control_clients[&1].notification_tx.closed(),
         "small recursive values bypassed the operation depth limit");
     assert!(f.app.control_clients[&1].subscription_values.is_empty());
@@ -89,16 +95,24 @@ fn asd_control_format_small_indirect_recursion_has_a_bounded_depth() {
 #[test]
 fn asd_control_format_loop_join_is_admitted_before_building_the_result() {
     let mut f = AsdEncodingFixture::new();
-    for _ in 1..16 { f.app.windows.push(make_scrollback_app(false).windows.remove(0)); }
+    for id in 1..16 {
+        let mut window = make_scrollback_app(false).windows.remove(0);
+        window.id = 100 + id;
+        if let crate::types::Node::Leaf(pane) = &mut window.root { pane.id = 200 + id; }
+        f.app.windows.push(window);
+    }
     let (tx, rx) = crate::control_queue::channel(None).unwrap();
     let mut cc = asd_control_dynamic_client(tx);
     assert!(crate::control_dynamic::subscribe(&mut cc, "public".into(), "".into(),
         "#{W:#{p6000:#{l:x}}}".into()));
     f.app.control_clients.insert(1, cc);
-    let (_, largest) = crate::wire_json::allocation_probe::measure(|| {
-        crate::control_dynamic::poll(&mut f.app);
+    let scope = crate::format_budget::Scope::enter().unwrap();
+    let (value, largest) = crate::wire_json::allocation_probe::measure(|| {
+        crate::format::expand_format("#{W:#{p6000:#{l:x}}}", &f.app)
     });
+    assert!(scope.finish(value).is_err(), "unpaid window join succeeded");
     assert!(largest <= 65536, "loop joined an unpaid large result: {}", largest);
+    asd_dynamic_poll(&mut f.app, std::time::Instant::now());
     assert!(f.app.control_clients[&1].notification_tx.closed());
     assert!(rx.try_recv().is_err());
 }
@@ -162,7 +176,7 @@ fn asd_control_format_bad_subscription_cannot_close_another_client() {
         "ordinary 界🙂".into()));
     f.app.control_clients.insert(1, bad);
     f.app.control_clients.insert(2, good);
-    for _ in 0..4 { crate::control_dynamic::poll(&mut f.app); }
+    for _ in 0..4 { asd_dynamic_poll(&mut f.app, std::time::Instant::now()); }
     assert!(f.app.control_clients[&1].notification_tx.closed());
     assert!(!f.app.control_clients[&2].notification_tx.closed());
     assert!(rejected.try_recv().is_err());

@@ -1,0 +1,67 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -53,6 +53,7 @@
+ mod listing_io;
+ mod format_values;
+ mod control_dynamic;
++mod control_subscription;
+ mod connection_readers;
+ mod main_batch;
+ mod transport_capture_source;
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -84,6 +84,7 @@
+     pub subscription_values: HashMap<String, String>,
+     /// Last time each subscription was checked (rate limit: 1/s per sub).
+     pub subscription_last_check: HashMap<String, Instant>,
++    pub subscription_state: crate::control_subscription::Client,
+     /// `refresh-client -f pause-after=N`: pause output if client falls behind by N seconds.
+     pub pause_after_secs: Option<u64>,
+     /// Panes whose output is currently paused due to pause-after threshold.
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -7719,6 +7719,7 @@
+                         subscriptions: std::collections::HashMap::new(),
+                         subscription_values: std::collections::HashMap::new(),
+                         subscription_last_check: std::collections::HashMap::new(),
++                        subscription_state: Default::default(),
+                         pause_after_secs: None,
+                         output_paused_panes: std::collections::HashSet::new(),
+                         pane_last_output: std::collections::HashMap::new(),
+@@ -7750,9 +7751,7 @@
+                 }
+                 CtrlReq::ControlUnsubscribe { client_id, name } => {
+                     if let Some(cc) = app.control_clients.get_mut(&client_id) {
+-                        cc.subscriptions.remove(&name);
+-                        cc.subscription_values.remove(&name);
+-                        cc.subscription_last_check.remove(&name);
++                        crate::control_subscription::unsubscribe(cc, &name);
+                     }
+                 }
+                 CtrlReq::ControlSetPauseAfter { client_id, pause_after_secs } => {
+--- a/src/control.rs
++++ b/src/control.rs
+@@ -393,6 +393,7 @@
+             subscriptions: std::collections::HashMap::new(),
+             subscription_values: std::collections::HashMap::new(),
+             subscription_last_check: std::collections::HashMap::new(),
++            subscription_state: Default::default(),
+             pause_after_secs: None,
+             output_paused_panes: std::collections::HashSet::new(),
+             pane_last_output: std::collections::HashMap::new(),
+@@ -415,6 +416,7 @@
+             subscriptions: std::collections::HashMap::new(),
+             subscription_values: std::collections::HashMap::new(),
+             subscription_last_check: std::collections::HashMap::new(),
++            subscription_state: Default::default(),
+             pause_after_secs: None,
+             output_paused_panes: std::collections::HashSet::new(),
+             pane_last_output: std::collections::HashMap::new(),
+@@ -441,6 +443,7 @@
+             subscriptions: std::collections::HashMap::new(),
+             subscription_values: std::collections::HashMap::new(),
+             subscription_last_check: std::collections::HashMap::new(),
++            subscription_state: Default::default(),
+             pause_after_secs: None,
+             output_paused_panes: std::collections::HashSet::new(),
+             pane_last_output: std::collections::HashMap::new(),

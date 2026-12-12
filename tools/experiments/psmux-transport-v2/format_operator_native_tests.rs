@@ -50,14 +50,14 @@ fn asd_control_format_busy_parser_yields_without_publishing_or_closing_subscript
     f.app.control_clients.insert(1, cc);
     ready.wait();
     let now = Instant::now();
-    crate::control_dynamic::poll_at(&mut f.app, now);
+    asd_dynamic_poll(&mut f.app, now);
     let elapsed = now.elapsed();
     worker.join().unwrap();
     assert!(elapsed < Duration::from_millis(100), "busy pane blocked Main for {:?}", elapsed);
     assert!(!f.app.control_clients[&1].notification_tx.closed());
     assert!(f.app.control_clients[&1].subscription_values.is_empty());
     assert!(received.try_recv().is_err(), "busy getter published a fabricated zero");
-    crate::control_dynamic::poll_at(&mut f.app, now + Duration::from_secs(2));
+    asd_dynamic_poll(&mut f.app, now + Duration::from_secs(2));
     assert!(received.try_recv().is_ok(), "original subscription did not recover after lock release");
     assert!(!f.app.control_clients[&1].notification_tx.closed());
 }

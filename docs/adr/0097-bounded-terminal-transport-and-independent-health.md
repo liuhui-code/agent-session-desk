@@ -1119,3 +1119,15 @@ Windows Child增加只读ProcessObserver。原OwnedHandle由Arc共享，Main仅�
 不可中断的原生函数可能晚于job期限返回。Main按原期限／撤权给调用方一个typed失败，late Complete不得再次回复、改status或交付后继副作用；原worker、pane permit、状态和容量仍持有到真实返回，不能通过提前退额度／另起线程绕过限制。同pane新native观察及时busy，兄弟输入／控制仍由Main服务。CONTROL原3s job上限及legacy来源更短的2s期限保持；不把超时当原生调用已经取消。
 
 实现仅沿固定MIT psmux `20aa1d7254ee93f64dafa059ef89341d9767470a`独立适配；filedescriptor 0.8.3已有OwnedHandle Send／Sync实现，不新增依赖。Win32条件核对官方[GetProcessId](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocessid)、[WaitForSingleObject](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject)及[进程对象寿命说明](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess)，不复制iTerm2代码。实际测试、Unicode边界修正和剩余门槛见[记录](../testing/results/2026-12-12-terminal-native-format-observation.md)。§9普通默认、完整动态／长期状态预算及Windows整包／真实交互／8小时闲置门槛保持。
+
+### 6.20 CONTROL 定时订阅使用原作业池并为前台保留容量
+
+从`67ddcf3f`接续。§6.19只接管一次性格式作业；`control_dynamic::poll_at`仍在Main同步展开订阅。真实私有PTY／AUTH／CONTROL的700ms `#()`复现兄弟pane checkpoint约713ms，不能把四client轮转和两次求值之间的2ms检查当成可抢占的时间预算。
+
+订阅改为每实际CONTROL client最多一个在途观察，复用原4个format worker、Main FIFO／RPC和原解释器。派生owner绑定原notification sender及每源64项command permit，不创建伪CONTROL连接、代理队列、每事件线程或新的执行权限。后台全局最多2个真实未退休作业；共享4项gate的后台准入仅在总占用小于2时允许，给前台保留另外2项，前台自身仍不能越过原4项总帽。后台名额和租约随原worker真实退休，不因取消、超时或订阅移除提前退款。
+
+每观察3s绝对期限，原Main快照／Session／pane版本、writer epoch、PID及dead状态复核沿§6.19。另保存一个紧凑的原active pane／window／Session身份和每client单调订阅代次；替换、取消（包括同名ABA）、正常EOF、关闭和原Run变化使旧结果失效。浮动pane用实际求值pane，不以tiled pane冒充通知来源。重新观察即使字符串相同，只要原身份不同也不能被旧缓存吞掉。旧`what/target`字段的上游实现原本未用于选择求值对象，本节保持当前active求值范围，不宣称实现完整tmux目标订阅语义。
+
+原每订阅1s节奏、client／名称轮转、4client／64名称／4096B格式／8192B值及2MiB每client保留预算不放宽。观察额外预付1024B ticket／descriptor包络、16KiB来源owner及原请求描述符；复用原job与2MiB临时预算，结果容量由原Hold保留直到通知编码／缓存移交，缓存仅保存一个weak pane stamp，不按64名称复制256-pane拓扑。仅成功入原有界通知队列后才提交缓存。busy、过期、撤权和目标变化表示此次未知，不提交伪值或关闭健康源；实际求值／大小错误仍沿原策略拒绝原client。容量、通知和opaque native调用不是无限等待或全进程RSS硬帽。
+
+[实际记录](../testing/results/2026-12-12-terminal-control-subscriptions.md)分别记录同条件RED／GREEN、原生通知生命周期、资源退还及固定源对照。现有内部status／自动命名／其他AppState格式入口和长期选项／环境状态仍须核对；本节不将它们改为后台订阅，也不签收完整预算或普通默认。Windows整包升级回退、真实交互、8小时闲置及§9默认门槛继续单列；没有推送发布。参考原ADR固定上游机制独立实现，不复制iTerm2源码。

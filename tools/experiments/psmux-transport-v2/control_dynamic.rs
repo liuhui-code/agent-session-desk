@@ -18,6 +18,7 @@ pub fn subscribe(cc: &mut ControlClient, name: String, target: String, format: S
         cc.notification_tx.close();
         return false;
     }
+    if !crate::control_subscription::invalidate(cc, &name) { return false; }
     cc.subscription_values.remove(&name);
     cc.subscription_last_check.remove(&name);
     cc.subscriptions.insert(name, (target, format));
@@ -66,8 +67,9 @@ pub(crate) fn poll_at(app: &mut AppState, now: Instant) {
         if turn != 0 && started.elapsed() >= Duration::from_millis(2) {
             break;
         }
+        crate::control_subscription::finish(app, id);
         let next = app.control_clients.get_mut(&id).and_then(|cc| {
-            if cc.notification_tx.closed() {
+            if cc.notification_tx.closed() || crate::control_subscription::pending(cc) {
                 return None;
             }
             let count = cc.subscriptions.len();
@@ -93,54 +95,6 @@ pub(crate) fn poll_at(app: &mut AppState, now: Instant) {
         let Some((name, format)) = next else {
             continue;
         };
-        let budget = match crate::format_budget::Scope::enter() {
-            Ok(scope) => scope,
-            Err(_) => {
-                if let Some(cc) = app.control_clients.get(&id) { cc.notification_tx.close(); }
-                continue;
-            }
-        };
-        let value = crate::format::expand_format(&format, app);
-        let value = match budget.finish(value) {
-            Ok(value) => value,
-            // A busy pane is not a changed value or a broken subscription.
-            // Keep the last observation and original bounded poll cadence.
-            Err(error) if error.reason == "busy" => continue,
-            Err(_) => {
-                if let Some(cc) = app.control_clients.get(&id) { cc.notification_tx.close(); }
-                continue;
-            }
-        };
-        let Some(win) = app.windows.get(app.active_idx) else {
-            continue;
-        };
-        let notif = ControlNotification::SubscriptionChanged {
-            name,
-            session_id: app.session_id,
-            window_id: win.id,
-            window_index: app.active_idx,
-            pane_id: crate::tree::get_active_pane_id(&win.root, &win.active_path).unwrap_or(0),
-            value,
-        };
-        if let ControlNotification::SubscriptionChanged { name, value, .. } = &notif {
-            let Some(cc) = app.control_clients.get(&id) else {
-                continue;
-            };
-            if value.capacity() > VALUE {
-                cc.notification_tx.close();
-                continue;
-            }
-            if cc.subscription_values.get(name) == Some(value) {
-                continue;
-            }
-            if cc.notification_tx.try_send(&notif).is_err() {
-                continue;
-            }
-        }
-        if let ControlNotification::SubscriptionChanged { name, value, .. } = notif {
-            if let Some(cc) = app.control_clients.get_mut(&id) {
-                cache(cc, name, value);
-            }
-        }
+        crate::control_subscription::start(app, id, name, format);
     }
 }

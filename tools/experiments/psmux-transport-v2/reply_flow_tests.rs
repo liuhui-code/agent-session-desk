@@ -73,3 +73,19 @@ fn producer_timeout_is_not_idle_screen_timeout_and_batch_is_fair() {
     assert!(batch.next_at(now));
     assert!(!batch.next_at(now + Duration::from_secs(1)));
 }
+
+#[test]
+fn reserved_background_admission_leaves_two_foreground_slots_without_expanding_gate() {
+    let gate = Gate::new(4);
+    let a = gate.enter_reserved(2).unwrap();
+    let b = gate.enter_reserved(2).unwrap();
+    assert!(gate.enter_reserved(2).is_none());
+    let c = gate.enter().unwrap();
+    let d = gate.enter().unwrap();
+    assert!(gate.enter().is_none());
+    drop(a);
+    assert!(gate.enter_reserved(2).is_none(), "foreground jobs also count");
+    drop((b, c, d));
+    assert!(gate.enter_reserved(2).is_some());
+    assert!(gate.enter_reserved(4).is_none());
+}

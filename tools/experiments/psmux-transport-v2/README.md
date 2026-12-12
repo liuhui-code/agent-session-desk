@@ -342,7 +342,7 @@ checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部regi
 
 见 [ADR-0097 §6.3](../../../docs/adr/0097-bounded-terminal-transport-and-independent-health.md#63-描述符线程栈与固定验收-runtime2026-12-07) 及[实际记录](../../../docs/testing/results/2026-12-07-terminal-resource-runtime-acceptance.md)。`prepare_candidate_runtime.py` 只接受有 manifest 的固定源，生成两处入口改动、无 spy／fault 的完整候选；不要把 `prepare_endpoint_fixture.py --clipboard-spy` 的二进制当交付 runtime。每类 source/target/二进制分别冻结。
 
-`transportv2runtime` 只选择验收用固定 runtime 与 updater 摘要，不启用默认 v2；普通发行 profile 不变。`tools/ci/windows-transport-v2.ps1 -RuntimeDirectory ABSOLUTE_DIR ...` 用同份三文件 bundle 与该 tag 实际运行原生身份／完整能力／原 shell 闲置入口；省略参数仍是独立 system-ConPTY 路径。Windows 未执行时只记录 cross-build，不生成或伪造 native update contract。
+`transportv2runtime` 在显式验收构建内选择固定 runtime／updater 摘要，并经普通 OpenTerminal 走 v2；普通无标签发行构建的默认仍不变。`tools/ci/windows-transport-v2.ps1 -RuntimeDirectory ABSOLUTE_DIR ...` 用同份三文件 bundle 与该 tag 实际运行原生身份／完整能力／原 shell 闲置入口；省略参数仍是独立 system-ConPTY 路径。Windows 未执行时只记录 cross-build，不生成或伪造 native update contract。
 
 真实 TCP 背压／零 view 基线／本地表单可分别用 `ASD_V2_SLOW_SOCKET_ROUNDS=5`、`ASD_V2_STARTUP_ROUNDS=5`、`ASD_V2_HOST_BUDGET_ROUNDS=5` 启动对应 `TestNativeKernelBackpressureKeepsSiblingClientResponsive`、`TestNativeWholeViewStartupResourceProbe`、`TestTransportHostBudgetProbe`。`probe_native_threads.py` 只观察它新建的五个 Session，按固定源码编译 `thread_peer.go.txt` 后传入绝对 peer／backend 和摘要；它用 Darwin `ps -M -c` 与 `lsof -Fft`，不是跨平台 OS 计量。
 
@@ -355,3 +355,5 @@ checker选择固定产品Cargo.toml的base64／Serde依赖，并核对全部regi
 2026-12-07：Main 编码隔离（ADR-0097 §6.4）将不变 snapshot 经固定四项队列交给按需单编码线程，再回 Main 复核同一 scope／期限后回复，始终复用原 Box。连接 reader／writer 保持独立；最后 reader 原 join 退出后才退休512KiB请求栈。普通 prepare 不注册 v2，显式 runtime 的三文件／updater pin 随实际重新构建更新；旧候选不能沿 program-only 更新跨新摘要。实际证据与被拒 writer-reuse 候选见[记录](../../../docs/testing/results/2026-12-07-terminal-encoder-isolation.md)。
 
 `prepare_encode_fixture.py --source FIXED/psmux-alpha.1 --destination FRESH --delay-ms 900` 只在新隔离副本的 seq=2 原编码前注入有界暂停；可用 `--delay-ms 0 --control-return-delay-ms 900 --ready-marker` 对照原控制 Write 和 Main handoff。原编码、AUTH、依赖锁不替换。`ASD_V2_ENCODE_DELAY_BACKEND`／`ASD_V2_ENCODE_CONTROL_BACKEND` 激活同 pane 原始字节、同连接 pong、跨 client 与原 join 回收回归；`ASD_V2_ENCODE_WIRE_RETURN_BACKEND` 使用既有4000ms View返回夹具保护原物理Write fence。探针不含产品开关，NativeWritten 不等于 Agent 接受，Windows执行另列。
+
+2026-12-12：CONTROL定时订阅沿[ADR-0097 §6.20](../../../docs/adr/0097-bounded-terminal-transport-and-independent-health.md#620-control-定时订阅使用原作业池并为前台保留容量)使用原4项格式池，每client单在途／全局后台至多2项，保留前台名额；不是新的后台status服务。`ASD_SUBSCRIPTION_BACKEND=ABSOLUTE_CANDIDATE`运行`TestControlSubscription...`，必须使用`prepare_candidate_runtime.py`生成并构建的带AUTH v2 selector候选才能执行兄弟v2 checkpoint；普通prepared binary没有该selector，不能把入口不匹配当成延迟GREEN或产品回归。固定来源、真实通知与剩余边界见[记录](../../../docs/testing/results/2026-12-12-terminal-control-subscriptions.md)。

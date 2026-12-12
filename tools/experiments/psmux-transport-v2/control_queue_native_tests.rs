@@ -17,6 +17,7 @@ fn asd_control_emit_keeps_its_queued_output_in_the_shared_pool() {
             subscriptions: Default::default(),
             subscription_values: Default::default(),
             subscription_last_check: Default::default(),
+        subscription_state: Default::default(),
             pause_after_secs: None,
             output_paused_panes: Default::default(),
             pane_last_output: Default::default(),

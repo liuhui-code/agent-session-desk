@@ -9,10 +9,10 @@ fn error() -> Error { Error::new("control-format", "target-changed", 0, 0) }
 fn limited() -> Error { Error::new("control-format", "resource-limit", 0, 0) }
 pub struct Stamp { pub id: usize, version: Weak<AtomicU64>, epoch: Option<Epoch>, dead: bool, pid: Option<u32> }
 impl Stamp {
-    fn new(p: &Pane) -> Self {
+    pub(crate) fn new(p: &Pane) -> Self {
         Self { id: p.id, version: Arc::downgrade(&p.data_version), epoch: p.writer.transport_epoch(), dead: p.dead, pid: p.child_pid }
     }
-    fn matches(&self, p: &Pane) -> bool {
+    pub(crate) fn matches(&self, p: &Pane) -> bool {
         self.id == p.id && self.version.as_ptr() == Arc::as_ptr(&p.data_version)
             && self.dead == p.dead && self.pid == p.child_pid && self.epoch.is_none_or(|epoch| p.writer.transport_epoch() == Some(epoch))
     }
