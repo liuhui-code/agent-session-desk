@@ -207,3 +207,7 @@ include!("fast_view_tests.rs");
 include!("legacy_state_tests.rs");
 
 include!("metadata_native_tests.rs");
+
+include!("popup_storage_tests.rs");
+
+include!("popup_capture_tests.rs");

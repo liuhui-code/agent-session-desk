@@ -1292,3 +1292,17 @@ Main tree／bindings／status-style／prefix缓存均保留真实有界容量，
 [实际记录](../testing/results/2026-12-12-terminal-tree-bindings.md)保存三个原入口RED、quoted-prefix真实Main RED／普通prefix对照、17新增＋56相邻定向以及后续最终构建与完整对照。固定MIT源／lock及上游参考沿原ADR，独立适配，不复制iTerm2源码。原AppState options/env、native overlay／snapshot及console路径的剩余预算／公平性仍需逐项闭合；本节未将借用的原生长期源状态虚报为传输池覆盖。普通默认仍按§9，不以Unix／交叉构建替代Windows整包升级回退、实体交互或8小时普通shell闲置；不推送发布。
 
 §6.31实证补充：最终Rust5008pass／95同名原fail／1ignore，无新增；真实26项PTY三遍159含subtest、兼容9／profile78、五轮原资源23／host11通过。普通及race新增探针共120次原输入／state／tree／控制，原Scope及shell计数保持；普通max输入411–575µs／state＋tree17068–18644µs／控制12867–17084µs。完整Go普通／race各2940pass／240环境skip及其余门禁通过。首轮Go失败来自旧fixture将完成顺序等同连接身份，测试现保留每条协议顺序并按call id归属，反序与两构造路径race300次通过；未更改产品握手或放宽断言。全部限制与Windows待验仍按主记录，不切默认、不推送发布。
+
+### 6.32 Native popup／floating overlay 的非阻塞生成与文本生存期
+
+从`c9b4839c`接续。§6.29唯一String交接曾显式释放transport owner后转入native语义状态；这不能算长期容量已计费。实际131072B公开文本在原Mode仍持有时pool增量为0的RED已复现。现在唯一String及全部原lease一起移动，另预付标题／owner；Mode移动、替换、关闭及失败都按实际文本生存期退休。旧plain popup按实际capacity准入，超过既有8MiB或池不足时保留原Mode并明确状态；不克隆正文或提高32MiB总帽。原命令历史最多100条，在有界CaptureText内直接格式化，失败不先克隆大command／收集Vec。原run-shell结果每Main轮最多取两份，FIFO尾保留；**原worker `.output()`和结果channel尚未因此有界**，不将消费量子冒称完整生产背压。
+
+实际Main `serialize_overlay_json`在400ms popup parser持锁时等待407877µs，且成功；普通fast-layout的修复并未覆盖此处。将popup及active-window floating overlay一同纳入原preview观察，parser只try-lock。原两个Main入口（请求／push）都处理整个结果：busy沿§6.30有限延期，保留首次期限、reply／CONTROL／format owner、原target与dirty，不发布空白成功、不跨目标恢复或重送输入；资源／损坏则完整失败，不以?结束服务。floating JSON字段的envelope位置随统一观察移动，字段值／数组顺序、selection、title及cursor语义不变。
+
+生成前借用预检：合计4MiB文本工作、4096 menu／customize items、512 floating panes、100000 popup＋float格，单PTY overlay不超过500×200；静态popup行数必须可由原u16 offset完整寻址，超限整份拒绝而非截断或wrap。64KiB有限临时workspace与输出／row snapshot各有自己的原全局pool owner，不以最终短JSON倒推前置工作已受限；失效的status不耗活动工作预算，sticky0保持原语义。失败后的行循环停止。原VT／PTY canonical状态与popup创建／console等调用仍不由该观察声称已全部异步化。
+
+独立菜单RED：原serializer将合法双引号key直接插入JSON字符串而不转义；改用同一字符UTF-8的通用JSON转义，覆盖引号、反斜线、控制字符与Unicode，没有更换快捷键或增加特判映射。旧非PTY process fallback在实际input dispatcher只追加一次退出状态并清原process slot；替换文本先全额付费、旧文本先于旧lease释放，Esc/q关闭仍不作用于原shell。
+
+[实际记录](../testing/results/2026-12-12-terminal-popup-storage.md)保留RED、受控锁／容量与命令生命周期回归、真实Main／PTY及最终固定runtime验证。固定MIT上游／lock与独立适配原则沿原ADR。普通默认仍按§9；长期options/env、原生创建／console、原run-shell生产端及Windows完整包升级回退、实体交互、8小时普通shell闲置未由本节签收。不推送发布。
+
+§6.32探针边界补充：native popup模态期间原v2输入应明确mode-refused，不能绕过送底下shell。私有rapid-command fixture的默认line editor计数在新旧backend及无ASD、同120×32直接PTY均出现差额，raw reader的20×123B＋13B却逐字节／SHA256一致；written不升级为shell接受。最终生命周期计数用明确关闭line editor的私有shell，另单列默认编辑器burst与raw忠实度记录，不加产品sleep／重放或修改用户配置，不借此签收Windows键盘、Agent或全部交互。

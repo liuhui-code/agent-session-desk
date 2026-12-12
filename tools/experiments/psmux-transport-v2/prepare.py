@@ -10,6 +10,10 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "native_overlay.rs": "src/native_overlay.rs",
+    "popup_capture_tests.rs": "src/popup_capture_tests.rs",
+    "native_popup.rs": "src/native_popup.rs",
+    "popup_storage_tests.rs": "src/popup_storage_tests.rs",
     "metadata_producer.rs": "src/metadata_producer.rs",
     "metadata_native_tests.rs": "src/metadata_native_tests.rs",
     "control_snapshot_reply.rs": "src/control_snapshot_reply.rs",
@@ -355,6 +359,9 @@ def prepare(archive, destination):
     tree_metadata_patch = HERE / "metadata.patch"
     check_added_whitespace(tree_metadata_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(tree_metadata_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    popup_storage_patch = HERE / "popup-storage.patch"
+    check_added_whitespace(popup_storage_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(popup_storage_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -399,6 +406,7 @@ def prepare(archive, destination):
         "legacy_layout_patch_sha256": sha(legacy_layout_patch),
         "fast_view_patch_sha256": sha(fast_view_patch),
         "tree_metadata_patch_sha256": sha(tree_metadata_patch),
+        "popup_storage_patch_sha256": sha(popup_storage_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

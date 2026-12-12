@@ -1,0 +1,323 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -79,6 +79,8 @@
+ mod legacy_freeze;
+ mod fast_view;
+ mod metadata_producer;
++mod native_popup;
++mod native_overlay;
+ mod legacy_state;
+ mod legacy_copy;
+ mod control_snapshot_reply;
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -1321,7 +1321,9 @@
+     /// inheriting all pane features: vt100 parsing, colors, PTY I/O.
+     PopupMode { 
+         command: String, 
+-        output: String, 
++        output: String,
++        // Declared after text: Mode moves/drop retain its allocation owners.
++        text_memory: Option<crate::native_popup::Storage>,
+         process: Option<std::process::Child>,
+         width: u16,
+         height: u16,
+--- a/src/commands.rs
++++ b/src/commands.rs
+@@ -339,19 +339,7 @@
+ 
+ /// Show text output in a popup overlay (used by list-* commands inside a session).
+ fn show_output_popup(app: &mut AppState, title: &str, output: String) {
+-    let lines: Vec<&str> = output.lines().collect();
+-    let width = lines.iter().map(|l| l.len()).max().unwrap_or(40).max(20) as u16 + 4;
+-    let height = (lines.len() as u16 + 2).max(5);
+-    app.mode = Mode::PopupMode {
+-        command: title.to_string(),
+-        output,
+-        process: None,
+-        width: width.min(120),
+-        height,
+-        close_on_exit: false,
+-        popup_pane: None,
+-        scroll_offset: 0,
+-    };
++    crate::legacy_layout::popup(app, title.into(), output);
+ }
+ 
+ /// Generate list-windows output from AppState (tmux-compatible format).
+@@ -1906,6 +1894,7 @@
+             app.mode = Mode::PopupMode {
+                 command: rest,
+                 output: String::new(),
++                text_memory: None,
+                 process: None,
+                 width,
+                 height,
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -172,10 +172,16 @@
+ /// `None` means "send the legacy tmux byte", which is what every shell and
+ /// every VT reading pane still gets.
+ 
+-fn serialize_overlay_json(app: &AppState) -> crate::capture_text::CaptureText {
++fn serialize_overlay_json(app: &AppState) -> std::io::Result<crate::capture_text::CaptureText> {
++    crate::native_overlay::capture(app, || serialize_overlay_inner(app))
++}
++fn serialize_overlay_inner(app: &AppState) -> crate::capture_text::CaptureText {
+ 
+     // Popup overlay handles PopupMode, MenuMode, ConfirmMode, PaneChooser, and default
+-    let mut out = crate::popup::serialize_popup_overlay(app);
++    let mut out = crate::popup::serialize_floats_json(app);
++    let overlay = crate::popup::serialize_popup_overlay(app);
++    if overlay.failed() { out.reject_resource(); }
++    out.push_str(&overlay);
+ 
+     // Include status_message for display-message without -p (#110).
+     //
+@@ -3980,7 +3986,7 @@
+                             }
+                         }
+                         helpers::append_copy_ln_json(&app, &mut combined_buf);
+-                        helpers::append_floats_json(&app, &mut combined_buf);
++                        // Floats are observed together with the other overlays below.
+                         // set-titles: when on, ship the expanded set-titles-string
+                         // so the client emits OSC 0 to its host terminal.
+                         // Expanded under the async guard in
+@@ -4005,8 +4011,24 @@
+                                 combined_buf.push_str("\"}");
+                             }
+                         }
+-                        let overlay_json = serialize_overlay_json(&app);
+-                        if overlay_json.failed() { combined_buf.reject_resource(); }
++                        let overlay_json = match serialize_overlay_json(&app) {
++                            Ok(value) => value,
++                            Err(error) => {
++                                combined_buf.release();
++                                if error.kind() == std::io::ErrorKind::WouldBlock {
++                                    crate::legacy_state::defer(&app, resp, allow_nc, dump_client_id, started,
++                                        legacy_attempt.take(), _format_values, _control_owner.take());
++                                } else {
++                                    let failure = if error.kind() == std::io::ErrorKind::OutOfMemory || crate::capture_text::is_limit(&error) {
++                                        crate::reply_flow::Failure::QueueLimit
++                                    } else { crate::reply_flow::Failure::ProducerEnded };
++                                    let _ = resp.fail(failure);
++                                }
++                                state_dirty = true;
++                                temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
++                                continue;
++                            }
++                        };
+                         if !overlay_json.is_empty() && combined_buf.ends_with('}') {
+                             combined_buf.pop();
+                             combined_buf.push_str(&overlay_json);
+@@ -7235,6 +7257,7 @@
+                         app.mode = Mode::PopupMode {
+                             command: command.clone(),
+                             output: String::new(),
++                            text_memory: None,
+                             process: None,
+                             width,
+                             height,
+@@ -7245,16 +7268,7 @@
+                     } else {
+                         // PTY spawn failed — fall back to a static, closable popup
+                         // so the user is never stuck with a blank, unresponsive box.
+-                        app.mode = Mode::PopupMode {
+-                            command: command.clone(),
+-                            output: "Failed to start popup shell. Press 'q' or Escape to close\n".to_string(),
+-                            process: None,
+-                            width,
+-                            height,
+-                            close_on_exit: true,
+-                            popup_pane: None,
+-                            scroll_offset: 0,
+-                        };
++                        crate::native_popup::failed_spawn(&mut app, command, width, height);
+                     }
+                     state_dirty = true;
+                 }
+@@ -7700,26 +7714,7 @@
+                 }
+                 CtrlReq::ShowPromptHistory(persistent) => {
+                     if persistent {
+-                        let content = if app.command_history.is_empty() {
+-                            "(no prompt history)\n".to_string()
+-                        } else {
+-                            app.command_history.iter().enumerate()
+-                                .map(|(i, cmd)| format!("{}: {}", i, cmd))
+-                                .collect::<Vec<_>>().join("\n")
+-                        };
+-                        let lines: Vec<&str> = content.lines().collect();
+-                        let width = lines.iter().map(|l| l.len()).max().unwrap_or(40).max(20) as u16 + 4;
+-                        let height = (lines.len() as u16 + 2).max(5);
+-                        app.mode = Mode::PopupMode {
+-                            command: "show-prompt-history".to_string(),
+-                            output: content,
+-                            process: None,
+-                            width: width.min(120),
+-                            height: height.min(40),
+-                            close_on_exit: false,
+-                            popup_pane: None,
+-                            scroll_offset: 0,
+-                        };
++                        crate::native_popup::prompt_history(&mut app);
+                         state_dirty = true;
+                     }
+                 }
+@@ -8074,26 +8069,8 @@
+         // client's command: it formats against the real state.
+         crate::format::set_sessionless(false);
+         // Drain async run-shell results (non-blocking).
+-        if let Some(rx) = app.run_shell_rx.as_ref() {
+-            while let Ok((title, text)) = rx.try_recv() {
+-                if !text.is_empty() {
+-                    let lines: Vec<&str> = text.lines().collect();
+-                    let width = lines.iter().map(|l| l.len()).max().unwrap_or(40).max(20) as u16 + 4;
+-                    let height = (lines.len() as u16 + 2).max(5);
+-                    app.mode = Mode::PopupMode {
+-                        command: title,
+-                        output: text,
+-                        process: None,
+-                        width: width.min(120),
+-                        height,
+-                        close_on_exit: false,
+-                        popup_pane: None,
+-                        scroll_offset: 0,
+-                    };
+-                    state_dirty = true;
+-                }
+-            }
+-        }
++        let (_, popup_changed) = crate::native_popup::drain(&mut app);
++        state_dirty |= popup_changed;
+         // Drain async #(command) format-job results (non-blocking): refresh the
+         // cache entry and repaint so the fresh output replaces the stale one.
+         let (completed, changed) = crate::format_background::drain(&app);
+@@ -8294,7 +8271,7 @@
+                     }
+                 }
+                 helpers::append_copy_ln_json(&app, &mut combined_buf);
+-                helpers::append_floats_json(&app, &mut combined_buf);
++                // Floats are observed together with the other overlays below.
+                 // set-titles: when on, ship the expanded set-titles-string so the
+                 // client emits OSC 0 to its host terminal. Expanded up in
+                 // expand_status_formats, under the async guard — it used to be
+@@ -8316,8 +8293,18 @@
+                         combined_buf.push_str("\"}");
+                     }
+                 }
+-                let overlay_json = serialize_overlay_json(&app);
+-                        if overlay_json.failed() { combined_buf.reject_resource(); }
++                let overlay_json = match serialize_overlay_json(&app) {
++                    Ok(value) => value,
++                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
++                        combined_buf.release();
++                        crate::legacy_state::defer_push(); push_deferred = false; continue;
++                    }
++                    Err(_) => {
++                        combined_buf.release();
++                        crate::types::push_frame(&crate::compact_view::Frames::resource_refusal());
++                        state_dirty = false; continue;
++                    }
++                };
+                 if !overlay_json.is_empty() && combined_buf.ends_with('}') {
+                     combined_buf.pop();
+                     combined_buf.push_str(&overlay_json);
+@@ -8661,3 +8648,11 @@
+ pub(crate) fn asd_metadata_bindings_reference(app: &AppState) -> String {
+     helpers::asd_metadata_bindings_reference(app)
+ }
++
++#[cfg(test)]
++pub(crate) fn asd_popup_capture_probe(app: &AppState) -> bool {
++    serialize_overlay_json(app).is_ok()
++}
++
++#[cfg(test)]
++pub(crate) fn asd_popup_capture_value(app: &AppState) -> std::io::Result<crate::capture_text::CaptureText> { serialize_overlay_json(app) }
+--- a/src/input.rs
++++ b/src/input.rs
+@@ -1315,7 +1315,7 @@
+             }
+             Ok(false)
+         }
+-        Mode::PopupMode { ref mut output, ref mut process, close_on_exit, ref mut popup_pane, ref mut scroll_offset, .. } => {
++        Mode::PopupMode { ref command, ref mut output, ref mut text_memory, ref mut process, close_on_exit, ref mut popup_pane, ref mut scroll_offset, .. } => {
+             let mut should_close = false;
+             let mut exit_status: Option<std::process::ExitStatus> = None;
+             
+@@ -1405,8 +1405,10 @@
+                 }
+                 
+                 if let Some(status) = exit_status {
+-                    if !close_on_exit {
+-                        output.push_str(&format!("\n[Process exited with status: {}]", status));
++                    process.take(); // A terminal exit is observed once.
++                    if !close_on_exit && !crate::native_popup::append_exit(output, text_memory, command.capacity(), status) {
++                        app.status_message = Some(("ERROR: terminal popup resource limit".into(), Instant::now(), None));
++                        should_close = true;
+                     }
+                 }
+             }
+--- a/src/popup.rs
++++ b/src/popup.rs
+@@ -323,7 +323,7 @@
+                 let mut cur_col: u16 = 0;
+                 let mut cur_hidden = false;
+                 out.push_str(",\"popup_rows\":[");
+-                if let Ok(parser) = pane.term.lock() {
++                if let Ok(parser) = crate::preview_capture::parser(&pane.term) {
+                     let screen = parser.screen();
+                     let (cr, cc) = screen.cursor_position();
+                     cur_row = cr;
+@@ -348,6 +348,7 @@
+                 out.push_str(",\"popup_rows\":[]");
+                 out.push_str(",\"popup_lines\":[");
+                 for (i, line) in output.lines().enumerate() {
++                    if out.failed() { break; }
+                     if i > 0 {
+                         out.push(',');
+                     }
+@@ -371,6 +372,7 @@
+             );
+             out.push_str(",\"menu_items\":[");
+             for (i, item) in menu.items.iter().enumerate() {
++                    if out.failed() { break; }
+                 if i > 0 {
+                     out.push(',');
+                 }
+@@ -379,7 +381,8 @@
+                 out.push_str("\",\"key\":");
+                 if let Some(k) = item.key {
+                     out.push('"');
+-                    out.push(k);
++                    let mut bytes = [0; 4];
++                    crate::frame_text::escaped_into(&mut out, k.encode_utf8(&mut bytes));
+                     out.push('"');
+                 } else {
+                     out.push_str("null");
+@@ -428,6 +431,7 @@
+             if filter_lower.failed() { out.reject_resource(); return out; }
+             let mut first = true;
+             for (i, (name, value, scope)) in options.iter().enumerate() {
++                    if out.failed() { break; }
+                 let lower = crate::frame_text::lowercase(name);
+                 if lower.failed() { out.reject_resource(); return out; }
+                 if !filter.is_empty() && !lower.contains(&*filter_lower) {
+@@ -473,6 +477,7 @@
+     let mut out = crate::capture_text::CaptureText::new();
+     out.push_str(",\"floats\":[");
+     for (i, fp) in win.floating.iter().enumerate() {
++        if out.failed() { break; }
+         if i > 0 {
+             out.push(',');
+         }
+@@ -495,7 +500,7 @@
+         let mut cur_row: u16 = 0;
+         let mut cur_col: u16 = 0;
+         let mut cur_hidden = false;
+-        if let Ok(parser) = fp.pane.term.lock() {
++        if let Ok(parser) = crate::preview_capture::parser(&fp.pane.term) {
+             let screen = parser.screen();
+             let (cr, cc) = screen.cursor_position();
+             cur_row = cr;
