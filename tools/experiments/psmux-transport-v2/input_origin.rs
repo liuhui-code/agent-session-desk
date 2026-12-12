@@ -43,6 +43,13 @@ struct Data {
     failures: [SharedText; 4],
     _memory: Lease,
 }
+// Read-only liveness from an existing connection, never an input permit.
+// The prepaid weak allocation remains owned even after Data itself is dropped.
+pub struct CloseWatch { source: Weak<Data>, _memory: Lease }
+impl CloseWatch {
+    pub fn bytes() -> usize { std::mem::size_of::<Data>() + 4 * std::mem::size_of::<usize>() + 128 }
+    pub fn closed(&self) -> bool { self.source.upgrade().is_none_or(|d| d.closed.load(Ordering::Acquire) || d.failed.load(Ordering::Acquire)) }
+}
 #[derive(Clone)]
 pub struct Origin(Arc<Data>);
 pub struct Admission {
@@ -67,6 +74,10 @@ impl Admission {
     }
 }
 impl Origin {
+    pub fn close_watch(&self, memory: Lease) -> Option<CloseWatch> {
+        if memory.bytes() < CloseWatch::bytes() { return None; }
+        Some(CloseWatch { source: Arc::downgrade(&self.0), _memory: memory })
+    }
     pub fn new(
         slot: &Arc<Mutex<Slot>>,
         wake: mpsc::Sender<Wake>,

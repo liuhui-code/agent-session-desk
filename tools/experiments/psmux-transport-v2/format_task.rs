@@ -15,7 +15,7 @@ const STACK: usize = 512 * 1024;
 const JOB_BYTES: usize = 256 * 1024 + 256 * 1024 + 8192;
 static JOBS: OnceLock<Arc<Gate>> = OnceLock::new();
 static WORK: OnceLock<Option<mpsc::SyncSender<Work>>> = OnceLock::new();
-enum Work { Format(Job), Background(Box<crate::format_background::Job>), Native(Box<crate::render_native::Job>) }
+enum Work { Format(Job), Background(Box<crate::format_background::Job>), Native(Box<crate::render_native::Job>), RunShell(Box<crate::run_shell_jobs::Job>) }
 static TRACKED: Mutex<[Weak<State>; WORKERS]> = Mutex::new([const { Weak::new() }; WORKERS]);
 static NATIVE: Mutex<[Option<(usize, usize)>; WORKERS]> = Mutex::new([None; WORKERS]);
 pub fn error(reason: &'static str) -> Error { Error::new("control-format", reason, 0, 0) }
@@ -179,7 +179,7 @@ pub fn initialize() -> bool {
                         loop {
                             let job = receive.lock().unwrap().recv();
                             match job {
-                                Ok(job) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::format_task_fault::guarded(|| match job { Work::Format(job) => job.run(), Work::Background(job) => job.run(), Work::Native(job) => job.run() }))); }
+                                Ok(job) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::format_task_fault::guarded(|| match job { Work::Format(job) => job.run(), Work::Background(job) => job.run(), Work::Native(job) => job.run(), Work::RunShell(job) => job.run() }))); }
                                 Err(_) => break,
                             }
                         }
@@ -203,6 +203,17 @@ pub fn initialize() -> bool {
         Some(send)
     }).is_some()
 }
+// One indefinite run-shell leaves the other background position available to
+// native/search/cache observations, in addition to the two foreground slots.
+// Gate descriptors are covered by initialize's permanent worker root lease.
+static RUN_SHELL: OnceLock<Arc<Gate>> = OnceLock::new();
+pub struct RunShellPermit { _background: Permit, _class: Permit }
+pub fn run_shell_slot() -> Option<RunShellPermit> {
+    if !initialize() { return None; }
+    let class = RUN_SHELL.get_or_init(|| Gate::new(1)).enter()?;
+    let background = JOBS.get_or_init(|| Gate::new(WORKERS)).enter_reserved(2)?;
+    Some(RunShellPermit { _background: background, _class: class })
+}
 pub fn background_slot() -> Option<Permit> {
     if !initialize() { return None; }
     JOBS.get_or_init(|| Gate::new(WORKERS)).enter_reserved(2)
@@ -223,6 +234,15 @@ pub fn native_background(job: Box<crate::render_native::Job>) -> Result<(), Box<
             mpsc::TrySendError::Full(Work::Native(job)) | mpsc::TrySendError::Disconnected(Work::Native(job)) => Err(job),
             _ => unreachable!("native background enqueue"),
         }
+    }
+}
+pub fn run_shell(job: Box<crate::run_shell_jobs::Job>) -> Result<(), Box<crate::run_shell_jobs::Job>> {
+    match WORK.get().and_then(Option::as_ref).unwrap().try_send(Work::RunShell(job)) {
+        Ok(()) => Ok(()),
+        Err(error) => match error {
+            mpsc::TrySendError::Full(Work::RunShell(job)) | mpsc::TrySendError::Disconnected(Work::RunShell(job)) => Err(job),
+            _ => unreachable!("run-shell enqueue"),
+        },
     }
 }
 pub fn supports(request: &CtrlReq) -> bool {

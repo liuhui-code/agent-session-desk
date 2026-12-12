@@ -133,7 +133,7 @@ fn asd_legacy_layout_native_popup_moves_unique_payload_and_never_clones_shared_o
 #[test]
 fn asd_legacy_layout_popup_dimensions_are_compatible_and_cannot_overflow() {
     let mut f = AsdEncodingFixture::new();
-    for text in ["", "x", "first\nsecond", "界🙂é", &"p".repeat(65535), &"\n".repeat(65536)] {
+    for text in ["", "x", "first\nsecond", "界🙂é", &"p".repeat(65535), &"\n".repeat(65535)] {
         crate::legacy_layout::popup(&mut f.app, "public".into(), text.into());
         match &f.app.mode {
             crate::types::Mode::PopupMode { width, height, output, .. } => {
@@ -148,6 +148,8 @@ fn asd_legacy_layout_popup_dimensions_are_compatible_and_cannot_overflow() {
             _ => unreachable!(),
         }
     }
+    assert!(!crate::native_popup::plain(&mut f.app,"rejected".into(),"\n".repeat(65536),u16::MAX));
+    match &f.app.mode { crate::types::Mode::PopupMode { command,.. } => assert_eq!(command,"public"), _=>panic!() }
 }
 
 #[test]

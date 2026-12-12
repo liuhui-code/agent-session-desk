@@ -1,0 +1,285 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -80,6 +80,9 @@
+ mod fast_view;
+ mod metadata_producer;
+ mod native_popup;
++mod run_shell_jobs;
++mod run_shell_collect;
++mod run_shell_completion;
+ mod native_overlay;
+ mod legacy_state;
+ mod legacy_copy;
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -1656,6 +1656,7 @@
+     /// Receiver for async run-shell results (title, output).
+     /// Commands are spawned in background threads and results polled each frame.
+     pub run_shell_rx: Option<mpsc::Receiver<(String, String)>>,
++    pub run_shell_jobs: crate::run_shell_jobs::Owner,
+     /// Sender cloned into each run-shell background thread.
+     pub run_shell_tx: Option<mpsc::Sender<(String, String)>>,
+     /// Receiver for async #(command) format-job results (cmd, output).
+@@ -2767,6 +2768,7 @@
+             control_port: None,
+             session_key: String::new(),
+             run_shell_rx: None,
++            run_shell_jobs: crate::run_shell_jobs::Owner::default(),
+             run_shell_tx: None,
+             format_job_rx: None,
+             format_job_tx: None,
+@@ -3265,6 +3267,8 @@
+     ListWindowsTmux(mpsc::Sender<String>),
+     ListWindowsFormat(mpsc::Sender<String>, String),
+     ListTree(mpsc::Sender<crate::metadata_producer::TreeReply>),
++    RunShellSubmit(Box<crate::run_shell_jobs::Request>),
++    RunShellStart(Box<crate::run_shell_jobs::Start>),
+     OwnedMetadataPopup(&'static str, crate::transport_memory::SharedText),
+     /// Issue #257: simplified layout (split kind/sizes + pane ids)
+     /// for a specific window, used for choose-tree preview rendering.
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -7692,6 +7692,10 @@
+                     crate::legacy_layout::popup(&mut app, title, content);
+                     state_dirty = true;
+                 }
++                CtrlReq::RunShellSubmit(request) => {
++                    state_dirty |= crate::run_shell_jobs::accept(&mut app, request, _control_owner.take());
++                }
++                CtrlReq::RunShellStart(request) => { crate::run_shell_jobs::start(&app, request); }
+                 CtrlReq::OwnedMetadataPopup(title, content) => {
+                     if !crate::legacy_layout::native_named(&mut app, title, content) {
+                         app.status_message = Some(("ERROR: terminal metadata owner unavailable".into(), Instant::now(), None));
+--- a/src/commands.rs
++++ b/src/commands.rs
+@@ -3205,11 +3205,12 @@
+                 // command (cmd's %VAR%, PowerShell's `%`) is not strftime.
+                 let shell_cmd = crate::format::expand_format_untimed(&shell_cmd, app);
+                 // Expand ~ to home directory + XDG fallback for plugin paths
+-                let shell_cmd = crate::util::expand_run_shell_path(&shell_cmd);
++                // Native path expansion belongs to the bounded worker for captured jobs.
+                 // Set PSMUX_TARGET_SESSION so child scripts connect to the correct server
+                 let target_session = app.port_file_base();
+ 
+                 if background {
++                    let shell_cmd = crate::util::expand_run_shell_path(&shell_cmd);
+                     // -b flag: fire and forget, no output capture
+                     let mut c = build_run_shell_command(&shell_cmd);
+                     if !target_session.is_empty() {
+@@ -3227,50 +3228,9 @@
+                         ));
+                     }
+                 } else {
+-                    // No -b: spawn async to avoid blocking the UI thread.
+-                    // Interactive commands (htop, vim, etc.) would freeze psmux
+-                    // if we used synchronous .output() on the main thread.
+-                    // Lazily create the channel pair on first use.
+-                    if app.run_shell_tx.is_none() {
+-                        let (tx, rx) = std::sync::mpsc::channel();
+-                        app.run_shell_tx = Some(tx);
+-                        app.run_shell_rx = Some(rx);
+-                    }
+-                    let tx = app.run_shell_tx.as_ref().unwrap().clone();
+-                    let shell_cmd = shell_cmd.clone();
+-                    let shell_cmd_display = shell_cmd.clone();
+-                    let target_session = target_session.clone();
+-                    std::thread::spawn(move || {
+-                        let mut c = build_run_shell_command(&shell_cmd);
+-                        if !target_session.is_empty() {
+-                            c.env("PSMUX_TARGET_SESSION", &target_session);
+-                        }
+-                        // Detach stdin so interactive programs exit immediately
+-                        c.stdin(std::process::Stdio::null());
+-                        match c.output() {
+-                            Ok(output) => {
+-                                let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
+-                                let stderr = String::from_utf8_lossy(&output.stderr);
+-                                if !stderr.is_empty() {
+-                                    if !text.is_empty() && !text.ends_with('\n') {
+-                                        text.push('\n');
+-                                    }
+-                                    text.push_str(&stderr);
+-                                }
+-                                // Send result back; empty output is also sent so
+-                                // the status message "running..." can be cleared.
+-                                let _ = tx.send(("run-shell".to_string(), text));
+-                            }
+-                            Err(e) => {
+-                                let _ = tx.send(("run-shell".to_string(), format!("run-shell: {}", e)));
+-                            }
+-                        }
+-                    });
+-                    app.status_message = Some((
+-                        format!("running: {}", shell_cmd_display),
+-                        Instant::now(),
+-                        None,
+-                    ));
++                    if crate::run_shell_jobs::local(app, shell_cmd) {
++                        app.status_message = Some(("running: run-shell".into(), Instant::now(), None));
++                    }
+                 }
+             }
+         }
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -258,6 +258,10 @@
+     pub(crate) fn send(&self, req: CtrlReq) -> Result<(), mpsc::SendError<CtrlReq>> {
+         if self.legacy_formats.as_ref().is_some_and(|owner| !owner.admit(&req)) {
+             return Err(mpsc::SendError(req));
++        }
++        let mut req = req;
++        if let CtrlReq::RunShellSubmit(request) = &mut req {
++            if !request.source(self.input_origin) { return Err(mpsc::SendError(req)); }
+         }
+         let req = if let Some(origin) = self.input_origin {
+             match crate::input_operation::Input::from_request(req) {
+@@ -1283,6 +1287,7 @@
+ let mut global_target_pane: Option<usize> = None;
+ let mut global_pane_is_id = false;
+ let mut legacy_records = None;
++let mut pending_chain_owner: Option<std::sync::Arc<crate::transport_memory::Lease>> = None;
+ let mut line = String::new();
+ if crate::connection_readers::initial(&mut r, &mut line, 256 * 1024).is_err() {
+     return;
+@@ -2043,17 +2048,20 @@
+ // the job's callback continues the queue. The shell itself runs on its own
+ // thread so this reader keeps reading; the receiver disconnects when it ends.
+ // The 10 ms read timeout above brings the loop back here to release it.
+-let mut deferred_chains: Vec<(mpsc::Receiver<()>, Vec<String>)> = Vec::new();
++let mut deferred_chains: Vec<(Vec<String>, crate::run_shell_completion::Completion)> = Vec::new();
+ loop {
+     // The writer owns final error output and shutdown. Once the producer has
+     // refused this view, do not accept a new command from its reader. Work
+     // already handed to the native executor is not replayed or "compensated".
+     if view_slot_opt.as_ref().is_some_and(|slot| slot.lock().map_or(true, |s| s.failed())) { return; }
+     if pending_chain.is_empty() && line.trim().is_empty() && !deferred_chains.is_empty() {
+-        if let Some(i) = deferred_chains.iter().position(|(done, _)| {
+-            matches!(done.try_recv(), Err(mpsc::TryRecvError::Disconnected))
+-        }) {
+-            pending_chain = deferred_chains.remove(i).1;
++        if let Some(i) = deferred_chains.iter().position(|(_, done)| done.ready().is_some()) {
++            let (commands, done) = deferred_chains.remove(i);
++            if done.ready() == Some(true) {
++                drop(std::mem::take(&mut line));
++                drop(std::mem::replace(&mut pending_chain, commands));
++                pending_chain_owner = Some(done.memory());
++            } else { drop(commands); }
+         }
+     }
+     // A failed command ends the rest of its list (see ReplyStream::take_error).
+@@ -2066,6 +2074,11 @@
+         line = pending_chain.remove(0);
+         from_list = true;
+     } else if line.trim().is_empty() {
++        if pending_chain_owner.is_some() {
++            drop(std::mem::take(&mut line));
++            drop(std::mem::take(&mut pending_chain));
++            pending_chain_owner.take();
++        }
+         // Try to read another command with timeout
+         line.clear();
+         match crate::connection_readers::legacy(&mut legacy_records, &mut r, &mut line) {
+@@ -5210,7 +5223,7 @@
+         // only `#{`: tmux turns `##` into `#` and `#S` into the session name.
+         let shell_cmd = checked_stream!(expand_shell_command(tx, shell_cmd), tx, write_stream, persistent, pending_chain, line);
+         // Expand ~ to home directory + XDG fallback for plugin paths
+-        let shell_cmd = crate::util::expand_run_shell_path(&shell_cmd);
++        // Captured run-shell expands paths inside its bounded worker.
+         if shell_cmd.is_empty() {
+             if !persistent {
+                 let _ = write!(write_stream, "usage: run-shell [-b] shell-command\n");
+@@ -5218,6 +5231,7 @@
+             }
+         } else {
+             if background {
++                let shell_cmd = crate::util::expand_run_shell_path(&shell_cmd);
+                 let mut c = crate::commands::build_run_shell_command(&shell_cmd);
+                 // `-b` means "don't wait for it", not "don't tell me it never
+                 // started". Swallowing this made a broken background bind
+@@ -5236,56 +5250,40 @@
+                     }
+                 }
+             } else if persistent {
+-                // Do NOT run the shell on this thread. It is the reader for an
+-                // attached client, and a prefix binding arrives as two lines:
+-                // the command, then the client's `prefix-end`. Blocking on
+-                // c.output() here withholds that prefix-end - so #{client_prefix}
+-                // (the PREFIX status indicator) stays on - and every keystroke
+-                // behind it until the command exits. Run it on a thread and post
+-                // the result back through the server loop, the way commands.rs
+-                // already does for the in-process path.
+-                let mut c = crate::commands::build_run_shell_command(&shell_cmd);
+-                // The thread needs an owned sender + target: `tx` here borrows
+-                // the per-command TargetedSender, which does not outlive the
+-                // command loop.
+-                let inner = tx.inner.clone();
+-                let target = tx.target.clone();
+-                // Whatever follows in this command list waits for the shell,
+-                // as in tmux. `done` is dropped when the thread ends, which
+-                // is what releases it at the top of the loop.
+-                let (done, done_rx) = mpsc::channel::<()>();
+-                if !pending_chain.is_empty() {
+-                    deferred_chains.push((done_rx, std::mem::take(&mut pending_chain)));
+-                }
+-                std::thread::spawn(move || {
+-                    let _done = done;
+-                    let tx = TargetedSender::new(&inner, target);
+-                    match c.output() {
+-                        Ok(out) => {
+-                            let text = run_shell_output_text(&out);
+-                            if !text.is_empty() {
+-                                let _ = tx.send(CtrlReq::ShowTextPopup("run-shell".to_string(), text));
++                match crate::run_shell_jobs::popup(shell_cmd) {
++                    Ok(mut request) => {
++                        if !pending_chain.is_empty() {
++                            match request.completion(&pending_chain) {
++                                Ok(done) => deferred_chains.push((std::mem::take(&mut pending_chain), done)),
++                                Err(error) => {
++                                    let _ = tx.send(CtrlReq::StatusMessage(error.message().into()));
++                                    pending_chain.clear(); continue;
++                                }
+                             }
+                         }
+-                        Err(e) => {
+-                            let _ = tx.send(CtrlReq::StatusMessage(format!("run-shell: {}", e)));
++                        let _ = tx.send(CtrlReq::RunShellSubmit(request));
++                    }
++                    Err(error) => {
++                        let _ = tx.send(CtrlReq::StatusMessage(error.message().into()));
++                        pending_chain.clear();
++                    }
++                }
++            } else {
++                match crate::run_shell_jobs::query(shell_cmd) {
++                    Ok((request, result)) => {
++                        let _ = tx.send(CtrlReq::RunShellSubmit(request));
++                        match result.recv() {
++                            Ok(response) => match &response.value {
++                                Ok(text) => { let _ = write_stream.write_all(text.as_bytes()); let _ = write_stream.flush(); }
++                                Err(error) => { let _ = writeln!(write_stream, "{}", error.message()); let _ = write_stream.flush(); pending_chain.clear(); }
++                            },
++                            Err(_) => {
++                                let _ = writeln!(write_stream, "ERROR: terminal run-shell producer ended; execution status unavailable");
++                                let _ = write_stream.flush(); pending_chain.clear();
++                            }
+                         }
+                     }
+-                });
+-            } else {
+-                let mut c = crate::commands::build_run_shell_command(&shell_cmd);
+-                match c.output() {
+-                    Ok(out) => {
+-                        let text = run_shell_output_text(&out);
+-                        if !text.is_empty() {
+-                            let _ = write!(write_stream, "{}", text);
+-                            let _ = write_stream.flush();
+-                        }
+-                    }
+-                    Err(e) => {
+-                        let _ = write!(write_stream, "run-shell: {}\n", e);
+-                        let _ = write_stream.flush();
+-                    }
++                    Err(error) => { let _ = writeln!(write_stream, "{}", error.message()); let _ = write_stream.flush(); pending_chain.clear(); }
+                 }
+             }
+         }

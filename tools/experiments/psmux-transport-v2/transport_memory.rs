@@ -25,11 +25,12 @@ impl Pool {
             refused: AtomicUsize::new(0),
         })
     }
-    fn claim(&self, size: usize) -> bool {
+    fn claim(&self, size: usize) -> bool { self.claim_below(size, self.limit) }
+    fn claim_below(&self, size: usize, ceiling: usize) -> bool {
         match self
             .used
             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
-                n.checked_add(size).filter(|n| *n <= self.limit)
+                n.checked_add(size).filter(|n| *n <= self.limit.min(ceiling))
             }) {
             Ok(previous) => {
                 self.high.fetch_max(previous + size, Ordering::Relaxed);
@@ -46,6 +47,11 @@ impl Pool {
             pool: Arc::clone(self),
             size,
         })
+    }
+    // Lower-priority producers cannot consume the foreground's headroom.
+    // Admission is one atomic claim, not a load/check followed by a full take.
+    pub fn take_below(self: &Arc<Self>, size: usize, ceiling: usize) -> Option<Lease> {
+        self.claim_below(size, ceiling).then(|| Lease { pool: Arc::clone(self), size })
     }
 }
 pub struct Lease {

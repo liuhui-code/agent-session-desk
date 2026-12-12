@@ -48,6 +48,7 @@ ADR-0023 adds stable persisted groups and logical Session membership with revisi
 
 ## Working conventions
 
+- 用户于 2026-12-12 确认本仓库为开源项目，允许将任务所需的最小仓库源码发送给 DeepSeek；此授权不包括凭据、`.env`、私钥、私人会话内容或本地运行数据。
 - Use Chinese for product documentation unless the task asks otherwise.
 - Treat recommendations and open decisions as proposals until evidence or an explicit product decision resolves them.
 - Follow accepted ADRs while preserving their unresolved validation gates. Record a superseding ADR when changing an accepted architectural decision.

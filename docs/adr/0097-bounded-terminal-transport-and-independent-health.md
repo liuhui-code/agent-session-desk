@@ -1306,3 +1306,15 @@ Main tree／bindings／status-style／prefix缓存均保留真实有界容量，
 [实际记录](../testing/results/2026-12-12-terminal-popup-storage.md)保留RED、受控锁／容量与命令生命周期回归、真实Main／PTY及最终固定runtime验证。固定MIT上游／lock与独立适配原则沿原ADR。普通默认仍按§9；长期options/env、原生创建／console、原run-shell生产端及Windows完整包升级回退、实体交互、8小时普通shell闲置未由本节签收。不推送发布。
 
 §6.32探针边界补充：native popup模态期间原v2输入应明确mode-refused，不能绕过送底下shell。私有rapid-command fixture的默认line editor计数在新旧backend及无ASD、同120×32直接PTY均出现差额，raw reader的20×123B＋13B却逐字节／SHA256一致；written不升级为shell接受。最终生命周期计数用明确关闭line editor的私有shell，另单列默认编辑器burst与raw忠实度记录，不加产品sleep／重放或修改用户配置，不借此签收Windows键盘、Agent或全部交互。
+
+### 6.33 捕获型 run-shell 的有界生产、原来源与实际退休
+
+从 `67c96664` 接续，闭合§6.32明确保留的非`-b`捕获生产端。Main、旧PERSISTENT和one-shot共用原四个format worker；全局一个捕获作业，从准入、实际子进程、Main完成槽到socket response实际退休均持同一class／background slot。只使用两个后台位置之一，另一个后台位置和两个前台位置保留；没有每命令线程或无界完成channel。原`-b`不捕获路径及长期options/env、原生创建／console不由此签收。
+
+每次先在32MiB共同池以20MiB ceiling原子预付6MiB工作区、64KiB描述符和16KiB App owner；其他工作保留12MiB headroom。command长度≤65536B／capacity≤131072B，session/socket目标合计≤65536B且首次克隆前检查。stdout/stderr共≤256KiB，worker轮流非阻塞读两条私有pipe；超额继续排空，整份错误、不截断成功、不杀进程或重放。保留stdout后stderr／必要换行、lossy UTF-8及非零退出仍返回输出的原语义。
+
+原准入起3s（取原parse owner更早期限）只限制**启动**。唯一spawn前向Main重新核对原Session、window id与pane weak version／writer epoch／PID／dead；PERSISTENT接真实连接关闭监视器，CONTROL关闭单列，不能把输入排空合同扩大为新shell副作用授权。完成后Main再次核对，旧目标／关闭来源不安装popup或转投新Session。已启动不透明调用继续排空到实际结束，不能提前退款或起替身；one-shot response保持slot／租约到writer退休。固定两项完成槽、每轮最多两份；PERSISTENT链有原容量和单回复完成owner，失败不放行链。
+
+native popup在替换Mode前拒绝超过u16行地址范围的文字，捕获器仍独立防御直接注入的异常旧状态。上游三个只依赖旧私有channel／状态fixture的文件在**恢复测试树**用单独适配patch观察真实完成，原stdout／stderr／alias／running断言保留；不放宽生产target检查。两个既有超长popup夹具分别核对构造拒绝与异常状态捕获拒绝。[实际记录](../testing/results/2026-12-12-terminal-run-shell.md)保留全部RED、环境拒绝、初轮102失败、适配及最终逐名对照。
+
+本轮仅将显式`transportv2runtime`的psmux.exe pin推进到`6cabe8e3d36b08064b1bb533c220e83d6be26445bbd47288f78eab7e7aae6ef6`（10891776B）；普通默认仍关闭，ConPTY／OpenConsole摘要不变。固定runtime为无fault独立候选，不把Windows交叉构建当Windows执行，不将散件任意拼为已接受便携包。§9的Windows整包升级回退、实体Terminal／Agent、慢宿主与8小时普通shell闲置门槛保持，不推送发布。

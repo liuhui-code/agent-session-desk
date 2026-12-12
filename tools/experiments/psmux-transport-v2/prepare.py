@@ -10,6 +10,13 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "run_shell_completion.rs": "src/run_shell_completion.rs",
+    "run_shell_collect_tests.rs": "src/run_shell_collect_tests.rs",
+    "run_shell_jobs.rs": "src/run_shell_jobs.rs",
+    "run_shell_collect.rs": "src/run_shell_collect.rs",
+    "run_shell_pipe_unix.rs": "src/run_shell_pipe_unix.rs",
+    "run_shell_pipe_windows.rs": "src/run_shell_pipe_windows.rs",
+    "run_shell_native_tests.rs": "src/run_shell_native_tests.rs",
     "native_overlay.rs": "src/native_overlay.rs",
     "popup_capture_tests.rs": "src/popup_capture_tests.rs",
     "native_popup.rs": "src/native_popup.rs",
@@ -362,6 +369,9 @@ def prepare(archive, destination):
     popup_storage_patch = HERE / "popup-storage.patch"
     check_added_whitespace(popup_storage_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(popup_storage_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    run_shell_jobs_patch = HERE / "run-shell-jobs.patch"
+    check_added_whitespace(run_shell_jobs_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(run_shell_jobs_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -407,6 +417,7 @@ def prepare(archive, destination):
         "fast_view_patch_sha256": sha(fast_view_patch),
         "tree_metadata_patch_sha256": sha(tree_metadata_patch),
         "popup_storage_patch_sha256": sha(popup_storage_patch),
+        "run_shell_jobs_patch_sha256": sha(run_shell_jobs_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

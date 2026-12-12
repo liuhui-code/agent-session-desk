@@ -129,6 +129,12 @@ def prepare(source, base, archive, destination, adapt_for_asd=False):
             for extra in (['--check'], []):
                 subprocess.run(['git', 'apply', *extra, str(background_patch.resolve())], cwd=root,
                                capture_output=True, check=True)
+        run_shell_patch = None
+        if (root / 'src/run_shell_jobs.rs').is_file():
+            run_shell_patch = Path(__file__).with_name('upstream-run-shell-test-adaptation.patch')
+            for extra in (['--check'], []):
+                subprocess.run(['git', 'apply', *extra, str(run_shell_patch.resolve())], cwd=root,
+                               capture_output=True, check=True)
         adapted = inputs(root)
         changed = sorted(p for p in after if adapted.get(p) != after[p])
         expected = sorted(['src/util.rs', 'tests-rs/test_select_pane_input_off.rs',
@@ -145,6 +151,10 @@ def prepare(source, base, archive, destination, adapt_for_asd=False):
         if background_patch:
             expected = sorted(expected + ['tests-rs/test_issue272_format_shell_cache.rs',
                                           'tests-rs/test_render_path_async_format.rs'])
+        if run_shell_patch:
+            expected = sorted(expected + ['tests-rs/test_commands_new.rs',
+                                          'tests-rs/test_flag_parity.rs',
+                                          'tests-rs/test_run_shell_resolve.rs'])
         if changed != expected or set(adapted) != set(after):
             raise ValueError('test adaptation changed an unexpected file')
         adaptation = {'sha256': sha(patch), 'changed_files': changed,
@@ -152,6 +162,7 @@ def prepare(source, base, archive, destination, adapt_for_asd=False):
                       'checked_fixture_patch_sha256': sha(checked_patch) if checked_patch else None,
                       'native_fixture_patch_sha256': sha(native_patch) if native_patch else None,
                       'background_fixture_patch_sha256': sha(background_patch) if background_patch else None,
+                      'run_shell_fixture_patch_sha256': sha(run_shell_patch) if run_shell_patch else None,
                       'util_scope': 'cfg(test) existing StubMasterPty/StubChild only',
                       'before': {name: after[name] for name in changed},
                       'after': {name: adapted[name] for name in changed}}

@@ -1,0 +1,103 @@
+--- a/tests-rs/test_commands_new.rs
++++ b/tests-rs/test_commands_new.rs
+@@ -1694,11 +1694,7 @@
+ 
+     let _ = execute_command_string(&mut app, cmd);
+ 
+-    // run-shell is now async: the command runs in a background thread
+-    // and sends output via run_shell_rx. We need to recv the result.
+-    let rx = app.run_shell_rx.as_ref().expect("run_shell_rx should be created");
+-    let (title, text) = rx.recv_timeout(RUN_SHELL_WAIT)
+-        .expect("should receive run-shell output within 10s");
++    let (title, text) = asd_run_shell_result(&mut app);
+     assert_eq!(title, "run-shell");
+     assert!(
+         text.contains("hello-from-run-shell"),
+@@ -1736,9 +1732,7 @@
+ 
+     let _ = execute_command_string(&mut app, cmd);
+ 
+-    let rx = app.run_shell_rx.as_ref().expect("run_shell_rx should be created");
+-    let (_title, text) = rx.recv_timeout(RUN_SHELL_WAIT)
+-        .expect("should receive run alias output within 10s");
++    let (_title, text) = asd_run_shell_result(&mut app);
+     assert!(
+         text.contains("alias-test"),
+         "run alias should also capture output, got: {}",
+@@ -1757,9 +1751,7 @@
+ 
+     let _ = execute_command_string(&mut app, cmd);
+ 
+-    let rx = app.run_shell_rx.as_ref().expect("run_shell_rx should be created");
+-    let (_title, text) = rx.recv_timeout(RUN_SHELL_WAIT)
+-        .expect("should receive run-shell stderr output within 10s");
++    let (_title, text) = asd_run_shell_result(&mut app);
+     assert!(
+         text.contains("error-output") || text.contains("error"),
+         "run-shell should capture stderr, got: {}",
+@@ -2175,3 +2167,19 @@
+     assert_eq!(app.session_name, "original", "session name must not change on Esc");
+     assert!(matches!(app.mode, Mode::Passthrough));
+ }
++
++// ASD fixture adaptation: observe the actual bounded Main completion instead
++// of the retired unbounded implementation channel. Keep original text oracles.
++fn asd_run_shell_result(app: &mut AppState) -> (String, String) {
++    let until = std::time::Instant::now() + RUN_SHELL_WAIT;
++    loop {
++        let (count, _) = crate::run_shell_jobs::drain(app, 2);
++        if count != 0 {
++            let mode = std::mem::replace(&mut app.mode, Mode::Passthrough);
++            if let Mode::PopupMode { command, output, .. } = mode { return (command, output); }
++            panic!("bounded run-shell completed without its original popup");
++        }
++        assert!(std::time::Instant::now() < until, "run-shell output deadline");
++        std::thread::sleep(std::time::Duration::from_millis(1));
++    }
++}
+--- a/tests-rs/test_flag_parity.rs
++++ b/tests-rs/test_flag_parity.rs
+@@ -814,10 +814,17 @@
+ 
+ #[test]
+ fn run_shell_no_flags() {
+-    let mut app = mock_app_with_window();
++    // Status-only fixture: an empty synthetic split has no addressable pane.
++    let mut app = mock_app();
+     execute_command_string(&mut app, r#"run-shell "echo hello""#).unwrap();
+     let msg = status_msg(&app);
+     assert!(msg.contains("running:"), "run-shell should show status");
++    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
++    while crate::run_shell_jobs::drain(&mut app, 2).0 == 0 {
++        assert!(std::time::Instant::now() < until, "run-shell fixture did not retire");
++        std::thread::sleep(std::time::Duration::from_millis(1));
++    }
++
+ }
+ 
+ #[test]
+--- a/tests-rs/test_run_shell_resolve.rs
++++ b/tests-rs/test_run_shell_resolve.rs
+@@ -278,7 +278,8 @@
+ 
+ #[test]
+ fn run_shell_foreground_sets_running_status() {
+-    let mut app = mock_app_with_window();
++    // Status-only fixture: an empty synthetic split has no addressable pane.
++    let mut app = mock_app();
+     execute_command_string(&mut app, "run-shell echo test_run_shell").unwrap();
+     assert!(
+         app.status_message.is_some(),
+@@ -290,6 +291,12 @@
+         "Should show 'running: ...' status, got: {}",
+         msg
+     );
++    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
++    while crate::run_shell_jobs::drain(&mut app, 2).0 == 0 {
++        assert!(std::time::Instant::now() < until, "run-shell fixture did not retire");
++        std::thread::sleep(std::time::Duration::from_millis(1));
++    }
++
+ }
+ 
+ #[test]

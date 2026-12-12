@@ -67,6 +67,12 @@ fn asd_popup_capture_expired_status_does_not_spend_active_work_budget() {
 fn asd_popup_capture_static_line_offset_and_pty_geometry_have_complete_limits() {
     let mut f=AsdEncodingFixture::new();
     crate::legacy_layout::popup(&mut f.app,"public".into(),"x\n".repeat(65536));
+    assert!(matches!(f.app.mode,crate::types::Mode::Passthrough),"unaddressable text replaced the original Mode");
+    assert!(crate::server::asd_popup_capture_value(&f.app).is_ok());
+    // Also keep the capture guard for pre-existing/native externally installed
+    // state: the constructor now correctly refuses to create this fixture.
+    f.app.mode=crate::types::Mode::PopupMode {command:"public".into(),output:"x\n".repeat(65536),text_memory:None,
+        process:None,width:40,height:8,close_on_exit:false,popup_pane:None,scroll_offset:0};
     assert_eq!(crate::server::asd_popup_capture_value(&f.app).err().unwrap().kind(),std::io::ErrorKind::OutOfMemory);
     f.app.mode=crate::types::Mode::PopupMode {command:"public".into(),output:String::new(),text_memory:None,
         process:None,width:503,height:202,close_on_exit:false,popup_pane:Some(proxy_pane(42,8,40)),scroll_offset:0};

@@ -1,5 +1,7 @@
 # ADR-0097 隔离传输候选
 
+2026-12-12 最新切片：[捕获型 run-shell 的有界生产与原来源](../../../docs/testing/results/2026-12-12-terminal-run-shell.md)。非`-b`三入口复用四个固定worker、一个实际未退休捕获作业、共同池headroom和256KiB合并输出限制；关闭／超时不重放，原stdout/stderr和长任务语义有实际PTY回归。恢复上游测试的独立适配保留原断言。仅显式验收profile pin推进，普通默认和Windows实体／整包／8小时门槛仍开放。
+
 2026-12-12 最新切片：[native popup／floating overlay](../../../docs/testing/results/2026-12-12-terminal-popup-storage.md)。`popup-storage.patch`让原Main两条画面路径用有界非阻塞观察，原String及lease一起保持到Mode退休；18项定向与完整Rust逐名基线对照已有证据。`ASD_POPUP_CAPTURE_BACKEND`只为独立真实PTY回归指定最终无fault runtime；普通默认及Windows实体门槛保持，完整结果见记录。
 
 2026-12-12 最新切片：[原生格式观察](../../../docs/testing/results/2026-12-12-terminal-native-format-observation.md)。`format-native.patch`与短模块将CONTROL／legacy格式变量的原生fallback交给原worker，保持原进程引用、hint身份、预算及单次期限回复。`prepare_getter_fault.py`只为私有非Windows源启用原PID缓存和定向stub等待；不作为runtime或Windows实机证据。内部AppState／动态status、完整预算与普通默认门槛仍保持。

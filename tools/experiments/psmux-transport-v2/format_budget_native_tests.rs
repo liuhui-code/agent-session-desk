@@ -211,3 +211,5 @@ include!("metadata_native_tests.rs");
 include!("popup_storage_tests.rs");
 
 include!("popup_capture_tests.rs");
+
+include!("run_shell_native_tests.rs");

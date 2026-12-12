@@ -42,11 +42,12 @@ fn install(app: &mut AppState, title: String, text: String, storage: Storage, si
         process: None, width: size.0, height: size.1, close_on_exit: close, popup_pane: None, scroll_offset: 0 };
 }
 pub fn plain(app: &mut AppState, title: String, text: String, limit: u16) -> bool {
+    if !addressable(&text) { return refusal(app); }
     let Some(storage) = Storage::fresh(text.capacity(), title.capacity()) else { return refusal(app); };
     let size = geometry(&text, limit); install(app, title, text, storage, size, false); true
 }
 pub fn shared(app: &mut AppState, title: String, value: SharedText, limit: u16) -> bool {
-    if value.len() > MAX_LAYOUT || title.capacity() > MAX_LAYOUT { return refusal(app); }
+    if value.len() > MAX_LAYOUT || title.capacity() > MAX_LAYOUT || !addressable(&value) { return refusal(app); }
     let Ok((text, body)) = Text::into_semantic(value) else { return false; };
     if text.capacity() > MAX_LAYOUT { drop(text); drop(body); return refusal(app); }
     let storage = match Storage::new(body, title.capacity()) {
@@ -54,6 +55,11 @@ pub fn shared(app: &mut AppState, title: String, value: SharedText, limit: u16) 
         Err(body) => { drop(text); drop(body); return refusal(app); }
     };
     let size = geometry(&text, limit); install(app, title, text, storage, size, false); true
+}
+// The native scroll cursor is u16. Reject before replacing the current Mode,
+// rather than installing text which every subsequent whole-screen read refuses.
+fn addressable(text: &str) -> bool {
+    text.len() <= MAX_LAYOUT && text.lines().take(usize::from(u16::MAX) + 1).count() <= usize::from(u16::MAX)
 }
 pub fn failed_spawn(app: &mut AppState, title: String, width: u16, height: u16) -> bool {
     const MESSAGE: &str = "Failed to start popup shell. Press 'q' or Escape to close\n";
@@ -75,8 +81,8 @@ pub fn prompt_history(app: &mut AppState) -> bool {
     match build(app) { Ok(value) => shared(app, "show-prompt-history".into(), value, 40), Err(_) => refusal(app) }
 }
 pub fn drain(app: &mut AppState) -> (usize, bool) {
-    let mut count = 0; let mut changed = false;
-    for _ in 0..2 {
+    let (mut count, mut changed) = crate::run_shell_jobs::drain(app, 2);
+    for _ in count..2 {
         let next = app.run_shell_rx.as_ref().and_then(|rx| rx.try_recv().ok());
         let Some((title, text)) = next else { break; }; count += 1;
         if !text.is_empty() { plain(app, title, text, u16::MAX); changed = true; }

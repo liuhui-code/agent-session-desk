@@ -157,3 +157,17 @@ pub(crate) fn quiescent_baseline() -> usize {
         std::thread::sleep(Duration::from_millis(1));
     }
 }
+
+#[test]
+fn low_priority_admission_preserves_headroom_in_the_same_atomic_pool() {
+    let pool=Pool::new(1024);
+    let low=pool.take_below(192,256).unwrap();
+    assert!(pool.take_below(65,256).is_none());
+    let edge=pool.take_below(64,256).unwrap();
+    assert!(pool.take_below(1,256).is_none());
+    assert!(pool.take_below(usize::MAX,256).is_none());
+    assert_eq!(pool.used.load(Ordering::Acquire),256);
+    let foreground=pool.take(768).unwrap();
+    assert!(pool.take_below(1,2048).is_none(),"lower-priority ceiling bypassed actual pool limit");
+    drop((foreground,low,edge));assert_eq!(pool.used.load(Ordering::Acquire),0);
+}

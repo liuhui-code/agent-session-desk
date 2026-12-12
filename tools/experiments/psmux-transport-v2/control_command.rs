@@ -193,6 +193,9 @@ pub struct Detached {
 pub struct Witness(Origin);
 pub struct Observation { previous: Option<Origin> }
 impl Witness {
+    // Liveness after an opaque side effect starts is separate from its start
+    // deadline: a long-running child is not cancelled just because time passed.
+    pub fn source_closed(&self) -> bool { self.0.owner.client.closed() || self.0.owner.client.failed() }
     pub fn deadline(&self) -> Instant { self.0.owner.expires }
     pub fn format_failed(&self) {
         self.0.owner.format_failed.fetch_max(self.0.generation, Ordering::AcqRel);
@@ -222,6 +225,11 @@ impl Drop for Guard {
 }
 pub fn source_owned() -> bool { CURRENT.with(|slot| slot.borrow().is_some()) }
 pub fn legacy_owned() -> bool { MAIN.with(|slot| slot.borrow().as_ref().is_some_and(|o| o.owner.client.is_legacy())) }
+// Borrow only an actually installed Main origin; never create a client.
+pub fn current_witness() -> Option<Witness> { MAIN.with(|slot| slot.borrow().clone().map(Witness)) }
+pub fn original_deadline() -> Option<Instant> {
+    current_witness().map(|w| w.deadline()).or_else(|| CURRENT.with(|slot| slot.borrow().as_ref().map(|o| o.expires)))
+}
 pub fn main_owned() -> bool { MAIN.with(|slot| slot.borrow().is_some()) }
 // Connection-side copies use the actual parse source, never an invented Main
 // owner. It remains live through the command's complete CONTROL write.

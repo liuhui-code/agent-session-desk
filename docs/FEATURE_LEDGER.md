@@ -971,3 +971,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 §6.32实证：Rust5026pass／95同名继承fail／1ignore，无新增；最终28项native三遍165含subtest、popup＋raw race6、兼容9／profile78、五轮资源23及host11通过。raw2473B exact SHA256与原Scope另验；原默认line editor快速burst差额在直接PTY也出现，未把written当接受，计数oracle明确私有关闭line editing。最终Go普通／race各2940pass／242显式环境skip，其余门禁通过，Windows只有构建；长期生产端／实体门槛仍未闭合，不切普通默认。
 
 §6.32本地交付：产品`164e3442`干净树构建ordinary／acceptance共8份Windows EXE，332-member源ZIP／manifest／MIT与runtime3文件共14材料逐项摘要通过；后续证据提交另列。未安装、执行Windows或签收portable升级／回退，普通默认仍false。
+
+2026-12-12 ADR-0097 §6.33（FL-018／FL-015／FL-005）：捕获型 `run-shell` 三入口共用原固定 worker、单个实际未退休作业、共同池预付／前台 headroom及256KiB合并输出帽；开始和完成核对原Session／pane／连接，关闭／超时不重放或提前退款。补PERSISTENT监视器发送接线、正常CONTROL关闭与target首次复制前拒绝。9项native、4项collector及1项headroom定向已有通过；真实7项PTY三遍27含subtest及两项race三遍6通过。[实际报告](testing/results/2026-12-12-terminal-run-shell.md)保留初轮完整套件新增7失败与原断言不减的测试适配，最终完整对照单列。只推进显式验收profile摘要，普通默认、长期原生边界及Windows实体／整包／8小时门槛保持，未发布。
