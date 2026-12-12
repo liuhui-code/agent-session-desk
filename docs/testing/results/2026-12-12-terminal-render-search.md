@@ -49,3 +49,9 @@ Windows整包升级回退、真实shell／Agent键鼠／IME／剪贴板／切会
 `83/86`实际ASD表单／Tea写出、191×69、每组5轮×1000输入、正常与100ms慢sink，11项通过／10条样本。正常p99 4856–5393µs、max16524–18948µs；慢sink p99 4889–5950µs、max16599–20894µs。输入保序、最终画面有效；慢sink尾值高于上轮，不归因为本次C源码或删去该轮。它不是Windows Terminal物理显示、外层ConPTY或宿主右侧滚动条的测量。
 
 复跑使用固定Go1.27.4、Rust1.95、上列archives与lock；本轮脚本保留准备器、实际cargo命令／freeze、逐名完整基线、真实Go协议、资源和host探针。更换临时路径／toolchain路径须保持私有HOME和registry，不能改用日常runtime或提高上限。原脚本零测试filter失败和初版真实投递失败均保留，不能以最后绿色覆盖。
+
+## 本地交付
+
+产品提交`8b03d30b24bd2094a0ff83865c328f90cba61011`。干净HEAD交叉构建ordinary／transportv2runtime各四个Windows Go程序，八份buildinfo均精确revision、`vcs.modified=false`。`build/transport-v2-render-search-8b03d30b-20261212`含三文件runtime、315成员确定性source ZIP／manifest、MIT及八个程序，共14份材料；逐项字节／SHA见`93`。它不是正式portable、已执行的Windows升级／回退或默认可用声明；ordinary仍false，不可把验收runtime复制到普通安装冒充升级。
+
+[211份可复跑证据与索引](2026-12-12-terminal-render-search-evidence/README.md)均验证原文／gzip字节及SHA两层。已保存本地成果，未推送、发布、连接Windows、替换安装或操作用户会话。§6.27完成有界搜索、Main观察隔离和真实缓存清除；v2默认目标保持未完成，继续typed layout及其余本地缺口，Windows门槛单列。
