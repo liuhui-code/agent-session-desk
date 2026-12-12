@@ -2,6 +2,8 @@
 
 从本地`e614c072`接续ADR-0097 §6.18，保留已有updater、删除、键盘、链接和传输修复。无推送发布、Windows连接或用户会话／安装操作。普通无标签默认仍为旧路径，目标保持未完成。
 
+代码／ADR／首批证据保存在本地`add777a7125649bf3e8f9932494a158af7659869`。40／41从干净提交构建普通／显式transportv2runtime的asd、asd-launch、asd-fixture、asd-pet共8个Windows程序，逐项核对相同revision和vcs.modified=false。配对材料`build/transport-v2-format-observation-add777a7-20261212`共14文件：8程序、三个runtime文件、291成员逐字节校验的确定性源ZIP、manifest和MIT许可证。它是本地审查材料，普通程序与候选runtime仍有不同合同，不是可发布portable或Windows原生升级／回退验收。
+
 ## 已证实的断点与修复
 
 `pane_current_path`仍在Main使用parser的阻塞锁。公开fixture持锁500ms；旧真实格式求值等待 **500.611326ms**，100ms断言RED。改用既有scoped try-lock并立即传播失败，GREEN单次观察 **159µs**；解锁后的同一fixture可再次成功求值。这是本机真实解释器的采样，不是Windows物理输入时延或分位数。原非scoped锁语义不变。
