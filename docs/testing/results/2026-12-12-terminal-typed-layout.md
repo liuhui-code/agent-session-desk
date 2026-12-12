@@ -71,3 +71,10 @@ Go全量的首轮在受限sandbox中遇到`127.0.0.1:0 bind: operation not permi
 ## 剩余完成条件
 
 当前实现只补WindowDump typed生产图及寿命预算；原同步构建在上述有界压力未超过250ms，但未证明所有Main路径严格时间隔离。其他旧layout/tree/bindings、长期options/env和原process-global native console路径仍需核查；不能用当前通过覆盖这些入口。Windows完整便携包升级／回退、真实普通shell／Agent交互（键盘／鼠标／粘贴／复制／IME／宿主滚动条）、慢宿主与8小时原shell闲置恢复仍未验。没有以交叉构建或本地材料代证，普通构建默认不切换；不推送、发布或替换用户安装。
+
+
+## 本地交付
+
+产品提交`1185d23b4ae81f19b8032df3f7f61df1bc847c1b`。`92/93`从干净准确提交交叉构建ordinary／acceptance各四个Windows Go程序，全部`vcs.modified=false`；匹配三文件runtime、317成员source ZIP／manifest／MIT共14份本地材料，位于`build/transport-v2-typed-layout-1185d23b-20261212`，各大小／SHA见93。不是正式portable安装包或原生升级回退通过。
+
+正常sink表单五轮p95 4429–4463µs／p99 4694–5160µs／max15679–19712µs，100ms sink分别4427–4691／4832–5875／16640–22318µs；源84保留p50与write计数，不能称物理呈现。162份可复跑[证据与两层摘要](2026-12-12-terminal-typed-layout-evidence/README.md)包含所有RED、夹具失败与GREEN，不删除失败日志。最终无推送发布，工作树状态另以本地Git记录为准。
