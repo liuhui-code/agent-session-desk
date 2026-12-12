@@ -69,3 +69,10 @@ Windows完整便携包升级回退、真实shell／Agent、键盘／鼠标／剪
 
 
 `83/84/86`正常及100ms慢sink、191×69真实ASD form/Tea输出各五轮／每轮1000输入，11项通过、10份结构样本。正常本地p95 4438–4557µs／p99 4926–5336µs／max16285–19629µs；慢sink分别4428–4510／4660–5278／16681–20894µs。保留p50、write次数／字节，不称Windows屏幕已显示。`69`7个精确私有runtime/test image路径只读comm审计零匹配，不是完整shell树或用户进程审计。
+
+
+## 本地交付
+
+产品提交`624e304d3a3fc935d6d109611e3c5b579ddddc2a`。`92/93`从准确干净提交构建ordinary／acceptance各四个Windows Go程序，均`vcs.modified=false`；匹配三文件candidate runtime、320成员source ZIP／manifest／MIT共14份材料，位于`build/transport-v2-legacy-layout-624e304d-20261212`。这不是可将两个角色混搭的portable发布／安装包，不签收原生升级回退，不改用户安装。
+
+152份[可复跑证据与两层摘要](2026-12-12-terminal-legacy-layout-evidence/README.md)保留RED、夹具／驱动失败、最终GREEN与脚本；未删除失败日志。普通默认仍false，目标未完成，旧自动画面与长期状态预算、本节列出的Windows门槛继续推进。
