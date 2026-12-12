@@ -10,6 +10,9 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "preview_capture.rs": "src/preview_capture.rs",
+    "preview_budget.rs": "src/preview_budget.rs",
+    "preview_budget_tests.rs": "src/preview_budget_tests.rs",
     "render_native.rs": "src/render_native.rs",
     "render_native_probe.rs": "src/render_native_probe.rs",
     "render_native_tests.rs": "src/render_native_tests.rs",
@@ -318,6 +321,9 @@ def prepare(archive, destination):
     render_native_patch = HERE / "render-native.patch"
     check_added_whitespace(render_native_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(render_native_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    preview_budget_patch = HERE / "preview-budget.patch"
+    check_added_whitespace(preview_budget_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(preview_budget_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -356,6 +362,7 @@ def prepare(archive, destination):
         "background_cache_patch_sha256": sha(background_cache_patch),
         "render_budget_patch_sha256": sha(render_budget_patch),
         "render_native_patch_sha256": sha(render_native_patch),
+        "preview_budget_patch_sha256": sha(preview_budget_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

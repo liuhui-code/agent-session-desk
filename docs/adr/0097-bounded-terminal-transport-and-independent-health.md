@@ -1204,3 +1204,17 @@ Main两处metadata rebuild不再用Tab错误`?`结束server；缓存失败带拒
 [实际记录](../testing/results/2026-12-12-terminal-render-native-observation.md)区分受控native边界、手动驱动的真实格式RPC／worker、本地无fault PTY及Windows交叉构建。原process-global mouse console查询、自动命名、完整preview／其他tree/bindings与长期options/env预算仍未由本节签收；普通默认、Windows整包升级回退、实体交互／慢宿主和8小时闲置保持原§9门槛，不推送发布。
 
 本节真实PTY投递还复现了共用缓存失效缺口：状态栏23B值已匹配，Tab仍为0B。Main原来丢弃内部drain的changed，只置state_dirty，不能重建Tab metadata。native与#()的真实value change现均置meta_dirty；completed计数仍独立置state_dirty以保持原空结果和延迟命令准入语义。不能仅因worker计算成功就签收用户可见投递。
+
+### 6.26 辅助 WindowDump 的装饰／输出预算与 parser 忙拒绝
+
+从`b583412b`接续。普通Main的`WindowDump PreviewState`另有一份未进入格式Scope的装饰求值及`serde_json::to_string`，不受§6.24覆盖。提取同一原生产函数后，公开padding表达式使最大单次分配2097444B；原窗口捕获在目标parser被持有400ms时等407113µs。两项均有本地确定RED，不是Windows API或用户纯闲置故障的复现。
+
+两种WindowDump最终JSON均改用原frame_json／CaptureText与SharedText，按原8MiB生成端／32MiB全局池先准入，复制成本和Arc header保持到原connection socket写出／放弃；不再移动一份未计费的大String。内部response类型换为明确Value／Empty／Resource，成功线格式不变；不存在／无效preview仍`{}`，实际额度失败用原固定resource-limit记录，不发送部分JSON或截断成功。它不提高v2的2MiB逻辑消息帽，也不赋予旧协议新能力。
+
+preview装饰复用原2MiB累计临时／64KiB字符串／65536 work／32深度Scope；目标window查找计步，literal border-lines与indicators在首次复制／parse前付费。保留原user option→environment→hidden session/global→empty默认优先级；只新增只读borrow accessor。装饰失败整对回为显式空样式，literal几何／选项不可完整表达则拒绝；原window id／layout、floating focus和JSON schema保留。所有字段先退休，再退原producer Scope；最终SharedText的租约独立持有。
+
+仅Main WindowDump捕获进入`preview_capture`作用域。该scope内原layout builder的两处parser获取用try_lock；busy／poison保持一次不可用证据，整份layout拒绝，不将原fallback空leaf发布为成功。内层或后续好读不能清掉本次失败；退出／panic恢复原TLS状态，锁释放后同一原pane可重试。其余旧layout API在scope外仍沿原行为；不为一个busy preview重连、停进程、合成输入或变更焦点。
+
+本节**不签收原typed LayoutJson捕获的全部Vec／cell／title分配与CPU预算**，也不将别的legacy多pane捕获同步锁视为已消除。CPU大画面构建、tree/bindings及长期options/env仍要闭合。另已定位内部格式C修饰符的原search路径仍在Main编译Regex／构建行字符串并扫描格子；现有前台format_task_search的预算不能自动覆盖该内部入口，须复用有界策略并补独立回归。已核对Main鼠标归属调用的console query持portable-pty的process-global RwLock，该锁也保护其他native输入及ConPTY spawn；仅把调用移线程不足以证明跨pane原生输入公平。真实Windows API／console身份恢复／资源须按§9，不能用Unix stub或本节parser锁探针代证。
+
+[实际记录](../testing/results/2026-12-12-terminal-preview-budget.md)保存原路径RED、正常语义、SharedText寿命及最终runtime的真实辅助协议／v2原身份回归。固定MIT源、lock及上游参考不变，不复制iTerm2代码；默认selector及Windows整包、真实交互／慢宿主、8小时原shell闲置门槛不变，不推送发布。

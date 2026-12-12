@@ -193,3 +193,5 @@ include!("background_cache_native_tests.rs");
 include!("render_budget_native_tests.rs");
 
 include!("render_native_tests.rs");
+
+include!("preview_budget_tests.rs");

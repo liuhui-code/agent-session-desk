@@ -1,0 +1,146 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -72,6 +72,8 @@
+ mod render_budget;
+ mod render_tabs;
+ mod render_native;
++mod preview_budget;
++mod preview_capture;
+ #[cfg(all(test, not(windows)))]
+ mod render_native_probe;
+ mod default_listing;
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -4220,60 +4220,12 @@
+                     let _ = resp.send(json);
+                 }
+                 CtrlReq::WindowDump(wid, format, resp) => {
+-                    let result = if format == crate::types::WindowDumpFormat::Layout {
+-                        crate::layout::dump_window_layout_json(&mut app, wid)
+-                    } else {
+-                        crate::layout::dump_window_layout(&mut app, wid)
+-                            .and_then(|layout| {
+-                                let border_lines =
+-                                    options::get_option_value(&app, "pane-border-lines");
+-                                let border_indicators =
+-                                    crate::pane_border::PaneBorderIndicators::parse(
+-                                        &options::get_option_value(
+-                                            &app,
+-                                            "pane-border-indicators",
+-                                        ),
+-                                    )
+-                                    .map_err(std::io::Error::other)?;
+-                                let window_index = app.windows
+-                                    .iter()
+-                                    .position(|window| window.id == wid)
+-                                    .ok_or_else(|| std::io::Error::other("window not found"))?;
+-                                let _async_fmt = crate::format::AsyncFormatGuard::new();
+-                                let pane_border_style = if app.pane_border_style.is_empty() {
+-                                    String::new()
+-                                } else {
+-                                    crate::format::expand_format_for_window(
+-                                        &app.pane_border_style,
+-                                        &app,
+-                                        window_index,
+-                                    )
+-                                };
+-                                let pane_active_border_style =
+-                                    if app.pane_active_border_style.is_empty() {
+-                                        String::new()
+-                                    } else {
+-                                        crate::format::expand_format_for_window(
+-                                            &app.pane_active_border_style,
+-                                            &app,
+-                                            window_index,
+-                                        )
+-                                    };
+-                                let floating_pane_focused =
+-                                    app.windows[window_index].floating_focus.is_some();
+-                                serde_json::to_string(&crate::types::PreviewWindowState {
+-                                    layout,
+-                                    border_lines,
+-                                    border_indicators,
+-                                    pane_border_style: Some(pane_border_style),
+-                                    pane_active_border_style: Some(pane_active_border_style),
+-                                    floating_pane_focused,
+-                                })
+-                                .map_err(std::io::Error::other)
+-                            })
+-                    };
+-                    let json = result.unwrap_or_else(|_| "{}".to_string());
+-                    let _ = resp.send(json);
++                    let result = crate::preview_capture::run(|| crate::layout::dump_window_layout(&mut app, wid)).and_then(|layout| {
++                        if format == crate::types::WindowDumpFormat::Layout {
++                            crate::preview_budget::layout(&layout)
++                        } else { crate::preview_budget::state(&app, wid, layout) }
++                    });
++                    let _ = resp.send(crate::preview_budget::Reply::result(result));
+                 }
+                 CtrlReq::ToggleSync => { app.sync_input = !app.sync_input; }
+                 CtrlReq::SetPaneTitle(title) => {
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -2849,7 +2849,7 @@
+         // Usage: window-dump <window_id> [state]
+         let wid: Option<usize> = args.get(0).and_then(|a| a.trim_start_matches('@').parse::<usize>().ok());
+         if let Some(wid) = wid {
+-            let (rtx, rrx) = mpsc::channel::<String>();
++            let (rtx, rrx) = mpsc::channel::<crate::preview_budget::Reply>();
+             let format = if args.get(1) == Some(&"state") {
+                 WindowDumpFormat::PreviewState
+             } else {
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -3266,7 +3266,7 @@
+     /// for a specific window, used for choose-tree preview rendering.
+     WindowLayout(usize, mpsc::Sender<String>),
+     /// Issue #257: fully styled layout or preview state for a specific window.
+-    WindowDump(usize, WindowDumpFormat, mpsc::Sender<String>),
++    WindowDump(usize, WindowDumpFormat, mpsc::Sender<crate::preview_budget::Reply>),
+     ToggleSync,
+     SetPaneTitle(String),
+     SetPaneStyle(String),
+--- a/src/layout.rs
++++ b/src/layout.rs
+@@ -382,6 +382,9 @@
+     let scroll_offset = app.copy_scroll_offset;
+     
+     fn build(node: &mut Node, cur_path: &mut Vec<usize>, active_path: &[usize], include_full_content: bool) -> LayoutJson {
++        if crate::preview_capture::failed() {
++            return LayoutJson::Split { kind: String::new(), sizes: Vec::new(), children: Vec::new() };
++        }
+         match node {
+             Node::Split { kind, sizes, children } => {
+                 let k = match *kind { LayoutKind::Horizontal => "Horizontal".to_string(), LayoutKind::Vertical => "Vertical".to_string() };
+@@ -410,7 +413,7 @@
+                 // timeout expires (fallback for unusual shells).
+                 if p.squelch_until.is_some() {
+                     // Check if the sentinel has arrived in the parser.
+-                    let sentinel_arrived = p.term.lock()
++                    let sentinel_arrived = crate::preview_capture::parser(&p.term)
+                         .map(|mut parser| parser.take_squelch_cleared())
+                         .unwrap_or(false);
+                     if sentinel_arrived {
+@@ -439,7 +442,7 @@
+                     }
+                 }
+ 
+-                let Ok(parser) = p.term.lock() else {
++                let Ok(parser) = crate::preview_capture::parser(&p.term) else {
+                     return LayoutJson::Leaf {
+                         id: p.id, rows: p.last_rows, cols: p.last_cols,
+                         cursor_row: 0, cursor_col: 0, alternate_screen: false,
+--- a/src/environ.rs
++++ b/src/environ.rs
+@@ -97,6 +97,11 @@
+ }
+ 
+ impl EnvScopes {
++    // Internal serialization must quote a hidden value before cloning it.
++    pub(crate) fn hidden_value_ref(&self, name: &str) -> Option<&str> {
++        self.session_hidden.get(name).or_else(|| self.global_hidden.get(name)).map(String::as_str)
++    }
++
+     /// The value a hidden entry holds, for format and config `$NAME` lookup.
+     pub fn hidden_value(&self, name: &str) -> Option<String> {
+         self.session_hidden.get(name).or_else(|| self.global_hidden.get(name)).cloned()
