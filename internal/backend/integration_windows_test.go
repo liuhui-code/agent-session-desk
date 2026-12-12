@@ -733,7 +733,14 @@ func TestWindowsPsmuxNativeCLIProcessExitAndReconnect(t *testing.T) {
 func (h *nativeHarness) productCommand(binary string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(h.ctx, 40*time.Second)
 	defer cancel()
-	all := []string{"--backend", h.opts.Binary, "--runtime-dir", h.opts.RuntimeDir, "--namespace", h.opts.Namespace}
+	all := []string{"--runtime-dir", h.opts.RuntimeDir, "--namespace", h.opts.Namespace}
+	// Keep the CLI on the harness's exact bundle, including its native host.
+	// Bundle mode intentionally clears Binary; an empty --backend loses it.
+	if h.opts.TerminalBundle != "" {
+		all = append(all, "--terminal-bundle", h.opts.TerminalBundle)
+	} else {
+		all = append(all, "--backend", h.opts.Binary)
+	}
 	cmd := exec.CommandContext(ctx, binary, append(all, args...)...)
 	configureCommand(cmd)
 	cmd.WaitDelay = time.Second

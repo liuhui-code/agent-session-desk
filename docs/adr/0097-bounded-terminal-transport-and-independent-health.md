@@ -1318,3 +1318,5 @@ Main tree／bindings／status-style／prefix缓存均保留真实有界容量，
 native popup在替换Mode前拒绝超过u16行地址范围的文字，捕获器仍独立防御直接注入的异常旧状态。上游三个只依赖旧私有channel／状态fixture的文件在**恢复测试树**用单独适配patch观察真实完成，原stdout／stderr／alias／running断言保留；不放宽生产target检查。两个既有超长popup夹具分别核对构造拒绝与异常状态捕获拒绝。[实际记录](../testing/results/2026-12-12-terminal-run-shell.md)保留全部RED、环境拒绝、初轮102失败、适配及最终逐名对照。
 
 本轮仅将显式`transportv2runtime`的psmux.exe pin推进到`6cabe8e3d36b08064b1bb533c220e83d6be26445bbd47288f78eab7e7aae6ef6`（10891776B）；普通默认仍关闭，ConPTY／OpenConsole摘要不变。固定runtime为无fault独立候选，不把Windows交叉构建当Windows执行，不将散件任意拼为已接受便携包。§9的Windows整包升级回退、实体Terminal／Agent、慢宿主与8小时普通shell闲置门槛保持，不推送发布。
+
+§6.33 Windows首轮：用户要求开始测试后，固定候选在Windows10 19045／私有PS7.7完成10s原shell普通OpenTerminal、原身份／resize恢复，1pass零skip。共同五项原生合同4pass，CLI场景因测试helper丢失显式bundle路由失败；最小修正仅保留CLI原TerminalBundle，不改产品或PATH，原场景保留RED。[实际Windows记录](../testing/results/2026-12-12-windows-terminal-v2.md)区分复验及8h状态，不提前关闭§9整包／实体／慢宿主／8h门槛。

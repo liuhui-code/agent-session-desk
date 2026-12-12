@@ -975,3 +975,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-12 ADR-0097 §6.33（FL-018／FL-015／FL-005）：捕获型 `run-shell` 三入口共用原固定 worker、单个实际未退休作业、共同池预付／前台 headroom及256KiB合并输出帽；开始和完成核对原Session／pane／连接，关闭／超时不重放或提前退款。补PERSISTENT监视器发送接线、正常CONTROL关闭与target首次复制前拒绝。9项native、4项collector及1项headroom定向已有通过；真实7项PTY三遍27含subtest及两项race三遍6通过。[实际报告](testing/results/2026-12-12-terminal-run-shell.md)保留初轮完整套件新增7失败与原断言不减的测试适配，最终完整对照单列。只推进显式验收profile摘要，普通默认、长期原生边界及Windows实体／整包／8小时门槛保持，未发布。
 
 §6.33最终：Rust5040pass／95逐名相同继承fail／1ignore，新增失败0；38项定向、原生PTY27含subtest／race6、兼容9、profile78及默认边界2通过。产品`a06c55f8`干净树构建ordinary／acceptance共8份Windows程序，连同固定runtime及源码／许可14材料逐项校验；只为本地验收准备，不是Windows执行、安装、发布或全v2接受。详情及原102失败见上节报告。
+
+2026-12-12 Windows v2首轮（FL-018／FL-015／FL-016）：固定6cabe8e3候选在Win10 19045实际10s普通OpenTerminal／原shell与Session/Run／resize恢复1pass零skip；五项共同原生合同4pass、CLI helper遗漏bundle失败，最小测试修正与复验分开。[Windows记录](testing/results/2026-12-12-windows-terminal-v2.md)保留原失败；8h、桌面、整包升级回退和整体v2仍未通过。
