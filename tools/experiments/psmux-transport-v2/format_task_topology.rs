@@ -7,6 +7,7 @@ pub const MAX: usize = 256;
 const NODES: usize = 512;
 fn error() -> Error { Error::new("control-format", "target-changed", 0, 0) }
 fn limited() -> Error { Error::new("control-format", "resource-limit", 0, 0) }
+#[derive(Clone)]
 pub struct Stamp { pub id: usize, version: Weak<AtomicU64>, epoch: Option<Epoch>, dead: bool, pid: Option<u32> }
 impl Stamp {
     pub(crate) fn new(p: &Pane) -> Self {

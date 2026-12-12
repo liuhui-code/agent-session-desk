@@ -10,6 +10,9 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "render_native.rs": "src/render_native.rs",
+    "render_native_probe.rs": "src/render_native_probe.rs",
+    "render_native_tests.rs": "src/render_native_tests.rs",
     "render_tabs.rs": "src/render_tabs.rs",
     "render_budget.rs": "src/render_budget.rs",
     "render_budget_native_tests.rs": "src/render_budget_native_tests.rs",
@@ -312,6 +315,9 @@ def prepare(archive, destination):
     render_budget_patch = HERE / "render-budget.patch"
     check_added_whitespace(render_budget_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(render_budget_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    render_native_patch = HERE / "render-native.patch"
+    check_added_whitespace(render_native_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(render_native_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -323,7 +329,7 @@ def prepare(archive, destination):
              for p in sorted(root.rglob("*")) if p.is_file()}
     manifest = {
         "phase": "ADR-0097-A1/A2 and B stateful view/control service candidate; production entry/base/input/events/full health not enabled",
-        "format_context_dispatch": "CONTROL/legacy read-only/checked and subscriptions; bounded internal status/tab; native internal observations remain",
+        "format_context_dispatch": "CONTROL/legacy read-only/checked and subscriptions; bounded internal status/tab and native command/path observations; other internal queries remain",
         "base_source_sha256": module.BASE_SHA256,
         "compact_patch_sha256": compact["patch_sha256"],
         "patch_sha256": sha(patch),
@@ -349,6 +355,7 @@ def prepare(archive, destination):
         "default_listing_patch_sha256": sha(default_listing_patch),
         "background_cache_patch_sha256": sha(background_cache_patch),
         "render_budget_patch_sha256": sha(render_budget_patch),
+        "render_native_patch_sha256": sha(render_native_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

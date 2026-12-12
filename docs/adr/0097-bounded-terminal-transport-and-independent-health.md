@@ -1188,3 +1188,19 @@ helper复用§6.19已有的私有PGID／Windows JobObject、null stdin/stderr、
 Main两处metadata rebuild不再用Tab错误`?`结束server；缓存失败带拒绝标记，由原完整画面resource-refusal路径处理，后续实际请求／dirty更新可重试。不会将缺少window身份的空字符串拼成成功JSON。已有完整记录边界、2MiB wire上限、v2 Session／Run校验和输入顺序不变；不把本项当行增量或所有长期AppState计费完成。
 
 [本轮记录](../testing/results/2026-12-12-terminal-render-format-budget.md)保存原路径RED、六项定向GREEN、原异步语义、完整Rust逐名对照及真实后端结果。固定MIT源／lock不变，新增模块为独立适配。内部native变量仍可能在Main同步查进程／console，preview装饰、其他tree/bindings缓存／长期options/env、自动命名、mixed legacy捕获还需各自闭合；本节不能证明这些已解决。普通构建默认启用继续遵守§9；Windows整包升级回退、真实交互／慢宿主和8小时原shell闲置单列，不推送发布。
+
+### 6.25 内部原生格式观察不占 Main 等待
+
+从`0369fec2`接续。原`FORMAT_ASYNC`只改变pane_current_command的快照缓存策略，pane_current_path仍同步走前台进程／目录查询，冷cache、PEB、桥接路径／registry也不由该标记保证非阻塞。本地仅测试编译的Unix native边界注入400ms时，原真实status helper等待406403µs；这证明调用链，不冒称Windows原生API或用户现场同样耗时。
+
+内部渲染的这两个变量改为`render_native`观察，不伪造CONTROL/Witness。现有`format_native::Snapshot`捕获原pane只读process observer、OSC／cwd_hint／原hint原子对象；捕获只做可计费copy／try-lock与已有observer的Arc clone。现有一次性前台`resolve(State)`保留，抽出相同原生策略`observe(deadline,live)`供真实内部owner使用，依旧原进程handle存活复核、bounded process scope、PEB／bridge／CWD顺序和Main的hint对象复核。AppState、parser锁、PTY writer或可kill的child job均不搬到worker。
+
+作业仍在原四worker、总四在途gate；内部native与#()共用“总占用<2”后台准入，为前台保留两项，不加新线程／队列通道。还共用原per-pane native permit，避免同Run原生观察与前台原生操作盲目并发。Main从未等待其返回；首次无可靠值为空，之后最多返回该原pane的最后装饰观察，1s TTL触发刷新。可靠OSC command及dead/no-PID的既有cheap元数据优先即时返回，不被旧native cache覆盖。这不是readiness、任务运行／阻塞证据，不影响交互连接健康或注入用户输入。
+
+每App先取得512KiB lifetime quote才建owner／cache／容量2的结果通道；cache最多64项，值capacity总128KiB、单值64KiB，满后只淘汰无真实pending的最老项。job768KiB拥有捕获及结果，worker原格式Scope2MiB包括native workspace1.5MiB，沿原65536 work／32深度及全局32MiB帽。Main读cache的遍历、淘汰计入现有work，不按每次变量查找重复全pane拓扑扫描；命中的当前pane stamp直接复核，完成／撤权时才按有界拓扑查找。每tick poll最多2项、drain最多2项，不每帧重扫64个pane。
+
+每项绑定原AppState owner、Session、window id和pane weak version／writer epoch／cached PID／dead。换Run／删除／关闭后撤权，落cache和settle hint前再次按当前位置复核；window重排通过id找回，不把focus当身份。3s是从准入起的绝对期限；过期只撤销可发布权限，不能退款仍未返回的opaque调用、起替身或杀pane。真实worker及Reply持原slot／lease直到实际退休／Main消费；Owner drop先标闭，再由其独立Receiver清掉未消费Reply，worker持原Life到真实返回，避免owner与完成队列成环。失败保留旧装饰值，不发布部分结果、不做同步原生回退。
+
+[实际记录](../testing/results/2026-12-12-terminal-render-native-observation.md)区分受控native边界、手动驱动的真实格式RPC／worker、本地无fault PTY及Windows交叉构建。原process-global mouse console查询、自动命名、完整preview／其他tree/bindings与长期options/env预算仍未由本节签收；普通默认、Windows整包升级回退、实体交互／慢宿主和8小时闲置保持原§9门槛，不推送发布。
+
+本节真实PTY投递还复现了共用缓存失效缺口：状态栏23B值已匹配，Tab仍为0B。Main原来丢弃内部drain的changed，只置state_dirty，不能重建Tab metadata。native与#()的真实value change现均置meta_dirty；completed计数仍独立置state_dirty以保持原空结果和延迟命令准入语义。不能仅因worker计算成功就签收用户可见投递。

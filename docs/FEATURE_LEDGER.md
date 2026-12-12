@@ -942,3 +942,6 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 
 2026-12-12 ADR-0097 §6.24（FL-018／FL-015）：内部status／Tab求值接原完整producer预算，状态字段持有到frame组装，Tab缓存直接有界序列化；拒绝装饰仍保留窗口身份／合法字宽，资源失败不结束Main。原1MiB padding的status／Tab最大单分配1048576／2097330B降为224／256B。实际回归与剩余范围见[记录](testing/results/2026-12-12-terminal-render-format-budget.md)，不把局部通过当普通默认或Windows验收。
 §6.24实际：六项新Rust＋原9项异步格式通过；完整4925／95／1与基线同95失败。真实native138、兼容9、显式backend78、资源23与host11通过；Go／race各2939通过／232 opt-in跳过。配套Windows runtime只构建／no-run，不签收实体交互。原8／16MiB资源门槛未放宽，普通默认与剩余Main native／长期状态仍开放。
+
+2026-12-12 ADR-0097 §6.25（FL-018／FL-015）：内部pane_current_command/path改用绑定原Run的有界观察，复用原格式worker、native策略及两项前台保留，OSC优先；3s过期／关闭不退款仍未返回的调用。受控400ms Main等待RED及生命周期、工作预算、公平性证据见[记录](testing/results/2026-12-12-terminal-render-native-observation.md)。普通默认与Windows实体／其他Main查询、长期状态仍开放。
+§6.25实际：新增native7项、原内部6项／policy4／render9通过，完整Rust4932／95／1与基线同95失败；Go/race各2939通过。真实PTY先复现status更新但Tab空，修正结果changed→meta_dirty后20项三轮141通过，兼容9／显式backend78／资源23／host11通过。正常输入尾部较上一轮升高但仍在原门槛内，逐轮保留，不归因或重跑抹去；Windows仅构建／no-run，默认及其他Main/长期预算继续开放。

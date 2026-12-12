@@ -15,7 +15,7 @@ const STACK: usize = 512 * 1024;
 const JOB_BYTES: usize = 256 * 1024 + 256 * 1024 + 8192;
 static JOBS: OnceLock<Arc<Gate>> = OnceLock::new();
 static WORK: OnceLock<Option<mpsc::SyncSender<Work>>> = OnceLock::new();
-enum Work { Format(Job), Background(Box<crate::format_background::Job>) }
+enum Work { Format(Job), Background(Box<crate::format_background::Job>), Native(Box<crate::render_native::Job>) }
 static TRACKED: Mutex<[Weak<State>; WORKERS]> = Mutex::new([const { Weak::new() }; WORKERS]);
 static NATIVE: Mutex<[Option<(usize, usize)>; WORKERS]> = Mutex::new([None; WORKERS]);
 pub fn error(reason: &'static str) -> Error { Error::new("control-format", reason, 0, 0) }
@@ -179,7 +179,7 @@ pub fn initialize() -> bool {
                         loop {
                             let job = receive.lock().unwrap().recv();
                             match job {
-                                Ok(job) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::format_task_fault::guarded(|| match job { Work::Format(job) => job.run(), Work::Background(job) => job.run() }))); }
+                                Ok(job) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::format_task_fault::guarded(|| match job { Work::Format(job) => job.run(), Work::Background(job) => job.run(), Work::Native(job) => job.run() }))); }
                                 Err(_) => break,
                             }
                         }
@@ -213,6 +213,15 @@ pub fn background(job: Box<crate::format_background::Job>) -> Result<(), Box<cra
         Err(error) => match error {
             mpsc::TrySendError::Full(Work::Background(job)) | mpsc::TrySendError::Disconnected(Work::Background(job)) => Err(job),
             _ => unreachable!("background enqueue"),
+        }
+    }
+}
+pub fn native_background(job: Box<crate::render_native::Job>) -> Result<(), Box<crate::render_native::Job>> {
+    match WORK.get().and_then(Option::as_ref).unwrap().try_send(Work::Native(job)) {
+        Ok(()) => Ok(()),
+        Err(error) => match error {
+            mpsc::TrySendError::Full(Work::Native(job)) | mpsc::TrySendError::Disconnected(Work::Native(job)) => Err(job),
+            _ => unreachable!("native background enqueue"),
         }
     }
 }

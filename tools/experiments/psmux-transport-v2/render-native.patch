@@ -1,0 +1,89 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -71,6 +71,9 @@
+ mod format_background;
+ mod render_budget;
+ mod render_tabs;
++mod render_native;
++#[cfg(all(test, not(windows)))]
++mod render_native_probe;
+ mod default_listing;
+ mod format_expansion;
+ mod format_task_context;
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -5277,7 +5277,11 @@
+     pub fn get_foreground_process_name(_pid: u32) -> Option<String> { None }
+     pub fn get_deepest_foreground_process_name(_pid: u32) -> Option<String> { None }
+     pub fn get_deepest_foreground_process_name_fresh(_pid: u32) -> Option<String> { None }
+-    pub fn get_foreground_cwd(_pid: u32) -> Option<String> { None }
++    pub fn get_foreground_cwd(_pid: u32) -> Option<String> {
++        #[cfg(test)]
++        if let Some(value) = crate::render_native_probe::cwd(_pid) { return Some(value); }
++        None
++    }
+     pub fn has_vt_bridge_descendant(_root_pid: u32) -> bool { false }
+     pub fn tree_has_vt_bridge_cached(_root_pid: u32) -> bool { false }
+     pub fn foreground_is_shell(_root_pid: u32) -> Option<bool> { None }
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -1823,6 +1823,7 @@
+     pub format_shell_cache: std::sync::Mutex<std::collections::HashMap<String, ShellEntry>>,
+     // Drop after the cache; live jobs retain quota until their real return.
+     pub format_cache_owner: crate::format_background::Owner,
++    pub render_native_owner: crate::render_native::Owner,
+     /// status-justify: left, centre, right, absolute-centre
+     pub status_justify: String,
+     /// main-pane-width: percentage for main pane in main-vertical layout (0 = use 60% heuristic)
+@@ -2865,6 +2866,7 @@
+             last_status_interval_fire: std::time::Instant::now(),
+             format_shell_cache: std::sync::Mutex::new(std::collections::HashMap::new()),
+             format_cache_owner: crate::format_background::Owner::new(),
++            render_native_owner: crate::render_native::Owner::new(),
+             status_justify: "left".to_string(),
+             main_pane_width: 0,
+             main_pane_height: 0,
+--- a/src/format.rs
++++ b/src/format.rs
+@@ -1657,6 +1657,9 @@
+             _ => (win.floating.len() + 1).to_string(),
+         },
+         "pane_current_command" => {
++            if FORMAT_ASYNC.with(|c| c.get()) {
++                return target_pane().map(|p| crate::render_native::read(app, win_idx, p, crate::format_native::Kind::Command)).unwrap_or_default();
++            }
+             if let Some(p) = target_pane() {
+                 // Shell-integration OSC is authoritative (issue #299):
+                 // OSC 133;C;cmdline_url=, OSC 1337;SetUserVar=WEZTERM_PROG, or
+@@ -1704,6 +1707,9 @@
+             } else { String::new() }
+         }
+         "pane_current_path" => {
++            if FORMAT_ASYNC.with(|c| c.get()) {
++                return target_pane().map(|p| crate::render_native::read(app, win_idx, p, crate::format_native::Kind::Path)).unwrap_or_default();
++            }
+             if let Some(p) = target_pane() {
+                 // What the shell last said about itself over OSC 7 / OSC 9;9,
+                 // if anything.  Read once: the PEB walk below must not hold the
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -2914,6 +2914,7 @@
+         }
+         crate::format_task::poll(&app);
+         crate::format_background::poll(&app);
++        crate::render_native::poll(&app);
+         if let Some(rx) = app.control_rx.as_ref() {
+             if let Ok(req) = rx.recv_timeout(Duration::from_millis(timeout_ms)) {
+                 let mut pending = crate::main_batch::collect(req, rx);
+@@ -8085,7 +8086,10 @@
+         }
+         // Drain async #(command) format-job results (non-blocking): refresh the
+         // cache entry and repaint so the fresh output replaces the stale one.
+-        state_dirty |= crate::format_background::drain(&app).0 != 0;
++        let (completed, changed) = crate::format_background::drain(&app);
++        state_dirty |= completed != 0; meta_dirty |= changed;
++        let (completed, changed) = crate::render_native::drain(&app);
++        state_dirty |= completed != 0; meta_dirty |= changed;
+         // ── Server-push: proactively send frames to attached clients ──
+         // Instead of waiting for clients to poll dump-state, serialize
+         // and push whenever state changed (PTY output, new window, key
