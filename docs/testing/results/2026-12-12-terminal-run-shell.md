@@ -37,3 +37,9 @@
 用户确认本仓库开源并授权必要源码发送 DeepSeek 后，本轮只读审查调用被 provider 返回解析错误接回，未得到可用审查结论；由 Codex 完成最终代码审查与检查。继承 collector 测试的早期 DeepSeek 草稿来源与本轮调用结果分开，不宣称失败委派完成了审查。
 
 原始结构日志、固定源码 manifests、复跑脚本与校验索引见[证据目录](2026-12-12-terminal-run-shell-evidence/README.md)。不保存用户终端正文或凭据。
+
+## 本地材料与提交
+
+产品／测试／首版证据提交 `a06c55f8958ddd54cbe187c5e76e8dc78ac4268c`。在该干净树构建ordinary／acceptance各4份Windows程序，8份buildinfo均为该revision且`vcs.modified=false`。本地`build/transport-v2-run-shell-a06c55f8-20261212`保存8份EXE、固定runtime3文件、候选源码ZIP／manifest／MIT许可，共14份材料；`48/49`保留逐文件大小／SHA256、源码ZIP全成员校验。后续证据文档提交不冒称该binary源revision，也不把这些散件称为可安装或已验收便携包。
+
+最终172份gzip及解压摘要、索引文件集已逐项核对。原16个确切私有native/test image路径审计0匹配；它不是全部shell或OS子进程审计。所有本轮编译及功能驱动已终结。没有Windows运行、上传、安装或发布，不替代上节门槛。
