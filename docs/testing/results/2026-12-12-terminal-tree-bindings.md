@@ -46,3 +46,9 @@ Tree保留原顺序／display index／active／pane id、浮动标题override／
 资源全局32MiB、graph／输出8MiB、视图线上完整记录2MiB不变，没有截断JSON／标题／命令或重发输入。原AppState长期options/env/native overlay／snapshot、console路径还需独立闭合；借用原字段不表示已将源状态纳入传输池。Window／Session／Run身份、复制及终端输入既有保护不改。
 
 Windows完整便携包升级回退、实体shell／Agent、键鼠／剪贴板／IME／慢宿主、8小时普通shell闲置未执行；不以交叉编译或Unix PTY代证，也不宣称用户freeze已修。适用门禁完整通过前不切普通默认。
+
+## 本地交付与证据
+
+产品提交`4f75e2908ef0751cb16c4509117ed3b54f749b75`。92 ordinary／acceptance各四Windows Go EXE均来自该干净提交，vcs.modified=false；93与三runtime、328成员确定性source ZIP／manifest／MIT组成14份本地材料，逐项大小／SHA256与ZIP内容复核，目录`build/transport-v2-tree-bindings-4f75e290-20261212`。不是portable发布包或Windows原生升级回退验收，不混搭两角色，不替换用户安装。
+
+[证据说明](2026-12-12-terminal-tree-bindings-evidence/README.md)与[index](2026-12-12-terminal-tree-bindings-evidence/index.json)归档218份gzip约1.67MB，原文／压缩两层大小、SHA256及精确文件集合全部复核；包括失败、旧observer／policy、最终源码指纹及可复跑驱动。69只读审计12个精确私有image零匹配（含旧控制runtime），不冒称完整shell树审计。未推送发布。
