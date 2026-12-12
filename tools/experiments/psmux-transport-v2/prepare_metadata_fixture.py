@@ -37,9 +37,22 @@ def prepare(source, destination):
     if text.count(seam) != 1:
         raise ValueError('original parser lock/process seam differs')
     pane.write_text(text.replace(seam, seam + '\n                crate::asd_metadata_fixture::pause(&bytes, pane_id);', 1))
+    server = root / 'src/server/mod.rs'
+    text = server.read_text()
+    seam = '                    let req = crate::input_request::normalize(req);'
+    if text.count(seam) != 1:
+        raise ValueError('original Main normalization seam differs')
+    server.write_text(text.replace(seam, seam + '\n                    if matches!(&req, CtrlReq::ListPanes(_)) { crate::asd_metadata_fixture::listing_entered(); }', 1))
     (root / 'src/asd_metadata_fixture.rs').write_text('''// TEST ONLY. Original parser/process and lock; public one-byte trigger.
 use std::sync::atomic::{AtomicBool, Ordering};
 static FIRED: AtomicBool = AtomicBool::new(false);
+pub fn listing_entered() {
+    if FIRED.load(Ordering::Acquire) {
+        if let Some(path) = std::env::var_os("ASD_TEST_LISTING_READY") {
+            std::fs::write(path, b"ready").unwrap();
+        }
+    }
+}
 pub fn pause(bytes: &[u8], pane: usize) {
     if !bytes.contains(&0x1d) { return; }
     let Some(path) = std::env::var_os("ASD_TEST_METADATA_READY") else { return; };

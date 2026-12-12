@@ -929,3 +929,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-12 ADR-0097 §6.21（FL-018／FL-015）：继续Main非阻塞观察，定位数据tick鼠标归属与housekeeping OSC52会等待后台parser，标题／进度同类入口也有实际RED。模式及alternate在同次快照读取，忙时保持授权／旧标题／原one-shot；命名pane的alternate格式沿真实target读取。范围、逐步失败及复验见[记录](testing/results/2026-12-12-terminal-main-metadata-observation.md)。内部status／长期预算及Windows／普通默认门槛未提升，未推送发布。
 
 §6.21本地代码`ffdeff1d`：后台900ms原parser暂停的前台checkpoint从757381µs降至2132–2807µs，原one-shot／scope／shell及命名pane的mode恢复通过。完整Rust4906／95／1无新失败，Go／race各2939通过，固定runtime／八Go程序及原资源门槛分别留证。内部native／status／其他Main producer和Windows／普通默认仍开放，不推送发布。
+
+2026-12-12 ADR-0097 §6.22（FL-018／FL-015）：默认ListPanes／AllPanes复用原有界格式worker及真实来源预算，关闭带-F与默认路径的Main差异；逐目标history、完整拒绝、默认CLI错误与-F数据边界及-a完整回复见[记录](testing/results/2026-12-12-terminal-default-listing-fairness.md)。实际900ms双pane压力与正常源码／fault分开；内部native／status／长期预算及Windows／普通默认门槛仍开放，不推送发布。

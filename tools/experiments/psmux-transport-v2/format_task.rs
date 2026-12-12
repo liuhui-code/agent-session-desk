@@ -60,7 +60,7 @@ impl Response {
         Self::Checked(tx) => { crate::control_command::format_failed(); let _ = tx.send(Err(error)); }
     }}
 }
-enum Kind { Expand(bool), Display(Option<usize>), ById(usize), Sessions, Windows, Panes, AllPanes, Clients(Option<String>), Buffers }
+enum Kind { DefaultPanes(bool), Expand(bool), Display(Option<usize>), ById(usize), Sessions, Windows, Panes, AllPanes, Clients(Option<String>), Buffers }
 struct Job {
     format: String, kind: Kind, frame: Frame, response: Response,
     status: bool, duration: Option<u64>, owner: Option<Detached>, remote: Remote,
@@ -87,6 +87,7 @@ impl Job {
     fn evaluate(&self) -> String {
         let remote = &self.remote;
         match &self.kind {
+            Kind::DefaultPanes(all) => crate::default_listing::render(remote, *all),
             Kind::Expand(true) => crate::format::expand_format_untimed(&self.format, remote),
             Kind::Expand(false) => crate::format::expand_format(&self.format, remote),
             Kind::Display(Some(pane)) => crate::format::expand_format_for_pane(&self.format, remote, remote.state.topology.active, *pane),
@@ -202,12 +203,14 @@ pub fn initialize() -> bool {
     }).is_some()
 }
 pub fn supports(request: &CtrlReq) -> bool {
-    matches!(request, CtrlReq::ExpandChecked { .. } | CtrlReq::DisplayMessage(..) | CtrlReq::DisplayMessageById(..) |
+    matches!(request, CtrlReq::ListPanes(_) | CtrlReq::ListAllPanes(_) | CtrlReq::ExpandChecked { .. } | CtrlReq::DisplayMessage(..) | CtrlReq::DisplayMessageById(..) |
         CtrlReq::SessionInfoFormat(..) | CtrlReq::ListWindowsFormat(..) | CtrlReq::ListPanesFormat(..) |
         CtrlReq::ListAllPanesFormat(..) | CtrlReq::ListClients(..) | CtrlReq::ListClientsFormat(..) | CtrlReq::ListBuffersFormat(..))
 }
 pub fn submit(request: CtrlReq, app: &AppState, guard: Guard) {
     let (response, format, kind, status, duration, client) = match request {
+        CtrlReq::ListPanes(response) => (Response::Text(response), String::new(), Kind::DefaultPanes(false), false, None, None),
+        CtrlReq::ListAllPanes(response) => (Response::Text(response), String::new(), Kind::DefaultPanes(true), false, None, None),
         CtrlReq::ExpandChecked { response, format, untimed, client } => (Response::Checked(response), format, Kind::Expand(untimed), false, None, client),
         CtrlReq::DisplayMessage(response, format, pane, status, duration, client) => (Response::Text(response), format, Kind::Display(pane), status, duration, client),
         CtrlReq::DisplayMessageById(response, format, pane, status, duration, client) => (Response::Text(response), format, Kind::ById(pane), status, duration, client),

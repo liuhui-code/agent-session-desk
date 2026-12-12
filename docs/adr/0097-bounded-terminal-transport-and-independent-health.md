@@ -1143,3 +1143,18 @@ Windows Child增加只读ProcessObserver。原OwnedHandle由Arc共享，Main仅�
 真实模式恢复回归另发现固定源`alternate_on`按active tiled pane取值，命名pane／list-panes格式与target-aware鼠标flag不一致。该字段使用现有target_pane解析（含既有floating选择），仍用scoped非阻塞parser读取，不通过切换真实焦点来取值。保持Session／Run／writer身份及原输入／复制顺序，不更改键位或发送原始OSC到宿主。
 
 [实际记录](../testing/results/2026-12-12-terminal-main-metadata-observation.md)保留分阶段RED／GREEN及没有通过的中间候选，不以helper单测替代整个Main。仅参考原ADR固定上游的异步观察／各pane公平原则，MIT边界内独立改写，不复制iTerm2源码。内部status求值／异步shell cache、其他Main命令producer、完整长期状态预算及Windows整包／真实交互／8小时闲置仍开放；普通无标签默认按§9门槛，不因本节局部通过提前推广。
+
+
+### 6.22 默认窗格列表复用只读作业与完整回复预算
+
+从`79884fb9`接续。带`-F`的列表已走固定池，裸`ListPanes`仍在Main递归读每个parser并生产未计费String。真实双pane／AUTH／v2在后台原parser持锁900ms时，默认列表使兄弟checkpoint等待约906ms。它与§6.21 housekeeping是不同入口，不把该RED归给网络或Windows。
+
+实际raw AUTH的legacy owner白名单及CONTROL只读作业准入同时纳入`ListPanes`／`ListAllPanes`。复用原4 worker、每来源permit／deadline、Main FIFO／query、Session／pane版本／writer epoch／PID／dead复核及2MiB临时／64KiB字符串／8KiB结果；没有创建新队列、每命令线程、伪CONTROL来源或扩大32MiB池。后台订阅仍保留原2项帽及前台容量。未适配的内部无来源handler仍为旧合同，本节不假造owner或签收其余Main命令。
+
+默认输出通过同一解释器的固定模板生成，保留原tiled／floating顺序、pane-base-index、真实window index、浮动内容坐标／层级、active marker及末尾换行；没有用户表达式或新增shell执行。默认全会话列表只取尺寸／身份，不因无关parser忙而虚构历史。历史变量沿既有target_pane读取live_parser，纠正列表／命名目标误读active pane；与原格式变量的live-history合同一致，不复制历史，不切真实焦点。任一需要的parser忙／poison、身份失效、预算或期限失败均整条typed拒绝，不返回已构建前缀或假0，原worker／额度持到真实退休和原writer消费。
+
+CLI仅在默认语法下识别完整且精确的既有错误记录并失败退出；`-F`文本即使与错误相同仍是数据。`list-panes -a`复用已有listing_io的AUTH、完整EOF／UTF-8／2MiB缓冲、每server 3s和整个枚举4s绝对期限，保留500ms连接上限且服从剩余时间；不再500ms读错即空成功。只在明确connection-refused时沿原规则清registry，忙／半帧／超时不能清除活会话。多server枚举仍可先输出已完成server，随后失败会非0退出，不承诺跨server原子快照。
+
+实际RED／GREEN、原生与受控peer区别、固定Rust失败对照及产物见[记录](../testing/results/2026-12-12-terminal-default-listing-fairness.md)。测试暂停仅在私有fixture的原parser.process之后、原Mutex内；Main marker只写固定ready字样，不记录命令／输出，不进正常runtime。参考原ADR固定tmux默认格式／后台公平原则独立实现，原MIT来源保留，不复制iTerm2代码。
+
+本节不覆盖内部status／shell cache线程、剩余mouse native查询、mixed legacy多pane布局及长期option／env保留预算；Windows整包升级回退、真实交互、慢宿主及8小时原shell闲置仍须按§9执行。普通无标签默认不因本节局部通过提前切换，目标保持未完成。

@@ -15,6 +15,8 @@ fn bytes(request: &CtrlReq) -> Option<usize> {
         CtrlReq::ListPanesFormat(_, text) | CtrlReq::ListAllPanesFormat(_, text) |
         CtrlReq::ListBuffersFormat(_, text) => Some(text.len()),
         CtrlReq::ListClientsFormat(_, text, filter) => Some(text.len().saturating_add(filter.as_ref().map_or(0,String::len))),
+        CtrlReq::ListPanes(_) => Some(crate::default_listing::PANES.len()),
+        CtrlReq::ListAllPanes(_) => Some(crate::default_listing::ALL.len()),
         CtrlReq::ListClients(_) => Some(crate::format::default_list_clients_format().len()),
         _ => None, // Includes every key/paste, mutation and ExpandChecked.
     }

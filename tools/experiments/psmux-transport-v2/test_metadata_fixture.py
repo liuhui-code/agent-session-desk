@@ -16,6 +16,8 @@ class MetadataFixtureTests(unittest.TestCase):
                 parser.process(&bytes);
             }
 ''')
+        (root / 'src/server').mkdir()
+        (root / 'src/server/mod.rs').write_text('                    let req = crate::input_request::normalize(req);\n')
         (root / 'Cargo.lock').write_text('fixed dependency lock\n')
         files = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                  for p in root.rglob('*') if p.is_file()}
@@ -35,6 +37,12 @@ class MetadataFixtureTests(unittest.TestCase):
             self.assertIn('bytes.contains(&0x1d)', role)
             self.assertIn('Duration::from_millis(900)', role)
             self.assertNotIn('TcpStream', role)
+            self.assertIn('pub fn listing_entered()', role)
+            self.assertIn('ASD_TEST_LISTING_READY', role)
+            server = (output / 'src/server/mod.rs').read_text()
+            self.assertIn('CtrlReq::ListPanes(_)', server)
+            self.assertEqual(server.count('listing_entered()'), 1)
+            self.assertNotIn('listing_entered()', (root / 'src/server/mod.rs').read_text())
             manifest = json.loads((output.parent / 'source-manifest.json').read_text())
             self.assertTrue(manifest['fixture_only'])
             self.assertFalse(manifest['native_windows_executed'])

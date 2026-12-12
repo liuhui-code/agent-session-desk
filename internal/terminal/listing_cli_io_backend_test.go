@@ -97,6 +97,10 @@ func TestListingCLIRefusesIncompleteOrUnboundedReplies(t *testing.T) {
 }
 
 func startListingPeer(t *testing.T, root, registry string, index int, write func(net.Conn)) (net.Listener, chan error, string) {
+	return startListingQueryPeer(t, root, registry, index, "list-sessions -F \"public\"\n", write)
+}
+
+func startListingQueryPeer(t *testing.T, root, registry string, index int, query string, write func(net.Conn)) (net.Listener, chan error, string) {
 	t.Helper()
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -125,7 +129,7 @@ func startListingPeer(t *testing.T, root, registry string, index int, write func
 				c.Close()
 				continue
 			}
-			if e == nil && string(request) != "AUTH public\nlist-sessions -F \"public\"\n" {
+			if e == nil && string(request) != "AUTH public\n"+query {
 				e = fmt.Errorf("public request framing mismatch: bytes=%d", len(request))
 			}
 			if e == nil {

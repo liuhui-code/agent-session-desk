@@ -10,6 +10,8 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "default_listing.rs": "src/default_listing.rs",
+    "default_listing_native_tests.rs": "src/default_listing_native_tests.rs",
     "process_observer_tests.rs": "crates/portable-pty-psmux/src/win/process_observer_tests.rs",
     "format_native_tests.rs": "src/format_native_tests.rs",
     "format_process_tests.rs": "src/format_process_tests.rs",
@@ -296,6 +298,9 @@ def prepare(archive, destination):
     metadata_patch = HERE / "metadata-observation.patch"
     check_added_whitespace(metadata_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(metadata_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    default_listing_patch = HERE / "default-listing.patch"
+    check_added_whitespace(default_listing_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(default_listing_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -330,6 +335,7 @@ def prepare(archive, destination):
         "format_native_patch_sha256": sha(native_format_patch),
         "control_subscription_patch_sha256": sha(subscription_patch),
         "metadata_observation_patch_sha256": sha(metadata_patch),
+        "default_listing_patch_sha256": sha(default_listing_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

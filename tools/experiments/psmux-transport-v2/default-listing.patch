@@ -1,0 +1,110 @@
+--- a/src/format.rs
++++ b/src/format.rs
+@@ -2324,7 +2324,7 @@
+         // (PR #671), because tmux's format_cb_history_size answers from
+         // wp->base.grid->hsize whatever mode the pane is in.
+         "history_size" => {
+-            if let Some(p) = active_pane(&win.root, &win.active_path) {
++            if let Some(p) = target_pane() {
+                 if let Ok(parser) = crate::format_lock::acquire(&p.live_parser()) {
+                     return parser.screen().scrollback_filled().to_string();
+                 }
+@@ -2337,7 +2337,7 @@
+         // width on the way into history, this number tracks retained text
+         // rather than pane width, so it is worth reporting honestly.
+         "history_bytes" => {
+-            if let Some(p) = active_pane(&win.root, &win.active_path) {
++            if let Some(p) = target_pane() {
+                 if let Ok(parser) = crate::format_lock::acquire(&p.live_parser()) {
+                     return parser.screen().history_bytes().to_string();
+                 }
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -68,6 +68,7 @@
+ mod format_lock;
+ mod format_context;
+ mod format_task;
++mod default_listing;
+ mod format_expansion;
+ mod format_task_context;
+ mod format_task_topology;
+@@ -3221,11 +3222,13 @@
+                 }
+ 
+                 if all_sessions {
++                    let listing_deadline = std::time::Instant::now() + Duration::from_secs(4);
+                     // Iterate over all session port files (like list-sessions does)
+                     let dir = crate::paths::psmux_dir();
+                     let ns_prefix = l_socket_name.as_ref().map(|l| format!("{l}__"));
+                     if let Ok(entries) = std::fs::read_dir(&dir) {
+                         for e in entries.flatten() {
++                            crate::listing_io::remaining(listing_deadline)?;
+                             if let Some(name) = e.file_name().to_str() {
+                                 if let Some((base, ext)) = name.rsplit_once('.') {
+                                     if ext != "port" { continue; }
+@@ -3238,48 +3241,26 @@
+                                             let addr = format!("127.0.0.1:{}", port_str.trim());
+                                             let conn = std::net::TcpStream::connect_timeout(
+                                                 &addr.parse().unwrap(),
+-                                                Duration::from_millis(500),
++                                                Duration::from_millis(500).min(crate::listing_io::remaining(listing_deadline)?),
+                                             );
+                                             // Only prune a session that ACTIVELY refused (truly dead);
+                                             // a timeout means busy-but-alive and must not be deleted.
+                                             let refused = matches!(&conn, Err(e) if e.kind() == io::ErrorKind::ConnectionRefused);
+-                                            if let Ok(mut s) = conn {
+-                                                let _ = s.set_read_timeout(Some(Duration::from_millis(500)));
++                                            if let Ok(s) = conn {
++                                                let deadline = listing_deadline.min(std::time::Instant::now() + Duration::from_secs(3));
+                                                 let key_path = crate::paths::key_file(&base);
+-                                                if let Ok(key) = std::fs::read_to_string(&key_path) {
+-                                                    let _ = std::io::Write::write_all(&mut s, format!("AUTH {}\n", key.trim()).as_bytes());
+-                                                }
++                                                let key = crate::listing_io::key(std::path::Path::new(&key_path), deadline)?;
+                                                 // Send list-panes -s (all panes in this session) to each server
+                                                 let query = if let Some(ref fmt) = format_str {
+                                                     format!("list-panes -s -F {}\n", crate::util::quote_arg(&fmt))
+                                                 } else {
+                                                     "list-panes -s\n".to_string()
+                                                 };
+-                                                let _ = std::io::Write::write_all(&mut s, query.as_bytes());
+-                                                let _ = s.flush();
+-                                                let mut br = std::io::BufReader::new(s);
+-                                                let mut line = String::new();
+-                                                let _ = std::io::BufRead::read_line(&mut br, &mut line);
+-                                                if line.trim() == "OK" {
+-                                                    line.clear();
+-                                                    let _ = std::io::BufRead::read_line(&mut br, &mut line);
+-                                                }
+-                                                if line.trim() == "ERROR: Authentication required" { continue; }
+-                                                // Print all lines from this session
+-                                                if !line.trim().is_empty() {
+-                                                    print!("{}", line);
+-                                                }
+-                                                loop {
+-                                                    let mut next = String::new();
+-                                                    match std::io::BufRead::read_line(&mut br, &mut next) {
+-                                                        Ok(0) => break,
+-                                                        Ok(_) => {
+-                                                            if !next.trim().is_empty() {
+-                                                                print!("{}", next);
+-                                                            }
+-                                                        }
+-                                                        Err(_) => break,
+-                                                    }
++                                                let value = crate::listing_io::query(s, &key, &query, deadline)?;
++                                                if format_str.is_none() { crate::default_listing::check(&value)?; }
++                                                // Publish only a complete response from this server.
++                                                for line in value.lines().filter(|line| !line.trim().is_empty()) {
++                                                    println!("{}", line);
+                                                 }
+                                             } else if refused {
+                                                 // Whole set, not just port+key (#530).
+@@ -3303,6 +3284,7 @@
+                     }
+                     cmd.push('\n');
+                     let resp = send_control_with_response(cmd)?;
++                    if format_str.is_none() { crate::default_listing::check(&resp)?; }
+                     print!("{}", resp);
+                 }
+                 return Ok(());
