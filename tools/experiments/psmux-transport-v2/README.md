@@ -1,5 +1,7 @@
 # ADR-0097 隔离传输候选
 
+2026-12-12 最新切片：[原生格式观察](../../../docs/testing/results/2026-12-12-terminal-native-format-observation.md)。`format-native.patch`与短模块将CONTROL／legacy格式变量的原生fallback交给原worker，保持原进程引用、hint身份、预算及单次期限回复。`prepare_getter_fault.py`只为私有非Windows源启用原PID缓存和定向stub等待；不作为runtime或Windows实机证据。内部AppState／动态status、完整预算与普通默认门槛仍保持。
+
 2026-12-12 最新切片：[格式元数据的锁与首次复制](../../../docs/testing/results/2026-12-12-terminal-format-observation.md)。`format-observation.patch`补漏掉的current-path scoped锁，路径／command借用值在首次复制前准入。完整原生getter隔离、动态预算、Windows及普通默认仍待完成。
 
 2026-12-08 最新切片：[legacy只读格式owner](../../../docs/testing/results/2026-12-08-terminal-legacy-format-owner.md)。真实AUTH后的原生只读格式现在带独立8项来源／2s期限并复用固定worker，保留结果租约、4个真实CONTROL共存及64KiB paste。显式验收pin推进，普通默认仍关闭；CLI列表前端、raw checked／内部native／动态格式与Windows仍待闭合。

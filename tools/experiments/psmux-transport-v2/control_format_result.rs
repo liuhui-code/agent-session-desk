@@ -16,6 +16,7 @@ pub fn message(error: &Error) -> &'static str {
         "job-timeout" => "terminal format request timed out",
         "shell-output-limit" => "terminal format shell output limit",
         "shell-unavailable" | "shell-read" | "shell-wait" => "terminal format helper failed",
+        "native-unsupported" | "native-observation" => "terminal format process observation unavailable",
         "closed" => "terminal format connection closed",
         "evaluation-failed" => "terminal format evaluation failed",
         _ => "terminal format resource limit",

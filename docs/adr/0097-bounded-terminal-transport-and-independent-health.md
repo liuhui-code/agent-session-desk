@@ -1105,3 +1105,17 @@ I/O在锁外执行，在结果边界先提交EOF／失败，再做native client�
 `pane_path`与`pane_current_path`还曾在后续裁剪之前无条件克隆OSC路径。128KiB合成路径经过只保留一个字符的表达式时，旧求值仍分配131072B。借用的路径和shell-command元数据改在首次拥有副本前使用既有字符串／累计临时预算；拒绝保持sticky，不能以空字符串冒充成功，结果上限、worker数量、原source owner和身份校验不变。不修改或截断parser自身的OSC状态。普通／Unicode及无scope的上游含义沿原解释器保留。
 
 这只关闭已证实的parser等待与首次元数据复制缺口，**不是**将全部原生getter、进程表／PEB／registry调用移出Main；这些原生调用、动态status／订阅及最终AppState长期状态预算仍须继续实现。实际RED／GREEN、完整Rust差异、候选产物及Windows边界见[记录](../testing/results/2026-12-12-terminal-format-observation.md)。普通默认仍按§9门槛，未因局部回归提前推广。独立实现，沿固定MIT来源，不复制iTerm2代码。
+
+### 6.19 原生格式观察的有界快照、原进程引用与单次期限回复
+
+从`6781806d`接续。CONTROL／legacy只读与checked格式已在固定worker求值，但current-command/path变量仍回Main调用原生进程表／PEB／registry。定向700ms边界在真实私有PTY／AUTH／Main路径复现兄弟checkpoint约709ms；非Windows夹具只启用原child.process_id缓存并延迟原stub，不能当Windows API或现场根因证据。
+
+Main只取有界OSC／title／hint快照，保持原tiled／floating目标；fallback原生查询移到既有4个format worker和同pane native permit。OSC command仍优先，不做不必要进程查询；目录保留bridge公告优先、真实目录、warm hint及公告／server cwd顺序。WSL查询使用原有有限registry读取，不初始化或等待legacy渲染的共享OnceLock。此处不改变内部AppState／动态status的旧调用路径。
+
+Windows Child增加只读ProcessObserver。原OwnedHandle由Arc共享，Main仅克隆引用，不锁proc、不DuplicateHandle或调用Win32；worker在观察前后用原handle核对PID和零等待存活状态。原proc Mutex与poison恢复合同保留，observer不与它竞争；不延长pane job寿命，不发送控制事件、kill或终端输入。GetProcessId/Wait失败表示未知，不冒充进程结束。另以Session／pane版本、writer epoch、dead和cached PID复核原Run；CwdHint共享latch只供身份比较，worker不提交，回Main核对精确hint对象后才latch，替换／移除／ABA均拒绝。
+
+原2MiB格式临时预算中一次预留1.5MiB native workspace，同一job的顺序观察复用，不逐变量累加。进程表最多512完整行；名称投影前先限制原生字段260 UTF16单元，沿原whole-string lowercase规则转换（含上下文sigma），再压紧保留容量，最多1024B。单行有限decode／case／shrink scratch不超过16KiB，包含在1MiB table／name／creation memo／树包络内，不先建无界lossy／lowercase副本。既有USHORT目录／registry／转换另在512KiB内；这是保留容量包络，不是OS kernel或全进程RSS硬帽。只在worker本次观察使用表，不写render全局cache／新建刷新线程；超限与不完整枚举整次拒绝，不截断。PEB奇数字节数在分配／读取前拒绝，避免floor长度分配后多写一字节。
+
+不可中断的原生函数可能晚于job期限返回。Main按原期限／撤权给调用方一个typed失败，late Complete不得再次回复、改status或交付后继副作用；原worker、pane permit、状态和容量仍持有到真实返回，不能通过提前退额度／另起线程绕过限制。同pane新native观察及时busy，兄弟输入／控制仍由Main服务。CONTROL原3s job上限及legacy来源更短的2s期限保持；不把超时当原生调用已经取消。
+
+实现仅沿固定MIT psmux `20aa1d7254ee93f64dafa059ef89341d9767470a`独立适配；filedescriptor 0.8.3已有OwnedHandle Send／Sync实现，不新增依赖。Win32条件核对官方[GetProcessId](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocessid)、[WaitForSingleObject](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject)及[进程对象寿命说明](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess)，不复制iTerm2代码。实际测试、Unicode边界修正和剩余门槛见[记录](../testing/results/2026-12-12-terminal-native-format-observation.md)。§9普通默认、完整动态／长期状态预算及Windows整包／真实交互／8小时闲置门槛保持。

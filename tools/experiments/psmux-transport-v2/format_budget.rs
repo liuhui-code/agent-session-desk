@@ -7,11 +7,12 @@ pub const STRING: usize = 64 * 1024;
 pub const RESULT: usize = 8192;
 pub const DEPTH: usize = 32;
 pub const WORK: usize = 65_536;
-struct State { memory: Lease, failure: Option<Error>, depth: usize, work: usize }
+struct State { memory: Lease, failure: Option<Error>, depth: usize, work: usize, native_reserved: bool }
 thread_local! { static ACTIVE: RefCell<Option<State>> = const { RefCell::new(None) }; }
 pub struct Scope { owner: bool }
 fn bad(reason: &'static str) -> Error { Error::new("control-format", reason, 0, 0) }
 pub fn active() -> bool { ACTIVE.with(|slot| slot.borrow().is_some()) }
+pub fn current_error() -> Option<Error> { ACTIVE.with(|slot| slot.borrow().as_ref().and_then(|s| s.failure.clone())) }
 pub fn failed() -> bool { ACTIVE.with(|slot| slot.borrow().as_ref().is_some_and(|s| s.failure.is_some())) }
 pub fn refuse() {
     ACTIVE.with(|slot| {
@@ -49,7 +50,7 @@ impl Scope {
             if slot.is_some() { return Ok(Self { owner: false }); }
             let memory = global().take(std::mem::size_of::<State>() + 128)
                 .ok_or_else(|| bad("resource-limit"))?;
-            *slot = Some(State { memory, failure: None, depth: 0, work: 0 });
+            *slot = Some(State { memory, failure: None, depth: 0, work: 0, native_reserved: false });
             Ok(Self { owner: true })
         })
     }
@@ -151,4 +152,13 @@ fn charge(cost: Option<usize>, valid: bool) -> bool {
         if !ok { state.failure = Some(bad("resource-limit")); }
         ok
     })
+}
+
+// Native observations are sequential in one worker. Reuse one admitted peak
+// workspace for the job; never add 1.5MiB for each variable in a format.
+pub fn native_workspace() -> bool {
+    if ACTIVE.with(|slot| slot.borrow().as_ref().is_some_and(|s| s.native_reserved)) { return !failed(); }
+    if !active() || !workspace(crate::format_process::BYTES) { return false; }
+    ACTIVE.with(|slot| { if let Some(s) = slot.borrow_mut().as_mut() { s.native_reserved = true; } });
+    true
 }

@@ -34,8 +34,26 @@ impl Remote {
                 // evaluator before the next query can reuse that scratch.
                 crate::format_budget::workspace(value.capacity() + 128).then_some(value)
             }),
+            Some(Value::Native(snapshot)) => self.native_text(window, *snapshot),
             None => None,
             _ => { self.failure(crate::format_task::error("invalid-observation")); None }
+        }
+    }
+    fn native_text(&self, window: usize, snapshot: crate::format_native::Snapshot) -> Option<String> {
+        let key = self.state.topology.windows.get(window).and_then(|w|
+            crate::format::eval_frame::capture().pane.or(w.active).and_then(|p| w.panes.get(p))).map(|p| p.key());
+        let Some(_permit) = native_slot(key) else { self.failure(crate::format_task::error("busy")); return None; };
+        match snapshot.resolve(&self.state) {
+            Ok(value) => {
+                // Main rechecks the original scope and the exact hint object
+                // before an observation may latch it or publish a result.
+                match self.read(window, Read::NativeFinish { hint: value.hint, settle: value.settle }) {
+                    Some(Value::Unit) => Some(value.text),
+                    None => None,
+                    _ => { self.failure(crate::format_task::error("invalid-observation")); None }
+                }
+            }
+            Err(error) => { self.failure(error); None }
         }
     }
 }

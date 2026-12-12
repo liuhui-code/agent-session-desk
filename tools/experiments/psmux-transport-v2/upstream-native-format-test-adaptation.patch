@@ -1,0 +1,11 @@
+--- a/tests-rs/test_issue615_warm_claim_cwd_hint.rs
++++ b/tests-rs/test_issue615_warm_claim_cwd_hint.rs
+@@ -236,7 +236,7 @@
+         pid,
+         requested: requested.to_string(),
+         stale: stale.map(|s| s.to_string()),
+-        settled: AtomicBool::new(false),
++        settled: AtomicBool::new(false).into(),
+     }
+ }
+ 

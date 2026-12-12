@@ -7,8 +7,9 @@ use std::sync::{Arc, mpsc};
 pub enum Read {
     Variable(String, bool), Option(String), Shorthand(u8), Search,
     Cache(String, String), Validate,
+    NativeFinish { hint: Option<Option<Arc<std::sync::atomic::AtomicBool>>>, settle: bool },
 }
-pub enum Value { Text(Option<String>), Search(Arc<std::sync::Mutex<vt100::Parser>>, u16, u16), Unit }
+pub enum Value { Native(Box<crate::format_native::Snapshot>), Text(Option<String>), Search(Arc<std::sync::Mutex<vt100::Parser>>, u16, u16), Unit }
 pub struct Reply { pub value: Value, pub _state: Arc<State> }
 pub struct Query { pub frame: Frame, pub window: usize, pub read: Read,
     pub reply: mpsc::SyncSender<Result<Reply, Error>>, pub state: Arc<State> }
@@ -51,8 +52,11 @@ impl Query {
                 let old = &self.state.topology.windows[self.window];
                 match old.tiled_active { Some(at) => self.state.topology.resolve(app, self.window, Some(at))?.1, None => None }
             } else { None };
-            let value = self.frame.run(|| match self.read {
-                Read::Variable(name, client) => Value::Text(app.variable(&name, wi, client)),
+            let value = self.frame.run(|| Ok::<_, Error>(match self.read {
+                Read::Variable(name, client) => match crate::format_native::Kind::named(&name) {
+                    Some(kind) => crate::format_native::capture(app, wi, pane, kind)?,
+                    None => Value::Text(app.variable(&name, wi, client)),
+                },
                 Read::Option(name) => Value::Text(app.option(&name)),
                 Read::Shorthand(code) => {
                     let text = match code {
@@ -83,8 +87,12 @@ impl Query {
                     }
                     Value::Unit
                 }
+                Read::NativeFinish { hint, settle } => {
+                    if let Some(hint) = hint { crate::format_native::finish(app, wi, pane, &hint, settle)?; }
+                    Value::Unit
+                }
                 Read::Validate => Value::Unit,
-            });
+            }))?;
             match value {
                 Value::Text(Some(value)) => Ok(Value::Text(Some(scope.finish_value(value)?))),
                 other => { scope.finish_value(String::new())?; Ok(other) }

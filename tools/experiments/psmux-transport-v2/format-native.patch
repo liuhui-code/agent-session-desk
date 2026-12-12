@@ -1,0 +1,215 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -71,6 +71,8 @@
+ mod format_task_context;
+ mod format_task_topology;
+ mod format_task_rpc;
++mod format_native;
++mod format_process;
+ mod format_task_search;
+ mod format_shell;
+ mod format_task_fault;
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -496,7 +496,7 @@
+     pub stale: Option<String>,
+     /// Latched once a reading other than `stale` is seen, so a later `cd` back
+     /// into `stale` cannot resurrect the hint.
+-    pub settled: std::sync::atomic::AtomicBool,
++    pub settled: std::sync::Arc<std::sync::atomic::AtomicBool>,
+ }
+ 
+ /// Pre-spawned shell ready to be transplanted into a new window instantly.
+--- a/src/pane.rs
++++ b/src/pane.rs
+@@ -1320,7 +1320,7 @@
+         pid: pane.child_pid,
+         requested: crate::util::normalize_dir_for_display(dir),
+         stale,
+-        settled: std::sync::atomic::AtomicBool::new(false),
++        settled: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+     });
+     // Tell the vt100 parser to watch for the next screen-clear (CSI 2J/3J);
+     // its arrival tells the layout serialiser the clear finished (event-driven).
+--- a/crates/portable-pty-psmux/src/lib.rs
++++ b/crates/portable-pty-psmux/src/lib.rs
+@@ -169,12 +169,20 @@
+     /// Returns the process identifier of the child process,
+     /// if applicable
+     fn process_id(&self) -> Option<u32>;
++    /// Clone only a read-only observation of the original process identity.
++    /// Implementations must not lock or invoke native APIs on this caller.
++    fn observe_process(&self) -> Option<Box<dyn ProcessObserver>> { None }
+     /// Returns the process handle of the child process, if applicable.
+     /// Only available on Windows.
+     #[cfg(windows)]
+     fn as_raw_handle(&self) -> Option<std::os::windows::io::RawHandle>;
+ }
+ impl_downcast!(Child);
++
++/// A read-only original-process reference. No signal, kill or input API.
++pub trait ProcessObserver: std::fmt::Debug + Send + Sync {
++    fn is_alive(&self, expected_pid: u32) -> IoResult<bool>;
++}
+ 
+ /// Represents the ability to signal a Child to terminate
+ pub trait ChildKiller: std::fmt::Debug + Downcast + Send {
+--- a/crates/portable-pty-psmux/src/win/mod.rs
++++ b/crates/portable-pty-psmux/src/win/mod.rs
+@@ -3,7 +3,7 @@
+ use std::io::{Error as IoError, Result as IoResult};
+ use std::os::windows::io::{AsRawHandle, RawHandle};
+ use std::pin::Pin;
+-use std::sync::Mutex;
++use std::sync::{Arc, Mutex};
+ use std::task::{Context, Poll};
+ use winapi::shared::minwindef::DWORD;
+ use winapi::um::minwinbase::STILL_ACTIVE;
+@@ -24,7 +24,8 @@
+ 
+ #[derive(Debug)]
+ pub struct WinChild {
+-    proc: Mutex<OwnedHandle>,
++    proc: Mutex<Arc<OwnedHandle>>,
++    observation: Arc<OwnedHandle>,
+     /// The pane process's own job; see [`PaneJob`].
+     #[allow(dead_code)]
+     job: Option<PaneJob>,
+@@ -213,7 +214,27 @@
+     }
+ }
+ 
++#[derive(Debug)]
++struct WinProcessObserver { proc: Arc<OwnedHandle> }
++impl crate::ProcessObserver for WinProcessObserver {
++    fn is_alive(&self, expected_pid: u32) -> IoResult<bool> {
++        let handle = self.proc.as_raw_handle() as _;
++        // Original handle stays owned throughout observation, without holding
++        // the pane job or duplicating a handle on the Main thread.
++        let pid = unsafe { GetProcessId(handle) };
++        if pid == 0 { return Err(IoError::last_os_error()); }
++        if pid != expected_pid { return Ok(false); }
++        match unsafe { WaitForSingleObject(handle, 0) } {
++            winapi::shared::winerror::WAIT_TIMEOUT => Ok(true),
++            winapi::um::winbase::WAIT_OBJECT_0 => Ok(false),
++            _ => Err(IoError::last_os_error()),
++        }
++    }
++}
+ impl Child for WinChild {
++    fn observe_process(&self) -> Option<Box<dyn crate::ProcessObserver>> {
++        Some(Box::new(WinProcessObserver { proc: self.observation.clone() }))
++    }
+     fn try_wait(&mut self) -> IoResult<Option<ExitStatus>> {
+         self.is_complete()
+     }
+@@ -306,10 +327,11 @@
+             .stderr(Stdio::null())
+             .spawn()
+             .expect("spawn ping test child");
+-        let proc = OwnedHandle::dup(&child).expect("duplicate process handle");
++        let proc = Arc::new(OwnedHandle::dup(&child).expect("duplicate process handle"));
+         (
+             WinChild {
+-                proc: Mutex::new(proc),
++                proc: Mutex::new(proc.clone()),
++                observation: proc,
+                 job: None,
+             },
+             child,
+@@ -318,6 +340,7 @@
+ 
+     // Poison `proc` the way an unrelated teardown panic would: hold the guard
+     // and unwind through it.
++    include!("process_observer_tests.rs");
+     fn poison_proc(win: &WinChild) {
+         let res = catch_unwind(AssertUnwindSafe(|| {
+             let _guard = win.proc.lock().unwrap();
+--- a/crates/portable-pty-psmux/src/win/psuedocon.rs
++++ b/crates/portable-pty-psmux/src/win/psuedocon.rs
+@@ -623,8 +623,10 @@
+         let _main_thread = unsafe { OwnedHandle::from_raw_handle(pi.hThread as _) };
+         let proc = unsafe { OwnedHandle::from_raw_handle(pi.hProcess as _) };
+ 
++        let proc = std::sync::Arc::new(proc);
+         Ok(WinChild {
+-            proc: Mutex::new(proc),
++            proc: Mutex::new(proc.clone()),
++            observation: proc,
+             job,
+         })
+     }
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -4008,6 +4008,7 @@
+ 
+     /// Get the executable name of a process by PID (e.g. "pwsh" or "vim").
+     pub fn get_process_name(pid: u32) -> Option<String> {
++        if crate::format_process::active() && !crate::format_process::check() { return None; }
+         unsafe {
+             let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+             if h == 0 || h == -1 { return None; }
+@@ -4096,6 +4097,7 @@
+     /// Get the current working directory of a process by PID.
+     /// Reads the PEB → ProcessParameters → CurrentDirectory from the target process.
+     pub fn get_process_cwd(pid: u32) -> Option<String> {
++        if crate::format_process::active() && !crate::format_process::check() { return None; }
+         unsafe {
+             let h = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, 0, pid);
+             if h == 0 || h == -1 { return None; }
+@@ -4151,7 +4153,8 @@
+         if ok == 0 || cwd_ustr.Length == 0 || cwd_ustr.Buffer == 0 { return None; }
+ 
+         // Step 4: Read the actual CWD wide string
+-        let char_count = (cwd_ustr.Length / 2) as usize;
++        // A forged odd byte count must not write past a floor-divided Vec.
++        let char_count = crate::format_process::utf16_length(cwd_ustr.Length)?;
+         let mut wchars: Vec<u16> = vec![0u16; char_count];
+         let ok = ReadProcessMemory(
+             h,
+@@ -4496,6 +4499,7 @@
+     impl ProcSnapshot {
+         /// Creation time of `pid`, memoised for the life of this table.
+         pub(crate) fn creation_of(&self, pid: u32) -> Option<u64> {
++            if crate::format_process::active() && !crate::format_process::check() { return None; }
+             if let Some(hit) = self
+                 .creation
+                 .lock()
+@@ -4580,7 +4584,9 @@
+     ///
+     /// Returns `None` only when the snapshot itself fails. Failures are never
+     /// cached.
++    include!("format_process_windows.rs");
+     fn process_table(max_age: std::time::Duration) -> Option<ProcTable> {
++        if crate::format_process::active() { return scoped_formats::table(); }
+         if !max_age.is_zero() {
+             // Recover a poisoned lock rather than skipping the cache. The inner
+             // value is only ever a fully-published entry or None (the critical
+@@ -4677,6 +4683,7 @@
+     ///   selection. Always a live walk; a stale process tree there misroutes a
+     ///   real keypress or click.
+     fn process_table_bounded(max_age: std::time::Duration) -> Option<ProcTable> {
++        if crate::format_process::active() { return scoped_formats::table(); }
+         if !max_age.is_zero() {
+             let cached = {
+                 let guard = PROC_TABLE_CACHE.lock().unwrap_or_else(|e| e.into_inner());
+--- a/src/wsl_path.rs
++++ b/src/wsl_path.rs
+@@ -203,7 +203,7 @@
+ }
+ 
+ #[cfg(windows)]
+-fn read_default_distro() -> Option<String> {
++pub(crate) fn read_default_distro() -> Option<String> {
+     const HKEY_CURRENT_USER: isize = -2147483647; // 0x80000001
+     const KEY_READ: u32 = 0x2_0019;
+     const ERROR_SUCCESS: i32 = 0;
+@@ -265,7 +265,7 @@
+ }
+ 
+ #[cfg(not(windows))]
+-fn read_default_distro() -> Option<String> {
++pub(crate) fn read_default_distro() -> Option<String> {
+     None
+ }
+ 

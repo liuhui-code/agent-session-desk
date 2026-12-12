@@ -29,9 +29,17 @@ pub fn native_slot(key: Option<(usize, usize)>) -> Option<NativePermit> {
 }
 pub struct State {
     pub topology: Topology, pub witness: Witness, pub deadline: Instant, cancelled: AtomicBool,
+    response: Response, finished: AtomicBool,
     _slot: Permit, _memory: Lease, // Payloads retire before their final lease.
 }
 impl State {
+    fn fail(&self, error: Error) {
+        if !self.finished.swap(true, Ordering::AcqRel) {
+            let _origin = self.witness.observe();
+            self.witness.format_failed();
+            self.response.fail(error);
+        }
+    }
     pub fn live(&self) -> Result<(), Error> {
         if Instant::now() >= self.deadline { return Err(error("job-timeout")); }
         if !self.witness.valid() { return Err(error("closed")); }
@@ -64,6 +72,7 @@ pub struct Complete {
 impl Complete {
     pub fn finish(self, app: &mut AppState) -> bool {
         let _guard = self.owner.enter();
+        if self.state.finished.swap(true, Ordering::AcqRel) { return false; }
         let result = self.state.valid(app).and(self.result);
         match result {
             Ok(value) => {
@@ -123,16 +132,15 @@ impl Job {
         }
     }
     fn run(mut self) {
-        struct FailureReply { response: Response, witness: Witness, armed: bool }
+        struct FailureReply { state: Arc<State>, armed: bool }
         impl Drop for FailureReply {
             fn drop(&mut self) {
                 if self.armed {
-                    self.witness.format_failed();
-                    self.response.fail(error("evaluation-failed"));
+                    self.state.fail(error("evaluation-failed"));
                 }
             }
         }
-        let mut failure = FailureReply { response: self.response.clone(), witness: self.remote.state.witness.clone(), armed: true };
+        let mut failure = FailureReply { state: self.remote.state.clone(), armed: true };
         let guard = self.owner.take().unwrap().enter();
         let frame = std::mem::replace(&mut self.frame, crate::format::eval_frame::capture());
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::format_task_fault::guarded(|| frame.run(|| {
@@ -224,7 +232,7 @@ pub fn submit(request: CtrlReq, app: &AppState, guard: Guard) {
         let topology = Topology::capture(app, matches!(kind, Kind::Clients(_)), matches!(kind, Kind::Buffers))?;
         scope.finish_value(String::new())?;
         let main = app.control_tx.clone().ok_or_else(|| error("closed"))?;
-        let state = Arc::new(State { topology, witness: owner.witness(), deadline: owner.witness().deadline().min(Instant::now() + Duration::from_secs(3)), cancelled: AtomicBool::new(false), _slot: slot, _memory: memory });
+        let state = Arc::new(State { topology, witness: owner.witness(), deadline: owner.witness().deadline().min(Instant::now() + Duration::from_secs(3)), cancelled: AtomicBool::new(false), response: response.clone(), finished: AtomicBool::new(false), _slot: slot, _memory: memory });
         {
             let mut tracked = TRACKED.lock().unwrap();
             let slot = tracked.iter_mut().find(|slot| slot.strong_count() == 0).ok_or_else(|| error("resource-limit"))?;
@@ -254,6 +262,12 @@ pub fn poll(app: &AppState) {
         std::array::from_fn(|i| tracked[i].upgrade())
     };
     for state in active.into_iter().flatten() {
-        if state.valid(app).is_err() { state.cancelled.store(true, Ordering::Release); }
+        if let Err(error) = state.valid(app) {
+            state.cancelled.store(true, Ordering::Release);
+            // Caller deadline/cancellation is independent of an opaque native
+            // function returning. Its State/permit/lease remain owned by the
+            // worker; the one-shot reply is never repeated by late Complete.
+            state.fail(error);
+        }
     }
 }
