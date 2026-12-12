@@ -21,7 +21,7 @@
 | 79／80 | 最终getter结构用时、旧bundle精确pin拒绝；只读，不apply |
 | 81–85 | 资源记录与原门槛派生、Go JSON Output碎片初版统计错误的说明、188 owned模块与四树逐项验证、九个精确私有镜像零匹配审计 |
 | 90 | 全部可用中间manifest及函数片段来源验证，不以失败的partial树代替最终源 |
-| 92／93 | 干净代码提交对应的8个Go Windows程序与14文件配对材料，由后续记录提交补入；不是portable／Windows更新验收 |
+| 92／93 | 干净b192a1aa代码提交对应的8个Go Windows程序与14文件配对材料，297源成员逐字节验证；不是portable／Windows更新验收 |
 
 ## 复跑要点
 

@@ -2,6 +2,8 @@
 
 从`6781806d`接续ADR-0097 §6.19。保留updater、删除、输入、链接和传输改动；本轮不推送发布、连接Windows或操作用户安装／会话。普通默认尚未切换，目标未完成。
 
+代码／ADR／首批证据已保存本地`b192a1aa559da69cf50fb418b36235284d471ceb`。92／93从干净提交构建普通／显式transportv2runtime两个profile的asd、asd-launch、asd-fixture、asd-pet共8个Windows程序，逐项核对相同revision及vcs.modified=false。`build/transport-v2-native-format-b192a1aa-20261212`共14文件：8程序、三个runtime文件、297成员逐字节验证的确定性源ZIP、manifest及MIT许可证；大小／SHA256均记录。这是审查材料，普通程序与candidate runtime仍有不同合同，不是可发布portable或Windows原生升级／回退验收。
+
 ## 复现与修复
 
 current-command/path虽然通过format worker求值，变量的Main RPC仍直接调用进程树／PEB／registry。07在真实私有PTY、AUTH、CONTROL与v2 checkpoint路径上，用后台原PID定向700ms边界复现兄弟checkpoint **709392µs**；原scope和shell未改变。03／04分别是夹具目标解析及非Windows原child_pid为空的失败，不能算产品RED；最终夹具只在隔离源把原child.process_id启用为缓存PID、延迟原非Windowsstub，不替换PTY／Main／输入，也不代表Windows API耗时。
@@ -38,7 +40,7 @@ PEB的奇数字节Length在分配／读取前拒绝，避免旧floor除2分配�
 | Windows optimized psmux.exe | 10552832 | `35cab97e4696b0ce1da02a85aa92a0b0b003c66e1ef6efd685c041e10d15958e` |
 | conpty.dll／OpenConsole.exe | 原pin | 78保存完整摘要，未更换 |
 
-仅显式transportv2runtime pin对应此Windows产物；普通profile保持。配对构建材料随后由干净代码提交生成，不是Windows原生整包升级／回退验收。
+仅显式transportv2runtime pin对应此Windows产物；普通profile保持。配对构建材料见92／93；85对九个精确私有镜像路径零匹配，不读参数／环境、不发送信号，不扩称整个进程树审计。
 
 固定Alpha6 ZIP仍SHA256 `536b372ae1de96bc084a5dab44e7fba5cd8a9947fda224ce3da5d094e7588767`；固定MIT上游`20aa1d7254ee93f64dafa059ef89341d9767470a`及测试tar SHA256 `1eec5930cf878ee543488400c4038becded815cee3f7c63b47528b34b9805844`。最终297生产源成员、1707恢复测试成员，Cargo.lock与前轮相同。upstream hint fixture仅将原AtomicBool装进Arc，不删除断言；Windows原poison测试保留。
 
