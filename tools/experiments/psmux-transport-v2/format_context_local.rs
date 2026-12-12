@@ -55,39 +55,14 @@ impl Context for AppState {
         }
     }
     fn search(&self, pattern: &str, regex: bool, insensitive: bool, win_idx: usize) -> String {
-        let app = self;
-        let _regex = &regex;
-        let _case_insensitive = &insensitive;
-            if pattern.is_empty() { return String::new(); }
-            if let Some(w) = app.windows.get(win_idx) {
-                if let Some(p) = active_pane(&w.root, &w.active_path) {
-                    if let Ok(parser) = crate::format_lock::acquire(&p.term) {
-                        let screen = parser.screen();
-                        let re_result = if *_regex {
-                            let pat = if *_case_insensitive { format!("(?i){}", pattern) } else { pattern.to_string() };
-                            regex::Regex::new(&pat).ok()
-                        } else {
-                            let escaped = regex::escape(pattern);
-                            let pat = if *_case_insensitive { format!("(?i){}", escaped) } else { escaped };
-                            regex::Regex::new(&pat).ok()
-                        };
-                        if let Some(re) = re_result {
-                            for r in 0..p.last_rows {
-                                let mut row_text = String::with_capacity(p.last_cols as usize);
-                                for c in 0..p.last_cols {
-                                    if let Some(cell) = screen.cell(r, c) {
-                                        let t = cell.contents();
-                                        if t.is_empty() { row_text.push(' '); } else { row_text.push_str(t); }
-                                    } else { row_text.push(' '); }
-                                }
-                                if re.is_match(&row_text) {
-                                    return r.to_string();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            String::new()
+        let Some(window) = self.windows.get(win_idx) else { return String::new(); };
+        let Some(pane) = active_pane(&window.root, &window.active_path) else { return String::new(); };
+        if super::FORMAT_ASYNC.get() {
+            return crate::render_native::search(self, win_idx, pane, pattern, regex, insensitive);
+        }
+        match crate::format_task_search::observe(&pane.term, pane.last_rows, pane.last_cols, pattern, regex, insensitive, || Ok(())) {
+            Ok(value) => value,
+            Err(error) => { crate::format_budget::fail(error); String::new() }
+        }
     }
 }

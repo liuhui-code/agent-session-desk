@@ -947,3 +947,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 §6.25实际：新增native7项、原内部6项／policy4／render9通过，完整Rust4932／95／1与基线同95失败；Go/race各2939通过。真实PTY先复现status更新但Tab空，修正结果changed→meta_dirty后20项三轮141通过，兼容9／显式backend78／资源23／host11通过。正常输入尾部较上一轮升高但仍在原门槛内，逐轮保留，不归因或重跑抹去；Windows仅构建／no-run，默认及其他Main/长期预算继续开放。
 
 2026-12-12 ADR-0097 §6.26（FL-018／FL-015）：辅助WindowDump装饰接原预算，最终JSON直接计费并持至socket；parser busy在本次scope拒绝整份预览，不发空白成功，普通layout API边界保留。1MiB padding与400ms parser锁RED／GREEN及余项见[记录](testing/results/2026-12-12-terminal-preview-budget.md)。原typed layout/其他Main调用和Windows仍待闭合，普通默认未启用。
+
+2026-12-12 ADR-0097 §6.27（FL-018／FL-015）：内部Async C搜索与native共用原有界观察owner及前台保留slot；所有C provider共用pattern／Regex／格数／work预算，wide continuation不插假空格，缓存绑定实际画面及scrollback。预算／Main／scrollback／Unicode／work及真实PTY失效通知RED／GREEN，身份／寿命／双pane公平性见[记录](testing/results/2026-12-12-terminal-render-search.md)。普通默认仍未切，typed layout、其他legacy／native和Windows门禁保持开放。

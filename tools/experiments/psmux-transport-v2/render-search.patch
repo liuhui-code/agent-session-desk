@@ -1,0 +1,23 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -74,6 +74,9 @@
+ mod render_native;
+ mod preview_budget;
+ mod preview_capture;
++mod render_search;
++#[cfg(all(test, not(windows)))]
++mod render_search_probe;
+ #[cfg(all(test, not(windows)))]
+ mod render_native_probe;
+ mod default_listing;
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -8041,7 +8041,7 @@
+         let (completed, changed) = crate::format_background::drain(&app);
+         state_dirty |= completed != 0; meta_dirty |= changed;
+         let (completed, changed) = crate::render_native::drain(&app);
+-        state_dirty |= completed != 0; meta_dirty |= changed;
++        state_dirty |= completed != 0 || changed; meta_dirty |= changed;
+         // ── Server-push: proactively send frames to attached clients ──
+         // Instead of waiting for clients to poll dump-state, serialize
+         // and push whenever state changed (PTY output, new window, key

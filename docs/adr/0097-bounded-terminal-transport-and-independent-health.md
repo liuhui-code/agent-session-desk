@@ -1218,3 +1218,17 @@ preview装饰复用原2MiB累计临时／64KiB字符串／65536 work／32深度S
 本节**不签收原typed LayoutJson捕获的全部Vec／cell／title分配与CPU预算**，也不将别的legacy多pane捕获同步锁视为已消除。CPU大画面构建、tree/bindings及长期options/env仍要闭合。另已定位内部格式C修饰符的原search路径仍在Main编译Regex／构建行字符串并扫描格子；现有前台format_task_search的预算不能自动覆盖该内部入口，须复用有界策略并补独立回归。已核对Main鼠标归属调用的console query持portable-pty的process-global RwLock，该锁也保护其他native输入及ConPTY spawn；仅把调用移线程不足以证明跨pane原生输入公平。真实Windows API／console身份恢复／资源须按§9，不能用Unix stub或本节parser锁探针代证。
 
 [实际记录](../testing/results/2026-12-12-terminal-preview-budget.md)保存原路径RED、正常语义、SharedText寿命及最终runtime的真实辅助协议／v2原身份回归。固定MIT源、lock及上游参考不变，不复制iTerm2代码；默认selector及Windows整包、真实交互／慢宿主、8小时原shell闲置门槛不变，不推送发布。
+
+### 6.27 内部 C 格式搜索共用预算与观察调度
+
+从`0ffc0229`接续。内部`format_context_local::search`与前台`format_task_search`曾是两份实现：32KiB公开模式在真实内部provider产生2097152B最大单次分配，原Scope仍报告成功。先将两者接回同一有界producer；pattern超过1024B在复制／Regex编译前拒绝，沿原Regex 64KiB compiled／DFA、32嵌套、1MiB临时工作区、100000格上界，再逐格计入既有65536 work和2MiB累计临时预算；不能用最终行号很小掩盖Regex／行字符串成本。空模式、literal转义、Unicode／case／regex、零基行号及无匹配空值保持，超预算／busy／过期不能作为合法无匹配成功。
+
+内部AsyncFormatGuard的C修饰符应接入已有render观察owner、四worker及两个后台准入，共享native／#()压力，为真实前台保留两项；不增加线程池、队列、每pane常驻进程或伪CONTROL。普通同步provider和真实前台RPC使用同一有界producer，前台仍返回本次完整结果；内部首次未知为空，只有异步观察完整返回并经Main复核后进入装饰cache。此结果不是Agent readiness或任务阻塞状态。
+
+沿已有512KiB owner、64项、128KiB值capacity、容量2的完成通道、768KiB job／3s绝对期限、每tick最多2项poll/drain；不因增加搜索提高原上限。模式最多1024B，完整模式及regex／case flag进入cache key，不能只用哈希。除原Session／window／pane writer epoch／PID／dead／data_version对象身份，搜索还绑定实际parser对象、行列、scrollback位置及输出代数；换Run、删除、换parser／resize或新输出后旧结果不能落cache，也不能显示旧画面的匹配行。Main准入只try-lock采样滚动位置，完成再try-lock核对实际视口；poll仅做cheap身份检查，不把worker持锁误判为删除或在Main等锁。worker编译Regex后才获取parser，锁内验证观察视口；宽字符占位格跳过文本拼接但仍计格工作量，不能将相邻宽字符拆成带空格的搜索串。只读parser Arc进worker，不搬AppState、writer、宿主句柄或终端正文；只保留有界模式和行号，不落盘／记录内容。
+
+同一表述的真实调用按原规则去重；过期只撤销发布，不退款尚未返回的worker或起替身。cache、ticket、完成Reply及writer引用的真实寿命继续持原slot／Lease，owner关闭不形成结果通道环。真实value变化沿已有changed→meta_dirty重建status／Tab；不得只因求值成功就宣称用户画面已更新。
+
+本节代码／测试及构建结果见[实际记录](../testing/results/2026-12-12-terminal-render-search.md)继续补齐。原typed layout、其他Main原生／tree和长期options/env预算不由本节签收；Windows整包升级回退、真实交互／慢宿主和8小时原shell闲置仍遵守§9。普通默认selector不在缺少门禁时提前启用，不推送发布。
+
+§6.27真实投递补充：只接通非空value change不够。初版真实PTY中匹配消失后status0B、Tab仍1B；原cache清空没有changed，后续空结果又与空cache相等。原owner现锁存失效／淘汰非空值的一次dirty，drain无新Reply也返回changed，Main因此置state_dirty及meta_dirty，重复空读不重复通知。它属于同一有界owner，不增队列或扫描预算；实际RED／GREEN分别保留，不将之前只检查0→1的绿色用例扩大为已验清除。
