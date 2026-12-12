@@ -1,0 +1,279 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -78,6 +78,7 @@
+ mod legacy_layout;
+ mod legacy_freeze;
+ mod fast_view;
++mod metadata_producer;
+ mod legacy_state;
+ mod legacy_copy;
+ mod control_snapshot_reply;
+--- a/src/util.rs
++++ b/src/util.rs
+@@ -487,7 +487,11 @@
+     lines.join("\n")
+ }
+ 
+-pub fn list_tree_json(app: &AppState) -> io::Result<String> {
++pub fn list_tree_json(app: &AppState) -> io::Result<crate::capture_text::CaptureText> {
++    crate::metadata_producer::tree(app)
++}
++#[cfg(test)]
++pub(crate) fn asd_metadata_tree_reference(app: &AppState) -> io::Result<String> {
+     fn collect_panes(node: &Node, out: &mut Vec<PaneInfo>) {
+         match node {
+             Node::Leaf(p) => { out.push(PaneInfo { id: p.id, title: p.title.clone() }); }
+--- a/src/server/helpers.rs
++++ b/src/server/helpers.rs
+@@ -80,7 +80,11 @@
+ 
+ /// Serialize key_tables into a compact JSON array for syncing to the client.
+ /// Format: [{"t":"prefix","k":"x","c":"split-window -v","r":false}, ...]
+-pub(crate) fn serialize_bindings_json(app: &AppState) -> String {
++pub(crate) fn serialize_bindings_json(app: &AppState) -> crate::capture_text::CaptureText {
++    crate::metadata_producer::bindings(app)
++}
++#[cfg(test)]
++pub(crate) fn asd_metadata_bindings_reference(app: &AppState) -> String {
+     use crate::commands::format_action;
+     use crate::config::format_key_binding;
+     let mut out = String::from("[");
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -3262,7 +3262,8 @@
+     ListWindows(mpsc::Sender<String>),
+     ListWindowsTmux(mpsc::Sender<String>),
+     ListWindowsFormat(mpsc::Sender<String>, String),
+-    ListTree(mpsc::Sender<String>),
++    ListTree(mpsc::Sender<crate::metadata_producer::TreeReply>),
++    OwnedMetadataPopup(&'static str, crate::transport_memory::SharedText),
+     /// Issue #257: simplified layout (split kind/sizes + pane ids)
+     /// for a specific window, used for choose-tree preview rendering.
+     WindowLayout(usize, mpsc::Sender<String>),
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -2475,13 +2475,13 @@
+     // mutations, so we rebuild them lazily via `meta_dirty`.
+     let mut meta_dirty = true;
+     let mut cached_windows_json = crate::capture_text::CaptureText::new();
+-    let mut cached_tree_json = String::new();
+-    let mut cached_prefix_str = String::new();
+-    let mut cached_prefix2_str = String::new();
++    let mut cached_tree_json = crate::capture_text::CaptureText::new();
++    let mut cached_prefix_str = crate::capture_text::CaptureText::new();
++    let mut cached_prefix2_str = crate::capture_text::CaptureText::new();
+     let mut cached_base_index: usize = 0;
+     let mut cached_pred_dim: bool = false;
+-    let mut cached_status_style = String::new();
+-    let mut cached_bindings_json = String::from("[]");
++    let mut cached_status_style = crate::capture_text::CaptureText::new();
++    let mut cached_bindings_json = crate::capture_text::CaptureText::new();
+     // Reusable buffer for building the combined JSON envelope.
+     let mut combined_buf = crate::capture_text::CaptureText::new();
+ 
+@@ -2963,12 +2963,7 @@
+                 // Process key/command inputs BEFORE dump-state requests.
+                 // This ensures ConPTY receives keystrokes before we serialize
+                 // the screen, reducing stale-frame responses.
+-                pending.sort_by_key(|r| match crate::control_command::peek(r) {
+-                    CtrlReq::DumpState(..) | CtrlReq::LegacyStateResume(..) | CtrlReq::TransportCapture(..) | CtrlReq::TransportEndpoint(..) | CtrlReq::TransportEventSubscribe(..) | CtrlReq::TransportInput(..) => 1,
+-                    CtrlReq::DumpLayout(_) => 1,
+-                    CtrlReq::WindowDump(..) => 1,
+-                    _ => 0,
+-                });
++                pending.sort_by_key(crate::main_batch::priority);
+                 for req in pending {
+                     // A -t target applies to the one request that carries it
+                     // and to nothing else.  Any focus a previous request left
+@@ -3786,7 +3781,7 @@
+                     let has_squelch = app.windows.get(app.active_idx)
+                         .and_then(|w| crate::tree::active_pane(&w.root, &w.active_path))
+                         .map_or(false, |p| p.squelch_until.is_some());
+-                    if nc_allowed(NcInputs {
++                    if crate::metadata_producer::unchanged(NcInputs {
+                         allow_nc,
+                         state_dirty,
+                         meta_dirty,
+@@ -3795,22 +3790,26 @@
+                         have_cached_frame: have_cached_dump_state,
+                         version_matches: cached_data_version == combined_data_version(&app),
+                         seen_full_frame: dump_state_seen_full.contains(&dump_client_id),
+-                    }) {
++                    }, crate::metadata_producer::Cache { windows: &cached_windows_json,
++                        tree: &cached_tree_json, bindings: &cached_bindings_json, style: &cached_status_style,
++                        prefix: &cached_prefix_str, prefix2: &cached_prefix2_str }) {
+                         let _ = resp.send("NC".to_string());
+                         continue;
+                     }
+                     // Rebuild metadata cache if structural changes happened.
+-                    if meta_dirty || cached_windows_json.failed() {
++                    if meta_dirty || (crate::metadata_producer::Cache { windows: &cached_windows_json,
++                        tree: &cached_tree_json, bindings: &cached_bindings_json, style: &cached_status_style,
++                        prefix: &cached_prefix_str, prefix2: &cached_prefix2_str }).invalid() {
+                         cached_windows_json = list_windows_json_with_tabs(&app).unwrap_or_else(|_| {
+                         let mut refused = crate::capture_text::CaptureText::new();
+                         refused.reject_resource(); refused
+                     });
+-                        cached_tree_json = list_tree_json(&app)?;
+-                        cached_prefix_str = format_key_binding(&app.prefix_key);
+-                        cached_prefix2_str = app.prefix2_key.as_ref().map(|k| format_key_binding(k)).unwrap_or_default();
++                        cached_tree_json = list_tree_json(&app).unwrap_or_else(|_| crate::metadata_producer::refused());
++                        cached_prefix_str = crate::metadata_producer::key(Some(&app.prefix_key));
++                        cached_prefix2_str = crate::metadata_producer::key(app.prefix2_key.as_ref());
+                         cached_base_index = app.window_base_index;
+                         cached_pred_dim = app.prediction_dimming;
+-                        cached_status_style = app.status_style.clone();
++                        cached_status_style = crate::metadata_producer::literal(&app.status_style);
+                         cached_bindings_json = serialize_bindings_json(&app);
+                         meta_dirty = false;
+                     }
+@@ -3873,7 +3872,9 @@
+                     // synchronously (see format.rs) without anything to remember
+                     // here.
+                     let sf = helpers::expand_status_formats(&app, &cached_status_style);
+-                    if sf.rejected || cached_windows_json.failed() { combined_buf.reject_resource(); }
++                    if sf.rejected || (crate::metadata_producer::Cache { windows: &cached_windows_json,
++                        tree: &cached_tree_json, bindings: &cached_bindings_json, style: &cached_status_style,
++                        prefix: &cached_prefix_str, prefix2: &cached_prefix2_str }).invalid() { combined_buf.reject_resource(); }
+                     let ss_escaped = crate::frame_text::Escaped(&sf.status_style);
+                     let sl_expanded = crate::frame_text::Escaped(&sf.status_left);
+                     let sr_expanded = crate::frame_text::Escaped(&sf.status_right);
+@@ -3901,7 +3902,7 @@
+                         None => "null",
+                     };
+                     let _ = std::fmt::Write::write_fmt(&mut combined_buf, format_args!(
+-                        "{{\"layout\":{},\"windows\":{},\"prefix\":\"{}\",\"prefix2\":\"{}\",\"tree\":{},\"base_index\":{},\"pane_base_index\":{},\"prediction_dimming\":{},\"status_style\":\"{}\",\"status_left\":\"{}\",\"status_right\":\"{}\",\"pane_border_style\":\"{}\",\"pane_active_border_style\":\"{}\",\"pane_border_hover_style\":\"{}\",\"wsf\":\"{}\",\"wscf\":\"{}\",\"wss\":\"{}\",\"ws_style\":\"{}\",\"wsc_style\":\"{}\",\"clock_mode\":{},\"bindings\":{},\"status_left_length\":{},\"status_right_length\":{},\"status_lines\":{},\"status_format\":{},\"mode_style\":\"{}\",\"message_style\":\"{}\",\"status_position\":\"{}\",\"status_justify\":\"{}\",\"cursor_style_code\":{},\"cursor_blink_mode\":{},\"status_visible\":{},\"repeat_time\":{},\"zoomed\":{},\"defaults_suppressed\":{},\"pwsh_mouse_selection\":{},\"mouse_selection\":{},\"mouse_selection_force\":{},\"paste_detection\":{},\"choose_tree_preview\":{},\"scroll_enter_copy_mode\":{},\"mouse_drag_enter_copy_mode\":{},\"bold_is_bright\":{}}}",
++                        "{{\"layout\":{},\"windows\":{},\"prefix\":{},\"prefix2\":{},\"tree\":{},\"base_index\":{},\"pane_base_index\":{},\"prediction_dimming\":{},\"status_style\":\"{}\",\"status_left\":\"{}\",\"status_right\":\"{}\",\"pane_border_style\":\"{}\",\"pane_active_border_style\":\"{}\",\"pane_border_hover_style\":\"{}\",\"wsf\":\"{}\",\"wscf\":\"{}\",\"wss\":\"{}\",\"ws_style\":\"{}\",\"wsc_style\":\"{}\",\"clock_mode\":{},\"bindings\":{},\"status_left_length\":{},\"status_right_length\":{},\"status_lines\":{},\"status_format\":{},\"mode_style\":\"{}\",\"message_style\":\"{}\",\"status_position\":\"{}\",\"status_justify\":\"{}\",\"cursor_style_code\":{},\"cursor_blink_mode\":{},\"status_visible\":{},\"repeat_time\":{},\"zoomed\":{},\"defaults_suppressed\":{},\"pwsh_mouse_selection\":{},\"mouse_selection\":{},\"mouse_selection_force\":{},\"paste_detection\":{},\"choose_tree_preview\":{},\"scroll_enter_copy_mode\":{},\"mouse_drag_enter_copy_mode\":{},\"bold_is_bright\":{}}}",
+                         layout_json, cached_windows_json, cached_prefix_str, cached_prefix2_str, cached_tree_json, cached_base_index, app.pane_base_index, cached_pred_dim, ss_escaped, sl_expanded, sr_expanded, pbs_escaped, pabs_escaped, pbhs_escaped, wsf_escaped, wscf_escaped, wss_escaped, ws_style_escaped, wsc_style_escaped,
+                         matches!(app.mode, Mode::ClockMode), cached_bindings_json,
+                         app.status_left_length, app.status_right_length, app.status_lines, status_format_json,
+@@ -4269,7 +4270,7 @@
+                 CtrlReq::ListWindows(resp) => { helpers::propagate_osc_titles(&mut app); let json = list_windows_json(&app)?; let _ = resp.send(json); }
+                 CtrlReq::ListWindowsTmux(resp) => { helpers::propagate_osc_titles(&mut app); let text = list_windows_tmux(&app); let _ = resp.send(text); }
+                 CtrlReq::ListWindowsFormat(resp, fmt) => { helpers::propagate_osc_titles(&mut app); crate::control_format_result::send(&resp, || format_list_windows(&app, &fmt)); }
+-                CtrlReq::ListTree(resp) => { let json = list_tree_json(&app)?; let _ = resp.send(json); }
++                CtrlReq::ListTree(resp) => { let _ = resp.send(crate::metadata_producer::reply(&app)); }
+                 CtrlReq::WindowLayout(wid, resp) => {
+                     let json = crate::util::window_layout_json(&app, wid)
+                         .unwrap_or_else(|_| "{}".to_string());
+@@ -7677,6 +7678,12 @@
+                     crate::legacy_layout::popup(&mut app, title, content);
+                     state_dirty = true;
+                 }
++                CtrlReq::OwnedMetadataPopup(title, content) => {
++                    if !crate::legacy_layout::native_named(&mut app, title, content) {
++                        app.status_message = Some(("ERROR: terminal metadata owner unavailable".into(), Instant::now(), None));
++                    }
++                    state_dirty = true;
++                }
+                 CtrlReq::OwnedLayoutPopup(content) => {
+                     if !crate::legacy_layout::native(&mut app, content) {
+                         app.status_message = Some(("ERROR: terminal layout owner unavailable".into(), Instant::now(), None));
+@@ -8127,17 +8134,19 @@
+                 crate::commands::fire_hooks(&mut app, event);
+             }
+             // Rebuild metadata cache if structural changes happened.
+-            if meta_dirty || cached_windows_json.failed() {
++            if meta_dirty || (crate::metadata_producer::Cache { windows: &cached_windows_json,
++                        tree: &cached_tree_json, bindings: &cached_bindings_json, style: &cached_status_style,
++                        prefix: &cached_prefix_str, prefix2: &cached_prefix2_str }).invalid() {
+                 cached_windows_json = list_windows_json_with_tabs(&app).unwrap_or_else(|_| {
+                         let mut refused = crate::capture_text::CaptureText::new();
+                         refused.reject_resource(); refused
+                     });
+-                cached_tree_json = list_tree_json(&app)?;
+-                cached_prefix_str = format_key_binding(&app.prefix_key);
+-                cached_prefix2_str = app.prefix2_key.as_ref().map(|k| format_key_binding(k)).unwrap_or_default();
++                cached_tree_json = list_tree_json(&app).unwrap_or_else(|_| crate::metadata_producer::refused());
++                cached_prefix_str = crate::metadata_producer::key(Some(&app.prefix_key));
++                cached_prefix2_str = crate::metadata_producer::key(app.prefix2_key.as_ref());
+                 cached_base_index = app.window_base_index;
+                 cached_pred_dim = app.prediction_dimming;
+-                cached_status_style = app.status_style.clone();
++                cached_status_style = crate::metadata_producer::literal(&app.status_style);
+                 cached_bindings_json = serialize_bindings_json(&app);
+                 meta_dirty = false;
+             }
+@@ -8182,7 +8191,9 @@
+             // carry its own copy of the list WITHOUT the async guard, which is
+             // what made every keystroke wait on a status-bar #() spawn.
+             let sf = helpers::expand_status_formats(&app, &cached_status_style);
+-                    if sf.rejected || cached_windows_json.failed() { combined_buf.reject_resource(); }
++                    if sf.rejected || (crate::metadata_producer::Cache { windows: &cached_windows_json,
++                        tree: &cached_tree_json, bindings: &cached_bindings_json, style: &cached_status_style,
++                        prefix: &cached_prefix_str, prefix2: &cached_prefix2_str }).invalid() { combined_buf.reject_resource(); }
+             let ss_escaped = crate::frame_text::Escaped(&sf.status_style);
+             let sl_expanded = crate::frame_text::Escaped(&sf.status_left);
+             let sr_expanded = crate::frame_text::Escaped(&sf.status_right);
+@@ -8209,7 +8220,7 @@
+                 None => "null",
+             };
+             let _ = std::fmt::Write::write_fmt(&mut combined_buf, format_args!(
+-                "{{\"layout\":{},\"windows\":{},\"prefix\":\"{}\",\"prefix2\":\"{}\",\"tree\":{},\"base_index\":{},\"pane_base_index\":{},\"prediction_dimming\":{},\"status_style\":\"{}\",\"status_left\":\"{}\",\"status_right\":\"{}\",\"pane_border_style\":\"{}\",\"pane_active_border_style\":\"{}\",\"pane_border_hover_style\":\"{}\",\"wsf\":\"{}\",\"wscf\":\"{}\",\"wss\":\"{}\",\"ws_style\":\"{}\",\"wsc_style\":\"{}\",\"clock_mode\":{},\"bindings\":{},\"status_left_length\":{},\"status_right_length\":{},\"status_lines\":{},\"status_format\":{},\"mode_style\":\"{}\",\"message_style\":\"{}\",\"status_position\":\"{}\",\"status_justify\":\"{}\",\"cursor_style_code\":{},\"cursor_blink_mode\":{},\"status_visible\":{},\"repeat_time\":{},\"zoomed\":{},\"pwsh_mouse_selection\":{},\"mouse_selection\":{},\"mouse_selection_force\":{},\"paste_detection\":{},\"choose_tree_preview\":{},\"scroll_enter_copy_mode\":{},\"mouse_drag_enter_copy_mode\":{},\"bold_is_bright\":{}}}",
++                "{{\"layout\":{},\"windows\":{},\"prefix\":{},\"prefix2\":{},\"tree\":{},\"base_index\":{},\"pane_base_index\":{},\"prediction_dimming\":{},\"status_style\":\"{}\",\"status_left\":\"{}\",\"status_right\":\"{}\",\"pane_border_style\":\"{}\",\"pane_active_border_style\":\"{}\",\"pane_border_hover_style\":\"{}\",\"wsf\":\"{}\",\"wscf\":\"{}\",\"wss\":\"{}\",\"ws_style\":\"{}\",\"wsc_style\":\"{}\",\"clock_mode\":{},\"bindings\":{},\"status_left_length\":{},\"status_right_length\":{},\"status_lines\":{},\"status_format\":{},\"mode_style\":\"{}\",\"message_style\":\"{}\",\"status_position\":\"{}\",\"status_justify\":\"{}\",\"cursor_style_code\":{},\"cursor_blink_mode\":{},\"status_visible\":{},\"repeat_time\":{},\"zoomed\":{},\"pwsh_mouse_selection\":{},\"mouse_selection\":{},\"mouse_selection_force\":{},\"paste_detection\":{},\"choose_tree_preview\":{},\"scroll_enter_copy_mode\":{},\"mouse_drag_enter_copy_mode\":{},\"bold_is_bright\":{}}}",
+                 layout_json, cached_windows_json, cached_prefix_str, cached_prefix2_str, cached_tree_json, cached_base_index, app.pane_base_index, cached_pred_dim, ss_escaped, sl_expanded, sr_expanded, pbs_escaped, pabs_escaped, pbhs_escaped, wsf_escaped, wscf_escaped, wss_escaped, ws_style_escaped, wsc_style_escaped,
+                 matches!(app.mode, Mode::ClockMode), cached_bindings_json,
+                 app.status_left_length, app.status_right_length, app.status_lines, status_format_json,
+@@ -8641,3 +8652,12 @@
+ #[cfg(test)]
+ #[path = "../../tests-rs/test_select_pane_input_off.rs"]
+ mod tests_select_pane_input_off;
++
++#[cfg(test)]
++pub(crate) fn asd_metadata_bindings_probe(app: &AppState) -> impl std::ops::Deref<Target=str> {
++    helpers::serialize_bindings_json(app)
++}
++#[cfg(test)]
++pub(crate) fn asd_metadata_bindings_reference(app: &AppState) -> String {
++    helpers::asd_metadata_bindings_reference(app)
++}
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -2828,7 +2828,20 @@
+         }
+         if !persistent && pending_chain.is_empty() { break; }
+     }
+-    "list-tree" => { let (rtx, rrx) = mpsc::channel::<String>(); let _ = tx.send(CtrlReq::ListTree(rtx)); if let Ok(text) = rrx.recv() { if persistent { let _ = tx.send(CtrlReq::ShowTextPopup("list-tree".to_string(), text)); } else { let _ = write!(write_stream, "{}\n", text); let _ = write_stream.flush(); } } if !persistent && pending_chain.is_empty() { break; } }
++    "list-tree" => {
++        let (rtx, rrx) = mpsc::channel::<crate::metadata_producer::TreeReply>();
++        let _ = tx.send(CtrlReq::ListTree(rtx));
++        let reply = crate::metadata_producer::receive(&rrx);
++        if persistent {
++            match reply {
++                crate::metadata_producer::TreeReply::Value(value) => { let _ = tx.send(CtrlReq::OwnedMetadataPopup("list-tree", value)); }
++                refused => { let _ = tx.send(CtrlReq::StatusMessage(refused.to_string())); }
++            }
++        } else {
++            let _ = writeln!(write_stream, "{}", reply); let _ = write_stream.flush();
++        }
++        if !persistent && pending_chain.is_empty() { break; }
++    }
+     "window-layout" => {
+         // Issue #257: return simplified layout JSON for a given window id.
+         // Usage: window-layout <window_id>
+@@ -5053,16 +5066,16 @@
+         }
+     }
+     "choose-tree" | "choose-window" | "choose-session" => {
+-        // These are interactive choosers — send a dump that client handles
+-        // For now, map to listing which the client renders as a chooser
+-        let (rtx, rrx) = mpsc::channel::<String>();
++        let (rtx, rrx) = mpsc::channel::<crate::metadata_producer::TreeReply>();
+         let _ = tx.send(CtrlReq::ListTree(rtx));
+-        if let Ok(text) = rrx.recv() {
+-            if persistent {
+-                let _ = tx.send(CtrlReq::ShowTextPopup("choose-tree".to_string(), text));
+-            } else {
+-                let _ = write!(write_stream, "{}\n", text); let _ = write_stream.flush();
+-            }
++        let reply = crate::metadata_producer::receive(&rrx);
++        if persistent {
++            match reply {
++                crate::metadata_producer::TreeReply::Value(value) => { let _ = tx.send(CtrlReq::OwnedMetadataPopup("choose-tree", value)); }
++                refused => { let _ = tx.send(CtrlReq::StatusMessage(refused.to_string())); }
++            }
++        } else {
++            let _ = writeln!(write_stream, "{}", reply); let _ = write_stream.flush();
+         }
+         if !persistent && pending_chain.is_empty() { break; }
+     }

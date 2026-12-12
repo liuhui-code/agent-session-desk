@@ -14,9 +14,27 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
-func compactPeer(t *testing.T, capability string, ack string, frame string) (func(context.Context) (net.Conn, error), <-chan []string) {
+type compactConnectionTrace struct {
+	call  int
+	steps []string
+}
+
+func compactOrderedTraces(t *testing.T, transcript <-chan compactConnectionTrace) [2][]string {
 	t.Helper()
-	transcript := make(chan []string, 2)
+	var traces [2][]string
+	for range traces {
+		trace := <-transcript
+		if trace.call < 1 || trace.call > len(traces) || traces[trace.call-1] != nil {
+			t.Fatal("duplicate or unexpected compact connection identity", trace.call)
+		}
+		traces[trace.call-1] = trace.steps
+	}
+	return traces
+}
+
+func compactPeer(t *testing.T, capability string, ack string, frame string) (func(context.Context) (net.Conn, error), <-chan compactConnectionTrace) {
+	t.Helper()
+	transcript := make(chan compactConnectionTrace, 2)
 	var mu sync.Mutex
 	calls := 0
 	var peers []net.Conn
@@ -37,7 +55,7 @@ func compactPeer(t *testing.T, capability string, ack string, frame string) (fun
 		go func() {
 			defer b.Close()
 			var steps []string
-			defer func() { transcript <- steps }()
+			defer func() { transcript <- compactConnectionTrace{call, steps} }()
 			r := bufio.NewReader(b)
 			read := func() string {
 				line, _ := r.ReadString('\n')
@@ -99,7 +117,8 @@ func TestDialPSMuxNegotiatesViewBeforeAttachAndFirstFrame(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.Close()
-	first, second := <-transcript, <-transcript
+	traces := compactOrderedTraces(t, transcript)
+	first, second := traces[0], traces[1]
 	if strings.Join(first, "|") != "AUTH|"+capabilityQueryForTest {
 		t.Fatal(first)
 	}
@@ -120,7 +139,8 @@ func TestDialPSMuxOldBackendUsesSeparateLegacyConnection(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.Close()
-	a, b := <-transcript, <-transcript
+	traces := compactOrderedTraces(t, transcript)
+	a, b := traces[0], traces[1]
 	if strings.Join(a, "|") != "AUTH|"+capabilityQueryForTest || strings.Join(b, "|") != "AUTH|PERSISTENT|client-attach|client-size 8 2|dump-state" {
 		t.Fatal(a, b)
 	}
@@ -135,7 +155,11 @@ func TestDialPSMuxInvalidCapabilityNeverAttachesOrFallsBack(t *testing.T) {
 			if c != nil || err == nil {
 				t.Fatal("invalid capability granted a view", c, err)
 			}
-			a := <-transcript
+			trace := <-transcript
+			if trace.call != 1 {
+				t.Fatal("invalid capability opened another connection", trace.call)
+			}
+			a := trace.steps
 			if strings.Join(a, "|") != "AUTH|"+capabilityQueryForTest {
 				t.Fatal(a)
 			}
@@ -169,3 +193,13 @@ func TestDialPSMuxRejectsBadAckAndUnnegotiatedFirstFrame(t *testing.T) {
 const compactCapabilityForTest = "ASD-VIEW-CAPABILITIES 1 compact-v1 2097152\n"
 
 const capabilityQueryForTest = "ASD-VIEW-CAPABILITIES ; display-message -p ASD-VIEW-UNSUPPORTED"
+
+func TestCompactTracesUseConnectionIdentityWhenCompletionIsReversed(t *testing.T) {
+	transcript := make(chan compactConnectionTrace, 2)
+	transcript <- compactConnectionTrace{2, []string{"legacy"}}
+	transcript <- compactConnectionTrace{1, []string{"probe"}}
+	traces := compactOrderedTraces(t, transcript)
+	if strings.Join(traces[0], "|") != "probe" || strings.Join(traces[1], "|") != "legacy" {
+		t.Fatal(traces)
+	}
+}

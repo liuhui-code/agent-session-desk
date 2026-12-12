@@ -12,6 +12,14 @@ pub fn reserve() -> Option<Lease> {
     crate::transport_memory::prepare_failure_records();
     Some(memory)
 }
+pub fn priority(request: &CtrlReq) -> u8 {
+    match crate::control_command::peek(request) {
+        CtrlReq::DumpState(..) | CtrlReq::LegacyStateResume(..) | CtrlReq::TransportCapture(..)
+        | CtrlReq::TransportEndpoint(..) | CtrlReq::TransportEventSubscribe(..) | CtrlReq::TransportInput(..)
+        | CtrlReq::DumpLayout(..) | CtrlReq::WindowDump(..) | CtrlReq::ListTree(..) => 1,
+        _ => 0,
+    }
+}
 pub fn collect(first: CtrlReq, rx: &mpsc::Receiver<CtrlReq>) -> Vec<CtrlReq> {
     let mut pending = vec![first];
     for _ in 1..LIMIT {

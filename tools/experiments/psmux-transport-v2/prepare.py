@@ -10,6 +10,8 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "metadata_producer.rs": "src/metadata_producer.rs",
+    "metadata_native_tests.rs": "src/metadata_native_tests.rs",
     "control_snapshot_reply.rs": "src/control_snapshot_reply.rs",
     "legacy_state_tests.rs": "src/legacy_state_tests.rs",
     "fast_view.rs": "src/fast_view.rs",
@@ -350,6 +352,9 @@ def prepare(archive, destination):
     fast_view_patch = HERE / "fast-view.patch"
     check_added_whitespace(fast_view_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(fast_view_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    tree_metadata_patch = HERE / "metadata.patch"
+    check_added_whitespace(tree_metadata_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(tree_metadata_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -393,6 +398,7 @@ def prepare(archive, destination):
         "typed_layout_patch_sha256": sha(typed_layout_patch),
         "legacy_layout_patch_sha256": sha(legacy_layout_patch),
         "fast_view_patch_sha256": sha(fast_view_patch),
+        "tree_metadata_patch_sha256": sha(tree_metadata_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

@@ -1274,3 +1274,21 @@ CONTROL `dump-state`结果先取得真实body＋descriptor quote再复制String�
 [本轮实际记录](../testing/results/2026-12-12-terminal-fast-view.md)保存原入口RED、CONTROL正文配额RED、timeout／EOF和FIFO回归、夹具错误、完整Rust逐名对照、真实PTY及资源结果。固定MIT上游／lock和参考原则沿原ADR，独立适配，不复制iTerm2源码。其他tree／bindings、长期options/env/native overlay／snapshot和原生console路径尚须继续闭合；适用门禁未完整通过前普通默认仍false。Windows完整包升级回退、实体shell／Agent／输入与宿主、8小时普通shell闲置单列，不以交叉构建代验，不推送发布。
 
 §6.30实证补充：同400ms锁18／20／33µs整条拒绝；最终普通／race混合流共120次输入／state／控制均保持原Scope，实际defer／restore非零且未重放；普通max输入398–441µs／state17484–31814µs／控制11921–13585µs。完整Rust4991pass／95同名原fail／1ignore，原25项PTY三遍156含subtest、兼容9／profile78、五轮资源23／host11均通过。详细慢客户端、RSS、构建与失败夹具保留原始证据；tree／bindings等metadata前置生产仍有本地缺口，本节不等于完整传输验收或Windows纯闲置根因修复。
+
+### 6.31 tree／bindings 与键名元数据的完整生产预算
+
+从`008cecc4`接续。普通dump-state／push的前置metadata rebuild与独立ListTree仍绕过fast-layout本体预算。原tree在9MiB公开标题下最大单次分配18874492B且成功；仅剩16KiB池时，131072B标题／binding命令仍分别产生262268／262226B分配。最终结果小或已有输出quote不能证明前置字段克隆、command join／key formatter已付费。
+
+Tree改为只借原AppState，在现有frame_json／CaptureText中直接序列化原schema；不构造WinTree／PaneInfo Vec及标题、名称的String副本。先验证256窗口／512节点／32深度，再以4MiB累计文本／节点工作上界预检；64KiB临时栈／serde scratch沿原snapshot Budget及32MiB全局池。保留原窗口顺序、display index／active、pane id和浮动标题override／fallback；没有将浮动容器id当pane id。输出仍独立持真实容量直到cache／reply／writer退休，8MiB生产上界与2MiB视图线上完整记录帽均不提高。
+
+bindings先检查256 table、4096 binding／单chain元素和4MiB累计工作。原format_action／format_key_binding继续决定全部Action与键名、修饰顺序、引号及chain分隔符；首次调用formatter前为原输出／重分配及key scratch付费，每项临时String持原Budget到序列化结束。表名只借用，note继续不输出。直接序列化原t/k/c/r schema，不克隆整组图；任一失败退掉部分数组，返回failed的空CaptureText，由完整resource-refusal合同处理，不能用成功的[]隐藏缺失。标准JSON可将原\u0008／\u000c写成等义\b／\f，解码值与原helper逐项对照；不把这种合法转义差异当命令内容变化。
+
+Main tree／bindings／status-style／prefix缓存均保留真实有界容量，任一失败阻止完整帧成功并允许后续按既有dirty／failed条件重建。ListTree辅助／chooser用拥有SharedText的明确结果，资源、timeout、producer ended分别完整报错，不以?结束Main或吞成空成功。persistent native popup保留list-tree／choose-tree标题，只移动唯一String到原native语义状态，不克隆；其后的原native长期状态仍须按独立边界审查。该纯capture进入原稳定排序的input之后，保留peer顺序和原target／CONTROL解包。
+
+完整缓存可用性还必须约束NC。原策略在metadata生成失败而dirty已清、旧完整frame／版本仍在时可能回答NC，阻止后续failed条件重建；实际生产链接的策略RED已复现。现在使用具名Cache借用view，windows／tree／bindings／prefix／prefix2必须已初始化且未失败，literal style允许合法空值但不能failed。刷新、绘制和NC使用同一判定，NC将无效缓存视为metadata dirty；不解析／重扫缓存正文或新增轮询。恢复后生成完整frame，再回到正常NC。该条件测试不是Windows现场根因结论。
+
+独立真实协议RED：合法prefix为引号时，原Main直接把format_key_binding结果拼进带引号模板，完整JSON在9530/16009字节处报语法错误；只换C-b的同条件probe通过。prefix／prefix2改为原native formatter之后各自生产完整JSON字符串，最终envelope不再额外包原始引号；None仍是空字符串。每次先付512B有限formatter scratch，缓存输出单独持有CaptureText。没有替换键位、建立新按键别名或从VT重造Win32事件；它修的是控制元数据编码，不能当Windows物理键盘／Ctrl+V已现场验收。
+
+[实际记录](../testing/results/2026-12-12-terminal-tree-bindings.md)保存三个原入口RED、quoted-prefix真实Main RED／普通prefix对照、17新增＋56相邻定向以及后续最终构建与完整对照。固定MIT源／lock及上游参考沿原ADR，独立适配，不复制iTerm2源码。原AppState options/env、native overlay／snapshot及console路径的剩余预算／公平性仍需逐项闭合；本节未将借用的原生长期源状态虚报为传输池覆盖。普通默认仍按§9，不以Unix／交叉构建替代Windows整包升级回退、实体交互或8小时普通shell闲置；不推送发布。
+
+§6.31实证补充：最终Rust5008pass／95同名原fail／1ignore，无新增；真实26项PTY三遍159含subtest、兼容9／profile78、五轮原资源23／host11通过。普通及race新增探针共120次原输入／state／tree／控制，原Scope及shell计数保持；普通max输入411–575µs／state＋tree17068–18644µs／控制12867–17084µs。完整Go普通／race各2940pass／240环境skip及其余门禁通过。首轮Go失败来自旧fixture将完成顺序等同连接身份，测试现保留每条协议顺序并按call id归属，反序与两构造路径race300次通过；未更改产品握手或放宽断言。全部限制与Windows待验仍按主记录，不切默认、不推送发布。

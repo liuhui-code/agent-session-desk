@@ -27,8 +27,11 @@ impl fmt::Display for Reply {
 // Transfer the single owned String at Main; no unpaid full-text clone. A
 // shared owner cannot be converted and must not silently copy or replay.
 pub fn native(app: &mut AppState, value: SharedText) -> bool {
+    native_named(app, "dump-layout", value)
+}
+pub fn native_named(app: &mut AppState, title: &'static str, value: SharedText) -> bool {
     match Text::into_semantic(value) {
-        Ok(content) => { popup(app, "dump-layout".into(), content); true }
+        Ok(content) => { popup(app, title.into(), content); true }
         Err(_) => false,
     }
 }

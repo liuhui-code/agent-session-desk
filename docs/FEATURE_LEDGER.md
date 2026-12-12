@@ -961,3 +961,7 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-12 ADR-0097 §6.30（FL-018／FL-015）：旧自动fast view／dump-state纳入非阻塞parser观察及有限生产预算，纯画面busy按原身份／期限／reply及CONTROL owner有界FIFO等待，跨客户端轮转；自动copy refresh保留dirty，完整legacy frame后提交endpoint。CONTROL正文先付费，timeout／EOF不再空成功，终态首因及排序／临时target恢复受回归保护。[实际记录](testing/results/2026-12-12-terminal-fast-view.md)单列RED／夹具错误、定向56项、本地PTY及后续门禁。普通默认、Windows升级回退／实体交互／8小时闲置仍按原门槛，不推送发布。
 
 §6.30实证：Rust4991pass／95原fail无新增，真实25项三轮156含subtest、race探针3遍、兼容9／profile78通过；五轮原资源23及host11通过，RSS仍在8／16MiB原帽。Go普通／race各2939pass／239显式环境skip，500行等门禁通过；Windows仅交叉构建，tree／bindings等外层预算和实体门禁尚未闭合，未切默认。
+
+2026-12-12 ADR-0097 §6.31（FL-018／FL-015）：Tree借用原字段直接有界JSON，bindings保留原formatter并在调用前预付；元数据缓存／ListTree回复持容量至真实退休，失败整条拒绝，纯capture不越过input。真实Main合法引号prefix生成坏JSON的RED已有C-b对照，prefix／prefix2完整编码后嵌入，键位不改。[记录](testing/results/2026-12-12-terminal-tree-bindings.md)含三个分配RED、定向73项及最终构建／门禁。普通默认与Windows实体／整包／8小时门槛保留，不推送发布。
+
+§6.31实证：最终Rust5008pass／95同名原fail／1ignore，无新增；17 metadata＋56相邻回归、真实26项三遍159含subtest、race probe3遍、兼容9／profile78、五轮资源23／host11均通过。Go普通／race各2940pass／240显式环境skip，旧compact日志观察器竞态已按连接身份修正、反序与原路径race共300通过。Windows仅交叉构建；原AppState／native长期预算和§9实体门槛仍开放，未切普通默认。
