@@ -6,8 +6,11 @@ pub const LIMIT: usize = 64;
 pub fn reserve() -> Option<Lease> {
     // Includes old/new Vec overlap during geometric growth, the stable-sort
     // scratch, and descriptors. Payloads keep their own original owners.
-    global().take(2 * LIMIT * std::mem::size_of::<CtrlReq>() + 256
-        + crate::transport_main_deferred::storage_bytes() + crate::native_resize_job::storage_bytes())
+    let memory = global().take(2 * LIMIT * std::mem::size_of::<CtrlReq>() + 256
+        + crate::transport_main_deferred::storage_bytes() + crate::native_resize_job::storage_bytes()
+        + crate::legacy_state::storage_bytes() + 256)?;
+    crate::transport_memory::prepare_failure_records();
+    Some(memory)
 }
 pub fn collect(first: CtrlReq, rx: &mpsc::Receiver<CtrlReq>) -> Vec<CtrlReq> {
     let mut pending = vec![first];

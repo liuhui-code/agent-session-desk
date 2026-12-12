@@ -10,6 +10,12 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "control_snapshot_reply.rs": "src/control_snapshot_reply.rs",
+    "legacy_state_tests.rs": "src/legacy_state_tests.rs",
+    "fast_view.rs": "src/fast_view.rs",
+    "legacy_state.rs": "src/legacy_state.rs",
+    "legacy_copy.rs": "src/legacy_copy.rs",
+    "fast_view_tests.rs": "src/fast_view_tests.rs",
     "legacy_layout.rs": "src/legacy_layout.rs",
     "legacy_freeze.rs": "src/legacy_freeze.rs",
     "legacy_layout_tests.rs": "src/legacy_layout_tests.rs",
@@ -341,6 +347,9 @@ def prepare(archive, destination):
     legacy_layout_patch = HERE / "legacy-layout.patch"
     check_added_whitespace(legacy_layout_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(legacy_layout_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    fast_view_patch = HERE / "fast-view.patch"
+    check_added_whitespace(fast_view_patch)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(fast_view_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:
@@ -383,6 +392,7 @@ def prepare(archive, destination):
         "render_search_patch_sha256": sha(render_search_patch),
         "typed_layout_patch_sha256": sha(typed_layout_patch),
         "legacy_layout_patch_sha256": sha(legacy_layout_patch),
+        "fast_view_patch_sha256": sha(fast_view_patch),
         "dependency_versions_and_checksums_unchanged": True,
         "root_dependency_added": "existing libc =0.2.190 on non-Windows only",
         "modules": {name: sha(HERE / name) for name in MODULES},

@@ -40,7 +40,7 @@ impl Allowance {
             + std::mem::size_of::<AtomicBool>()
             + std::mem::size_of::<OnceLock<Weak<Mutex<crate::view_slot::Slot>>>>()
             + std::mem::size_of::<Reservation>()
-            + 8 * std::mem::size_of::<usize>();
+            + 8 * std::mem::size_of::<usize>() + crate::reply_cell::SYNC_RESERVE;
         let memory = transport.take(bytes)?;
         Some(Self {
             local: Bytes::new(MAX_CLIENT_BYTES),
@@ -72,6 +72,10 @@ impl Allowance {
         self.take(size, size)
     }
     pub fn bind_view(&self, slot: &Arc<Mutex<crate::view_slot::Slot>>) -> bool {
+        // Writer retains this descriptor through deregistration; prepay and
+        // initialize the platform-lazy slot mutex before any failure path.
+        // try_lock never waits for an already-published slot.
+        drop(slot.try_lock());
         self.terminal.set(Arc::downgrade(slot)).is_ok()
     }
     fn terminal_slot(&self) -> Option<Arc<Mutex<crate::view_slot::Slot>>> {
@@ -118,6 +122,14 @@ pub struct Reply {
     failure: bool,
 }
 impl Reply {
+    pub fn failure_message(&self) -> Option<&'static str> {
+        if !self.failure { return None; }
+        Some(match &**self {
+            "ASD-VIEW-ERROR reply-timeout" => "ERROR: terminal reply wait expired",
+            "ASD-VIEW-ERROR reply-ended" => "ERROR: terminal reply producer ended",
+            _ => "ERROR: terminal resource limit",
+        })
+    }
     pub fn failed(&self) -> bool {
         self.failure
     }
@@ -166,6 +178,17 @@ pub fn channel(
     ))
 }
 impl Sender {
+    // Cell and writer wake already have their original bounded owner. A
+    // fixed terminal record must survive the same exhausted payload pool.
+    pub fn fail(&self, failure: crate::reply_flow::Failure) -> Result<(), ()> {
+        if self.closed() || self.sent.swap(true, Ordering::AcqRel) { return Err(()); }
+        let reply = Reply { text: Text::Static(failure.record()), _charge: None, failure: true };
+        self.allowance.latch(&reply);
+        self.allowance.failed.store(true, Ordering::Release);
+        self.cell.send(reply).map_err(|_| ())?;
+        if let Some(wake) = &self.wake { let _ = wake.send(Wake::Frame); }
+        Ok(())
+    }
     pub fn closed(&self) -> bool {
         self.cell.closed() || self.allowance.view_failed()
     }

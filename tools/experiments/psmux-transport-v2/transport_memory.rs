@@ -175,6 +175,20 @@ impl fmt::Display for Text {
     }
 }
 // Never derive Debug on payload holders: structural logging must not expose text.
+// Fixed error descriptors are covered by Main's startup reservation and
+// warmed before accepting sockets. No payload pool allocation on a failure.
+static TERMINAL_RECORDS: LazyLock<[SharedText; 2]> = LazyLock::new(|| [
+    Arc::new(Text { value: Value::Static("ASD-VIEW-ERROR reply-timeout"), _leases: [None, None] }),
+    Arc::new(Text { value: Value::Static("ASD-VIEW-ERROR reply-ended"), _leases: [None, None] }),
+]);
+pub fn prepare_failure_records() { LazyLock::force(&TERMINAL_RECORDS); }
+pub fn known_failure(text: &str) -> Option<SharedText> {
+    match text {
+        "ASD-VIEW-ERROR reply-timeout" => Some(TERMINAL_RECORDS[0].clone()),
+        "ASD-VIEW-ERROR reply-ended" => Some(TERMINAL_RECORDS[1].clone()),
+        _ => None,
+    }
+}
 pub fn resource_error() -> SharedText {
     Arc::clone(&RESOURCE)
 }

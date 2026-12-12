@@ -1,0 +1,427 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -77,6 +77,10 @@
+ mod typed_layout;
+ mod legacy_layout;
+ mod legacy_freeze;
++mod fast_view;
++mod legacy_state;
++mod legacy_copy;
++mod control_snapshot_reply;
+ mod render_search;
+ #[cfg(all(test, not(windows)))]
+ mod render_search_probe;
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -430,7 +430,7 @@
+         if self.live_term.is_some() {
+             return;
+         }
+-        let snapshot = match self.term.lock() {
++        let snapshot = match crate::preview_capture::parser(&self.term) {
+             Ok(term) => term.snapshot(),
+             // Poisoned mutex (reader thread panicked): stay on the live screen
+             // rather than dropping the pane's terminal.
+@@ -3192,7 +3192,8 @@
+     ClientAttach(u64, Option<u32>),
+     ClientDetach(u64),
+     DumpLayout(mpsc::Sender<crate::legacy_layout::Reply>),
+-    DumpState(crate::reply_payload::Sender, bool, u64),  // (resp, allow_nc, client_id)
++    DumpState(crate::reply_payload::Sender, bool, u64, std::time::Instant),
++    LegacyStateResume(Box<crate::legacy_state::Request>),  // (resp, allow_nc, client_id)
+     SendText(String),
+     SendKey(String),
+     SendPaste(String),
+--- a/src/layout.rs
++++ b/src/layout.rs
+@@ -817,6 +817,14 @@
+ }
+ 
+ pub fn dump_layout_json_fast_for_view(app: &mut AppState, legacy_content: bool) -> io::Result<crate::capture_text::CaptureText> {
++    crate::fast_view::run(|| dump_layout_json_fast_inner(app, legacy_content))
++}
++#[cfg(test)]
++pub(crate) fn asd_fast_view_reference(app: &mut AppState, legacy_content: bool) -> io::Result<crate::capture_text::CaptureText> {
++    dump_layout_json_fast_inner(app, legacy_content)
++}
++fn dump_layout_json_fast_inner(app: &mut AppState, legacy_content: bool) -> io::Result<crate::capture_text::CaptureText> {
++    if !crate::fast_view::windows(app.windows.len()) { return Err(io::Error::from(io::ErrorKind::OutOfMemory)); }
+     let in_copy = app.mode.in_copy();
+     sync_copy_freeze(app, in_copy);
+     let scroll_off = app.copy_scroll_offset;
+@@ -910,8 +918,10 @@
+         out: &mut crate::capture_text::CaptureText,
+     ) {
+         if out.failed() { return; }
++        let Some(_node) = crate::fast_view::node() else { return; };
+         match node {
+             Node::Split { kind, sizes, children } => {
++                if !crate::fast_view::shape(sizes.len(), children.len()) { return; }
+                 out.push_str("{\"type\":\"split\",\"kind\":\"");
+                 match kind {
+                     LayoutKind::Horizontal => out.push_str("Horizontal"),
+@@ -933,9 +943,10 @@
+             }
+ 
+             Node::Leaf(p) => {
++                if !crate::fast_view::cells(p.last_rows as usize * p.last_cols as usize) { return; }
+                 // If the pane is squelched, emit a blank leaf.
+                 if p.squelch_until.is_some() {
+-                    let sentinel_arrived = p.term.lock()
++                    let sentinel_arrived = crate::preview_capture::parser(&p.term)
+                         .map(|mut parser| parser.take_squelch_cleared())
+                         .unwrap_or(false);
+                     if sentinel_arrived {
+@@ -991,7 +1002,7 @@
+                 }
+ 
+                 let snap = 'snap: {
+-                    let parser = match p.term.lock() {
++                    let parser = match crate::preview_capture::parser(&p.term) {
+                         Ok(g) => g,
+                         Err(_) => break 'snap LeafSnap { cr: 0, cc: 0, alt: false, wants_mouse: false, hide_cursor: false, view_offset: 0, rows_key: None, rows_wire: None, cells: crate::snapshot::Snapshot::empty() },
+                     };
+--- a/src/copy_mode.rs
++++ b/src/copy_mode.rs
+@@ -1766,13 +1766,17 @@
+ /// after every re-clone. Returns false when the pane has no snapshot to
+ /// rebuild.
+ fn reclone_copy_snapshot(app: &mut AppState, follow: bool) -> bool {
+-    app.asd_copy_authority.changed();
++    let observed = crate::preview_capture::active();
++    if !observed { app.asd_copy_authority.changed(); }
+     let (old_filled, old_offset, new_filled, rows, cols) = {
+         let win = &mut app.windows[app.active_idx];
+         let p = match active_pane_mut(&mut win.root, &win.active_path) { Some(p) => p, None => return false };
+         if p.live_term.is_none() {
+             return false;
+         }
++        if observed {
++            match crate::legacy_copy::refresh(p) { Some(value) => value, None => return false }
++        } else {
+         let (old_filled, old_offset) = match p.term.lock() {
+             Ok(t) => (t.screen().scrollback_filled(), t.screen().scrollback()),
+             Err(_) => return false,
+@@ -1781,11 +1785,13 @@
+         p.enter_copy_snapshot();
+         let new_filled = p.term.lock().map(|t| t.screen().scrollback_filled()).unwrap_or(0);
+         (old_filled, old_offset, new_filled, p.last_rows, p.last_cols)
++        }
+     };
++    if observed { app.asd_copy_authority.changed(); }
+     let (want, clamped) = if follow { (0, false) } else { refreshed_offset(old_filled, old_offset, new_filled) };
+     let actual = {
+         let win = &mut app.windows[app.active_idx];
+-        match active_pane_mut(&mut win.root, &win.active_path).and_then(|p| p.term.lock().ok()) {
++        match active_pane_mut(&mut win.root, &win.active_path).and_then(|p| crate::preview_capture::parser(&p.term).ok()) {
+             Some(mut t) => {
+                 t.screen_mut().set_scrollback(want);
+                 t.screen().scrollback()
+@@ -1876,7 +1882,7 @@
+     let follow = app.copy_scroll_offset == 0
+         && app.copy_pos.map_or(true, |(r, _)| r + 1 >= rows);
+     let changed = reclone_copy_snapshot(app, follow);
+-    app.copy_refresh_version = version;
++    if !crate::preview_capture::failed() { app.copy_refresh_version = version; }
+     changed
+ }
+ 
+@@ -2059,26 +2065,27 @@
+     if rows == 0 || cols == 0 {
+         return out;
+     }
+-    let hist = p.term.lock().map(|t| t.screen().scrollback_filled()).unwrap_or(0);
++    let hist = crate::preview_capture::parser(&p.term).map(|t| t.screen().scrollback_filled()).unwrap_or(0);
+     let so = app.copy_scroll_offset.min(hist);
+     if let Some((mark_so, mr, mc)) = app.copy_mark {
+         let row = mr as i64 + so as i64 - mark_so as i64;
+         if row >= 0 && row < rows as i64 {
+-            out.push([row as u16, 0, cols - 1, HL_MARK_LINE]);
+-            out.push([row as u16, mc.min(cols - 1), mc.min(cols - 1), HL_MARK_CELL]);
++            crate::fast_view::push(&mut out, [row as u16, 0, cols - 1, HL_MARK_LINE]);
++            crate::fast_view::push(&mut out, [row as u16, mc.min(cols - 1), mc.min(cols - 1), HL_MARK_CELL]);
+         }
+     }
+     if app.copy_search_marks {
+         let top = hist - so;
+         let (cr, cc) = app.copy_pos.unwrap_or((u16::MAX, 0));
+         for &(abs, c0, c1) in &app.copy_search_matches {
++            if !crate::fast_view::work(1) { break; }
+             if abs < top || abs >= top + rows as usize || c1 <= c0 || c0 >= cols {
+                 continue;
+             }
+             let row = (abs - top) as u16;
+             let last = (c1 - 1).min(cols - 1);
+             let kind = if row == cr && cc >= c0 && cc <= last { HL_CURRENT_MATCH } else { HL_MATCH };
+-            out.push([row, c0, last, kind]);
++            if !crate::fast_view::push(&mut out, [row, c0, last, kind]) { break; }
+         }
+     }
+     out
+--- a/src/server/connection.rs
++++ b/src/server/connection.rs
+@@ -2624,7 +2624,7 @@
+             if let Some(ref wake) = resp_tx_opt { let _ = wake.send(crate::types::WriterWake::Frame); }
+             return;
+         };
+-        let _ = tx.send(CtrlReq::DumpState(rtx, persistent, client_id));
++        let _ = tx.send(CtrlReq::DumpState(rtx, persistent, client_id, std::time::Instant::now()));
+         if let Some(ref rtx_bg) = resp_tx_opt {
+             // Persistent mode: hand off to writer thread (non-blocking).
+             // This lets the read loop keep processing keys immediately.
+@@ -2636,7 +2636,7 @@
+             // One-shot mode: block and respond inline
+             match rrx.recv_timeout(Duration::from_secs(5)) {
+                 Ok(text) if text.failed() => {
+-                    let _ = crate::reply_line::line(&mut write_stream, "ERROR: terminal resource limit");
++                    let _ = crate::reply_line::line(&mut write_stream, text.failure_message().unwrap_or("ERROR: terminal resource limit"));
+                     return;
+                 }
+                 Ok(text) => { if crate::reply_line::line(&mut write_stream, &text).is_err() { return; } }
+@@ -6889,14 +6889,8 @@
+             let Some((rtx, rrx)) = crate::reply_payload::Allowance::new().and_then(|a| crate::reply_payload::channel(a, None)) else {
+                 let _ = resp_tx.send("\u{0001}ERR\u{0001}terminal resource limit".to_string()); return true;
+             };
+-            let _ = tx.send(CtrlReq::DumpState(rtx, false, client_id));
+-            if let Ok(text) = rrx.recv_timeout(Duration::from_secs(5)) {
+-                if text.failed() {
+-                    let _ = resp_tx.send("\u{0001}ERR\u{0001}terminal resource limit".to_string());
+-                } else {
+-                    let _ = resp_tx.send(text.to_string());
+-                }
+-            }
++            let _ = tx.send(CtrlReq::DumpState(rtx, false, client_id, std::time::Instant::now()));
++            crate::control_snapshot_reply::receive(&resp_tx, &rrx, Duration::from_secs(5));
+             true
+         }
+         "zoom-pane" | "resizep -Z" => {
+--- a/src/compact_view.rs
++++ b/src/compact_view.rs
+@@ -127,6 +127,9 @@
+     }
+     // A connection that arrived during generation waits for its own dump-state;
+     // it is never given another representation's frame as a fallback.
++    pub fn has_legacy_frame(&self) -> bool {
++        self.legacy.as_ref().is_some_and(|frame| frame.starts_with('{'))
++    }
+     pub fn for_client(&self, compact: bool) -> Option<SharedText> {
+         if compact {
+             self.compact.clone()
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -2964,7 +2964,7 @@
+                 // This ensures ConPTY receives keystrokes before we serialize
+                 // the screen, reducing stale-frame responses.
+                 pending.sort_by_key(|r| match crate::control_command::peek(r) {
+-                    CtrlReq::DumpState(..) | CtrlReq::TransportCapture(..) | CtrlReq::TransportEndpoint(..) | CtrlReq::TransportEventSubscribe(..) | CtrlReq::TransportInput(..) => 1,
++                    CtrlReq::DumpState(..) | CtrlReq::LegacyStateResume(..) | CtrlReq::TransportCapture(..) | CtrlReq::TransportEndpoint(..) | CtrlReq::TransportEventSubscribe(..) | CtrlReq::TransportInput(..) => 1,
+                     CtrlReq::DumpLayout(_) => 1,
+                     CtrlReq::WindowDump(..) => 1,
+                     _ => 0,
+@@ -2975,8 +2975,11 @@
+                     // switched (one whose arm skipped the restore at the end
+                     // of its iteration) is put back before this one runs.
+                     temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
+-                    let (req, _format_values) = crate::format_values::unpack(req);
+-                    let Some((req, mut _control_owner)) = crate::control_command::unpack(req) else { continue; };
++                    let Some((req, retry_values, retry_owner, mut legacy_attempt)) = crate::legacy_state::restore(req, &app) else { continue; };
++                    let (req, values) = crate::format_values::unpack(req);
++                    let _format_values = values.or(retry_values);
++                    let Some((req, control_owner)) = crate::control_command::unpack(req) else { continue; };
++                    let mut _control_owner = control_owner.or(retry_owner);
+                     let (req, input_context, input_target) = crate::input_request::unpack(req);
+                     if input_context.as_ref().is_some_and(|ctx| !ctx.may_execute()) { continue; }
+                     if let Some(target) = input_target {
+@@ -3520,7 +3523,7 @@
+                 }
+                 // Unwrapped at the top of this loop; TargetedSender never
+                 // nests one inside another.
+-                CtrlReq::Targeted(..) | CtrlReq::ControlOwned(..) | CtrlReq::FormatValues(..) => {}
++                CtrlReq::Targeted(..) | CtrlReq::ControlOwned(..) | CtrlReq::FormatValues(..) | CtrlReq::LegacyStateResume(..) => {}
+                 CtrlReq::FormatQuery(..) | CtrlReq::FormatComplete(..) => unreachable!("internal format dispatch"),
+                 CtrlReq::SessionInfo(resp) => {
+                     let num_attached = app.client_registry.len();
+@@ -3643,7 +3646,19 @@
+                     }
+                 }
+ 
+-                CtrlReq::DumpState(resp, allow_nc, dump_client_id) => {
++                CtrlReq::DumpState(resp, allow_nc, dump_client_id, started) => {
++                    if Instant::now().saturating_duration_since(started) >= Duration::from_secs(3) {
++                        let _ = resp.fail(crate::reply_flow::Failure::ReplyTimeout);
++                        continue;
++                    }
++                    // A newly arrived follower must join the original FIFO,
++                    // even if the parser became available before its head.
++                    if legacy_attempt.is_none() && crate::legacy_state::waiting(dump_client_id) {
++                        crate::legacy_state::defer(&app, resp, allow_nc, dump_client_id, started,
++                            None, _format_values, _control_owner.take());
++                        temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
++                        continue;
++                    }
+                     // A disconnected view cannot keep pure capture requests
+                     // building snapshots or draining one-shot notifications.
+                     if resp.closed() { continue; }
+@@ -3741,11 +3756,25 @@
+                     // own screen (tmux's copy-mode grid) and no other pane may
+                     // still hold one.  Cheap, idempotent, and the place where
+                     // every frame passes through.
+-                    crate::copy_mode::sync_copy_snapshot(&mut app);
+-                    // `refresh-on` / `refresh-toggle`: rebuild the snapshot when
+-                    // the pane printed (tmux runs it on a 50 ms timer).
+-                    if crate::copy_mode::tick_auto_refresh(&mut app) {
+-                        state_dirty = true;
++                    match crate::fast_view::observe(&mut app, |app| {
++                        crate::copy_mode::sync_copy_snapshot(app);
++                        crate::copy_mode::tick_auto_refresh(app)
++                    }) {
++                        Ok(changed) => { state_dirty |= changed; }
++                        Err(error) => {
++                            if error.kind() == std::io::ErrorKind::WouldBlock {
++                                crate::legacy_state::defer(&app, resp, allow_nc, dump_client_id, started,
++                                    legacy_attempt.take(), _format_values, _control_owner.take());
++                            } else {
++                                let failure = if error.kind() == std::io::ErrorKind::OutOfMemory || crate::capture_text::is_limit(&error) {
++                                    crate::reply_flow::Failure::QueueLimit
++                                } else { crate::reply_flow::Failure::ProducerEnded };
++                                let _ = resp.fail(failure);
++                            }
++                            state_dirty = true;
++                            temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
++                            continue;
++                        }
+                     }
+                     // Fast-path: nothing changed at all → 2-byte "NC" marker
+                     // instead of cloning 50-100KB of JSON.
+@@ -3789,19 +3818,45 @@
+                     let compact_view = crate::compact_view::has_compact();
+                     let layout_json = match crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view) {
+                         Ok(value) => value,
+-                        Err(error) if crate::capture_text::is_limit(&error) => {
++                        Err(error) if crate::capture_text::is_limit(&error) || error.kind() == std::io::ErrorKind::OutOfMemory => {
+                             combined_buf.release();
+                             let _ = resp.send_shared(crate::transport_memory::resource_error());
+                             continue;
+                         }
+-                        Err(error) => return Err(error),
++                        Err(error) => {
++                            if error.kind() == std::io::ErrorKind::WouldBlock {
++                                crate::legacy_state::defer(&app, resp, allow_nc, dump_client_id, started,
++                                    legacy_attempt.take(), _format_values, _control_owner.take());
++                            } else {
++                                let failure = if error.kind() == std::io::ErrorKind::OutOfMemory || crate::capture_text::is_limit(&error) {
++                                    crate::reply_flow::Failure::QueueLimit
++                                } else { crate::reply_flow::Failure::ProducerEnded };
++                                let _ = resp.fail(failure);
++                            }
++                            state_dirty = true;
++                            temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
++                            continue;
++                        },
+                     };
+                     let mut legacy_refused = false;
+                     let legacy_layout = if compact_view && (!allow_nc || !crate::compact_view::is_compact(dump_client_id) || crate::compact_view::has_legacy()) {
+                         match dump_layout_json_fast(&mut app) {
+                             Ok(value) => Some(value),
+-                            Err(error) if crate::capture_text::is_limit(&error) => { legacy_refused = true; None }
+-                            Err(error) => return Err(error),
++                            Err(error) if crate::capture_text::is_limit(&error) || error.kind() == std::io::ErrorKind::OutOfMemory => { legacy_refused = true; None }
++                            Err(error) => {
++                            if error.kind() == std::io::ErrorKind::WouldBlock {
++                                crate::legacy_state::defer(&app, resp, allow_nc, dump_client_id, started,
++                                    legacy_attempt.take(), _format_values, _control_owner.take());
++                            } else {
++                                let failure = if error.kind() == std::io::ErrorKind::OutOfMemory || crate::capture_text::is_limit(&error) {
++                                    crate::reply_flow::Failure::QueueLimit
++                                } else { crate::reply_flow::Failure::ProducerEnded };
++                                let _ = resp.fail(failure);
++                            }
++                            state_dirty = true;
++                            temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
++                            continue;
++                        },
+                         }
+                     } else { None };
+                     let _layout_ms = _t_layout.elapsed().as_micros();
+@@ -4017,6 +4072,7 @@
+                     // NC independently omits one-shot fields.
+                     crate::pty_trace::mark_plain("s", combined_buf.len());
+                     let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view).with_legacy_refusal(legacy_refused);
++                    if frames.has_legacy_frame() { crate::fast_view::publish(&mut app); }
+                     crate::types::push_frame(&frames);
+                     if let Some(frame) = frames.for_client(allow_nc && crate::compact_view::is_compact(dump_client_id)) {
+                         let is_frame = frame.starts_with('{');
+@@ -8006,6 +8062,7 @@
+         }
+             }
+         }
++        temp_target::restore_temp_focus(&mut app, &mut temp_focus_restore);
+         // The server's own work below (status, hooks, renames) is not a
+         // client's command: it formats against the real state.
+         crate::format::set_sessionless(false);
+@@ -8053,12 +8110,15 @@
+         // `refresh-on`: a pushed frame rebuilds the copy-mode snapshot too,
+         // or the output that caused it never reaches the view.
+         if state_dirty {
+-            crate::copy_mode::tick_auto_refresh(&mut app);
++            crate::fast_view::refresh(&mut app);
+         }
+         if crate::native_resize_plan::poll(&mut app) { state_dirty = true; meta_dirty = true; }
+-        if let Some(tx) = app.control_tx.as_ref() { crate::transport_main_deferred::dispatch(tx); }
++        if let Some(tx) = app.control_tx.as_ref() {
++            crate::transport_main_deferred::dispatch(tx);
++            crate::legacy_state::dispatch(tx);
++        }
+         crate::transport_view_notify::publish(&app);
+-        let owe_push = (state_dirty || meta_dirty) && crate::types::has_frame_receivers();
++        let owe_push = (state_dirty || meta_dirty) && crate::types::has_frame_receivers() && crate::legacy_state::push_ready();
+         push_deferred = owe_push && pty_batch_pending;
+         if owe_push && !pty_batch_pending {
+             // Check bell/activity state for the pushed frame
+@@ -8084,20 +8144,34 @@
+             let compact_view = crate::compact_view::has_compact();
+             let layout_json = match crate::layout::dump_layout_json_fast_for_view(&mut app, !compact_view) {
+                 Ok(value) => value,
+-                Err(error) if crate::capture_text::is_limit(&error) => {
++                Err(error) if crate::capture_text::is_limit(&error) || error.kind() == std::io::ErrorKind::OutOfMemory => {
+                     combined_buf.release();
+                     crate::types::push_frame(&crate::compact_view::Frames::resource_refusal());
+                     state_dirty = false;
+                     continue;
+                 }
+-                Err(error) => return Err(error),
++                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
++                    crate::legacy_state::defer_push(); push_deferred = false; continue;
++                }
++                Err(_) => {
++                    combined_buf.release();
++                    crate::types::push_frame(&crate::compact_view::Frames::resource_refusal());
++                    state_dirty = false; continue;
++                },
+             };
+             let mut legacy_refused = false;
+             let legacy_layout = if compact_view && (crate::compact_view::has_legacy()) {
+                 match dump_layout_json_fast(&mut app) {
+                             Ok(value) => Some(value),
+-                            Err(error) if crate::capture_text::is_limit(&error) => { legacy_refused = true; None }
+-                            Err(error) => return Err(error),
++                            Err(error) if crate::capture_text::is_limit(&error) || error.kind() == std::io::ErrorKind::OutOfMemory => { legacy_refused = true; None }
++                            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
++                    crate::legacy_state::defer_push(); push_deferred = false; continue;
++                }
++                Err(_) => {
++                    combined_buf.release();
++                    crate::types::push_frame(&crate::compact_view::Frames::resource_refusal());
++                    state_dirty = false; continue;
++                },
+                         }
+             } else { None };
+             combined_buf.clear();
+@@ -8268,6 +8342,7 @@
+             state_dirty = false;
+             crate::pty_trace::mark_plain("f", combined_buf.len());
+             let frames = crate::compact_view::Frames::new(&combined_buf, &layout_json, legacy_layout.as_deref(), compact_view).with_legacy_refusal(legacy_refused);
++            if frames.has_legacy_frame() { crate::fast_view::publish(&mut app); }
+             crate::types::push_frame(&frames);
+         }
+         // ── Status-interval timer: fire hooks periodically ──

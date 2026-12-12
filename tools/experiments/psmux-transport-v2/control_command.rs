@@ -223,6 +223,15 @@ impl Drop for Guard {
 pub fn source_owned() -> bool { CURRENT.with(|slot| slot.borrow().is_some()) }
 pub fn legacy_owned() -> bool { MAIN.with(|slot| slot.borrow().as_ref().is_some_and(|o| o.owner.client.is_legacy())) }
 pub fn main_owned() -> bool { MAIN.with(|slot| slot.borrow().is_some()) }
+// Connection-side copies use the actual parse source, never an invented Main
+// owner. It remains live through the command's complete CONTROL write.
+pub fn retain_source_result(memory: Lease) -> Result<(), Lease> {
+    let owner = CURRENT.with(|slot| slot.borrow().clone());
+    let Some(owner) = owner else { return Err(memory); };
+    if !owner.valid(Instant::now()) { return Err(memory); }
+    let result = owner.memory.lock().unwrap().merge(memory);
+    result
+}
 pub fn retain_result(memory: Lease) -> Result<(), Lease> {
     let owner = MAIN.with(|slot| slot.borrow().as_ref().map(|o| o.owner.clone()));
     let Some(owner) = owner else { return Err(memory) };
@@ -245,8 +254,9 @@ pub fn current_format_failed() -> bool {
 // Preserve Main's existing input-before-capture sort across the owner envelope.
 pub fn peek(request: &CtrlReq) -> &CtrlReq {
     match request {
-        CtrlReq::ControlOwned(request) => &request.request,
+        CtrlReq::ControlOwned(request) => peek(&request.request),
         CtrlReq::FormatValues(request) => peek(&request.request),
+        CtrlReq::Targeted(_, request) => peek(request),
         other => other,
     }
 }

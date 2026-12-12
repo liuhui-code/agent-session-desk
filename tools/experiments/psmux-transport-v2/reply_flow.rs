@@ -187,7 +187,7 @@ pub fn stats() -> String {
     format!("ASD-REPLY-WORK 1 views={} view-limit={} views-high={} views-refused={} pending={} pending-limit={} pending-high={} pending-refused={} queries={} query-limit={} {}",
         VIEWS.used.load(Ordering::Acquire), MAX_VIEWS,
         VIEWS.high.load(Ordering::Relaxed), VIEWS.rejected.load(Ordering::Relaxed),
-        PENDING.load(Ordering::Acquire), MAX_PENDING, PENDING_HIGH.load(Ordering::Relaxed), PENDING_REFUSED.load(Ordering::Relaxed), QUERIES.used.load(Ordering::Acquire), MAX_QUERIES, crate::reply_payload::stats())
+        PENDING.load(Ordering::Acquire), MAX_PENDING, PENDING_HIGH.load(Ordering::Relaxed), PENDING_REFUSED.load(Ordering::Relaxed), QUERIES.used.load(Ordering::Acquire), MAX_QUERIES, crate::reply_payload::stats()) + " " + &crate::legacy_state::stats()
 }
 
 #[cfg(test)]

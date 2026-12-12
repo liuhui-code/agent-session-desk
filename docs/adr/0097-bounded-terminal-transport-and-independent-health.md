@@ -1258,3 +1258,19 @@ persistent native popup经新owned请求送Main，只有唯一SharedText可移�
 [实际证据](../testing/results/2026-12-12-terminal-legacy-layout.md)区分原路径RED、错误对照夹具、零测试／未完成构建驱动错误、生命周期GREEN、真实无fault PTY及Windows交叉构建。固定MIT源／lock沿原ADR独立适配，不复制iTerm2代码。普通默认、Windows完整包升级回退、实际交互／慢宿主和8小时原shell闲置仍按§9，不推送发布。
 
 §6.29补验：最终受控400ms parser锁时23µs整条拒绝。真实无fault两pane、后台stdout已在rows_v2确认后，普通／race各三轮共120次原输入、120次控制、100份完整布局／20次busy；原Scope及原shell计数保持，无重送。普通max输入0.402–0.419ms／布局0.906–1.037ms／控制11.039–11.290ms，race分别2.502–6.318／1.761–13.881／19.000–26.147ms；每轮20样本，不冒称分位数或Windows显示。Rust4973通过／95原失败／1忽略，逐名无新增；兼容9、显式profile78通过。详细源版本、初版与最终Go夹具、原五轮资源及剩余门槛见本节记录，未据此启用普通默认。
+
+### 6.30 旧自动 fast view 的有界观察、等待 FIFO 与 CONTROL 完整错误
+
+从`31cbc889`接续。§6.29没有覆盖旧`dump-state`及自动push的fast-layout；原入口在400ms parser锁下分别等待409651／408220／408723µs（当前／后台／copy），并把成功的读当作可以继续Main。现将原fast producer纳入独立累计Budget／preview观察，parser只try-lock，失败不发布空leaf。256窗口／512节点／32深度／100000格、4MiB工作单位、有限Vec及shape检查沿同一32MiB池，输出仍单独持CaptureText租约，2MiB线上完整记录帽不改。正常／compact及copy的成功字节与原unscoped producer对照，不引入新JSON schema。
+
+临时busy只延后**纯画面请求**：保留原Sender／reply cell、CONTROL generation／Guard、format-value Keep及首次准入Instant；3s绝对期限不随重试延长。至多原4 View＋4 query客户端，每客户端不超过既有64 pending，静态有限ring及描述符先由Main根租约／原请求计费，不增加线程／无界通道。每Main turn只恢复一项，客户端round-robin；同客户端head处于Main或重试期间，followers不能越过，即使parser已释放也先入原FIFO。RAII flight在原owner退休后解锁该客户端，不在registry锁内析构owner或格式化诊断。注册客户端丢失、Session／window／pane weak版本、writer epoch／PID／dead变化撤销原请求；旧协议没有ASD逻辑Session／Run字段，不冒称它具备v2完整身份。
+
+push繁忙保留dirty，10ms最早再试，不以0ms轮询空转；自动copy refresh繁忙同样保留待刷信号，不能先发旧snapshot再清掉dirty。native snapshot刷新先取得原copy与live parser的全部try-lock（同Arc去重）才替换；失败不推进copy authority／refresh version。原native核心snapshot长期历史容量仍是未闭合项，本节不能将它当已计费传输历史。完整legacy envelope成功生成后才提交其raw copy endpoint，compact自有鼠标契约不改，不把生成成功当宿主实际绘制。
+
+CONTROL `dump-state`结果先取得真实body＋descriptor quote再复制String，租约转给原parse source直到write／batch退休，不因结果很短掩盖生产分配；没有source／额度不足整条拒绝。原`if let Ok`等待会把timeout／EOF吞成空成功，改为完整ERR sentinel，分别报告wait expired／producer ended／resource。底层reply cell沿原预留终态保存首因；Main启动预热已知静态错误，平台首次Mutex／Condvar同步描述符在准入前付费并初始化，避免池耗尽后错误路径又发生隐性分配。此探针只证明已测Rust平台同步对象，不是Windows OS全部同步成本证明。
+
+请求稳定排序递归看穿Targeted wrapper，capture保持在终端input之后；每批结束恢复临时target focus，覆盖early-continue，不让辅助目标泄漏到服务器自己的工作。没有重放键、粘贴、控制动作或重复resize；不改变应用键位。
+
+[本轮实际记录](../testing/results/2026-12-12-terminal-fast-view.md)保存原入口RED、CONTROL正文配额RED、timeout／EOF和FIFO回归、夹具错误、完整Rust逐名对照、真实PTY及资源结果。固定MIT上游／lock和参考原则沿原ADR，独立适配，不复制iTerm2源码。其他tree／bindings、长期options/env/native overlay／snapshot和原生console路径尚须继续闭合；适用门禁未完整通过前普通默认仍false。Windows完整包升级回退、实体shell／Agent／输入与宿主、8小时普通shell闲置单列，不以交叉构建代验，不推送发布。
+
+§6.30实证补充：同400ms锁18／20／33µs整条拒绝；最终普通／race混合流共120次输入／state／控制均保持原Scope，实际defer／restore非零且未重放；普通max输入398–441µs／state17484–31814µs／控制11921–13585µs。完整Rust4991pass／95同名原fail／1ignore，原25项PTY三遍156含subtest、兼容9／profile78、五轮资源23／host11均通过。详细慢客户端、RSS、构建与失败夹具保留原始证据；tree／bindings等metadata前置生产仍有本地缺口，本节不等于完整传输验收或Windows纯闲置根因修复。

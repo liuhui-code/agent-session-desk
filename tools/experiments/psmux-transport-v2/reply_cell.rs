@@ -3,6 +3,9 @@ use crate::transport_memory::{Lease, Pool};
 use std::sync::{mpsc, Arc, Condvar, Mutex};
 use std::time::Duration;
 
+// Fixed-toolchain synchronization envelope; OS RSS remains a separate gate.
+pub const SYNC_RESERVE: usize = 512;
+
 struct Value<T> {
     value: Option<T>,
     receiver: bool,
@@ -15,14 +18,16 @@ pub struct Cell<T> {
 }
 impl<T> Cell<T> {
     pub fn new(pool: &Arc<Pool>) -> Option<Arc<Self>> {
-        let memory = pool.take(std::mem::size_of::<Self>() + 2 * std::mem::size_of::<usize>())?;
+        let memory = pool.take(std::mem::size_of::<Self>() + 2 * std::mem::size_of::<usize>() + SYNC_RESERVE)?;
+        let value = Mutex::new(Value { value: None, receiver: true, sender: true });
+        let changed = Condvar::new();
+        // Initialize platform-lazy mutex/condvar storage while quota is held,
+        // before publishing the cell. Neither operation has a waiter yet.
+        drop(value.lock().ok()?);
+        changed.notify_one();
         Some(Arc::new(Self {
-            value: Mutex::new(Value {
-                value: None,
-                receiver: true,
-                sender: true,
-            }),
-            changed: Condvar::new(),
+            value,
+            changed,
             _memory: memory,
         }))
     }

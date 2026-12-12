@@ -957,3 +957,7 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-12 ADR-0097 §6.29（FL-018／FL-015）：旧DumpLayout受控parser锁405905µs RED，命令入口复用typed预付预算／SharedText owner，有限freeze journal先全量try-lock后同步，明确busy/resource/invalid且不退出Main；完整编码成功后才发布copy端点。persistent native popup唯一owner移动，不克隆；native核心长期预算另列。[证据](testing/results/2026-12-12-terminal-legacy-layout.md)区分夹具／驱动错误、Unix真实协议和Windows构建；旧自动fast-layout、其他长期状态与默认门槛仍开放。
 
 §6.29实证补充：11新增定向通过；Rust4973pass／95继承fail无新增。真实stdout确认后的120输入／控制、100完整布局／20busy均保持原scope；旧24项三轮153含subtest及强化夹具普通／race各3遍、兼容9／显式profile78通过。原五轮资源门槛通过，Windows只构建，默认未晋级；初版夹具及失败均单列保留。
+
+2026-12-12 ADR-0097 §6.30（FL-018／FL-015）：旧自动fast view／dump-state纳入非阻塞parser观察及有限生产预算，纯画面busy按原身份／期限／reply及CONTROL owner有界FIFO等待，跨客户端轮转；自动copy refresh保留dirty，完整legacy frame后提交endpoint。CONTROL正文先付费，timeout／EOF不再空成功，终态首因及排序／临时target恢复受回归保护。[实际记录](testing/results/2026-12-12-terminal-fast-view.md)单列RED／夹具错误、定向56项、本地PTY及后续门禁。普通默认、Windows升级回退／实体交互／8小时闲置仍按原门槛，不推送发布。
+
+§6.30实证：Rust4991pass／95原fail无新增，真实25项三轮156含subtest、race探针3遍、兼容9／profile78通过；五轮原资源23及host11通过，RSS仍在8／16MiB原帽。Go普通／race各2939pass／239显式环境skip，500行等门禁通过；Windows仅交叉构建，tree／bindings等外层预算和实体门禁尚未闭合，未切默认。

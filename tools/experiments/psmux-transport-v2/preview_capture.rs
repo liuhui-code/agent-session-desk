@@ -1,4 +1,4 @@
-// ASD original MIT. Scoped nonblocking parser observation for WindowDump only.
+// ASD original MIT. Scoped nonblocking parser observation; callers own output.
 // Outside this entry the pinned legacy layout API keeps its original behavior.
 use std::{cell::Cell, io, sync::{Mutex, MutexGuard, TryLockError}};
 thread_local! {
@@ -18,6 +18,7 @@ fn error() -> io::Error {
 pub fn run<T>(capture: impl FnOnce() -> io::Result<T>) -> io::Result<crate::typed_layout::Owned<T>> {
     crate::typed_layout::capture(|| run_inner(capture))
 }
+pub fn observe<T>(capture: impl FnOnce() -> io::Result<T>) -> io::Result<T> { run_inner(capture) }
 fn run_inner<T>(capture: impl FnOnce() -> io::Result<T>) -> io::Result<T> {
     if ACTIVE.get() {
         let result = capture();

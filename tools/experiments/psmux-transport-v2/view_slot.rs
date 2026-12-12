@@ -15,6 +15,7 @@ pub fn refusal(text: &str) -> SharedText {
     if text.len() > MAX_REFUSAL || text.bytes().any(|b| b < 0x20) || !is_terminal(text) {
         return crate::transport_memory::resource_error();
     }
+    if let Some(record) = crate::transport_memory::known_failure(text) { return record; }
     if text == crate::reply_flow::RESOURCE_ERROR {
         crate::transport_memory::resource_error()
     } else {
