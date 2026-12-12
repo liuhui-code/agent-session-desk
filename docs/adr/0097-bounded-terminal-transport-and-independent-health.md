@@ -1320,3 +1320,5 @@ native popup在替换Mode前拒绝超过u16行地址范围的文字，捕获器�
 本轮仅将显式`transportv2runtime`的psmux.exe pin推进到`6cabe8e3d36b08064b1bb533c220e83d6be26445bbd47288f78eab7e7aae6ef6`（10891776B）；普通默认仍关闭，ConPTY／OpenConsole摘要不变。固定runtime为无fault独立候选，不把Windows交叉构建当Windows执行，不将散件任意拼为已接受便携包。§9的Windows整包升级回退、实体Terminal／Agent、慢宿主与8小时普通shell闲置门槛保持，不推送发布。
 
 §6.33 Windows首轮：用户要求开始测试后，固定候选在Windows10 19045／私有PS7.7完成10s原shell普通OpenTerminal、原身份／resize恢复，1pass零skip。共同五项原生合同4pass，CLI场景因测试helper丢失显式bundle路由失败；最小修正仅保留CLI原TerminalBundle，不改产品或PATH，原场景保留RED。[实际Windows记录](../testing/results/2026-12-12-windows-terminal-v2.md)区分复验及8h状态，不提前关闭§9整包／实体／慢宿主／8h门槛。
+
+§6.33 Windows续验：测试helper修正`3653de99`后相同五项＋六个拒绝子测试全部pass、零skip；产品／runtime原字节不变。一次性8h任务于北京时间2026-12-13 00:00:24开始，原shell回执、控制器／test／backend身份及实际加载的固定ConPTY摘要已观察；状态running，不能把267009或短时通过算8h成功。最终结果／正常清理及其余§9门槛仍待核对，见上述Windows记录。

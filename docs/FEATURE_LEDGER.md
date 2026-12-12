@@ -977,3 +977,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 §6.33最终：Rust5040pass／95逐名相同继承fail／1ignore，新增失败0；38项定向、原生PTY27含subtest／race6、兼容9、profile78及默认边界2通过。产品`a06c55f8`干净树构建ordinary／acceptance共8份Windows程序，连同固定runtime及源码／许可14材料逐项校验；只为本地验收准备，不是Windows执行、安装、发布或全v2接受。详情及原102失败见上节报告。
 
 2026-12-12 Windows v2首轮（FL-018／FL-015／FL-016）：固定6cabe8e3候选在Win10 19045实际10s普通OpenTerminal／原shell与Session/Run／resize恢复1pass零skip；五项共同原生合同4pass、CLI helper遗漏bundle失败，最小测试修正与复验分开。[Windows记录](testing/results/2026-12-12-windows-terminal-v2.md)保留原失败；8h、桌面、整包升级回退和整体v2仍未通过。
+
+Windows后续：仅测试helper修正`3653de99`后同五项原生合同5顶层＋6拒绝子测试全部pass、零skip，CLI原进程／重开／显式stop通过，产品/runtime字节不变。固定bundle的8h原shell测试于北京时间2026-12-13 00:00:24实际启动，独立任务仍running；原shell身份与ConPTY实际加载摘要已有只读证据，预计08:00左右结束，尚无最终结果。保留初轮失败，Windows整体／实体／整包及普通默认状态不提升。

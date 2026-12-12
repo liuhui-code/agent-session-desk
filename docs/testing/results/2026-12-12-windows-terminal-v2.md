@@ -16,6 +16,23 @@ UTC 2026-12-12开始，Windows 10 10.0.19045；既有私有PowerShell 7.7.0签�
 
 按diagnose依次核对：测试助手丢失bundle路由、产品profile不符、Windows子进程参数丢失。实际调用点直接使用`--backend h.opts.Binary`；newNativeHarness在bundle模式已将Binary清空，helper却不传TerminalBundle。固定产品／runtime未变，修正仅让`productCommand`在bundle模式传`--terminal-bundle`，独立binary模式仍传`--backend`。不修改用户PATH、不用另一runtime或fake替代失败；原CLI完整场景作为RED，随后同场景在新证据目录复验。
 
-源码物理行／catalog339检查及Windows-tag测试交叉编译通过；这三项不能代替后续原生GREEN。8h测试当前尚未启动；只有复验通过、实际开始及原shell建立证据后才能记为running，结束前不得记pass。
+源码物理行／catalog339检查及Windows-tag测试交叉编译通过；这三项不能代替后续原生GREEN。该修正提交时8h测试尚未启动；只有复验通过、实际开始及原shell建立证据后才能记为running，结束前不得记pass。
 
 [原始证据目录](2026-12-12-windows-terminal-v2-evidence/README.md)保留角色摘要、首轮结果和驱动；实际复验／长时状态继续追加，不覆盖首轮。
+
+
+## 原生复验 GREEN
+
+测试助手修正提交 `3653de996670c6257e05877911df57cb9bcb76c1`，固定Windows测试EXE buildinfo为该revision且vcs.modified=false。追加3文件修复ZIP 8792657B／SHA256 `6a596f7b1d3282fa398a350da03bd9deedb29b786716092b92b156dc9575ac15`，只添加新文件名，产品／fixture／runtime原字节不变。第一次修复解包调用因Windows CMD双层编码命令行过长而未执行；随后单层PowerShell调用核对摘要及全新目标文件后成功，没有改执行策略或覆盖初版。
+
+15:59:13–15:59:20 UTC的`native2`：**5顶层pass、6个拒绝子测试pass、零fail/skip**；CLI真实启动、产品进程退出后原fixture存活、重新list/preview保持原Session/Run、显式stop及原进程handle退出均通过。首次4pass/1fail不抹除，也不与本轮重复计为9个独立顶层场景。新的空数组审计文件实际为`[]`，5份结果文件全部下载成功；只审计本次私有映像路径，不声称全机没有别的shell。未重复执行本机全部Go普通／race套件来充当Windows证据；本轮实际变更是Windows-tag测试助手，使用其交叉编译和实际原生场景验证，行数／catalog单列。
+
+## 8小时：已启动，尚未完成
+
+一次性任务 `AsdV2Idle8h20261212A06c55f8`，普通用户Interactive／Limited，无重复触发器，9h30m任务限额；test本身9h限额。实际请求于 **2026-12-12 16:00:22 UTC**，测试开始于 **16:00:23.870 UTC**，即北京时间 **2026-12-13 00:00:24**；预计北京时间 **12月13日08:00左右**结束。原driver、test EXE、运行目录和旧结果保持，不自动重启或重放。
+
+控制器PID19680的原创建时间／映像已复核；独立test2json PID20088、backend test PID18200和候选psmux PID22268实际存在。原shell PID3364，创建FILETIME `134415648242896865`，初始独立文件回执于16:00:25 UTC产生。16:03:52 UTC只读检查确认候选psmux实际加载本次bundle中的conpty.dll，SHA256 `e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492`，观察无错误。上述均为本次私有PID／路径，不扫描用户终端内容，不在闲置期间额外capture或发送输入。
+
+SSH退出重连后任务仍Running、控制器原身份有效、原shell回执存在；LastTaskResult=267009是运行中状态，**不是成功码**。当前没有最终summary，也没有bootstrap失败。活动日志重定向在本轮只读快照中tail为空，未据此虚报逐分钟进展；实际启动证据来自原shell回执、进程身份与已加载模块。8h未完成，不提前签收末尾输入／resize／Session/Run和正常清理，不中止／清理正在运行的测试。
+
+后续只读复查使用归档`read-idle.ps1`，取回最终summary／完整JSONL并核对零skip、原身份、正常退出与残留；最后再移除本次确切任务。不要重跑`start-idle-task.ps1`、原始创建或初始身份写入脚本。Windows Terminal桌面、IME/Agent、慢宿主、整包安装升级回退仍不在本次完成范围；普通v2默认保持关闭。
