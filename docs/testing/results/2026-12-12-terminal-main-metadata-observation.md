@@ -52,3 +52,9 @@
 `63`无fault release负控正确失败于“actual parser pressure not established”，不计公平性通过。`67/68`另在资源采样结束后运行既有五轮正常／100ms慢sink模型（11 pass，无fail／skip）；它验证受控Go renderer／本地form，不是Windows Terminal右侧滚动条或真实宿主paint。所有样本按Package／Test拼接Go JSON片段，不以缺失数据补零。
 
 准备器审查另以`71`复现root symlink在resolve后丢失类型信息。拒绝root symlink改在resolve前执行，`72`全部12项准备器测试通过，原文件／未登记／内部symlink检查保留。`73`从相同常规固定源再准备，300成员及manifest与已构建fault逐字节相同，未重记一次runtime执行；该测试工具修正不是产品终端故障。`69`精确只读检查17个私有runtime／test image路径，无剩余匹配；不含argv／env／信号，也不是完整shell／进程树或OS寿命验收。
+
+## 本地交付记录
+
+实现／ADR／证据提交为`ffdeff1dbee9ed9b387a3087eb40c1c717df37cc`。在该干净提交上实际交叉构建ordinary／`transportv2runtime`各四个Go Windows程序（asd／asd-launch／asd-fixture／asd-pet），8份buildinfo均为准确revision及`vcs.modified=false`。`build/transport-v2-metadata-observation-ffdeff1d-20261212`保存八程序、准确三文件runtime、299成员确定性source ZIP、manifest和MIT LICENSE共14文件；逐项大小／SHA见`92/93`。ordinary与candidate的runtime合同不同，这些不是可直接日常升级的普通默认便携包，更不是Windows安装／回退通过。
+
+[完整证据索引](2026-12-12-terminal-main-metadata-observation-evidence/README.md)保存每个阶段及两层摘要。后继本地入口具体是：`window_ops`的native鼠标归属／libuv查询、Main DumpState自动命名分支、`helpers::expand_status_formats`及原async shell cache、bare ListPanes producer、legacy push的多pane布局捕获及一般CLI resize。它们不因六项观察回归通过而被标成已隔离；长期option／env保留预算和Windows实机／整包／8小时门禁仍按原计划逐项继续。普通无标签默认尚未切换，目标保持未完成；没有推送、发布或更新用户安装。

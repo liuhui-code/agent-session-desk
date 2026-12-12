@@ -927,3 +927,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 §6.20本地实现提交`8122e152`：订阅700ms时兄弟checkpoint从713423µs降至700–862µs；封版Rust4900／95／1与原失败名称一致，Go／race各2939通过，普通／慢TCP共15000输入及原RSS门槛复验通过。准确source／Windows runtime及干净八Go程序仅为本地材料，实机与普通默认门槛未提升。
 
 2026-12-12 ADR-0097 §6.21（FL-018／FL-015）：继续Main非阻塞观察，定位数据tick鼠标归属与housekeeping OSC52会等待后台parser，标题／进度同类入口也有实际RED。模式及alternate在同次快照读取，忙时保持授权／旧标题／原one-shot；命名pane的alternate格式沿真实target读取。范围、逐步失败及复验见[记录](testing/results/2026-12-12-terminal-main-metadata-observation.md)。内部status／长期预算及Windows／普通默认门槛未提升，未推送发布。
+
+§6.21本地代码`ffdeff1d`：后台900ms原parser暂停的前台checkpoint从757381µs降至2132–2807µs，原one-shot／scope／shell及命名pane的mode恢复通过。完整Rust4906／95／1无新失败，Go／race各2939通过，固定runtime／八Go程序及原资源门槛分别留证。内部native／status／其他Main producer和Windows／普通默认仍开放，不推送发布。
