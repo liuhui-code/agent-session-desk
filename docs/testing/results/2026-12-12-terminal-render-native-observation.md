@@ -37,3 +37,7 @@
 5个120×32 view的backend RSS增量3002368–3063808B <8MiB；一个dense500×200为13754368–14229504B <16MiB。所有view关闭但shell仍活时Go quote五轮均0；OS RSS仍较零view多13524992–14016512B，不记0、不当整个process/helper树总成本。native池是32MiB显式quote，不是多进程RSS帽。
 
 `83/86`原191×69真实Tea renderer／ASD form，正常与100ms慢sink各五轮，11通过／10样本、无失败跳过；不是Windows Terminal实际paint或宿主右侧滚动条。精确私有image只读清查见`69`，不涵盖完整shell树。普通默认仍未切换，上述本地剩余项和Windows门槛保持。
+
+本地产品／ADR提交`5cb2b3da058f048e217d1cf8f27f3fa02227ad79`；`92/93`在该干净提交交叉构建ordinary／acceptance各四个Windows Go程序，八份buildinfo均为该revision、vcs.modified=false。`build/transport-v2-render-native-5cb2b3da-20261212`保存八程序、三文件runtime、309成员source ZIP／manifest与MIT共14份，逐项大小／SHA在索引。两个profile的runtime合同不同，不把配套材料当普通默认便携包或原地升级／回退已验收。
+
+[177份可复跑证据与两层摘要](2026-12-12-terminal-render-native-observation-evidence/README.md)保留全部RED、实际投递失败、最终回归和源码对应。不推送发布，不修改用户安装。
