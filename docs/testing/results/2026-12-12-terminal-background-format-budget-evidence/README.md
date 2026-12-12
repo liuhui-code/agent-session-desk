@@ -10,6 +10,7 @@
 - `50/59`首次完整Rust4913／101／1，保留6项新增失败；`52–60`暖池逐项确定RED、满池仍等于32MiB和native payload相对基线的修正，未重置counter／改上限／忽略断言。
 - `62–69/72/78/90-*`fresh源码、cfg(test) fixture差异、最终固定产物、完整Rust4919／95／1逐名对照，以及准确源的Cargo fresh／摘要复验。最终normal没有fault hook。
 - `70–79/84–85`Go／race／vet／模块／500行／catalog设计结构／准备器，实际native135、兼容9、显式backend78及普通拒绝边界；Windows release／测试程序no-run不等于Windows执行。
+- `92/93`准确干净代码提交a19ace2c、八Go Windows交叉构建与buildinfo、14份本地复验材料；不当默认便携包或Windows升级回退。
 - `80–86/69-private-image-audit`同条件静默资源门槛、真实停读TCP、实际Go本地form／受控慢sink及精确image只读审计；OS RSS并非0，不当实体宿主反馈。
 
 复跑脚本在同名gzip内，输入均为固定SHA、offline/locked或禁网Go缓存。`run_tests.py`须等Cargo终态后再读artifact，使用RUST_TEST_THREADS=1；`quiescent_baseline`只在cfg(test)匹配真实server的永久worker，不是产品重置。native脚本只使用私有fixture，无fault／中间debug／最终release严格分开。普通默认、Windows完整升级回退、真实交互与8小时闲置仍待ADR-0097门槛。

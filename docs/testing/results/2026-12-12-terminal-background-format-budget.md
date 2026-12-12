@@ -42,10 +42,12 @@
 
 `67/72`最终Unix7464704B／SHA256 `dbf35e8a7172b6e29737373f57462cd9b3d78cb497defe6ca713f03521235af2`，Windows10607616B／`bb1efde56313a4d827384de6002a5e6f5bfbf352afcabdeca977858e771e7a80`；对准确源再次Cargo为fresh=true且摘要与冻存一致。ConPTY119608B／`e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492`、OpenConsole1089336B／`b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775`不变。只更新显式profile pin，普通默认保持关闭。`80–82`在其他本轮owned构建／测试全部终态后，原3项／五轮／20场景含top-level共23通过／0 fail／skip。10000普通输入各轮p99为342–399µs、max415–1297µs；5000停读TCP输入p99为293–359µs、max376–529µs。5个120×32 view的backend RSS增量3182592–3325952B（原8MiB内），一个dense500×200为14077952–14360576B（原16MiB内）；全部view关闭后Go quote五轮均0，OS RSS仍较零view多13815808–14143488B，不标0或完整回收。32MiB显式池不是多进程RSS／helper进程总帽，cache512KiB预留也不是分配同量物理页。
 
-`83/86`原正常／100ms慢sink五轮，共11通过／10样本，无fail／skip；是受控Go renderer及本地form，不是Windows Terminal最右侧滚动条或实际paint。`69`精确私有image只读检查无剩余匹配，不含argv／env／信号，也不是完整shell树审计。本地提交及干净构建材料待实际生成后补记，不推送发布。
+`83/86`原正常／100ms慢sink五轮，共11通过／10样本，无fail／skip；是受控Go renderer及本地form，不是Windows Terminal最右侧滚动条或实际paint。`69`精确私有image只读检查无剩余匹配，不含argv／env／信号，也不是完整shell树审计。本地实现／ADR／证据提交为`a19ace2cdf1bedf2b89dfc85aacba5d9beba28d7`。在该干净提交交叉构建ordinary／transportv2runtime各四个Windows Go程序（asd／asd-launch／asd-fixture／asd-pet）；八份buildinfo均为准确revision、vcs.modified=false。`build/transport-v2-background-format-a19ace2c-20261212`保存八程序、三文件runtime、303成员确定性source ZIP／manifest及MIT LICENSE共14份，逐项大小／SHA在`92/93`。ordinary与candidate的runtime合同不同，这些是配套复验材料，不能当普通默认便携包或Windows安装／回退验收。不推送发布，不替用户启动或更新安装。
 
 剩余本地项是完整内部status求值／最终投影预算、其他无来源同步格式、mouse原生归属与console查询、DumpState自动命名、mixed legacy多pane捕获及长期option/env。Windows整包升级回退、真实shell／Agent交互／IME／剪贴板／会话切换、慢宿主和8小时原shell闲置未执行，不能被本地fixture或交叉构建替代。
 
 最终release三回合对应取屏／输入／前台格式µs范围：`{"checkpoint_us": [815, 979], "input_us": [403, 454], "foreground_format_us": [23492, 25032]}`，均在700ms后台压力结束前完成。仅三样本范围，不当Windows实体反馈或所有卡顿已解决。
 
 [完整可复跑证据索引](2026-12-12-terminal-background-format-budget-evidence/README.md)保存源码对应、所有RED与两层摘要。
+
+下一处已核对入口：固定`src/window_ops.rs::console_mode_is_libuv_raw`调用`src/platform.rs:1723 query_console_input_mode`，后者持`portable_pty::console_state_lock`、执行FreeConsole／AttachConsole及CONIN$读取／恢复；`foreground_is_shell/foreground_leaf_pid`也仍可由Main调用。这个process-global console状态与native输入共享，不能仅搬线程便宣称其他pane实际输入不再受其影响。下一轮须沿真实native管线和原身份／release保护继续，不能凭Unix stub或忽略失败推进默认。
