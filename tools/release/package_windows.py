@@ -120,6 +120,7 @@ def package(args):
     profile = write_settings(host)
     copy(ROOT / "third_party/windows-terminal/LICENSE", stage / "licenses/windows-terminal/LICENSE")
     copy(ROOT / "third_party/bubbletea/LICENSE", stage / "licenses/bubbletea/LICENSE")
+    copy(ROOT / "third_party/ultraviolet/LICENSE", stage / "licenses/ultraviolet/LICENSE")
     put_json(stage / "local-host.json", {
         "terminal": {"path": "terminal-host/WindowsTerminal.exe", "sha256": sha(host / "WindowsTerminal.exe")},
         "profileGuid": profile,

@@ -286,7 +286,11 @@ func TestWorkspaceSwitchesTabsByStableRunWithoutExtraInput(t *testing.T) {
 	h.send(tea.KeyPressMsg{Code: tea.KeyPgDown, Mod: tea.ModCtrl})
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker second") })
 	h.send(tea.KeyPressMsg{Code: tea.KeyPgUp, Mod: tea.ModCtrl})
-	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker first") })
+	// A remembered screen appears before the asynchronous connection is ready.
+	// Assert the completed third open, not merely that cached frame.
+	h.until(func() bool {
+		return !h.m.workspace.busy && h.m.workspace.conn != nil && strings.Contains(h.m.View().Content, "shell marker first")
+	})
 	service.mu.Lock()
 	defer service.mu.Unlock()
 	if strings.Join(service.opened, ",") != "first,second,first" {

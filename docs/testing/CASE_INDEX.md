@@ -51,7 +51,7 @@
 | [TC-TRM-017](generated/01-launch-terminal-ui.md#tc-trm-017) | Ctrl+C 只作用于当前终端目标 | FL-002、FL-016 | P0 | M1 | windows_e2e | 依据明确 |
 | [TC-TRM-018](generated/01-launch-terminal-ui.md#tc-trm-018) | 方向键、Tab、Enter 与功能键无双重消费 | FL-002、FL-016 | P0 | M0 | windows_e2e | 依据明确 |
 | [TC-TRM-019](generated/01-launch-terminal-ui.md#tc-trm-019) | 终端查询响应不会被当作用户命令 | FL-002、FL-016 | P0 | M0 | windows_e2e | 依据明确 |
-| [TC-TRM-020](generated/01-launch-terminal-ui.md#tc-trm-020) | 鼠标与滚轮按当前模式处理 | FL-002、FL-016 | P1 | M0 | manual | 待决策 |
+| [TC-TRM-020](generated/01-launch-terminal-ui.md#tc-trm-020) | 鼠标与滚轮按当前模式处理 | FL-002、FL-016、FL-018 | P1 | M0 | manual | 待决策 |
 | [TC-TRM-021](generated/01-launch-terminal-ui.md#tc-trm-021) | 异常字节与未结束控制序列不会破坏管理器 | FL-002、FL-016 | P1 | M0 | windows_e2e | 依据明确 |
 | [TC-TRM-022](generated/01-launch-terminal-ui.md#tc-trm-022) | 被动预览中的控制序列不会越权改变宿主 | FL-002、FL-016 | P1 | M3 | windows_e2e | 待决策 |
 | [TC-UI-001](generated/01-launch-terminal-ui.md#tc-ui-001) | 逻辑 Tab 工作区、单一侧栏与悬浮提示 | FL-003 | P1 | M0 | manual | 依据明确 |

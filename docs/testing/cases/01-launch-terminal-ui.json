@@ -2478,7 +2478,8 @@
       "title": "鼠标与滚轮按当前模式处理",
       "features": [
         "FL-002",
-        "FL-016"
+        "FL-016",
+        "FL-018"
       ],
       "requirements": [
         "FR-02",
@@ -2498,7 +2499,8 @@
         "ADR-0052",
         "ADR-0083",
         "ADR-0097",
-        "ADR-0099"
+        "ADR-0099",
+        "ADR-0107"
       ],
       "priority": "P1",
       "stage": "M0",
@@ -2535,7 +2537,8 @@
         "按 ADR-0083 输出合成 Markdown 裸路径、引号、Markdown 标记、file URI 与 OSC 8 隐藏目标；覆盖 Unicode 宽字两格、满宽边框、上一行满宽、左右截断、复制翻页、焦点与程序鼠标。先用编辑器替身核对原 Run 单次打开，再将 Windows 默认关联／系统记事本及宿主是否消费点击另行实测；不得触碰用户文档。",
         "显式原生mouse候选在原pane-writer排入pipe与record操作，分别阻塞前序pipe及native callback；覆盖记录0／部分／过量／失败、整次预付第二槽拒绝、开始后关闭、另pane进展和legacy原节流／BOOL对照。",
         "在真正press前取得同原writer／epoch／binding／gesture／button的释放预留；阻塞原pipe并占满64 native项、32完成槽、4普通Main准入，确认预付query与release可在原FIFO继续。穿插中间输入、未闭合输入scope、错误scope／writer、重复使用、配额中途失败、关闭与已开始查询后drop。",
-        "在私有便携宿主中真实 Ctrl+竖直滚轮向上/下，核对工作台 profile 实际字体和网格变化，普通 Terminal profile及其他设置保持；覆盖纯Ctrl与锁定态、其他修饰组合、无provider、失败/取消及连续滚轮。"
+        "在私有便携宿主中真实 Ctrl+竖直滚轮向上/下，核对工作台 profile 实际字体和网格变化，普通 Terminal profile及其他设置保持；覆盖纯Ctrl与锁定态、其他修饰组合、无provider、失败/取消及连续滚轮。",
+        "按 ADR-0107 将主终端 SGR 鼠标报告在 ESC[< 后拆开，延迟超过 Escape 超时再续传；连续报告穿插普通键入／bracketed paste 的相似坐标文字，另测 Windows 发布缓冲区交接后复用、超长片段和独立 Escape。"
       ],
       "expected": [
         "会话列表／管理控件的选择与滚动不向 CLI 发送鼠标包或上下箭头；Tab 终端内容区域与辅助 attach 按后台／目标已记录的能力处理，鼠标指针区域与键盘管理焦点分别核对。",
@@ -2547,7 +2550,8 @@
         "按下、拖动及释放核对整个原始区间，不能只要求正确事件至少出现一次；重复或无修饰提前释放均失败。wheel事件数、方向与原始幅度分别记录，不将宿主归一化说成物理幅度一致。Shift若由宿主保留须记录，自动化不执行可能触发复制/粘贴的Shift中/右键；脚本剪贴板API为0不证明宿主副作用为0。ADR-0040仍为候选提议，不由引用升级采用或原生通过。",
         "整次预付成功才开始原两路，原fence等待实际调用完成；失败不换路或重试，关闭后未结束owner持续计费，另一pane普通输入可进展。有序观察不丢已接管移动；合成callback不证明Windows实际模式、信号／记录递送、global console锁公平性或完整wire／UI。",
         "全局8专用token与普通4隔离，释放不临时再抢native／完成槽；activate才取prefix，中间输入不计本次release。未闭合scope拒绝query且不消耗它，过期不重查，已知failure优先，失败整体归还未用配额且不合成输入；已开始native查询额度保留至真实返回。该原生证据不等于每binding2／真实Main RPC／receiver／Go wire／UI已实现，也不等于Windows松开必达或纯闲置freeze修复。",
-        "纯 Ctrl+wheel 不改变 Session 选择、不发送子程序鼠标或模拟键；仅受控私有工作台 profile 字号串行变化，其他组合保留既有路由；不可用或失败可见，配置不被部分覆盖。"
+        "纯 Ctrl+wheel 不改变 Session 选择、不发送子程序鼠标或模拟键；仅受控私有工作台 profile 字号串行变化，其他组合保留既有路由；不可用或失败可见，配置不被部分覆盖。",
+        "已识别鼠标报文保持有界协议状态，坐标尾部不会进入目标 CLI 命令行；发布输入包不被生产者复用覆盖。普通键入／粘贴的 7;10M、M[<35;20;9M 保持逐字内容，不使用文字黑名单；裸 ESC／ESC[ 超时的既有歧义单独记录。Console 合成事件与实体鼠标／宿主边界分开取证。"
       ],
       "evidence": [
         "带用例 ID 与环境清单的执行记录。",

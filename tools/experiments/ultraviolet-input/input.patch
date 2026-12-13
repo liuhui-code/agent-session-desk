@@ -1,0 +1,268 @@
+--- a/terminal_reader.go
++++ b/terminal_reader.go
+@@ -240,13 +240,14 @@
+ type eventScanner struct {
+ 	EventDecoder
+ 
+-	utf16Half   [2]bool    // 0 key up, 1 key down
+-	utf16Buf    [2][2]rune // 0 key up, 1 key down
+-	graphemeBuf [2][]rune  // 0 key up, 1 key down
+-	paste       []byte
+-	table       map[string]Key
+-	lookup      bool
+-	logger      Logger
++	utf16Half    [2]bool    // 0 key up, 1 key down
++	utf16Buf     [2][2]rune // 0 key up, 1 key down
++	graphemeBuf  [2][]rune  // 0 key up, 1 key down
++	paste        []byte
++	mouseDiscard bool
++	table        map[string]Key
++	lookup       bool
++	logger       Logger
+ }
+ 
+ // newEventScanner creates a new event scanner.
+@@ -283,6 +284,17 @@
+ 
+ 	// total is the total number of bytes processed
+ 	for len(buf) > 0 {
++		if d.paste == nil {
++			consumed, pending := d.guardSGRMouse(buf)
++			if pending {
++				return total, events
++			}
++			if consumed > 0 {
++				buf = buf[consumed:]
++				total += consumed
++				continue
++			}
++		}
+ 		esc := buf[0] == ansi.ESC
+ 		n, event := d.Decode(buf)
+ 
+--- a/terminal_reader_windows.go
++++ b/terminal_reader_windows.go
+@@ -64,7 +64,7 @@
+ 		select {
+ 		case <-ctx.Done():
+ 			return nil
+-		case readc <- buf.Bytes():
++		case readc <- inputPacket(buf.Bytes()):
+ 		}
+ 
+ 		buf.Reset()
+--- /dev/null
++++ b/asd_input_packet.go
+@@ -0,0 +1,5 @@
++package uv
++
++// The Windows producer reuses its serialization buffer after channel handoff.
++// A channel send transfers a slice header, not ownership of its backing array.
++func inputPacket(data []byte) []byte { return append([]byte(nil), data...) }
+--- /dev/null
++++ b/asd_mouse_boundary.go
+@@ -0,0 +1,44 @@
++package uv
++
++// Bound only a recognized mouse-protocol fragment. Ordinary text, paste, bare
++// Escape and other CSI/key encodings retain their original decoding behavior.
++const maxSGRMouseFragment = 64
++
++// guardSGRMouse returns bytes to discard, or a request to retain a partial
++// mouse report. EscTimeout is for ambiguous Escape keys, not a license to turn
++// an already recognized SGR mouse report's coordinate suffix into keypresses.
++func (d *eventScanner) guardSGRMouse(buf []byte) (discard int, pending bool) {
++	start := 0
++	if !d.mouseDiscard {
++		if len(buf) < 3 || buf[0] != 0x1b || buf[1] != '[' || buf[2] != '<' {
++			return 0, false
++		}
++		start = 3
++	}
++	for i := start; i < len(buf); i++ {
++		ch := buf[i]
++		if ch == 'M' || ch == 'm' {
++			drop := d.mouseDiscard || i+1 > maxSGRMouseFragment
++			d.mouseDiscard = false
++			if drop {
++				return i + 1, false
++			}
++			return 0, false
++		}
++		if ch >= '0' && ch <= '9' || ch == ';' {
++			continue
++		}
++		d.mouseDiscard = false
++		// Unknown CSI finals belong to the protocol too. Controls/new Escape and
++		// UTF-8 can start fresh user input and must be decoded normally.
++		if ch >= 0x40 && ch <= 0x7e {
++			return i + 1, false
++		}
++		return i, false
++	}
++	if d.mouseDiscard || len(buf) >= maxSGRMouseFragment {
++		d.mouseDiscard = true
++		return len(buf), false
++	}
++	return 0, true
++}
+--- /dev/null
++++ b/asd_mouse_fragment_test.go
+@@ -0,0 +1,157 @@
++package uv
++
++import (
++	"bytes"
++	"context"
++	"io"
++	"strings"
++	"testing"
++	"time"
++)
++
++func TestASDMouseFragmentsRemainProtocolAfterTimeout(t *testing.T) {
++	seq := []byte("\x1b[<35;7;10M")
++	for split := 3; split < len(seq); split++ {
++		var scanner eventScanner
++		n, events := scanner.scanEvents(seq[:split], true)
++		if n != 0 || len(events) != 0 {
++			t.Fatalf("split %d: incomplete mouse bytes consumed on timeout: n=%d events=%v", split, n, events)
++		}
++		n, events = scanner.scanEvents(seq, true)
++		if n != len(seq) || len(events) != 1 {
++			t.Fatalf("split %d: completed report lost: n=%d events=%v", split, n, events)
++		}
++		if _, ok := events[0].(MouseMotionEvent); !ok {
++			t.Fatalf("mouse became %T", events[0])
++		}
++	}
++}
++
++func TestASDInputPacketOutlivesNativeProducerReuse(t *testing.T) {
++	before := []byte("\x1b[<35;7;10M")
++	var buf bytes.Buffer
++	buf.Write(before)
++	handoff := make(chan []byte)
++	reused := make(chan struct{})
++	go func() {
++		handoff <- inputPacket(buf.Bytes())
++		buf.Reset()
++		buf.WriteString("M[<35;20;9M_")
++		close(reused)
++	}()
++	packet := <-handoff
++	<-reused
++	if !bytes.Equal(packet, before) {
++		t.Fatalf("native input changed after channel handoff: %q", packet)
++	}
++}
++
++type asdSplitInput struct {
++	a, b  []byte
++	step  int
++	delay time.Duration
++}
++
++func (r *asdSplitInput) Read(p []byte) (int, error) {
++	r.step++
++	switch r.step {
++	case 1:
++		return copy(p, r.a), nil
++	case 2:
++		time.Sleep(r.delay)
++		return copy(p, r.b), nil
++	default:
++		return 0, io.EOF
++	}
++}
++
++func asdReadEvents(t *testing.T, r io.Reader) []Event {
++	t.Helper()
++	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++	defer cancel()
++	events := make(chan Event, 256)
++	done := make(chan error, 1)
++	go func() { done <- NewTerminalReader(r, "xterm-256color").StreamEvents(ctx, events) }()
++	select {
++	case e := <-done:
++		if e != nil {
++			t.Fatal(e)
++		}
++	case <-ctx.Done():
++		t.Fatal("input reader did not stop")
++	}
++	close(events)
++	var result []Event
++	for e := range events {
++		result = append(result, e)
++	}
++	return result
++}
++func asdKeyText(events []Event) string {
++	var s strings.Builder
++	for _, e := range events {
++		if k, ok := e.(KeyPressEvent); ok {
++			s.WriteString(k.Text)
++		}
++	}
++	return s.String()
++}
++
++func TestASDDelayedMouseSuffixDoesNotBecomeCommandText(t *testing.T) {
++	events := asdReadEvents(t, &asdSplitInput{a: []byte("\x1b[<35;"), b: []byte("7;10Mok"), delay: 70 * time.Millisecond})
++	if got := asdKeyText(events); got != "ok" {
++		t.Fatalf("mouse coordinates became terminal input: %q", got)
++	}
++}
++func TestASDOrdinaryLookalikeTextAndPasteArePreserved(t *testing.T) {
++	text := "7;10M M[<35;20;9M 中文"
++	if got := asdKeyText(asdReadEvents(t, strings.NewReader(text))); got != text {
++		t.Fatalf("legitimate text filtered: %q", got)
++	}
++	events := asdReadEvents(t, strings.NewReader("\x1b[200~"+text+"\x1b[201~"))
++	count := 0
++	for _, event := range events {
++		if p, ok := event.(PasteEvent); ok {
++			count++
++			if p.Content != text {
++				t.Fatalf("paste changed: %q", p.Content)
++			}
++		}
++	}
++	if count != 1 {
++		t.Fatalf("expected one paste payload, got %v", events)
++	}
++}
++
++func TestASDOverlongMouseRecoveryIsBoundedAndPreservesNextInput(t *testing.T) {
++	var d eventScanner
++	prefix := []byte("\x1b[<" + strings.Repeat("9", maxSGRMouseFragment))
++	n, events := d.scanEvents(prefix, true)
++	if n != len(prefix) || len(events) != 0 || !d.mouseDiscard {
++		t.Fatalf("overlong report retained or became keys: %d %v", n, events)
++	}
++	n, events = d.scanEvents([]byte(";7;10Mok"), true)
++	if n != len(";7;10Mok") || asdKeyText(events) != "ok" || d.mouseDiscard {
++		t.Fatalf("recovery changed ordinary input: %d %v", n, events)
++	}
++	events = asdReadEvents(t, strings.NewReader("\x1b[<35;7;"))
++	if len(events) != 0 {
++		t.Fatalf("EOF turned mouse prefix into keys: %v", events)
++	}
++}
++func TestASDCompleteMouseAcrossEveryFastReadBoundary(t *testing.T) {
++	seq := []byte("\x1b[<35;7;10M")
++	for split := 1; split < len(seq); split++ {
++		events := asdReadEvents(t, &asdSplitInput{a: seq[:split], b: append(append([]byte(nil), seq[split:]...), []byte("ok")...)})
++		if asdKeyText(events) != "ok" {
++			t.Fatalf("split %d: %v", split, events)
++		}
++	}
++	events := asdReadEvents(t, strings.NewReader("\x1b"))
++	if len(events) != 1 {
++		t.Fatal(events)
++	}
++	if k, ok := events[0].(KeyPressEvent); !ok || k.Code != KeyEscape {
++		t.Fatalf("Escape changed: %v", events)
++	}
++}

@@ -59,7 +59,10 @@ func TestWorkspaceTabOrderKeepsPendingSwitchBoundToOriginalRun(t *testing.T) {
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.send(tea.KeyPressMsg{Code: ']', Text: "]"})
 	h.send(tea.KeyPressMsg{Code: tea.KeyPgUp, Mod: tea.ModCtrl})
-	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker first") })
+	// The remembered first frame precedes the asynchronous third connection.
+	h.until(func() bool {
+		return !h.m.workspace.busy && h.m.workspace.conn != nil && strings.Contains(h.m.View().Content, "shell marker first")
+	})
 	service.mu.Lock()
 	defer service.mu.Unlock()
 	if strings.Join(service.opened, ",") != "first,second,first" || len(service.starts) != 0 {

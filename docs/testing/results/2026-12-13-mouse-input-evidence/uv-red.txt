@@ -1,0 +1,34 @@
+go: downloading github.com/mattn/go-runewidth v0.0.30
+go: downloading golang.org/x/sync v0.22.0
+go: downloading golang.org/x/sys v0.47.0
+go: downloading github.com/rivo/uniseg v0.4.7
+# github.com/charmbracelet/ultraviolet
+/private/tmp/asd-v2-default-tools-20261213/mod-cache/github.com/charmbracelet/x/ansi@v0.11.9/method.go:8:2: github.com/mattn/go-runewidth@v0.0.30: Get "https://proxy.golang.org/github.com/mattn/go-runewidth/@v/v0.0.30.zip": dial tcp: lookup proxy.golang.org: no such host
+# github.com/charmbracelet/ultraviolet
+/private/tmp/asd-v2-default-tools-20261213/mod-cache/github.com/charmbracelet/x/term@v0.2.2/term_unix.go:7:2: golang.org/x/sys@v0.47.0: Get "https://proxy.golang.org/golang.org/x/sys/@v/v0.47.0.zip": dial tcp: lookup proxy.golang.org: no such host
+# github.com/charmbracelet/ultraviolet
+asd_00010_03_decoder.go:8:2: github.com/rivo/uniseg@v0.4.7: Get "https://proxy.golang.org/github.com/rivo/uniseg/@v/v0.4.7.zip": dial tcp: lookup proxy.golang.org: no such host
+# github.com/charmbracelet/ultraviolet
+asd_00038_01_terminal.go:6:2: golang.org/x/sync@v0.22.0: Get "https://proxy.golang.org/golang.org/x/sync/@v/v0.22.0.zip": dial tcp: lookup proxy.golang.org: no such host
+FAIL	github.com/charmbracelet/ultraviolet [setup failed]
+# github.com/charmbracelet/ultraviolet/layout
+/private/tmp/asd-v2-default-tools-20261213/mod-cache/github.com/charmbracelet/x/ansi@v0.11.9/method.go:8:2: github.com/mattn/go-runewidth@v0.0.30: Get "https://proxy.golang.org/github.com/mattn/go-runewidth/@v/v0.0.30.zip": dial tcp: lookup proxy.golang.org: no such host
+# github.com/charmbracelet/ultraviolet/layout
+/private/tmp/asd-v2-default-tools-20261213/mod-cache/github.com/charmbracelet/x/term@v0.2.2/term_unix.go:7:2: golang.org/x/sys@v0.47.0: Get "https://proxy.golang.org/golang.org/x/sys/@v/v0.47.0.zip": dial tcp: lookup proxy.golang.org: no such host
+# github.com/charmbracelet/ultraviolet/layout
+asd_00010_03_decoder.go:8:2: github.com/rivo/uniseg@v0.4.7: Get "https://proxy.golang.org/github.com/rivo/uniseg/@v/v0.4.7.zip": dial tcp: lookup proxy.golang.org: no such host
+# github.com/charmbracelet/ultraviolet/layout
+asd_00038_01_terminal.go:6:2: golang.org/x/sync@v0.22.0: Get "https://proxy.golang.org/golang.org/x/sync/@v/v0.22.0.zip": dial tcp: lookup proxy.golang.org: no such host
+FAIL	github.com/charmbracelet/ultraviolet/layout [setup failed]
+# github.com/charmbracelet/ultraviolet/screen
+/private/tmp/asd-v2-default-tools-20261213/mod-cache/github.com/charmbracelet/x/ansi@v0.11.9/method.go:8:2: github.com/mattn/go-runewidth@v0.0.30: Get "https://proxy.golang.org/github.com/mattn/go-runewidth/@v/v0.0.30.zip": dial tcp: lookup proxy.golang.org: no such host
+# github.com/charmbracelet/ultraviolet/screen
+/private/tmp/asd-v2-default-tools-20261213/mod-cache/github.com/charmbracelet/x/term@v0.2.2/term_unix.go:7:2: golang.org/x/sys@v0.47.0: Get "https://proxy.golang.org/golang.org/x/sys/@v/v0.47.0.zip": dial tcp: lookup proxy.golang.org: no such host
+# github.com/charmbracelet/ultraviolet/screen
+asd_00010_03_decoder.go:8:2: github.com/rivo/uniseg@v0.4.7: Get "https://proxy.golang.org/github.com/rivo/uniseg/@v/v0.4.7.zip": dial tcp: lookup proxy.golang.org: no such host
+# github.com/charmbracelet/ultraviolet/screen
+asd_00038_01_terminal.go:6:2: golang.org/x/sync@v0.22.0: Get "https://proxy.golang.org/golang.org/x/sync/@v/v0.22.0.zip": dial tcp: lookup proxy.golang.org: no such host
+FAIL	github.com/charmbracelet/ultraviolet/screen [setup failed]
+ok  	github.com/charmbracelet/ultraviolet/internal/casso	1.236s [no tests to run]
+ok  	github.com/charmbracelet/ultraviolet/internal/lru	1.885s [no tests to run]
+FAIL

@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-13 FL-018：按 [ADR-0107](adr/0107-host-mouse-input-boundary.md)修复主终端鼠标报告尾部进入 shell 命令行：Windows 发布独占输入包、已识别 SGR 跨超时保留有界协议状态；普通相似文字／粘贴保持。固定依赖本地补丁、原测试与许可证保留；实际原生范围／驱动失败／demo状态见[报告](testing/results/2026-12-13-mouse-input.md)，不提升完整桌面或发布接受。
+
 2026-12-13 FL-001/003/012/018：按 [ADR-0106](adr/0106-new-terminal-first-command.md)，常规新建第二字段改为普通交互shell的首条命令，失败仍保留终端；目录／环境、原身份与不重放边界保持，配置／CLI不改。[实际报告](testing/results/2026-12-13-initial-command.md)记录Go/race各3039通过、最终Windows UI548/1469（12 skip）、五种真实shell首条命令及原身份／无重放通过；原v2 Status Test demo已切到clean329a7b3b，2/2后台runtime身份保持、data读写0，前两轮驱动绑定失败保留，不提升完整实体／真实Agent或整体接受。
 
 2026-12-13 空闲圆点：[ADR-0104](adr/0104-quiet-terminal-neutral-marker.md)按用户纠正将健康静默的State0终端显示圆点，原始程序状态保持unknown；[实际记录](testing/results/2026-12-13-quiet-dot.md)记录d249768c模型、真实普通PowerShell和Windows UI543/1449通过（12条件跳过），完整Go3010/race3010及其余检查通过；用户关闭后原v2 Status Test入口已切到d249768c，2/2后台runtime身份保持，data读写0。缺失／过期／不完整仍问号，不授予Agent ready或自动投递权。

@@ -1,0 +1,13 @@
+--- FAIL: TestASDMouseFragmentsRemainProtocolAfterTimeout (0.00s)
+    asd_mouse_fragment_test.go:18: split 3: incomplete mouse bytes consumed on timeout: n=3 events=["\x1b[<"]
+--- FAIL: TestASDInputPacketOutlivesNativeProducerReuse (0.00s)
+    asd_mouse_fragment_test.go:45: native input changed after channel handoff: "M[<35;20;9M"
+--- FAIL: TestASDDelayedMouseSuffixDoesNotBecomeCommandText (0.07s)
+    asd_mouse_fragment_test.go:103: mouse coordinates became terminal input: "7;10Mok"
+FAIL
+FAIL	github.com/charmbracelet/ultraviolet	1.994s
+ok  	github.com/charmbracelet/ultraviolet/internal/casso	0.586s [no tests to run]
+ok  	github.com/charmbracelet/ultraviolet/internal/lru	1.176s [no tests to run]
+ok  	github.com/charmbracelet/ultraviolet/layout	3.071s [no tests to run]
+ok  	github.com/charmbracelet/ultraviolet/screen	2.494s [no tests to run]
+FAIL

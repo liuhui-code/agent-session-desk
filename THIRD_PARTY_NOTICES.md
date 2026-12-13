@@ -94,3 +94,6 @@ ADR-0024 从同一固定提交选择性适配 `confirm_dialog.go`／`home_keys_d
 ## Bubble Tea 固定版本输出隔离补丁（ADR-0097）
 
 `charm.land/bubbletea/v2 v2.1.2`／Copyright (c) 2020–2026 Charmbracelet, Inc.，MIT [原文](third_party/bubbletea/LICENSE)。固定 ZIP SHA256 `234d50d77b43e87b1629c43295be45799352b1d088871eddf292a9bf950e1627`。本地源码位于 `third_party/bubbletea`，通过明确的 Go replace 使用，版本未升级。修改只分离原物理输出与 View／Raw 准入锁、限制待写 Raw 容量并报告写出失败；未新增异步 stdout 执行器。原始声明经 AST 分片满足500物理行要求；保留上游测试、版权和 LICENSE。逐文件上游／补丁／生成摘要见 `ASD_SOURCE.json`；可重复准备工具和补丁位于 `tools/experiments/tea-output-isolation`。这不构成 Windows 实机或 v2 默认启用验收。
+
+2026-12-13 ADR-0107：固定 Ultraviolet `v0.0.0-20261008173134-6b8d4baf91b4`／commit `6b8d4baf91b4c933e6613b0eefc8f180f6eda002`，MIT／Copyright (c) 2025 Charmbracelet, Inc.；ZIP SHA256 `87eb57acb5fec6e392f7b3d0a1b2766161637d426c72288b2912752bdaa55796`、Go H1 `hISLzUbwcvJbGoNR6A3L/TpguRRnACBmZOee8LcHLJw=`。保留完整原测试与 LICENSE；本地只补 Windows 输入包所有权及有界 SGR 鼠标片段，沿既有 Go AST 分片；原／补丁／生成指纹见 third_party/ultraviolet/ASD_SOURCE.json，准备器 tools/experiments/ultraviolet-input。根 replace 选固定副本，无版本升级；Context7 未提供该精确版本，以固定源及实际回归为准。
+原[MIT 许可证](third_party/ultraviolet/LICENSE)随发行包保留。

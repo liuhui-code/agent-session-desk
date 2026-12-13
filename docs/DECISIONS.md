@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-13：接受 [ADR-0107](adr/0107-host-mouse-input-boundary.md)：修复主终端 SGR 鼠标拆包超时及 Windows 输入包缓冲区所有权；固定 UV 源本地补丁，不按普通文字特征过滤。实际证据见[报告](testing/results/2026-12-13-mouse-input.md)。
+
 2026-12-13：按用户纠正接受 [ADR-0106](adr/0106-new-terminal-first-command.md)：常规新建第二字段为普通交互终端启动后执行的第一条命令；执行失败仍保留shell，原Run重连不重放，直接CLI／配置与明确恢复原快照保持。
 
 2026-12-13：用户明确桌宠同步全部 Session：任一到期待人工优先 WAIT，全部空闲才 FREE，其余 RUN；freeze 经用户确认指 FREE。按 [ADR-0105](adr/0105-pet-session-activity-aggregation.md)替代无待办即空闲的投影，保留来源／鲜度与原点击授权。

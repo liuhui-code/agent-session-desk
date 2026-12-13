@@ -24,7 +24,7 @@ $records = [Collections.Generic.List[object]]::new()
 $failure = $null
 $nativePassed = 0
 $sourceBefore = $null
-$trackedEnvironment = @('GOFLAGS', 'CGO_ENABLED', 'ASD_PSMUX_TEST_BINARY', 'ASD_PSMUX_TEST_SHA256', 'ASD_FIXTURE_TEST_BINARY', 'ASD_PRODUCT_TEST_BINARY', 'ASD_NATIVE_EVIDENCE_DIR', 'ASD_SHELL_TEST_BINARY')
+$trackedEnvironment = @('GOFLAGS', 'CGO_ENABLED', 'ASD_PSMUX_TEST_BINARY', 'ASD_PSMUX_TEST_SHA256', 'ASD_FIXTURE_TEST_BINARY', 'ASD_PRODUCT_TEST_BINARY', 'ASD_NATIVE_EVIDENCE_DIR', 'ASD_SHELL_TEST_BINARY', 'ASD_NATIVE_MOUSE_CONSOLE')
 $savedEnvironment = @{}
 foreach ($name in $trackedEnvironment) {
     $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
@@ -53,7 +53,7 @@ function Invoke-Recorded {
 
 function Get-SourceManifest {
     $hashes = [ordered]@{}
-    foreach ($path in (& git ls-files cmd internal third_party/bubbletea tools/experiments/tea-output-isolation go.mod go.sum | Sort-Object)) {
+    foreach ($path in (& git ls-files cmd internal third_party/bubbletea third_party/ultraviolet tools/experiments/tea-output-isolation tools/experiments/ultraviolet-input go.mod go.sum | Sort-Object)) {
         $hashes[$path] = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
     }
     return $hashes
@@ -71,10 +71,15 @@ try {
     Invoke-Recorded 'psmux-version' $psmux @('-V')
     Invoke-Recorded 'go-version' 'go' @('version')
     Invoke-Recorded 'fixed-tea-source' 'python' @('-B', 'tools/ci/verify_fixed_tea.py')
+    Invoke-Recorded 'fixed-uv-source' 'python' @('-B', 'tools/ci/verify_fixed_ultraviolet.py')
+    Invoke-Recorded 'fixed-uv-tests' 'go' @('test', '-race', '-count=1', '-timeout=3m', 'github.com/charmbracelet/ultraviolet/...')
     Invoke-Recorded 'fixed-tea-tests' 'python' @('-B', 'tools/ci/test_fixed_tea.py', '--output', (Join-Path $evidence 'fixed-tea-tests'))
     Invoke-Recorded 'modules' 'go' @('mod', 'verify')
     Invoke-Recorded 'unit' 'go' @('test', '-count=1', '-timeout=5m', '-json', './...')
     Invoke-Recorded 'race' 'go' @('test', '-race', '-count=1', '-timeout=5m', './...')
+    $env:ASD_NATIVE_MOUSE_CONSOLE = '1'
+    Invoke-Recorded 'native-mouse-console' 'go' @('test', '-count=1', '-timeout=1m', '-v', '-run', '^TestWindowsNativeMouseConsoleDoesNotTypeReports$', './internal/ui')
+    $env:ASD_NATIVE_MOUSE_CONSOLE = $null
     Invoke-Recorded 'vet' 'go' @('vet', './...')
     Invoke-Recorded 'catalog' 'python' @('-B', 'tools/test_catalog.py', 'check', '--generated')
     Invoke-Recorded 'source-size' 'python' @('-B', 'tools/ci/check_source_limits.py')

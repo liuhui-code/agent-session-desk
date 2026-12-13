@@ -1,0 +1,25 @@
+[
+  {
+    "name": "unit",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=5m",
+      "./..."
+    ],
+    "exit": 1,
+    "seconds": 95.185,
+    "tests": {
+      "pass": 2984,
+      "fail": 5,
+      "skip": 242
+    },
+    "top_level": {
+      "pass": 1269,
+      "fail": 4,
+      "skip": 185
+    }
+  }
+]

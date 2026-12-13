@@ -76,6 +76,9 @@ docs/testing/results/2026-12-07-terminal-resource-runtime-acceptance-evidence/cl
 
 # Fixed source/patch manifests and golden bytes must survive Windows checkout.
 third_party/bubbletea/** -text
+third_party/ultraviolet/** -text
+tools/experiments/ultraviolet-input/** -text
+tools/experiments/ultraviolet-input/input.patch whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof
 tools/experiments/tea-output-isolation/** -text
 tools/experiments/psmux-transport-v2/*.rs text eol=lf
 tools/experiments/psmux-transport-v2/*.patch -text whitespace=-blank-at-eol
@@ -93,3 +96,6 @@ tools/experiments/psmux-program-observation/*.rs text eol=lf
 tools/experiments/psmux-program-observation/*.patch -text whitespace=-blank-at-eol
 # Keep ADR-0104 quiet-marker regression receipts byte-for-byte.
 docs/testing/results/2026-12-13-quiet-dot-evidence/** -text -whitespace
+
+# Preserve ADR-0107 native receipts and source-check evidence exactly.
+docs/testing/results/2026-12-13-mouse-input-evidence/** -text -whitespace

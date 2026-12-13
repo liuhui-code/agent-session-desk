@@ -258,3 +258,6 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 2026-12-08 ADR-0097 §6.14：`legacy-format-owner.patch`继续适配MIT固定psmux `20aa1d7254ee93f64dafa059ef89341d9767470a`的TargetedSender／原生格式消费者；client family、request-local owner及合同为独立ASD MIT。原LICENSE保持，依赖／lock无变化，未复制iTerm2代码或改上游测试断言。源／完整失败差异及实际原生证据见[记录](testing/results/2026-12-08-terminal-legacy-format-owner.md)。
 
 2026-12-13 ADR-0103：原生 Observer、有限v2标量与Go UI聚合状态链路为ASD独立MIT实现，公开OSC协议仅作参考；未复制iTerm2 GPL源码。固定已交付源码ZIP及恢复官方固定commit的Windows图标分别验SHA256，原psmux／vt100版权与Cargo.lock保留，详见[准备器来源及字段合同](../tools/experiments/psmux-program-observation/README.md)和[实际报告](testing/results/2026-12-13-program-observation.md)。真实Codex0.173.0仅作隔离测试输入，未新增产品依赖或修改用户hooks。
+
+2026-12-13 ADR-0107：固定 Ultraviolet `v0.0.0-20261008173134-6b8d4baf91b4`／commit `6b8d4baf91b4c933e6613b0eefc8f180f6eda002`，MIT／Copyright (c) 2025 Charmbracelet, Inc.；ZIP SHA256 `87eb57acb5fec6e392f7b3d0a1b2766161637d426c72288b2912752bdaa55796`、Go H1 `hISLzUbwcvJbGoNR6A3L/TpguRRnACBmZOee8LcHLJw=`。保留完整原测试与 LICENSE；本地只补 Windows 输入包所有权及有界 SGR 鼠标片段，沿既有 Go AST 分片；原／补丁／生成指纹见 third_party/ultraviolet/ASD_SOURCE.json，准备器 tools/experiments/ultraviolet-input。根 replace 选固定副本，无版本升级；Context7 未提供该精确版本，以固定源及实际回归为准。
+实际范围见[鼠标输入报告](testing/results/2026-12-13-mouse-input.md)。

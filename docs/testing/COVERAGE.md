@@ -5,7 +5,7 @@
 - 用例：339；全部 designed / not_run。
 - 依据明确：217；待决策：122；后置：0。
 - FL：20；FR：14，均有设计引用。
-- 已记录 ADR：106；本库引用 ADR：69。下方逐项列出数量，零引用不等于已覆盖。
+- 已记录 ADR：107；本库引用 ADR：70。下方逐项列出数量，零引用不等于已覆盖。
 - 本轮设计基线执行：0；没有产品通过结论。本表不统计后续独立运行报告，实际证据见 [results/](results/)。
 
 [总索引](CASE_INDEX.md) · [测试策略](TEST_STRATEGY.md) · [未决项](BUDGETS_AND_DECISIONS.md)
@@ -92,7 +92,7 @@
 | [FL-015](#fl-015) | 46 | 8 | 38 | 0 |
 | [FL-016](#fl-016) | 73 | 47 | 26 | 0 |
 | [FL-017](#fl-017) | 18 | 9 | 9 | 0 |
-| [FL-018](#fl-018) | 5 | 3 | 2 | 0 |
+| [FL-018](#fl-018) | 6 | 3 | 3 | 0 |
 | [FL-019](#fl-019) | 6 | 5 | 1 | 0 |
 | [FL-020](#fl-020) | 59 | 31 | 28 | 0 |
 
@@ -183,7 +183,7 @@
 
 ### FL-018
 
-[TC-TRM-005](generated/01-launch-terminal-ui.md#tc-trm-005)、[TC-TRM-013](generated/01-launch-terminal-ui.md#tc-trm-013)、[TC-TRM-014](generated/01-launch-terminal-ui.md#tc-trm-014)、[TC-DEFER-001](generated/04-resilience-resources-release.md#tc-defer-001)、[TC-DEFER-002](generated/04-resilience-resources-release.md#tc-defer-002)
+[TC-TRM-005](generated/01-launch-terminal-ui.md#tc-trm-005)、[TC-TRM-013](generated/01-launch-terminal-ui.md#tc-trm-013)、[TC-TRM-014](generated/01-launch-terminal-ui.md#tc-trm-014)、[TC-TRM-020](generated/01-launch-terminal-ui.md#tc-trm-020)、[TC-DEFER-001](generated/04-resilience-resources-release.md#tc-defer-001)、[TC-DEFER-002](generated/04-resilience-resources-release.md#tc-defer-002)
 
 
 ### FL-019
@@ -395,5 +395,6 @@
 | [ADR-0104](../adr/0104-quiet-terminal-neutral-marker.md) | 2 |
 | [ADR-0105](../adr/0105-pet-session-activity-aggregation.md) | 1 |
 | [ADR-0106](../adr/0106-new-terminal-first-command.md) | 1 |
+| [ADR-0107](../adr/0107-host-mouse-input-boundary.md) | 1 |
 
 FL-018 按 ADR-0014 纳入首版计划；沿用原 TC-DEFER 编号，不代表已实现或已验收。

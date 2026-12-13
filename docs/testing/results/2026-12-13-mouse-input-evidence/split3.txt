@@ -1,0 +1,8 @@
+panic: unresolved import name: github.com/charmbracelet/ultraviolet/internal/lru
+
+goroutine 1 [running]:
+main.fail(...)
+	/Users/liuhui/Documents/code/agent-session-desk/tools/experiments/tea-output-isolation/split/main.go:23
+main.main()
+	/Users/liuhui/Documents/code/agent-session-desk/tools/experiments/tea-output-isolation/split/main.go:37 +0x1fd
+exit status 2

@@ -1,0 +1,5 @@
+--- FAIL: TestDelayedHostMouseNeverBecomesTerminalKeyboardInput (0.07s)
+    mouse_input_stream_test.go:71: mouse protocol became keyboard input: text="echo7;10MZ" mouse=0
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.947s
+FAIL
