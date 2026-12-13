@@ -1,6 +1,6 @@
 # Feature Ledger
 
-2026-12-13 四项后续：FL-002/003/004/012/016/018 按 [ADR-0099](adr/0099-interactive-navigation-resize-and-host-zoom.md) 合并未发连续尺寸、快捷键跳过未知缺席旧视图、复用空出 tab 名及纯 Ctrl+wheel 私有宿主字号；[分项证据](testing/results/2026-12-13-ui-followup.md)区分真实删除通过与残留视图 RED。最终桌面和交付待本轮补齐，不关闭旧失败或整体接受。
+2026-12-13 四项后续：FL-002/003/004/012/016/018 按 [ADR-0099](adr/0099-interactive-navigation-resize-and-host-zoom.md) 合并未发连续尺寸、快捷键跳过未知缺席旧视图、复用空出 tab 名及纯 Ctrl+wheel 私有宿主字号；[分项证据](testing/results/2026-12-13-ui-followup.md)区分真实删除通过与残留视图 RED。clean fdbf463a 的Windows普通UI 526/1430（10 skip）及实际拖动/字体/Delete/Alt/新tab_2流程通过，原demo已更新、后台3/3身份保持。人工伪HOME宿主重载失败与过早缓存就绪导致的驱动超时保留；不关闭旧失败或整体接受。
 
 2026-12-13 Windows 布局修复：完整输出文件合同缺失导致真实 Console 模式未初始化；[RED→GREEN 记录](testing/results/2026-12-13-ui-terminal-file-contract.md)关联 FL-002/015/016/018。四个真实原生最终屏幕一致；实际三会话17个布局检查和原入口更新完成，后台两终端身份保持。第二次退出1，整条桌面流仍failed；1个无窗口测试宿主强制结束单列，前轮失败不抹除。
 
