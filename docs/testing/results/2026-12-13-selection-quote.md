@@ -38,3 +38,12 @@ Windows 10 19045 使用既有固定 runtime、实际 Codex 0.173.0、独立 CODE
 DeepSeek v4 Pro 完成一项只读接口核查；其结论仅覆盖提供的文件，Codex 随后核查可靠 HostClipboardIntent 的原请求关联。两个 bounded_impl 任务没有可应用补丁：格式化任务一次模型请求后预算耗尽；菜单任务被 router 的 protected `token` 命中转回 Codex，api_calls=0。未重试、未降级或规避路由。全部实现和测试由 Codex 接手，最终补丁均由 Codex 审查；不以调用数或预估节省比例冒充交付。
 
 339 项 catalog 仍 designed/not_run；JSON 案例与派生文档已更新，实际局部证据另存，不将文档检查当作产品执行。
+
+
+## Demo 交付
+
+2026-12-13 16:22:07 UTC（本地 12 月 14 日）更新原 **Agent Session Desk v2 Status Test** 入口，源码提交 `68d2fbf46c3abcdc354fa46497375b3712652d49`。所有受测 Go 文件摘要与交付构建一致；普通 `go build -trimpath`，`vcs.modified=false`。新程序 `asd-selection-quote-68d2fbf4.exe`，28,120,064 字节，SHA256 `76cb7e68268fe218436399011f441e2659a7d410c46d1363324c8c89e876c1a2`。
+
+原 launcher 已解析到新提交；快捷方式不变、旧程序保留，metadata v12／ui v7 和固定 runtime 合同不变。旧清单非覆盖备份摘要 `98047a7a4ff4fb7e3a8453623b6ded5bba5784de71ee8d6437ea70748d9d15aa`，新清单摘要 `e90219eb5c52e1b46838d7c0635cb0b6ea4c9a041648fddb41ac5daee4bb9511`。交付前后后台 runtime 的 PID／FILETIME 精确集合 4/4 不变；更新脚本未访问用户会话数据文件、未启动工作台。下次从原快捷方式打开即可使用。
+
+[交付回执与实际脚本](2026-12-13-selection-quote-evidence/demo/)独立保存。后续文档提交不改变已交付产品源码；没有推送或公开发布，不把此次后台 runtime 身份保持夸大为所有子 agent 状态／完整资源验收。
