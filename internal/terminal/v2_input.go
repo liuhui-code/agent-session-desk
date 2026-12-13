@@ -46,6 +46,13 @@ func (c *PSMuxV2View) SubmitText(ctx context.Context, text string) (InputResult,
 	return c.submitInput(ctx, "text", text)
 }
 func (c *PSMuxV2View) submitInput(ctx context.Context, operation, text string) (InputResult, error) {
+	// ConPTY converts one ETX according to the target's current console mode.
+	// The legacy C-c handler also broadcasts CTRL_C_EVENT before writing ETX,
+	// which delivers two interrupts to a cooked native target. Keep the same
+	// FIFO, receipt and credit; copy-mode keys are routed before this boundary.
+	if operation == "keys" && text == "C-c" {
+		operation, text = "text", "\x03"
+	}
 	c.mu.Lock()
 	op, e := c.reserveInputKindLocked(ctx, operation, text)
 	c.mu.Unlock()

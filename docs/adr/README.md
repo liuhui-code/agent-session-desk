@@ -226,3 +226,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 - [ADR-0098：普通构建默认使用 v2 终端运行包](0098-default-v2-terminal-runtime.md)：用户明确切换默认；新整包与 Windows 真实点击证据独立登记，完整接受仍开放。
 
 - [ADR-0099：连续尺寸合并、有效导航、空号复用与私有宿主缩放](0099-interactive-navigation-resize-and-host-zoom.md)：用户四项反馈，分项原生/桌面与交付实际证据单列。
+
+- [ADR-0100：单次 Ctrl+C 投递与只读终端退出边界](0100-single-ctrl-c-and-readonly-input.md)：原生信号计数、复制模式及失败连续按键分别验证。

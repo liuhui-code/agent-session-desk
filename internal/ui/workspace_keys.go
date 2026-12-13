@@ -161,6 +161,11 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 		}
 		return nil
 	case "q", "ctrl+c":
+		// Failure revokes terminal input, not the user's intent to interrupt it.
+		// Repeated Ctrl+C must not become an implicit manager quit.
+		if msg.String() == "ctrl+c" && w.err != nil {
+			return nil
+		}
 		if m.hostZoom.busy {
 			m.status = "Saving font size; wait before quitting"
 			return nil

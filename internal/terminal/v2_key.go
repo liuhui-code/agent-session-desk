@@ -6,7 +6,7 @@ func (c *PSMuxV2View) InputPolicy() KeyboardPolicy { return PSMuxInputPolicy() }
 
 // SubmitKey uses the same semantic policy as the legacy endpoint. Ignored
 // releases/modifier-only events return not-sent with no identity spent. Named
-// keys are encoded by the original backend handler using the live pane modes.
+// keys use the original backend handler, except live Ctrl+C uses one ETX.
 func (c *PSMuxV2View) SubmitKey(ctx context.Context, event KeyEvent) (InputResult, error) {
 	plan, err := c.InputPolicy().Plan(event)
 	if err != nil {

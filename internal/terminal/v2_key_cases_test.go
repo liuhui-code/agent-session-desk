@@ -30,7 +30,7 @@ func v2KeyCases(application bool) []v2KeyCase {
 		{"f1", terminal.KeyEvent{Identity: terminal.IdentityF1}, "keys", "F1", "\x1bOP"},
 		{"f12", terminal.KeyEvent{Identity: terminal.IdentityF1 + 11}, "keys", "F12", "\x1b[24~"},
 		{"ctrl-f5", terminal.KeyEvent{Identity: terminal.IdentityF1 + 4, Mod: terminal.KeyCtrl}, "keys", "C-F5", "\x1b[15;5~"},
-		{"ctrl-c", terminal.KeyEvent{Key: "c", Mod: terminal.KeyCtrl}, "keys", "C-c", "\x03"},
+		{"ctrl-c", terminal.KeyEvent{Key: "c", Mod: terminal.KeyCtrl}, "text", "\x03", "\x03"},
 		{"ctrl-v-key-not-paste", terminal.KeyEvent{Key: "v", Mod: terminal.KeyCtrl}, "keys", "C-v", "\x16"},
 		{"ctrl-shift-c", terminal.KeyEvent{Key: "c", Mod: terminal.KeyCtrl | terminal.KeyShift}, "key", "C-S-c", "\x03"},
 		{"ctrl-space", terminal.KeyEvent{Identity: terminal.IdentitySpace, Mod: terminal.KeyCtrl}, "key", "C-Space", "\x00"},

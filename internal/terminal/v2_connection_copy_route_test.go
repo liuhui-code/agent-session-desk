@@ -25,6 +25,10 @@ func TestConnectionRoutesAllCopyInputAtItsAppliedModeBoundary(t *testing.T) {
 		{"Enter", "key", "Enter", func(c terminal.Connection, ctx context.Context) error {
 			return c.SendKeyEvent(ctx, terminal.KeyEvent{Identity: terminal.IdentityEnter, Text: "\r"})
 		}},
+		{"CtrlC", "key", "C-c", func(c terminal.Connection, ctx context.Context) error {
+			return c.SendKeyEvent(ctx, terminal.KeyEvent{Key: "c", Mod: terminal.KeyCtrl})
+		}},
+		{"CtrlCNamed", "key", "C-c", func(c terminal.Connection, ctx context.Context) error { return c.SendKey(ctx, "C-c") }},
 		{"BackTab", "key", "BTab", func(c terminal.Connection, ctx context.Context) error {
 			return c.SendKeyEvent(ctx, terminal.KeyEvent{Identity: terminal.IdentityTab, Mod: terminal.KeyShift})
 		}},

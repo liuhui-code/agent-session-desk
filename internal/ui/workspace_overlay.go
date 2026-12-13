@@ -58,9 +58,9 @@ func (m *Model) renderWorkspaceOverlay(body string) string {
 		text = "Backend state unknown: " + label(m.listErr.Error())
 	}
 	if w.err != nil {
-		text = "Terminal not interactive · r Retry: " + label(terminal.FailureSummary(w.err))
+		text = "Terminal not interactive · r Retry · q Quit: " + label(terminal.FailureSummary(w.err))
 		if w.screen.Width > 0 {
-			text = "Read-only last observed screen; disconnected. r Retry. " + label(terminal.FailureSummary(w.err))
+			text = "Read-only last observed screen; disconnected. r Retry · q Quit. " + label(terminal.FailureSummary(w.err))
 		}
 	}
 	if prompt, cursor := m.workspaceCopyPrompt(); cursor != nil {
