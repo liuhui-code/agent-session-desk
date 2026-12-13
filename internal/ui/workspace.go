@@ -18,6 +18,7 @@ type workspaceTab struct {
 	viewID  uint64
 	session session.Session
 	live    bool
+	cursor  workspaceCursorState
 }
 type workspaceTransition uint8
 
@@ -64,7 +65,6 @@ type workspaceState struct {
 	pendingClipboard                      *workspaceClipboard
 	clipboardReading                      bool
 	listClick                             workspaceListClick
-	wheelBrowsing                         bool
 	split                                 workspaceSplit
 	readBusy                              bool
 	transition                            workspaceTransition
@@ -124,7 +124,6 @@ func (w *workspaceState) disconnect() {
 	w.programPointer = nil
 	w.programHover = workspaceProgramHover{}
 	w.copyPointer = nil
-	w.wheelBrowsing = false
 	if w.visibleCopy != nil {
 		w.visibleCopy.cancel()
 		w.visibleCopy = nil
@@ -154,7 +153,7 @@ func (m *Model) workspaceSessions() tea.Cmd {
 	if !w.initialized && len(m.sessions) > 0 {
 		for _, s := range m.sessions {
 			w.nextID++
-			w.tabs = append(w.tabs, workspaceTab{w.nextID, s, true})
+			w.tabs = append(w.tabs, workspaceTab{viewID: w.nextID, session: s, live: true})
 		}
 		w.initialized = true
 	}
@@ -303,6 +302,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if msg.err != nil && m.failWorkspaceInput(msg.err) {
 			return nil, true
 		}
+		w.observeCursorFrame()
 		if w.pending == 0 && w.transition >= workspaceHistory {
 			return m.finishWorkspaceNavigation(), true
 		}

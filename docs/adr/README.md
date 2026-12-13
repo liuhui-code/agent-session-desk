@@ -244,3 +244,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 - [ADR-0107：主终端鼠标输入边界与 Windows 缓冲区所有权](0107-host-mouse-input-boundary.md) — 已接受／实现；[实际记录](../testing/results/2026-12-13-mouse-input.md)。
 
 - [ADR-0108：历史滚动与输入光标的显示边界](0108-scrollback-input-cursor.md) — 已接受／实现；[实际记录](../testing/results/2026-12-13-scroll-cursor.md)。
+
+- [ADR-0109：视图拥有光标角色，终端帧决定输入光标](0109-view-owned-cursor-roles.md) — 取代连接级临时标记；[本轮记录](../testing/results/2026-12-13-cursor-lifecycle.md)。

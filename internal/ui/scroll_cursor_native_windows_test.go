@@ -22,6 +22,8 @@ import (
 
 type scrollProbeRequest chan scrollProbeState
 type scrollProbeState struct {
+	sessionID, runID         string
+	tabs                     []string
 	text                     string
 	cursor                   terminal.Cursor
 	copyCursor               *terminal.Cursor
@@ -38,6 +40,13 @@ func (m *scrollProbeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		w := m.workspace
 		g := m.workspaceGeometry()
 		s := scrollProbeState{cursor: w.screen.Cursor, copy: w.screen.CopyMode, offset: w.screen.ScrollbackOffset, ready: w.conn != nil && !w.busy, pending: w.pending, x: g.x, y: g.y}
+		if w.active >= 0 && w.active < len(w.tabs) {
+			s.sessionID = w.tabs[w.active].session.ID
+			s.runID = w.tabs[w.active].session.RunID
+		}
+		for _, tab := range w.tabs {
+			s.tabs = append(s.tabs, tab.session.ID)
+		}
 		for i := 0; i < w.screen.RowCount(); i++ {
 			r := w.screen.RowAt(i)
 			for j := 0; j < r.RunCount(); j++ {
@@ -105,6 +114,23 @@ func TestWindowsWheelHistoryHidesInputCaretUntilLivePage(t *testing.T) {
 			t.Error("owned shell cleanup", e)
 		}
 	}()
+	otherLaunch, e := session.InitialCommandLaunch("Set-PSReadLineOption -HistorySavePath " + "'" + strings.ReplaceAll(filepath.Join(root, "other-history.txt"), "'", "''") + "'" + " -HistorySaveStyle SaveNothing; function prompt { 'SCROLL_OTHER> ' }")
+	if e != nil {
+		t.Fatal(e)
+	}
+	otherLaunch.Name = "other-cursor-fixture"
+	otherLaunch.Dir = root
+	other, e := mgr.Start(ctx, otherLaunch)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer func() {
+		c, x := context.WithTimeout(context.Background(), 10*time.Second)
+		defer x()
+		if e := mgr.Stop(c, other); e != nil {
+			t.Error("owned other shell cleanup", e)
+		}
+	}()
 	model := NewWithOptions(ctx, mgr, Options{SidebarMode: "flat"})
 	defer model.Close()
 	p := tea.NewProgram(&scrollProbeModel{model}, tea.WithInput(nil), tea.WithOutput(model.ObserveHostOutput(io.Discard)), tea.WithWindowSize(120, 32), tea.WithEnvironment([]string{"TERM=xterm-256color"}), tea.WithoutSignalHandler())
@@ -149,7 +175,20 @@ func TestWindowsWheelHistoryHidesInputCaretUntilLivePage(t *testing.T) {
 	trace := func(label string, s scrollProbeState) {
 		t.Logf("%s: live=%+v copy=%t offset=%d copyCursor=%+v projected=(%t,%d,%d) pending=%d seq=%d", label, s.cursor, s.copy, s.offset, s.copyCursor, s.viewVisible, s.viewX, s.viewY, s.pending, s.sequence)
 	}
-	s := wait(func(s scrollProbeState) bool { return s.ready && strings.Contains(s.text, "SCROLL_READY>") })
+	switchTo := func(id string) scrollProbeState {
+		s := wait(func(s scrollProbeState) bool { return s.ready && len(s.tabs) == 2 && s.pending == 0 })
+		for i, tabID := range s.tabs {
+			if tabID == id {
+				p.Send(tea.KeyPressMsg{Code: rune('1' + i), Mod: tea.ModAlt})
+				break
+			}
+		}
+		return wait(func(s scrollProbeState) bool { return s.ready && s.pending == 0 && s.sessionID == id })
+	}
+	s := switchTo(original.ID)
+	s = wait(func(s scrollProbeState) bool {
+		return s.ready && s.sessionID == original.ID && strings.Contains(s.text, "SCROLL_READY>")
+	})
 	trace("initial", s)
 	p.Send(tea.PasteMsg{Content: "0..79 | ForEach-Object { 'SCROLL_LINE_{0:D3}' -f $_ }"})
 	p.Send(tea.KeyPressMsg{Code: tea.KeyEnter})
@@ -171,12 +210,28 @@ func TestWindowsWheelHistoryHidesInputCaretUntilLivePage(t *testing.T) {
 			t.Errorf("historical page still shows old input caret: copy=%t offset=%d visible=%t", s.copy, s.offset, s.viewVisible)
 		}
 	}
+	s = switchTo(other.ID)
+	trace("other-live", s)
+	if s.copy || !s.viewVisible || s.runID != other.RunID {
+		t.Error("A history changed B live cursor")
+	}
+	s = switchTo(original.ID)
+	trace("history-after-A-B-A", s)
+	if !s.copy || s.offset != 9 || s.viewVisible || s.runID != original.RunID {
+		t.Error("A-B-A restored a false history input cursor or changed Run")
+	}
 	prev := s.sequence
 	p.Send(tea.KeyPressMsg{Code: tea.KeyUp})
 	s = wait(func(s scrollProbeState) bool { return s.sequence > prev && s.pending == 0 })
 	trace("explicit-copy-up", s)
 	if !s.copy || s.copyCursor == nil || !s.viewVisible || s.viewX != s.copyCursor.X || s.viewY != s.copyCursor.Y {
 		t.Error("explicit copy navigation lost its native cursor")
+	}
+	s = switchTo(other.ID)
+	s = switchTo(original.ID)
+	trace("copy-navigation-after-A-B-A", s)
+	if !s.copy || s.copyCursor == nil || !s.viewVisible || s.viewX != s.copyCursor.X || s.viewY != s.copyCursor.Y {
+		t.Error("A-B-A lost explicit view-owned copy navigation")
 	}
 	prev = s.sequence
 	p.Send(tea.MouseWheelMsg{X: s.x + 5, Y: s.y + 3, Button: tea.MouseWheelUp})

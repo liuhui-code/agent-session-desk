@@ -11,3 +11,5 @@
 这是对默认滚轮浏览时显示copy cursor的局部修正；明确选择／搜索的光标仍由后端负责。UI样式继续沿原tokens，无新依赖、runtime、传输、存储格式或历史副本。
 
 [实际报告](../testing/results/2026-12-13-scroll-cursor.md)分别记录模型RED、Windows真实shell RED／GREEN、完整回归及原demo交付；ConPTY／有界合成操作不提升为实体滚轮、全部Windows Terminal／IME／Agent或发布接受。
+
+2026-12-13：[ADR-0109](0109-view-owned-cursor-roles.md)替代本记录的连接级滚轮意图和默认copy cursor选择；上轮报告保留为当时的局部证据，不视为已覆盖A-B-A。

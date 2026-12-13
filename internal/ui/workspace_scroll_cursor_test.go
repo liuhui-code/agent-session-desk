@@ -58,18 +58,18 @@ func TestWorkspaceExplicitHistoryInteractionRetainsNativeCopyCaret(t *testing.T)
 		})
 	}
 }
-func TestWorkspaceHistoryCursorPolicyDoesNotLeakAcrossDisconnect(t *testing.T) {
+func TestWorkspaceFreshHistoryConnectionDoesNotInventCopyNavigation(t *testing.T) {
 	h := scrollCursorHarness(t)
 	g := h.m.workspaceGeometry()
 	h.send(tea.MouseWheelMsg{X: g.x + 3, Y: g.y + 2, Button: tea.MouseWheelUp})
 	scrollCursorFrame(h, 3, false)
 	h.m.workspace.disconnect()
-	// A new connection gets the existing native copy cursor policy, not the old
-	// connection's transient wheel intent. No input is replayed.
+	// A new connection uses its fresh terminal frame. A native copy cursor
+	// alone is not a request to enter explicit copy navigation. No input replays.
 	h.m.workspace.conn = &workspaceStream{closed: make(chan struct{})}
 	scrollCursorFrame(h, 3, false)
-	if h.m.View().Cursor == nil {
-		t.Fatal("old wheel intent leaked to a new connection")
+	if h.m.View().Cursor != nil {
+		t.Fatal("fresh history connection invented copy navigation")
 	}
 }
 
@@ -77,6 +77,7 @@ func TestWorkspaceRefusedWheelDoesNotChangeHistoryCursor(t *testing.T) {
 	h := scrollCursorHarness(t)
 	g := h.m.workspaceGeometry()
 	scrollCursorFrame(h, 6, false)
+	h.send(tea.KeyPressMsg{Code: tea.KeyUp})
 	// Keep this assertion above the queue-error footer; footer occlusion has its
 	// own cursor contract and must not be mistaken for changing wheel intent.
 	h.m.workspace.screen.CopyCursor.Y = 2

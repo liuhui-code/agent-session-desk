@@ -1,0 +1,44 @@
+{
+  "record_source": "Codex tool results from this task; summaries, not reconstructed raw worker output",
+  "worker_model": "deepseek-v4-pro",
+  "applied_deliverables": [
+    {
+      "file": "docs/adr/0109-view-owned-cursor-roles.md",
+      "type": "worker-authored document, reviewed and edited by Codex",
+      "worker_reported_check": "isolated structural validation passed",
+      "root_changes": [
+        "corrected failure mechanism",
+        "clarified wheel/paste and synchronized-live transitions",
+        "added fixed-source links",
+        "replaced inappropriate rollback advice"
+      ]
+    }
+  ],
+  "not_applied": [
+    {
+      "task": "read-only test design",
+      "reason": "default-history copy cursor assertion contradicted user invariant; boundary list considered only"
+    },
+    {
+      "task": "read-only lifecycle investigation",
+      "status": "needs_codex",
+      "api_calls": 0
+    },
+    {
+      "task": "bounded supplemental tests initial",
+      "status": "preflight_satisfied",
+      "reason": "exit 0 with no tests to run; empty patch rejected",
+      "api_calls": 0
+    },
+    {
+      "task": "bounded supplemental tests corrected preflight",
+      "status": "worker stopped",
+      "reason": "MCP -32001 Model request budget exceeded",
+      "api_calls": 1,
+      "applicable_patch": false
+    }
+  ],
+  "fallback": "Codex implemented product changes and all tests, reviewed the accepted ADR and ran local/Windows verification",
+  "worker_authored_product_or_test_code_applied": false,
+  "savings_measurement": null
+}

@@ -61,7 +61,12 @@ func TestWindowsRealCodexProgramStateChain(t *testing.T) {
 				answered.Add(1)
 			}
 		}
-		n := requests.Add(1)
+		// A generate=false warmup is not the controlled generation. It must
+		// neither consume its hold/release gate nor emit its question or answer.
+		n := int32(0)
+		if body.Generate == nil || *body.Generate {
+			n = requests.Add(1)
+		}
 		if n == 1 {
 			select {
 			case <-release:
@@ -82,7 +87,7 @@ func TestWindowsRealCodexProgramStateChain(t *testing.T) {
 		if n == 1 {
 			args, _ := json.Marshal(map[string]any{"questions": []any{map[string]any{"id": "fixture-choice", "header": "Fixture", "question": "Choose the public test option.", "options": []any{map[string]any{"label": "First", "description": "Public first choice."}, map[string]any{"label": "Second", "description": "Public second choice."}}}}})
 			emit("response.output_item.done", map[string]any{"item": map[string]any{"type": "function_call", "call_id": "public-choice", "name": "request_user_input", "arguments": string(args)}})
-		} else {
+		} else if n > 1 {
 			emit("response.output_item.done", map[string]any{"item": map[string]any{"type": "message", "id": "public-done", "role": "assistant", "status": "completed", "content": []any{map[string]any{"type": "output_text", "text": "CONTROLLED_DONE"}}}})
 		}
 		emit("response.completed", map[string]any{"response": map[string]any{"id": rid, "usage": map[string]any{"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}}})
@@ -163,7 +168,7 @@ func TestWindowsRealCodexProgramStateChain(t *testing.T) {
 			}
 			time.Sleep(30 * time.Millisecond)
 		}
-		t.Fatalf("%s: native=%+v label=%q items=%d requests=%d terminal=%q failure=%s", name, s.native, s.label, len(s.items), requests.Load(), s.text, s.failure)
+		t.Fatalf("%s: native=%+v label=%q items=%d generation-requests=%d warmups=%d terminal=%q failure=%s", name, s.native, s.label, len(s.items), requests.Load(), warmups.Load(), s.text, s.failure)
 		return s
 	}
 	typeLine := func(text string) {
@@ -211,5 +216,5 @@ func TestWindowsRealCodexProgramStateChain(t *testing.T) {
 		t.Fatal("UI did not quit normally")
 	}
 	t.Log("actual pinned Codex OSC7501 working -> blocked question -> explicit answer -> done/idle reached native parser, v2 and Tea UI; local provider only; no hooks, user configuration or clipboard APIs")
-	t.Logf("public provider requests=%d generate-false=%d controlled-answer-receipts=%d", requests.Load(), warmups.Load(), answered.Load())
+	t.Logf("public provider generation-requests=%d generate-false=%d controlled-answer-receipts=%d", requests.Load(), warmups.Load(), answered.Load())
 }

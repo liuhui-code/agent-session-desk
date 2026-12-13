@@ -6,6 +6,7 @@ import "github.com/liuhui-code/agent-session-desk/internal/terminal"
 func (w *workspaceState) replaceScreen(s terminal.Screen) {
 	w.screen.Release()
 	w.screen = s
+	w.observeCursorFrame()
 }
 func discardWorkspaceOpened(msg workspaceOpened) {
 	msg.screen.Release()

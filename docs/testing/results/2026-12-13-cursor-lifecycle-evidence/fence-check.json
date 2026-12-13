@@ -1,0 +1,7 @@
+{
+  "origin": "Codex execution output previously captured by exec tool",
+  "command": "go test -race ./internal/ui -run TestWorkspaceCursorFence -count=10",
+  "exit": 0,
+  "output": "ok github.com/liuhui-code/agent-session-desk/internal/ui 3.382s",
+  "named_test_counts": "independently confirmed by final full Go JSON logs"
+}

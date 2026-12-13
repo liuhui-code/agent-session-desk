@@ -261,3 +261,5 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 
 2026-12-13 ADR-0107：固定 Ultraviolet `v0.0.0-20261008173134-6b8d4baf91b4`／commit `6b8d4baf91b4c933e6613b0eefc8f180f6eda002`，MIT／Copyright (c) 2025 Charmbracelet, Inc.；ZIP SHA256 `87eb57acb5fec6e392f7b3d0a1b2766161637d426c72288b2912752bdaa55796`、Go H1 `hISLzUbwcvJbGoNR6A3L/TpguRRnACBmZOee8LcHLJw=`。保留完整原测试与 LICENSE；本地只补 Windows 输入包所有权及有界 SGR 鼠标片段，沿既有 Go AST 分片；原／补丁／生成指纹见 third_party/ultraviolet/ASD_SOURCE.json，准备器 tools/experiments/ultraviolet-input。根 replace 选固定副本，无版本升级；Context7 未提供该精确版本，以固定源及实际回归为准。
 实际范围见[鼠标输入报告](testing/results/2026-12-13-mouse-input.md)。
+
+2026-12-13 ADR-0109：只读参考iTerm2固定 `c9b64756bb9968d2e6404961153e9f26634c8c70` 的 `PTYSession`／`PTYTextView`／`PTYScrollView` 与 `iTermTextDrawingHelper`，来源及四个Git blob SHA1见光标生命周期证据。COPYING沿既有GPL v3核验；未迁入上游实现或新增依赖，ASD独立实现当前终端帧＋视图拥有的光标角色。实际范围见[报告](testing/results/2026-12-13-cursor-lifecycle.md)。

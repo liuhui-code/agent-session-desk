@@ -1,0 +1,9 @@
+--- FAIL: TestWorkspaceNativeCopyCursorIsVisibleWithoutRestoringLiveCursor (0.00s)
+    workspace_copy_test.go:245: copy cursor not projected independently of hidden live cursor: <nil>
+--- FAIL: TestWorkspaceHistoryCursorPolicyDoesNotLeakAcrossDisconnect (0.00s)
+    workspace_scroll_cursor_test.go:72: old wheel intent leaked to a new connection
+--- FAIL: TestWorkspaceRefusedWheelDoesNotChangeHistoryCursor (0.00s)
+    workspace_scroll_cursor_test.go:84: test cursor was not visible before refusal
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.246s
+FAIL

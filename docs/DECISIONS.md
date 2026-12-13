@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-13：按用户要求参考iTerm2，接受 [ADR-0109](adr/0109-view-owned-cursor-roles.md) 的视图光标角色模型，替代连接级wheelBrowsing；普通输入按最新终端帧，明确复制导航归属Tab／Session／Run，切换重连不丢失，原生与交付按[报告](testing/results/2026-12-13-cursor-lifecycle.md)记账。
+
 2026-12-13：接受 [ADR-0108](adr/0108-scrollback-input-cursor.md)：普通历史滚轮浏览隐藏误占原输入位置的复制光标，实时页恢复本帧输入光标；显式选择／导航／搜索保留原生光标，准入失败不改临时意图。[实际报告](testing/results/2026-12-13-scroll-cursor.md)。
 
 2026-12-13：接受 [ADR-0107](adr/0107-host-mouse-input-boundary.md)：修复主终端 SGR 鼠标拆包超时及 Windows 输入包缓冲区所有权；固定 UV 源本地补丁，不按普通文字特征过滤。实际证据见[报告](testing/results/2026-12-13-mouse-input.md)。

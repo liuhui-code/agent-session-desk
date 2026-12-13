@@ -1773,7 +1773,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)、[FL-018](../COVERAGE.md#fl-018)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0029](../../adr/0029-native-copy-pointer-gestures.md)、[ADR-0030](../../adr/0030-direct-terminal-drag-selection.md)、[ADR-0031](../../adr/0031-program-left-mouse-routing.md)、[ADR-0038](../../adr/0038-program-mouse-buttons-and-motion.md)、[ADR-0040](../../adr/0040-verified-conpty-single-mouse-channel.md)、[ADR-0052](../../adr/0052-open-external-markdown-documents.md)、[ADR-0083](../../adr/0083-preserve-explicit-document-links-and-visible-ranges.md)、[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0107](../../adr/0107-host-mouse-input-boundary.md)、[ADR-0108](../../adr/0108-scrollback-input-cursor.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0029](../../adr/0029-native-copy-pointer-gestures.md)、[ADR-0030](../../adr/0030-direct-terminal-drag-selection.md)、[ADR-0031](../../adr/0031-program-left-mouse-routing.md)、[ADR-0038](../../adr/0038-program-mouse-buttons-and-motion.md)、[ADR-0040](../../adr/0040-verified-conpty-single-mouse-channel.md)、[ADR-0052](../../adr/0052-open-external-markdown-documents.md)、[ADR-0083](../../adr/0083-preserve-explicit-document-links-and-visible-ranges.md)、[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0107](../../adr/0107-host-mouse-input-boundary.md)、[ADR-0108](../../adr/0108-scrollback-input-cursor.md)、[ADR-0109](../../adr/0109-view-owned-cursor-roles.md)
 - 优先级 / 阶段 / 层次：P1 / M0 / manual
 - 类型：compatibility、usability
 - 设计 / 执行：`designed / not_run`
@@ -1802,6 +1802,7 @@
 11. 在私有便携宿主中真实 Ctrl+竖直滚轮向上/下，核对工作台 profile 实际字体和网格变化，普通 Terminal profile及其他设置保持；覆盖纯Ctrl与锁定态、其他修饰组合、无provider、失败/取消及连续滚轮。
 12. 按 ADR-0107 将主终端 SGR 鼠标报告在 ESC[< 后拆开，延迟超过 Escape 超时再续传；连续报告穿插普通键入／bracketed paste 的相似坐标文字，另测 Windows 发布缓冲区交接后复用、超长片段和独立 Escape。
 13. 按 ADR-0108 输入未提交草稿，滚轮上翻历史再下翻实时页；穿插显式复制键盘导航、选区和搜索、resize／refresh、队列拒绝与断开重连，观察输入光标及原草稿。
+14. 按ADR-0109先把A滚到光标不可见的历史页，再切B并切回A，等待新连接的完整帧；另将A显式进入复制导航后重复，穿插Tab重排、连接阻塞、旧代次帧、新Run及关闭视图后重开原Run。
 
 #### 预期与不变量
 
@@ -1816,7 +1817,8 @@
 - 全局8专用token与普通4隔离，释放不临时再抢native／完成槽；activate才取prefix，中间输入不计本次release。未闭合scope拒绝query且不消耗它，过期不重查，已知failure优先，失败整体归还未用配额且不合成输入；已开始native查询额度保留至真实返回。该原生证据不等于每binding2／真实Main RPC／receiver／Go wire／UI已实现，也不等于Windows松开必达或纯闲置freeze修复。
 - 纯 Ctrl+wheel 不改变 Session 选择、不发送子程序鼠标或模拟键；仅受控私有工作台 profile 字号串行变化，其他组合保留既有路由；不可用或失败可见，配置不被部分覆盖。
 - 已识别鼠标报文保持有界协议状态，坐标尾部不会进入目标 CLI 命令行；发布输入包不被生产者复用覆盖。普通键入／粘贴的 7;10M、M[<35;20;9M 保持逐字内容，不使用文字黑名单；裸 ESC／ESC[ 超时的既有歧义单独记录。Console 合成事件与实体鼠标／宿主边界分开取证。
-- 普通历史滚轮浏览无选区时不把copy cursor误作停留的输入光标；回到实时页使用最新输入坐标且草稿未提交。显式选择／导航／搜索保留原生光标，resize／refresh不清除浏览意图，拒绝准入不改变意图且不跨连接续接；滚轮不抢键盘焦点。
+- 普通历史滚轮浏览无选区时不把copy cursor误作停留的输入光标；回到实时页使用最新输入坐标且草稿未提交。显式选择／导航／搜索保留原生光标，resize／refresh不清除浏览意图，拒绝准入不改变显示角色；跨连接归属由ADR-0109取代旧事件位合同；滚轮不抢键盘焦点。
+- 普通输入光标的显示只由最新已应用帧和可见视口决定，不依赖上次滚轮事件或连接寿命。明确复制角色属于原Tab及Session/Run，切换重连重排不丢失，确认live结束；新Run或新视图不继承旧角色。缓存、待排空输入、未同步帧和迟到旧代次消息不改变其他视图角色；不重放输入或启动新Run。
 
 #### 需要的证据
 

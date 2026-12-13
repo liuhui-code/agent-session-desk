@@ -5,7 +5,7 @@
 - 用例：339；全部 designed / not_run。
 - 依据明确：217；待决策：122；后置：0。
 - FL：20；FR：14，均有设计引用。
-- 已记录 ADR：108；本库引用 ADR：71。下方逐项列出数量，零引用不等于已覆盖。
+- 已记录 ADR：109；本库引用 ADR：72。下方逐项列出数量，零引用不等于已覆盖。
 - 本轮设计基线执行：0；没有产品通过结论。本表不统计后续独立运行报告，实际证据见 [results/](results/)。
 
 [总索引](CASE_INDEX.md) · [测试策略](TEST_STRATEGY.md) · [未决项](BUDGETS_AND_DECISIONS.md)
@@ -397,5 +397,6 @@
 | [ADR-0106](../adr/0106-new-terminal-first-command.md) | 1 |
 | [ADR-0107](../adr/0107-host-mouse-input-boundary.md) | 1 |
 | [ADR-0108](../adr/0108-scrollback-input-cursor.md) | 1 |
+| [ADR-0109](../adr/0109-view-owned-cursor-roles.md) | 1 |
 
 FL-018 按 ADR-0014 纳入首版计划；沿用原 TC-DEFER 编号，不代表已实现或已验收。

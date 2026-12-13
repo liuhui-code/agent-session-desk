@@ -234,12 +234,13 @@ func TestWorkspaceOldClipboardEventCannotReachNewTab(t *testing.T) {
 	}
 }
 
-func TestWorkspaceNativeCopyCursorIsVisibleWithoutRestoringLiveCursor(t *testing.T) {
+func TestWorkspaceExplicitCopyCursorIsVisibleWithoutRestoringLiveCursor(t *testing.T) {
 	service := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }}, frame: func(_ session.Session, width, height int) terminal.Screen {
 		return terminal.Screen{Width: width, Height: height, CopyMode: true, CopyCursor: &terminal.Cursor{X: 3, Y: 2, Visible: true}}
 	}}
 	h := newWorkspaceHarness(t, service)
 	h.until(func() bool { return h.m.workspace.screen.CopyMode })
+	h.send(tea.KeyPressMsg{Code: tea.KeyUp})
 	cursor := h.m.View().Cursor
 	if cursor == nil || cursor.X != h.m.workspaceGeometry().x+3 || cursor.Y != h.m.workspaceGeometry().y+2 || cursor.Blink {
 		t.Fatalf("copy cursor not projected independently of hidden live cursor: %+v", cursor)
