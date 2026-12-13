@@ -1,6 +1,6 @@
 # Feature Ledger
 
-2026-12-13 Windows 布局修复：完整输出文件合同缺失导致真实 Console 模式未初始化；[RED→GREEN 记录](testing/results/2026-12-13-ui-terminal-file-contract.md)关联 FL-002/015/016/018。四个真实原生最终屏幕一致，工作台实机与用户入口交付结果待本轮补齐；前轮失败不抹除。
+2026-12-13 Windows 布局修复：完整输出文件合同缺失导致真实 Console 模式未初始化；[RED→GREEN 记录](testing/results/2026-12-13-ui-terminal-file-contract.md)关联 FL-002/015/016/018。四个真实原生最终屏幕一致；实际三会话17个布局检查和原入口更新完成，后台两终端身份保持。第二次退出1，整条桌面流仍failed；1个无窗口测试宿主强制结束单列，前轮失败不抹除。
 
 2026-12-13：按用户决定，[ADR-0098](adr/0098-default-v2-terminal-runtime.md) 将普通构建及固定 runtime 默认切为 v2，FL-002/005/015/016/017/018 的[实际结果](testing/results/2026-12-13-default-v2-windows-click.md) 单列；旧 8h 验收构建通过不归给新二进制，不提升整体或发布接受。本轮 Windows 后端 7/13、便携 CLI 1、补夹具后的 UI 520/1424（9 skip）通过；实际点击仅局部通过，保留残影、原生 Tab 配置与退出观察不足。
 
