@@ -76,7 +76,7 @@ Alpha 4 已包含 OSC 8 隐藏的 Markdown 目标保留及满宽边框误拒绝�
 
 日常便携 Windows Terminal 的原生“＋”使用独立普通 PowerShell，英文标签名 `Terminal`；它与工作台内管理 `n`／`N` 新建 Session 分开。保留标题栏及窗口按钮，宿主界面配置为英文；已打开窗口的语言可能需下次正常重开宿主生效。[配置边界](docs/CONFIGURATION.md#原生-windows-terminal-新标签)与[实际验证](docs/testing/results/2026-11-28-native-terminal-default.md)单列；Alpha 2 包含此原生新标签配置。
 
-会话回切会先显示该 Run 的上次画面，重连验证完成后更新；期间底栏标明只读末帧。最多保留四份／512 KiB 总计费缓存，不增加后台终端连接；首次打开、缓存淘汰或超大画面仍可能出现连接提示。范围与实际检查见[切换报告](docs/testing/results/2026-11-27-warm-session-switch.md)。
+会话回切会先显示该 Run 的上次画面，重连验证完成后更新；期间底栏标明只读末帧。源码最多保留十份后台末帧／512 KiB 总计费缓存，当前显示画面另算，不增加后台终端连接；先达到数量或容量限制即淘汰，首次打开、缓存淘汰或超大画面仍可能出现连接提示。此次调整与检查见[缓存上限报告](docs/testing/results/2026-12-13-ten-screen-cache.md)，历史交付范围见[切换报告](docs/testing/results/2026-11-27-warm-session-switch.md)。
 
 Alpha 2 新增[原生 Agent 决策提醒](docs/ATTENTION.md)：已绑定的适配器上报授权／选择事件后，顶部留白和会话行显示待处理标记，`Alt+N` 定位原终端，查看不会解决事项或代答。新增 Alt+A／管理 t 打开待办中心，s／S 稍后 10／30 分钟、u 恢复；稍后仍 pending；当前以模拟 CLI 验证，真实 Agent 适配、桌面通知与后台提醒仍开放。
 

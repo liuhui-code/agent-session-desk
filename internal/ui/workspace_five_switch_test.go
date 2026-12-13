@@ -10,19 +10,28 @@ import (
 )
 
 func TestFiveSessionCycleKeepsTargetScreenBeforeSavingOutgoing(t *testing.T) {
+	testSessionCycleKeepsTargetScreen(t, 5)
+}
+
+func TestElevenSessionCycleKeepsTenInactiveScreens(t *testing.T) {
+	testSessionCycleKeepsTargetScreen(t, 11)
+}
+
+func testSessionCycleKeepsTargetScreen(t *testing.T, count int) {
+	t.Helper()
 	rows := sampleSessions()
-	for i := 2; i < 5; i++ {
+	for i := 2; i < count; i++ {
 		rows = append(rows, session.Session{ID: fmt.Sprint(i), RunID: fmt.Sprint("run-", i), BackendID: fmt.Sprint("backend-", i), Title: fmt.Sprint(i), TerminalState: session.TerminalAvailable})
 	}
 	svc := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return rows, nil }}}
 	h := newWorkspaceHarness(t, svc)
 	h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
-	for i := 1; i < 5; i++ {
+	for i := 1; i < count; i++ {
 		h.run(h.m.activateWorkspaceNow(i))
 		h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
 	}
-	for n := 0; n < 15; n++ {
-		i := n % 5
+	for n := 0; n < 3*count; n++ {
+		i := n % count
 		cmd := h.m.activateWorkspaceNow(i)
 		view := h.m.View()
 		if strings.Contains(view.Content, "Connecting to the original terminal") || !strings.Contains(view.Content, "shell marker "+rows[i].ID) {

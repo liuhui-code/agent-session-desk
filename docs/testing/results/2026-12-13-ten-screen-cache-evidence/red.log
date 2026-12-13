@@ -1,0 +1,10 @@
+--- FAIL: TestElevenSessionCycleKeepsTenInactiveScreens (0.00s)
+    workspace_five_switch_test.go:17: cycle 0 evicted incoming original first before lookup
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.211s
+FAIL
+
+Second RED before production edit:
+--- FAIL: TestWorkspaceTenScreenRetentionEvictsLeastRecent (0.00s)
+    workspace_first_frame_test.go:116: after 5 screens: retained 4, want 5
+FAIL

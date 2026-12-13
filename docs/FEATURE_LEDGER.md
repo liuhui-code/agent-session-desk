@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-13 FL-015／FL-018：按 [ADR-0110](adr/0110-ten-inactive-screen-snapshots.md)将源码后台末帧数量上限从四份改为十份，当前画面另算；512 KiB 总计费、按身份取回、只读与单活动连接保持。[实际检查](testing/results/2026-12-13-ten-screen-cache.md)区分模型 RED→GREEN 与后续检查，不提升 Windows／资源／发布接受。
+
 2026-12-13 FL-018：光标显示按 [ADR-0109](adr/0109-view-owned-cursor-roles.md)改为当前帧＋视图角色，移除连接级滚轮位；补A-B-A／重连／排序／新Run／关闭重开不变量。源`2cd8e6dd`已更新原Windows demo；最终原生564／1,489通过、13跳过，后台4/4精确身份保留。[实际记录](testing/results/2026-12-13-cursor-lifecycle.md)分别列RED、一次夹具失败、复验、完整Go检查与交付，未宣布全平台／发布接受。
 
 2026-12-13 FL-018：按 [ADR-0108](adr/0108-scrollback-input-cursor.md)区分滚轮历史浏览与原生复制操作，避免输入光标停在旧行；返回实时页投影本帧光标，选区／搜索／键盘导航保持。模型race各10次、完整Go/race各3051通过，Windows最终558/1483通过（13 skip），真实shell历史／显式复制／实时草稿通过；原demo已更新到clean a80dbcb8，4/4后台runtime身份保持，用户data读写0。完整证据见[报告](testing/results/2026-12-13-scroll-cursor.md)，不提升完整桌面／发布接受。

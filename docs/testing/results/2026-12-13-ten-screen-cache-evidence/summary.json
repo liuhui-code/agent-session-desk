@@ -1,0 +1,89 @@
+{
+  "environment": "go1.27.4 darwin/amd64",
+  "base_commit": "c2194ebc2ff1656665a6edb29288cf303366b7b5",
+  "commands": {
+    "test": {
+      "exit_code": 1,
+      "tests_including_subtests": {
+        "pass": 3005,
+        "skip": 242,
+        "fail": 3
+      },
+      "top_level_tests": {
+        "pass": 1286,
+        "skip": 185,
+        "fail": 2
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 22,
+        "fail": 2
+      }
+    },
+    "race": {
+      "exit_code": 1,
+      "tests_including_subtests": {
+        "pass": 3005,
+        "skip": 242,
+        "fail": 3
+      },
+      "top_level_tests": {
+        "pass": 1286,
+        "skip": 185,
+        "fail": 2
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 22,
+        "fail": 2
+      }
+    },
+    "test-localnet": {
+      "exit_code": 0,
+      "tests_including_subtests": {
+        "pass": 3059,
+        "skip": 243
+      },
+      "top_level_tests": {
+        "pass": 1312,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      }
+    },
+    "race-localnet": {
+      "exit_code": 0,
+      "tests_including_subtests": {
+        "pass": 3059,
+        "skip": 243
+      },
+      "top_level_tests": {
+        "pass": 1312,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      }
+    }
+  },
+  "other_checks": {
+    "five_targeted_regressions": "pass",
+    "two_new_tests_race_count_10": "pass",
+    "go_vet": "pass",
+    "go_mod_verify": "pass",
+    "gofmt": "pass",
+    "source_limits": "pass",
+    "catalog_generated": "pass",
+    "git_diff_check": "pass",
+    "windows_native": "not_run",
+    "installation_updated": false
+  },
+  "product_source_sha256": {
+    "internal/ui/workspace_snapshots.go": "ba24c28325bd972c25d96cdbae412ec075a5a70904b1582905e703fe42d99de4",
+    "internal/ui/workspace_five_switch_test.go": "31cd42aa9f9acb110f28502b17e6350d478c0e342970a0d9e7d0ccc22f864be5",
+    "internal/ui/workspace_first_frame_test.go": "319ade02216b4f9597230b4f91356fe00120c9d189979a2a4070e59027a46241"
+  }
+}

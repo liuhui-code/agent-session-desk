@@ -104,3 +104,33 @@ func TestConnectingPausesOptionalRefreshWork(t *testing.T) {
 		t.Fatal("inflight optional sampling was not cancelled")
 	}
 }
+
+func TestWorkspaceTenScreenRetentionEvictsLeastRecent(t *testing.T) {
+	h, _ := attentionUIFixture(t)
+	w := h.m.workspace
+	for i := range 11 {
+		w.tabs[w.active].session.RunID = fmt.Sprint(i)
+		w.replaceScreen(terminal.Screen{Width: 80, Height: 24, Rows: []terminal.Row{{Runs: []terminal.Run{{Text: fmt.Sprint(i)}}}}})
+		w.rememberScreen()
+		if got, want := len(w.snapshots), min(i+1, 10); got != want {
+			t.Fatalf("after %d screens: retained %d, want %d", i+1, got, want)
+		}
+	}
+	// Refresh Run 1, then insert Run 11: Run 2 must go before Run 1.
+	for _, id := range []string{"1", "11"} {
+		w.tabs[w.active].session.RunID = id
+		w.rememberScreen()
+	}
+	for i := range 12 {
+		w.tabs[w.active].session.RunID = fmt.Sprint(i)
+		screen := w.lastScreen()
+		got := screen.Width > 0
+		screen.Release()
+		if want := i != 0 && i != 2; got != want {
+			t.Fatalf("Run %d retained=%v, want %v", i, got, want)
+		}
+	}
+	if len(w.snapshots) != 10 {
+		t.Fatal("refresh duplicated a slot or insertion exceeded ten screens")
+	}
+}

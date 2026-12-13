@@ -7,7 +7,7 @@ import (
 
 // Defensive retention bounds, not a resource acceptance budget. These are
 // display snapshots only: no client, history, cursor authority or disk writes.
-const workspaceSnapshotLimit = 4
+const workspaceSnapshotLimit = 10
 const workspaceSnapshotBytes = 512 * 1024
 
 type workspaceSnapshot struct {
@@ -63,7 +63,7 @@ func (w *workspaceState) rememberScreen() {
 func (w *workspaceState) lastScreen() terminal.Screen { return w.snapshotScreen(w.active, false) }
 
 // Transfer an incoming cached screen before retaining the outgoing view.
-// The current view is separate from the four inactive retention slots.
+// The current view is separate from the ten inactive retention slots.
 func (w *workspaceState) takeScreen(index int) terminal.Screen { return w.snapshotScreen(index, true) }
 func (w *workspaceState) snapshotScreen(index int, take bool) terminal.Screen {
 	if index < 0 || index >= len(w.tabs) || !w.tabs[index].live || w.tabs[index].session.TerminalState != session.TerminalAvailable {

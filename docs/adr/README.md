@@ -105,7 +105,7 @@ ADR-0014 依据用户 2026-11-22 的明确要求接受，部分替代 0001/0002 
 
 | [0066](0066-revalidate-incomplete-terminal-discovery.md) | 漏列原目标复验、128 条身份提示与原客户端独立存活 | 已接受 | [Windows 四轮回归与失败记录](../testing/results/2026-11-27-idle-discovery.md)，完整现场／资源与发布仍开放 |
 
-| [0067](0067-five-session-warm-return-and-partial-activity.md) | 五会话回切先取目标、未受影响的已完成采样保留 | 已接受 | [实际证据](../testing/results/2026-11-27-five-session-switch.md)，四份／512 KiB 与八目标上限不增加，完整接受另验 |
+| [0067](0067-five-session-warm-return-and-partial-activity.md) | 五会话回切先取目标、未受影响的已完成采样保留 | 已接受 | [实际证据](../testing/results/2026-11-27-five-session-switch.md)，原四份／512 KiB 与八目标上限证据；缓存数量后由 ADR-0110 替代，完整接受另验 |
 
 | [0068](0068-bounded-workbench-diagnostics.md) | 管理模式诊断、128 条白名单事件与四槽主动导出 | 已接受 | [实际报告](../testing/results/2026-11-28-diagnostics.md)，不含终端正文／原始错误，不增加常驻进程 |
 
@@ -246,3 +246,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 - [ADR-0108：历史滚动与输入光标的显示边界](0108-scrollback-input-cursor.md) — 已接受／实现；[实际记录](../testing/results/2026-12-13-scroll-cursor.md)。
 
 - [ADR-0109：视图拥有光标角色，终端帧决定输入光标](0109-view-owned-cursor-roles.md) — 取代连接级临时标记；[本轮记录](../testing/results/2026-12-13-cursor-lifecycle.md)。
+
+| [0110](0110-ten-inactive-screen-snapshots.md) | 十份后台末帧缓存，保留 512 KiB 总计费 | 已接受／源码实现 | [本地检查](../testing/results/2026-12-13-ten-screen-cache.md)，Windows／交付另验 |
