@@ -1,6 +1,6 @@
 # Feature Ledger
 
-2026-12-13 Ctrl+C 严重问题（FL-002/011/016/018）：[ADR-0100](adr/0100-single-ctrl-c-and-readonly-input.md) 将 v2 正常 Ctrl+C 改为同 FIFO 单次 ETX，复制模式保留原取消；失败只读连续 Ctrl+C 不再退出管理器。[实际报告](testing/results/2026-12-13-ctrl-c.md)分开记录旧 Windows cooked 单键两信号 RED、未复现普通 shell、退出1和驱动失败；最终验证与交付待追加，不提升整体接受。
+2026-12-13 Ctrl+C 严重问题（FL-002/011/016/018）：[ADR-0100](adr/0100-single-ctrl-c-and-readonly-input.md) 将 v2 正常 Ctrl+C 改为同 FIFO 单次 ETX，复制模式保留原取消；失败只读连续 Ctrl+C 不再退出管理器。[实际报告](testing/results/2026-12-13-ctrl-c.md)分开记录旧 Windows cooked 单键两信号 RED、未复现普通 shell、退出1和驱动失败；clean fed9fa6b 的Windows UI527/1433（11 skip）、显式原生3场景与真实cmd连续整流通过；PowerShell普通交互通过，前景守卫中止后按原身份补只读30次及q退出0，保留首轮failed。demo入口已原子更新、3/3后台身份保持；用户具体首次只读仍未完整复现，不提升整体接受。
 
 2026-12-13 四项后续：FL-002/003/004/012/016/018 按 [ADR-0099](adr/0099-interactive-navigation-resize-and-host-zoom.md) 合并未发连续尺寸、快捷键跳过未知缺席旧视图、复用空出 tab 名及纯 Ctrl+wheel 私有宿主字号；[分项证据](testing/results/2026-12-13-ui-followup.md)区分真实删除通过与残留视图 RED。clean fdbf463a 的Windows普通UI 526/1430（10 skip）及实际拖动/字体/Delete/Alt/新tab_2流程通过，原demo已更新、后台3/3身份保持。人工伪HOME宿主重载失败与过早缓存就绪导致的驱动超时保留；不关闭旧失败或整体接受。
 
