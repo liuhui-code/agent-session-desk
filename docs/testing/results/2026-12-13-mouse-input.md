@@ -30,7 +30,7 @@
 
 ## 交付与限制
 
-实现已提交 `765c134160ded24935e3cc60949fc91d7bea3dac`。clean ordinary Windows 构建 `asd-mouse-input-765c1341.exe`，SHA256 `b5d3777033716e8a2ce71590c3763d4fee214e9b8f7a71291d0cdac0137a7b23`，28,019,200字节，`vcs.modified=false`；已经暂存到 Windows 私有测试目录并核验三个交付输入与新旧 compatibility。当前原 demo 仍有一个 UI 打开，离线切换尚未执行，已请用户正常退出界面，后台会话无需停止。旧程序保留。更新只允许无打开的 demo UI、持有 updater lock、无 pending／intent、原 alpha hash未变化且新旧 compatibility完全相同。后台 psmux 原身份必须前后保持，不关闭用户 Run，不启动用户工作台。
+实现已提交 `765c134160ded24935e3cc60949fc91d7bea3dac`。clean ordinary Windows 构建 `asd-mouse-input-765c1341.exe`，SHA256 `b5d3777033716e8a2ce71590c3763d4fee214e9b8f7a71291d0cdac0137a7b23`，28,019,200字节，`vcs.modified=false`；已经暂存到 Windows 私有测试目录并核验三个交付输入与新旧 compatibility。用户确认退出后，2026-12-13T12:44:44Z 已完成原 demo 离线原子切换；原 `Agent Session Desk v2 Status Test` 快捷方式解析到 clean765c1341，原程序与 alpha 备份保留。切换前后3/3后台 runtime 的 PID／FILETIME完全相同，用户data文件读写0、启动工作台0，compatibility和快捷方式摘要保持。原MIT许可证以 `ultraviolet-LICENSE.txt` 随 demo 保留；交付凭据 `demo-delivery.json` 记录新清单摘要 `ec5144cb0003ccd0e51bb62347278da440dd833189086103305e9724c8a324e3`。更新只允许无打开的 demo UI、持有 updater lock、无 pending／intent、原 alpha hash未变化且新旧 compatibility完全相同。后台 psmux 原身份必须前后保持，不关闭用户 Run，不启动用户工作台。
 
 这是固定输入边界及实际 Windows Console 合成报告的局部证据，未模拟用户当时全部现场，不等同实体鼠标／Windows Terminal全部版本／任意网络拆包／IME／真实Agent或发布接受。报告所有命令正文均为公开合成数据；无剪贴板、用户历史或前台输入API。实际源码、原始失败、最终日志、清理和摘要均见[证据目录](2026-12-13-mouse-input-evidence/)。
 
