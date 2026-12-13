@@ -47,7 +47,7 @@ func (m *Model) renderLaunchDialog() (string, *tea.Cursor) {
 		lines = append(lines, "")
 	}
 	headerRows := len(lines)
-	labels := []string{"Name (optional)", "Command (optional)"}
+	labels := []string{"Name (optional)", "First command (optional)"}
 	cursorRow := -1
 	for i := range d.fields {
 		style := m.styles.formText

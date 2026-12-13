@@ -3,11 +3,13 @@ package ui
 import (
 	tea "charm.land/bubbletea/v2"
 	"context"
+	"encoding/base64"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"os"
-	"reflect"
+	"runtime"
 	"strings"
 	"testing"
+	"unicode/utf16"
 )
 
 func TestNewSessionOffersOnlyNameAndOptionalCommand(t *testing.T) {
@@ -27,28 +29,49 @@ func TestNewSessionOffersOnlyNameAndOptionalCommand(t *testing.T) {
 	}
 }
 
-func TestOptionalCommandPreservesQuotedArgumentsAndClearsShellOptions(t *testing.T) {
-	load := func(context.Context) (session.Launch, error) {
-		return session.Launch{Executable: "shell", Args: []string{"-NoExit"}, Env: []string{"OLD=private"}}, nil
+func firstCommandText(t *testing.T, l session.Launch) string {
+	t.Helper()
+	shell, _ := session.DefaultTerminalLaunch()
+	if l.Executable != shell.Executable || len(l.Args) == 0 {
+		t.Fatalf("not an ordinary terminal: %#v", l)
 	}
-	got, err := simpleLaunch(context.Background(), load, nil, "", "", "tab_1", `codex --model "model name" --label ""`)
-	want := []string{"--model", "model name", "--label", ""}
-	if err != nil || got.Executable != "codex" || !reflect.DeepEqual(got.Args, want) || len(got.Env) != 0 {
-		t.Fatalf("command did not retain argv: %#v %v", got, err)
+	if runtime.GOOS != "windows" {
+		return l.Args[len(l.Args)-1]
+	}
+	body, err := base64.StdEncoding.DecodeString(l.Args[len(l.Args)-1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var units []uint16
+	for i := 0; i < len(body); i += 2 {
+		units = append(units, uint16(body[i])|uint16(body[i+1])<<8)
+	}
+	return string(utf16.Decode(units))
+}
+
+func TestOptionalFirstCommandPreservesShellSyntaxAndTerminalContext(t *testing.T) {
+	load := func(context.Context) (session.Launch, error) {
+		return session.Launch{Executable: "old-agent", Args: []string{"agent-only"}, Env: []string{"PRESET=kept"}}, nil
+	}
+	command := `$value = 'model name'; missing-command --label "" | Select-Object -First 1`
+	got, err := simpleLaunch(context.Background(), load, nil, "", "", "tab_1", command)
+	if err != nil || firstCommandText(t, got) != command || len(got.Env) != 1 || got.Env[0] != "PRESET=kept" {
+		t.Fatalf("first command/context changed: %#v %v", got, err)
 	}
 }
 
-func TestCreationFormPassesDirectArgumentsToLaunchService(t *testing.T) {
+func TestCreationFormRunsFirstCommandInsideOrdinaryShell(t *testing.T) {
 	h, s := attentionUIFixture(t)
 	h.run(h.m.openLaunchDialog())
 	h.send(tea.KeyPressMsg{Code: tea.KeyTab})
-	h.send(tea.PasteMsg{Content: `codeagent --model "model name" ""`})
+	command := `codeagent --model "model name" ""`
+	h.send(tea.PasteMsg{Content: command})
 	h.send(tea.KeyPressMsg{Code: 's', Mod: tea.ModCtrl})
 	h.until(func() bool { return h.m.launch == nil })
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if len(s.starts) != 1 || s.starts[0].Executable != "codeagent" || !reflect.DeepEqual(s.starts[0].Args, []string{"--model", "model name", ""}) {
-		t.Fatal("form argv changed", s.starts)
+	if len(s.starts) != 1 || firstCommandText(t, s.starts[0]) != command {
+		t.Fatal(s.starts)
 	}
 }
 

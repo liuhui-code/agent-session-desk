@@ -44,3 +44,5 @@ SQLite v12、TOML、更新协议和运行库不变，无新依赖。只保存在
 - 固定 psmux 3.4.0 源提交／官方哈希见 tools/ci/windows-dependencies.json；实际便携 bundle ff9d8893… 的 source ZIP SHA256 为 536b372a…，portable-pty `src/cmdbuilder.rs::cmdline/append_quoted` 用 CRT 编码，不能直接套用 cmd tail 双引号。
 
 2026-12-03 发布补验：经用户明确授权，原修复及 48a508e 以祖先保留并合入 main，进入 Alpha 6（产品 7b5d4fd）。同提交命令专项 47041274531 为 12 顶层／27 含子项零失败零跳过，包含新增两后端 live-grid 检查；完整 Verify／portable 门禁也通过。具体构建与附件见 [发布报告](../testing/results/2026-12-03-alpha6-release.md)。用户 Tab3、真实 npm shim 和实体 Windows Terminal 仍待验；不改动 Alpha 5 原包或用户安装。
+
+2026-12-13 后续：[ADR-0106](0106-new-terminal-first-command.md)替代常规新建表单第二字段的直接程序／argv语义，改为普通终端的首条shell命令，失败后保留交互窗口。本文原配置／CLI及明确恢复原快照的结构化合同保留。

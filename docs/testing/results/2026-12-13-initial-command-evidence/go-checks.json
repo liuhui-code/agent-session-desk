@@ -1,0 +1,115 @@
+[
+  {
+    "name": "unit",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=5m",
+      "./..."
+    ],
+    "exit": 0,
+    "seconds": 95.145,
+    "tests": {
+      "pass": 3039,
+      "fail": 0,
+      "skip": 243
+    },
+    "top_level": {
+      "pass": 1296,
+      "fail": 0,
+      "skip": 186
+    }
+  },
+  {
+    "name": "race",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "test",
+      "-race",
+      "-json",
+      "-count=1",
+      "-timeout=5m",
+      "./..."
+    ],
+    "exit": 0,
+    "seconds": 104.255,
+    "tests": {
+      "pass": 3039,
+      "fail": 0,
+      "skip": 243
+    },
+    "top_level": {
+      "pass": 1296,
+      "fail": 0,
+      "skip": 186
+    }
+  },
+  {
+    "name": "vet",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "vet",
+      "./..."
+    ],
+    "exit": 0,
+    "seconds": 2.556
+  },
+  {
+    "name": "modules",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "mod",
+      "verify"
+    ],
+    "exit": 0,
+    "seconds": 2.722
+  },
+  {
+    "name": "v2-profile",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "test",
+      "-tags=transportv2runtime",
+      "./internal/backend",
+      "-count=1"
+    ],
+    "exit": 0,
+    "seconds": 9.606
+  },
+  {
+    "name": "compact-profile",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "test",
+      "-tags=compactruntime",
+      "./internal/backend",
+      "-count=1"
+    ],
+    "exit": 0,
+    "seconds": 8.093
+  },
+  {
+    "name": "source-limits",
+    "command": [
+      "python3",
+      "-B",
+      "tools/ci/check_source_limits.py"
+    ],
+    "exit": 0,
+    "seconds": 2.291
+  },
+  {
+    "name": "catalog",
+    "command": [
+      "python3",
+      "-B",
+      "tools/test_catalog.py",
+      "check",
+      "--generated"
+    ],
+    "exit": 0,
+    "seconds": 0.17
+  }
+]

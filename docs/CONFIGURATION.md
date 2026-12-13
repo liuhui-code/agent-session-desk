@@ -52,7 +52,9 @@ Windows Terminal 自带“＋”／Ctrl+Shift+T 创建宿主标签，不经过�
 
 管理 `n` 直接新建，`N` 显式打开编辑表单。
 
-按 [ADR-0090](adr/0090-simple-session-creation-and-chronological-defaults.md)将 `N` 简化为名称与可选命令：名称自动建议 tab_N；命令留空读 default 模板，填写时清除旧 shell 参数／环境覆盖。后续源码修复 [ADR-0092](adr/0092-direct-command-arguments-and-windows-batch-entry.md)允许 Command 填程序和参数，如 `codeagent --model "model name"`；双引号分组、空参数和引号前反斜线按 Windows CRT argv 规则，单引号为普通字符，不执行 shell 展开。已有完整带空格路径仍先按整个路径匹配，有参数时应给程序路径加双引号。组默认目录仍继承。配置的 executable 和 args 仍是独立字段，不二次拆分；Args／Dir／Env 不恢复为表单字段。`n` 的执行配置继续按以下最近优先顺序读取，Name 则每次重新生成，不重复旧名称。
+当前开发版按 [ADR-0106](adr/0106-new-terminal-first-command.md)：`N` 只编辑名称与 **First command（可选首条命令）**。名称自动建议tab_N；命令留空读default模板，非空则先启动普通交互shell，再执行这一条命令，沿用模板目录／环境和组目录。比如Windows可填 `codex --model "model name"`、`cd C:\work` 或 `Get-Date | Select-Object -First 1`；变量、单引号与管道按PowerShell语法处理。带空格的程序路径按PowerShell用 `& 'C:\Tools Box\agent.exe'` 调用。命令不存在、失败或语法报错显示在终端里，仍可继续输入；明确的exit遵从shell退出语义。
+
+该新语义替代 [ADR-0092](adr/0092-direct-command-arguments-and-windows-batch-entry.md) 的表单直接argv规则；已公开历史Alpha不自动变化。配置／CLI的executable与args仍独立，不二次拆分；明确恢复原启动快照保留原结构化参数。最近成功快照保存shell及启动命令，下一次 `n` 创建新Run时会再次执行；重连／重开原Tab不重放。`n` 仍按以下最近优先顺序读取配置，Name每次重新生成。
 
 1. 有合法 last-launch.toml：使用 templates.last，即使同时传入了 --config。
 2. 没有最近记录：使用 --config 指定文件的 templates.default；未指定时读元数据旁的 launch.toml。

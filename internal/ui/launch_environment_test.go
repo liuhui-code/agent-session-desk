@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment(t *testing.T) {
+func TestFirstCommandKeepsDefaultTerminalEnvironmentWithoutOldProgramArguments(t *testing.T) {
 	for _, command := range []string{"codex", "deveco", "codeagent"} {
 		t.Run(command, func(t *testing.T) {
 			h, s := attentionUIFixture(t)
@@ -23,8 +23,8 @@ func TestNewCommandNeverInheritsHiddenShellArgumentsOrEnvironment(t *testing.T) 
 			h.until(func() bool { return h.m.launch == nil })
 			s.mu.Lock()
 			defer s.mu.Unlock()
-			if len(s.starts) != 1 || s.starts[0].Executable != command || len(s.starts[0].Args) != 0 || len(s.starts[0].Env) != 0 {
-				t.Fatal("hidden parameters leaked", s.starts)
+			if len(s.starts) != 1 || firstCommandText(t, s.starts[0]) != command || len(s.starts[0].Env) != 1 || s.starts[0].Env[0] != "PRIVATE=old" {
+				t.Fatal("ordinary terminal context or first command changed", s.starts)
 			}
 		})
 	}

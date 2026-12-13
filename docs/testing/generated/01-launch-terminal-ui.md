@@ -93,7 +93,7 @@
 
 - 功能：[FL-001](../COVERAGE.md#fl-001)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-01](../COVERAGE.md#fr-01)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0106](../../adr/0106-new-terminal-first-command.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：functional
 - 设计 / 执行：`designed / not_run`
@@ -112,14 +112,14 @@
 
 1. 通过 CLI 或 launch.toml 设置 FX-ECHO 的 exe 绝对路径、两个已知参数、cwd 与一项合成环境变量，提交一次。
 2. 进入所建会话，读取 fixture 启动快照并发送标记输入。
-3. UI 新建只在名称与可选 Command 两字段及按钮间导航；比较留空默认、codex.exe/codex.cmd 的 PATH/PATHEXT 查找、带双引号／空参数的命令、未安装／PATH 不含、tab_N 编号、取消及不确定结果；缩放并往返主题与颜色能力。配置／CLI 结构化参数不二次拆分。
+3. UI 新建只在名称与可选首条命令两字段及按钮间导航；比较留空默认、普通交互终端中的命令成功／不存在／非零返回／抛错／语法错误、单引号／变量／管道／内置cd、tab_N 编号、取消及不确定结果；缩放并往返主题与颜色能力。确认首条命令后仍可输入，重连／重开视图不重放；配置／CLI 结构化参数不二次拆分。
 4. Delete 并确认删除中间的 tab_2 后，通过 Quick New／编辑表单及 UI 重开核对复用最小空号；tab_1/tab_3 与稳定 Session/Run 身份保持。
 
 #### 预期与不变量
 
 - fixture 报告的 executable、argv、cwd 与合成环境值匹配配置；只产生一个对应的 agent Run。
 - 无品牌注册、账号或 ACP 前置要求；终端输入到达该 Run。
-- 只有明确创建才提交一次；UI 新命令不继承旧 shell 参数／环境覆盖，Command 按直接 argv 规则解析，不执行变量／管道／重定向。空白沿默认配置；.exe 直接执行，.cmd/.bat 只在物理启动副本用系统 cmd，逻辑命令／参数快照保持；无效入口在创建前给出准确查找错误。原平台传输、身份及不确定结果守卫保持。两字段及按钮均可导航，窄低屏保留输入／光标，不改变 tokens；合成服务不冒充实际子进程或真实 Agent 结果。
+- 只有明确创建才提交一次；常规UI新建将第二字段作为普通shell启动后执行的首条命令，沿用默认目录／环境，不把命令预先解析／查找为终端主程序。shell显示命令与语法错误，失败后保留交互终端；显式exit仍遵从shell。命令内单引号／变量／管道等按shell语义执行，Windows preset变量／目录在同一PowerShell中保持；空白沿默认配置。最近成功启动快照保存shell及启动参数，n创建新Run可再次执行；重连原Run不重放。恢复中心未编辑的原快照与配置／CLI保留原结构化合同。原平台传输、身份及不确定结果守卫保持；单行／长度限制在创建前拒绝且不回显正文。两字段及按钮均可导航，窄低屏保留输入／光标，不改变tokens；合成服务不冒充实际子进程或真实Agent结果。
 - 自动名称只避开当前 scoped 列表占用，不继续历史累计高水位；不重命名已有会话、不把名字当终端目标，不承诺跨客户端名称租约。
 
 #### 需要的证据

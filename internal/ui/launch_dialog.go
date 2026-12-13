@@ -52,7 +52,7 @@ func (m *Model) openLaunchDialog() tea.Cmd {
 	group := m.launchGroup
 	m.launchGroup = session.Group{}
 	d.groupID, d.dir = group.ID, group.DefaultDir
-	for _, placeholder := range []string{"tab_1", "Optional: codex, deveco, codeagent"} {
+	for _, placeholder := range []string{"tab_1", "Optional: codex, cd C:\\work, Get-Date"} {
 		field := textinput.New()
 		field.CharLimit = launchFieldLimit
 		field.Placeholder = placeholder
