@@ -1,0 +1,240 @@
+{
+  "result": "failed",
+  "events": [
+    {
+      "utc": "2026-12-13T08:09:21.2297820Z",
+      "name": "independent identity StatusOne"
+    },
+    {
+      "utc": "2026-12-13T08:09:21.3112263Z",
+      "name": "phase-StatusOne-6"
+    },
+    {
+      "utc": "2026-12-13T08:09:22.1755983Z",
+      "name": "independent identity StatusTwo"
+    },
+    {
+      "utc": "2026-12-13T08:09:22.1829944Z",
+      "name": "phase-StatusTwo-6"
+    },
+    {
+      "utc": "2026-12-13T08:09:25.0930787Z",
+      "name": "owned product and host"
+    },
+    {
+      "utc": "2026-12-13T08:09:25.2611669Z",
+      "name": "owned foreground"
+    },
+    {
+      "utc": "2026-12-13T08:09:26.2271435Z",
+      "name": "two idle native states"
+    },
+    {
+      "utc": "2026-12-13T08:09:26.3427091Z",
+      "name": "capture-01-idle"
+    },
+    {
+      "utc": "2026-12-13T08:09:26.4790783Z",
+      "name": "native-click"
+    },
+    {
+      "utc": "2026-12-13T08:09:26.7031405Z",
+      "name": "native-click"
+    },
+    {
+      "utc": "2026-12-13T08:09:26.7747210Z",
+      "name": "clicked first original terminal"
+    },
+    {
+      "utc": "2026-12-13T08:09:26.7769982Z",
+      "name": "phase-StatusOne-11"
+    },
+    {
+      "utc": "2026-12-13T08:09:26.8116020Z",
+      "name": "phase-StatusTwo-13"
+    },
+    {
+      "utc": "2026-12-13T08:09:27.3390156Z",
+      "name": "foreground working background waiting"
+    },
+    {
+      "utc": "2026-12-13T08:09:27.3909390Z",
+      "name": "capture-02-background-waiting"
+    },
+    {
+      "utc": "2026-12-13T08:09:43.4998988Z",
+      "name": "quiet working retained beyond freshness"
+    },
+    {
+      "utc": "2026-12-13T08:09:43.5666331Z",
+      "name": "native-click"
+    },
+    {
+      "utc": "2026-12-13T08:09:43.7278250Z",
+      "name": "native-click"
+    },
+    {
+      "utc": "2026-12-13T08:09:44.2003938Z",
+      "name": "real click retained waiting state"
+    },
+    {
+      "utc": "2026-12-13T08:09:44.2529431Z",
+      "name": "capture-03-clicked-waiting"
+    },
+    {
+      "utc": "2026-12-13T08:09:44.2546295Z",
+      "name": "phase-StatusTwo-14"
+    },
+    {
+      "utc": "2026-12-13T08:09:44.3050491Z",
+      "name": "duplicate waiting remains"
+    },
+    {
+      "utc": "2026-12-13T08:09:44.3065139Z",
+      "name": "phase-StatusTwo-15"
+    },
+    {
+      "utc": "2026-12-13T08:09:44.3724589Z",
+      "name": "resumed second program"
+    },
+    {
+      "utc": "2026-12-13T08:09:44.4198980Z",
+      "name": "capture-04-resumed"
+    },
+    {
+      "utc": "2026-12-13T08:09:44.4213321Z",
+      "name": "phase-StatusOne-16"
+    },
+    {
+      "utc": "2026-12-13T08:09:44.4228627Z",
+      "name": "phase-StatusTwo-16"
+    },
+    {
+      "utc": "2026-12-13T08:09:45.2801541Z",
+      "name": "both explicit idle after resume"
+    },
+    {
+      "utc": "2026-12-13T08:09:45.2978919Z",
+      "name": "native-key-117"
+    },
+    {
+      "utc": "2026-12-13T08:09:45.4469423Z",
+      "name": "management focus"
+    },
+    {
+      "utc": "2026-12-13T08:09:45.4575189Z",
+      "name": "native-text"
+    },
+    {
+      "utc": "2026-12-13T08:09:45.5478122Z",
+      "name": "original UI normal exit"
+    },
+    {
+      "utc": "2026-12-13T08:09:47.0548643Z",
+      "name": "owned product and host"
+    },
+    {
+      "utc": "2026-12-13T08:09:47.1101290Z",
+      "name": "owned foreground"
+    },
+    {
+      "utc": "2026-12-13T08:09:47.2328633Z",
+      "name": "capture-failure-observed"
+    },
+    {
+      "utc": "2026-12-13T08:09:47.2379242Z",
+      "name": "native-key-117"
+    },
+    {
+      "utc": "2026-12-13T08:09:47.4141404Z",
+      "name": "management focus"
+    },
+    {
+      "utc": "2026-12-13T08:09:47.4173644Z",
+      "name": "native-text"
+    },
+    {
+      "utc": "2026-12-13T08:09:47.4814724Z",
+      "name": "original UI normal exit"
+    }
+  ],
+  "captures": 5,
+  "keys": 2,
+  "point_sources": [
+    {
+      "y": 141,
+      "column": 4,
+      "source": "observed sidebar grid",
+      "row": 3,
+      "divider": 29,
+      "text": "StatusOne",
+      "x": 91
+    },
+    {
+      "y": 140,
+      "column": 4,
+      "source": "observed sidebar grid",
+      "row": 3,
+      "divider": 54,
+      "text": "StatusOne",
+      "x": 91
+    },
+    {
+      "y": 176,
+      "column": 6,
+      "source": "observed sidebar grid",
+      "row": 5,
+      "divider": 29,
+      "text": "StatusTwo",
+      "x": 106
+    },
+    {
+      "y": 190,
+      "column": 6,
+      "source": "observed sidebar grid",
+      "row": 6,
+      "divider": 54,
+      "text": "StatusTwo",
+      "x": 106
+    }
+  ],
+  "managers": [
+    {
+      "image": "C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\package2\\asd.exe",
+      "filetime": "134416229644064941",
+      "pid": 22784
+    },
+    {
+      "image": "C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\package2\\asd.exe",
+      "filetime": "134416229866958120",
+      "pid": 9784
+    }
+  ],
+  "texts": 2,
+  "clicks": 4,
+  "stack": "at DividerColumn, C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\desktop-status2.ps1: line 40\r\nat RowState, C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\desktop-status2.ps1: line 56\r\nat <ScriptBlock>, C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\desktop-status2.ps1: line 79\r\nat WaitFor, C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\desktop-status2.ps1: line 8\r\nat <ScriptBlock>, C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\desktop-status2.ps1: line 79",
+  "shells": [
+    {
+      "name": "StatusOne",
+      "filetime": "134416229607699921",
+      "pid": 23000
+    },
+    {
+      "name": "StatusTwo",
+      "filetime": "134416229616700174",
+      "pid": 10740
+    }
+  ],
+  "error": "No observed divider",
+  "stops": [
+    {
+      "run": "b74909301433ef502b4b0b4afe3548ac",
+      "session": "ca9c7dd7598999c4c0b2592485385fec"
+    },
+    {
+      "run": "4b72be16293c7b196b84c1475619727a",
+      "session": "10fc520546f3d34d3e5358cc9ce24258"
+    }
+  ],
+  "clipboard_apis_used": false
+}

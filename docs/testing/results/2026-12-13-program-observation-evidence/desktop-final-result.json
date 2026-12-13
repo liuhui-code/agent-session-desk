@@ -1,0 +1,250 @@
+{
+  "shells": [
+    {
+      "name": "StatusOne",
+      "filetime": "134416230917097673",
+      "pid": 23080
+    },
+    {
+      "name": "StatusTwo",
+      "filetime": "134416230926438994",
+      "pid": 20572
+    }
+  ],
+  "texts": 2,
+  "result": "passed",
+  "stops": [
+    {
+      "run": "6d4ace8b48a751f977d0d78351a205ec",
+      "session": "ca441ee28c7388c0d6fadaf4f193a8d3"
+    },
+    {
+      "run": "e4aaa1228e7004d21e48779a3ce6a648",
+      "session": "525de87277f0359cef39c6be59d614e8"
+    }
+  ],
+  "clipboard_apis_used": false,
+  "keys": 2,
+  "managers": [
+    {
+      "filetime": "134416230954380136",
+      "pid": 3696,
+      "image": "C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\package3\\asd.exe"
+    },
+    {
+      "filetime": "134416231178366091",
+      "pid": 22188,
+      "image": "C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\package3\\asd.exe"
+    }
+  ],
+  "events": [
+    {
+      "utc": "2026-12-13T08:11:32.1990647Z",
+      "name": "independent identity StatusOne"
+    },
+    {
+      "utc": "2026-12-13T08:11:32.2818545Z",
+      "name": "phase-StatusOne-6"
+    },
+    {
+      "utc": "2026-12-13T08:11:33.1399402Z",
+      "name": "independent identity StatusTwo"
+    },
+    {
+      "utc": "2026-12-13T08:11:33.1484361Z",
+      "name": "phase-StatusTwo-6"
+    },
+    {
+      "utc": "2026-12-13T08:11:36.1992791Z",
+      "name": "owned product and host"
+    },
+    {
+      "utc": "2026-12-13T08:11:36.3855700Z",
+      "name": "owned foreground"
+    },
+    {
+      "utc": "2026-12-13T08:11:37.3530378Z",
+      "name": "two idle native states"
+    },
+    {
+      "utc": "2026-12-13T08:11:37.4667955Z",
+      "name": "capture-01-idle"
+    },
+    {
+      "utc": "2026-12-13T08:11:37.5884451Z",
+      "name": "native-click"
+    },
+    {
+      "utc": "2026-12-13T08:11:37.7905035Z",
+      "name": "native-click"
+    },
+    {
+      "utc": "2026-12-13T08:11:37.8543490Z",
+      "name": "clicked first original terminal"
+    },
+    {
+      "utc": "2026-12-13T08:11:37.8561659Z",
+      "name": "phase-StatusOne-11"
+    },
+    {
+      "utc": "2026-12-13T08:11:37.8664056Z",
+      "name": "phase-StatusTwo-13"
+    },
+    {
+      "utc": "2026-12-13T08:11:38.3750453Z",
+      "name": "foreground working background waiting"
+    },
+    {
+      "utc": "2026-12-13T08:11:38.4279231Z",
+      "name": "capture-02-background-waiting"
+    },
+    {
+      "utc": "2026-12-13T08:11:54.4921953Z",
+      "name": "quiet working retained beyond freshness"
+    },
+    {
+      "utc": "2026-12-13T08:11:54.5751139Z",
+      "name": "native-click"
+    },
+    {
+      "utc": "2026-12-13T08:11:54.7652083Z",
+      "name": "native-click"
+    },
+    {
+      "utc": "2026-12-13T08:11:55.2490153Z",
+      "name": "real click retained waiting state"
+    },
+    {
+      "utc": "2026-12-13T08:11:55.3071271Z",
+      "name": "capture-03-clicked-waiting"
+    },
+    {
+      "utc": "2026-12-13T08:11:55.3089690Z",
+      "name": "phase-StatusTwo-14"
+    },
+    {
+      "utc": "2026-12-13T08:11:55.3537065Z",
+      "name": "duplicate waiting remains"
+    },
+    {
+      "utc": "2026-12-13T08:11:55.3553531Z",
+      "name": "phase-StatusTwo-15"
+    },
+    {
+      "utc": "2026-12-13T08:11:55.4075081Z",
+      "name": "resumed second program"
+    },
+    {
+      "utc": "2026-12-13T08:11:55.4600853Z",
+      "name": "capture-04-resumed"
+    },
+    {
+      "utc": "2026-12-13T08:11:55.4615969Z",
+      "name": "phase-StatusOne-16"
+    },
+    {
+      "utc": "2026-12-13T08:11:55.4700438Z",
+      "name": "phase-StatusTwo-16"
+    },
+    {
+      "utc": "2026-12-13T08:11:56.4467878Z",
+      "name": "both explicit idle after resume"
+    },
+    {
+      "utc": "2026-12-13T08:11:56.4614588Z",
+      "name": "native-key-117"
+    },
+    {
+      "utc": "2026-12-13T08:11:56.6318962Z",
+      "name": "management focus"
+    },
+    {
+      "utc": "2026-12-13T08:11:56.6490990Z",
+      "name": "native-text"
+    },
+    {
+      "utc": "2026-12-13T08:11:56.7104290Z",
+      "name": "original UI normal exit"
+    },
+    {
+      "utc": "2026-12-13T08:11:58.2272945Z",
+      "name": "owned product and host"
+    },
+    {
+      "utc": "2026-12-13T08:11:58.2650302Z",
+      "name": "owned foreground"
+    },
+    {
+      "utc": "2026-12-13T08:11:59.7888266Z",
+      "name": "reopen preserves native idle"
+    },
+    {
+      "utc": "2026-12-13T08:11:59.8558136Z",
+      "name": "capture-05-reopened-idle"
+    },
+    {
+      "utc": "2026-12-13T08:11:59.8590763Z",
+      "name": "native-key-117"
+    },
+    {
+      "utc": "2026-12-13T08:12:00.0390949Z",
+      "name": "management focus"
+    },
+    {
+      "utc": "2026-12-13T08:12:00.0421760Z",
+      "name": "native-text"
+    },
+    {
+      "utc": "2026-12-13T08:12:00.0818703Z",
+      "name": "original UI normal exit"
+    },
+    {
+      "utc": "2026-12-13T08:12:00.0834194Z",
+      "name": "phase-StatusOne-18"
+    },
+    {
+      "utc": "2026-12-13T08:12:00.0927255Z",
+      "name": "phase-StatusTwo-18"
+    }
+  ],
+  "point_sources": [
+    {
+      "source": "observed sidebar grid",
+      "column": 4,
+      "x": 91,
+      "row": 3,
+      "y": 141,
+      "divider": 29,
+      "text": "StatusOne"
+    },
+    {
+      "source": "observed sidebar grid",
+      "column": 4,
+      "x": 91,
+      "row": 3,
+      "y": 140,
+      "divider": 54,
+      "text": "StatusOne"
+    },
+    {
+      "source": "observed sidebar grid",
+      "column": 6,
+      "x": 106,
+      "row": 5,
+      "y": 176,
+      "divider": 29,
+      "text": "StatusTwo"
+    },
+    {
+      "source": "observed sidebar grid",
+      "column": 6,
+      "x": 106,
+      "row": 6,
+      "y": 190,
+      "divider": 54,
+      "text": "StatusTwo"
+    }
+  ],
+  "clicks": 4,
+  "captures": 5
+}

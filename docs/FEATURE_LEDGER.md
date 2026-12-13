@@ -1,6 +1,6 @@
 # Feature Ledger
 
-2026-12-13 原生状态链路：用户授权按 [ADR-0103](adr/0103-native-program-observation.md)接通真实输出活动、程序状态与会话提醒；[实际报告](testing/results/2026-12-13-program-observation.md)已完成原生scalar→v2→UI实现，固定完整bundle的真实PowerShell及真实Codex0.173.0链路通过；系统ConPTY和首轮驱动失败保留，桌面点击与demo交付继续验收。
+2026-12-13 原生状态链路：用户授权按 [ADR-0103](adr/0103-native-program-observation.md)接通真实输出活动、程序状态与会话提醒；[实际报告](testing/results/2026-12-13-program-observation.md)`afefe4c3`已贯通原生scalar→v2→UI，修复桌面发现的后台poll饥饿；Windows UI540/1446（12条件跳过）、真实PowerShell／Codex0.173.0及4点击／5截图／正常重开通过，新“Agent Session Desk v2 Status Test”完整包已交付，旧3个runtime身份及入口保持。系统ConPTY和前轮失败保留，无信号CLI保持unknown，长期资源与整体接受仍独立。
 
 2026-12-13 用户纠正复制交互：[ADR-0102](adr/0102-native-selection-keeps-highlight.md) 删除自动复制／吞键策略，保留真实高亮并使用原生 no-clear yank；[新报告](testing/results/2026-12-13-selection-retain.md)记录最终 Windows UI 530/1436、原生3次及真实桌面45回执/5截图；demo 已切到 `f9b54dde`，复制后高亮保持，原3个后台runtime身份不变。完整接受仍开放。
 
