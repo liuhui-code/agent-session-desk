@@ -1,6 +1,6 @@
 # 2026-12-13 桌宠聚合会话状态
 
-范围见 [ADR-0105](../../adr/0105-pet-session-activity-aggregation.md)。用户确认 freeze 指 FREE／空闲，要求任一待人工即 WAIT、全部空闲才 FREE、其余 RUN。本轮修改源码与文档，未更新 Windows 日常入口或执行本轮原生桌宠／桌面。
+范围见 [ADR-0105](../../adr/0105-pet-session-activity-aggregation.md)。用户确认 freeze 指 FREE／空闲，要求任一待人工即 WAIT、全部空闲才 FREE、其余 RUN。初轮修改源码与文档，尚未交付 Windows；用户随后要求更新 demo，原生回归与入口交付见下节。
 
 ## 实现与 RED→GREEN
 
@@ -25,4 +25,20 @@
 
 CodexSaver尝试两份只读工作包：代码边界审查超时（120s），文档／测试草案由router返回needs_codex（命中protected关键字）。没有可用worker结果或应用的worker补丁，模型未确认。Codex接管实现、测试、最终审查与检查，不伪称DeepSeek已完成审查。
 
-本轮不新增依赖或外部库API，不需要Context7。Windows仅完成交叉构建；已有原生和桌面历史结果不代表本轮构建，真实Agent、长期资源和整体验收仍按原门槛。
+初轮不新增依赖或外部库API，不需要Context7；当时 Windows 仅完成交叉构建。下列后续原生执行另记，已有历史结果不归给本轮构建。真实Agent、长期资源和整体验收仍按原门槛。
+
+## Windows demo 后续交付（2026-12-13）
+
+用户明确要求更新 Windows demo。实际产品为 clean `2c88c26b3ad570fc41c868cea827cdb41a313079` 普通构建，`vcs.modified=false`，程序 SHA256 `389292aa2ae0527549e36357b4de36d3639f40d1fb0c9d58e39ae4e8a90d71f6`。本次没有修改产品代码；初轮完整 Go／race／vet／module 等结果继续按上文引用，初轮记录的15项源码／模块指纹与当前文件全部一致，没有把旧结果计为新执行。
+
+Windows 10 19045、PowerShell 7.7.0 的原生 UI 套件 **546 顶层／1462 含子项通过，12 条件跳过**；pet 套件 **39 顶层／62 含子项通过，1 条件跳过**，两套均 exit 0、零失败。UI 包含本轮全部会话／后台聚合、过期边界模型，以及实际普通 PowerShell quiet／output 和隔离真实 Codex 状态链路；pet 包含 WAIT 优先、RUN 字形／DPI边界、过期、Win32 GDI／窗口归属、角色切换与眨眼。`ASD_NATIVE_PET_INTERACTIVE=1` 明确执行窗口类测试；原有实时阻塞表单全链路因未提供其专用 fixture／CLI 参数跳过，不能据此宣称新桌宠真实多会话桌面链路通过。完整跳过列表见 counts。四个传输产物（程序、UI测试、pet测试、公开夹具ZIP）在 Windows 逐一通过 SHA256 比对。
+
+交付在 **2026-12-13 18:59:18 北京时间**完成：复用原更新锁，确认 UI 已关闭、manifest 未变且无 pending／intent 后，将原 `alpha.json` 非覆盖备份为 `alpha.before-pet-2c88c26b.json`，同目录原子切换到 `asd-pet-activity-2c88c26b.exe`。原 **Agent Session Desk v2 Status Test** 快捷方式文件哈希前后一致，固定 launcher 的实际 probe 解析到 clean `2c88c26b`。旧程序和旧入口备份保留，新 alpha SHA256 为 `9b38e9002f28d72373d74a1ef20b4ad2242d44821d3eb4c3fac8084158173282`。
+
+namespace、状态格式及 runtime 合同保持；psmux SHA256 仍为 `1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83`。交付前后 **2/2** 原后台 runtime 的 PID／FILETIME 集合相同（仅归档数量与相等布尔值），用户 data 文件读／写均0，未启动用户工作台。用户重新双击原快捷方式即可使用。精确任务 `AsdPetActivityNative20261213` 已移除，隔离测试与测试 runtime 镜像剩余0，强制停止0；本轮无剪贴板API。
+
+首个直接 encoded-command 交付尝试被 Windows 以“命令行太长。”拒绝。先只读确认旧alpha／entrypoint完全未变，新程序、备份及回执均不存在，再改用已上传文件的短调用执行；没有盲目重放未知提交。该失败单列归档。
+
+本次 CodexSaver 使用 `deepseek-v4-pro` 返回只读静态覆盖草案；其自动复验因 `go: command not found` exit127 而转回 Codex，没有 worker 补丁。Codex复核发现草案提示的审批优先／pending过期已有其他测试覆盖，并亲自审查上述 Windows 真实日志。交付未使用新库API，沿用现有构建／更新操作，不涉及依赖升级。
+
+[后续证据](2026-12-13-pet-session-activity-evidence/windows-delivery/index.json)包含源码／产物指纹、原生日志、准确计数、环境、脚本、失败与交付／清理回执。Windows JSON 的CRLF与buildinfo尾空白原字节另存`.raw.gz`，文本为LF／去尾空白投影。本轮没有启动用户工作台，也没有新桌宠实际多会话状态变化的实体截图流程；不提升实体鼠标／IME、真实多Agent、长期资源、整体验收或公开发布状态。

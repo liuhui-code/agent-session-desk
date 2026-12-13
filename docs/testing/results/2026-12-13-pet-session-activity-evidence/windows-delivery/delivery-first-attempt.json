@@ -1,0 +1,13 @@
+{
+  "result": "failed",
+  "reason": "Windows remote command length exceeded before script execution",
+  "stderr_message": "命令行太长。",
+  "readonly_followup": {
+    "entrypoint": "asd-quiet-fixed-d249768c.exe",
+    "alpha_sha256": "f81385432a7d7dca03b4171ebf6fb3273be92628a004e6556b919ca7bcb246d6",
+    "new_exe_exists": false,
+    "backup_exists": false,
+    "receipt_exists": false
+  },
+  "resolution": "Executed the already-uploaded script through a short file-based wrapper; delivery receipt is separate."
+}

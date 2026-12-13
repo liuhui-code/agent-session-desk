@@ -1,0 +1,11 @@
+{
+  "provider": "DeepSeek",
+  "model": "deepseek-v4-pro",
+  "scope": "Read-only bounded test coverage review; no worker patch",
+  "worker_result": "Static draft returned; router needs_codex after verification command failed",
+  "worker_verification": {
+    "exit": 127,
+    "reason": "go: command not found"
+  },
+  "codex_review": "Existing TestLivePetUsesExistingPendingAndViewedNeverClearsIt covers approval-over-question; TestObservationExpiryPreservesPendingAndCannotAuthorizeActivation covers pending expiry. Full Windows pet and UI suites were executed and reviewed by Codex."
+}

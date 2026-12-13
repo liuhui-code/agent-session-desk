@@ -1,0 +1,45 @@
+{
+  "ui": {
+    "all": {
+      "PASS": 1462,
+      "FAIL": 0,
+      "SKIP": 12
+    },
+    "top_level": {
+      "PASS": 546,
+      "FAIL": 0,
+      "SKIP": 12
+    },
+    "skipped_tests": [
+      "TestWindowsNativeActivityChangesAndSilence (0.00s)",
+      "TestWindowsNativeAttentionOriginalForm (0.00s)",
+      "TestWindowsNativeDiagnosticsKeepOriginalClientAndExcludePrivateContent (0.00s)",
+      "TestTransportHostBudgetProbe (0.00s)",
+      "TestWorkspaceHostWriteFailureKeepsFirstCauseAndDoesNotReplay (0.00s)",
+      "TestWorkspaceFormProgressesWhileOriginalHostWriteIsBlocked (0.00s)",
+      "TestWorkspaceRawLimitKeepsOriginalWriteAndRejectsUnsentBytes (0.00s)",
+      "TestWindowsNativeCtrlCIsOneInterruptAndKeepsView (0.00s)",
+      "TestWindowsNativeDeleteRevokesAltAndReusesNumber (0.00s)",
+      "TestWindowsNativeFiveSessionWarmCycle (0.00s)",
+      "TestWindowsNativeSelectionReturnsVisibleInputAndPaste (0.00s)",
+      "TestWindowsNativeWarmSessionSwitch (0.00s)"
+    ],
+    "terminal_pass": true
+  },
+  "pet": {
+    "all": {
+      "PASS": 62,
+      "FAIL": 0,
+      "SKIP": 1
+    },
+    "top_level": {
+      "PASS": 39,
+      "FAIL": 0,
+      "SKIP": 1
+    },
+    "skipped_tests": [
+      "TestWindowsLivePetExistingBlockingForm (0.00s)"
+    ],
+    "terminal_pass": true
+  }
+}

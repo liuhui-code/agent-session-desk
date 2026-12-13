@@ -237,4 +237,4 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 
 - [ADR-0104：正常静默终端显示空闲圆点](0104-quiet-terminal-neutral-marker.md)（接受／Windows验证与demo更新完成）
 
-- [ADR-0105：桌宠聚合全部会话状态](0105-pet-session-activity-aggregation.md) — 已接受／本地实现，WAIT 优先、全部空闲才 FREE、其余 RUN；[本轮证据](../testing/results/2026-12-13-pet-session-activity.md)，Windows 待验。
+- [ADR-0105：桌宠聚合全部会话状态](0105-pet-session-activity-aggregation.md) — 已接受／实现，WAIT 优先、全部空闲才 FREE、其余 RUN；[本轮证据](../testing/results/2026-12-13-pet-session-activity.md)含 Windows 局部原生回归与 demo 交付，完整桌面待验。
