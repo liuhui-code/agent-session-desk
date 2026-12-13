@@ -5,7 +5,7 @@
 - 用例：339；全部 designed / not_run。
 - 依据明确：217；待决策：122；后置：0。
 - FL：20；FR：14，均有设计引用。
-- 已记录 ADR：103；本库引用 ADR：66。下方逐项列出数量，零引用不等于已覆盖。
+- 已记录 ADR：104；本库引用 ADR：67。下方逐项列出数量，零引用不等于已覆盖。
 - 本轮设计基线执行：0；没有产品通过结论。本表不统计后续独立运行报告，实际证据见 [results/](results/)。
 
 [总索引](CASE_INDEX.md) · [测试策略](TEST_STRATEGY.md) · [未决项](BUDGETS_AND_DECISIONS.md)
@@ -392,5 +392,6 @@
 | [ADR-0101](../adr/0101-copy-notice-keeps-live-input-visible.md) | 2 |
 | [ADR-0102](../adr/0102-native-selection-keeps-highlight.md) | 0 |
 | [ADR-0103](../adr/0103-native-program-observation.md) | 5 |
+| [ADR-0104](../adr/0104-quiet-terminal-neutral-marker.md) | 2 |
 
 FL-018 按 ADR-0014 纳入首版计划；沿用原 TC-DEFER 编号，不代表已实现或已验收。

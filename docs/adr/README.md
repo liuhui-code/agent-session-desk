@@ -234,3 +234,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 - [ADR-0102：保留原生选区的普通复制粘贴](0102-native-selection-keeps-highlight.md)：松开不复制、Ctrl+C 复制且保留高亮、Ctrl+V 经过退出确认后粘贴。
 
 - [ADR-0103：原生程序状态贯通](0103-native-program-observation.md)：原输出与程序状态独立，接通v2／后台观察／UI，真实Windows与Agent验收单列。
+
+- [ADR-0104：正常静默终端显示空闲圆点](0104-quiet-terminal-neutral-marker.md)（接受／实施中）

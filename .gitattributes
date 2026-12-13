@@ -91,3 +91,5 @@ tools/experiments/tea-output-isolation/output.patch whitespace=-blank-at-eol,-sp
 docs/testing/results/2026-12-13-program-observation-evidence/** -text -whitespace
 tools/experiments/psmux-program-observation/*.rs text eol=lf
 tools/experiments/psmux-program-observation/*.patch -text whitespace=-blank-at-eol
+# Keep ADR-0104 quiet-marker regression receipts byte-for-byte.
+docs/testing/results/2026-12-13-quiet-dot-evidence/** -text -whitespace

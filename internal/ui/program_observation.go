@@ -109,6 +109,7 @@ func (m *Model) programMark(s session.Session) (string, bool) {
 			frames := m.tokens.activityFrames
 			return frames[int(time.Now().UnixNano()/int64(150*time.Millisecond))%len(frames)], true
 		}
+		return m.tokens.activityIdle, true
 	}
 	return m.tokens.activityUnknown, true
 }
@@ -131,6 +132,12 @@ func (m *Model) programLabel(s session.Session) string {
 	state := e.value.State
 	if e.value.Incomplete && state != 3 && state != 5 {
 		state = 0
+	}
+	if state == 0 && !e.value.Incomplete {
+		if !e.changed.IsZero() && time.Since(e.changed) < activityQuiet {
+			return m.tokens.programOutput
+		}
+		return m.tokens.programQuiet
 	}
 	if state == 2 {
 		if e.value.Source == 1 {

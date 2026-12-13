@@ -183,7 +183,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-009](../COVERAGE.md#fl-009)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-08](../COVERAGE.md#fr-08)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0103](../../adr/0103-native-program-observation.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0103](../../adr/0103-native-program-observation.md)、[ADR-0104](../../adr/0104-quiet-terminal-neutral-marker.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：negative、state
 - 设计 / 执行：`designed / not_run`
@@ -212,7 +212,7 @@
 - fixture 私有 oracle 与产品实际可见信号分开记录
 - 状态序列与通知调用计数
 
-说明：测试观察者知道真实原因，不等于产品具备该信息。 ADR-0103 原生标量／临时聚合状态提醒须与可信逐请求事件分开验收；无原生能力保持 unknown，观察和导航不输入。实际部分执行另见独立报告，不改本目录设计基线。
+说明：测试观察者知道真实原因，不等于产品具备该信息。 ADR-0103 原生标量／临时聚合状态提醒须与可信逐请求事件分开验收；无原生能力保持 unknown，观察和导航不输入。实际部分执行另见独立报告，不改本目录设计基线。 ADR-0104：健康、鲜活、完整且无显式程序状态时，静默圆点只代表终端安静；原始Agent状态保持unknown，不授予ready或自动输入权。
 
 
 ### TC-ATTN-005

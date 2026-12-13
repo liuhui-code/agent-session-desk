@@ -2199,7 +2199,7 @@
 
 - 功能：[FL-003](../COVERAGE.md#fl-003)
 - 需求：[FR-03](../COVERAGE.md#fr-03)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0005](../../adr/0005-dependency-lifecycle-and-upgrades.md)
+- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0005](../../adr/0005-dependency-lifecycle-and-upgrades.md)、[ADR-0104](../../adr/0104-quiet-terminal-neutral-marker.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / manual
 - 类型：usability、compatibility
 - 设计 / 执行：`designed / not_run`
@@ -2227,6 +2227,8 @@
 
 - 带用例 ID 与环境清单的执行记录。
 - 目标 fixture 的输入/输出或生命周期事件记录，以及对应界面截图或录屏。
+
+说明： ADR-0104：健康、鲜活、完整且无显式程序状态时，静默圆点只代表终端安静；原始Agent状态保持unknown，不授予ready或自动输入权。
 
 
 ### TC-UI-007
