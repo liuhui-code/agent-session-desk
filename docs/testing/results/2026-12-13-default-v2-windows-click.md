@@ -66,3 +66,9 @@ Windows 10 19045，现有已固定的 PowerShell 7.7.0 作为测试驱动。实�
 [证据目录与校验入口](2026-12-13-default-v2-windows-click-evidence/README.md)保存 RED/GREEN、本地全部检查、干净构建信息、固定负载／源码指纹、原生首轮失败及复验、十段桌面回执、两份已检查窗口内部截图、清理与旧 8h 最终结果。1,088 份指纹覆盖受跟踪 cmd/internal/fixed Bubble Tea 的 Go 源码（含测试）及模块文件，不是产品模块数；原目录其余历史源不纳入本轮这一范围。
 
 Context7 按版本核对 Win32 SendInput／输入桌面，以及 Windows Terminal 1.25.3131.0 portable spec；文档只说明预期机制，不替代实际绘制／生效配置结果。源码变更已成为普通默认；日常旧安装未覆盖、未推送／发布。真实 Agent、IME／物理键盘、完整 Windows 配置／升级回退、Rust 既有失败与资源预算继续开放。实际桌面失败仍开放，不能因本地及原生模型绿色而宣称接受。
+
+## 用户自行测试入口
+
+用户随后询问 Windows demo 是否更新并希望自己测试。已新增桌面 **Agent Session Desk v2 Test**，指向 `%USERPROFILE%\asd-v2-demo-20261213\Start.cmd`，WorkingDirectory 为该新目录。复制前后核对 117 份应用负载；仅将 alpha.json 的 namespace 改为 `asd-v2-demo-20261213` 并同步包内 manifest 摘要／说明。程序仍是 ea5aab0e 的 `98adad87…`，三文件 runtime、launcher 与宿主配置字节不变。实际 Windows probe 与快捷方式回读通过；交付时 data 目录尚不存在、未代用户启动。
+
+旧日常 demo、旧桌面入口和会话未覆盖，没有将自动化测试的数据库／会话复制到新 demo。新入口仍包含本报告已记录的显示和宿主配置问题，不是修复后或全通过的另一构建。回执与驱动追加进同一证据索引。

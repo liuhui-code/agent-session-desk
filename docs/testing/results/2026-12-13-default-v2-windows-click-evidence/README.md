@@ -2,7 +2,7 @@
 
 主报告：[实际结果与失败边界](../2026-12-13-default-v2-windows-click.md)。实现为干净提交 `ea5aab0e`，无构建 tag；两份 PNG 均为已检查的自有窗口内部原始截图。桌面结果是部分通过／总体未通过，不能由原生模型通过数改成全绿。
 
-`index.json` 校验 157 份 gzip 文本与两份 PNG。路径／BOM 规范化后的公开文本摘要和原始摘要分列，不将脱敏副本冒称原始字节。没有数据库、registry、密钥、程序运行包或个人终端内容。其余桌面边界截图和带账户路径的原生 PowerShell 图没有公开。图片未编辑或重画。
+`index.json` 校验 160 份 gzip 文本与两份 PNG。路径／BOM 规范化后的公开文本摘要和原始摘要分列，不将脱敏副本冒称原始字节。没有数据库、registry、密钥、程序运行包或个人终端内容。其余桌面边界截图和带账户路径的原生 PowerShell 图没有公开。图片未编辑或重画。
 
 - `local--default-red/green`：普通默认的 RED→GREEN；`local--checks`、普通/race/vet/modules、profile、源码长度及 catalog 为不同证据。
 - `local--unit-toolchain-scan-failed`、`source-limits-toolchain-failed`：工具目录放置问题的失败，未当产品测试。
@@ -16,3 +16,5 @@
 ```sh
 python3 -B docs/testing/results/2026-12-13-default-v2-windows-click-evidence/verify.py
 ```
+
+- `windows--user-demo-ready` 与 `drivers--prepare/invoke-user-demo`：用户要求自己测试后新增的独立桌面入口；程序/runtime 不变，全新 namespace，没有启动或复制测试数据。
