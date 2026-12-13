@@ -1,6 +1,9 @@
 {
   "files": {
+    "demo-delivery.json": "ac0be84bddbc5c90f13f343a27749830449f716ee9294ee7d76016d96763a8d9",
+    "run-delivery.ps1": "afb29a22c55e70b865ecf0620c0fb287ec82d8c2cd5b16f98ba12ef996ef863a",
     "unit.jsonl.gz": "b12dee40dec8347c405d708d9a5ae89269820b3d3204baaf3828b57f8928fefd",
+    "buildinfo.txt.raw.gz": "42ddd2898c6a4827fa959bd1144e640b3210e47acab4d6ea2fd84557530e3283",
     "start-native.ps1": "2b963c25a20443c5829d9220aba4177f3ee4842640dd927042b95b01f91a2166",
     "ui2.log.gz": "8637be39806aac1609a4b835db3953c081581cccb3fc8279265da312d7ca0ead",
     "native-result2.json": "e1928ddddc8cd37973bb5deed03b1d3f4cf063be9fda39522df8df65ac555240",
@@ -10,9 +13,13 @@
     "go-checks.json": "c18667517a40268bac885874f916670fd25a26314ca8eb8cacd051270310dc97",
     "native-result2.json.raw.gz": "0bd808bf14de030d397c9ffb5998e4c6985d366c87fec46647d7df87c10b5fa9",
     "native-result3.json": "3450be64fafdf05194fd704c05e8d079f267747bcd55b780e52832d8e89ff3d8",
+    "verified-artifacts.json": "71de40e6fe1f1cb8c2833ef53b04e50d6b4a86c6548cdc8e7d597c1c3d7f29f7",
+    "verified-artifacts.json.raw.gz": "34d46c8e8760ebe364a18ea8d4f73e62319961cf97b088c84dd57dbd129294c5",
     "catalog.log.gz": "7bc5ce2fef9233e72a7b2261300926fb4458aaa34573cec66be31ea1e622062e",
     "demo-before.json.raw.gz": "6ee37fd70eeb2f88de8862bf70e5a83497ec153940fabf503c521c75e3d9c958",
     "green.log.gz": "ed55319914510fd491eaf3f19858c8221c381967ea447c5ef989d888cf5e931d",
+    "deliver-demo.ps1": "40e696a104b663289b93f7f4f4bf187688e9f03a01ec421d519f377716997e0d",
+    "artifact-sha256.json": "cb175708ee558e104c776c8a99c6c3b1924540e6245d6fcec8b4c82e6e5b4ebc",
     "first-native-result.json.raw.gz": "61d053bb6a131a6ba209ee77b0362f8d035b41fe46bef857922a69e982110f39",
     "vet.log.gz": "a219cce021f05d81f10dae058831ae31d4414fce938bb152315e163a1970f5d5",
     "source-sha256.json": "26d8b8747ac6e9b1b0007e7fb8c01124eb05ad3dd88dc2ff3b73c46a01c7030a",
@@ -24,6 +31,8 @@
     "cleanup.json": "a85b377fbf5224b92014e8f2a4186722da0c88a099fbb014bbf67d4af4e427ed",
     "ui3.log.gz": "ba75271863c0064bf15bb175a75f10677f48749983039c1e7e35db89aed4740c",
     "targeted.log.gz": "4e8c065b56176636cf63f74722957daf2d1001586ab84fe593c77aaff29ffd9e",
+    "verify-artifacts.ps1": "36858067953b575fc27c0a5cde7995abba65f7059615357aeea86b7bf1573027",
+    "buildinfo.txt": "595c57fb7bcc8acff7e8a90960d968be30546fa5ac023c7146d2ffdc5798b9a0",
     "modules.log.gz": "9c7e2b57829225d37bd3f40e4d0ced92bf904e56225234c1dc745c1bb87ae97c",
     "native-result3.json.raw.gz": "b808f5c840b89877faf19d592336a62e502b2806767e8e805a4e9a2b4cc4874c",
     "cleanup.json.raw.gz": "a6d84cb7d4783ba8dbfd88d83b4d8152319787e4ea838580d1e3057377e467bf",
@@ -39,7 +48,9 @@
     "source-limits.log.gz": "c32f1a41c32d660360a9458ae42690b0848cdeeea4bd06470d5858a06083174a",
     "red.log.gz": "6a577a5e8eefd7f070ed0e30edaebf12e0ce512c97c9f0271d1326c238d29b05",
     "native.ps1": "0d189be6bb03c50966635799037cf31a8597d1fd718ac652dc88ea8133fe71c5",
+    "build.json": "7474c0b27a743fad608bf72e7b73c65b7488e054ba27b3f02feeaa1171460e85",
     "ui2.stderr.gz": "cd0246148bc5e2491f2717e030b67dac98b14f1843345d896587207119155e1a",
-    "cleanup.ps1": "fedf8ec3b86fd77c3fef1cccb16b40883fc2335bfe4264819027a5108a6c86cb"
+    "cleanup.ps1": "fedf8ec3b86fd77c3fef1cccb16b40883fc2335bfe4264819027a5108a6c86cb",
+    "demo-delivery.json.raw.gz": "6e59d3cc28ca03e9e51209158458077d48b669f82111a690cfc026bffd84867e"
   }
 }

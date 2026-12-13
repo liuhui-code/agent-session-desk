@@ -20,4 +20,13 @@ Windows最终UI **548 顶层／1469 含子项通过，12条件跳过，零失败
 
 两份CodexSaver只读调查／测试设计包均使用配置的`deepseek-v4-pro`，约62秒后因`response interrupted (IncompleteRead)`失败，没有可用结论或补丁。Codex直接接管实现、测试、最终审查和实机验证，没有盲目重试。
 
-本轮是隔离原生进程／模型集成验证，未操作用户工作台、剪贴板或实体桌面输入；不等于Windows Terminal实体交互、真实Agent通过本表单启动、IME、长期资源或整体验收。完整依据见[证据目录](2026-12-13-initial-command-evidence/index.json)。三项精确测试任务已移除，隔离测试／测试runtime镜像剩余0、强制停止0；Windows回执原始CRLF另存.raw.gz，文本为LF投影。demo交付随后另记。
+本轮是隔离原生进程／模型集成验证，未操作用户工作台、剪贴板或实体桌面输入；不等于Windows Terminal实体交互、真实Agent通过本表单启动、IME、长期资源或整体验收。完整依据见[证据目录](2026-12-13-initial-command-evidence/index.json)。三项精确测试任务已移除，隔离测试／测试runtime镜像剩余0、强制停止0；Windows回执原始CRLF另存.raw.gz，文本为LF投影。demo交付见下节。
+
+
+## Windows demo 已更新
+
+产品提交 `329a7b3b9fb00e24fc691a741faab3f1d9e8ba23`，普通无实验tag构建、`vcs.modified=false`，程序SHA256 `a8373f537b885238d844c69368b90330f6a23c2b70d0cf6424cf237f8bbe856b`。三项传输产物（新程序、最终UI测试exe、公开夹具ZIP）在Windows逐一核对SHA256通过；测试exe与正式程序分列，不把其构建／执行身份混同。buildinfo原始尾tab另存raw.gz，可读文本去尾空白。
+
+于 **2026-12-13 19:22:44 北京时间**在原更新锁内完成：先确认原UI关闭、alpha未变且无pending／intent，非覆盖备份 `alpha.before-first-command-329a7b3b.json`，同目录原子切换到 `asd-first-command-329a7b3b.exe`。原 **Agent Session Desk v2 Status Test** 快捷方式文件哈希不变，固定launcher实际probe解析clean `329a7b3b`；旧程序保留，新alpha SHA256 `7136adfc5f2442759f5e6fc3f1db6c8b9ea00a46409d973039f0964ecc474c83`。
+
+namespace／格式／runtime合同保持，psmux仍为`1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83`；原 **2/2** 后台runtime的PID／FILETIME集合在交付前后相同（仅归档数量与相等结果）。用户data文件读写均0，未启动用户工作台。重新双击原快捷方式即可使用；本次没有公开发布或替换历史Alpha附件。
