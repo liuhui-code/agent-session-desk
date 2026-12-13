@@ -37,6 +37,12 @@ Windows原生第一轮为562项顶层／1,487项含子测试通过，0失败、1
 
 完整Go检查之后只有该Windows专用测试文件改变，生产代码及macOS所选测试源一致，摘要差异见`final-full-test-only-followup.json`。Windows的跳过包含需独立桌面／宿主进程入口的门控测试及子进程专用入口；本轮目标光标测试与合成Console鼠标回归确实执行，不以跳过充作通过。
 
-339个目录用例仍designed/not_run，文档生成不执行产品测试。完整实体滚轮、任意IMEs／Agent、长时间资源与发布接受继续单列。Windows最终复验、清理与demo交付按随后实际回执补记。
+最终Windows原生第三轮：564项顶层／1,489项含子测试通过，0失败、13跳过；实际Codex状态链恢复通过（generation-requests=3，generate-false=0，显式答案回执1），不将本次无预热的通过当作前次失败因果证明。A历史新连接offset9、seq1、旧输入坐标(24,30)，投影为隐藏；显式Up后A-B-A仍保留复制坐标(24,29)。四个精确任务已移除，私有测试镜像残留0，强制结束0，剪贴板API使用0。
+
+2026-12-13 13:46:24 UTC完成Windows demo交付，源码提交`2cd8e6dd6543ab0b2d2a1dac06759f85f944fedc`。普通`go build -trimpath`干净构建，`vcs.modified=false`；新入口`asd-cursor-lifecycle-2cd8e6dd.exe`，28,024,832字节，SHA256 `7a705c3c49b20784d518d155f5a85f7714f08da4073e4a306b1de529bf6d729e`。旧程序保留，alpha原清单备份摘要`b8ec959910a522948a51e8737e0382cc23f6a1f4bfe84d20872ee1290fd0bcdc`，新清单摘要`05e2594e6476ae9cab6752ec7fdd6b915e54e9199fd5f804736b0ee667fbcdba`。原桌面快捷方式仍为 **Agent Session Desk v2 Status Test**；launcher解析到新提交。状态／runtime合同相同，后台runtime精确PID／FILETIME集合4/4不变，用户数据文件读写0，启动工作台0。下次从原入口打开即使用新版本。
+
+本轮证据目录为[2026-12-13-cursor-lifecycle-evidence](2026-12-13-cursor-lifecycle-evidence/)，包含固定源元数据、RED overlay、完整Go JSON日志压缩件、三轮原生日志／原始结果、源码与测试程序指纹、清理与交付回执；`sha256.json`不包含自身。后续文档提交不改变已交付的产品源码。
+
+339个目录用例仍designed/not_run，文档生成不执行产品测试。完整实体滚轮、任意IMEs／Agent、长时间资源与发布接受继续单列。
 
 本轮先发两项只读DeepSeek任务：测试设计草稿实际由v4-pro返回，但“新copy帧就应显示copy cursor”的建议与用户不变量相反，未应用；保留有价值的边界列表。另一项被router因migration／production词返回needs_codex，api_calls0，Codex接手。用户更新AGENTS后，另将独立帧同步回归和已确定合同的ADR文档交由有明确文件所有权的bounded_impl任务；ADR由deepseek-v4-pro实际编写并在隔离环境结构检查通过，Codex审查后集成，修正根因表述、角色结束条件、来源链接及不适用的文档回滚描述。测试实现首个预检查把“no tests to run”的exit0误判完成，空补丁被拒收；收紧为文件存在且两个命名测试实际通过后作一次针对性修正，随后模型请求预算耗尽，api_calls1而无patch，Codex接手测试实现，不再重试或降级模型。不以调用数或预估节省比例衡量成果。
