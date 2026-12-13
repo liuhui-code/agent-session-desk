@@ -30,7 +30,7 @@
 
 ## 交付与限制
 
-修复交付状态和最终程序hash将在完成 clean build／原 demo 离线切换后补记；旧程序保留。更新只允许无打开的 demo UI、持有 updater lock、无 pending／intent、原 alpha hash未变化且新旧 compatibility完全相同。后台 psmux 原身份必须前后保持，不关闭用户 Run，不启动用户工作台。
+实现已提交 `765c134160ded24935e3cc60949fc91d7bea3dac`。clean ordinary Windows 构建 `asd-mouse-input-765c1341.exe`，SHA256 `b5d3777033716e8a2ce71590c3763d4fee214e9b8f7a71291d0cdac0137a7b23`，28,019,200字节，`vcs.modified=false`；已经暂存到 Windows 私有测试目录并核验三个交付输入与新旧 compatibility。当前原 demo 仍有一个 UI 打开，离线切换尚未执行，已请用户正常退出界面，后台会话无需停止。旧程序保留。更新只允许无打开的 demo UI、持有 updater lock、无 pending／intent、原 alpha hash未变化且新旧 compatibility完全相同。后台 psmux 原身份必须前后保持，不关闭用户 Run，不启动用户工作台。
 
 这是固定输入边界及实际 Windows Console 合成报告的局部证据，未模拟用户当时全部现场，不等同实体鼠标／Windows Terminal全部版本／任意网络拆包／IME／真实Agent或发布接受。报告所有命令正文均为公开合成数据；无剪贴板、用户历史或前台输入API。实际源码、原始失败、最终日志、清理和摘要均见[证据目录](2026-12-13-mouse-input-evidence/)。
 
