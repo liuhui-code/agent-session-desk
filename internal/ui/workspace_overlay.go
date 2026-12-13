@@ -11,7 +11,10 @@ import (
 func (m *Model) workspaceFooterVisible() bool {
 	w := m.workspace
 	_, prompt := m.workspaceCopyPrompt()
-	return (w.busy && w.screen.Width > 0) || !w.focused || m.status != "" || w.err != nil || m.listErr != nil || prompt != nil || (w.screen.CopyMode && w.screen.Status != "")
+	// A completed copy notice must not cover the live prompt's last row.
+	// Keep it in management/copy mode; errors and active operations stay visible.
+	status := m.status != "" && !(w.focused && !w.screen.CopyMode && copySuccessNotice(m.status))
+	return (w.busy && w.screen.Width > 0) || !w.focused || status || w.err != nil || m.listErr != nil || prompt != nil || (w.screen.CopyMode && w.screen.Status != "")
 }
 
 func (m *Model) workspaceFooterHit(x, y int) bool {
@@ -71,4 +74,8 @@ func (m *Model) renderWorkspaceOverlay(body string) string {
 	line := strings.Repeat(" ", g.bodyX) + ensureExactWidth(cellTruncate(text, g.bodyWidth, ""), g.bodyWidth)
 	lines[m.height-1] = m.styles.dim.Background(m.tokens.colors.bg).Render(ensureExactWidth(line, m.width))
 	return strings.Join(lines, "\n")
+}
+
+func copySuccessNotice(status string) bool {
+	return status == "Copy request sent to the terminal" || strings.HasPrefix(status, "Copy request sent (")
 }

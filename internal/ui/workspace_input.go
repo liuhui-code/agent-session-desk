@@ -98,7 +98,7 @@ func (m *Model) enqueueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 	select {
 	case w.inputs <- action:
 		w.resize = action.resize
-		if terminalInputKind(action.kind) && (m.status == errClipboardPaste.Error() || m.status == "Key combination unsupported; not sent") {
+		if terminalInputKind(action.kind) && (m.status == errClipboardPaste.Error() || m.status == "Key combination unsupported; not sent" || copySuccessNotice(m.status)) {
 			m.status = ""
 		}
 		w.pending++
