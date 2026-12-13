@@ -37,4 +37,6 @@
 
 最终清理审计：4 个唯一原测试 manager/shell 结束，4 个精确任务已移除，私有测试镜像和共享测试 runtime 镜像均 0，强制结束 0；第二轮加密恢复文件不存在。用户原 demo 未被关闭/更新：最后只读检查仍有原 fed9fa6b UI，alpha 哈希仍 f41e1a0b02676f0bdba050dd029770a6692ed8aae3938f83be5561c91bd13b6f，等待用户只关闭该界面。没有以交付受阻为理由停止其后台 Run。
 
+用户随后明确已关闭界面。2026-12-13 06:09:37 UTC 实际交付完成：原 `Agent Session Desk v2 Test` 快捷方式不变，旧 launcher 已解析到 `asd-copy-input-fixed-2a6b91f3.exe`，clean revision 与应用 SHA256 再次匹配。alpha 原子替换并保留旧程序/manifest，新的 manifest SHA256 为 5801d19948fd6bab38c271068e34af01280b2d723bd1028398c246e10d8ba661。交付前后 3 个原 runtime PID/FILETIME 全部保持；namespace/runtime 合同不变、数据文件读写 0、未替用户启动工作台。此为入口交付成功，不回填前述受阻尝试或首轮剪贴板事故。
+
 [公开证据索引](2026-12-13-copy-input-evidence/index.json) 保存受控材料、1115 项 Go/module 指纹及各轮 native test exe 哈希，数量以索引为准。产品源码指向 clean 2a6b91f3；仅测试等待补丁指向 25e45702，生产源码保持相同。部分早期探针源码逐轮增补，原二进制哈希保留，不能声称全部早期 test 构建可逐行还原。`python3 -B docs/testing/results/2026-12-13-copy-input-evidence/verify.py` 只校验证据，不执行产品。339 目录保持 designed/not_run；整体 UI/Agent/资源/IME/发布及此前其他失败不自动提升。
