@@ -27,7 +27,7 @@ UTC 2026-12-12开始，Windows 10 10.0.19045；既有私有PowerShell 7.7.0签�
 
 15:59:13–15:59:20 UTC的`native2`：**5顶层pass、6个拒绝子测试pass、零fail/skip**；CLI真实启动、产品进程退出后原fixture存活、重新list/preview保持原Session/Run、显式stop及原进程handle退出均通过。首次4pass/1fail不抹除，也不与本轮重复计为9个独立顶层场景。新的空数组审计文件实际为`[]`，5份结果文件全部下载成功；只审计本次私有映像路径，不声称全机没有别的shell。未重复执行本机全部Go普通／race套件来充当Windows证据；本轮实际变更是Windows-tag测试助手，使用其交叉编译和实际原生场景验证，行数／catalog单列。
 
-## 8小时：已启动，尚未完成
+## 8小时：启动时记录（最终结果见下节）
 
 一次性任务 `AsdV2Idle8h20261212A06c55f8`，普通用户Interactive／Limited，无重复触发器，9h30m任务限额；test本身9h限额。实际请求于 **2026-12-12 16:00:22 UTC**，测试开始于 **16:00:23.870 UTC**，即北京时间 **2026-12-13 00:00:24**；预计北京时间 **12月13日08:00左右**结束。原driver、test EXE、运行目录和旧结果保持，不自动重启或重放。
 
@@ -36,3 +36,10 @@ UTC 2026-12-12开始，Windows 10 10.0.19045；既有私有PowerShell 7.7.0签�
 SSH退出重连后任务仍Running、控制器原身份有效、原shell回执存在；LastTaskResult=267009是运行中状态，**不是成功码**。当前没有最终summary，也没有bootstrap失败。活动日志重定向在本轮只读快照中tail为空，未据此虚报逐分钟进展；实际启动证据来自原shell回执、进程身份与已加载模块。8h未完成，不提前签收末尾输入／resize／Session/Run和正常清理，不中止／清理正在运行的测试。
 
 后续只读复查使用归档`read-idle.ps1`，取回最终summary／完整JSONL并核对零skip、原身份、正常退出与残留；最后再移除本次确切任务。不要重跑`start-idle-task.ps1`、原始创建或初始身份写入脚本。Windows Terminal桌面、IME/Agent、慢宿主、整包安装升级回退仍不在本次完成范围；普通v2默认保持关闭。
+
+
+## 8 小时最终结果（2026-12-13 取回）
+
+北京时间 2026-12-13 00:00:23.870–08:00:26.464 完成，测试耗时 28,802.09 秒；1 顶层 pass、0 fail、0 skip、exit 0。末尾实际输入、resize、原 shell PID 与 Session/Run 保持；完整 JSONL 的最后回执明确 `original_shell_PID_and_Session_Run_preserved=true`。私有映像数组为 `[]`。原始合成结果五文件已取回并与本轮 [默认 v2 证据](2026-12-13-default-v2-windows-click-evidence/README.md) 中 prior-idle8h 分列保存，不能归给后来的 ea5aab0e 普通构建。
+
+准确任务 AsdV2Idle8h20261212A06c55f8 在核对最终结果与原编码 action 后已删除、复查 absent；未重启或重放长时测试。源码默认现按用户新决定／ADR-0098 切为 v2；新 Windows 实际点击仍部分失败，详见[本轮报告](2026-12-13-default-v2-windows-click.md)。

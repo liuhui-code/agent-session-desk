@@ -1,6 +1,6 @@
 # Feature Ledger
 
-2026-12-13：按用户决定，[ADR-0098](adr/0098-default-v2-terminal-runtime.md) 将普通构建及固定 runtime 默认切为 v2，FL-002/005/015/016/017/018 的[实际结果](testing/results/2026-12-13-default-v2-windows-click.md) 单列；旧 8h 验收构建通过不归给新二进制，不提升整体或发布接受。
+2026-12-13：按用户决定，[ADR-0098](adr/0098-default-v2-terminal-runtime.md) 将普通构建及固定 runtime 默认切为 v2，FL-002/005/015/016/017/018 的[实际结果](testing/results/2026-12-13-default-v2-windows-click.md) 单列；旧 8h 验收构建通过不归给新二进制，不提升整体或发布接受。本轮 Windows 后端 7/13、便携 CLI 1、补夹具后的 UI 520/1424（9 skip）通过；实际点击仅局部通过，保留残影、原生 Tab 配置与退出观察不足。
 
 更新时间：2026-11-24。用途：持续记录用户能力的范围、实现状态与验收证据。
 

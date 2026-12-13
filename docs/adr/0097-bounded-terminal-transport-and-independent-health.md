@@ -1,7 +1,7 @@
 # ADR-0097：有界终端传输、行增量与独立健康状态
 
 - 日期：2026-12-03
-- 状态：已接受的完整目标设计；显式验收 profile 的普通入口已接协商v2，输入／mouse／wheel、可靠 host、身份／删除代次、自动 checkpoint、行 delta 和有界 resync有局部证据；overlay／CONTROL通知／慢宿主继续补齐；完整计费／同步native公平性、正式整包与 Windows 验收仍未签收，生产默认 v2 不启用
+- 状态：已接受的完整目标设计；显式验收 profile 的普通入口已接协商v2，输入／mouse／wheel、可靠 host、身份／删除代次、自动 checkpoint、行 delta 和有界 resync有局部证据；overlay／CONTROL通知／慢宿主继续补齐；完整计费／同步native公平性、正式整包与 Windows 整体验收仍未签收；普通默认策略已由 ADR-0098 切为 v2
 - 用户授权：先确定方案；随后“完成目标吧”继续全阶段实施；不操作用户环境、不推送／发布
 - 关联：STAB-014/018/020；FR-02/03/04/11/12/14；FL-002/005/007/012/015/016/018/020
 - 细化：[ADR-0003](0003-bounded-resources-and-background-work.md)、[0081](0081-terminal-stream-failures-and-record-boundaries.md)、[0084](0084-bounded-workspace-presentation-and-copy-motion.md)、[0088](0088-semantic-keyboard-policy-per-endpoint.md)

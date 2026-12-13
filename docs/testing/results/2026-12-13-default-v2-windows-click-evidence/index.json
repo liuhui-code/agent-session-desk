@@ -1,0 +1,1434 @@
+{
+  "schema_version": 1,
+  "source_revision": "ea5aab0ed28d8fac0f21f43aec64340735e5f0be",
+  "files": [
+    {
+      "path": "local--default-red.log.gz",
+      "original_sha256": "2ee803aa95d9de8fc52c9b79c7b3c79c00a1be5bfde205c3867ad26d83c27269",
+      "original_bytes": 595,
+      "public_sha256": "2ee803aa95d9de8fc52c9b79c7b3c79c00a1be5bfde205c3867ad26d83c27269",
+      "public_bytes": 595,
+      "gzip_sha256": "d1c22fe906b20058f96c4a95b2841fdca9dd2260ec9737b3ec36dc46bc1b62f6",
+      "gzip_bytes": 335
+    },
+    {
+      "path": "local--default-green.log.gz",
+      "original_sha256": "326c96f48d17daaf8f140e9e5e2c26a8b50ca1ae54b13c5594c6e3f35cceda11",
+      "original_bytes": 1670,
+      "public_sha256": "326c96f48d17daaf8f140e9e5e2c26a8b50ca1ae54b13c5594c6e3f35cceda11",
+      "public_bytes": 1670,
+      "gzip_sha256": "44a35f3d3adcd6e4ef4bf6cfa8281064a2affbbe7e063132e1508bfcaf1b8973",
+      "gzip_bytes": 359
+    },
+    {
+      "path": "local--checks.json.gz",
+      "original_sha256": "e2a88547e05f8969bd02a2ffd93483cfb983bb0baa678825c6f885b19961177f",
+      "original_bytes": 2387,
+      "public_sha256": "9cacae3da48bebc067874a655732f3d0510dcd57fb2808bd67df5aee99318779",
+      "public_bytes": 2141,
+      "gzip_sha256": "4f7bbb0d241accf4f027c1c42df608f3c0160b163ca55df451e8d0cb8a0f3f8d",
+      "gzip_bytes": 566
+    },
+    {
+      "path": "local--checks-toolchain-scan-failed.json.gz",
+      "original_sha256": "a5e549bdb0f3874c127856e3fcb43fe8459f33cd921438ba63040475585ec2c2",
+      "original_bytes": 432,
+      "public_sha256": "f0f462b6c76f880eb6a5c939186838ed8acb029088cf6c6af8c7139ce892011f",
+      "public_bytes": 391,
+      "gzip_sha256": "d8bbf6d4886e29d748d548488939a890f6767c8224bfd73afd73c72bdad57dbb",
+      "gzip_bytes": 224
+    },
+    {
+      "path": "local--source-limits.log.gz",
+      "original_sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d",
+      "original_bytes": 47,
+      "public_sha256": "cd968af2e2a36b7b2224a66edf651b2396cbf82f744ea46ef87b96920d88366d",
+      "public_bytes": 47,
+      "gzip_sha256": "e95992fefb82ba24fdf0ea5cc75ba7ae09e18cf3ebf2c81d48c97008c6527b4b",
+      "gzip_bytes": 67
+    },
+    {
+      "path": "local--source-limits-toolchain-failed.log.gz",
+      "original_sha256": "4e6ddee9dcb861c830f9f6bceb1821b2c6ebe337987a4de457f7374755195579",
+      "original_bytes": 1104,
+      "public_sha256": "f3e662ab38725ef9df546b1282c7373f19069c6b403ac14e40ed95ebe067eac6",
+      "public_bytes": 940,
+      "gzip_sha256": "59faffb6ac4ac8886b1f99c9115ed4d06bd62a8a76724d505db0945e198b789e",
+      "gzip_bytes": 470
+    },
+    {
+      "path": "local--catalog.log.gz",
+      "original_sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538",
+      "original_bytes": 257,
+      "public_sha256": "6111b05ee088fe185ea1fbb4e7d2946aa67138a76d7afd96f77d7132dc527538",
+      "public_bytes": 257,
+      "gzip_sha256": "0821ee7acf8a6b1f740ac04013128f0a5143ea6ad3845aa9c1a23850bb4b7ba1",
+      "gzip_bytes": 197
+    },
+    {
+      "path": "local--catalog-render.log.gz",
+      "original_sha256": "43ef0ac1e0859edbb897058e45b2166eb386c42592103aca91f320b9628d5b8d",
+      "original_bytes": 293,
+      "public_sha256": "43ef0ac1e0859edbb897058e45b2166eb386c42592103aca91f320b9628d5b8d",
+      "public_bytes": 293,
+      "gzip_sha256": "150e904673190f7cae88412e6f7d60fe1e1cc681a1ef8d5c0d62d154785201f4",
+      "gzip_bytes": 225
+    },
+    {
+      "path": "local--modules.log.gz",
+      "original_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+      "original_bytes": 21,
+      "public_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+      "public_bytes": 21,
+      "gzip_sha256": "4699dce40a065353f016ef7eb2c309ee9dee73281263a6b29287016349618a1b",
+      "gzip_bytes": 41
+    },
+    {
+      "path": "local--vet.log.gz",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_bytes": 0,
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzip_bytes": 20
+    },
+    {
+      "path": "local--v2-profile.log.gz",
+      "original_sha256": "fe1ce1aef26ca9a5c3230e0d83bfe59d925cc161bc2f1cd830f3d73db8ce6082",
+      "original_bytes": 71,
+      "public_sha256": "fe1ce1aef26ca9a5c3230e0d83bfe59d925cc161bc2f1cd830f3d73db8ce6082",
+      "public_bytes": 71,
+      "gzip_sha256": "68ad7a7fa882f056781d6719af9ef028a130d6ef599ccad512cc9f37256be294",
+      "gzip_bytes": 87
+    },
+    {
+      "path": "local--compact-profile.log.gz",
+      "original_sha256": "581c39d752eeaf54e7f4d6c1f0b2b7f7bb1fc2c911d9d7ec79c5315eaf4d0aa9",
+      "original_bytes": 71,
+      "public_sha256": "581c39d752eeaf54e7f4d6c1f0b2b7f7bb1fc2c911d9d7ec79c5315eaf4d0aa9",
+      "public_bytes": 71,
+      "gzip_sha256": "58b99bcd803d44f393c3cc60e9ed5915fc434ba2bcc1ed6ed9bf549b47a7348b",
+      "gzip_bytes": 86
+    },
+    {
+      "path": "local--unit.log.gz",
+      "original_sha256": "2edc47285832a1b59f93f06e40b24c1123a21006674d09c5bc8af98f23616b1f",
+      "original_bytes": 3434722,
+      "public_sha256": "2edc47285832a1b59f93f06e40b24c1123a21006674d09c5bc8af98f23616b1f",
+      "public_bytes": 3434722,
+      "gzip_sha256": "56a8a972d5f857c42bad63fdafb24b31d223b87441c65309c7293ffb08d2e69a",
+      "gzip_bytes": 198432
+    },
+    {
+      "path": "local--race.log.gz",
+      "original_sha256": "7ed90ef4e7a8e07d22b7b48c89ebbc4c3e810557fba7f0d793dc28a4330db550",
+      "original_bytes": 3435897,
+      "public_sha256": "7ed90ef4e7a8e07d22b7b48c89ebbc4c3e810557fba7f0d793dc28a4330db550",
+      "public_bytes": 3435897,
+      "gzip_sha256": "fae51dd69c9a26321ca7a1a570112204e1849a155c7425178ec7a37f6bb50228",
+      "gzip_bytes": 206167
+    },
+    {
+      "path": "local--unit-toolchain-scan-failed.log.gz",
+      "original_sha256": "0c4c9bf86c89914b18be0540704359b557e085e257c660fdee2a82c4aac4118b",
+      "original_bytes": 823244,
+      "public_sha256": "7efb4e4bb0c9b7e39d704f4bfc5629753029d962f33d3a78d4c5ec0b59c9cd40",
+      "public_bytes": 812051,
+      "gzip_sha256": "154537f630f1c791dd57ab202343dc63e926ada8cc727da4f9510fc85a2023d1",
+      "gzip_bytes": 36574
+    },
+    {
+      "path": "local--release-tools.log.gz",
+      "original_sha256": "b2df14cd36c2fd35002491f9aafd99caa209d54613b570fe31857dae36f3c89f",
+      "original_bytes": 872,
+      "public_sha256": "b2df14cd36c2fd35002491f9aafd99caa209d54613b570fe31857dae36f3c89f",
+      "public_bytes": 872,
+      "gzip_sha256": "2f0ae2def9681e00bc76b896bf2a342853d16cbc68275c6c7e70ebc3977c8bc8",
+      "gzip_bytes": 397
+    },
+    {
+      "path": "local--go-download.json.gz",
+      "original_sha256": "529bf9c39c9392204e0329bf8eddaddd8d4fe10ae0880e0629de0a83507f6876",
+      "original_bytes": 232,
+      "public_sha256": "529bf9c39c9392204e0329bf8eddaddd8d4fe10ae0880e0629de0a83507f6876",
+      "public_bytes": 232,
+      "gzip_sha256": "9b4d118017da339d9c49472f32becbc55dfbb5e244698bb0cb001f2eb739c187",
+      "gzip_bytes": 177
+    },
+    {
+      "path": "local--builds.json.gz",
+      "original_sha256": "04034b9438f67f0ae16d4047487f89d0a1a146ceaf31070836e09fa80cc5b5b5",
+      "original_bytes": 1723,
+      "public_sha256": "04034b9438f67f0ae16d4047487f89d0a1a146ceaf31070836e09fa80cc5b5b5",
+      "public_bytes": 1723,
+      "gzip_sha256": "b668c6764ab8fbf580ef728391a5e85f000107dec3b5d9d39f07b08bbf3b5a94",
+      "gzip_bytes": 546
+    },
+    {
+      "path": "local--package-digest.json.gz",
+      "original_sha256": "de23c66bbf80d7ba8b022e42488fb30816b55a7490832bfe9543224a3640c312",
+      "original_bytes": 222,
+      "public_sha256": "de23c66bbf80d7ba8b022e42488fb30816b55a7490832bfe9543224a3640c312",
+      "public_bytes": 222,
+      "gzip_sha256": "6815d2a10e0a7c3f65525efc50e199b8b74c6b6d72a31ebfcc95bfe5e5e9b70c",
+      "gzip_bytes": 177
+    },
+    {
+      "path": "local--fixtures-manifest.json.gz",
+      "original_sha256": "2a395b0d628991cae9a27865a278f207f955f4c6960f1c2d9cc5fa8839424e8d",
+      "original_bytes": 1655,
+      "public_sha256": "2a395b0d628991cae9a27865a278f207f955f4c6960f1c2d9cc5fa8839424e8d",
+      "public_bytes": 1655,
+      "gzip_sha256": "49358a166924d7c81828e7aa4fcbb4899cdf11ef90b590f3fd725fce0a44b66c",
+      "gzip_bytes": 781
+    },
+    {
+      "path": "local--source-fingerprints.json.gz",
+      "original_sha256": "a2b8da7a2228a060cc0a0e14fe98bbe1e74aea35b3ed61f79dfb2a223a318184",
+      "original_bytes": 122982,
+      "public_sha256": "a2b8da7a2228a060cc0a0e14fe98bbe1e74aea35b3ed61f79dfb2a223a318184",
+      "public_bytes": 122982,
+      "gzip_sha256": "8a11fef10d89db0f6da925d046952914d6d2b25f5aa0b7b4052672f1a98fe089",
+      "gzip_bytes": 50604
+    },
+    {
+      "path": "local--desktop-phase-summary.json.gz",
+      "original_sha256": "a1e5029f984d9f6876c2e8827c70b27ef40d52eda805fef20e4c55bcc8a472c9",
+      "original_bytes": 1949,
+      "public_sha256": "a1e5029f984d9f6876c2e8827c70b27ef40d52eda805fef20e4c55bcc8a472c9",
+      "public_bytes": 1949,
+      "gzip_sha256": "f70f975804834cd93e46220e44b878f7d19a02b37ca0244ef19c5f8cbf612d2a",
+      "gzip_bytes": 466
+    },
+    {
+      "path": "local--tasks-created.json.gz",
+      "original_sha256": "7b0a5fcf2cb3268adfcef1491117b31b91d125f184fb97e19cb384863791a50a",
+      "original_bytes": 660,
+      "public_sha256": "7b0a5fcf2cb3268adfcef1491117b31b91d125f184fb97e19cb384863791a50a",
+      "public_bytes": 660,
+      "gzip_sha256": "736eab9fabfc7e53bb6a2aa833aaf27f3180ef555fa34d7474f9ba52ecc6ad58",
+      "gzip_bytes": 180
+    },
+    {
+      "path": "local--tasks-cleanup.json.gz",
+      "original_sha256": "665d1cf297e8f208e1954a6aac861e05d5d41179593c5892f2a11b77d4f3de68",
+      "original_bytes": 3391,
+      "public_sha256": "665d1cf297e8f208e1954a6aac861e05d5d41179593c5892f2a11b77d4f3de68",
+      "public_bytes": 3391,
+      "gzip_sha256": "3b7a56e9cf6366060dc49dd2d554b39d88df2c62d1f7e31a4b88e5b733b8e775",
+      "gzip_bytes": 297
+    },
+    {
+      "path": "local--check-host-files.ps1.run.stdout.gz",
+      "original_sha256": "86a50a667c5c30ea6e14671200716a765eed2da76343a0faf27c416e2e736601",
+      "original_bytes": 580,
+      "public_sha256": "86a50a667c5c30ea6e14671200716a765eed2da76343a0faf27c416e2e736601",
+      "public_bytes": 580,
+      "gzip_sha256": "4497f6f6b39074cc4bb02db2044dd6267fb15c17c16a7f971ee36f8ce9c449ea",
+      "gzip_bytes": 207
+    },
+    {
+      "path": "local--asd-buildinfo.txt.gz",
+      "original_sha256": "fdb8757e60d1ebd8c85c3406ff1ad071ebf9af5bb03f0b730fd4d929208b1233",
+      "original_bytes": 3063,
+      "public_sha256": "c84641297bbb9d116e0abc9edd7036ab78b7587cc67fd9e4ccf04131fdab28d0",
+      "public_bytes": 3022,
+      "gzip_sha256": "f3bae0d9b27b5fda93e36543c173bdde2dc7493a3b015a89d29f0e36bb1b4e2d",
+      "gzip_bytes": 1780
+    },
+    {
+      "path": "local--asd-fixture-buildinfo.txt.gz",
+      "original_sha256": "397524bdf4adbace32a7c513af28b073bc66b204b181527048489dce83207f29",
+      "original_bytes": 1095,
+      "public_sha256": "5b82456feb3a1d7d96e1373ba879642200df646d9040fc5d3f7d4f1fa8aeca9f",
+      "public_bytes": 1054,
+      "gzip_sha256": "59a8c542fc02314f550d964c0abbe1134508dae457dc5d5fd7fe79ee6f6f758b",
+      "gzip_bytes": 669
+    },
+    {
+      "path": "local--asd-launch-buildinfo.txt.gz",
+      "original_sha256": "8056f208a935a05821b0638e44be8d37a783d29cadd9154b0191085d456214ce",
+      "original_bytes": 1093,
+      "public_sha256": "a5c878ccc0cb10c8cf1a1ab6c59c62bf45a1fa8088f7a24ab1732cc7756b03fb",
+      "public_bytes": 1052,
+      "gzip_sha256": "f3d7cbcc45d2b29f6de69a1769250aaf1fb45033080227afe40b4245b295465a",
+      "gzip_bytes": 668
+    },
+    {
+      "path": "local--asd-pet-buildinfo.txt.gz",
+      "original_sha256": "600468954bd6b7fa45b5a8e867387faac09032e702ffad21bdf0c39b2d547fe2",
+      "original_bytes": 3071,
+      "public_sha256": "913425d1cc2ec5e906cc6c274a601c9870c4b337de4f30abf5446902ca0e4af4",
+      "public_bytes": 3030,
+      "gzip_sha256": "1e4b053f3b92bc25e0a7002b259f5fd6ea160fb06e3d36ac6dcb58e3ec2cda7b",
+      "gzip_bytes": 1783
+    },
+    {
+      "path": "local--backend.test-buildinfo.txt.gz",
+      "original_sha256": "13bddaaca08a4334ecd8a711d24fbc51a0530dc8775ec17969da0dff5d33b467",
+      "original_bytes": 1811,
+      "public_sha256": "768160a7042dd4afffc8e3cc3559e57910a671842556713420656919b09c9288",
+      "public_bytes": 1770,
+      "gzip_sha256": "abe861475810528629260072448654987bd1cb79f12c39c71e35aebed6b3f994",
+      "gzip_bytes": 1090
+    },
+    {
+      "path": "local--cli.test-buildinfo.txt.gz",
+      "original_sha256": "62ae7434c9f1b862980085533ce78859da51379f20a9ba4ed4831e03942119b4",
+      "original_bytes": 3078,
+      "public_sha256": "b183e5a0e936bde7ac73b36e73483e3946d0a41b211f07538a35f7479904dbda",
+      "public_bytes": 3037,
+      "gzip_sha256": "f92e9c1b5de8d400954ff10ca3c018f34ff0caa57fefdaed7f8583877f543273",
+      "gzip_bytes": 1788
+    },
+    {
+      "path": "local--test2json-buildinfo.txt.gz",
+      "original_sha256": "3adbd85176e64d48c49d194db2f7da76ad6324f659c39a6c10b44e929b1f08ae",
+      "original_bytes": 269,
+      "public_sha256": "2cf934633f389b72e32dabc559dee6762d46e27d3437f71842e9e7f0ed230966",
+      "public_bytes": 228,
+      "gzip_sha256": "75ae1715dc517318ca547e3d657dc37d07c58c24004fa695d5660a8547f3dc06",
+      "gzip_bytes": 180
+    },
+    {
+      "path": "local--ui.test-buildinfo.txt.gz",
+      "original_sha256": "b3b40411181b4b43c68e248b61d7e5958ffd3e5d5678e9463252eecb4688400c",
+      "original_bytes": 3076,
+      "public_sha256": "82b4746bc4859eeebc9e779abdb019e92a89c4e7116dd2e962cf3673a84a0422",
+      "public_bytes": 3035,
+      "gzip_sha256": "eae461fba5733c06a86660de82c8ff9a35347dca96c31cae6e80f836257f7925",
+      "gzip_bytes": 1788
+    },
+    {
+      "path": "drivers--archive.py.gz",
+      "original_sha256": "4df98877aa3f5facd36b79853ec87a2b706fad8f9cb4e342383c52bcd2c7254e",
+      "original_bytes": 2750,
+      "public_sha256": "36d87f9f95da37466b5797800aa25c5e3bf9800bed0146794964a06c41169dd9",
+      "public_bytes": 2714,
+      "gzip_sha256": "bfaa3c8f13c219139d594a29e56557a3f8ea15e4ac1427dcc3552b3037a1f09f",
+      "gzip_bytes": 1345
+    },
+    {
+      "path": "drivers--build.py.gz",
+      "original_sha256": "a8877114312bc961198080fc1e255ae989a0c760813ea2fdd93e673e2c69dd9c",
+      "original_bytes": 2034,
+      "public_sha256": "a8877114312bc961198080fc1e255ae989a0c760813ea2fdd93e673e2c69dd9c",
+      "public_bytes": 2034,
+      "gzip_sha256": "acccff0d6557338615ea75ae66e08daf6a5469f610d3e7719b5330f11f7fe0c1",
+      "gzip_bytes": 997
+    },
+    {
+      "path": "drivers--package.py.gz",
+      "original_sha256": "4022b3fc3d131f5155699a1e4a0bc7c5d5783de2e4aea6ae441ab6875f350d86",
+      "original_bytes": 3997,
+      "public_sha256": "4022b3fc3d131f5155699a1e4a0bc7c5d5783de2e4aea6ae441ab6875f350d86",
+      "public_bytes": 3997,
+      "gzip_sha256": "842d15c8d30e3ac104a7a927ee1687db62b39d27c3b9386be679171f9b9d22b9",
+      "gzip_bytes": 1634
+    },
+    {
+      "path": "drivers--remote.py.gz",
+      "original_sha256": "b962509696d0b1e3bfa651874534a0baf349e8ccc3e5e7fb6f8cae1cfc1e0af1",
+      "original_bytes": 1281,
+      "public_sha256": "b962509696d0b1e3bfa651874534a0baf349e8ccc3e5e7fb6f8cae1cfc1e0af1",
+      "public_bytes": 1281,
+      "gzip_sha256": "7c12c69bccac44a2b6c491715212d53f7d0ea625a2356656e52692bcdc8addec",
+      "gzip_bytes": 622
+    },
+    {
+      "path": "drivers--verify.py.gz",
+      "original_sha256": "b5e59e2453f73057c0fbb79d20d021f26dc0b67360d911016e0ae62c62b3f1e1",
+      "original_bytes": 1556,
+      "public_sha256": "b5e59e2453f73057c0fbb79d20d021f26dc0b67360d911016e0ae62c62b3f1e1",
+      "public_bytes": 1556,
+      "gzip_sha256": "511a406f5172aedcd75ca34b55e943c77f272f7fe402183bceeb3f726c38ed91",
+      "gzip_bytes": 811
+    },
+    {
+      "path": "drivers--check-host-files.ps1.gz",
+      "original_sha256": "89d14a04d33bb39ad08d1bde3eefe65097512aa20b7795be64ccd2526df672cf",
+      "original_bytes": 629,
+      "public_sha256": "89d14a04d33bb39ad08d1bde3eefe65097512aa20b7795be64ccd2526df672cf",
+      "public_bytes": 629,
+      "gzip_sha256": "fcc79dcb4d8d0eba67db4b5544e6f88da10fd341a307c2ba5771cff580a8488e",
+      "gzip_bytes": 361
+    },
+    {
+      "path": "drivers--cleanup-products.ps1.gz",
+      "original_sha256": "525e572797560ba9e9a46d0f7290ee521e9fe24ae702493539a55e70656c0b04",
+      "original_bytes": 3379,
+      "public_sha256": "525e572797560ba9e9a46d0f7290ee521e9fe24ae702493539a55e70656c0b04",
+      "public_bytes": 3379,
+      "gzip_sha256": "f65489e7e408e71f9b2a0565ec0e1b1c77cc270f13e2cf4d232387cf16ae36d8",
+      "gzip_bytes": 1452
+    },
+    {
+      "path": "drivers--cleanup-tasks.ps1.gz",
+      "original_sha256": "a4f86eab0c3db7ab51332d2e7defea39cf5531504ffcb915f41e1784cd7f6388",
+      "original_bytes": 2640,
+      "public_sha256": "a4f86eab0c3db7ab51332d2e7defea39cf5531504ffcb915f41e1784cd7f6388",
+      "public_bytes": 2640,
+      "gzip_sha256": "b403451c1db5e54ea37e016a15c46389a1d7d0bcaa240052bc352ecf9551ee9d",
+      "gzip_bytes": 1075
+    },
+    {
+      "path": "drivers--create-root.ps1.gz",
+      "original_sha256": "8a50d0491f82e02c6db7c93bb323693fc9d633ec67105991cbd91e2a7ab66bd5",
+      "original_bytes": 345,
+      "public_sha256": "8a50d0491f82e02c6db7c93bb323693fc9d633ec67105991cbd91e2a7ab66bd5",
+      "public_bytes": 345,
+      "gzip_sha256": "b8ace91c150e10c99ce67f1644510db68bd75dcf0e9d39e18a82bc04ecc950c0",
+      "gzip_bytes": 278
+    },
+    {
+      "path": "drivers--desktop-api.ps1.gz",
+      "original_sha256": "349815aec57c3c48639722996b999b52647ae4609f6417560fbadd28ce284e22",
+      "original_bytes": 6328,
+      "public_sha256": "349815aec57c3c48639722996b999b52647ae4609f6417560fbadd28ce284e22",
+      "public_bytes": 6328,
+      "gzip_sha256": "432ffafbd8666b3b3b6d11726ccd2112b09c216375241d4e92d27d2754625626",
+      "gzip_bytes": 2024
+    },
+    {
+      "path": "drivers--desktop-flow.ps1.gz",
+      "original_sha256": "6fba0cbedccdd0863a5de3fae7dbf3c19ad46545481902e83107f79b13b44190",
+      "original_bytes": 14881,
+      "public_sha256": "6fba0cbedccdd0863a5de3fae7dbf3c19ad46545481902e83107f79b13b44190",
+      "public_bytes": 14881,
+      "gzip_sha256": "cae37c4893df6b6f7eb45cffbb664134643e9b884c46ea062676cdc396fa64f3",
+      "gzip_bytes": 5082
+    },
+    {
+      "path": "drivers--desktop-flow10.ps1.gz",
+      "original_sha256": "ddbd39f7e9932412c8276d14684148cf8550e91c5f4cdb25c580cbb8a8f265ad",
+      "original_bytes": 13356,
+      "public_sha256": "ddbd39f7e9932412c8276d14684148cf8550e91c5f4cdb25c580cbb8a8f265ad",
+      "public_bytes": 13356,
+      "gzip_sha256": "41b62ce7c6983e57abee8dacfc6b9ac16bbd211bec4d7380b05e16641b419d39",
+      "gzip_bytes": 4917
+    },
+    {
+      "path": "drivers--desktop-flow2.ps1.gz",
+      "original_sha256": "b3df25498b8a45879166d8fd1d5501864c40b29b722be004dc7159f6a294c32c",
+      "original_bytes": 15671,
+      "public_sha256": "b3df25498b8a45879166d8fd1d5501864c40b29b722be004dc7159f6a294c32c",
+      "public_bytes": 15671,
+      "gzip_sha256": "4e91f6b4025ef85ba24d889bd8c3b21f0cf140b7f0adc91a0aa0f68771f2dc60",
+      "gzip_bytes": 5299
+    },
+    {
+      "path": "drivers--desktop-flow5.ps1.gz",
+      "original_sha256": "18a158d40c09e09789fd248b924877a869103e44dd4dc86441fc503ff5bd2cd0",
+      "original_bytes": 15308,
+      "public_sha256": "18a158d40c09e09789fd248b924877a869103e44dd4dc86441fc503ff5bd2cd0",
+      "public_bytes": 15308,
+      "gzip_sha256": "bbe83db3547dc1021a04d9a2bfe94ca6d5aa123054554b01038a48848196f557",
+      "gzip_bytes": 5241
+    },
+    {
+      "path": "drivers--desktop-flow6.ps1.gz",
+      "original_sha256": "ba3dfca7514fb4a96253566eb313bfede5495ab842220f06d9944a1a56a747c9",
+      "original_bytes": 14912,
+      "public_sha256": "ba3dfca7514fb4a96253566eb313bfede5495ab842220f06d9944a1a56a747c9",
+      "public_bytes": 14912,
+      "gzip_sha256": "426a6492b599b3a3ac210d63cf4745ae3f2231ce6403b91aa1270764b0ea3d3b",
+      "gzip_bytes": 5174
+    },
+    {
+      "path": "drivers--desktop-flow7.ps1.gz",
+      "original_sha256": "994d00705549ee44ef59f70c27788cbb10096fdb1000b906af8c5098662e5c7d",
+      "original_bytes": 14921,
+      "public_sha256": "994d00705549ee44ef59f70c27788cbb10096fdb1000b906af8c5098662e5c7d",
+      "public_bytes": 14921,
+      "gzip_sha256": "6b80c366d8802e3024937b7cedae3b880e300dcec6bcb7cba86f8bc1ce5dcb92",
+      "gzip_bytes": 5178
+    },
+    {
+      "path": "drivers--desktop-flow8.ps1.gz",
+      "original_sha256": "7e723f5c7d9fba2a83abf791a7b1164067380a069e438cc34ef9d392488aa84b",
+      "original_bytes": 13741,
+      "public_sha256": "7e723f5c7d9fba2a83abf791a7b1164067380a069e438cc34ef9d392488aa84b",
+      "public_bytes": 13741,
+      "gzip_sha256": "23e8771a8f2f363b720f0f00ad598e7694a43384ebc4c79347df3cc6220d9e0c",
+      "gzip_bytes": 4902
+    },
+    {
+      "path": "drivers--desktop-flow9.ps1.gz",
+      "original_sha256": "6486fe3b77359f86fa2ab653250a2c5e6a3553e1baca4d395c73368aa0d65c57",
+      "original_bytes": 12658,
+      "public_sha256": "6486fe3b77359f86fa2ab653250a2c5e6a3553e1baca4d395c73368aa0d65c57",
+      "public_bytes": 12658,
+      "gzip_sha256": "22bb910ba415e973d6cd0bb61221a0d088d00f8efd2feb2e13ae69ed86580f32",
+      "gzip_bytes": 4703
+    },
+    {
+      "path": "drivers--desktop-observed-click.ps1.gz",
+      "original_sha256": "22732243c3cacc60c4375bcffe6d29371b3b9d3924e2432805773fc110d9b715",
+      "original_bytes": 10526,
+      "public_sha256": "22732243c3cacc60c4375bcffe6d29371b3b9d3924e2432805773fc110d9b715",
+      "public_bytes": 10526,
+      "gzip_sha256": "ac9ca8c5b11d6b8669904cc63b41a1a92364f569e1068fff4cdc37096315054c",
+      "gzip_bytes": 4007
+    },
+    {
+      "path": "drivers--desktop-observed-click2.ps1.gz",
+      "original_sha256": "d2e726f79ebff6127b7755d0061d0b9408c04ac8585ff0a93c1e3818d91be7ea",
+      "original_bytes": 10447,
+      "public_sha256": "d2e726f79ebff6127b7755d0061d0b9408c04ac8585ff0a93c1e3818d91be7ea",
+      "public_bytes": 10447,
+      "gzip_sha256": "a08476c97de63a232ba89a67617268d4300d49d15914fafa1f0ae9002f2c777e",
+      "gzip_bytes": 3970
+    },
+    {
+      "path": "drivers--desktop-preflight.ps1.gz",
+      "original_sha256": "f9593c0664bc807148e38d50874226f81d70d98430b330d3e360563377aa14be",
+      "original_bytes": 1331,
+      "public_sha256": "f9593c0664bc807148e38d50874226f81d70d98430b330d3e360563377aa14be",
+      "public_bytes": 1331,
+      "gzip_sha256": "600a013e0eb93a09503a63ccc376e8494ddc8d28b0336a86a5b8b217b13b10e3",
+      "gzip_bytes": 735
+    },
+    {
+      "path": "drivers--export-results.ps1.gz",
+      "original_sha256": "e2eef2a9e1b8beab4265a631b523cd1e1e28a993eed4657f3b0e0120e7bab9e7",
+      "original_bytes": 1421,
+      "public_sha256": "e2eef2a9e1b8beab4265a631b523cd1e1e28a993eed4657f3b0e0120e7bab9e7",
+      "public_bytes": 1421,
+      "gzip_sha256": "dbfc48c168499e71d75e18e3196bf57dcdcd3a66dd69dbc995b498df2e7196dd",
+      "gzip_bytes": 656
+    },
+    {
+      "path": "drivers--inspect-ui.ps1.gz",
+      "original_sha256": "225cbba8e54ec09d793ed2c774ee397faeac410157d9e4348c92b361ead99efc",
+      "original_bytes": 917,
+      "public_sha256": "225cbba8e54ec09d793ed2c774ee397faeac410157d9e4348c92b361ead99efc",
+      "public_bytes": 917,
+      "gzip_sha256": "602e089ff3ddff9d1fe0bf53bde1cf7c335eb39330a460b4e574aaabbf9477c2",
+      "gzip_bytes": 554
+    },
+    {
+      "path": "drivers--inspect-ui2.ps1.gz",
+      "original_sha256": "f9fb1bfe2962be1c6f7d77f687b86ccb0c2bc7a7df8eccc2783353910923e9b0",
+      "original_bytes": 919,
+      "public_sha256": "f9fb1bfe2962be1c6f7d77f687b86ccb0c2bc7a7df8eccc2783353910923e9b0",
+      "public_bytes": 919,
+      "gzip_sha256": "4dee702ee7cc37cfadc5dba534ad393756061b136a3d50b87e1ffa9b5862baa7",
+      "gzip_bytes": 555
+    },
+    {
+      "path": "drivers--invoke-cleanup-tasks.ps1.gz",
+      "original_sha256": "f274f7bba60fd927ab78380ccbe5bfc331791dd0cf3a6f479b327f8d0fd21356",
+      "original_bytes": 257,
+      "public_sha256": "f274f7bba60fd927ab78380ccbe5bfc331791dd0cf3a6f479b327f8d0fd21356",
+      "public_bytes": 257,
+      "gzip_sha256": "ef03384e0d6b69029d0f7d492ffa0b7cb8cb8d3e3b9fc025dcf1a1924224b278",
+      "gzip_bytes": 207
+    },
+    {
+      "path": "drivers--native-wrapper.ps1.gz",
+      "original_sha256": "fb5f7e1fd6350bd3b8f30da210e15b5907b701e1365e657a0a1421b38862301c",
+      "original_bytes": 295,
+      "public_sha256": "fb5f7e1fd6350bd3b8f30da210e15b5907b701e1365e657a0a1421b38862301c",
+      "public_bytes": 295,
+      "gzip_sha256": "03251af377bc08abf9765679945a3534bbec76d88ecd2b33ae1f629becd12e43",
+      "gzip_bytes": 239
+    },
+    {
+      "path": "drivers--parse-driver.ps1.gz",
+      "original_sha256": "a1d3ea5c7e79fb3c8e4923ce9ec09779e07020f02135661ff9a9aa714288fc73",
+      "original_bytes": 280,
+      "public_sha256": "a1d3ea5c7e79fb3c8e4923ce9ec09779e07020f02135661ff9a9aa714288fc73",
+      "public_bytes": 280,
+      "gzip_sha256": "f2991a239bfa15efca43cde9064bde68c05d10a427d0e6b48d1b70edfd0ce236",
+      "gzip_bytes": 233
+    },
+    {
+      "path": "drivers--prepare-desktop.ps1.gz",
+      "original_sha256": "ec1040defa49be20e33a20f3347742dab97ed616bd583466c9a96ba6a91f562b",
+      "original_bytes": 1152,
+      "public_sha256": "ec1040defa49be20e33a20f3347742dab97ed616bd583466c9a96ba6a91f562b",
+      "public_bytes": 1152,
+      "gzip_sha256": "5add2dda7cc866f1958df450c871328502f4ef0b4a20c63792e740a3808edacb",
+      "gzip_bytes": 606
+    },
+    {
+      "path": "drivers--read-cleanup.ps1.gz",
+      "original_sha256": "e8728fd96e6f2862f45771c990866f4f46df04c5937c1d82b4d11ae0069502a0",
+      "original_bytes": 173,
+      "public_sha256": "e8728fd96e6f2862f45771c990866f4f46df04c5937c1d82b4d11ae0069502a0",
+      "public_bytes": 173,
+      "gzip_sha256": "df91041036c414fb2221cb23e293d1a09054a15b4fb5834d73930ce8427ae538",
+      "gzip_bytes": 168
+    },
+    {
+      "path": "drivers--read-desktop.ps1.gz",
+      "original_sha256": "02b873e60e915a581d4e886e3e2bb9e034abf23559bebe39627a87ae5fdf7433",
+      "original_bytes": 468,
+      "public_sha256": "02b873e60e915a581d4e886e3e2bb9e034abf23559bebe39627a87ae5fdf7433",
+      "public_bytes": 468,
+      "gzip_sha256": "494789fb018063633544b20bcca02b144a85f56c69b27a2c23527107f72d6ebe",
+      "gzip_bytes": 322
+    },
+    {
+      "path": "drivers--read-desktop10.ps1.gz",
+      "original_sha256": "05489c1cab1b7a727f23a1cb7d879139f60481f0e3b6fc5db23ec155e7ff0917",
+      "original_bytes": 470,
+      "public_sha256": "05489c1cab1b7a727f23a1cb7d879139f60481f0e3b6fc5db23ec155e7ff0917",
+      "public_bytes": 470,
+      "gzip_sha256": "61aa236f239a7881a00859e424af49bdfe0ed522eb104514b3f35764642b1f55",
+      "gzip_bytes": 323
+    },
+    {
+      "path": "drivers--read-desktop2.ps1.gz",
+      "original_sha256": "ab835f88c8425dfc6af7d4bea8d878f9ecb157317435bc22ecf225bcaa734ca6",
+      "original_bytes": 469,
+      "public_sha256": "ab835f88c8425dfc6af7d4bea8d878f9ecb157317435bc22ecf225bcaa734ca6",
+      "public_bytes": 469,
+      "gzip_sha256": "270e77b2d109f5f313753035b49f6bbd7e3dea1e565b106a393d1e9fe3d48c5c",
+      "gzip_bytes": 323
+    },
+    {
+      "path": "drivers--read-desktop3.ps1.gz",
+      "original_sha256": "e2864518562aa6a4e283b37e83556a5aaaae4afe8fe0f85cdcea5489477845db",
+      "original_bytes": 469,
+      "public_sha256": "e2864518562aa6a4e283b37e83556a5aaaae4afe8fe0f85cdcea5489477845db",
+      "public_bytes": 469,
+      "gzip_sha256": "cfabe1561fb542a9cc309bece2f0ab62300f64f0516299b2c55c9053b6382826",
+      "gzip_bytes": 322
+    },
+    {
+      "path": "drivers--read-desktop5.ps1.gz",
+      "original_sha256": "4fbbd8c3f034d74e10e660b3280fbb9f6c9247ffb6c70e0dd4e2a9353bd01224",
+      "original_bytes": 469,
+      "public_sha256": "4fbbd8c3f034d74e10e660b3280fbb9f6c9247ffb6c70e0dd4e2a9353bd01224",
+      "public_bytes": 469,
+      "gzip_sha256": "15dbdde62d09efdafb9a182b0243c7f2e30c3c760e56c64c18d095fc8ad2c89b",
+      "gzip_bytes": 322
+    },
+    {
+      "path": "drivers--read-desktop6.ps1.gz",
+      "original_sha256": "5e685ced1b9e950a51ac280751e47d3e99495286fd12b798ebdf0e129e70698b",
+      "original_bytes": 469,
+      "public_sha256": "5e685ced1b9e950a51ac280751e47d3e99495286fd12b798ebdf0e129e70698b",
+      "public_bytes": 469,
+      "gzip_sha256": "f621ec79142a29b127c2d9312f1e3164e4664ea48c4e290b9af46d599f5cda29",
+      "gzip_bytes": 322
+    },
+    {
+      "path": "drivers--read-desktop7-state.ps1.gz",
+      "original_sha256": "5f54a4bef058a7183955028c2caf763c9a19da4338076f6b9a436960a38105e4",
+      "original_bytes": 676,
+      "public_sha256": "5f54a4bef058a7183955028c2caf763c9a19da4338076f6b9a436960a38105e4",
+      "public_bytes": 676,
+      "gzip_sha256": "515570cc64577210645e82181e7c45d8cad0707ef9b630327e230695117b3f6f",
+      "gzip_bytes": 427
+    },
+    {
+      "path": "drivers--read-desktop7.ps1.gz",
+      "original_sha256": "8e990f0958dc313ee3701192467d9144d1a680da0b8ce4d2af10a7fdb1e57f56",
+      "original_bytes": 469,
+      "public_sha256": "8e990f0958dc313ee3701192467d9144d1a680da0b8ce4d2af10a7fdb1e57f56",
+      "public_bytes": 469,
+      "gzip_sha256": "2e5de791802c96fbf1d2e163ef4e047758b4335f7ec196baea2979cae2571540",
+      "gzip_bytes": 323
+    },
+    {
+      "path": "drivers--read-desktop8.ps1.gz",
+      "original_sha256": "f2df5cf52b438cddd8a8c19190b6daf6484586d45caf4c56d769484e3654f4db",
+      "original_bytes": 469,
+      "public_sha256": "f2df5cf52b438cddd8a8c19190b6daf6484586d45caf4c56d769484e3654f4db",
+      "public_bytes": 469,
+      "gzip_sha256": "fe706de301bae1b3392448b731852d31df20e6146e2a558e83ad6470122da78f",
+      "gzip_bytes": 322
+    },
+    {
+      "path": "drivers--read-desktop9.ps1.gz",
+      "original_sha256": "44c5c182a54d40c6969313088b228c2e0e5c64fddc9ccd77ed50b0633721971c",
+      "original_bytes": 469,
+      "public_sha256": "44c5c182a54d40c6969313088b228c2e0e5c64fddc9ccd77ed50b0633721971c",
+      "public_bytes": 469,
+      "gzip_sha256": "a4b3c9ada7564b40510bbbf414a678f2b0f1324c5b28fded403a33f92121239f",
+      "gzip_bytes": 323
+    },
+    {
+      "path": "drivers--read-identities.ps1.gz",
+      "original_sha256": "72b97e4ee51dcb8c58317dc6a22310f77469ca3203dfac7233f424bc2d0b81e9",
+      "original_bytes": 258,
+      "public_sha256": "72b97e4ee51dcb8c58317dc6a22310f77469ca3203dfac7233f424bc2d0b81e9",
+      "public_bytes": 258,
+      "gzip_sha256": "97b1782bacec966fbbce84e785ae11b4d91bf45bcd4d025c070149fffc943984",
+      "gzip_bytes": 217
+    },
+    {
+      "path": "drivers--read-native-state.ps1.gz",
+      "original_sha256": "2bb2abc58dbfed8f0e7d4fbeb5bbbd70c7887d905e562bd97288dd165370ca49",
+      "original_bytes": 430,
+      "public_sha256": "2bb2abc58dbfed8f0e7d4fbeb5bbbd70c7887d905e562bd97288dd165370ca49",
+      "public_bytes": 430,
+      "gzip_sha256": "e0cec226c417b6d2caa0ee869d6f0c35d2c8105ed91e52e1ae4c927e81e0d772",
+      "gzip_bytes": 293
+    },
+    {
+      "path": "drivers--read-native.ps1.gz",
+      "original_sha256": "63c1181965e42b2cdd7402d8a0b46f052576888faa5a9bd73839ef824e3b5d6f",
+      "original_bytes": 328,
+      "public_sha256": "63c1181965e42b2cdd7402d8a0b46f052576888faa5a9bd73839ef824e3b5d6f",
+      "public_bytes": 328,
+      "gzip_sha256": "d0228c96cc2cf67aec1ebd4eae6429e5c144b56fdb2dd3c2f9f5606e19cb94f1",
+      "gzip_bytes": 226
+    },
+    {
+      "path": "drivers--read-ui2.ps1.gz",
+      "original_sha256": "5d4d3ec8e884d0056de62b149ae74c7dd2c92599c1440bb76ea5ddb241dcbc91",
+      "original_bytes": 253,
+      "public_sha256": "5d4d3ec8e884d0056de62b149ae74c7dd2c92599c1440bb76ea5ddb241dcbc91",
+      "public_bytes": 253,
+      "gzip_sha256": "679e2ec493ff625a2b207b6ba55cda075ad1071e0a1208dabb66ea1ddbce428d",
+      "gzip_bytes": 215
+    },
+    {
+      "path": "drivers--read-window.ps1.gz",
+      "original_sha256": "20947c08f2f161eb51e6c3cf37f6e5b28c1121d28d98cc2c8164dab0609a2356",
+      "original_bytes": 1014,
+      "public_sha256": "20947c08f2f161eb51e6c3cf37f6e5b28c1121d28d98cc2c8164dab0609a2356",
+      "public_bytes": 1014,
+      "gzip_sha256": "5763e00d9afc9d23163d4e501dbbc83c64973c00cee42f04e98760dbb0113745",
+      "gzip_bytes": 578
+    },
+    {
+      "path": "drivers--read-window2.ps1.gz",
+      "original_sha256": "bb57d0f62bf0fa12a8dacece2de0e128bd5a8e02aefb867a62ae3999664b699e",
+      "original_bytes": 1700,
+      "public_sha256": "bb57d0f62bf0fa12a8dacece2de0e128bd5a8e02aefb867a62ae3999664b699e",
+      "public_bytes": 1700,
+      "gzip_sha256": "421f1b822e15829bb75a026fc80c8938b4dc92e238421b2dd971fa0d3b8c6902",
+      "gzip_bytes": 822
+    },
+    {
+      "path": "drivers--rerun-ui.ps1.gz",
+      "original_sha256": "91aa1b475bfc7db6c14911e4fc205f030b29ec2f6adf6ae498e1d9435804ce39",
+      "original_bytes": 2384,
+      "public_sha256": "91aa1b475bfc7db6c14911e4fc205f030b29ec2f6adf6ae498e1d9435804ce39",
+      "public_bytes": 2384,
+      "gzip_sha256": "dae23953994c08b81914f3f2beb92cd387c0b3e7db7e47a05b4bdf1c31d053a6",
+      "gzip_bytes": 1144
+    },
+    {
+      "path": "drivers--run-native.ps1.gz",
+      "original_sha256": "9e306768d42a025d17c0b83d9d030178fcba360b18ca8fe7a64f2fa8d4f92026",
+      "original_bytes": 4321,
+      "public_sha256": "9e306768d42a025d17c0b83d9d030178fcba360b18ca8fe7a64f2fa8d4f92026",
+      "public_bytes": 4321,
+      "gzip_sha256": "f459da4fa79236a075e0937e6f4ae9ccdc550408f5f31bc8087509c6eb8c3e22",
+      "gzip_bytes": 1983
+    },
+    {
+      "path": "drivers--start-desktop.ps1.gz",
+      "original_sha256": "f16d7c6615d45c9cf92b35db0d21c584be9eb3ed1fa0e18d659dcf25750dac7d",
+      "original_bytes": 892,
+      "public_sha256": "f16d7c6615d45c9cf92b35db0d21c584be9eb3ed1fa0e18d659dcf25750dac7d",
+      "public_bytes": 892,
+      "gzip_sha256": "b2849c8cf4ef51f5afb0bd0ab129f2ceabd737600de0484e382aaf3538a40e3b",
+      "gzip_bytes": 510
+    },
+    {
+      "path": "drivers--start-desktop10.ps1.gz",
+      "original_sha256": "147ccef475b338f4fccf0e099b9b99a0fcafe0609915742e2e9d5a71c6097e29",
+      "original_bytes": 944,
+      "public_sha256": "147ccef475b338f4fccf0e099b9b99a0fcafe0609915742e2e9d5a71c6097e29",
+      "public_bytes": 944,
+      "gzip_sha256": "f04368200c87f86cbeb2c5faa813182b2044d36d9cdcf80de6c5a1f3413fe025",
+      "gzip_bytes": 540
+    },
+    {
+      "path": "drivers--start-desktop2.ps1.gz",
+      "original_sha256": "733878b273e180d56b5333f224549762250287adde8f026e92f0068e25068ea0",
+      "original_bytes": 918,
+      "public_sha256": "733878b273e180d56b5333f224549762250287adde8f026e92f0068e25068ea0",
+      "public_bytes": 918,
+      "gzip_sha256": "8d71d942c13b7556d4472163f18347139c670ea9f5b72ac5ddae8446f79753b6",
+      "gzip_bytes": 525
+    },
+    {
+      "path": "drivers--start-desktop5.ps1.gz",
+      "original_sha256": "8a71d1b44bf9266504a6bcf85e13ebfbd4b005452580924dd1e8a6bd557e3413",
+      "original_bytes": 898,
+      "public_sha256": "8a71d1b44bf9266504a6bcf85e13ebfbd4b005452580924dd1e8a6bd557e3413",
+      "public_bytes": 898,
+      "gzip_sha256": "c6c3596a964c52cad089170133848ab248768b8855b4eee3e76a896377339741",
+      "gzip_bytes": 510
+    },
+    {
+      "path": "drivers--start-desktop6.ps1.gz",
+      "original_sha256": "ae13e6d2709106229c6650214541fdb0b798ee04f92fba6191e9b652ad4bccea",
+      "original_bytes": 920,
+      "public_sha256": "ae13e6d2709106229c6650214541fdb0b798ee04f92fba6191e9b652ad4bccea",
+      "public_bytes": 920,
+      "gzip_sha256": "65f5c52b8a6c44cc9fad648156b06e9ae39ce0f4221b88c4b99632360ceb873d",
+      "gzip_bytes": 528
+    },
+    {
+      "path": "drivers--start-desktop7.ps1.gz",
+      "original_sha256": "d4b5b1520b0b2bc6656a62c2a833c6d29d500a6e310c98c893c3527199e8dbfe",
+      "original_bytes": 922,
+      "public_sha256": "d4b5b1520b0b2bc6656a62c2a833c6d29d500a6e310c98c893c3527199e8dbfe",
+      "public_bytes": 922,
+      "gzip_sha256": "c94e7ba01ea00a6575ca0f7102493c0f5b02e83b3e93c5bfc4094ae6ba3025ba",
+      "gzip_bytes": 530
+    },
+    {
+      "path": "drivers--start-desktop8.ps1.gz",
+      "original_sha256": "2723967e6b1385f002e1156433c8f060074057c58a1bd7fbaaf18f9c9ba3924f",
+      "original_bytes": 938,
+      "public_sha256": "2723967e6b1385f002e1156433c8f060074057c58a1bd7fbaaf18f9c9ba3924f",
+      "public_bytes": 938,
+      "gzip_sha256": "b921871be451c9458e6354e71a07ecd36e576e20db89030e3d979757d28330ae",
+      "gzip_bytes": 533
+    },
+    {
+      "path": "drivers--start-desktop9.ps1.gz",
+      "original_sha256": "77c1160ce1e822315f140eb12367bb92654b97a6bf5b8e2ac646f617260e4f44",
+      "original_bytes": 944,
+      "public_sha256": "77c1160ce1e822315f140eb12367bb92654b97a6bf5b8e2ac646f617260e4f44",
+      "public_bytes": 944,
+      "gzip_sha256": "018f5ec210c534c36168ef46e41d1a8b52fc2a58ef569912701fe695af00e5f9",
+      "gzip_bytes": 541
+    },
+    {
+      "path": "drivers--start-inspect.ps1.gz",
+      "original_sha256": "7ac8fe0da3733916b24e32a7161cfca31f9dfc02e2b608c57d90093222b1f36a",
+      "original_bytes": 892,
+      "public_sha256": "7ac8fe0da3733916b24e32a7161cfca31f9dfc02e2b608c57d90093222b1f36a",
+      "public_bytes": 892,
+      "gzip_sha256": "8b3d46cbf422658fb8c31c9607b45d293231bba5375384de5c9807e80cb88e29",
+      "gzip_bytes": 505
+    },
+    {
+      "path": "drivers--start-inspect2.ps1.gz",
+      "original_sha256": "a9f1bc42afbca9a89653ae5be41d9a4f9f5397faebf6bcf2114dd0644d31386a",
+      "original_bytes": 898,
+      "public_sha256": "a9f1bc42afbca9a89653ae5be41d9a4f9f5397faebf6bcf2114dd0644d31386a",
+      "public_bytes": 898,
+      "gzip_sha256": "9a879b355150247ffe6155ab9d317b6fcaf040cd459870be2c1c33cb81b678f9",
+      "gzip_bytes": 509
+    },
+    {
+      "path": "drivers--start-native.ps1.gz",
+      "original_sha256": "d8f0e6b13d7481c6d96d36126be1b3d1612524bf83f121b4c5072164e3b4a4bd",
+      "original_bytes": 896,
+      "public_sha256": "d8f0e6b13d7481c6d96d36126be1b3d1612524bf83f121b4c5072164e3b4a4bd",
+      "public_bytes": 896,
+      "gzip_sha256": "34997fa669cf134555811c155888d400982a4d3d2b3111dcde7ba4636da62d94",
+      "gzip_bytes": 508
+    },
+    {
+      "path": "drivers--start-observed-click.ps1.gz",
+      "original_sha256": "73d01a950a245603dae4c8532b0e9ea1aea373bacccbed2db4c821bd64c0f16c",
+      "original_bytes": 921,
+      "public_sha256": "73d01a950a245603dae4c8532b0e9ea1aea373bacccbed2db4c821bd64c0f16c",
+      "public_bytes": 921,
+      "gzip_sha256": "ba119ecb0c10a87325c6f8e9f3b003fc2028b3fd3bcf1176afebcac7cf7b9f49",
+      "gzip_bytes": 524
+    },
+    {
+      "path": "drivers--start-observed-click2.ps1.gz",
+      "original_sha256": "ad413fdaff560589e8bdf592bf2889c5426979a2770485a5a089e3425c79d4e6",
+      "original_bytes": 924,
+      "public_sha256": "ad413fdaff560589e8bdf592bf2889c5426979a2770485a5a089e3425c79d4e6",
+      "public_bytes": 924,
+      "gzip_sha256": "edba1cd528b63b350e47527da44f3699f41610686bd499cab77b91273685c048",
+      "gzip_bytes": 526
+    },
+    {
+      "path": "drivers--start-preflight.ps1.gz",
+      "original_sha256": "25a5a2bd7fc39aa4fedc3a87796f236fa5d85a7abfb4fec65a552f140ca52517",
+      "original_bytes": 899,
+      "public_sha256": "25a5a2bd7fc39aa4fedc3a87796f236fa5d85a7abfb4fec65a552f140ca52517",
+      "public_bytes": 899,
+      "gzip_sha256": "4a38815c88e48392109642cba6fc5145260348e1edf1820b2ea37a958be7e4f7",
+      "gzip_bytes": 507
+    },
+    {
+      "path": "drivers--start-product-cleanup.ps1.gz",
+      "original_sha256": "4cc3b3af3451893820fb8d173c1c8754aac683174b256b6d2592d4e0a74ef77d",
+      "original_bytes": 936,
+      "public_sha256": "4cc3b3af3451893820fb8d173c1c8754aac683174b256b6d2592d4e0a74ef77d",
+      "public_bytes": 936,
+      "gzip_sha256": "f84b436d771e0ce2c051d6ba0d35e6fcc8041597091f70c55ce159314dcdf30c",
+      "gzip_bytes": 527
+    },
+    {
+      "path": "drivers--start-ui2.ps1.gz",
+      "original_sha256": "0f733618b672b6f7753d367c4b95b90dc847bb74d706e9c4824e6045ccd93018",
+      "original_bytes": 889,
+      "public_sha256": "0f733618b672b6f7753d367c4b95b90dc847bb74d706e9c4824e6045ccd93018",
+      "public_bytes": 889,
+      "gzip_sha256": "dcfb2ed34d43ab2b27b969956cf6b75492dba53bafc935c113c3b581b4e397f9",
+      "gzip_bytes": 507
+    },
+    {
+      "path": "drivers--start-window-inspect.ps1.gz",
+      "original_sha256": "76cbd97af04c95c82103de99c5fee20140902bdc8782a81ac0280b09bd6f32c5",
+      "original_bytes": 899,
+      "public_sha256": "76cbd97af04c95c82103de99c5fee20140902bdc8782a81ac0280b09bd6f32c5",
+      "public_bytes": 899,
+      "gzip_sha256": "7a98b139d16ca767dc8d587a8924842483f1fc76d01db46dc58ed5d6a681e5e2",
+      "gzip_bytes": 510
+    },
+    {
+      "path": "drivers--start-window-inspect2.ps1.gz",
+      "original_sha256": "52444226e844e42fa19b3f320a008da1a0026eec831c4a0b659450720495c048",
+      "original_bytes": 922,
+      "public_sha256": "52444226e844e42fa19b3f320a008da1a0026eec831c4a0b659450720495c048",
+      "public_bytes": 922,
+      "gzip_sha256": "bf62a33ae4ab2ffde2fb5980515989f1478a43777ec966bfe8c8f09a0b35ddcd",
+      "gzip_bytes": 522
+    },
+    {
+      "path": "drivers--unpack-fixtures.ps1.gz",
+      "original_sha256": "0b10ea29eb4642a9af8e3eef68399222146e63c1f8076366d56b49bf22b6c279",
+      "original_bytes": 445,
+      "public_sha256": "0b10ea29eb4642a9af8e3eef68399222146e63c1f8076366d56b49bf22b6c279",
+      "public_bytes": 445,
+      "gzip_sha256": "1988f0f661e3e58dca5669622c4b021c23c13f8c39edf0fbf8a619f09264bcbe",
+      "gzip_bytes": 321
+    },
+    {
+      "path": "drivers--unpack.ps1.gz",
+      "original_sha256": "1991e10b2fdb3e7a2913237a54a169296012e62ff0a379b7690bc0abe88c59e5",
+      "original_bytes": 850,
+      "public_sha256": "1991e10b2fdb3e7a2913237a54a169296012e62ff0a379b7690bc0abe88c59e5",
+      "public_bytes": 850,
+      "gzip_sha256": "4aa75a73a9e1d033bdffc62f7b0b13009dcc7b2fd268b0117edebeae5caee0b4",
+      "gzip_bytes": 530
+    },
+    {
+      "path": "windows--asd-update.json.gz",
+      "original_sha256": "1f62939f856ae33596b886b18b384c0cd2b7276f4bbb75198c1b2a868c2c3d6f",
+      "original_bytes": 714,
+      "public_sha256": "1f62939f856ae33596b886b18b384c0cd2b7276f4bbb75198c1b2a868c2c3d6f",
+      "public_bytes": 714,
+      "gzip_sha256": "9bd843e4648095f76ac00394955d0552cc67309168233caec4b566ffbe04c090",
+      "gzip_bytes": 452
+    },
+    {
+      "path": "windows--cleanup-products.json.gz",
+      "original_sha256": "c1866273987d4b23cb5e998fd05e53dae1f21f220bcca6d07c4fd5c350f348a5",
+      "original_bytes": 1048,
+      "public_sha256": "c1866273987d4b23cb5e998fd05e53dae1f21f220bcca6d07c4fd5c350f348a5",
+      "public_bytes": 1048,
+      "gzip_sha256": "fcfac092a4e33f32356ae6ead2d453a5fce83310e535567c55dd2cff6a08358d",
+      "gzip_bytes": 415
+    },
+    {
+      "path": "windows--current-owned-window.json.gz",
+      "original_sha256": "a1a2e1dbde9f52e55b5ad09026b6fb0d96e696e15db96c014ce36f5633c2ca44",
+      "original_bytes": 259,
+      "public_sha256": "a1a2e1dbde9f52e55b5ad09026b6fb0d96e696e15db96c014ce36f5633c2ca44",
+      "public_bytes": 259,
+      "gzip_sha256": "7c3f634cc0151280fe22e8d83377cfb01b9855a37dac1f575849e3148d54c59a",
+      "gzip_bytes": 159
+    },
+    {
+      "path": "windows--desktop--progress.json.gz",
+      "original_sha256": "ca70b2f152d43c902a8275a90dc8e2fa70217198f4386c732b03243f85e67d00",
+      "original_bytes": 2060,
+      "public_sha256": "57d6a9dadb7f881e5774d4123075aa906b420a64a66194b0f215e2f07d9625a5",
+      "public_bytes": 2018,
+      "gzip_sha256": "490837653fa8008944d7c7ad1869ccc9a70837d74cc89d823be1a588e8979823",
+      "gzip_bytes": 842
+    },
+    {
+      "path": "windows--desktop--result.json.gz",
+      "original_sha256": "ca70b2f152d43c902a8275a90dc8e2fa70217198f4386c732b03243f85e67d00",
+      "original_bytes": 2060,
+      "public_sha256": "57d6a9dadb7f881e5774d4123075aa906b420a64a66194b0f215e2f07d9625a5",
+      "public_bytes": 2018,
+      "gzip_sha256": "490837653fa8008944d7c7ad1869ccc9a70837d74cc89d823be1a588e8979823",
+      "gzip_bytes": 842
+    },
+    {
+      "path": "windows--desktop-preflight.json.gz",
+      "original_sha256": "072a02cb7cb884319c2ca5f92ee8d402a7e2ca6909be1ccb0301b9ce31e6ca5c",
+      "original_bytes": 155,
+      "public_sha256": "072a02cb7cb884319c2ca5f92ee8d402a7e2ca6909be1ccb0301b9ce31e6ca5c",
+      "public_bytes": 155,
+      "gzip_sha256": "46f979282f51f71c06265fdd4d3b27dffc607ccbde857d4458aa15696f24028e",
+      "gzip_bytes": 139
+    },
+    {
+      "path": "windows--desktop10--01-originals-after-input.txt.gz",
+      "original_sha256": "aaf3a7aa412c41b885ca0597717b7430aa6c632cae991f9d084e8717373f1e7b",
+      "original_bytes": 727,
+      "public_sha256": "fc00adce2d71dfcd7a15a06621107961c94992b4d43b0f88cda71fd1d09147ea",
+      "public_bytes": 722,
+      "gzip_sha256": "6eaa949d3f9487011ebc79bde178d7eda2cfeba60bbe47367538d8e01b3700fb",
+      "gzip_bytes": 216
+    },
+    {
+      "path": "windows--desktop10--02-after-native-tab-close.txt.gz",
+      "original_sha256": "9c7005f305c0b07d259e9dfac1b91650fcd100f644cbfc1d745dbde1fdf0f084",
+      "original_bytes": 3842,
+      "public_sha256": "9c7005f305c0b07d259e9dfac1b91650fcd100f644cbfc1d745dbde1fdf0f084",
+      "public_bytes": 3842,
+      "gzip_sha256": "9ad37bd36cd2a9652609cac43c161edf15e6351e78fd7331a884b1b36dba27a0",
+      "gzip_bytes": 207
+    },
+    {
+      "path": "windows--desktop10--07-reopened-original.txt.gz",
+      "original_sha256": "e34530b0f5d230e116c9d2adb446b6696cafa6e0ae8ae538cd02aefa2b17e628",
+      "original_bytes": 5850,
+      "public_sha256": "e34530b0f5d230e116c9d2adb446b6696cafa6e0ae8ae538cd02aefa2b17e628",
+      "public_bytes": 5850,
+      "gzip_sha256": "fd8335e4ff999e114cfb03ec1486d981e76315ab9e72c539bb9022b392044242",
+      "gzip_bytes": 298
+    },
+    {
+      "path": "windows--desktop10--progress.json.gz",
+      "original_sha256": "3823932af035cfd18063d3dd0f5346f400251c200fc98ffc69625f4be80af06e",
+      "original_bytes": 6023,
+      "public_sha256": "1003d51b27dfd80a24c22302209f3db777b567ea61c370df3fa6b6463cb694cf",
+      "public_bytes": 5967,
+      "gzip_sha256": "8ad334e459ee599dccf4d97bd2ab9c2a612048311db52deaaef74c0b825f0f78",
+      "gzip_bytes": 1525
+    },
+    {
+      "path": "windows--desktop10--result.json.gz",
+      "original_sha256": "3823932af035cfd18063d3dd0f5346f400251c200fc98ffc69625f4be80af06e",
+      "original_bytes": 6023,
+      "public_sha256": "1003d51b27dfd80a24c22302209f3db777b567ea61c370df3fa6b6463cb694cf",
+      "public_bytes": 5967,
+      "gzip_sha256": "8ad334e459ee599dccf4d97bd2ab9c2a612048311db52deaaef74c0b825f0f78",
+      "gzip_bytes": 1525
+    },
+    {
+      "path": "windows--desktop2--01-empty.txt.gz",
+      "original_sha256": "cf6a2495fe2fb3d60c06e1b24ea0d44ef7470c9264d8cd5f11c07ffb4b6930ea",
+      "original_bytes": 4080,
+      "public_sha256": "cf6a2495fe2fb3d60c06e1b24ea0d44ef7470c9264d8cd5f11c07ffb4b6930ea",
+      "public_bytes": 4080,
+      "gzip_sha256": "d40960b26cf1d4aabca3869c5a1d935e9d7fc92b9d01f9c08575736a4f3e721f",
+      "gzip_bytes": 241
+    },
+    {
+      "path": "windows--desktop2--02-default-v2-A.txt.gz",
+      "original_sha256": "46f2ab91660764a36fb76d8200936a3e33630039665f41ea94f7bcdc8671899e",
+      "original_bytes": 4071,
+      "public_sha256": "46f2ab91660764a36fb76d8200936a3e33630039665f41ea94f7bcdc8671899e",
+      "public_bytes": 4071,
+      "gzip_sha256": "905014b8362cab1b1a81f8822b86571dc4162de647830b151ec2e0988595e6b8",
+      "gzip_bytes": 161
+    },
+    {
+      "path": "windows--desktop2--progress.json.gz",
+      "original_sha256": "313c0fc63ac4e2d9f16f61743947533d7e33711bef9ebdd13f230942c0e2087f",
+      "original_bytes": 3393,
+      "public_sha256": "1daf27f3e3dfe5a81b40dfdf0a4333d5adf3d124cf5868995bb0b0d5cc126e73",
+      "public_bytes": 3365,
+      "gzip_sha256": "1fe775eedbe1ab6c43d7ba2ce22d1d52bc9c205c82e1edf15c0c13399eea4a66",
+      "gzip_bytes": 1080
+    },
+    {
+      "path": "windows--desktop2--result.json.gz",
+      "original_sha256": "313c0fc63ac4e2d9f16f61743947533d7e33711bef9ebdd13f230942c0e2087f",
+      "original_bytes": 3393,
+      "public_sha256": "1daf27f3e3dfe5a81b40dfdf0a4333d5adf3d124cf5868995bb0b0d5cc126e73",
+      "public_bytes": 3365,
+      "gzip_sha256": "1fe775eedbe1ab6c43d7ba2ce22d1d52bc9c205c82e1edf15c0c13399eea4a66",
+      "gzip_bytes": 1080
+    },
+    {
+      "path": "windows--desktop3--progress.json.gz",
+      "original_sha256": "26457311ad67e1a5e771591312a85fa44cfaa758a877414d8b69774bd0a4f8b0",
+      "original_bytes": 1215,
+      "public_sha256": "6dce409397ffa686b3d6fb74cdd803dc4caad8bdbb87756a304bc6b3c4256506",
+      "public_bytes": 1208,
+      "gzip_sha256": "3a3d1448e7cc6c26099ebe16f88b394e977649b17fec4864277f16c1f16bb546",
+      "gzip_bytes": 648
+    },
+    {
+      "path": "windows--desktop3--result.json.gz",
+      "original_sha256": "26457311ad67e1a5e771591312a85fa44cfaa758a877414d8b69774bd0a4f8b0",
+      "original_bytes": 1215,
+      "public_sha256": "6dce409397ffa686b3d6fb74cdd803dc4caad8bdbb87756a304bc6b3c4256506",
+      "public_bytes": 1208,
+      "gzip_sha256": "3a3d1448e7cc6c26099ebe16f88b394e977649b17fec4864277f16c1f16bb546",
+      "gzip_bytes": 648
+    },
+    {
+      "path": "windows--desktop4--01-after-observed-sidebar-click.txt.gz",
+      "original_sha256": "c26a550572fb4abb5a19f301d70bc1b182762e8c1cfa916d8d954a826e24056a",
+      "original_bytes": 4085,
+      "public_sha256": "c26a550572fb4abb5a19f301d70bc1b182762e8c1cfa916d8d954a826e24056a",
+      "public_bytes": 4085,
+      "gzip_sha256": "05429f139bc36627af1f4e076ab64c10720f3c63621cb2175c051d587680a7de",
+      "gzip_bytes": 301
+    },
+    {
+      "path": "windows--desktop4--progress.json.gz",
+      "original_sha256": "b50d753afcf52e77a04094be2fc6f98348e2f73409565e6e70376702cca03cea",
+      "original_bytes": 2047,
+      "public_sha256": "fe04e29d5b1d109dadbe48e4e284b6f0022ba2e4f0ce7ea428e7c0cb2b42b141",
+      "public_bytes": 2040,
+      "gzip_sha256": "ab7fd49e06468a462e064da969d06957be3b0d8f7dc8dfcc413175720fd0cff1",
+      "gzip_bytes": 876
+    },
+    {
+      "path": "windows--desktop4--result.json.gz",
+      "original_sha256": "b50d753afcf52e77a04094be2fc6f98348e2f73409565e6e70376702cca03cea",
+      "original_bytes": 2047,
+      "public_sha256": "fe04e29d5b1d109dadbe48e4e284b6f0022ba2e4f0ce7ea428e7c0cb2b42b141",
+      "public_bytes": 2040,
+      "gzip_sha256": "ab7fd49e06468a462e064da969d06957be3b0d8f7dc8dfcc413175720fd0cff1",
+      "gzip_bytes": 876
+    },
+    {
+      "path": "windows--desktop5--03-B-draft.txt.gz",
+      "original_sha256": "3621d27b0a8adf2a0b134c07776feff5015b55b88fa24a26de4f041897406e26",
+      "original_bytes": 3842,
+      "public_sha256": "3621d27b0a8adf2a0b134c07776feff5015b55b88fa24a26de4f041897406e26",
+      "public_bytes": 3842,
+      "gzip_sha256": "69c15ff61d2da0e202d8b83613cdeb7ad2337d3b10579ad97f9ce34ee90e2303",
+      "gzip_bytes": 131
+    },
+    {
+      "path": "windows--desktop5--progress.json.gz",
+      "original_sha256": "d3c320a1c5f96d163bf1f2badbfca1b49de5d7a99a2600d0f76d176907fbf493",
+      "original_bytes": 3408,
+      "public_sha256": "ce90bd83c09911b051dc8927cb04b5bfd313f0bd28c6324c7f188cd7b4e2a088",
+      "public_bytes": 3380,
+      "gzip_sha256": "64b3eea5aa0eac7f6283edf97889b4553f754e78a6f3152aa6136382dbbfa1c6",
+      "gzip_bytes": 1123
+    },
+    {
+      "path": "windows--desktop5--result.json.gz",
+      "original_sha256": "d3c320a1c5f96d163bf1f2badbfca1b49de5d7a99a2600d0f76d176907fbf493",
+      "original_bytes": 3408,
+      "public_sha256": "ce90bd83c09911b051dc8927cb04b5bfd313f0bd28c6324c7f188cd7b4e2a088",
+      "public_bytes": 3380,
+      "gzip_sha256": "64b3eea5aa0eac7f6283edf97889b4553f754e78a6f3152aa6136382dbbfa1c6",
+      "gzip_bytes": 1123
+    },
+    {
+      "path": "windows--desktop6--01-original-B-draft.txt.gz",
+      "original_sha256": "0bd4cbb9654ec04faca867533fe0343fd3c186c9f3e5a11a88e4bec6096d55de",
+      "original_bytes": 3842,
+      "public_sha256": "0bd4cbb9654ec04faca867533fe0343fd3c186c9f3e5a11a88e4bec6096d55de",
+      "public_bytes": 3842,
+      "gzip_sha256": "663b662cf3b17afdb087369b0084a86549ddcfc3b8232a9b6e74c291c29185d1",
+      "gzip_bytes": 190
+    },
+    {
+      "path": "windows--desktop6--progress.json.gz",
+      "original_sha256": "1c6d88ff07caf9e7d1f9b2bc9e7770e6f84307f3d7c934b4022adeaf3a9ee142",
+      "original_bytes": 2543,
+      "public_sha256": "c864e607814b79f03689f6ec22f1a84226865b71c0e5259443b7e3d87ca7e323",
+      "public_bytes": 2515,
+      "gzip_sha256": "ad9078927b056ff9c46e42abf72e973788f0d928c26928512b2e38c10a7820fe",
+      "gzip_bytes": 1057
+    },
+    {
+      "path": "windows--desktop6--result.json.gz",
+      "original_sha256": "1c6d88ff07caf9e7d1f9b2bc9e7770e6f84307f3d7c934b4022adeaf3a9ee142",
+      "original_bytes": 2543,
+      "public_sha256": "c864e607814b79f03689f6ec22f1a84226865b71c0e5259443b7e3d87ca7e323",
+      "public_bytes": 2515,
+      "gzip_sha256": "ad9078927b056ff9c46e42abf72e973788f0d928c26928512b2e38c10a7820fe",
+      "gzip_bytes": 1057
+    },
+    {
+      "path": "windows--desktop7--01-original-B-draft.txt.gz",
+      "original_sha256": "0bd4cbb9654ec04faca867533fe0343fd3c186c9f3e5a11a88e4bec6096d55de",
+      "original_bytes": 3842,
+      "public_sha256": "0bd4cbb9654ec04faca867533fe0343fd3c186c9f3e5a11a88e4bec6096d55de",
+      "public_bytes": 3842,
+      "gzip_sha256": "663b662cf3b17afdb087369b0084a86549ddcfc3b8232a9b6e74c291c29185d1",
+      "gzip_bytes": 190
+    },
+    {
+      "path": "windows--desktop7--04-A-draft-after-click.txt.gz",
+      "original_sha256": "500ee8f3b548dbfc0ae59567b548ec711e673662d02d0553d235a1a8ea82196b",
+      "original_bytes": 3842,
+      "public_sha256": "500ee8f3b548dbfc0ae59567b548ec711e673662d02d0553d235a1a8ea82196b",
+      "public_bytes": 3842,
+      "gzip_sha256": "995491a7a762893c78c7c6767166dc790532213e15a8be0fa5a345439daf04eb",
+      "gzip_bytes": 191
+    },
+    {
+      "path": "windows--desktop7--05-B-after-click-input.txt.gz",
+      "original_sha256": "9c7005f305c0b07d259e9dfac1b91650fcd100f644cbfc1d745dbde1fdf0f084",
+      "original_bytes": 3842,
+      "public_sha256": "9c7005f305c0b07d259e9dfac1b91650fcd100f644cbfc1d745dbde1fdf0f084",
+      "public_bytes": 3842,
+      "gzip_sha256": "9ad37bd36cd2a9652609cac43c161edf15e6351e78fd7331a884b1b36dba27a0",
+      "gzip_bytes": 207
+    },
+    {
+      "path": "windows--desktop7--progress.json.gz",
+      "original_sha256": "385258ac387474566ae0e589a401375522004d30a042ce004649ef786046bd8a",
+      "original_bytes": 4984,
+      "public_sha256": "17a2500042c67f2b2d00d7bd2cc78c62cefe28cd89fcf627bd87dcc03227bc74",
+      "public_bytes": 4935,
+      "gzip_sha256": "775a3cf63ed384ea28661f2d82da67315becc628158657a156786d7bf574ec7f",
+      "gzip_bytes": 1357
+    },
+    {
+      "path": "windows--desktop7--result.json.gz",
+      "original_sha256": "385258ac387474566ae0e589a401375522004d30a042ce004649ef786046bd8a",
+      "original_bytes": 4984,
+      "public_sha256": "17a2500042c67f2b2d00d7bd2cc78c62cefe28cd89fcf627bd87dcc03227bc74",
+      "public_bytes": 4935,
+      "gzip_sha256": "775a3cf63ed384ea28661f2d82da67315becc628158657a156786d7bf574ec7f",
+      "gzip_bytes": 1357
+    },
+    {
+      "path": "windows--desktop8--01-originals-after-input.txt.gz",
+      "original_sha256": "9c7005f305c0b07d259e9dfac1b91650fcd100f644cbfc1d745dbde1fdf0f084",
+      "original_bytes": 3842,
+      "public_sha256": "9c7005f305c0b07d259e9dfac1b91650fcd100f644cbfc1d745dbde1fdf0f084",
+      "public_bytes": 3842,
+      "gzip_sha256": "9ad37bd36cd2a9652609cac43c161edf15e6351e78fd7331a884b1b36dba27a0",
+      "gzip_bytes": 207
+    },
+    {
+      "path": "windows--desktop8--progress.json.gz",
+      "original_sha256": "e6969abde696ff49aaa0decd3dd18d87b23b56055eb528f6e8778ddca858f2d6",
+      "original_bytes": 3182,
+      "public_sha256": "00f35563fa1d80b92ac36fd409bb3daa789c0d609ecc47b6fec34a3a9571d301",
+      "public_bytes": 3133,
+      "gzip_sha256": "a3d4c0544fc21f4d20e63f15f0888fe921280969cb0c51df1440842ee6c60a7c",
+      "gzip_bytes": 1094
+    },
+    {
+      "path": "windows--desktop8--result.json.gz",
+      "original_sha256": "e6969abde696ff49aaa0decd3dd18d87b23b56055eb528f6e8778ddca858f2d6",
+      "original_bytes": 3182,
+      "public_sha256": "00f35563fa1d80b92ac36fd409bb3daa789c0d609ecc47b6fec34a3a9571d301",
+      "public_bytes": 3133,
+      "gzip_sha256": "a3d4c0544fc21f4d20e63f15f0888fe921280969cb0c51df1440842ee6c60a7c",
+      "gzip_bytes": 1094
+    },
+    {
+      "path": "windows--desktop9--01-originals-after-input.txt.gz",
+      "original_sha256": "aaf3a7aa412c41b885ca0597717b7430aa6c632cae991f9d084e8717373f1e7b",
+      "original_bytes": 727,
+      "public_sha256": "fc00adce2d71dfcd7a15a06621107961c94992b4d43b0f88cda71fd1d09147ea",
+      "public_bytes": 722,
+      "gzip_sha256": "6eaa949d3f9487011ebc79bde178d7eda2cfeba60bbe47367538d8e01b3700fb",
+      "gzip_bytes": 216
+    },
+    {
+      "path": "windows--desktop9--progress.json.gz",
+      "original_sha256": "8b0706ed53838d19b59074b3849d765725bbaff86bbc7ac4b31ba7370f33777f",
+      "original_bytes": 3005,
+      "public_sha256": "3770dcd55c796be31d519bb9ca4fbe4e4535253a423cce6a01baa8fba8a02146",
+      "public_bytes": 2963,
+      "gzip_sha256": "d48f085411b8614c5583c54582719f993e1a5097c6a8334447ad5adddbde5dc9",
+      "gzip_bytes": 1076
+    },
+    {
+      "path": "windows--desktop9--result.json.gz",
+      "original_sha256": "8b0706ed53838d19b59074b3849d765725bbaff86bbc7ac4b31ba7370f33777f",
+      "original_bytes": 3005,
+      "public_sha256": "3770dcd55c796be31d519bb9ca4fbe4e4535253a423cce6a01baa8fba8a02146",
+      "public_bytes": 2963,
+      "gzip_sha256": "d48f085411b8614c5583c54582719f993e1a5097c6a8334447ad5adddbde5dc9",
+      "gzip_bytes": 1076
+    },
+    {
+      "path": "windows--inspect-ui.json.gz",
+      "original_sha256": "899d55da557680d4e87b33278968b3725b8a7291f69debe33b330a3a4550b063",
+      "original_bytes": 4519,
+      "public_sha256": "899d55da557680d4e87b33278968b3725b8a7291f69debe33b330a3a4550b063",
+      "public_bytes": 4519,
+      "gzip_sha256": "3f741865a4bfd60290926a53a6c1a9e70980223e754336ee51747aca6fa45724",
+      "gzip_bytes": 399
+    },
+    {
+      "path": "windows--inspect-ui2.json.gz",
+      "original_sha256": "9c3dcc49854373ddaa9e00faab5907929c035831eea4537032b735ea8c92a379",
+      "original_bytes": 4516,
+      "public_sha256": "9c3dcc49854373ddaa9e00faab5907929c035831eea4537032b735ea8c92a379",
+      "public_bytes": 4516,
+      "gzip_sha256": "42bcba1e3675971372e5bae0a26a8639fdb9139be3ac1951ca5fa080aa4d0fe5",
+      "gzip_bytes": 379
+    },
+    {
+      "path": "windows--native--backend.jsonl.gz",
+      "original_sha256": "65cf2c1700376a6cbc436b07b5eb7f4ffc3b3a4c5f82ff30725d104f06c2361e",
+      "original_bytes": 17887,
+      "public_sha256": "65cf2c1700376a6cbc436b07b5eb7f4ffc3b3a4c5f82ff30725d104f06c2361e",
+      "public_bytes": 17887,
+      "gzip_sha256": "d5f08e7f00eb36e0c3d0202859e4da0299746e891d8a9046339e1976b55be5d2",
+      "gzip_bytes": 1557
+    },
+    {
+      "path": "windows--native--backend.stderr.gz",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_bytes": 0,
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzip_bytes": 20
+    },
+    {
+      "path": "windows--native--cli.jsonl.gz",
+      "original_sha256": "c941cbf65a175f65686bdf49083be9ac877c42c293b92d6b466467cc147375a9",
+      "original_bytes": 1415,
+      "public_sha256": "c941cbf65a175f65686bdf49083be9ac877c42c293b92d6b466467cc147375a9",
+      "public_bytes": 1415,
+      "gzip_sha256": "d8183a08aab27d22ded0897054d57001d92100be65d7f7d7b4bb057005d53560",
+      "gzip_bytes": 317
+    },
+    {
+      "path": "windows--native--cli.stderr.gz",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_bytes": 0,
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzip_bytes": 20
+    },
+    {
+      "path": "windows--native--summary.json.gz",
+      "original_sha256": "95cb0193d44c432ab791f4e00c62fbb3c154d086dd503c8de07e07991867a3d3",
+      "original_bytes": 1069,
+      "public_sha256": "95cb0193d44c432ab791f4e00c62fbb3c154d086dd503c8de07e07991867a3d3",
+      "public_bytes": 1069,
+      "gzip_sha256": "cb0bc573e18f95697b75d39bfe659570505c3315f5195abfc97bf9cc65c3327f",
+      "gzip_bytes": 313
+    },
+    {
+      "path": "windows--native--ui.jsonl.gz",
+      "original_sha256": "a60eaa8ada54d1eba2b4807a436dfdec5250686b0cbbfc7449d4afaf3e79e424",
+      "original_bytes": 1520937,
+      "public_sha256": "a60eaa8ada54d1eba2b4807a436dfdec5250686b0cbbfc7449d4afaf3e79e424",
+      "public_bytes": 1520937,
+      "gzip_sha256": "d3f93c74c83656c06d792fecac3b1719dfbaf3539fc8984ec474eca7d4b4727e",
+      "gzip_bytes": 70985
+    },
+    {
+      "path": "windows--native--ui.stderr.gz",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_bytes": 0,
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzip_bytes": 20
+    },
+    {
+      "path": "windows--native-driver-error.json.gz",
+      "original_sha256": "c1dfeafcee6c78135dcfca1cde91333badd298b49e889f5bea5431c26196c47b",
+      "original_bytes": 259,
+      "public_sha256": "4cffdc3fbcfc86f18f820010bcf0c915de4f0abbb8c538b1097c504a22113461",
+      "public_bytes": 245,
+      "gzip_sha256": "e2f31efa1016a9df6bd93639421bde7fbd1b5e7acad23a18fd1d8330a4900b0f",
+      "gzip_bytes": 176
+    },
+    {
+      "path": "windows--native-driver.log.gz",
+      "original_sha256": "d8ab15f88e2bcf805566a11b9c597b4991e84607cc7b5c097cf0edabd3b6af36",
+      "original_bytes": 814,
+      "public_sha256": "d8ab15f88e2bcf805566a11b9c597b4991e84607cc7b5c097cf0edabd3b6af36",
+      "public_bytes": 814,
+      "gzip_sha256": "ffd40d1554668671503f4fc6a30b3eb6dbf680177469d59b3c43c492451b393d",
+      "gzip_bytes": 290
+    },
+    {
+      "path": "windows--native-ui2--remaining-images.json.gz",
+      "original_sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "original_bytes": 4,
+      "public_sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "public_bytes": 4,
+      "gzip_sha256": "9ee5a88c8d7dd7955e0f870eb72b92a69d3c4b7d43837f5eca5ead2e24fef6e2",
+      "gzip_bytes": 24
+    },
+    {
+      "path": "windows--native-ui2--summary.json.gz",
+      "original_sha256": "7629a29bfc02b72714b34e224a3e431cf1282d7547ba8d032e0d0ad8399a4832",
+      "original_bytes": 311,
+      "public_sha256": "7629a29bfc02b72714b34e224a3e431cf1282d7547ba8d032e0d0ad8399a4832",
+      "public_bytes": 311,
+      "gzip_sha256": "5a28107449ea13df57de7036243760f9ad86e3f656f8eb9fe97613ded57ba88e",
+      "gzip_bytes": 217
+    },
+    {
+      "path": "windows--native-ui2--test.jsonl.gz",
+      "original_sha256": "a42d742bb9467ba9c8affc34db08a7f6289da5f51d132b2d8aa0985ca7786e2a",
+      "original_bytes": 1517125,
+      "public_sha256": "a42d742bb9467ba9c8affc34db08a7f6289da5f51d132b2d8aa0985ca7786e2a",
+      "public_bytes": 1517125,
+      "gzip_sha256": "788c5a89040c5c20221433668b6148c83d41c40ccf2a055ea57cc9dea4a00db0",
+      "gzip_bytes": 71113
+    },
+    {
+      "path": "windows--native-ui2--test.stderr.gz",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_bytes": 0,
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzip_bytes": 20
+    },
+    {
+      "path": "prior-idle8h--remaining-images.json.gz",
+      "original_sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "original_bytes": 4,
+      "public_sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "public_bytes": 4,
+      "gzip_sha256": "9ee5a88c8d7dd7955e0f870eb72b92a69d3c4b7d43837f5eca5ead2e24fef6e2",
+      "gzip_bytes": 24
+    },
+    {
+      "path": "prior-idle8h--started.json.gz",
+      "original_sha256": "20093fe40bd1135795684926657ea11b3f4966aa81892b35d856b319cf2d311e",
+      "original_bytes": 467,
+      "public_sha256": "20093fe40bd1135795684926657ea11b3f4966aa81892b35d856b319cf2d311e",
+      "public_bytes": 467,
+      "gzip_sha256": "3a724d30bc101e25ba14c7f2ff5643e79410cf7a22e72fbd5bd2e90d56bd3887",
+      "gzip_bytes": 335
+    },
+    {
+      "path": "prior-idle8h--summary.json.gz",
+      "original_sha256": "00c1ff345028ef78f26aee9487dbd748795d330d63c07f04a8b7712a596a86cd",
+      "original_bytes": 706,
+      "public_sha256": "00c1ff345028ef78f26aee9487dbd748795d330d63c07f04a8b7712a596a86cd",
+      "public_bytes": 706,
+      "gzip_sha256": "8a05acaebf8791bd1e340b0f79acad45c50e448eb0940b7986bce9bab105cebd",
+      "gzip_bytes": 443
+    },
+    {
+      "path": "prior-idle8h--test.jsonl.gz",
+      "original_sha256": "aecad4c303ff78ace6b118d2a640e3a354f9043337c53ac9f05a93976fe5a370",
+      "original_bytes": 155160,
+      "public_sha256": "aecad4c303ff78ace6b118d2a640e3a354f9043337c53ac9f05a93976fe5a370",
+      "public_bytes": 155160,
+      "gzip_sha256": "f018bea35d161b0102970dc788af99ee2611f1bebbf9ef88ffc41d451241c643",
+      "gzip_bytes": 4312
+    },
+    {
+      "path": "prior-idle8h--test.stderr.gz",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_bytes": 0,
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzip_bytes": 20
+    }
+  ],
+  "images": [
+    {
+      "path": "visual-residual.png",
+      "sha256": "a1db15ff14958ff98d213b28e9498b11e08f364eaf2d5ea6c9faedaaafcf2484",
+      "bytes": 13508,
+      "scope": "inspected test-owned window interior; original capture bytes, no image editing"
+    },
+    {
+      "path": "reopened-original.png",
+      "sha256": "1996e053a7114f16b6d4be431a8c930be16a9617682e6594ad970302caf396f0",
+      "bytes": 15942,
+      "scope": "inspected test-owned window interior; original capture bytes, no image editing"
+    }
+  ],
+  "privacy": "Public synthetic test data only. Text paths/BOM normalized; original raw hashes are distinct from public hashes. DB, registry, keys, runtime binaries and personal content excluded. Only two inspected window-interior PNGs are public."
+}
