@@ -51,6 +51,8 @@ func (e AttentionEvent) Fingerprint() (string, error) {
 }
 
 type AttentionItem struct {
+	// TerminalReported is ephemeral native evidence, never a trusted producer event.
+	TerminalReported bool `json:"terminal_reported,omitempty"`
 	// Inferred is an ephemeral presentation hint, never a trusted producer event.
 	Inferred bool `json:"inferred,omitempty"`
 	AttentionEvent

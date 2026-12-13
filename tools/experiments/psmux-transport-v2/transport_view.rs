@@ -40,6 +40,7 @@ pub struct Decoration<'a> {
     pub highlights: &'a [[u16; 4]],
 }
 pub struct View<'a> {
+    pub program: Option<[u64;9]>,
     pub identity: Identity<'a>,
     pub epoch: u64,
     pub seq: u64,

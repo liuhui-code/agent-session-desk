@@ -87,3 +87,7 @@ third_party/bubbletea/.github/ISSUE_TEMPLATE/bug_report.md whitespace=-blank-at-
 third_party/bubbletea/.github/workflows/examples.yml whitespace=-blank-at-eof
 # Validate actual added Go via prepare.py; unified context is not Go indentation.
 tools/experiments/tea-output-isolation/output.patch whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof
+# Preserve ADR-0103 native receipts and unified parser context bytes.
+docs/testing/results/2026-12-13-program-observation-evidence/** -text -whitespace
+tools/experiments/psmux-program-observation/*.rs text eol=lf
+tools/experiments/psmux-program-observation/*.patch -text whitespace=-blank-at-eol

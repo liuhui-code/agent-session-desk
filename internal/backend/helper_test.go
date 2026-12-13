@@ -117,7 +117,13 @@ func fakeBackend(args []string) int {
 		if state.Missing || route != "" || flag("-t") != state.Name+":.%7" {
 			return 94
 		}
-		if args[len(args)-1] == "#{pane_id}|#{pane_dead}|#{pane_width}|#{pane_height}" {
+		if args[len(args)-1] == "#{pane_dead}|#{asd_program_observation}" {
+			fmt.Println(os.Getenv("ASD_TEST_PROGRAM_OBSERVATION"))
+			if os.Getenv("ASD_TEST_PROGRAM_REMOVED") == "1" {
+				state.Missing = true
+				save()
+			}
+		} else if args[len(args)-1] == "#{pane_id}|#{pane_dead}|#{pane_width}|#{pane_height}" {
 			g := state.FormGeometry
 			if g == "" {
 				g = os.Getenv("ASD_TEST_FORM_GEOMETRY")

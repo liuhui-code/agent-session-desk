@@ -87,6 +87,11 @@ func (m *Model) forgetDeletedSessions(ids []string) {
 			delete(m.activity.entries, key)
 		}
 	}
+	for key := range m.program.entries {
+		if deletedKey(ids, key) {
+			delete(m.program.entries, key)
+		}
+	}
 	for key := range m.activity.invalidated {
 		if deletedKey(ids, key) {
 			m.activity.invalidated[key] = true

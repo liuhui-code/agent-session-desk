@@ -88,13 +88,14 @@ pub fn encode(mut r: Box<Request>, tx: &mpsc::Sender<CtrlReq>) {
             return Err(error("producer-timeout"));
         }
         let c = &r.client;
-        let view = captured.view(
+        let mut view = captured.view(
             info.scope.binding.bytes(),
             info.scope.backend.bytes(),
             info.scope.pane.bytes(),
             info.epoch,
             r.seq,
         );
+        if c.features.0 & 16384==0 {view.program=None;}
         let shared = if c.features.0 & 32 != 0 {
             let (full, index) = crate::transport_view::indexed(&view)?;
             c.lines.lock().unwrap().choose(

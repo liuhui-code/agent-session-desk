@@ -192,6 +192,10 @@ func (c *PSMuxV2View) acceptViewDecode(decode func() (*wirev2.DecodedView, error
 		return c.rejectPeer(e)
 	}
 	h := v.Header()
+	if h.Program.Available != c.programObservation {
+		v.Release()
+		return wirev2.NewFailure("view", "program-capability", 0, 0, nil)
+	}
 	geometry := v2GeometryOf(h)
 	c.mu.Lock()
 	defer func() {

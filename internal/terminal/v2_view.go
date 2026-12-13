@@ -16,6 +16,7 @@ import (
 // explicit OpenPSMuxV2Input selects the partial native input API. Neither grants
 // Agent readiness or local Run/deletion authority. Default Dial does not use v2.
 type PSMuxV2View struct {
+	programObservation                         bool
 	viewResync, syncing                        bool
 	resyncAttempts                             uint8
 	abandoned                                  [2]v2ExpiredView
@@ -84,7 +85,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 		selected |= offered & wirev2.ViewResync
 	}
 	if selected&wirev2.InputReceipt != 0 {
-		selected |= offered & wirev2.ViewNotify
+		selected |= offered & (wirev2.ViewNotify | wirev2.ProgramState)
 	}
 	if conn == nil {
 		return nil, nil, errors.New("invalid persistent terminal connection")
@@ -108,6 +109,7 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 	c.lineDelta = selected&wirev2.LineDelta != 0
 	c.viewResync = selected&wirev2.ViewResync != 0
 	c.viewNotifications = selected&wirev2.ViewNotify != 0
+	c.programObservation = selected&wirev2.ProgramState != 0
 	c.inputs.enabled = selected&wirev2.InputReceipt != 0
 	c.inputs.viewport = selected&wirev2.Viewport != 0
 	c.inputs.copyState = selected&wirev2.CopyState != 0
@@ -177,6 +179,10 @@ func openPSMuxV2(ctx context.Context, conn net.Conn, opts PSMuxOptions, offered,
 		return refuse(e)
 	}
 	h := v.Header()
+	if h.Program.Available != c.programObservation {
+		v.Release()
+		return refuse(wirev2.NewFailure("view", "program-capability", 0, 0, nil))
+	}
 	if c.lineDelta {
 		v.Retain()
 		c.baseline = v

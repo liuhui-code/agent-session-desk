@@ -74,7 +74,7 @@ func (m *Model) openAttention() tea.Cmd {
 	request := m.attention.opening
 	item := *request
 	m.workspace.transition = workspaceAttention
-	if item.Inferred {
+	if item.Inferred || item.TerminalReported {
 		return m.openInferredAttention(item)
 	}
 	ctx, service := m.ctx, m.service.(attentionService)

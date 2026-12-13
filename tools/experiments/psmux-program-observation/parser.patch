@@ -1,0 +1,110 @@
+--- a/crates/vt100-psmux/src/perform.rs
++++ b/crates/vt100-psmux/src/perform.rs
+@@ -3,6 +3,7 @@
+ const CLIPBOARD_SELECTOR: &[u8] = b"cpqs01234567";
+ 
+ pub struct WrappedScreen<CB: crate::callbacks::Callbacks = ()> {
++    pub program: crate::program_observation::Observer,
+     pub screen: crate::screen::Screen,
+     pub callbacks: CB,
+     pub clipboard_observer: Option<std::sync::Arc<dyn crate::ClipboardObserver>>,
+@@ -28,12 +29,14 @@
+             ),
+             callbacks,
+             clipboard_observer: None,
++            program: Default::default(),
+         }
+     }
+ }
+ 
+ impl<CB: crate::callbacks::Callbacks> vte::Perform for WrappedScreen<CB> {
+     fn print(&mut self, c: char) {
++        self.program.printable();
+         if c == '\u{fffd}' || ('\u{80}'..'\u{a0}').contains(&c) {
+             self.callbacks.unhandled_char(&mut self.screen, c);
+         } else {
+@@ -42,6 +45,7 @@
+     }
+ 
+     fn execute(&mut self, b: u8) {
++        self.program.control(b);
+         match b {
+             7 => {
+                 self.screen.audible_bell_count = self.screen.audible_bell_count.wrapping_add(1);
+@@ -75,7 +79,7 @@
+                 b'=' => self.screen.deckpam(),
+                 b'>' => self.screen.deckpnm(),
+                 b'M' => self.screen.ri(),
+-                b'c' => self.screen.ris(),
++                b'c' => { self.program.reset(); self.screen.ris(); },
+                 b'g' => self.callbacks.visual_bell(&mut self.screen),
+                 _ => {
+                     self.callbacks.unhandled_escape(
+@@ -209,6 +213,7 @@
+     }
+ 
+     fn osc_dispatch(&mut self, params: &[&[u8]], _bel_terminated: bool) {
++        self.program.osc(params);
+         match params {
+             [b"0", s] => {
+                 self.callbacks.set_window_icon_name(&mut self.screen, s);
+--- a/crates/vt100-psmux/src/parser.rs
++++ b/crates/vt100-psmux/src/parser.rs
+@@ -66,6 +66,7 @@
+                 screen: self.screen.screen.clone(),
+                 callbacks: CB::default(),
+                 clipboard_observer: None,
++                program: self.screen.program.clone(),
+             },
+         }
+     }
+@@ -75,6 +76,7 @@
+     pub fn process(&mut self, bytes: &[u8]) {
+         if !bytes.is_empty() { self.revision = self.revision.saturating_add(1); }
+         self.parser.advance(&mut self.screen, bytes);
++        self.screen.program.publish();
+     }
+ 
+     /// Returns a reference to a [`Screen`](crate::Screen) object containing
+@@ -97,6 +99,9 @@
+     #[must_use]
+     pub fn view_revision(&self) -> u64 { self.revision }
+ 
++    /// Latest native program evidence; copied screens share the live producer.
++    pub fn program_observation(&self)->Option<[u64;9]>{self.screen.program.read()}
++
+     /// Install a bounded observer only on the live parser; snapshots omit it.
+     pub fn set_clipboard_observer(&mut self, observer: Option<std::sync::Arc<dyn crate::ClipboardObserver>>) {
+         self.screen.clipboard_observer = observer;
+@@ -105,6 +110,7 @@
+     /// Preserve live observation when replacing the parser of the same writer.
+     pub fn inherit_clipboard_observer(&mut self, old: &Self) {
+         self.screen.clipboard_observer = old.screen.clipboard_observer.clone();
++        self.screen.program=old.screen.program.clone();
+     }
+     /// Consume the legacy notification without invalidating cached grid data.
+     pub fn take_clipboard(&mut self) -> Option<(Vec<u8>, Vec<u8>)> {
+--- a/crates/vt100-psmux/src/lib.rs
++++ b/crates/vt100-psmux/src/lib.rs
+@@ -58,6 +58,7 @@
+ mod grid;
+ mod palette;
+ mod parser;
++mod program_observation;
+ mod perform;
+ mod row;
+ mod screen;
+--- a/src/format.rs
++++ b/src/format.rs
+@@ -1513,6 +1513,11 @@
+         if let Some(v) = geo { return v; }
+     }
+     match var {
++        "asd_program_observation" => target_pane().map(|p| {
++            let term=p.live_term.as_ref().unwrap_or(&p.term);
++            let value=term.try_lock().ok().and_then(|parser|parser.program_observation());
++            value.map(|v|format!("ASD-OBS-1 %{} {} {} {} {} {} {} {} {} {}",p.id,v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8])).unwrap_or_default()
++        }).unwrap_or_default(),
+         // ── Session ──
+         "session_name" => app.session_name.clone(),
+         "session_attached" => if app.attached_clients > 0 { "1".into() } else { "0".into() },

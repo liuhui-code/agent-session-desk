@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-13 原生状态链路：用户授权按 [ADR-0103](adr/0103-native-program-observation.md)接通真实输出活动、程序状态与会话提醒；[实际报告](testing/results/2026-12-13-program-observation.md)当前为实施中，未完成验证或交付。
+
 2026-12-13 用户纠正复制交互：[ADR-0102](adr/0102-native-selection-keeps-highlight.md) 删除自动复制／吞键策略，保留真实高亮并使用原生 no-clear yank；[新报告](testing/results/2026-12-13-selection-retain.md)记录最终 Windows UI 530/1436、原生3次及真实桌面45回执/5截图；demo 已切到 `f9b54dde`，复制后高亮保持，原3个后台runtime身份不变。完整接受仍开放。
 
 2026-12-13 选择后输入（FL-002/012/016/018/019）：[ADR-0101](adr/0101-copy-notice-keeps-live-input-visible.md) 保留实时末行/光标，选区首次Ctrl+C仅复制，后续独立Ctrl+C恢复中断；[实际记录](testing/results/2026-12-13-copy-input.md) 中2a6b91f3原生三遍、实体运行中ping的复制/中断及真实Ctrl+V/Enter/继续输入通过，Windows UI531/1440（12 skip）。首轮测试异常恢复漏掉尾空白变体，原剪贴板未恢复且已告知；第二轮仅恢复该轮开始状态。用户关闭旧界面后，原demo入口已原子切换2a6b91f3，3/3后台runtime身份保持；前述受阻尝试与事故保留，不提升整体接受。

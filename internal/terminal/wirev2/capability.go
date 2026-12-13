@@ -25,11 +25,12 @@ const (
 	Wheel
 	ViewNotify
 	ViewResync
+	ProgramState
 	BaseFeatures = BoundedControl | Checkpoint | ReliableEvent | Health
-	allFeatures  = BaseFeatures | InputReceipt | LineDelta | Viewport | CopyState | ProgramMouse | CopyInteraction | CopyPointer | Wheel | ViewNotify | ViewResync
+	allFeatures  = BaseFeatures | InputReceipt | LineDelta | Viewport | CopyState | ProgramMouse | CopyInteraction | CopyPointer | Wheel | ViewNotify | ViewResync | ProgramState
 )
 
-var featureNames = [...]string{"bounded-control-v1", "checkpoint-v1", "event-v1", "health-v1", "input-receipt-v1", "line-delta-v1", "viewport-v1", "copy-state-v1", "program-mouse-v1", "copy-interaction-v1", "copy-pointer-v1", "wheel-v1", "view-notify-v1", "view-resync-v1"}
+var featureNames = [...]string{"bounded-control-v1", "checkpoint-v1", "event-v1", "health-v1", "input-receipt-v1", "line-delta-v1", "viewport-v1", "copy-state-v1", "program-mouse-v1", "copy-interaction-v1", "copy-pointer-v1", "wheel-v1", "view-notify-v1", "view-resync-v1", "program-observation-v1"}
 
 // ParseCapability requires the entire LF-terminated record. Only the exact
 // unsupported error permits fallback; success does not imply an authenticated

@@ -13,6 +13,7 @@ const (
 )
 
 type Screen struct {
+	Program                     ProgramObservation
 	owner                       *screenOwner
 	Width, Height               int
 	Cursor                      Cursor

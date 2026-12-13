@@ -5,8 +5,8 @@ pub const UNSUPPORTED: &str = "ERROR: unknown command: ASD-TRANSPORT-CAPABILITIE
 pub const START: &str = "PERSISTENT ASD-TRANSPORT-2\n";
 pub const ACK: &str = "ASD-TRANSPORT 2 2097152 65536\n";
 pub const BASE: u16 = 15;
-pub const ALL: u16 = 16383;
-const NAMES: [&str; 14] = [
+pub const ALL: u16 = 32767;
+const NAMES: [&str; 15] = [
     "bounded-control-v1",
     "checkpoint-v1",
     "event-v1",
@@ -21,6 +21,7 @@ const NAMES: [&str; 14] = [
     "wheel-v1",
     "view-notify-v1",
     "view-resync-v1",
+    "program-observation-v1",
 ];
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Features(pub u16);

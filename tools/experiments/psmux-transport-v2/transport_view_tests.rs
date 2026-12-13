@@ -7,6 +7,7 @@ fn actual_vt_checkpoint_preserves_width_palette_underline_and_explicit_target() 
     parser.process(b"\x1b]8;;\x07\x1b[0m end");
     let cells = Snapshot::capture(parser.screen(), 3, 20, true, false).unwrap();
     let view = View {
+        program: None,
         identity: Identity {
             session: "owned",
             pane: 0,
@@ -57,6 +58,7 @@ fn actual_vt_checkpoint_preserves_width_palette_underline_and_explicit_target() 
 
 fn fixture(cells: &Snapshot, cols: u16, rows: u16) -> View<'_> {
     View {
+        program: None,
         identity: Identity {
             session: "owned",
             pane: 0,

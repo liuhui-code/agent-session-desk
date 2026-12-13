@@ -15,6 +15,7 @@ var viewNames = [...]string{
 	"view_epoch", "seq", "base_seq", "cols", "rows", "cursor_row", "cursor_col", "hide_cursor",
 	"cursor_shape", "alternate_screen", "wants_mouse", "copy_mode", "scroll_offset",
 	"rows_v2", "changes", "status_message", "status_label", "status_cursor", "selection", "copy_cursor", "copy_hl",
+	"output_seq", "bell_seq", "program_revision", "program_occurrence", "program_state", "program_source", "program_kind", "program_incomplete", "output_age_ms",
 }
 
 const (
@@ -46,6 +47,15 @@ const (
 	fSelection
 	fCopyCursor
 	fHighlights
+	fOutputSeq
+	fBellSeq
+	fProgramRevision
+	fProgramOccurrence
+	fProgramState
+	fProgramSource
+	fProgramKind
+	fProgramIncomplete
+	fOutputAge
 )
 
 type viewRowPlan struct {
@@ -134,6 +144,9 @@ func planView(data []byte, expected ViewScope) (viewPlan, error) {
 	p.header.CopyMode = b(fCopy)
 	p.header.ScrollOffset = u(fScroll, ^uint64(0))
 	if err != nil {
+		return p, err
+	}
+	if err = p.program(data); err != nil {
 		return p, err
 	}
 	field, other := fRowsV2, fChanges

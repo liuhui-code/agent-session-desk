@@ -54,6 +54,7 @@ type attachDoneMsg struct{ err error }
 // Model implements the stable Bubble Tea v2 API. Mutable UI state is touched
 // only by Init/Update; asynchronous commands return values, never mutate it.
 type Model struct {
+	program                          programState
 	deletionEpoch                    uint64
 	hostZoom                         hostZoomState
 	loadDefaultLaunch                func(context.Context) (session.Launch, error)
@@ -452,15 +453,6 @@ func (m *Model) previewVisible() bool {
 		return contentHeight-listHeight-m.tokens.layout.stackedGap >= m.tokens.layout.previewMin // title, caption and one text row
 	}
 	return true
-}
-
-func (m *Model) schedulePoll() tea.Cmd {
-	if m.pollPending || m.attaching || m.closed {
-		return nil
-	}
-	m.pollPending = true
-	generation := m.pollGeneration
-	return tea.Tick(time.Second, func(time.Time) tea.Msg { return pollMsg{generation} })
 }
 
 func (m *Model) attach() tea.Cmd {

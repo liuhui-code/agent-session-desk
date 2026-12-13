@@ -34,15 +34,21 @@ func (m *Model) rebuildAttention() {
 	for _, explicit := range a.reported {
 		a.forms.Suppress(explicit.Source)
 	}
+	native := m.programItems()
+	for _, item := range native {
+		if item.TerminalAvailable {
+			a.forms.Suppress(item.Source)
+		}
+	}
 	inferred := a.forms.Items(m.sessions)
-	capacity := min(session.MaxAttentionItems, n+len(inferred))
+	capacity := min(session.MaxAttentionItems, n+len(native)+len(inferred))
 	if cap(a.items) < capacity {
 		a.items = make([]session.AttentionItem, n, capacity)
 	} else {
 		a.items = a.items[:n]
 	}
 	copy(a.items, a.reported)
-	for _, item := range inferred {
+	for _, item := range append(native, inferred...) {
 		suppressed := false
 		for _, explicit := range a.reported {
 			if sameRun(explicit.Source, item.Source) && explicit.Source.BackendID == item.Source.BackendID {
@@ -67,9 +73,19 @@ func (m *Model) openInferredAttention(intent session.AttentionItem) tea.Cmd {
 	now := time.Now()
 	observation := m.attentionSnapshotAt(now)
 	for _, item := range m.attention.items {
-		if item.Inferred && item.ID == intent.ID && item.Version == intent.Version && sameRun(item.Source, intent.Source) && item.Source.BackendID == intent.Source.BackendID && observation.CanNavigate(item, now) {
+		if item.TerminalReported {
+			e, ok := m.programCurrent(item.Source, now)
+			if !ok || e.item.ID != item.ID || e.item.State != "pending" {
+				continue
+			}
+		}
+		if (item.Inferred || item.TerminalReported) && item.ID == intent.ID && item.Version == intent.Version && sameRun(item.Source, intent.Source) && item.Source.BackendID == intent.Source.BackendID && observation.CanNavigate(item, now) {
 			current = item
-			m.attention.forms.View(item.ID, time.Now())
+			if item.TerminalReported {
+				m.viewProgramItem(item.ID, time.Now())
+			} else {
+				m.attention.forms.View(item.ID, time.Now())
+			}
 			now := time.Now()
 			current.ViewedAt = &now
 			break

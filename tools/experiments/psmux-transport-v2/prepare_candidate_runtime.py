@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import shutil
 
-FEATURES = 16383
+FEATURES = 32767
 
 
 def sha(path):
@@ -39,7 +39,7 @@ if line.trim() == crate::transport_capability::START.trim() {
     return;
 }
 if line.trim() == crate::transport_capability::QUERY {
-    if let Ok(capability) = crate::transport_capability::Features(16383).line() {
+    if let Ok(capability) = crate::transport_capability::Features(32767).line() {
         let _ = write_stream.write_all(capability.as_bytes());
         let _ = write_stream.flush();
     }

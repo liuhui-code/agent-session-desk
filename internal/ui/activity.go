@@ -55,6 +55,9 @@ type activityTick struct{}
 
 func activityKey(s session.Session) string { return s.ID + ":" + s.RunID + ":" + s.BackendID }
 func (m *Model) sampleActivity() tea.Cmd {
+	if m.hasProgramObserver() {
+		return m.samplePrograms()
+	}
 	if m.activity.busy || m.workspace == nil || m.closed || m.attaching || m.workspace.busy || m.workspace.transition != workspaceIdle {
 		return nil
 	}
@@ -114,7 +117,7 @@ func (m *Model) activityTick() tea.Cmd {
 		return nil
 	}
 	now := time.Now()
-	moving := false
+	moving := m.programAnimating(now)
 	for _, e := range m.activity.entries {
 		moving = moving || e.moving(now)
 	}
@@ -126,6 +129,9 @@ func (m *Model) activityTick() tea.Cmd {
 }
 func (m *Model) activityEvent(msg tea.Msg) (tea.Cmd, bool) {
 	switch x := msg.(type) {
+	case programReceipt:
+		m.acceptProgramReceipt(x)
+		return m.activityTick(), true
 	case activityReceipt:
 		if x.generation != m.activity.generation {
 			return nil, true
@@ -169,6 +175,9 @@ func (m *Model) activityEvent(msg tea.Msg) (tea.Cmd, bool) {
 	return nil, false
 }
 func (m *Model) activityMark(s session.Session) string {
+	if mark, ok := m.programMark(s); ok {
+		return mark
+	}
 	e, ok := m.activity.entries[activityKey(s)]
 	now := time.Now()
 	if !ok || now.Sub(e.seen) > activityFreshFor || m.listErr != nil {

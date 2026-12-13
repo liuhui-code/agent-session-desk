@@ -183,7 +183,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-009](../COVERAGE.md#fl-009)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-08](../COVERAGE.md#fr-08)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0103](../../adr/0103-native-program-observation.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：negative、state
 - 设计 / 执行：`designed / not_run`
@@ -212,7 +212,7 @@
 - fixture 私有 oracle 与产品实际可见信号分开记录
 - 状态序列与通知调用计数
 
-说明：测试观察者知道真实原因，不等于产品具备该信息。
+说明：测试观察者知道真实原因，不等于产品具备该信息。 ADR-0103 原生标量／临时聚合状态提醒须与可信逐请求事件分开验收；无原生能力保持 unknown，观察和导航不输入。实际部分执行另见独立报告，不改本目录设计基线。
 
 
 ### TC-ATTN-005
@@ -487,7 +487,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)
 - 需求：[FR-14](../COVERAGE.md#fr-14)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0103](../../adr/0103-native-program-observation.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：concurrency、state、stability
 - 设计 / 执行：`designed / not_run`
@@ -515,6 +515,8 @@
 - 产品/适配器/夹具版本、能力声明、配置与 Session/Run 对照表
 - 事件投递次数、请求唯一性和通知调用账本
 - 观察轮次与最终状态
+
+说明： ADR-0103 原生标量／临时聚合状态提醒须与可信逐请求事件分开验收；无原生能力保持 unknown，观察和导航不输入。实际部分执行另见独立报告，不改本目录设计基线。
 
 
 ### TC-ATTN-013
@@ -781,7 +783,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-005](../COVERAGE.md#fl-005)、[FL-013](../COVERAGE.md#fl-013)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-04](../COVERAGE.md#fr-04)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0103](../../adr/0103-native-program-observation.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：recovery、concurrency、state
 - 设计 / 执行：`designed / not_run`
@@ -809,6 +811,8 @@
 - 产品/适配器/夹具版本、能力声明、配置与 Session/Run 对照表
 - Run 更替、通知参数与迟到事件
 - Q2 状态及 A2 输入字节日志
+
+说明： ADR-0103 原生标量／临时聚合状态提醒须与可信逐请求事件分开验收；无原生能力保持 unknown，观察和导航不输入。实际部分执行另见独立报告，不改本目录设计基线。
 
 
 ### TC-ATTN-021
@@ -889,7 +893,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-005](../COVERAGE.md#fl-005)、[FL-012](../COVERAGE.md#fl-012)、[FL-013](../COVERAGE.md#fl-013)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-04](../COVERAGE.md#fr-04)、[FR-11](../COVERAGE.md#fr-11)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0103](../../adr/0103-native-program-observation.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：concurrency、negative、state
 - 设计 / 执行：`designed / not_run`
@@ -919,6 +923,8 @@
 - 产品/适配器/夹具版本、能力声明、配置与 Session/Run 对照表
 - 激活屏障前后对象状态与回调参数
 - 输入字节和 Run 数量对照
+
+说明： ADR-0103 原生标量／临时聚合状态提醒须与可信逐请求事件分开验收；无原生能力保持 unknown，观察和导航不输入。实际部分执行另见独立报告，不改本目录设计基线。
 
 
 ### TC-ATTN-024
@@ -2005,7 +2011,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0103](../../adr/0103-native-program-observation.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / windows_e2e
 - 类型：compatibility、usability
 - 设计 / 执行：`designed / not_run`
@@ -2036,7 +2042,7 @@
 - 终端/psmux 精确版本与 profile 差异
 - 实际声音/任务栏/画面观察及应用事项
 
-说明：可选能力未采用时明确记录不适用；不把模拟 BEL 字节写出等价于用户已经收到提醒。
+说明：可选能力未采用时明确记录不适用；不把模拟 BEL 字节写出等价于用户已经收到提醒。 ADR-0103 原生标量／临时聚合状态提醒须与可信逐请求事件分开验收；无原生能力保持 unknown，观察和导航不输入。实际部分执行另见独立报告，不改本目录设计基线。
 
 
 ### TC-ATTN-053

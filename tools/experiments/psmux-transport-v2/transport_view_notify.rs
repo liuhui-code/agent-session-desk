@@ -24,6 +24,7 @@ pub fn stats() -> (u64, u64, u64, u64) {
     )
 }
 pub struct Key {
+    program: Option<[u64;9]>,
     parser: Weak<Mutex<vt100::Parser>>,
     revision: u64,
     cols: u16,
@@ -45,6 +46,7 @@ impl Key {
         squelch: Option<Instant>,
     ) -> Self {
         Self {
+            program:None,
             parser: Arc::downgrade(parser),
             revision,
             cols: meta.cols,
@@ -56,7 +58,9 @@ impl Key {
             squelch: squelch.map(|at| (at, Instant::now() >= at)),
         }
     }
+    pub fn with_program(mut self,mut p:Option<[u64;9]>,copy:bool)->Self {if let Some(v)=p.as_mut(){v[8]=0;if copy {v[0]=0;}}self.program=p;self}
     fn same(&self, b: &Self) -> bool {
+        if self.program!=b.program {return false;}
         self.revision != u64::MAX
             && self.revision == b.revision
             && self.parser.ptr_eq(&b.parser)
@@ -92,7 +96,9 @@ fn sample(app: &AppState, pane: u64) -> Result<Option<Key>, ()> {
         Err(std::sync::TryLockError::Poisoned(_)) => return Ok(None),
     };
     let copy = app.mode.in_copy() || p.copy_state.is_some();
+    let program=Some(parser.program_observation().ok_or(())?);
     Ok(Some(Key {
+        program:None,
         parser: Arc::downgrade(&p.term),
         revision: parser.view_revision(),
         cols: p.last_cols,
@@ -106,7 +112,7 @@ fn sample(app: &AppState, pane: u64) -> Result<Option<Key>, ()> {
         },
         stamp: app.asd_copy_authority.stamp(),
         squelch: p.squelch_until.map(|at| (at, Instant::now() >= at)),
-    }))
+    }.with_program(program,copy)))
 }
 struct State {
     key: Option<Key>,

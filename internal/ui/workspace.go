@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/liuhui-code/agent-session-desk/internal/keybindings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
@@ -346,6 +347,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 			}
 			w.conn = msg.conn
 			w.replaceScreen(msg.screen)
+			m.observeProgram(w.streamSource, w.screen.Program, time.Now())
 			m.activity.layoutKey = ""
 			m.activityViewport(msg.width, msg.height)
 			m.rememberWorkspace()
@@ -375,7 +377,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 			if w.pending == 0 && w.transition >= workspaceHistory {
 				commands = append(commands, m.finishWorkspaceNavigation())
 			}
-			return tea.Batch(commands...), true
+			return tea.Batch(append(commands, m.activityTick())...), true
 		}
 		msg.screen.Release()
 		return nil, true
@@ -396,6 +398,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		w.readBusy = false
 		w.replaceScreen(msg.screen)
+		m.observeProgram(w.streamSource, w.screen.Program, time.Now())
 		m.validateProgramHover()
 		if w.programPointer != nil && !m.programPointerCurrent(w.programPointer) {
 			w.programPointer = nil
@@ -411,7 +414,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if m.launch != nil {
 			return cancelCopy, true
 		}
-		return tea.Batch(cancelCopy, m.readWorkspace()), true
+		return tea.Batch(cancelCopy, m.readWorkspace(), m.activityTick()), true
 	case workspaceResized:
 		if msg.generation == w.generation && msg.err != nil {
 			m.failWorkspace(msg.err)

@@ -41,6 +41,7 @@ type ViewSelection struct {
 }
 type ViewHighlight struct{ Row, Start, End, Kind uint16 }
 type ViewHeader struct {
+	Program                               ProgramObservation
 	Scope                                 ViewScope
 	Delta                                 bool
 	Epoch, Seq, BaseSeq                   uint64

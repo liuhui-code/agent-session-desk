@@ -71,8 +71,12 @@ func (m *Model) closeAttentionCenter() tea.Cmd {
 }
 func (m *Model) attentionCenterSnooze(item session.AttentionItem, duration time.Duration) tea.Cmd {
 	d := m.attention.center
-	if item.Inferred {
-		m.attention.forms.Snooze(item.ID, duration, time.Now())
+	if item.Inferred || item.TerminalReported {
+		if item.TerminalReported {
+			m.snoozeProgramItem(item.ID, duration, time.Now())
+		} else {
+			m.attention.forms.Snooze(item.ID, duration, time.Now())
+		}
 		m.rebuildAttention()
 		m.publishAttention()
 		return nil

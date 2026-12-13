@@ -10,6 +10,8 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 MODULES = {
+    "../psmux-program-observation/program_observation.rs": "crates/vt100-psmux/src/program_observation.rs",
+    "../psmux-program-observation/program_observation_tests.rs": "crates/vt100-psmux/src/program_observation_tests.rs",
     "run_shell_completion.rs": "src/run_shell_completion.rs",
     "run_shell_collect_tests.rs": "src/run_shell_collect_tests.rs",
     "run_shell_jobs.rs": "src/run_shell_jobs.rs",
@@ -372,6 +374,10 @@ def prepare(archive, destination):
     run_shell_jobs_patch = HERE / "run-shell-jobs.patch"
     check_added_whitespace(run_shell_jobs_patch)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "-i", str(run_shell_jobs_patch)], cwd=root, check=True, stdout=subprocess.DEVNULL)
+    program_patch = HERE.parent / "psmux-program-observation" / "parser.patch"
+    check_added_whitespace(program_patch)
+    for extra in [["--check"], []]:
+        subprocess.run(["git", "apply", *extra, str(program_patch)], cwd=root, check=True, capture_output=True)
     for source, target in MODULES.items():
         original = HERE / source
         if len(original.read_text().splitlines()) > 500:

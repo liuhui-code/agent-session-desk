@@ -24,7 +24,7 @@ func ProjectV2Screen(v *wirev2.DecodedView) (Screen, error) {
 		v.Release()
 		return Screen{}, wirev2.NewFailure("screen", "budget-limit", 0, 0, nil)
 	}
-	s := Screen{Width: int(h.Cols), Height: int(h.Rows), Cursor: projectCursor(h.Cursor), AlternateScreen: h.AlternateScreen, WantsMouse: h.WantsMouse, CopyMode: h.CopyMode, ScrollbackOffset: h.ScrollOffset, Status: h.Status}
+	s := Screen{Program: h.Program, Width: int(h.Cols), Height: int(h.Rows), Cursor: projectCursor(h.Cursor), AlternateScreen: h.AlternateScreen, WantsMouse: h.WantsMouse, CopyMode: h.CopyMode, ScrollbackOffset: h.ScrollOffset, Status: h.Status}
 	s.Cursor.Visible = s.Cursor.Visible && !h.CopyMode && h.ScrollOffset == 0
 	s.owner = &screenOwner{refs: 1, view: v, lease: lease, budget: v.ProjectionBudget(), live: true, frame: FrameIdentity{h.Scope.Binding, h.Epoch, h.Seq}}
 	if h.HasPrompt {

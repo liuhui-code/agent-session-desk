@@ -37,6 +37,9 @@ func (m *Model) deletionReferences() []string {
 		id, _, _ := strings.Cut(key, ":")
 		ids = append(ids, id)
 	}
+	for _, entry := range m.program.entries {
+		ids = append(ids, entry.source.ID)
+	}
 	if item := m.attention.opening; item != nil {
 		ids = append(ids, item.Source.ID)
 	}

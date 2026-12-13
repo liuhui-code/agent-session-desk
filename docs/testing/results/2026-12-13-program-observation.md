@@ -1,0 +1,43 @@
+# 2026-12-13 原生程序状态链路
+
+范围见 [ADR-0103](../../adr/0103-native-program-observation.md)。当前为实施／原生验收中，尚未交付。本报告随实际结果更新；不将协议／模型代替 Windows 原生、真实 Agent 或桌面点击。
+
+## 已实现
+
+原 native parser 直接产生 print／C0 输出计数、独立 BEL、OSC133 命令边界、OSC9;4 进度和 OSC7501 程序状态。九个有限标量经协商的 `program-observation-v1` 进入完整帧和 delta；复制冻结不冻结 live 状态。后台只读同原 pane 的格式，不 attach、不读正文、不写终端；单 worker／每轮至多2个目标／2秒总期限。工作、等待、恢复和空闲来源明确；旧 runtime 无能力及过期观察保持 unknown。
+
+UI 原生报告覆盖画面摘要。已有可信逐请求事件仍优先；新 `TerminalReported` 为临时聚合状态提醒，不是持久批准事项，也不给队列投递授权。查看／稍后不解决 blocked/error；BEL查看只确认该次观察。重复 blocked 保持 occurrence 和提醒身份；Run更换、退出和显式删除清除原归属，迟到回执不能接管。前台健康受监督连接保留已确认的静默工作；后台鲜度15秒，进度15秒无新报告即未知。
+
+## TDD 与本地证据
+
+[证据目录](2026-12-13-program-observation-evidence/)保存关键失败及复验，原始可选原生测试条件保留。
+
+- `wire-red.log`：新字段被旧 view 白名单拒绝；`wire-validation.log`：完整九字段、缺字段、非法枚举／kind／计数关系、缺能力及 state-only delta 所有权通过。
+- `ui-red.log`：显式 working 没有达到原 UI 状态；定向复验覆盖 working、不被另一 task 的 working 覆盖的 blocked、重复去重、查看／稍后、恢复、过期不导航及旧 Run。
+- `backend-liveness-red.log`：观察后 pane 已移除仍被接受。增加独立原 pane liveness 重验，`backend-contract-green.log` 通过；同组还覆盖错 pane、dead、截断、超长、非法语义、旧 Run 和变更 launch。
+- `deletion-red2.log` → `deletion-green.log`：显式删除释放新缓存及保留有界容量。没有把 discovery 暂时缺失当作删除。
+- `bell-red.log` → `bell-green.log`：查看 BEL 不留下永久待处理，后续新 BEL仍提醒，blocked仍 pending。
+- `parser-unit.log`：独立 std Observer 7项通过。`parser-final-integration.log`：最终真实 vt100 crate 的3项集成通过，同屏重复输出、分段OSC/BEL终止、复制冻结仍见live状态。
+- `parser-final.log`：完整 lib 单元集被旧发布源码遗漏 `tests-rs/test_issue673_scrollback_cow.rs` 阻断，未通过；没有删除该上游测试声明或以3项集成冒充完整单元集。
+
+完整 Go 复验正在记录，第一轮普通 2992通过／243跳过、race2994通过／243跳过，均0失败；其中新增测试时间不同，计数不叠加。vet、module和两个旧 profile通过；catalog 初次因 ADR新增后派生 COVERAGE过期失败，已从JSON重新生成。最终轮普通与race均3007通过／243条件跳过、1284顶层通过／186顶层跳过，0失败；vet、module、两个profile、source-limit及catalog均通过，命令／计数见 `go-final-checks.json`。前一轮不能归给后来边界修正，重复执行不叠加。
+
+## 固定源码与原生构建
+
+基线为已交付源码 ZIP `7c716f46108788505260c7517e30bc9565f538d6a26b1004771d76ab63eb5002`；新增18个改变的路径、343份最终文件摘要见 `final-source-manifest.json`。Cargo.lock未变。旧ZIP缺失Windows必需图标，按官方固定commit `20aa1d7254ee93f64dafa059ef89341d9767470a`恢复，SHA256 `35919d08aa07023622e362ff86acc75eae88346c1d3e3b41fc61298ad7a6530c`；两个inline module路径空目录同时恢复。详见[重现说明](../../../tools/experiments/psmux-program-observation/README.md)。
+
+首次 Windows offline build 因缓存缺 chrono 失败；按原锁 vendor247份依赖，vendor ZIP SHA256 `841d1c40d70fcd9fe95052032652bdf3a3ea4615253a3c8c60652850d82cd699`。第二次构建暴露旧源码ZIP缺图标（`rust-build2.stderr`）；补齐资源后第三次原生 release 构建进行中。没有升级依赖、放宽hash或修改用户工具链配置。初始Rust `NAMES`数组长度失配和集成测试未注册失败也保留在本地原始日志；修正后实际编译及3项parser测试通过。
+
+## Windows 与真实 Agent
+
+旧6ca runtime上的原生 RED 已执行：终端仍连接，fixture已发working，但Screen.Program.Available=false，UI为unknown，测试按预期失败。后续 GREEN必须使用新native编译产物，不能归给旧runtime。
+
+真实 Codex 固定0.173.0／commit `fcff6f6317b59220fa4a928b10c8f75cc706960d`，仅安装在隔离测试目录；官方归档SHA256 `cab5be1737a9a030b0455953ba36a1fd779fed9869d726a32f2a9d3247d65540`，exe SHA256 `ca2ad541683b3743e62bc3fb8b4d226bb4b88b555314e902a9851b45dd5fcaf7`。本轮测试使用隔离CODEX_HOME、禁止历史和更新检查、本地受控Responses接口，无真实模型服务、用户hooks或用户Agent配置读取。期望working→真实question blocked→测试显式Enter→done/idle；目前未执行通过。
+
+桌面另用两个隔离普通PowerShell和真实鼠标点击，检查背景waiting、静默working、恢复、idle和重开。脚本无clipboard API；尚未执行通过。用户既有runtime和Run不覆盖、不停止。新runtime需完整旁置包并验证后交付，程序单独更新不得跨runtime契约。
+
+## 范围限制
+
+此为所列公开信号子集，没有OSC7501能力查询回复。普通不发信号的CLI无法获得精确Agent状态；进程／shell存活不是Agent工作证明。8-task聚合提醒没有逐请求完整生命周期；后台有界轮转不承诺无限会话实时性。长期资源、所有Agent、完整鼠标／IME和发行接受仍独立。
+
+CodexSaver实际只承担一次只读代码定位，返回view解码／应用／测试入口，经本地核对；测试草稿委派被路由回Codex，没有生成或应用外部patch。架构、实现、审查和验证由Codex完成。

@@ -232,3 +232,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 - [ADR-0101：复制完成后保留可见的原生输入行](0101-copy-notice-keeps-live-input-visible.md)：区分真实copy mode与提示遮挡，验证正常Ctrl+C/Ctrl+V。
 
 - [ADR-0102：保留原生选区的普通复制粘贴](0102-native-selection-keeps-highlight.md)：松开不复制、Ctrl+C 复制且保留高亮、Ctrl+V 经过退出确认后粘贴。
+
+- [ADR-0103：原生程序状态贯通](0103-native-program-observation.md)：原输出与程序状态独立，接通v2／后台观察／UI，真实Windows与Agent验收单列。

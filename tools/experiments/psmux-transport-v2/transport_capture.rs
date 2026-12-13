@@ -6,6 +6,7 @@ use crate::wire_record::Error;
 use std::sync::atomic::Ordering;
 
 pub struct Captured {
+    program: Option<[u64;9]>,
     pub observed: crate::transport_view_notify::Key,
     pub session: String,
     pub pane: u64,
@@ -31,6 +32,7 @@ impl Captured {
         seq: u64,
     ) -> View<'_> {
         View {
+            program: self.program,
             identity: Identity {
                 session: &self.session,
                 pane: self.pane,
@@ -156,6 +158,7 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
             Snapshot::capture_v2(screen, rows, cols).map_err(|_| error("resource-limit"))?;
         (meta, cells, parser.view_revision())
     };
+    let program=Some(parser.program_observation().ok_or_else(||error("parser-busy"))?);
     let history = parser.screen().scrollback_filled();
     drop(parser); // Ends before metadata formatting and view encoding.
        // Change detection describes the source, including while the published
@@ -181,7 +184,7 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
         observed_meta,
         copy_stamp,
         p.squelch_until,
-    );
+    ).with_program(program, in_copy);
     let memory = cells
         .metadata_budget()
         .ok_or_else(|| error("resource-limit"))?;
@@ -203,6 +206,7 @@ pub fn capture(app: &mut AppState, pane_id: u64) -> Result<Captured, Error> {
         Vec::new()
     };
     Ok(Captured {
+        program,
         observed,
         session,
         pane: pane_id,

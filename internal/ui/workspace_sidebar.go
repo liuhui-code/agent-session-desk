@@ -127,6 +127,9 @@ func (m *Model) workspaceSidebarCard(index, width, rowLines, level int) []string
 			state = session.TerminalUnknown
 		}
 		metadata := terminalLabel(state)
+		if label := m.programLabel(s); state == session.TerminalAvailable && label != "" {
+			metadata = label
+		}
 		if command := session.ProgramLabel(s.CurrentProgram); state == session.TerminalAvailable && command != "" {
 			metadata += m.tokens.sidebar.separator + command
 		}

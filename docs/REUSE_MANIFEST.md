@@ -256,3 +256,5 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 2026-12-08 ADR-0097 §6.13：`format-expansion.patch`适配MIT固定psmux `20aa1d7254ee93f64dafa059ef89341d9767470a`内部展开／CLI交接，`format_expansion`及typed错误流为ASD独立MIT。保留原LICENSE，未复制iTerm2代码或变更依赖。新增上游test适配仅改test_set_option_control.rs的内部请求匹配和Ok包装，原断言保持；源及失败集合见[实际记录](testing/results/2026-12-08-terminal-checked-expansion.md)。
 
 2026-12-08 ADR-0097 §6.14：`legacy-format-owner.patch`继续适配MIT固定psmux `20aa1d7254ee93f64dafa059ef89341d9767470a`的TargetedSender／原生格式消费者；client family、request-local owner及合同为独立ASD MIT。原LICENSE保持，依赖／lock无变化，未复制iTerm2代码或改上游测试断言。源／完整失败差异及实际原生证据见[记录](testing/results/2026-12-08-terminal-legacy-format-owner.md)。
+
+2026-12-13 ADR-0103：原生 Observer、有限v2标量与Go UI聚合状态链路为ASD独立MIT实现，公开OSC协议仅作参考；未复制iTerm2 GPL源码。固定已交付源码ZIP及恢复官方固定commit的Windows图标分别验SHA256，原psmux／vt100版权与Cargo.lock保留，详见[准备器来源及字段合同](../tools/experiments/psmux-program-observation/README.md)和[实际报告](testing/results/2026-12-13-program-observation.md)。真实Codex0.173.0仅作隔离测试输入，未新增产品依赖或修改用户hooks。

@@ -59,6 +59,9 @@ pub(super) fn project(
         "\"cols\":{},\"rows\":{},\"cursor_row\":{},\"cursor_col\":{},\"hide_cursor\":{},\"cursor_shape\":{},",
         "\"alternate_screen\":{},\"wants_mouse\":{},\"copy_mode\":{},\"scroll_offset\":{},\"status_message\":\"{}\""),
         kind,Hex(&id.binding),Hex(&id.backend),Hex(&id.pane_epoch),id.session,id.pane,v.epoch,v.seq,base,m.cols,m.rows,m.cursor_row,m.cursor_col,m.hide_cursor,m.cursor_shape,m.alternate,m.mouse,m.copy,m.offset,Escaped(d.status))?;
+    if let Some(p)=v.program {
+        write!(out,",\"output_seq\":{},\"bell_seq\":{},\"program_revision\":{},\"program_occurrence\":{},\"program_state\":{},\"program_source\":{},\"program_kind\":{},\"program_incomplete\":{},\"output_age_ms\":{}",p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7]!=0,p[8])?;
+    }
     if let Some((label, cursor)) = d.prompt {
         write!(out, ",\"status_label\":{label},\"status_cursor\":{cursor}")?;
     }
