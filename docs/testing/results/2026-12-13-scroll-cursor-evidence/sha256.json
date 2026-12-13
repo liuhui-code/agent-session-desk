@@ -1,8 +1,15 @@
 {
+  "artifact-sha256.json": "8e610eeac34f6e10ac000984a2feb8b794f47a060c12020da033600e34bba2bc",
+  "build.json": "2b8c74a6d829112766502abb8ee54c5e7a084f1a2452ea464d87299275e828a7",
+  "candidate-probe.json": "584bbc86fce3fe0969692b0af4cd8096a9b24a682c2a444adb5f942005fcb52b",
+  "clean-buildinfo.raw.gz": "c8197333f983617ca5b98618658c033a4cf5d0fb1a6548f070683cbd2e77279b",
+  "clean-buildinfo.txt": "c00fe0c7301198784d7b63b3c8068b6f9bbbab66b08baa53ff6cdaa2abe83b86",
   "cleanup.json": "386c0729d46b8d0cfc2513773ed0a7053c51fff2140c661565495ee2a6dd3d70",
   "cleanup.ps1": "82a4db01b545a58d82553bdf2c8e14d74eaae4571db51b438317fb9a88aecfbe",
   "delegation.json": "eeedf13de203b9db1c411a9b4feace87662726bfe3a1c7b021503c8ebb8514f4",
+  "deliver-demo.ps1": "99a5ca2f728cd11088162d3d132634e1c50d6f0bbe7b3c0f73142a35f9776c81",
   "demo-before.json": "abecf553c875fa19807b4979c1677cb41416b89185cf0808f7a9febb59c12aea",
+  "demo-delivery.json": "01ab215b79e00f9fb82d3fa83a60fc11a1932efb6fd41bb3b673cb580164d107",
   "demo-preflight.ps1": "57d40c1f52c4ac51a9944f4d2fcd79f88cd5314ea61e0e6b7e37a34b88d6be96",
   "diagnosis.log.gz": "6e20de9aa7ed0665982d10212cba7cdce40866ec9fd99fe902173c6e90e77c42",
   "diagnostic-source.go.txt": "cfe427d2d8723c9287af6773777baaa71bea6a72c3c704bc3f85a55a06b6f127",
@@ -42,10 +49,13 @@
   "preparation-notes.json": "84a9627403a6a25bb383dc718b9e79d2181a918ef689a30e323232ead1ccdf1a",
   "renderer-probe.json": "11b8b0af7697b0ba539e63c6fd21b106f4894459006622e72495a8454db11e62",
   "result.json": "53eef92436143f90db93fa0a83e9c6520f037f47b742612642ab1bdaf4965eeb",
+  "run-delivery.ps1": "b4c1f11a6f0f4cf6c6751323c1b351032bdea695a76c7e58a9b731925c7e3e5f",
   "start-final.ps1": "c78ff8a10f421997278e3daf5d860084f9bfcf79356a87457a7c3a157a88a4f2",
   "start-green.ps1": "0c96c86f607c670928f4931b54e9e49eaaa087ed08982a2800d80838fefe9c82",
   "start-native.ps1": "129a29ee0922f32efc6fc6d7ea3c310b0934e46313c425516b51d0a567b4fb5d",
   "start-red.ps1": "aa4243b1e5914d430fc9a3470688dc7c82205ce12afd40f7b012faafc4a248e7",
   "start-target.ps1": "3cedb9cc1752c25889f8d313e999d86ab70ac5f3fb18fc0ddb49f0acdbb5fb11",
-  "test-binaries.json": "d166a2f7accf8bb33cde34b7a1dc1be0ae8756b9b590441653f305b5ee9a75f4"
+  "test-binaries.json": "d166a2f7accf8bb33cde34b7a1dc1be0ae8756b9b590441653f305b5ee9a75f4",
+  "verified-artifacts.json": "7a682fd2c6a03d25e10f167b3328cf2c183583405632589f754dec8c98b7767e",
+  "verify-artifacts.ps1": "caf0a9e55a13632ac443b389807be30b65bc498cc645f39e6ed31a0aeb310362"
 }

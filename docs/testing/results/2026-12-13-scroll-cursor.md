@@ -6,7 +6,7 @@
 
 实际 Tea 程序的9步上下滚动回放，包括固定和变化光标位置，均输出最后的正确定位序列，未复现通用renderer停留。实际 Windows 私有普通PowerShell则重现：live草稿光标(24,30)，上翻offset3／6／9时live已Hidden，原生copy cursor仍为(24,30)，UI无条件选择后者。随后下翻到0，后端退出copy并恢复同一草稿光标。这不是缺少新画面；sequence和历史偏移都已更新。
 
-显示前分别排序核对三项假设：普通历史浏览误显示copy cursor、后端copy坐标没有随页变化、宿主没有重新定位。模型RED和Windows真实shell RED锁定第一项：历史页出现与原输入位置相同的复制光标；后端保留复制光标是原生复制行为，不在UI猜测或改写其坐标。未确认的其他renderer或宿主问题不顺带修。
+复现后按顺序核对三项假设：普通历史浏览误显示copy cursor、后端copy坐标没有随页变化、宿主没有重新定位。模型RED和Windows真实shell RED锁定第一项：历史页出现与原输入位置相同的复制光标；后端保留复制光标是原生复制行为，不在UI猜测或改写其坐标。未确认的其他renderer或宿主问题不顺带修。
 
 仅在原FIFO实际准入时记当前连接的滚轮浏览意图。CopyMode且offset>0、没有选区的普通浏览不显示该copy cursor；回到live直接用本帧输入光标。显式复制／指针和终端按键、文字、粘贴清除浏览意图；选区和搜索仍使用原生光标。resize／refresh保留意图，拒绝准入不修改它，断开清除。原模式／offset／选区／输入发送和权限仍由既有连接负责；没有额外shell命令、光标假坐标、第二历史、持久化字段、依赖或runtime变化。全部样式保持原tokens。
 
@@ -32,4 +32,6 @@
 
 Context7精确2.1.2索引不可用，只返回beta.6的View.Cursor／NewCursor通用说明和v1 HideCursor片段；以固定Tea2.1.2实际源码及回放为准，不引入旧HideCursor API或升级依赖。现有上游许可与来源头保留，本轮显示策略／回归为ASD独立实现。
 
-原demo更新须在修复验证和clean构建完成后核对离线条件，再持现有updater锁切换；保留旧程序和原Run，兼容合同必须相同，不自动关闭用户界面。实际交付状态、原进程身份与用户data读写凭据将在完成后补记。
+实现提交 `a80dbcb8a538ecc90c7ead3f3f09130770fdb04d`；clean ordinary Windows构建 `asd-scroll-cursor-a80dbcb8.exe`，28,019,200字节，SHA256 `51a782418d9ed0550971ad71c6257ff27dce34a16ac16208cd8577fe9697b3f3`，`vcs.modified=false`。两个交付输入在Windows验hash，新旧compatibility逐项相同。
+
+本轮观察到原demo UI已退出，无需再次请求关闭。2026-12-13T13:07:48Z持现有updater锁、无pending／intent且原alpha摘要未变后原子切换；原 `Agent Session Desk v2 Status Test` 快捷方式解析到clean a80dbcb8。原程序和alpha备份保留，4/4后台runtime的PID／FILETIME前后完全一致，用户data读写0、启动工作台0；runtime／namespace／快捷方式与原UV许可证保持。新清单SHA256 `b8ec959910a522948a51e8737e0382cc23f6a1f4bfe84d20872ee1290fd0bcdc`，实际凭据为证据目录 `demo-delivery.json`。
