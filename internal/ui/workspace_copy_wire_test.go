@@ -10,7 +10,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
 )
 
-func TestWorkspaceCopyModeKeepsTextPasteEnterAndBackTabOnOriginalCopyWire(t *testing.T) {
+func TestWorkspacePasteExitsCopyBeforeOriginalPasteEnterAndBackTab(t *testing.T) {
 	service := &uiV2Service{copy: true, subscribeOnly: true, workspaceFixture: &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }}}, t: t, budgets: make(map[string]*wirev2.ViewBudget)}
 	h := newWorkspaceHarnessObserved(t, service, func(m *Model) { m.ObserveHostOutput(io.Discard) })
 	h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy && h.m.workspace.screen.CopyMode })
@@ -24,7 +24,7 @@ func TestWorkspaceCopyModeKeepsTextPasteEnterAndBackTabOnOriginalCopyWire(t *tes
 	service.mu.Lock()
 	seen := append([]uiV2Input(nil), service.seen...)
 	service.mu.Unlock()
-	wants := []uiV2Input{{"first-run", "copy:text", "public 界"}, {"first-run", "copy:key", "Enter"}, {"first-run", "copy:key", "BTab"}}
+	wants := []uiV2Input{{"first-run", "copy:exit", ""}, {"first-run", "paste", "public 界"}, {"first-run", "keys", "Enter"}, {"first-run", "keys", "BTab"}}
 	if len(seen) != len(wants) {
 		t.Fatal("copy wire count", seen)
 	}

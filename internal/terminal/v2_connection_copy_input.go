@@ -12,18 +12,46 @@ import (
 // Copy mutations carry their own state evidence, never a false PTY-written
 // receipt. The Connection returns no stronger Agent/host acceptance evidence.
 func (c *PSMuxV2Connection) routeInput(ctx context.Context, operation, text string) error {
-	return c.input(ctx, func(ctx context.Context) (InputResult, error) {
+	resume := false
+	err := c.input(ctx, func(ctx context.Context) (InputResult, error) {
+		c.mu.Lock()
+		selection, prompt := c.selection, c.copyPrompt
+		c.mu.Unlock()
 		c.core.mu.Lock()
-		copy := c.core.geometry.copy && c.core.inputs.copyInteraction
+		g := c.core.geometry
+		copy := g.copy && c.core.inputs.copyInteraction
 		c.core.mu.Unlock()
 		if !copy {
 			return c.core.submitInput(ctx, operation, text)
+		}
+		// Paste is ordinary terminal input, including while a selection is open.
+		// Ctrl+C without a selection resumes the original interrupt path. Search
+		// prompts retain their native cancel behavior.
+		interrupt := (operation == "key" || operation == "keys") && text == "C-c"
+		if operation == "paste" || (interrupt && !selection && !prompt) {
+			result, e := c.performCopyInput(ctx, wirev2.CopyCommand{Action: wirev2.CopyExit})
+			resume = e == nil && result.State == InputNotSent
+			return result, e
 		}
 		action := wirev2.CopyText
 		if operation == "key" || operation == "keys" {
 			action = wirev2.CopyKey
 		}
 		return c.performCopyInput(ctx, wirev2.CopyCommand{Action: action, Text: text})
+	})
+	if err != nil || !resume {
+		return err
+	}
+	// Re-enter through a fresh applied-state/ACK fence. Never send input after
+	// a refused/uncertain exit or if another client opened copy mode again.
+	return c.input(ctx, func(ctx context.Context) (InputResult, error) {
+		c.core.mu.Lock()
+		copy := c.core.geometry.copy
+		c.core.mu.Unlock()
+		if copy {
+			return InputResult{State: InputNotSent}, &inputNotSentError{reason: "copy-mode-changed"}
+		}
+		return c.core.submitInput(ctx, operation, text)
 	})
 }
 

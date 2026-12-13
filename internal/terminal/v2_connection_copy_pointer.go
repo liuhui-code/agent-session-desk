@@ -17,20 +17,25 @@ func (c *PSMuxV2Connection) CopyPointerAvailable() bool {
 	return c.bound && !c.revoked && c.hostConsumer && c.core.inputs.copyPointer && !c.core.closed
 }
 func (c *PSMuxV2Connection) Pointer(ctx context.Context, action string, x, y int) error {
+	if x < -MaxWidth || x >= MaxWidth || y < -MaxHeight || y >= MaxHeight {
+		return &inputNotSentError{reason: "copy-pointer-bounds"}
+	}
+	// Retire only the original gesture reservation. The native selection stays
+	// exactly as displayed; no release/yank helper runs, and edge scrolling is
+	// driven solely by client drag packets (not by a held server mouse state).
+	if action == "up" {
+		return c.CancelCopyPointer(ctx)
+	}
 	var a wirev2.CopyAction
 	switch action {
 	case "down":
 		a = wirev2.CopyPointerDown
 	case "drag":
 		a = wirev2.CopyPointerDrag
-	case "up":
-		a = wirev2.CopyPointerUp
 	default:
 		return &inputNotSentError{reason: "copy-pointer-action"}
 	}
-	if x < -MaxWidth || x >= MaxWidth || y < -MaxHeight || y >= MaxHeight {
-		return &inputNotSentError{reason: "copy-pointer-bounds"}
-	}
+
 	return c.input(ctx, func(ctx context.Context) (InputResult, error) {
 		return c.performCopyInput(ctx, wirev2.CopyCommand{Action: a, X: int16(x), Y: int16(y)})
 	})

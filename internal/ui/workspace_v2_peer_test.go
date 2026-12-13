@@ -200,7 +200,14 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 						}
 					}
 				}
-				if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"copy_state_result","request_id":%d,"input_seq":%d,"binding":"%x","cols":%d,"rows":1,"copy_mode":%t,"scroll_offset":0,"yank_event_id":%d}`, q.ID, q.Seq, scope.Binding, cols, inCopy, yankID))); e != nil {
+				if q.CopyAction == "exit" {
+					inCopy = false
+				}
+				result := []byte(fmt.Sprintf(`{"schema":1,"type":"copy_state_result","request_id":%d,"input_seq":%d,"binding":"%x","cols":%d,"rows":1,"copy_mode":%t,"scroll_offset":0,"yank_event_id":%d}`, q.ID, q.Seq, scope.Binding, cols, inCopy, yankID))
+				if q.CopyAction == "exit" {
+					result = []byte(strings.Replace(string(result), `,"yank_event_id":0`, "", 1))
+				}
+				if e = send(wirev2.Control, result); e != nil {
 					return e
 				}
 			} else {

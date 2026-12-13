@@ -116,7 +116,15 @@ func TestOrdinaryTerminalSelectionCompatibilityAndHardFailure(t *testing.T) {
 				wg.Wait()
 			}()
 			options := terminal.PSMuxOptions{Key: "synthetic", Session: "owned", SessionID: "session", RunID: "run", Pane: 7, Width: 8, Height: 2}
-			c, e := openTerminalTransport(ctx, dial, options, tc.prefer)
+			prepared := 0
+			c, e := openTerminalTransport(ctx, dial, options, tc.prefer, func() error { prepared++; return nil })
+			wantPrepared := 0
+			if tc.name == "bind-failure-no-fallback" {
+				wantPrepared = 1
+			}
+			if prepared != wantPrepared {
+				t.Fatal("native binding configured before v2 negotiation", prepared)
+			}
 			if tc.bad {
 				if e == nil || c != nil {
 					if c != nil {

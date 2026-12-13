@@ -18,12 +18,14 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/manager"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"github.com/liuhui-code/agent-session-desk/internal/store"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
 type selectionProbeRequest chan selectionProbeState
 type selectionProbeState struct {
 	copy, selection, focused, cursor, connected, busy bool
 	pending, markerRow, nativeX, nativeY              int
+	bounds                                            terminal.Selection
 	g                                                 workspaceGeometry
 	status, failure                                   string
 }
@@ -33,6 +35,9 @@ func (m *selectionProbeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if reply, ok := msg.(selectionProbeRequest); ok {
 		w := m.workspace
 		s := selectionProbeState{copy: w.screen.CopyMode, selection: w.screen.Selection != nil, focused: w.focused, cursor: m.View().Cursor != nil, connected: w.conn != nil, busy: w.busy, pending: w.pending, g: m.workspaceGeometry(), status: m.status, markerRow: -1, nativeX: w.screen.Cursor.X, nativeY: w.screen.Cursor.Y}
+		if w.screen.Selection != nil {
+			s.bounds = *w.screen.Selection
+		}
 		if w.err != nil {
 			s.failure = w.err.Error()
 		}
@@ -140,18 +145,34 @@ func TestWindowsNativeSelectionReturnsVisibleInputAndPaste(t *testing.T) {
 	p.Send(tea.MouseMotionMsg{X: s.g.x + 17, Y: s.g.y + s.markerRow, Button: tea.MouseLeft})
 	p.Send(tea.MouseReleaseMsg{X: s.g.x + 17, Y: s.g.y + s.markerRow, Button: tea.MouseLeft})
 	encoded := base64.StdEncoding.EncodeToString([]byte("SELECT_PUBLIC_2718"))
-	until("selection request completed", func(s selectionProbeState) bool {
+	selected := until("release retains native highlight without copying", func(s selectionProbeState) bool {
 		out.Lock()
-		copied := strings.Contains(out.buffer.String(), "]52;c;"+encoded)
+		copied := strings.Contains(out.buffer.String(), "]52;c;")
 		out.Unlock()
-		return copied && strings.Contains(s.status, "Copy request sent")
+		if copied {
+			t.Fatal("mouse release copied before CtrlC")
+		}
+		return s.pending == 0 && s.copy && s.selection && s.connected
 	})
-	s = until("selection must restore original visible input", func(s selectionProbeState) bool {
-		return s.connected && !s.busy && s.pending == 0 && !s.copy && s.focused && s.cursor
-	})
-	t.Logf("selection restored input: copy=%t cursor=%t status=%q", s.copy, s.cursor, s.status)
-	p.Send(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
-	until("CtrlC keeps native input visible", func(s selectionProbeState) bool { return s.pending == 0 && s.cursor && !s.copy && s.status == "" })
+	time.Sleep(150 * time.Millisecond)
+	if s := state(); !s.copy || !s.selection || s.pending != 0 {
+		t.Fatalf("release did not settle with selection: %+v", s)
+	}
+	out.Lock()
+	before := out.buffer.String()
+	out.Unlock()
+	if strings.Contains(before, "]52;c;") {
+		t.Fatal("release produced a delayed copy")
+	}
+	for i := 1; i <= 3; i++ {
+		p.Send(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl, IsRepeat: i == 2})
+		until("CtrlC copies and retains native selection", func(s selectionProbeState) bool {
+			out.Lock()
+			copies := strings.Count(out.buffer.String(), "]52;c;"+encoded)
+			out.Unlock()
+			return copies == i && s.pending == 0 && s.copy && s.selection && s.bounds == selected.bounds && s.connected
+		})
+	}
 	p.Send(tea.KeyPressMsg{Code: 'v', Mod: tea.ModCtrl})
 	until("paste drained with cursor", func(s selectionProbeState) bool { return s.pending == 0 && s.cursor && !s.copy })
 	p.Send(tea.KeyPressMsg{Code: tea.KeyEnter})

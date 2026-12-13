@@ -28,18 +28,30 @@ func (b *Backend) OpenTerminalV2Candidate(ctx context.Context, s session.Session
 	if offer.Protocol != terminal.PSMuxV2 || !offer.Features.Supports(required) {
 		return nil, errors.New("runtime does not provide the explicit v2 candidate")
 	}
+	if err := b.prepareSelectionCopy(ctx, s); err != nil {
+		return nil, err
+	}
 	return openPSMuxV2(ctx, dial, options, offer)
 }
 
 // Ordinary OpenTerminal uses this policy boundary. Capability absence is the
 // only fallback; malformed offers and failed authenticated binds stay errors.
-func openTerminalTransport(ctx context.Context, dial func(context.Context) (net.Conn, error), options terminal.PSMuxOptions, preferV2 bool) (terminal.Connection, error) {
+func openTerminalTransport(ctx context.Context, dial func(context.Context) (net.Conn, error), options terminal.PSMuxOptions, preferV2 bool, prepare ...func() error) (terminal.Connection, error) {
 	if preferV2 {
 		offer, err := terminal.ProbePSMuxTransport(ctx, dial, options)
 		if err != nil {
 			return nil, err
 		}
 		if offer.Protocol == terminal.PSMuxV2 {
+			required := wirev2.BaseFeatures | wirev2.InputReceipt | wirev2.Viewport | wirev2.CopyState
+			if !offer.Features.Supports(required) {
+				return nil, errors.New("runtime v2 offer lacks the required terminal contract")
+			}
+			for _, setup := range prepare {
+				if err := setup(); err != nil {
+					return nil, err
+				}
+			}
 			return openPSMuxV2(ctx, dial, options, offer)
 		}
 		client, err := terminal.DialPSMuxV1Offer(ctx, dial, options, offer)

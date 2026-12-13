@@ -26,7 +26,7 @@ func TestWorkspaceCopyPointerUsesActualGoWireAndRevokesDeletedGesture(t *testing
 	seen := append([]uiV2Input(nil), service.seen...)
 	budget := service.budgets["first-run"]
 	service.mu.Unlock()
-	if len(seen) != 3 || seen[0].operation != "copy:pointer-down" || seen[1].operation != "copy:pointer-drag" || seen[2].operation != "copy:pointer-up" {
+	if len(seen) != 3 || seen[0].operation != "copy:pointer-down" || seen[1].operation != "copy:pointer-drag" || seen[2].operation != "copy:pointer-cancel" {
 		t.Fatal("copy gesture escaped finite wire route", seen)
 	}
 	old := h.m.workspace.conn

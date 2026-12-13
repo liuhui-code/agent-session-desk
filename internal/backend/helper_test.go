@@ -68,6 +68,10 @@ func fakeBackend(args []string) int {
 	}
 	save := func() { data, _ := json.Marshal(state); _ = os.WriteFile(statePath, data, 0600) }
 	switch args[0] {
+	case "bind-key":
+		if route != state.Name {
+			return 96
+		}
 	case "-V":
 		fmt.Print("tmux 3.4.0\npsmux 3.4.0 (20aa1d7 2026-10-13)\n")
 	case "new-session":

@@ -25,7 +25,7 @@ func (b *Backend) OpenTerminal(ctx context.Context, s session.Session, width, he
 	if err != nil {
 		return nil, err
 	}
-	return openTerminalTransport(ctx, dial, options, selectedV2Transport)
+	return openTerminalTransport(ctx, dial, options, selectedV2Transport, func() error { return b.prepareSelectionCopy(ctx, s) })
 }
 func (b *Backend) terminalEndpoint(ctx context.Context, s session.Session, width, height int) (func(context.Context) (net.Conn, error), terminal.PSMuxOptions, error) {
 	if b.kind != "psmux" {

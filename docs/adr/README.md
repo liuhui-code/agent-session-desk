@@ -230,3 +230,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 - [ADR-0100：单次 Ctrl+C 投递与只读终端退出边界](0100-single-ctrl-c-and-readonly-input.md)：原生信号计数、复制模式及失败连续按键分别验证。
 
 - [ADR-0101：复制完成后保留可见的原生输入行](0101-copy-notice-keeps-live-input-visible.md)：区分真实copy mode与提示遮挡，验证正常Ctrl+C/Ctrl+V。
+
+- [ADR-0102：保留原生选区的普通复制粘贴](0102-native-selection-keeps-highlight.md)：松开不复制、Ctrl+C 复制且保留高亮、Ctrl+V 经过退出确认后粘贴。

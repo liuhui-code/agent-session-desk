@@ -19,6 +19,7 @@ type PSMuxV2Connection struct {
 	hostPending                                  *HostClipboardIntent
 	memory                                       *wirev2.ViewLease
 	writing                                      bool
+	selection, copyPrompt                        bool
 	ack                                          *v2Operation
 	core                                         *PSMuxV2View
 	mu                                           sync.Mutex
@@ -299,6 +300,7 @@ func (c *PSMuxV2Connection) Next(ctx context.Context) (Screen, error) {
 	}
 	if e == nil {
 		c.frame = frame
+		c.selection, c.copyPrompt = s.Selection != nil, s.CopyPrompt != nil
 		c.applied = false
 		c.acked = c.ack == nil
 		c.needsCapture = false
