@@ -14,6 +14,7 @@ const workspaceInputCapacity = 64 // ordinary buffered/queued inputs, not an age
 const workspaceInputProgressSlots = 1
 
 type workspaceInput struct {
+	selection        *selectionQuoteState
 	clipboard        func(context.Context) (string, error)
 	motion           *copyMotionSlot
 	resize           *workspaceResizeSlot
@@ -99,7 +100,7 @@ func (m *Model) enqueueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 	case w.inputs <- action:
 		w.resize = action.resize
 		w.observeCursorInput(action)
-		if terminalInputKind(action.kind) && (m.status == errClipboardPaste.Error() || m.status == "Key combination unsupported; not sent" || copySuccessNotice(m.status)) {
+		if terminalInputKind(action.kind) && (m.status == errClipboardPaste.Error() || m.status == "Key combination unsupported; not sent" || copySuccessNotice(m.status) || selectionQuoteSuccessNotice(m.status)) {
 			m.status = ""
 		}
 		w.pending++
@@ -136,6 +137,8 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 				}
 				var err error
 				switch action.kind {
+				case "selection-quote":
+					err = writeSelectionQuoteRequest(ctx, conn, action.selection)
 				case "text":
 					err = conn.SendText(ctx, action.text)
 				case "key":

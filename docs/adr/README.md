@@ -248,3 +248,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 - [ADR-0109：视图拥有光标角色，终端帧决定输入光标](0109-view-owned-cursor-roles.md) — 取代连接级临时标记；[本轮记录](../testing/results/2026-12-13-cursor-lifecycle.md)。
 
 | [0110](0110-ten-inactive-screen-snapshots.md) | 十份后台末帧缓存，保留 512 KiB 总计费 | 已接受／源码实现 | [本地检查](../testing/results/2026-12-13-ten-screen-cache.md)，Windows／交付另验 |
+
+| [0111](0111-native-selection-to-chat.md) | 右键将原生选区作为引用加入当前输入 | 已接受／源码实现 | [本轮验证](../testing/results/2026-12-13-selection-quote.md)，不提升完整终端／发布接受 |

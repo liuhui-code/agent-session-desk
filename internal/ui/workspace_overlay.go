@@ -13,7 +13,7 @@ func (m *Model) workspaceFooterVisible() bool {
 	_, prompt := m.workspaceCopyPrompt()
 	// A completed copy notice must not cover the live prompt's last row.
 	// Keep it in management/copy mode; errors and active operations stay visible.
-	status := m.status != "" && !(w.focused && !w.screen.CopyMode && copySuccessNotice(m.status))
+	status := m.status != "" && !(w.focused && !w.screen.CopyMode && (copySuccessNotice(m.status) || selectionQuoteSuccessNotice(m.status)))
 	return (w.busy && w.screen.Width > 0) || !w.focused || status || w.err != nil || m.listErr != nil || prompt != nil || (w.screen.CopyMode && w.screen.Status != "")
 }
 

@@ -20,6 +20,14 @@ import (
 )
 
 func (m *Model) view() tea.View {
+	if m.selectionQuoteModal() {
+		q := m.workspace.quote
+		view := tea.NewView(renderQuoteMenu(m.renderWorkspace(), m.tokens, m.styles, m.width, m.height, q.x, q.y, m.selectionQuoteMenuBusy(), q.notice))
+		view.AltScreen = true
+		view.MouseMode = tea.MouseModeCellMotion
+		m.applyViewColors(&view)
+		return view
+	}
 	if m.releaseUI.open {
 		view := tea.NewView(m.renderUpdates())
 		view.AltScreen = true

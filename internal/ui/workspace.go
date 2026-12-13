@@ -45,6 +45,7 @@ const (
 )
 
 type workspaceState struct {
+	quote                                 *selectionQuoteState
 	streamSource                          session.Session
 	delivery                              *workspaceDelivery
 	opening                               *workspaceOpenDelivery
@@ -104,6 +105,7 @@ type workspaceResized struct {
 }
 
 func (w *workspaceState) disconnect() {
+	w.quote = nil
 	revokeWorkspaceTarget(w.conn)
 	if w.opening != nil {
 		w.opening.close()

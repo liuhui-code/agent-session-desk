@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-13：用户选择右键直接引用选中文字；按 [ADR-0111](adr/0111-native-selection-to-chat.md)加入当前原生输入区，不增加说明表单／聊天 composer，不额外发送 Enter；来源、输入与实际验证分开。
+
 2026-12-13：按用户要求接受 [ADR-0110](adr/0110-ten-inactive-screen-snapshots.md)，后台末帧上限四份改十份，512 KiB 总计费与单活动连接保持；实际检查见[报告](testing/results/2026-12-13-ten-screen-cache.md)。
 
 2026-12-13：按用户要求参考iTerm2，接受 [ADR-0109](adr/0109-view-owned-cursor-roles.md) 的视图光标角色模型，替代连接级wheelBrowsing；普通输入按最新终端帧，明确复制导航归属Tab／Session／Run，切换重连不丢失，原生与交付按[报告](testing/results/2026-12-13-cursor-lifecycle.md)记账。

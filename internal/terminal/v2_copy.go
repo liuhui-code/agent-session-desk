@@ -11,6 +11,7 @@ import (
 type CopyStateResult struct {
 	State               CommandState
 	RequestID, Sequence uint64
+	YankEventID         uint64
 	Cols, Rows          uint16
 	CopyMode            bool
 	ScrollOffset        uint64
@@ -53,7 +54,7 @@ func (c *PSMuxV2View) copyReceiptLocked(r wirev2.CopyStateReply) error {
 		return e
 	}
 	op.inputFinal = true
-	op.copyResult = CopyStateResult{State: CommandApplied, Cols: r.Cols, Rows: r.Rows, CopyMode: r.CopyMode, ScrollOffset: r.ScrollOffset}
+	op.copyResult = CopyStateResult{State: CommandApplied, Cols: r.Cols, Rows: r.Rows, CopyMode: r.CopyMode, ScrollOffset: r.ScrollOffset, YankEventID: r.YankEventID}
 	op.phase, op.deadline = "input-credit", time.Now().Add(5*time.Second)
 	c.controlEvidenceLocked(time.Now())
 	c.notify()

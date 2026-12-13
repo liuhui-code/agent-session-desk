@@ -20,6 +20,9 @@ type workspaceListClick struct {
 }
 
 func (m *Model) workspaceClick(msg tea.MouseClickMsg) tea.Cmd {
+	if m.beginSelectionQuote(msg) {
+		return nil
+	}
 	var cancelCopy tea.Cmd
 	if m.workspace.copyPointer != nil {
 		g := m.workspaceGeometry()

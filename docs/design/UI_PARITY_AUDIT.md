@@ -53,3 +53,6 @@
 2026-11-24 组合实机继续：U08/U16改名后排序刷新修复并完成45事件桌面；U17真实中文38事件含窄窗组合／表单，仍无候选中切Tab等证据。U18程序VT九组正确，U22 Win32严格0/9的双通道失败、Shift宿主保留及直接对照见[跟进](../testing/results/2026-11-24-current-ui-followup.md)。新后端候选仅本地，未把目录检查、归档、存在性断言或交叉构建提升为接受。
 
 2026-11-25 U18／U22 局部接续：[固定目录单通道候选](../testing/results/2026-11-25-single-mouse-channel.md)的实际Win32严格9/9、VT严格9/9及hover、wheel单次方向2/2通过，接回显式开发profile。旧系统宿主错误保留；没有本轮截图视觉接受、实体硬件、Shift应用转发、混合读取器、真实agent或资源结论，不关闭整体条目。
+
+
+2026-12-13→14 用户明确新增差异：按 [ADR-0111](../adr/0111-native-selection-to-chat.md)在原生选区上提供右键 Add to chat，复用现有角色样式和 design tokens，加入原 CLI 输入而无新 composer。该菜单为产品增补，不计为固定 Agent Deck 已有功能或整体视觉接受；[实际验证](../testing/results/2026-12-13-selection-quote.md)单列。

@@ -129,9 +129,19 @@ func (m *Model) workspaceHostClipboardEvent(msg tea.Msg) (tea.Cmd, bool) {
 	if event.intent == nil || event.intent.Target() != w.target {
 		return nil, true
 	}
-	if m.clipboard.inflight != nil || w.visibleCopy != nil {
-		w.pendingHost = event.intent
-		return nil, true
+	if cmd, handled := m.interceptSelectionQuote(event.intent, func() tea.Cmd { return m.queueReliableClipboard(event.intent) }); handled {
+		return cmd, true
 	}
-	return m.submitReliableClipboard(event.intent), true
+	return m.queueReliableClipboard(event.intent), true
+}
+
+// A previously held unrelated yank must re-enter the same bounded pending
+// slot as an ordinary event if another host effect started in the meantime.
+func (m *Model) queueReliableClipboard(intent *terminal.HostClipboardIntent) tea.Cmd {
+	w := m.workspace
+	if m.clipboard.inflight != nil || w.visibleCopy != nil {
+		w.pendingHost = intent
+		return nil
+	}
+	return m.submitReliableClipboard(intent)
 }

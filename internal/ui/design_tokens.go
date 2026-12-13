@@ -27,7 +27,10 @@ type snippetTokens struct {
 	tabSpaces                        string
 }
 
+type quoteMenuTokens struct{ width, minWidth, minHeight int }
+
 type designTokens struct {
+	quoteMenu                            quoteMenuTokens
 	snippets                             snippetTokens
 	diagnostic                           diagnosticTokens
 	activityIdle                         string
@@ -198,6 +201,7 @@ type markTokens struct {
 func defaultDesignTokens() designTokens {
 	colors, purple := themePalette("dark")
 	return designTokens{
+		quoteMenu:  quoteMenuTokens{width: 32, minWidth: 22, minHeight: 6},
 		snippets:   snippetTokens{previewRows: 12, minWidth: 32, minHeight: 10, tabSpaces: "    "},
 		diagnostic: diagnosticTokens{width: 96, gutter: 4, rows: 24, confirmWidth: 32, confirmHeight: 10, unchecked: "[ ]", checked: "[x]", actionOpen: "[", actionClose: "]", actionSeparator: " / "},
 		pet: PetTokens{MaxDPI: 384, Width: 160, Height: 176, SpriteSize: 128, SpriteTop: 18, Margin: 16, DragSlop: 4,

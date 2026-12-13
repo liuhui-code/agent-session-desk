@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-13 FL-002／FL-015／FL-018：按 [ADR-0111](adr/0111-native-selection-to-chat.md)接入选区右键 Add to chat，按原请求识别 native user_yank，引用后仅向原 Run Paste，不额外发送 Enter；取消／错目标／超界不重放。[本轮实际证据](testing/results/2026-12-13-selection-quote.md)区分模型、原生与完整体验／发布门槛。 最终本地 Go／race 各 3,081 含子项通过；Windows 第五轮 11 顶层／19 含子项通过，实际 Codex 保留草稿、显式 Enter 后才出现引用提交、宿主 OSC52=0；前四轮失败单列，实体宿主与整体接受不提升。
+
 2026-12-13 FL-015／FL-018：按 [ADR-0110](adr/0110-ten-inactive-screen-snapshots.md)将源码后台末帧数量上限从四份改为十份，当前画面另算；512 KiB 总计费、按身份取回、只读与单活动连接保持。[实际检查](testing/results/2026-12-13-ten-screen-cache.md)区分模型 RED→GREEN 与后续检查，不提升 Windows／资源／发布接受。 后续用户确认的 demo 更新已完成：源码 `95c53f89`，Windows 五项缓存模型通过，原入口解析新构建，后台 runtime 精确身份 4/4 保持；真实多 shell／桌面与完整接受仍另验。
 
 2026-12-13 FL-018：光标显示按 [ADR-0109](adr/0109-view-owned-cursor-roles.md)改为当前帧＋视图角色，移除连接级滚轮位；补A-B-A／重连／排序／新Run／关闭重开不变量。源`2cd8e6dd`已更新原Windows demo；最终原生564／1,489通过、13跳过，后台4/4精确身份保留。[实际记录](testing/results/2026-12-13-cursor-lifecycle.md)分别列RED、一次夹具失败、复验、完整Go检查与交付，未宣布全平台／发布接受。

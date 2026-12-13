@@ -1943,7 +1943,7 @@
 
 - 功能：[FL-018](../COVERAGE.md#fl-018)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0018](../../adr/0018-native-copy-search-and-host-clipboard.md)、[ADR-0028](../../adr/0028-explicit-visible-pane-copy.md)、[ADR-0029](../../adr/0029-native-copy-pointer-gestures.md)、[ADR-0030](../../adr/0030-direct-terminal-drag-selection.md)、[ADR-0031](../../adr/0031-program-left-mouse-routing.md)、[ADR-0080](../../adr/0080-terminal-backtab-and-interrupt-evidence.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0018](../../adr/0018-native-copy-search-and-host-clipboard.md)、[ADR-0028](../../adr/0028-explicit-visible-pane-copy.md)、[ADR-0029](../../adr/0029-native-copy-pointer-gestures.md)、[ADR-0030](../../adr/0030-direct-terminal-drag-selection.md)、[ADR-0031](../../adr/0031-program-left-mouse-routing.md)、[ADR-0080](../../adr/0080-terminal-backtab-and-interrupt-evidence.md)、[ADR-0111](../../adr/0111-native-selection-to-chat.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / manual
 - 类型：usability、compatibility、state
 - 设计 / 执行：`designed / not_run`
@@ -1969,6 +1969,7 @@
 8. 未声明 WantsMouse 的实时终端单击／微动及直接拖选；延迟原生模式帧，观察退出再恢复，穿插外部模式／鼠标声明变化和切 Tab；对比有／无交接能力连接。
 9. 声明 WantsMouse 的程序左按／拖／释放，越过 Tab／框，压力填满等待队列；穿插键／粘贴／滚轮／切 Tab／缩放与外部模式／屏幕增长后恢复，核对原程序和新 Run 独立输入。
 10. 终端焦点分别按 Tab／Shift+Tab（含锁定位），对照固定后端字节和 Agent 结果；切管理焦点及自定义绑定后复验，Ctrl/Alt 额外修饰组合单列。
+11. 已有原生选区时右键 Add to chat，以原 Run 的草稿为起点，覆盖确认、取消、回执／事件两种顺序、其他复制、替换 Run、超时／超限和缩小窗口；真实 Agent 检查未显式 Enter 前没有提交。
 
 #### 预期与不变量
 
@@ -1983,6 +1984,7 @@
 - 单击／同格微动不进入模式、不发输入；首次实际运动带原锚点交接原 pane，原 FIFO 持续且不向新 Run 续接。写入接受不冒充已进入 CopyMode，观察退出或原锚点失效后不恢复；缺少能力不降级为文字／按键，原有原生模式指针仍可用。首次运动冻结与源客户端不同，真实后端／实体鼠标、程序鼠标和系统剪贴板分别验证。
 - 左键只到原 pane 内容，重复事件不重发，不改为选区／文字／按键。程序按住期间保留一个释放位置，主动操作前在原 FIFO 释放一次；外部模式／几何失效不转投且结果未知。CopyMode 仍选区优先且取消不合成复制；VT／Win32、其他按钮／修饰／悬停及实体鼠标、系统剪贴板分别实测。
 - 默认终端纯 Shift+Tab 沿 BTab／BackTab 传输，普通 Tab 不变；管理焦点不写入 Agent，额外修饰组合不折叠。宿主输入、代码边界与真实 Windows 接收证据分开。
+- 引用由原请求的可靠 user_yank 取得，只有一个原生 Paste、不额外发送 Enter；不读取／写入系统剪贴板，不从屏幕拼选区。原草稿保留，取消或错目标不投递、不重放；普通 shell 多行可能执行的限制与实际 Agent 证据分开。
 
 #### 需要的证据
 

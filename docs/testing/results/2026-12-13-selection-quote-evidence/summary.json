@@ -1,0 +1,219 @@
+{
+  "environment": "go1.27.4 darwin/amd64; native Windows 10 19045",
+  "base_commit": "ecccbe08",
+  "go": {
+    "full-test": {
+      "including_subtests": {
+        "pass": 3080,
+        "skip": 243
+      },
+      "top_level": {
+        "pass": 1323,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      },
+      "exit": 0
+    },
+    "full-race": {
+      "including_subtests": {
+        "pass": 3080,
+        "skip": 243
+      },
+      "top_level": {
+        "pass": 1323,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      },
+      "exit": 0
+    },
+    "final-test": {
+      "including_subtests": {
+        "pass": 3080,
+        "skip": 243
+      },
+      "top_level": {
+        "pass": 1323,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      },
+      "exit": 0
+    },
+    "final-race": {
+      "including_subtests": {
+        "pass": 3080,
+        "skip": 243
+      },
+      "top_level": {
+        "pass": 1323,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      },
+      "exit": 0
+    },
+    "last-test": {
+      "including_subtests": {
+        "pass": 3080,
+        "skip": 243
+      },
+      "top_level": {
+        "pass": 1323,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      },
+      "exit": 0
+    },
+    "last-race": {
+      "including_subtests": {
+        "pass": 3080,
+        "skip": 243
+      },
+      "top_level": {
+        "pass": 1323,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      },
+      "exit": 0
+    },
+    "ready-test": {
+      "including_subtests": {
+        "pass": 3081,
+        "skip": 243
+      },
+      "top_level": {
+        "pass": 1324,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      },
+      "exit": 0
+    },
+    "ready-race": {
+      "including_subtests": {
+        "pass": 3081,
+        "skip": 243
+      },
+      "top_level": {
+        "pass": 1324,
+        "skip": 186
+      },
+      "packages": {
+        "skip": 5,
+        "pass": 24
+      },
+      "exit": 0
+    }
+  },
+  "windows": {
+    "run1": {
+      "including_subtests": {
+        "PASS": 17,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "top_level": {
+        "PASS": 9,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "exit": 1
+    },
+    "run2": {
+      "including_subtests": {
+        "PASS": 17,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "top_level": {
+        "PASS": 9,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "exit": 1
+    },
+    "run3": {
+      "including_subtests": {
+        "PASS": 17,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "top_level": {
+        "PASS": 9,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "exit": 1
+    },
+    "run4": {
+      "including_subtests": {
+        "PASS": 17,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "top_level": {
+        "PASS": 9,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "exit": 1
+    },
+    "run5": {
+      "including_subtests": {
+        "PASS": 19,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "top_level": {
+        "PASS": 11,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "exit": 0
+    }
+  },
+  "checks": {
+    "vet": "pass",
+    "module_verify": "pass",
+    "source_limits": "pass",
+    "catalog_generated": "pass",
+    "diff_check": "pass",
+    "physical_desktop": "not_run",
+    "real_cloud_model": "not_run"
+  },
+  "delegation": {
+    "read_only": {
+      "model": "deepseek-v4-pro",
+      "status": "success; limited supplied-file evidence reviewed by Codex"
+    },
+    "formatter_impl": {
+      "status": "request_budget_exceeded",
+      "api_calls": 1,
+      "accepted_patch": false
+    },
+    "menu_impl": {
+      "status": "needs_codex; protected token match",
+      "api_calls": 0,
+      "accepted_patch": false
+    },
+    "implementation": "Codex"
+  }
+}

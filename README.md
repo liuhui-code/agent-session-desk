@@ -78,6 +78,8 @@ Alpha 4 已包含 OSC 8 隐藏的 Markdown 目标保留及满宽边框误拒绝�
 
 会话回切会先显示该 Run 的上次画面，重连验证完成后更新；期间底栏标明只读末帧。源码最多保留十份后台末帧／512 KiB 总计费缓存，当前显示画面另算，不增加后台终端连接；先达到数量或容量限制即淘汰，首次打开、缓存淘汰或超大画面仍可能出现连接提示。此次调整与检查见[缓存上限报告](docs/testing/results/2026-12-13-ten-screen-cache.md)，历史交付范围见[切换报告](docs/testing/results/2026-11-27-warm-session-switch.md)。
 
+v2 终端选中文字后，右键选择 **Add to chat** 可将选区作为 Markdown 引用粘贴到当前 agent 的原生输入区，保留原草稿，不额外发送 Enter；Esc 取消，不写系统剪贴板。普通 shell 的多行粘贴仍可能执行，具体 CLI 行为和本轮证据见[选区引用报告](docs/testing/results/2026-12-13-selection-quote.md)。
+
 Alpha 2 新增[原生 Agent 决策提醒](docs/ATTENTION.md)：已绑定的适配器上报授权／选择事件后，顶部留白和会话行显示待处理标记，`Alt+N` 定位原终端，查看不会解决事项或代答。新增 Alt+A／管理 t 打开待办中心，s／S 稍后 10／30 分钟、u 恢复；稍后仍 pending；当前以模拟 CLI 验证，真实 Agent 适配、桌面通知与后台提醒仍开放。
 
 管理模式 `r` 重命名所选会话或分组，`Ctrl+R` 刷新；连接失败时 `r` 重试。会话名称独立保存，列表、Tab、搜索和离线历史使用当前显示名，原终端身份与启动快照不变；会话同名增加简短身份标记。当前数据库为 schema v11，旧程序不能直接读取新 schema。分组改名保留稳定 ID、成员和折叠状态，默认组也可改显示名；同级重名／旧版本提交拒绝。实际验证与剩余范围见[会话重命名](docs/testing/results/2026-11-23-session-rename.md)及[组重命名](docs/testing/results/2026-11-23-group-rename.md)。
