@@ -222,3 +222,5 @@ ADR-0097[第4.20节](0097-bounded-terminal-transport-and-independent-health.md#4
 ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal-connection-and-mouse.md)接入显式候选、本地Session/Run与删除撤权、packed Screen owner、原writer applied ACK和有界真实release；Unix逐字节、Go协议peer、UI及跨构建分开记录。完整copy／host、整体预算公平性、自动同步／行delta和Windows仍待完成，默认v2关闭，不发布。
 
 2026-12-05 ADR-0097 [可靠宿主请求／真实输出 fence](../testing/results/2026-12-05-terminal-reliable-host-output.md)：绑定本地 Session/Run／删除代次、单次 claim、原 Write 返回及累计消费回执；旧目标撤权和实际 UI 去重／退出 owner 分别验证。默认 v2 关闭；用户 yank／全部 copy 交互、整体资源公平性、自动同步／行 delta 和 Windows D 继续开放，不提升发布或339目录执行状态。
+
+- [ADR-0098：普通构建默认使用 v2 终端运行包](0098-default-v2-terminal-runtime.md)：用户明确切换默认；新整包与 Windows 真实点击证据独立登记，完整接受仍开放。

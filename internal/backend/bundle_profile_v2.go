@@ -2,11 +2,9 @@
 
 package backend
 
-// ADR-0097 acceptance-only fixed artifact, without spies or fault injection.
-// This explicit acceptance profile exercises v2 through ordinary OpenTerminal.
-// Source and cross-build evidence are linked from ADR-0097 §6.33/§9.
-const selectedPSMuxHash = "6cabe8e3d36b08064b1bb533c220e83d6be26445bbd47288f78eab7e7aae6ef6"
+// Retained explicit v2 profile uses the same fixed artifact as ordinary builds.
+// Source and provenance are linked from ADR-0097 §6.33 and ADR-0098.
+const selectedPSMuxHash = transportV2PSMuxHash
 
-// Normal OpenTerminal policy for this runtime profile; production promotion
-// remains gated by ADR-0097 native Windows acceptance.
+// Ordinary and explicitly tagged builds exercise the same v2 entry.
 const selectedV2Transport = true

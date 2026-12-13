@@ -2,10 +2,9 @@
 
 package backend
 
-// Normal releases retain their accepted runtime contract. Protocol negotiation
-// works with both profiles; a runtime change requires an explicit full package.
-const selectedPSMuxHash = legacyPSMuxHash
+// Ordinary builds select the fixed v2 runtime (ADR-0098). Existing installs
+// require a full package; program-only updates cannot cross runtime contracts.
+const selectedPSMuxHash = transportV2PSMuxHash
 
-// Normal OpenTerminal policy for this runtime profile; production promotion
-// remains gated by ADR-0097 native Windows acceptance.
-const selectedV2Transport = false
+// Capability absence retains legacy compatibility; invalid v2 offers fail.
+const selectedV2Transport = true

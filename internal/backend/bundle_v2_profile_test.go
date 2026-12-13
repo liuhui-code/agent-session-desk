@@ -1,4 +1,4 @@
-//go:build transportv2runtime
+//go:build !compactruntime || transportv2runtime
 
 package backend
 
@@ -10,7 +10,7 @@ import (
 
 func TestV2RuntimeProfileHasAnIndependentPinnedContract(t *testing.T) {
 	if !selectedV2Transport {
-		t.Fatal("acceptance profile does not exercise ordinary v2 entry")
+		t.Fatal("default and explicit v2 profiles must exercise ordinary v2 entry")
 	}
 	if len(selectedPSMuxHash) != 64 || selectedPSMuxHash == legacyPSMuxHash || selectedPSMuxHash == compactPSMuxHash {
 		t.Fatal("explicit v2 acceptance build still publishes a historical runtime contract")

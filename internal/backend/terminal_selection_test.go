@@ -31,7 +31,7 @@ func TestOrdinaryTerminalSelectionCompatibilityAndHardFailure(t *testing.T) {
 	}{
 		{"accepted-profile-old-legacy", true, false, wirev2.CapabilityUnsupported, false, 3},
 		{"accepted-profile-old-compact", true, true, wirev2.CapabilityUnsupported, false, 3},
-		{"production-policy-retains-v1", false, true, "", false, 2},
+		{"historical-policy-retains-v1", false, true, "", false, 2},
 		{"malformed-v2-no-fallback", true, false, "ASD broken\n", true, 1},
 		{"partial-v2-no-fallback", true, false, string(partial), true, 1},
 		{"bind-failure-no-fallback", true, false, string(full), true, 2},

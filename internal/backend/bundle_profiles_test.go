@@ -28,7 +28,7 @@ func TestRuntimeContractAndLegacyCompactBundleProfiles(t *testing.T) {
 	}
 }
 
-func TestFixedCandidateBundleDoesNotBroadenTheDefaultProfile(t *testing.T) {
+func TestFixedV2BundleRespectsSelectedRuntimeProfile(t *testing.T) {
 	dir := os.Getenv("ASD_V2_FIXED_RUNTIME_DIRECTORY")
 	if dir == "" {
 		t.Skip("opt-in actual fixed candidate PE/DLL files")

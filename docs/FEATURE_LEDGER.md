@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-13：按用户决定，[ADR-0098](adr/0098-default-v2-terminal-runtime.md) 将普通构建及固定 runtime 默认切为 v2，FL-002/005/015/016/017/018 的[实际结果](testing/results/2026-12-13-default-v2-windows-click.md) 单列；旧 8h 验收构建通过不归给新二进制，不提升整体或发布接受。
+
 更新时间：2026-11-24。用途：持续记录用户能力的范围、实现状态与验收证据。
 
 2026-11-26 执行安排：按用户要求，稳定性专项[登记后暂缓](testing/DEFERRED_STABILITY.md)，保留 STAB-001～005 与既有未通过／未测边界；各 FL 实现、接受与发布状态不因此提升。后续功能切片建议见路线图，尚未实施。

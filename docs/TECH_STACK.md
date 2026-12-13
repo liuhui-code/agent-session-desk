@@ -169,3 +169,6 @@ M0 已有“列表/预览 → 自定义命令 → 全屏 attach → 返回”的
 2026-11-27 可选原生恢复：[ADR-0064](adr/0064-explicit-agent-recovery-execution.md) 使用现有 Go／SQLite／后端依赖接通 v1 声明与显式新 Run，无 SDK、服务或新增模块。SQLite 当前 v11，事务迁移旧每 Session 启动名称／程序至每 Run 快照；每 Session 最近完整启动描述、恢复声明与当前尝试分别有界，历史正文仍由 Agent 管理。实际范围见[专项报告](testing/results/2026-11-27-agent-recovery-execution.md)。
 
 2026-12-01，[ADR-0079](adr/0079-reviewed-session-deletion.md)在现有 Go／SQLite 上新增 Session 逻辑删除，不引入依赖、服务或后台缓存。main metadata v12，v1–v11 事务迁移；删除标记、凭据撤销及待办失效同事务，后端停止另行复验。普通历史／输出保留，只从当前列表和恢复移除；Alpha 3 仍为 v11，更新合同拒绝跨格式程序互换。实际证据见[报告](testing/results/2026-12-01-session-deletion.md)，Windows／Agent 原生验证尚未执行。
+
+
+2026-12-13：普通构建与 `transportv2runtime` 共同选择固定 v2 runtime，详见 [ADR-0098](adr/0098-default-v2-terminal-runtime.md)。跨 runtime 仍需完整包，不绕过仅程序更新／回退检查。未新增或升级依赖。

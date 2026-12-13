@@ -8,6 +8,8 @@
 - 部分替代：新协商协议的画面／事件合同替代 [0095](0095-negotiated-compact-terminal-views.md) 的单类全量推送；新状态投影替代 [0089](0089-bounded-attention-freshness-and-stream-health.md) 中“观察不可用就 LINK”；新事件投递替代 [0018](0018-native-copy-search-and-host-clipboard.md) 的 root clipboard 字段。旧协议及其已发布行为保留
 - 不改变：psmux 的终端进程所有权、Session/Run 区分、删除撤销 [0096](0096-deletion-revokes-workbench-references.md)、原键位／输入单次投递、updater 安装／回退合同
 
+2026-12-13：普通构建的默认策略已由用户明确决定改为 v2，按 [ADR-0098](0098-default-v2-terminal-runtime.md) 部分替代本 ADR 的默认关闭政策；以下日期切片保留原时点状态，未完成验收不因此消失。
+
 ## 1. 问题、证据与非目标
 
 [077237a 审查](../testing/results/2026-12-03-copy-frame-forwarding-review.md)固定了 Go／psmux 与 iTerm2、tmux、WezTerm 来源及实际 probe：

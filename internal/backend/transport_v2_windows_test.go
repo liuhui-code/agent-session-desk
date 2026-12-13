@@ -24,7 +24,7 @@ func TestWindowsTransportV2CandidateOrdinaryShellIdleAndOriginalRun(t *testing.T
 		t.Skip("explicit isolated v2 Windows candidate required")
 	}
 	if !selectedV2Transport {
-		t.Fatal("ordinary v2 acceptance profile required; compile with transportv2runtime")
+		t.Fatal("ordinary v2 profile required; compactruntime is a historical profile")
 	}
 	if len(os.Getenv("ASD_PSMUX_TEST_SHA256")) != 64 {
 		t.Fatal("exact candidate SHA256 required")
