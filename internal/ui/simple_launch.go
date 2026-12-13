@@ -2,17 +2,23 @@ package ui
 
 import (
 	"context"
+	"fmt"
 	"github.com/liuhui-code/agent-session-desk/internal/pathsuggest"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"strings"
 )
 
 func (m *Model) nextTabName() (string, error) {
-	n := session.TabNames{Last: m.lastTabNumber}
+	used := make(map[string]bool, len(m.sessions))
 	for _, v := range m.sessions {
-		n.Observe(v.Title)
+		used[v.Title] = true
 	}
-	return n.Next()
+	for n := 1; ; n++ {
+		name := fmt.Sprintf("tab_%d", n)
+		if !used[name] {
+			return name, nil
+		}
+	}
 }
 
 // Only defaults/configuration supply hidden launch details. An explicitly

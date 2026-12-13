@@ -27,7 +27,7 @@ func (m *Model) previousWorkspace() tea.Cmd {
 			continue
 		}
 		for i, t := range w.tabs {
-			if t.live && activityKey(t.session) == k {
+			if m.workspaceShortcutTarget(i) && activityKey(t.session) == k {
 				return m.activateWorkspace(i)
 			}
 		}

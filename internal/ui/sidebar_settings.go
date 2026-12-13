@@ -24,6 +24,7 @@ type Options struct {
 	Updates           UpdateActions
 	LoadDefaultLaunch func(context.Context) (session.Launch, error)
 	ReadClipboard     func(context.Context) (string, error)
+	ZoomHostFont      func(context.Context, int) error
 	LoadSnippets      func(context.Context, session.Session) (snippets.Library, error)
 	ReviewRecovery    func(context.Context, session.Session) (recovery.Review, error)
 	RestoreRecovery   func(context.Context, recovery.Review) (recovery.Outcome, error)
@@ -57,6 +58,7 @@ func NewWithOptions(ctx context.Context, service Service, options Options) *Mode
 	m := New(ctx, service)
 	m.releaseUI.actions = options.Updates
 	m.readClipboard = options.ReadClipboard
+	m.hostZoom.adjust = options.ZoomHostFont
 	m.snippets.load = options.LoadSnippets
 	m.recoveryUI.review, m.recoveryUI.restore = options.ReviewRecovery, options.RestoreRecovery
 	m.diagnostic.runtime = options.DiagnosticRuntime

@@ -224,3 +224,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 2026-12-05 ADR-0097 [可靠宿主请求／真实输出 fence](../testing/results/2026-12-05-terminal-reliable-host-output.md)：绑定本地 Session/Run／删除代次、单次 claim、原 Write 返回及累计消费回执；旧目标撤权和实际 UI 去重／退出 owner 分别验证。默认 v2 关闭；用户 yank／全部 copy 交互、整体资源公平性、自动同步／行 delta 和 Windows D 继续开放，不提升发布或339目录执行状态。
 
 - [ADR-0098：普通构建默认使用 v2 终端运行包](0098-default-v2-terminal-runtime.md)：用户明确切换默认；新整包与 Windows 真实点击证据独立登记，完整接受仍开放。
+
+- [ADR-0099：连续尺寸合并、有效导航、空号复用与私有宿主缩放](0099-interactive-navigation-resize-and-host-zoom.md)：用户四项反馈，分项原生/桌面与交付实际证据单列。

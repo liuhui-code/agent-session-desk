@@ -60,7 +60,6 @@ func readSessions(ctx context.Context, svc Service, generation uint64, reference
 	if service, ok := svc.(groupService); ok {
 		view, err := service.Workspace(ctx)
 		msg.err = err
-		msg.lastTabNumber = view.LastTabNumber
 		msg.attention = view.Attention
 		msg.sessions = view.Sessions
 		msg.groups = view.Groups

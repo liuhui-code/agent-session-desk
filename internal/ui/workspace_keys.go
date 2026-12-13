@@ -45,12 +45,7 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 		return nil
 	}
 	if msg.Code >= '1' && msg.Code <= '9' && msg.Mod&tea.ModAlt != 0 && msg.Mod & ^(tea.ModAlt|tea.ModCapsLock|tea.ModNumLock|tea.ModScrollLock) == 0 {
-		index := int(msg.Code - '1')
-		if index >= len(w.tabs) {
-			m.status = "No open tab at this position"
-			return nil
-		}
-		return m.activateWorkspace(index)
+		return m.workspaceNumberShortcut(int(msg.Code - '1'))
 	}
 	if msg.Mod&tea.ModAlt != 0 && msg.Mod&(tea.ModCtrl|tea.ModShift) == 0 {
 		switch msg.Code {
@@ -61,9 +56,9 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 		case 'n', 'N':
 			return m.nextAttention()
 		case 'j', 'J':
-			return m.activateWorkspace(w.active + 1)
+			return m.workspaceCycleShortcut(1)
 		case 'k', 'K':
-			return m.activateWorkspace(w.active - 1)
+			return m.workspaceCycleShortcut(-1)
 		}
 	}
 	if msg.Code == tea.KeyF7 && msg.Mod & ^(tea.ModCapsLock|tea.ModNumLock|tea.ModScrollLock) == 0 {
@@ -75,9 +70,9 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 	if msg.Mod&tea.ModCtrl != 0 && msg.Mod&(tea.ModAlt|tea.ModShift) == 0 {
 		switch msg.Code {
 		case tea.KeyPgDown:
-			return m.activateWorkspace(w.active + 1)
+			return m.workspaceCycleShortcut(1)
 		case tea.KeyPgUp:
-			return m.activateWorkspace(w.active - 1)
+			return m.workspaceCycleShortcut(-1)
 		}
 	}
 	if msg.Code == tea.KeyF6 && msg.Mod == 0 {
@@ -166,6 +161,10 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 		}
 		return nil
 	case "q", "ctrl+c":
+		if m.hostZoom.busy {
+			m.status = "Saving font size; wait before quitting"
+			return nil
+		}
 		if m.sessionOrder != nil {
 			m.sessionOrder.quitting = true
 			m.status = "Saving session order before quitting…"

@@ -26,15 +26,14 @@ type Service interface {
 }
 
 type sessionsMsg struct {
-	deleted       []string
-	lastTabNumber uint64
-	observedAt    time.Time
-	attention     []session.AttentionItem
-	orderStamps   map[string]string
-	generation    uint64
-	sessions      []session.Session
-	groups        []session.Group
-	err           error
+	deleted     []string
+	observedAt  time.Time
+	attention   []session.AttentionItem
+	orderStamps map[string]string
+	generation  uint64
+	sessions    []session.Session
+	groups      []session.Group
+	err         error
 }
 
 type previewMsg struct {
@@ -56,7 +55,7 @@ type attachDoneMsg struct{ err error }
 // only by Init/Update; asynchronous commands return values, never mutate it.
 type Model struct {
 	deletionEpoch                    uint64
-	lastTabNumber                    uint64
+	hostZoom                         hostZoomState
 	loadDefaultLaunch                func(context.Context) (session.Launch, error)
 	readClipboard                    func(context.Context) (string, error)
 	presentation                     workspacePresentation
@@ -210,6 +209,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.observeDiagnostics(msg)
+	if cmd, handled := m.hostZoomEvent(msg); handled {
+		return m, cmd
+	}
 	if cmd, handled := m.releaseEvent(msg); handled {
 		return m, cmd
 	}
@@ -272,7 +274,6 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.groupOrderFailed = false
 		m.sessionOrderFailed = false
 		selected, hadSelection := m.selected()
-		m.lastTabNumber = max(m.lastTabNumber, msg.lastTabNumber)
 		m.attention.observedAt = msg.observedAt
 		m.sessions = msg.sessions
 		m.attention.forms.Reconcile(m.sessions)

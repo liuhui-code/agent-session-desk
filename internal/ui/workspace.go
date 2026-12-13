@@ -47,6 +47,7 @@ type workspaceState struct {
 	delivery                              *workspaceDelivery
 	opening                               *workspaceOpenDelivery
 	copyMotion                            *copyMotionSlot
+	resize                                *workspaceResizeSlot
 	snapshots                             []workspaceSnapshot
 	bindings                              keybindings.Map
 	document                              *documentOpen
@@ -111,6 +112,7 @@ func (w *workspaceState) disconnect() {
 		w.delivery = nil
 	}
 	w.sealCopyMotion()
+	w.sealWorkspaceResize()
 	if w.document != nil {
 		w.document.cancel()
 		w.document = nil

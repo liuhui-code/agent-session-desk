@@ -93,7 +93,7 @@
 
 - 功能：[FL-001](../COVERAGE.md#fl-001)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-01](../COVERAGE.md#fr-01)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：functional
 - 设计 / 执行：`designed / not_run`
@@ -113,12 +113,14 @@
 1. 通过 CLI 或 launch.toml 设置 FX-ECHO 的 exe 绝对路径、两个已知参数、cwd 与一项合成环境变量，提交一次。
 2. 进入所建会话，读取 fixture 启动快照并发送标记输入。
 3. UI 新建只在名称与可选 Command 两字段及按钮间导航；比较留空默认、codex.exe/codex.cmd 的 PATH/PATHEXT 查找、带双引号／空参数的命令、未安装／PATH 不含、tab_N 编号、取消及不确定结果；缩放并往返主题与颜色能力。配置／CLI 结构化参数不二次拆分。
+4. Delete 并确认删除中间的 tab_2 后，通过 Quick New／编辑表单及 UI 重开核对复用最小空号；tab_1/tab_3 与稳定 Session/Run 身份保持。
 
 #### 预期与不变量
 
 - fixture 报告的 executable、argv、cwd 与合成环境值匹配配置；只产生一个对应的 agent Run。
 - 无品牌注册、账号或 ACP 前置要求；终端输入到达该 Run。
 - 只有明确创建才提交一次；UI 新命令不继承旧 shell 参数／环境覆盖，Command 按直接 argv 规则解析，不执行变量／管道／重定向。空白沿默认配置；.exe 直接执行，.cmd/.bat 只在物理启动副本用系统 cmd，逻辑命令／参数快照保持；无效入口在创建前给出准确查找错误。原平台传输、身份及不确定结果守卫保持。两字段及按钮均可导航，窄低屏保留输入／光标，不改变 tokens；合成服务不冒充实际子进程或真实 Agent 结果。
+- 自动名称只避开当前 scoped 列表占用，不继续历史累计高水位；不重命名已有会话、不把名字当终端目标，不承诺跨客户端名称租约。
 
 #### 需要的证据
 
@@ -1527,7 +1529,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)、[FL-018](../COVERAGE.md#fl-018)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0018](../../adr/0018-native-copy-search-and-host-clipboard.md)、[ADR-0019](../../adr/0019-explicit-windows-terminal-bundle.md)、[ADR-0028](../../adr/0028-explicit-visible-pane-copy.md)、[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0018](../../adr/0018-native-copy-search-and-host-clipboard.md)、[ADR-0019](../../adr/0019-explicit-windows-terminal-bundle.md)、[ADR-0028](../../adr/0028-explicit-visible-pane-copy.md)、[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：boundary、compatibility
 - 设计 / 执行：`designed / not_run`
@@ -1549,6 +1551,7 @@
 4. 管理 V 复制所选 B、活动 Tab 保持 A；穿插原生复制事件、切 Tab、原 Run 替换、重复同代次旧完成及超限／C1／损坏文字；观察实际 OSC52 请求与子程序输入。
 5. 显式v2 viewport候选在原native字节写入停滞时提交resize，核对独立control与实际尺寸；再覆盖500×200、Unicode／OSC8、manual尺寸、相同尺寸、结果／credit早到而原Write未退出、旧ACK、未选择能力、过期基线和半消息夹checkpoint。
 6. copy-state显式候选按原input_seq执行12类复制状态原语，再重建新epoch；对照原native写1500ms停滞、只豁免copy屏障的负控、queued取消、模式拒绝、丢信用、错误结果类型、旧协议观察／退出及500×200 copy中resize／Unicode搜索。
+7. 在原写入/resize被有界暂停时，连续200次大幅左右拖动分隔线；松开后排空，核对最终原终端宽高等于当前内容区域，再穿插一条真实文字输入。
 
 #### 预期与不变量
 
@@ -1559,6 +1562,7 @@
 - 新鲜捕获只读原 pane 当前页，不用旧预览、历史或 manager 装饰；空／超限／截断／损坏文字不提交，C1 控制沿源规范化。V 终端焦点保持原文字；两个复制来源最多单 host 提交，独立令牌拒绝旧回执，排队目标重核，未发送旧代次不重放。请求输出不是系统剪贴板已保存，原生桌面另验。
 - viewport等待同连接前序native结果后才执行，applied与input_written分别表达，返回实际尺寸／原native调用数；结果、累计信用、原Write结束和新checkpoint＋ACK分别建立屏障。未知／部分结果不重放，保留原shell；本地Unix／合成验证不替代Windows原生／完整UI验收。
 - 复制原语与PTY字节回执、通用wheel／mouse和yank／host分开；原native前序结果、信用和原Write结束均不可被早到applied代替。保持共享pane复制合同，不注入查询或改变原paste buffer，不将Unix／合成／交叉构建提升为Windows或高频拖选验收。
+- 尚未派发的连续resize可以合并，任何文字/键/鼠标/复制操作都是顺序边界；最后尺寸不因64项队列压力丢失，不改变已发送请求、队列上限或输入身份。
 
 #### 需要的证据
 
@@ -1767,7 +1771,7 @@
 
 - 功能：[FL-002](../COVERAGE.md#fl-002)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0029](../../adr/0029-native-copy-pointer-gestures.md)、[ADR-0030](../../adr/0030-direct-terminal-drag-selection.md)、[ADR-0031](../../adr/0031-program-left-mouse-routing.md)、[ADR-0038](../../adr/0038-program-mouse-buttons-and-motion.md)、[ADR-0040](../../adr/0040-verified-conpty-single-mouse-channel.md)、[ADR-0052](../../adr/0052-open-external-markdown-documents.md)、[ADR-0083](../../adr/0083-preserve-explicit-document-links-and-visible-ranges.md)、[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0015](../../adr/0015-pinned-psmux-native-terminal-client.md)、[ADR-0016](../../adr/0016-tab-workspaces-and-input-ownership.md)、[ADR-0029](../../adr/0029-native-copy-pointer-gestures.md)、[ADR-0030](../../adr/0030-direct-terminal-drag-selection.md)、[ADR-0031](../../adr/0031-program-left-mouse-routing.md)、[ADR-0038](../../adr/0038-program-mouse-buttons-and-motion.md)、[ADR-0040](../../adr/0040-verified-conpty-single-mouse-channel.md)、[ADR-0052](../../adr/0052-open-external-markdown-documents.md)、[ADR-0083](../../adr/0083-preserve-explicit-document-links-and-visible-ranges.md)、[ADR-0097](../../adr/0097-bounded-terminal-transport-and-independent-health.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)
 - 优先级 / 阶段 / 层次：P1 / M0 / manual
 - 类型：compatibility、usability
 - 设计 / 执行：`designed / not_run`
@@ -1793,6 +1797,7 @@
 8. 按 ADR-0083 输出合成 Markdown 裸路径、引号、Markdown 标记、file URI 与 OSC 8 隐藏目标；覆盖 Unicode 宽字两格、满宽边框、上一行满宽、左右截断、复制翻页、焦点与程序鼠标。先用编辑器替身核对原 Run 单次打开，再将 Windows 默认关联／系统记事本及宿主是否消费点击另行实测；不得触碰用户文档。
 9. 显式原生mouse候选在原pane-writer排入pipe与record操作，分别阻塞前序pipe及native callback；覆盖记录0／部分／过量／失败、整次预付第二槽拒绝、开始后关闭、另pane进展和legacy原节流／BOOL对照。
 10. 在真正press前取得同原writer／epoch／binding／gesture／button的释放预留；阻塞原pipe并占满64 native项、32完成槽、4普通Main准入，确认预付query与release可在原FIFO继续。穿插中间输入、未闭合输入scope、错误scope／writer、重复使用、配额中途失败、关闭与已开始查询后drop。
+11. 在私有便携宿主中真实 Ctrl+竖直滚轮向上/下，核对工作台 profile 实际字体和网格变化，普通 Terminal profile及其他设置保持；覆盖纯Ctrl与锁定态、其他修饰组合、无provider、失败/取消及连续滚轮。
 
 #### 预期与不变量
 
@@ -1805,6 +1810,7 @@
 - 按下、拖动及释放核对整个原始区间，不能只要求正确事件至少出现一次；重复或无修饰提前释放均失败。wheel事件数、方向与原始幅度分别记录，不将宿主归一化说成物理幅度一致。Shift若由宿主保留须记录，自动化不执行可能触发复制/粘贴的Shift中/右键；脚本剪贴板API为0不证明宿主副作用为0。ADR-0040仍为候选提议，不由引用升级采用或原生通过。
 - 整次预付成功才开始原两路，原fence等待实际调用完成；失败不换路或重试，关闭后未结束owner持续计费，另一pane普通输入可进展。有序观察不丢已接管移动；合成callback不证明Windows实际模式、信号／记录递送、global console锁公平性或完整wire／UI。
 - 全局8专用token与普通4隔离，释放不临时再抢native／完成槽；activate才取prefix，中间输入不计本次release。未闭合scope拒绝query且不消耗它，过期不重查，已知failure优先，失败整体归还未用配额且不合成输入；已开始native查询额度保留至真实返回。该原生证据不等于每binding2／真实Main RPC／receiver／Go wire／UI已实现，也不等于Windows松开必达或纯闲置freeze修复。
+- 纯 Ctrl+wheel 不改变 Session 选择、不发送子程序鼠标或模拟键；仅受控私有工作台 profile 字号串行变化，其他组合保留既有路由；不可用或失败可见，配置不被部分覆盖。
 
 #### 需要的证据
 

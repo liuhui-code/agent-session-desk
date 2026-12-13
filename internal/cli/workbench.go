@@ -43,6 +43,7 @@ func runWorkbench(ctx context.Context, service *manager.Manager, info backend.In
 	}
 	settings.Keybindings = keys
 	settings.ReadClipboard = hostclipboard.Reader()
+	settings.ZoomHostFont = workbenchFontZoom()
 	settings.AttentionFocus = focus
 	settings.OpenDocument = document.Open
 	if documentApp == "system-notepad" {

@@ -16,6 +16,7 @@ const workspaceInputProgressSlots = 1
 type workspaceInput struct {
 	clipboard        func(context.Context) (string, error)
 	motion           *copyMotionSlot
+	resize           *workspaceResizeSlot
 	kind, text       string
 	key              terminal.KeyEvent
 	button           string
@@ -40,7 +41,13 @@ func (m *Model) workspaceWrite(action workspaceInput) tea.Cmd {
 func (m *Model) queueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 	w := m.workspace
 	w.sealCopyMotion()
+	if action.kind != "resize" {
+		w.sealWorkspaceResize()
+	}
 	if m.pauseSynchronizingInput(action) {
+		return nil, false
+	}
+	if action.kind == "resize" && w.resize != nil && w.resize.replace(action.width, action.height) {
 		return nil, false
 	}
 	if len(action.text) > terminal.MaxInputBytes || len(action.key.Text) > terminal.MaxInputBytes {
@@ -79,6 +86,10 @@ func (m *Model) enqueueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 		return nil, false
 	}
 	action.reply = make(chan error, 1)
+	w.sealWorkspaceResize()
+	if action.kind == "resize" {
+		action.resize = &workspaceResizeSlot{width: action.width, height: action.height}
+	}
 	releasing := workspaceReleaseInput(action)
 	if !releasing && (w.programPointer != nil || w.copyPointer != nil) && len(w.inputs) >= workspaceInputCapacity-1 {
 		m.status = "Mouse input queue full; release position reserved for the original target"
@@ -86,6 +97,7 @@ func (m *Model) enqueueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 	}
 	select {
 	case w.inputs <- action:
+		w.resize = action.resize
 		if terminalInputKind(action.kind) && (m.status == errClipboardPaste.Error() || m.status == "Key combination unsupported; not sent") {
 			m.status = ""
 		}
@@ -117,6 +129,9 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 				}
 				if action.motion != nil {
 					action.x, action.y = action.motion.take()
+				}
+				if action.resize != nil {
+					action.width, action.height = action.resize.take()
 				}
 				var err error
 				switch action.kind {
