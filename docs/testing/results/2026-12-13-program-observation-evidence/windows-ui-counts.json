@@ -1,0 +1,46 @@
+{
+  "ui-native-all": {
+    "including_subtests": {
+      "PASS": 1425,
+      "FAIL": 20,
+      "SKIP": 12
+    },
+    "top_level": {
+      "PASS": 531,
+      "FAIL": 8,
+      "SKIP": 12
+    },
+    "new_native_tests": [
+      [
+        "PASS",
+        "TestWindowsRealCodexProgramStateChain"
+      ],
+      [
+        "PASS",
+        "TestWindowsNativeProgramSignalsReachSessionState"
+      ]
+    ]
+  },
+  "ui-native-all2": {
+    "including_subtests": {
+      "PASS": 1445,
+      "FAIL": 0,
+      "SKIP": 12
+    },
+    "top_level": {
+      "PASS": 539,
+      "FAIL": 0,
+      "SKIP": 12
+    },
+    "new_native_tests": [
+      [
+        "PASS",
+        "TestWindowsRealCodexProgramStateChain"
+      ],
+      [
+        "PASS",
+        "TestWindowsNativeProgramSignalsReachSessionState"
+      ]
+    ]
+  }
+}

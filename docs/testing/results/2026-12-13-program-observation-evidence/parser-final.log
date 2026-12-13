@@ -1,0 +1,32 @@
+warning: /Users/liuhui/Documents/code/agent-session-desk/build/status-chain-20261213/candidate7/psmux-alpha.1/Cargo.toml: file `/Users/liuhui/Documents/code/agent-session-desk/build/status-chain-20261213/candidate7/psmux-alpha.1/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `pmux`
+  * `bin` target `psmux`
+  * `bin` target `tmux`
+   Compiling vt100-psmux v0.16.13 (/Users/liuhui/Documents/code/agent-session-desk/build/status-chain-20261213/candidate7/psmux-alpha.1/crates/vt100-psmux)
+error: couldn't read `crates/vt100-psmux/src/../../../tests-rs/test_issue673_scrollback_cow.rs`: No such file or directory (os error 2)
+   --> crates/vt100-psmux/src/grid.rs:912:1
+    |
+912 | mod test_issue673_scrollback_cow;
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `vt100-psmux` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+warning: missing documentation for a method
+   --> crates/vt100-psmux/src/parser.rs:119:5
+    |
+119 |     pub fn take_audible_bell(&mut self) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vt100-psmux/src/lib.rs:38:9
+    |
+ 38 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/vt100-psmux/src/parser.rs:122:5
+    |
+122 |     pub fn take_squelch_cleared(&mut self) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vt100-psmux` (lib) generated 2 warnings

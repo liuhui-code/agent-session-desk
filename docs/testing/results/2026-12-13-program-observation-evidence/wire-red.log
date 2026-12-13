@@ -1,0 +1,5 @@
+--- FAIL: TestNativeProgramObservationSurvivesTypedView (0.00s)
+    program_observation_test.go:9: native state was lost at view boundary terminal v2 view: unknown-field (declared=0 read=0)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2	1.181s
+FAIL

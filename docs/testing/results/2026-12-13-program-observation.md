@@ -1,6 +1,6 @@
 # 2026-12-13 原生程序状态链路
 
-范围见 [ADR-0103](../../adr/0103-native-program-observation.md)。当前为实施／原生验收中，尚未交付。本报告随实际结果更新；不将协议／模型代替 Windows 原生、真实 Agent 或桌面点击。
+范围见 [ADR-0103](../../adr/0103-native-program-observation.md)。当前实现与原生验收已通过，桌面和交付验收继续中。本报告随实际结果更新；不将协议／模型代替 Windows 原生、真实 Agent 或桌面点击。
 
 ## 已实现
 
@@ -18,21 +18,23 @@ UI 原生报告覆盖画面摘要。已有可信逐请求事件仍优先；新 `
 - `deletion-red2.log` → `deletion-green.log`：显式删除释放新缓存及保留有界容量。没有把 discovery 暂时缺失当作删除。
 - `bell-red.log` → `bell-green.log`：查看 BEL 不留下永久待处理，后续新 BEL仍提醒，blocked仍 pending。
 - `parser-unit.log`：独立 std Observer 7项通过。`parser-final-integration.log`：最终真实 vt100 crate 的3项集成通过，同屏重复输出、分段OSC/BEL终止、复制冻结仍见live状态。
-- `parser-final.log`：完整 lib 单元集被旧发布源码遗漏 `tests-rs/test_issue673_scrollback_cow.rs` 阻断，未通过；没有删除该上游测试声明或以3项集成冒充完整单元集。
+- `parser-final.log`：完整 lib 单元集被旧发布源码遗漏 `tests-rs/test_issue673_scrollback_cow.rs` 阻断，未通过；没有删除该上游测试声明或以3项集成冒充完整单元集。随后从摘要固定的官方归档 `1eec5930cf878ee543488400c4038becded815cee3f7c63b47528b34b9805844`恢复缺失 tests-rs到全新副本，343份原文件不变；完整parser单元75项及集成3项均通过（`parser-complete.log`／`restored-parser-tests.json`），没有覆盖生产代码或既存ASD测试。
 
-完整 Go 复验正在记录，第一轮普通 2992通过／243跳过、race2994通过／243跳过，均0失败；其中新增测试时间不同，计数不叠加。vet、module和两个旧 profile通过；catalog 初次因 ADR新增后派生 COVERAGE过期失败，已从JSON重新生成。最终轮普通与race均3007通过／243条件跳过、1284顶层通过／186顶层跳过，0失败；vet、module、两个profile、source-limit及catalog均通过，命令／计数见 `go-final-checks.json`。前一轮不能归给后来边界修正，重复执行不叠加。
+完整 Go 复验正在记录，第一轮普通 2992通过／243跳过、race2994通过／243跳过，均0失败；其中新增测试时间不同，计数不叠加。vet、module和两个旧 profile通过；catalog 初次因 ADR新增后派生 COVERAGE过期失败，已从JSON重新生成。最终轮普通与race均3007通过／243条件跳过、1284顶层通过／186顶层跳过，0失败；vet、module、两个profile、source-limit及catalog均通过；固定新runtime后的最终轮同样全部通过（`go-runtime-final-checks.json`），命令／计数见 `go-final-checks.json`。前一轮不能归给后来边界修正，重复执行不叠加。
 
 ## 固定源码与原生构建
 
 基线为已交付源码 ZIP `7c716f46108788505260c7517e30bc9565f538d6a26b1004771d76ab63eb5002`；新增18个改变的路径、343份最终文件摘要见 `final-source-manifest.json`。Cargo.lock未变。旧ZIP缺失Windows必需图标，按官方固定commit `20aa1d7254ee93f64dafa059ef89341d9767470a`恢复，SHA256 `35919d08aa07023622e362ff86acc75eae88346c1d3e3b41fc61298ad7a6530c`；两个inline module路径空目录同时恢复。详见[重现说明](../../../tools/experiments/psmux-program-observation/README.md)。
 
-首次 Windows offline build 因缓存缺 chrono 失败；按原锁 vendor247份依赖，vendor ZIP SHA256 `841d1c40d70fcd9fe95052032652bdf3a3ea4615253a3c8c60652850d82cd699`。第二次构建暴露旧源码ZIP缺图标（`rust-build2.stderr`）；补齐资源后第三次原生 release 构建进行中。没有升级依赖、放宽hash或修改用户工具链配置。初始Rust `NAMES`数组长度失配和集成测试未注册失败也保留在本地原始日志；修正后实际编译及3项parser测试通过。
+首次 Windows offline build 因缓存缺 chrono 失败；按原锁 vendor247份依赖，vendor ZIP SHA256 `841d1c40d70fcd9fe95052032652bdf3a3ea4615253a3c8c60652850d82cd699`。第二次构建暴露旧源码ZIP缺图标（`rust-build2.stderr`）；补齐资源后第三次原生 release 构建成功（07:27:56Z→07:48:08Z），新psmux SHA256 `1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83`；原SDK两份指纹未变。Windows实际343份源文件与最终清单全匹配。没有升级依赖、放宽hash或修改用户工具链配置。初始Rust `NAMES`数组长度失配和集成测试未注册失败也保留在本地原始日志；修正后实际编译及3项parser测试通过。
 
 ## Windows 与真实 Agent
 
-旧6ca runtime上的原生 RED 已执行：终端仍连接，fixture已发working，但Screen.Program.Available=false，UI为unknown，测试按预期失败。后续 GREEN必须使用新native编译产物，不能归给旧runtime。
+旧6ca runtime上的原生 RED 已执行：终端仍连接，fixture已发working，但Screen.Program.Available=false，UI为unknown，测试按预期失败。新runtime使用系统ConPTY的首轮仍收不到OSC7501，Available=true但Revision=0，失败保留。换用产品原有固定SDK完整bundle，18.74秒原生GREEN通过：同屏输出、静默16秒working、blocked优先、重复身份、背景只读格式、恢复／idle／prompt及原Session/Run/PID保持。没有把系统ConPTY失败归为通过。
 
-真实 Codex 固定0.173.0／commit `fcff6f6317b59220fa4a928b10c8f75cc706960d`，仅安装在隔离测试目录；官方归档SHA256 `cab5be1737a9a030b0455953ba36a1fd779fed9869d726a32f2a9d3247d65540`，exe SHA256 `ca2ad541683b3743e62bc3fb8b4d226bb4b88b555314e902a9851b45dd5fcaf7`。本轮测试使用隔离CODEX_HOME、禁止历史和更新检查、本地受控Responses接口，无真实模型服务、用户hooks或用户Agent配置读取。期望working→真实question blocked→测试显式Enter→done/idle；目前未执行通过。
+真实 Codex 固定0.173.0／commit `fcff6f6317b59220fa4a928b10c8f75cc706960d`，仅安装在隔离测试目录；官方归档SHA256 `cab5be1737a9a030b0455953ba36a1fd779fed9869d726a32f2a9d3247d65540`，exe SHA256 `ca2ad541683b3743e62bc3fb8b4d226bb4b88b555314e902a9851b45dd5fcaf7`。本轮测试使用隔离CODEX_HOME、禁止历史和更新检查、本地受控Responses接口，无真实模型服务、用户hooks或用户Agent配置读取。第二轮4.28秒通过working→真实question blocked→测试显式Enter→done/idle，原问题回答回执在显式Enter前为0、之后为1；全过程3次接口请求。首次已达到working和blocked，但驱动错误地要求接口总请求数必须为1，故失败；改为核对原call_id回答回执，不把辅助请求等同于代答。原失败与复验日志均保留。首轮驱动还复用了native-green-result文件名，结果文件被覆盖，不能拿该JSON证明原系统ConPTY时间或新Codex通过；各自独立日志保留，后续轮次改为独立路径。
+
+Windows UI首轮缺外部JSON夹具，8项顶层／20含子项失败；两项新增原生测试仍通过。补齐13份公开夹具及准确工作目录后，全套539顶层／1445含子项通过，12项条件跳过，0失败；数量见 `windows-ui-counts.json`，不将首轮抹除或叠加通过次数。
 
 桌面另用两个隔离普通PowerShell和真实鼠标点击，检查背景waiting、静默working、恢复、idle和重开。脚本无clipboard API；尚未执行通过。用户既有runtime和Run不覆盖、不停止。新runtime需完整旁置包并验证后交付，程序单独更新不得跨runtime契约。
 
@@ -40,4 +42,4 @@ UI 原生报告覆盖画面摘要。已有可信逐请求事件仍优先；新 `
 
 此为所列公开信号子集，没有OSC7501能力查询回复。普通不发信号的CLI无法获得精确Agent状态；进程／shell存活不是Agent工作证明。8-task聚合提醒没有逐请求完整生命周期；后台有界轮转不承诺无限会话实时性。长期资源、所有Agent、完整鼠标／IME和发行接受仍独立。
 
-CodexSaver实际只承担一次只读代码定位，返回view解码／应用／测试入口，经本地核对；测试草稿委派被路由回Codex，没有生成或应用外部patch。架构、实现、审查和验证由Codex完成。
+CodexSaver最初一次只读代码定位返回view解码／应用／测试入口，经本地核对；早期测试草稿委派被路由回Codex。用户更新协作规则后另并发委派生命周期和原生测试脚本两项只读复核，均在MCP120秒超时，没有返回可用报告、模型名或patch，未盲目重试。最终审查和验证由Codex接手，不将委派失败当作外部复核通过。

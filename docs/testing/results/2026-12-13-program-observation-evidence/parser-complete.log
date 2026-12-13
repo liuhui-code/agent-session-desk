@@ -1,0 +1,116 @@
+warning: /Users/liuhui/Documents/code/agent-session-desk/build/status-chain-20261213/parser-complete/psmux-alpha.1/Cargo.toml: file `/Users/liuhui/Documents/code/agent-session-desk/build/status-chain-20261213/parser-complete/psmux-alpha.1/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `pmux`
+  * `bin` target `psmux`
+  * `bin` target `tmux`
+warning: missing documentation for a method
+   --> crates/vt100-psmux/src/parser.rs:119:5
+    |
+119 |     pub fn take_audible_bell(&mut self) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vt100-psmux/src/lib.rs:38:9
+    |
+ 38 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/vt100-psmux/src/parser.rs:122:5
+    |
+122 |     pub fn take_squelch_cleared(&mut self) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vt100-psmux` (lib) generated 2 warnings
+   Compiling vt100-psmux v0.16.13 (/Users/liuhui/Documents/code/agent-session-desk/build/status-chain-20261213/parser-complete/psmux-alpha.1/crates/vt100-psmux)
+warning: `vt100-psmux` (lib test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.98s
+     Running unittests src/lib.rs (build/status-chain-20261213/cargo-target/debug/deps/vt100_psmux-acba4ed9e69d6a29)
+
+running 75 tests
+test program_observation::tests::progress_and_bell_are_distinct_from_approval ... ok
+test program_observation::tests::prompt_clears_old_tasks_but_right_prompt_does_not ... ok
+test program_observation::tests::copy_snapshot_keeps_live_signal_without_owning_history ... ok
+test program_observation::tests::repeated_print_is_activity_without_screen_comparison ... ok
+test program_observation::tests::overflow_preserves_known_blocked_and_marks_incomplete ... ok
+test program_observation::tests::subtree_clear_and_malformed_report_do_not_resolve_other_tasks ... ok
+test program_observation::tests::working_survives_quiet_and_blocked_dominates_other_work ... ok
+test screen::test_issue155_sgr_attrs::sgr0_resets_strikethrough_and_hidden ... ok
+test screen::test_issue155_sgr_attrs::contents_formatted_includes_sgr29_to_clear_strikethrough ... ok
+test screen::test_issue155_sgr_attrs::contents_formatted_includes_sgr8_for_hidden ... ok
+test screen::test_issue155_sgr_attrs::sgr28_clears_hidden_on_cell ... ok
+test screen::test_issue155_sgr_attrs::combined_strikethrough_hidden_bold_roundtrip ... ok
+test grid::test_issue673_scrollback_cow::the_visible_rows_are_a_private_copy ... ok
+test screen::test_issue155_sgr_attrs::sgr29_clears_strikethrough_on_cell ... ok
+test screen::test_issue155_sgr_attrs::contents_formatted_includes_sgr9_for_strikethrough ... ok
+test screen::test_issue155_sgr_attrs::sgr8_sets_hidden_on_cell ... ok
+test screen::test_issue155_sgr_attrs::sgr9_sets_strikethrough_on_cell ... ok
+test screen::test_issue361_osc8_hyperlink::no_osc8_means_no_hyperlink ... ok
+test screen::test_issue361_osc8_hyperlink::osc8_bel_terminated ... ok
+test screen::test_issue361_osc8_hyperlink::osc8_dedups_same_uri_to_one_id ... ok
+test screen::test_issue361_osc8_hyperlink::osc8_st_terminated_sets_cell_hyperlink ... ok
+test screen::test_issue361_osc8_hyperlink::osc8_uri_with_semicolon_is_rejoined ... ok
+test screen::test_issue361_osc8_hyperlink::osc8_with_id_param_keys_on_uri ... ok
+test screen::tests::decode_invalid_hex_passthrough ... ok
+test screen::tests::decode_mixed_case_hex ... ok
+test screen::tests::decode_no_encoding ... ok
+test screen::tests::decode_space ... ok
+test screen::tests::decode_truncated_percent ... ok
+test screen::tests::osc7_bare_path_no_scheme ... ok
+test screen::tests::osc7_empty_hostname ... ok
+test screen::tests::osc7_empty_string ... ok
+test screen::tests::osc7_file_no_slash_after_host ... ok
+test screen::tests::osc7_full_uri_with_hostname ... ok
+test screen::tests::osc7_localhost ... ok
+test screen::tests::osc7_percent_encoded_spaces ... ok
+test screen::tests::osc7_percent_encoded_special_chars ... ok
+test screen::tests::osc7_windows_path_via_uri ... ok
+test screen::tests::parser_osc7_bel_terminated ... ok
+test screen::tests::parser_osc7_roundtrip ... ok
+test screen::tests::parser_osc7_updates_on_cd ... ok
+test screen::tests::parser_osc7_with_percent_encoding ... ok
+test screen::tests::parser_other_osc_does_not_affect_path ... ok
+test screen::tests::screen_path_initially_none ... ok
+test screen::tests::screen_set_path_from_osc7 ... ok
+test screen::tests::screen_set_path_ignores_invalid_utf8 ... ok
+test screen::tests::screen_set_path_overwrites ... ok
+test screen::tests::screen_set_title_empty_string ... ok
+test screen::tests::screen_set_title_from_utf8 ... ok
+test screen::tests::screen_set_title_invalid_utf8_ignored ... ok
+test screen::tests::screen_set_title_overwrites ... ok
+test screen::tests::screen_title_initially_empty ... ok
+test screen::tests::squelch_armed_then_csi_2j_fires_signal ... ok
+test screen::tests::squelch_armed_then_csi_3j_fires_signal ... ok
+test screen::tests::squelch_csi_0j_does_not_fire ... ok
+test screen::tests::squelch_csi_1j_does_not_fire ... ok
+test screen::tests::squelch_csi_2j_then_3j_only_first_fires ... ok
+test screen::tests::squelch_disarm_prevents_fire ... ok
+test screen::tests::squelch_fires_only_once_per_arm ... ok
+test screen::tests::squelch_initially_not_set ... ok
+test screen::tests::squelch_mixed_escape_sequences_before_clear ... ok
+test screen::tests::squelch_not_armed_csi_2j_does_not_fire ... ok
+test screen::tests::squelch_not_armed_csi_3j_does_not_fire ... ok
+test screen::tests::squelch_pending_initially_false ... ok
+test screen::tests::squelch_rearm_fires_again ... ok
+test screen::tests::squelch_regular_text_does_not_fire ... ok
+test screen::tests::squelch_take_clears_flag ... ok
+test width::tests::accepts_every_legal_width ... ok
+test width::tests::parses_inclusive_range ... ok
+test width::tests::parses_literal_character ... ok
+test width::tests::parses_single_hex_codepoint ... ok
+test width::tests::rejects_malformed_entries ... ok
+test grid::test_issue673_scrollback_cow::several_snapshots_share_one_copy_of_the_history ... ok
+test grid::test_issue673_scrollback_cow::a_snapshot_shares_every_retained_row_with_the_live_grid ... ok
+test grid::test_issue673_scrollback_cow::the_shared_history_is_still_frozen_for_the_reader ... ok
+test grid::test_issue673_scrollback_cow::every_visible_row_is_reachable_by_index_without_walking_the_history ... ok
+
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/asd_program_observation.rs (build/status-chain-20261213/cargo-target/debug/deps/asd_program_observation-15f14e74faecce40)
+
+running 3 tests
+test split_program_signal_and_osc_bel_terminator_keep_native_meaning ... ok
+test frozen_snapshot_observes_live_state_but_not_live_pixels ... ok
+test same_screen_repeated_real_output_has_distinct_activity ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -33,6 +33,8 @@ func TestWindowsRealCodexProgramStateChain(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Second)
 	defer cancel()
 	var requests atomic.Int32
+	var answered atomic.Int32
+	var warmups atomic.Int32
 	release := make(chan struct{}, 1)
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" {
@@ -40,8 +42,25 @@ func TestWindowsRealCodexProgramStateChain(t *testing.T) {
 			io.WriteString(w, `{"data":[]}`)
 			return
 		}
-		io.Copy(io.Discard, io.LimitReader(r.Body, 1<<20))
+		var body struct {
+			Generate *bool `json:"generate"`
+			Input    []struct {
+				Type   string `json:"type"`
+				CallID string `json:"call_id"`
+			} `json:"input"`
+		}
+		if e := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); e != nil {
+			t.Errorf("public fixture request decode: %v", e)
+		}
 		r.Body.Close()
+		if body.Generate != nil && !*body.Generate {
+			warmups.Add(1)
+		}
+		for _, item := range body.Input {
+			if item.Type == "function_call_output" && item.CallID == "public-choice" {
+				answered.Add(1)
+			}
+		}
 		n := requests.Add(1)
 		if n == 1 {
 			select {
@@ -164,8 +183,8 @@ func TestWindowsRealCodexProgramStateChain(t *testing.T) {
 		return s.native.Source == 3 && s.native.State == 3 && s.native.Kind == 2 && len(s.items) == 1 && s.items[0].TerminalReported
 	})
 	time.Sleep(500 * time.Millisecond)
-	if requests.Load() != 1 {
-		t.Fatal("view observation answered the question")
+	if answered.Load() != 0 {
+		t.Fatal("controlled answer receipt appeared before explicit Enter")
 	}
 	if next := state(); len(next.items) != 1 || next.items[0].ID != waiting.items[0].ID {
 		t.Fatal("stable waiting identity lost")
@@ -173,7 +192,7 @@ func TestWindowsRealCodexProgramStateChain(t *testing.T) {
 	// Explicit answer to this test-owned public question only.
 	p.Send(tea.KeyPressMsg{Code: tea.KeyEnter})
 	until("real CLI completes after explicit answer", func(s programProbeState) bool {
-		return requests.Load() == 2 && s.native.Source == 3 && (s.native.State == 4 || s.native.State == 1) && len(s.items) == 0
+		return answered.Load() > 0 && s.native.Source == 3 && (s.native.State == 4 || s.native.State == 1) && len(s.items) == 0
 	})
 	typeLine("/quit")
 	until("real CLI exited", func(s programProbeState) bool {
@@ -192,4 +211,5 @@ func TestWindowsRealCodexProgramStateChain(t *testing.T) {
 		t.Fatal("UI did not quit normally")
 	}
 	t.Log("actual pinned Codex OSC7501 working -> blocked question -> explicit answer -> done/idle reached native parser, v2 and Tea UI; local provider only; no hooks, user configuration or clipboard APIs")
+	t.Logf("public provider requests=%d generate-false=%d controlled-answer-receipts=%d", requests.Load(), warmups.Load(), answered.Load())
 }

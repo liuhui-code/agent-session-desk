@@ -1,0 +1,4 @@
+=== RUN   TestWindowsNativeProgramSignalsReachSessionState
+    program_observation_native_windows_test.go:152: explicit working on unchanged screen: native={Output:68 Bell:0 Revision:0 Occurrence:0 OutputAgeMillis:7286 State:0 Source:0 Kind:0 Incomplete:false Available:true} mark=" ?" label="unknown" items=0 connected=true failure=
+--- FAIL: TestWindowsNativeProgramSignalsReachSessionState (12.75s)
+FAIL

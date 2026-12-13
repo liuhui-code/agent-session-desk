@@ -1,0 +1,6 @@
+--- FAIL: TestProgramObservationRejectsMissingChangedAndInvalidEvidence (1.22s)
+    --- FAIL: TestProgramObservationRejectsMissingChangedAndInvalidEvidence/removed (0.17s)
+        program_observation_test.go:57: unverified native state escaped {12 1 5 4 100 3 3 2 false true} <nil>
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/backend	2.147s
+FAIL

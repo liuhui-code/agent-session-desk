@@ -51,7 +51,7 @@ func validateTerminalBundle(dir string) error {
 		if err := verifyBundleFile(filepath.Join(dir, name), expected); err != nil {
 			compatible := false
 			if name == "psmux.exe" {
-				for _, other := range []string{legacyPSMuxHash, compactPSMuxHash} {
+				for _, other := range []string{legacyPSMuxHash, compactPSMuxHash, previousV2PSMuxHash} {
 					if other != expected && verifyBundleFile(filepath.Join(dir, name), other) == nil {
 						compatible = true
 						break

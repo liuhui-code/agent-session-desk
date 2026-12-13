@@ -32,3 +32,5 @@ OSC7501 最多8个 task、128字节 id／8层／每段32字符，4096字节控�
 原生进度15秒无新报告后为 unknown；后台成功读取鲜度15秒，断连不把待处理事项解决。已应用的前台状态在同一受监督且健康的 v2 连接中可跨静默保留；这不是 Agent 进程存活证明。无信号程序只能显示实际输出活动或 unknown，不能把安静当作 Agent ready。
 
 本轮实际 RED、原生构建、真实 Agent 和发布结果见[报告](../../../docs/testing/results/2026-12-13-program-observation.md)。普通完整准备流程也注册模块和补丁；本增量准备器只接受上述准确已交付 ZIP。不得用交叉构建或合成 OSC 夹具代替真实 Agent 证据。
+
+完整 parser lib 测试需要旧ZIP遗漏的tests-rs。先核验官方固定归档SHA256 `1eec5930cf878ee543488400c4038becded815cee3f7c63b47528b34b9805844`，再运行 `restore_parser_tests.py --source PREPARED/psmux-alpha.1 --archive FIXED.tar.gz --destination FRESH/psmux-alpha.1`。只补缺失测试，原343份文件逐一不变、不覆盖既存ASD适配；测试副本不能冒充原生产清单。然后可执行 `cargo test --locked --offline -p vt100-psmux --lib --test asd_program_observation`。实际75+3结果另见报告。

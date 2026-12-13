@@ -1,0 +1,12 @@
+
+running 7 tests
+test tests::copy_snapshot_keeps_live_signal_without_owning_history ... ok
+test tests::overflow_preserves_known_blocked_and_marks_incomplete ... ok
+test tests::progress_and_bell_are_distinct_from_approval ... ok
+test tests::prompt_clears_old_tasks_but_right_prompt_does_not ... ok
+test tests::working_survives_quiet_and_blocked_dominates_other_work ... ok
+test tests::repeated_print_is_activity_without_screen_comparison ... ok
+test tests::subtree_clear_and_malformed_report_do_not_resolve_other_tasks ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

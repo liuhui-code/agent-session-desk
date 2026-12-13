@@ -134,7 +134,7 @@ func TestWindowsNativeProgramSignalsReachSessionState(t *testing.T) {
 			}
 			time.Sleep(25 * time.Millisecond)
 		}
-		t.Fatalf("%s: native=%+v mark=%q label=%q items=%d connected=%t failure=%s", name, s.native, s.mark, s.label, len(s.items), s.connected, s.failure)
+		t.Fatalf("%s: native=%+v mark=%q label=%q items=%d connected=%t failure=%s fixture=%q", name, s.native, s.mark, s.label, len(s.items), s.connected, s.failure, s.text)
 		return s
 	}
 	phase := func(n string) {

@@ -1,0 +1,34 @@
+warning: /Users/liuhui/Documents/code/agent-session-desk/build/status-chain-20261213/candidate7/psmux-alpha.1/Cargo.toml: file `/Users/liuhui/Documents/code/agent-session-desk/build/status-chain-20261213/candidate7/psmux-alpha.1/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `pmux`
+  * `bin` target `psmux`
+  * `bin` target `tmux`
+warning: missing documentation for a method
+   --> crates/vt100-psmux/src/parser.rs:119:5
+    |
+119 |     pub fn take_audible_bell(&mut self) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vt100-psmux/src/lib.rs:38:9
+    |
+ 38 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/vt100-psmux/src/parser.rs:122:5
+    |
+122 |     pub fn take_squelch_cleared(&mut self) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vt100-psmux` (lib) generated 2 warnings
+   Compiling vt100-psmux v0.16.13 (/Users/liuhui/Documents/code/agent-session-desk/build/status-chain-20261213/candidate7/psmux-alpha.1/crates/vt100-psmux)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.79s
+     Running tests/asd_program_observation.rs (build/status-chain-20261213/cargo-target/debug/deps/asd_program_observation-15f14e74faecce40)
+
+running 3 tests
+test split_program_signal_and_osc_bel_terminator_keep_native_meaning ... ok
+test same_screen_repeated_real_output_has_distinct_activity ... ok
+test frozen_snapshot_observes_live_state_but_not_live_pixels ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

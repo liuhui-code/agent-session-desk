@@ -1,0 +1,5 @@
+=== RUN   TestWindowsRealCodexProgramStateChain
+    program_observation_codex_windows_test.go:213: actual pinned Codex OSC7501 working -> blocked question -> explicit answer -> done/idle reached native parser, v2 and Tea UI; local provider only; no hooks, user configuration or clipboard APIs
+    program_observation_codex_windows_test.go:214: public provider requests=3 generate-false=0 controlled-answer-receipts=1
+--- PASS: TestWindowsRealCodexProgramStateChain (4.28s)
+PASS
