@@ -1,6 +1,6 @@
 # Feature Ledger
 
-2026-12-13 选择后输入（FL-002/012/016/018/019）：[ADR-0101](adr/0101-copy-notice-keeps-live-input-visible.md) 避免复制完成信息覆盖实时末行/光标，新原生输入接管后清理旧信息；[实际记录](testing/results/2026-12-13-copy-input.md) 已用Windows真实模式/焦点/连接与Cursor RED定位，验证交付待追加，不提升整体接受。
+2026-12-13 选择后输入（FL-002/012/016/018/019）：[ADR-0101](adr/0101-copy-notice-keeps-live-input-visible.md) 保留实时末行/光标，选区首次Ctrl+C仅复制，后续独立Ctrl+C恢复中断；[实际记录](testing/results/2026-12-13-copy-input.md) 中2a6b91f3原生三遍、实体运行中ping的复制/中断及真实Ctrl+V/Enter/继续输入通过，Windows UI531/1440（12 skip）。首轮测试异常恢复漏掉尾空白变体，原剪贴板未恢复且已告知；第二轮仅恢复该轮开始状态。原demo窗口仍运行，入口切换被保护性停止，等待用户关闭；不提升整体接受。
 
 2026-12-13 Ctrl+C 严重问题（FL-002/011/016/018）：[ADR-0100](adr/0100-single-ctrl-c-and-readonly-input.md) 将 v2 正常 Ctrl+C 改为同 FIFO 单次 ETX，复制模式保留原取消；失败只读连续 Ctrl+C 不再退出管理器。[实际报告](testing/results/2026-12-13-ctrl-c.md)分开记录旧 Windows cooked 单键两信号 RED、未复现普通 shell、退出1和驱动失败；clean fed9fa6b 的Windows UI527/1433（11 skip）、显式原生3场景与真实cmd连续整流通过；PowerShell普通交互通过，前景守卫中止后按原身份补只读30次及q退出0，保留首轮failed。demo入口已原子更新、3/3后台身份保持；用户具体首次只读仍未完整复现，不提升整体接受。
 

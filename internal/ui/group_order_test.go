@@ -146,6 +146,9 @@ func TestGroupOrderMovesAmongSiblingsAndKeepsFoldedGroupTabAndTerminalDraft(t *t
 	if h.m.groupByID(second.ID).Order != 1 {
 		t.Fatal("late discovery restored old order")
 	}
+	// Group metadata completion does not order the independent terminal writer.
+	// Observe its accepted receipt before asserting the unchanged exact writes.
+	h.until(func() bool { return h.m.workspace.pending == 0 })
 	s.groupMu.Lock()
 	defer s.groupMu.Unlock()
 	if len(s.calls) != 1 || s.calls[0].delta != -1 || s.calls[0].expected.TargetID != second.ID || len(s.calls[0].expected.Siblings) != 3 {
