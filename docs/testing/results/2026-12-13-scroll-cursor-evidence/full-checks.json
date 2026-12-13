@@ -1,0 +1,135 @@
+[
+  {
+    "name": "unit",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=5m",
+      "./..."
+    ],
+    "exit": 0,
+    "seconds": 93.284,
+    "tests": {
+      "pass": 3051,
+      "fail": 0,
+      "skip": 243
+    },
+    "top_level": {
+      "pass": 1304,
+      "fail": 0,
+      "skip": 186
+    }
+  },
+  {
+    "name": "race",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "test",
+      "-race",
+      "-json",
+      "-count=1",
+      "-timeout=5m",
+      "./..."
+    ],
+    "exit": 0,
+    "seconds": 105.738,
+    "tests": {
+      "pass": 3051,
+      "fail": 0,
+      "skip": 243
+    },
+    "top_level": {
+      "pass": 1304,
+      "fail": 0,
+      "skip": 186
+    }
+  },
+  {
+    "name": "vet",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "vet",
+      "./..."
+    ],
+    "exit": 0,
+    "seconds": 2.094
+  },
+  {
+    "name": "modules",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "mod",
+      "verify"
+    ],
+    "exit": 0,
+    "seconds": 2.006
+  },
+  {
+    "name": "v2-profile",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "test",
+      "-tags=transportv2runtime",
+      "./internal/backend",
+      "-count=1"
+    ],
+    "exit": 0,
+    "seconds": 7.788
+  },
+  {
+    "name": "compact-profile",
+    "command": [
+      "/private/tmp/asd-v2-default-tools-20261213/toolchain/go/bin/go",
+      "test",
+      "-tags=compactruntime",
+      "./internal/backend",
+      "-count=1"
+    ],
+    "exit": 0,
+    "seconds": 6.97
+  },
+  {
+    "name": "fixed-tea-source",
+    "command": [
+      "python3",
+      "-B",
+      "tools/ci/verify_fixed_tea.py"
+    ],
+    "exit": 0,
+    "seconds": 0.097
+  },
+  {
+    "name": "fixed-uv-source",
+    "command": [
+      "python3",
+      "-B",
+      "tools/ci/verify_fixed_ultraviolet.py"
+    ],
+    "exit": 0,
+    "seconds": 0.106
+  },
+  {
+    "name": "source-limits",
+    "command": [
+      "python3",
+      "-B",
+      "tools/ci/check_source_limits.py"
+    ],
+    "exit": 0,
+    "seconds": 1.78
+  },
+  {
+    "name": "catalog",
+    "command": [
+      "python3",
+      "-B",
+      "tools/test_catalog.py",
+      "check",
+      "--generated"
+    ],
+    "exit": 0,
+    "seconds": 0.165
+  }
+]

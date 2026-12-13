@@ -64,6 +64,7 @@ type workspaceState struct {
 	pendingClipboard                      *workspaceClipboard
 	clipboardReading                      bool
 	listClick                             workspaceListClick
+	wheelBrowsing                         bool
 	split                                 workspaceSplit
 	readBusy                              bool
 	transition                            workspaceTransition
@@ -123,6 +124,7 @@ func (w *workspaceState) disconnect() {
 	w.programPointer = nil
 	w.programHover = workspaceProgramHover{}
 	w.copyPointer = nil
+	w.wheelBrowsing = false
 	if w.visibleCopy != nil {
 		w.visibleCopy.cancel()
 		w.visibleCopy = nil

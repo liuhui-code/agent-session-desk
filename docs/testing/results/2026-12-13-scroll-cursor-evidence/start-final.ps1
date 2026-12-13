@@ -1,0 +1,8 @@
+$ErrorActionPreference='Stop'
+$r=Join-Path $env:USERPROFILE 'asd-scroll-cursor-20261213';$name='AsdScrollCursorFinal20261213'
+if(Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue){throw 'Task already exists'}
+$p=Join-Path $env:USERPROFILE 'asd-acceptance-20261122/pwsh7/pwsh.exe'
+$a=New-ScheduledTaskAction -Execute $p -Argument ('-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -File "'+(Join-Path $r 'native-final.ps1')+'"') -WorkingDirectory $r
+$principal=New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
+Register-ScheduledTask -TaskName $name -Action $a -Principal $principal -Settings (New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 12))|Out-Null
+Start-ScheduledTask -TaskName $name;'isolated Windows native tests started'

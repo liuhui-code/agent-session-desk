@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-13：接受 [ADR-0108](adr/0108-scrollback-input-cursor.md)：普通历史滚轮浏览隐藏误占原输入位置的复制光标，实时页恢复本帧输入光标；显式选择／导航／搜索保留原生光标，准入失败不改临时意图。[实际报告](testing/results/2026-12-13-scroll-cursor.md)。
+
 2026-12-13：接受 [ADR-0107](adr/0107-host-mouse-input-boundary.md)：修复主终端 SGR 鼠标拆包超时及 Windows 输入包缓冲区所有权；固定 UV 源本地补丁，不按普通文字特征过滤。实际证据见[报告](testing/results/2026-12-13-mouse-input.md)。
 
 2026-12-13：按用户纠正接受 [ADR-0106](adr/0106-new-terminal-first-command.md)：常规新建第二字段为普通交互终端启动后执行的第一条命令；执行失败仍保留shell，原Run重连不重放，直接CLI／配置与明确恢复原快照保持。

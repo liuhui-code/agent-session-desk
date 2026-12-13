@@ -1,0 +1,6 @@
+{
+  "early_native_compile": "FrameIdentity returns a tuple; then field Seq was corrected to Sequence; not product RED",
+  "model_compile": "wrong Selection and KeyEvent field names; original stderr preserved in model-red.txt",
+  "model_cleanup": "nil closed channel in synthetic replacement connection; panic preserved in model-red2.txt",
+  "refused_queue_assertion": "old last-row caret was intentionally occluded by queue-error footer; corrected test position only"
+}

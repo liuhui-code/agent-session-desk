@@ -1,0 +1,62 @@
+{
+  "diagnosis": {
+    "all": {
+      "PASS": 1,
+      "FAIL": 0,
+      "SKIP": 0
+    },
+    "top": {
+      "PASS": 1,
+      "FAIL": 0,
+      "SKIP": 0
+    }
+  },
+  "native-red": {
+    "all": {
+      "PASS": 0,
+      "FAIL": 1,
+      "SKIP": 0
+    },
+    "top": {
+      "PASS": 0,
+      "FAIL": 1,
+      "SKIP": 0
+    }
+  },
+  "native-green": {
+    "all": {
+      "PASS": 1480,
+      "FAIL": 3,
+      "SKIP": 13
+    },
+    "top": {
+      "PASS": 555,
+      "FAIL": 3,
+      "SKIP": 13
+    }
+  },
+  "native-target": {
+    "all": {
+      "PASS": 2,
+      "FAIL": 0,
+      "SKIP": 0
+    },
+    "top": {
+      "PASS": 2,
+      "FAIL": 0,
+      "SKIP": 0
+    }
+  },
+  "native-final": {
+    "all": {
+      "PASS": 1483,
+      "FAIL": 0,
+      "SKIP": 13
+    },
+    "top": {
+      "PASS": 558,
+      "FAIL": 0,
+      "SKIP": 13
+    }
+  }
+}

@@ -84,6 +84,12 @@ func (m *Model) workspaceCursor() *tea.Cursor {
 	if !w.focused || w.conn == nil || w.err != nil {
 		return nil
 	}
+	// A wheel-only historical page is not the live input location. The native
+	// copy cursor can remain at the former input cell while the page scrolls.
+	// Explicit selection/navigation and search still expose their own cursor.
+	if w.screen.CopyMode && w.screen.ScrollbackOffset > 0 && w.wheelBrowsing && w.screen.Selection == nil {
+		return nil
+	}
 	g := m.workspaceGeometry()
 	native := w.screen.Cursor
 	if w.screen.CopyMode && w.screen.CopyCursor != nil {

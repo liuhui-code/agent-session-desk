@@ -139,7 +139,7 @@ func TestWindowsNativeProgramSignalsReachSessionState(t *testing.T) {
 	}
 	phase := func(n string) {
 		t.Helper()
-		if e := os.WriteFile(filepath.Join(root, "phase.txt"), []byte(n), 0600); e != nil {
+		if e := os.WriteFile(filepath.Join(root, "phase-"+n+".ready"), nil, 0600); e != nil {
 			t.Fatal(e)
 		}
 	}

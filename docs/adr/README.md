@@ -242,3 +242,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 - [ADR-0106：新建普通终端后执行首条命令](0106-new-terminal-first-command.md) — 已接受／实现；命令失败仍可输入、原Run重连不重放；[本轮记录](../testing/results/2026-12-13-initial-command.md)。
 
 - [ADR-0107：主终端鼠标输入边界与 Windows 缓冲区所有权](0107-host-mouse-input-boundary.md) — 已接受／实现；[实际记录](../testing/results/2026-12-13-mouse-input.md)。
+
+- [ADR-0108：历史滚动与输入光标的显示边界](0108-scrollback-input-cursor.md) — 已接受／实现；[实际记录](../testing/results/2026-12-13-scroll-cursor.md)。

@@ -1,0 +1,40 @@
+--- FAIL: TestWorkspaceWheelHistoryDoesNotLeaveInputCaretOnOldRow (0.01s)
+    workspace_scroll_cursor_test.go:36: history offset 3 left old input caret at &{Position:{X:39 Y:31} Color:<nil> Shape:0 Blink:false}
+--- FAIL: TestWorkspaceHistoryCursorPolicyDoesNotLeakAcrossDisconnect (0.01s)
+panic: close of nil channel [recovered, repanicked]
+
+goroutine 98 [running]:
+testing.tRunner.func1.2({0xdd9fa50, 0xdce4e70})
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2125 +0x232
+testing.tRunner.func1()
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2128 +0x329
+panic({0xdd9fa50?, 0xdce4e70?})
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/runtime/panic.go:859 +0x125
+github.com/liuhui-code/agent-session-desk/internal/ui.(*workspaceStream).Close.func1()
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_test.go:103 +0x1b
+sync.(*Once).doSlow(0xd422f60?, 0x130f439bba00?)
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/sync/once.go:78 +0xab
+sync.(*Once).Do(...)
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/sync/once.go:69
+github.com/liuhui-code/agent-session-desk/internal/ui.(*workspaceStream).Close(0x130f439bba00?)
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_test.go:103 +0x36
+github.com/liuhui-code/agent-session-desk/internal/ui.(*workspaceState).disconnect(0x130f43d24f08)
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace.go:141 +0x312
+github.com/liuhui-code/agent-session-desk/internal/ui.(*workspaceState).closeViews(0x130f43d24f08)
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_snapshots.go:90 +0x1c
+github.com/liuhui-code/agent-session-desk/internal/ui.(*Model).Close(0x130f43ec0000)
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/model.go:176 +0x137
+github.com/liuhui-code/agent-session-desk/internal/ui.newWorkspaceHarnessObserved.func1()
+	/Users/liuhui/Documents/code/agent-session-desk/internal/ui/workspace_test.go:178 +0x25
+testing.(*common).Cleanup.func1()
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:1462 +0x109
+testing.(*common).runCleanup(0x130f43b2b208, 0x0?)
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:1822 +0xea
+testing.tRunner.func2()
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2189 +0x25
+testing.tRunner(0x130f43b2b208, 0xde1e938)
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2201 +0x114
+created by testing.(*T).Run in goroutine 1
+	/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2260 +0x4d4
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	2.345s
+FAIL

@@ -1,0 +1,5 @@
+--- FAIL: TestWorkspaceWheelHistoryDoesNotLeaveInputCaretOnOldRow (0.01s)
+    workspace_scroll_cursor_test.go:36: history offset 3 left old input caret at &{Position:{X:39 Y:31} Color:<nil> Shape:0 Blink:false}
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	0.874s
+FAIL
