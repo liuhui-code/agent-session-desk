@@ -36,7 +36,7 @@ UI 原生报告覆盖画面摘要。已有可信逐请求事件仍优先；新 `
 
 Windows UI首轮缺外部JSON夹具，8项顶层／20含子项失败；两项新增原生测试仍通过。补齐13份公开夹具及准确工作目录后，全套539顶层／1445含子项通过，12项条件跳过，0失败；数量见 `windows-ui-counts.json`，不将首轮抹除或叠加通过次数。
 
-桌面另用两个隔离普通PowerShell和真实鼠标点击，检查背景waiting、静默working、恢复、idle和重开。脚本无clipboard API；尚未执行通过。用户既有runtime和Run不覆盖、不停止。新runtime需完整旁置包并验证后交付，程序单独更新不得跨runtime契约。
+桌面另用两个隔离普通PowerShell和真实鼠标点击，检查背景waiting、静默working、恢复、idle和重开。首轮脚本无clipboard API且实际窗口正常退出0、两原fixture经owned stop清理，但初始两idle断言失败、0点击：窄侧栏实际只显示单行图标，原脚本误要求第二行文字；同时画面确实暴露后台始终unknown。`poll-order-red.log`复现同一poll的refresh先设置pending，后台观察一直被拒；先固定采样资格再enqueue refresh后GREEN。轮询修正后的Windows UI540顶层／1446含子项通过、12条件跳过、0失败，真实PowerShell和真实Codex再次通过；普通Go3008通过／243跳过，最终race及新干净包随后记录，不能把9eacd78a桌面失败归给最终修正或称其通过。用户既有runtime和Run不覆盖、不停止。新runtime需完整旁置包并验证后交付，程序单独更新不得跨runtime契约。
 
 ## 范围限制
 

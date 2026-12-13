@@ -1,0 +1,86 @@
+{
+  "clipboard_apis_used": false,
+  "texts": 1,
+  "error": "Timeout: two idle native states",
+  "result": "failed",
+  "shells": [
+    {
+      "name": "StatusOne",
+      "pid": 9220,
+      "filetime": "134416224946544096"
+    },
+    {
+      "name": "StatusTwo",
+      "pid": 18376,
+      "filetime": "134416224955767818"
+    }
+  ],
+  "stops": [
+    {
+      "session": "b4b23ff5cb6f4a060d64dd01e4b8a02d",
+      "run": "4671695e0050de66335899fc4de22fab"
+    },
+    {
+      "session": "36976f90a9a03c1f22d76a75e466d3aa",
+      "run": "cb63b86ef5dac45c84792ddd7ace686d"
+    }
+  ],
+  "managers": [
+    {
+      "image": "C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\package\\asd.exe",
+      "filetime": "134416224982650901",
+      "pid": 3344
+    }
+  ],
+  "keys": 1,
+  "point_sources": [],
+  "clicks": 0,
+  "stack": "at WaitFor, C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\desktop-status.ps1: line 8\r\nat <ScriptBlock>, C:\\Users\\liu xun yuan\\asd-status-chain-20261213\\desktop-status.ps1: line 69",
+  "events": [
+    {
+      "name": "independent identity StatusOne",
+      "utc": "2026-12-13T08:01:35.1532434Z"
+    },
+    {
+      "name": "phase-StatusOne-6",
+      "utc": "2026-12-13T08:01:35.2322012Z"
+    },
+    {
+      "name": "independent identity StatusTwo",
+      "utc": "2026-12-13T08:01:36.0724189Z"
+    },
+    {
+      "name": "phase-StatusTwo-6",
+      "utc": "2026-12-13T08:01:36.0787705Z"
+    },
+    {
+      "name": "owned product and host",
+      "utc": "2026-12-13T08:01:38.7425775Z"
+    },
+    {
+      "name": "owned foreground",
+      "utc": "2026-12-13T08:01:39.0301024Z"
+    },
+    {
+      "name": "capture-failure-observed",
+      "utc": "2026-12-13T08:02:04.2566352Z"
+    },
+    {
+      "name": "native-key-117",
+      "utc": "2026-12-13T08:02:04.2744657Z"
+    },
+    {
+      "name": "management focus",
+      "utc": "2026-12-13T08:02:04.3104959Z"
+    },
+    {
+      "name": "native-text",
+      "utc": "2026-12-13T08:02:04.3222974Z"
+    },
+    {
+      "name": "original UI normal exit",
+      "utc": "2026-12-13T08:02:04.3939259Z"
+    }
+  ],
+  "captures": 1
+}

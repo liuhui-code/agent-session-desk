@@ -76,3 +76,16 @@ func TestDeletedProgramStateReleasesBoundedEntry(t *testing.T) {
 		t.Fatal("deleted pending source occupied bounded slot")
 	}
 }
+
+func TestPollStartsBackgroundProgramObservationBeforeItsOwnRefresh(t *testing.T) {
+	svc := &sampledProgramFixture{workspaceFixture: directDragFixture()}
+	h := newWorkspaceHarness(t, svc)
+	h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
+	if h.m.workspace.pending != 0 {
+		t.Fatal("fixture already writing")
+	}
+	_ = h.m.pollWorkspace()
+	if !h.m.program.busy {
+		t.Fatal("automatic refresh starved every background program observation")
+	}
+}
