@@ -1,6 +1,6 @@
 # Feature Ledger
 
-2026-12-13 空闲圆点：[ADR-0104](adr/0104-quiet-terminal-neutral-marker.md)按用户纠正将健康静默的State0终端显示圆点，原始程序状态保持unknown；[实际记录](testing/results/2026-12-13-quiet-dot.md)实施中，缺失／过期／不完整仍问号，不授予Agent ready或自动投递权。
+2026-12-13 空闲圆点：[ADR-0104](adr/0104-quiet-terminal-neutral-marker.md)按用户纠正将健康静默的State0终端显示圆点，原始程序状态保持unknown；[实际记录](testing/results/2026-12-13-quiet-dot.md)记录d249768c模型、真实普通PowerShell和Windows UI543/1449通过（12条件跳过），完整Go3010/race3010及其余检查通过；候选已就绪、等待用户关闭现有UI后切入口。缺失／过期／不完整仍问号，不授予Agent ready或自动投递权。
 
 2026-12-13 原生状态链路：用户授权按 [ADR-0103](adr/0103-native-program-observation.md)接通真实输出活动、程序状态与会话提醒；[实际报告](testing/results/2026-12-13-program-observation.md)`afefe4c3`已贯通原生scalar→v2→UI，修复桌面发现的后台poll饥饿；Windows UI540/1446（12条件跳过）、真实PowerShell／Codex0.173.0及4点击／5截图／正常重开通过，新“Agent Session Desk v2 Status Test”完整包已交付，旧3个runtime身份及入口保持。系统ConPTY和前轮失败保留，无信号CLI保持unknown，长期资源与整体接受仍独立。
 
