@@ -58,6 +58,7 @@ type workspaceState struct {
 	programPointer                        *workspaceProgramPointer
 	programHover                          workspaceProgramHover
 	copyPointer                           *workspaceCopyPointer
+	selectionShortcut                     workspaceSelectionShortcut
 	visibleCopy                           *visiblePaneCopy
 	pendingHost                           *terminal.HostClipboardIntent
 	pendingClipboard                      *workspaceClipboard
@@ -122,6 +123,7 @@ func (w *workspaceState) disconnect() {
 	w.programPointer = nil
 	w.programHover = workspaceProgramHover{}
 	w.copyPointer = nil
+	w.selectionShortcut = workspaceSelectionShortcut{}
 	if w.visibleCopy != nil {
 		w.visibleCopy.cancel()
 		w.visibleCopy = nil

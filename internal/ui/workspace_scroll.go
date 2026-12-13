@@ -14,6 +14,7 @@ func (m *Model) workspaceWheel(msg tea.MouseWheelMsg) tea.Cmd {
 
 func (m *Model) workspaceWheelNow(msg tea.MouseWheelMsg) tea.Cmd {
 	w := m.workspace
+	w.selectionShortcut = workspaceSelectionShortcut{}
 	w.copyPointer = nil
 	if w.transition != workspaceIdle {
 		return nil

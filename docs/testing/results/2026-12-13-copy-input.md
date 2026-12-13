@@ -16,3 +16,5 @@
 本轮沿用前轮 CodexSaver provider 工具标记解析失败后的 Codex 接管；没有重新委派或发送用户剪贴板/本地运行数据。
 
 最终原生UI/Tea端点探针三遍全部通过（1.72s/1.31s/1.32s）：真实选中payload、退出copy、可见live cursor、Ctrl+C清理成功信息、Ctrl+V经注入读取器入原FIFO，Enter后合成文件仅一条。此处host输出和clipboard读取受控，不是系统剪贴板验收。
+
+进一步按“正常Ctrl+C”验证发现：鼠标释放已经自动复制，但后接Ctrl+C仍发给Run，针对选择/repeat的模型RED记录两条C-c。补即时generation上下文：首次C-c留在已发复制，后续独立C-c正常中断；新粘贴/点击/换Run控制组验证不误吞正常中断。9ce39354仅是通知修复前置源码/整包，尚未交付，后续最终源码及全检另列，不把前置通过算新代码通过。

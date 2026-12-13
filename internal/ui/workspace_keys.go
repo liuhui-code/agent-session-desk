@@ -25,6 +25,9 @@ func (m *Model) workspaceKey(msg tea.KeyPressMsg) tea.Cmd {
 
 func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 	w := m.workspace
+	if !selectionCopyKey(msg) && !selectionModifierKey(msg) {
+		w.selectionShortcut = workspaceSelectionShortcut{}
+	}
 	w.copyPointer = nil
 	w.listClick = workspaceListClick{}
 	if msg.Code == 's' && msg.Mod == tea.ModCtrl {

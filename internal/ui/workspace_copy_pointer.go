@@ -81,6 +81,9 @@ func (m *Model) writeCopyPointer(action string, x, y int) tea.Cmd {
 		input = workspaceInput{kind: "copy-drag", anchorX: w.copyPointer.anchorX, anchorY: w.copyPointer.anchorY, x: x, y: y}
 	}
 	cmd, accepted, reserved := m.writeCopyMotion(input)
+	if action == "up" && accepted {
+		w.selectionShortcut = workspaceSelectionShortcut{generation: w.generation, pending: true}
+	}
 	if !accepted { // A refused queue write cannot start/continue a drag.
 		// Preserve a known hold only when the bounded FIFO reserved its release
 		// slot. Edge scroll events are never coalesced; excess work stays refused.

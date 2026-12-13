@@ -389,6 +389,6 @@
 | [ADR-0098](../adr/0098-default-v2-terminal-runtime.md) | 0 |
 | [ADR-0099](../adr/0099-interactive-navigation-resize-and-host-zoom.md) | 3 |
 | [ADR-0100](../adr/0100-single-ctrl-c-and-readonly-input.md) | 0 |
-| [ADR-0101](../adr/0101-copy-notice-keeps-live-input-visible.md) | 1 |
+| [ADR-0101](../adr/0101-copy-notice-keeps-live-input-visible.md) | 2 |
 
 FL-018 按 ADR-0014 纳入首版计划；沿用原 TC-DEFER 编号，不代表已实现或已验收。

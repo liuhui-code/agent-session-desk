@@ -98,6 +98,9 @@ func (m *Model) enqueueWorkspaceInput(action workspaceInput) (tea.Cmd, bool) {
 	select {
 	case w.inputs <- action:
 		w.resize = action.resize
+		if terminalInputKind(action.kind) {
+			w.selectionShortcut = workspaceSelectionShortcut{}
+		}
 		if terminalInputKind(action.kind) && (m.status == errClipboardPaste.Error() || m.status == "Key combination unsupported; not sent" || copySuccessNotice(m.status)) {
 			m.status = ""
 		}
@@ -203,6 +206,9 @@ func startWorkspaceWriter(ctx context.Context, conn terminal.Connection, inputs 
 }
 
 func (m *Model) workspaceTerminalKey(msg tea.KeyPressMsg) tea.Cmd {
+	if m.consumeSelectionCopyKey(msg) {
+		return nil
+	}
 	if len(msg.Text) > terminal.MaxInputBytes {
 		m.status = "Terminal input exceeds byte limit; not sent"
 		return nil
