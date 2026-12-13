@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-13：用户明确桌宠同步全部 Session：任一到期待人工优先 WAIT，全部空闲才 FREE，其余 RUN；freeze 经用户确认指 FREE。按 [ADR-0105](adr/0105-pet-session-activity-aggregation.md)替代无待办即空闲的投影，保留来源／鲜度与原点击授权。
+
 2026-12-13：用户明确要求普通启动默认 v2 并进行 Windows 真实点击。按 [ADR-0098](adr/0098-default-v2-terminal-runtime.md) 同时切换普通协议与配套固定 runtime；[本轮结果](testing/results/2026-12-13-default-v2-windows-click.md) 的本地／原生模型通过与桌面部分失败分别保留，不等于整体接受或发布。
 
 2026-12-03：[ADR-0094](adr/0094-bounded-update-retries-and-progress-deadlines.md)在 436ea22 诊断后采用阶段脱敏、有界 GET 状态退避及总限／无进度分离，取代下载路径的旧固定两分钟限制。安装／回退合同、发布资产与用户安装不变；仅源码修复，未发布，Windows／现场范围单列。

@@ -95,7 +95,7 @@ func (c *Companion) Activate() bool {
 
 func projectObservation(view session.AttentionSnapshot, now time.Time) Model {
 	freshness := view.EffectiveFreshness(now)
-	m := Model{Kind: Idle, Uncertain: freshness != session.ObservationFresh, observedAt: view.ObservedAt}
+	m := Model{Kind: Running, Uncertain: freshness != session.ObservationFresh, observedAt: view.ObservedAt, idleUntil: view.Activity.ValidUntil}
 	items := view.Items
 	for _, item := range items {
 		if !item.ReminderDue(now) {
@@ -113,10 +113,10 @@ func projectObservation(view session.AttentionSnapshot, now time.Time) Model {
 		}
 	}
 	if m.Count == 0 {
-		if view.Stream.Health == session.StreamFailed {
-			m.Kind = Unknown
-		} else if view.Stream.Health == session.StreamSynchronizing || freshness == session.ObservationUnavailable {
-			m.Kind = Sync
+		a := view.Activity
+		if freshness == session.ObservationFresh && view.Stream.Health != session.StreamFailed && view.Stream.Health != session.StreamSynchronizing &&
+			a.Total >= 0 && a.Idle == a.Total && (a.Total == 0 || now.Before(a.ValidUntil)) {
+			m.Kind = Idle
 		}
 	}
 	return m

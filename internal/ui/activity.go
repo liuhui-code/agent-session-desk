@@ -167,9 +167,11 @@ func (m *Model) activityEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		m.activity.invalidated = nil
 		m.activity.entries = next
+		m.publishAttention()
 		return m.activityTick(), true
 	case activityTick:
 		m.activity.ticking = false
+		m.publishAttention()
 		return m.activityTick(), true
 	}
 	return nil, false

@@ -29,13 +29,22 @@ type StreamObservation struct {
 	Health StreamHealth
 }
 
-// AttentionSnapshot keeps metadata freshness separate from terminal health and
-// pending evidence. It is ephemeral; it is not an Agent running/idle report.
+// SessionActivity summarizes current rows, including unopened/background Runs.
+// Idle counts display-idle/quiet observations, not Agent readiness. ValidUntil
+// bounds the oldest idle observation; missing evidence never counts as idle.
+type SessionActivity struct {
+	Total, Idle int
+	ValidUntil  time.Time
+}
+
+// AttentionSnapshot keeps metadata freshness separate from terminal health,
+// display activity and pending evidence. It grants no Agent input authority.
 type AttentionSnapshot struct {
 	Items      []AttentionItem
 	ObservedAt time.Time
 	Freshness  ObservationFreshness
 	Stream     StreamObservation
+	Activity   SessionActivity
 }
 
 func (s AttentionSnapshot) EffectiveFreshness(now time.Time) ObservationFreshness {

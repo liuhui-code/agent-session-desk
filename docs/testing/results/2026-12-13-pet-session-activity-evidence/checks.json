@@ -1,0 +1,175 @@
+{
+  "base_commit": "a41122c1976758efc2fb91ecd358cefb1c618999",
+  "platform": "Darwin x86_64",
+  "go_version": "go version go1.27.4 darwin/amd64",
+  "runs": {
+    "test": {
+      "command": "go test -json ./...",
+      "sandbox": "default",
+      "exit_code": 1,
+      "test_actions_including_subtests": {
+        "pass": 2975,
+        "skip": 242,
+        "fail": 5
+      },
+      "top_level_tests": {
+        "pass": 1264,
+        "skip": 185,
+        "fail": 4
+      },
+      "package_actions": {
+        "skip": 5,
+        "pass": 20,
+        "fail": 4
+      },
+      "failures": [
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+          "test": "TestFailedTerminalHandshakeReturnsNilConnection",
+          "output": "=== RUN   TestFailedTerminalHandshakeReturnsNilConnection\n    terminal_failure_test.go:22: listen tcp 127.0.0.1:0: bind: operation not permitted\n--- FAIL: TestFailedTerminalHandshakeReturnsNilConnection (0.15s)\n"
+        },
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/release",
+          "test": "TestCheck",
+          "output": "=== RUN   TestCheck\n--- FAIL: TestCheck (0.00s)\npanic: httptest: failed to listen on a port: listen tcp6 [::1]:0: bind: operation not permitted [recovered, repanicked]\n\ngoroutine 21 [running]:\ntesting.tRunner.func1.2({0xc3f6608, 0x1032cb4225a0})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2125 +0x232\ntesting.tRunner.func1()\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2128 +0x329\npanic({0xc3f6608?, 0x1032cb4225a0?})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/runtime/panic.go:859 +0x125\nnet/http/httptest.newLocalListener()\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:226 +0xd9\nnet/http/httptest.NewUnstartedServer(...)\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:284\nnet/http/httptest.NewServer({0xc449bf0, 0xc44e208})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:267 +0x25\ngithub.com/liuhui-code/agent-session-desk/internal/release.TestCheck(0x1032cb4646c8)\n\t/Users/liuhui/Documents/code/agent-session-desk/internal/release/release_test.go:18 +0x45\ntesting.tRunner(0x1032cb4646c8, 0xc44e170)\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2195 +0xea\ncreated by testing.(*T).Run in goroutine 1\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2260 +0x4d4\n"
+        },
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+          "test": "TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit",
+          "output": "=== RUN   TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit\n    stream_tcp_test.go:21: listen tcp 127.0.0.1:0: bind: operation not permitted\n--- FAIL: TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit (0.00s)\n"
+        },
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/updater",
+          "test": "TestDownloadTLSRetryAndFinalHostDiagnostics/recover",
+          "output": "=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/recover\n--- FAIL: TestDownloadTLSRetryAndFinalHostDiagnostics/recover (0.05s)\n"
+        },
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/updater",
+          "test": "TestDownloadTLSRetryAndFinalHostDiagnostics",
+          "output": "=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics\n--- FAIL: TestDownloadTLSRetryAndFinalHostDiagnostics (0.05s)\npanic: httptest: failed to listen on a port: listen tcp6 [::1]:0: bind: operation not permitted [recovered, repanicked]\n\ngoroutine 139 [running]:\ntesting.tRunner.func1.2({0x6d62e18, 0x20e2b87778f0})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2125 +0x232\ntesting.tRunner.func1()\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2128 +0x329\npanic({0x6d62e18?, 0x20e2b87778f0?})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/runtime/panic.go:859 +0x125\nnet/http/httptest.newLocalListener()\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:226 +0xd9\nnet/http/httptest.NewUnstartedServer(...)\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:284\nnet/http/httptest.NewTLSServer({0x6dc2100, 0x20e2b85d3a40})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:459 +0x25\ngithub.com/liuhui-code/agent-session-desk/internal/updater.controlledDownloadClient(0x20e2b8824008, 0x20e2b85d3a40)\n\t/Users/liuhui/Documents/code/agent-session-desk/internal/updater/download_tls_test.go:20 +0x3d\ngithub.com/liuhui-code/agent-session-desk/internal/updater.TestDownloadTLSRetryAndFinalHostDiagnostics.func1(0x20e2b8824008)\n\t/Users/liuhui/Documents/code/agent-session-desk/internal/updater/download_tls_test.go:49 +0x150\ntesting.tRunner(0x20e2b8824008, 0x20e2b877a600)\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2195 +0xea\ncreated by testing.(*T).Run in goroutine 138\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2260 +0x4d4\n"
+        }
+      ],
+      "log": "test.jsonl.gz",
+      "log_sha256": "f0f3f5709a636c89ce4ebc075c1e2dc9cc43a547229a045097bd9ebf7799f56f",
+      "stderr": ""
+    },
+    "race": {
+      "command": "go test -race -json ./...",
+      "sandbox": "default",
+      "exit_code": 1,
+      "test_actions_including_subtests": {
+        "pass": 2975,
+        "skip": 242,
+        "fail": 5
+      },
+      "top_level_tests": {
+        "pass": 1264,
+        "skip": 185,
+        "fail": 4
+      },
+      "package_actions": {
+        "skip": 5,
+        "pass": 20,
+        "fail": 4
+      },
+      "failures": [
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/release",
+          "test": "TestCheck",
+          "output": "=== RUN   TestCheck\n--- FAIL: TestCheck (0.00s)\npanic: httptest: failed to listen on a port: listen tcp6 [::1]:0: bind: operation not permitted [recovered, repanicked]\n\ngoroutine 9 [running]:\ntesting.tRunner.func1.2({0x1b2bc68, 0xc00003e5e0})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2125 +0x419\ntesting.tRunner.func1()\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2128 +0x65f\npanic({0x1b2bc68?, 0xc00003e5e0?})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/runtime/panic.go:859 +0x125\nnet/http/httptest.newLocalListener()\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:226 +0x165\nnet/http/httptest.NewUnstartedServer(...)\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:284\nnet/http/httptest.NewServer({0x1b82e60, 0x1b87478})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:267 +0x2c\ngithub.com/liuhui-code/agent-session-desk/internal/release.TestCheck(0xc0000ea6c8)\n\t/Users/liuhui/Documents/code/agent-session-desk/internal/release/release_test.go:18 +0x45\ntesting.tRunner(0xc0000ea6c8, 0x1b873e0)\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2195 +0x21d\ncreated by testing.(*T).Run in goroutine 1\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2260 +0xb13\n"
+        },
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/backend",
+          "test": "TestFailedTerminalHandshakeReturnsNilConnection",
+          "output": "=== RUN   TestFailedTerminalHandshakeReturnsNilConnection\n    terminal_failure_test.go:22: listen tcp 127.0.0.1:0: bind: operation not permitted\n--- FAIL: TestFailedTerminalHandshakeReturnsNilConnection (0.17s)\n"
+        },
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/updater",
+          "test": "TestDownloadTLSRetryAndFinalHostDiagnostics/recover",
+          "output": "=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics/recover\n--- FAIL: TestDownloadTLSRetryAndFinalHostDiagnostics/recover (0.01s)\n"
+        },
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/updater",
+          "test": "TestDownloadTLSRetryAndFinalHostDiagnostics",
+          "output": "=== RUN   TestDownloadTLSRetryAndFinalHostDiagnostics\n--- FAIL: TestDownloadTLSRetryAndFinalHostDiagnostics (0.01s)\npanic: httptest: failed to listen on a port: listen tcp6 [::1]:0: bind: operation not permitted [recovered, repanicked]\n\ngoroutine 151 [running]:\ntesting.tRunner.func1.2({0x5ad57c0, 0xc0026b7e70})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2125 +0x419\ntesting.tRunner.func1()\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2128 +0x65f\npanic({0x5ad57c0?, 0xc0026b7e70?})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/runtime/panic.go:859 +0x125\nnet/http/httptest.newLocalListener()\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:226 +0x165\nnet/http/httptest.NewUnstartedServer(...)\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:284\nnet/http/httptest.NewTLSServer({0x5b49e08, 0xc002601b80})\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/net/http/httptest/server.go:459 +0x2c\ngithub.com/liuhui-code/agent-session-desk/internal/updater.controlledDownloadClient(0xc002776248, 0xc002601b80)\n\t/Users/liuhui/Documents/code/agent-session-desk/internal/updater/download_tls_test.go:20 +0x5d\ngithub.com/liuhui-code/agent-session-desk/internal/updater.TestDownloadTLSRetryAndFinalHostDiagnostics.func1(0xc002776248)\n\t/Users/liuhui/Documents/code/agent-session-desk/internal/updater/download_tls_test.go:49 +0x2c7\ntesting.tRunner(0xc002776248, 0xc00266aab0)\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2195 +0x21d\ncreated by testing.(*T).Run in goroutine 150\n\t/private/tmp/asd-v2-default-tools-20261213/toolchain/go/src/testing/testing.go:2260 +0xb13\n"
+        },
+        {
+          "package": "github.com/liuhui-code/agent-session-desk/internal/terminal",
+          "test": "TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit",
+          "output": "=== RUN   TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit\n    stream_tcp_test.go:21: listen tcp 127.0.0.1:0: bind: operation not permitted\n--- FAIL: TestPSMuxTCPResetAfterQuietStreamIsNotReportedAsFrameLimit (0.00s)\n"
+        }
+      ],
+      "log": "race.jsonl.gz",
+      "log_sha256": "945936a2203beb45a7ae3b2a0970585badbebd68508175de37fee140ab2012a9",
+      "stderr": ""
+    },
+    "test-localnet": {
+      "command": "go test -json ./...",
+      "sandbox": "require_escalated for localhost listeners",
+      "exit_code": 0,
+      "test_actions_including_subtests": {
+        "pass": 3032,
+        "skip": 243
+      },
+      "top_level_tests": {
+        "pass": 1293,
+        "skip": 186
+      },
+      "package_actions": {
+        "skip": 5,
+        "pass": 24
+      },
+      "failures": [],
+      "log": "test-localnet.jsonl.gz",
+      "log_sha256": "be9b2308cf33c2f704f635e667636aa589814c92497003a463b741fdace3b33f",
+      "stderr": ""
+    },
+    "race-localnet": {
+      "command": "go test -race -json ./...",
+      "sandbox": "require_escalated for localhost listeners",
+      "exit_code": 0,
+      "test_actions_including_subtests": {
+        "pass": 3032,
+        "skip": 243
+      },
+      "top_level_tests": {
+        "pass": 1293,
+        "skip": 186
+      },
+      "package_actions": {
+        "skip": 5,
+        "pass": 24
+      },
+      "failures": [],
+      "log": "race-localnet.jsonl.gz",
+      "log_sha256": "733a08fd40a0a801f2034c6031bc058ec39ab6ef26d06e10462f9228a01de0c7",
+      "stderr": ""
+    }
+  },
+  "other_checks": {
+    "go vet ./...": "pass (exit 0)",
+    "go mod verify": "pass (exit 0)",
+    "GOOS=windows GOARCH=amd64 go build ./cmd/asd ./cmd/asd-pet": "pass (exit 0)",
+    "python3 -B tools/ci/check_source_limits.py": "pass (exit 0)",
+    "python3 -B tools/test_catalog.py check --generated": "pass (exit 0)",
+    "git diff --check": "pass (exit 0)"
+  },
+  "windows_execution": "not run; cross-build only, no user entry changed",
+  "go_source_and_module_sha256": {
+    "go.mod": "ac37572f6399ccc72975c4717603da19eeeba9db319712360258269ee0fd6cd9",
+    "go.sum": "fbd67b7e2a63c21105ddb9af71d10f0bf386026d97883b24a1a58a438b1cc892",
+    "internal/pet/activity_test.go": "7a457e6748cff1334cac47ab8300bb463970dcb4f7d854cfaf9f5f310e8b36e9",
+    "internal/pet/form_inference_e2e_test.go": "e79cf0cf85e9f6c105d5911af0af6b3c8e580609cfdad4cd296502580cd96242",
+    "internal/pet/frame.go": "0040f7c3d3e4ea2218ff2d2f75f5677465005e1b6a95c3e42d9fb7762ff6c511",
+    "internal/pet/live.go": "822cbb007b840433c779d0ffe8f11d898e65ef83743374bda888868306087012",
+    "internal/pet/model.go": "e9921c4a4de183fd6ae37b433eaa1278dc8fe074c8ec600baf53639f7cbe3c43",
+    "internal/pet/observation_test.go": "33d9abf2ac4a431bf1cd3882e2c65ca0728fbd8d4da598a8f7d084b0e55b7747",
+    "internal/pet/status_diagnostic_test.go": "90b25a7be7204b06a966c8424f549f67309befc2dea480840d102f6d9558b9dd",
+    "internal/pet/transport_health_test.go": "7b18454cbe23573dd46ccdcc145da1f8184aa8d5c40f660a61f1c4c2e14bbc78",
+    "internal/session/attention_observation.go": "0c2d0510517e6b871c7d656b1059f10177c288c31cc1909773759168d5dcda92",
+    "internal/ui/activity.go": "53f547d5e61b0144b11f4d39fdea2d723fd968caa9ddfbf396c62dffeb2983ec",
+    "internal/ui/attention_observation.go": "aa501c1c06ab799fe6bf33131dbc1c1d4c8b745ee25fc9710d0247fce960b2d6",
+    "internal/ui/companion_activity.go": "f70f4ffc9169f3efe4df1a07dbde610141765b7a897baea481aa0607ecb67c25",
+    "internal/ui/companion_activity_test.go": "bbec7cf5551ac3b7520b7b2947c2a6c5e0c8f449885b0f76ef85f817cfdcbb80"
+  }
+}

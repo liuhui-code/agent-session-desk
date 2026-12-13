@@ -176,7 +176,7 @@ func testFormPollToCompanion(t *testing.T, form, cleared string) {
 				clearing = true
 			}
 			if clearing {
-				if projection.Label() != "FREE" || svc.writes.Load() != 0 {
+				if (projection.Label() != "FREE" && projection.Label() != "RUN") || svc.writes.Load() != 0 {
 					t.Fatal("bad clear or automatic answer")
 				}
 				return

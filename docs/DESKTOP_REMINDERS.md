@@ -1,5 +1,7 @@
 # 桌宠阻塞提醒
 
+2026-12-13 开发版：[全部 Session 状态聚合](adr/0105-pet-session-activity-aggregation.md)已实现，**任一到期待人工 → WAIT／WAIT?；全部空闲 → FREE；其余 → RUN**。未开 Tab／后台会话也参与；缺失或过期观察不算空闲。RUN 是其余状态的显示汇总，原故障和未知仍在工作台可查，不授予自动投递权。本轮 Windows 桌宠及入口更新尚未执行。
+
 开发版（未发布）已加入**无需 Agent 上报的确认表单推断**：当前已连接 pane 光标附近的完整 `Allow …? [y/N]` 等窄格式稳定出现后，显示 **WAIT?** 和疑问角标。待办里标 `Possible terminal form (inferred; verify)`，详情明确来自最后观察的屏幕；点击只打开原会话，不替用户选项。普通问号、可辨认的代码/引用示例与复制历史不触发。
 
 这不是任意 Agent 的通用 form 识别：目前仅覆盖[ADR-0086](adr/0086-bounded-inferred-terminal-forms.md)列明的格式及可见光标条件；后台未打开的 pane 无新检测，已经发现的提示切走后保留最后观察。确认消失/换 Run/结束才清除，推断 snooze 不跨 UI 重启。显式事项优先，查看不解决，混合来源时仍 WAIT?；原有可信事项单独显示 WAIT。真实 Agent 与 Windows 窗口仍待验，详见[本地报告](testing/results/2026-12-02-terminal-form-inference.md)。
@@ -21,12 +23,12 @@ asd --terminal-bundle DIR --runtime-dir DIR --namespace NAME --state-dir DIR --p
 
 新构建保留默认小猫，新增阿尼亚：`asd --pet --pet-style anya`，其余原 scope 参数保持。也可右键桌宠／托盘，选择 **Character: Anya** 或 **Character: Cat**，即时切换，不需要退出终端。菜单选择只影响本次运行；下次由启动参数决定。不写入 launch.toml 或 ui.toml，不修改 Agent 配置。改变已运行工作台的启动参数须先正常退出 UI；重复启动仍只恢复原实例。
 
-阿尼亚沿用 FREE／WAIT／LINK、点击定位和原表单授权，切换角色不会批准或处理事项。只解码当前角色的四帧，不额外启动进程。独立预览为 `asd pet-demo --style anya`，始终标 DEMO。[ADR-0078](adr/0078-bounded-selectable-pet-characters.md) · [实际验证与边界](testing/results/2026-11-29-anya-pet.md)。已公开 Alpha 2 不含这次角色新增，需本轮构建。
+阿尼亚沿用 FREE／WAIT／RUN、点击定位和原表单授权，切换角色不会批准或处理事项。只解码当前角色的四帧，不额外启动进程。独立预览为 `asd pet-demo --style anya`，始终标 DEMO。[ADR-0078](adr/0078-bounded-selectable-pet-characters.md) · [实际验证与边界](testing/results/2026-11-29-anya-pet.md)。已公开 Alpha 2 不含这次角色新增，需本轮构建。
 
-- 空闲猫显示 FREE（无待提醒事项，不代表 Agent ready）；待处理显示 WAIT 及数量，待批准为 `!`、待回答为 `?`。
+- 全部当前会话有有效空闲观察才显示 FREE（不代表 Agent ready），其余无待人工时显示 RUN；待处理显示 WAIT 及数量，待批准为 `!`、待回答为 `?`。
 - 点击猫／右键 Open workbench / pending item：有可验证待办时优先打开未查看事项，重新核验后定位原会话；否则只恢复原工作台窗口，支持已最小化的原窗口。看过仍待处理，继续在原终端表单中选择。
-- 失联或观察失败显示 LINK／未知，不绘制右上角减号或角标；内部仍保留已有数量，未知不代表已完成。
-- 托盘固定提示点击恢复；实时数量与 FREE／WAIT／LINK 在宠物本体显示，眨眼／换角色不再每次同步更新托盘。
+- 失联或观察失败归到 RUN；已有待人工仍保持 WAIT? 与数量，故障不会解决事项或授予点击导航权。
+- 托盘固定提示点击恢复；实时数量与 FREE／WAIT／RUN 在宠物本体显示，眨眼／换角色不再每次同步更新托盘。
 - 拖动移动；右键隐藏／恢复或关闭提醒。隐藏后用托盘恢复，隐藏期间仍接收状态；关闭宠物不会停止会话或处理请求。
 - 工作台退出时宠物一起退出，没有新增常驻后台。
 

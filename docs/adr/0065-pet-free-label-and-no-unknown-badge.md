@@ -1,5 +1,7 @@
 # ADR-0065：桌宠空闲 FREE 与未知状态无角标
 
+2026-12-13：[ADR-0105](0105-pet-session-activity-aggregation.md)替代桌宠空状态投影：全部会话空闲才 FREE，待人工优先 WAIT，其余 RUN；身份／鲜度与点击授权规则保持，历史证据不改写。
+
 后续 [ADR-0089](0089-bounded-attention-freshness-and-stream-health.md)已实施观察鲜度与原流健康分层，替代本 ADR 中全局未知覆盖 pending 的规则；增加 FREE?，保留 WAIT?／数量。LINK 仍不证明任务状态，历史执行证据保持原义。
 
 - 日期：2026-11-27

@@ -20,12 +20,12 @@ func project(items []session.AttentionItem, known bool) Model {
 	return projectObservation(knownObservation(items, known), time.Now())
 }
 
-func TestTransientObservationFailurePreservesLastObservationWithoutLINK(t *testing.T) {
+func TestTransientObservationFailureUsesRunningFallback(t *testing.T) {
 	now := time.Now()
 	s := session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationStale}
 	m := projectObservation(s, now.Add(time.Second))
-	if m.Kind != Idle || m.Label() != "FREE?" {
-		t.Fatalf("short observation failure became lost connection: %+v %s", m, m.Label())
+	if m.Kind != Running || m.Label() != "RUN" {
+		t.Fatalf("short observation failure did not use running fallback: %+v %s", m, m.Label())
 	}
 }
 
@@ -72,19 +72,19 @@ func TestConfirmedFailureOnlyDisablesItsOwnRun(t *testing.T) {
 		t.Fatal("failure poisoned reachable peer or selected failed run", requests)
 	}
 	view.Items = nil
-	if m := projectObservation(view, time.Now()); m.Label() != "LINK" {
-		t.Fatal("confirmed stream failure hidden", m)
+	if m := projectObservation(view, time.Now()); m.Label() != "RUN" {
+		t.Fatal("confirmed failure fabricated free", m)
 	}
 }
 
 func TestNativeAgingCannotKeepEmptyFREEForever(t *testing.T) {
 	now := time.Now()
 	m := projectObservation(session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationStale}, now)
-	if m.Label() != "FREE?" {
+	if m.Label() != "RUN" {
 		t.Fatal(m)
 	}
 	m.Age(now.Add(session.AttentionFreshFor))
-	if m.Label() != "SYNC" {
+	if m.Label() != "RUN" {
 		t.Fatal("stalled/hidden observer kept old FREE", m)
 	}
 }
@@ -103,7 +103,7 @@ func TestUnchangedFreshObservationRenewsTimeWithoutPaintOrBlinkReset(t *testing.
 		t.Fatal("new read time was not retained", m)
 	}
 	m.Age(view.ObservedAt.Add(session.AttentionFreshFor))
-	if m.Label() != "SYNC" {
+	if m.Label() != "RUN" {
 		t.Fatal("new deadline not respected", m)
 	}
 }

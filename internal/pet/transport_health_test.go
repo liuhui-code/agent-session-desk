@@ -15,11 +15,11 @@ func TestObservationSilenceCannotInventTransportFailure(t *testing.T) {
 		view session.AttentionSnapshot
 		want string
 	}{
-		{"bounded-frame-recovery", session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationFresh, Stream: session.StreamObservation{Health: session.StreamSynchronizing}}, "SYNC"},
-		{"never-observed", session.AttentionSnapshot{}, "SYNC"},
-		{"expired-metadata-with-connected-stream", session.AttentionSnapshot{ObservedAt: now.Add(-session.AttentionFreshFor), Freshness: session.ObservationFresh, Stream: session.StreamObservation{Health: session.StreamConnected}}, "SYNC"},
-		{"confirmed-failed-stream", session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationFresh, Stream: session.StreamObservation{Health: session.StreamFailed}}, "LINK"},
-		{"temporarily-stale-metadata", session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationStale, Stream: session.StreamObservation{Health: session.StreamConnected}}, "FREE?"},
+		{"bounded-frame-recovery", session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationFresh, Stream: session.StreamObservation{Health: session.StreamSynchronizing}}, "RUN"},
+		{"never-observed", session.AttentionSnapshot{}, "RUN"},
+		{"expired-metadata-with-connected-stream", session.AttentionSnapshot{ObservedAt: now.Add(-session.AttentionFreshFor), Freshness: session.ObservationFresh, Stream: session.StreamObservation{Health: session.StreamConnected}}, "RUN"},
+		{"confirmed-failed-stream", session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationFresh, Stream: session.StreamObservation{Health: session.StreamFailed}}, "RUN"},
+		{"temporarily-stale-metadata", session.AttentionSnapshot{ObservedAt: now, Freshness: session.ObservationStale, Stream: session.StreamObservation{Health: session.StreamConnected}}, "RUN"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			m := projectObservation(tc.view, now)
@@ -27,10 +27,7 @@ func TestObservationSilenceCannotInventTransportFailure(t *testing.T) {
 				t.Fatalf("projection=%s want=%s", got, tc.want)
 			}
 			m.Age(now.Add(2 * session.AttentionFreshFor))
-			want := "SYNC"
-			if tc.view.Stream.Health == session.StreamFailed {
-				want = "LINK"
-			}
+			want := "RUN"
 			if got := m.Label(); got != want {
 				t.Fatalf("paint aging=%s want=%s", got, want)
 			}
@@ -41,15 +38,15 @@ func TestObservationSilenceCannotInventTransportFailure(t *testing.T) {
 	}
 }
 
-func TestSyncCaptionUsesExistingGeometryAndDoesNotGrantNavigation(t *testing.T) {
-	for _, ch := range "SYNC" {
+func TestRunningFallbackUsesExistingGeometryAndDoesNotGrantNavigation(t *testing.T) {
+	for _, ch := range "RUN" {
 		if glyphs[ch] == ([7]string{}) {
 			t.Fatalf("missing caption glyph %c", ch)
 		}
 	}
 	for _, dpi := range []int{96, 144, 192, 384} {
 		tokens := ui.PetDesignAtDPI(dpi)
-		if (len("SYNC")*6-1)*tokens.CaptionScale > tokens.CaptionWidth {
+		if (len("RUN")*6-1)*tokens.CaptionScale > tokens.CaptionWidth {
 			t.Fatal("caption overflow", dpi)
 		}
 	}

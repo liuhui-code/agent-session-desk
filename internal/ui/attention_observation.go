@@ -8,6 +8,7 @@ import (
 
 func (m *Model) attentionSnapshotAt(now time.Time) session.AttentionSnapshot {
 	s := session.AttentionSnapshot{Items: m.attention.items, ObservedAt: m.attention.observedAt, Freshness: session.ObservationFresh}
+	s.Activity = m.companionActivityAt(now)
 	if m.listErr != nil || m.attaching {
 		s.Freshness = session.ObservationStale
 	}

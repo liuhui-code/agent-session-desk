@@ -236,3 +236,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 - [ADR-0103：原生程序状态贯通](0103-native-program-observation.md)：原输出与程序状态独立，接通v2／后台观察／UI，真实Windows与Agent验收单列。
 
 - [ADR-0104：正常静默终端显示空闲圆点](0104-quiet-terminal-neutral-marker.md)（接受／Windows验证与demo更新完成）
+
+- [ADR-0105：桌宠聚合全部会话状态](0105-pet-session-activity-aggregation.md) — 已接受／本地实现，WAIT 优先、全部空闲才 FREE、其余 RUN；[本轮证据](../testing/results/2026-12-13-pet-session-activity.md)，Windows 待验。

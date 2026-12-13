@@ -12,6 +12,7 @@ type Kind string
 
 const (
 	Idle     Kind = "idle"
+	Running  Kind = "running"
 	Approval Kind = "approval"
 	Question Kind = "question"
 	Unknown  Kind = "unknown"
@@ -22,6 +23,7 @@ type Model struct {
 	Inferred   bool
 	Uncertain  bool
 	observedAt time.Time
+	idleUntil  time.Time
 	Kind       Kind
 	Count      int
 	blink      bool
@@ -40,6 +42,9 @@ func New(kind Kind, count int) (Model, error) {
 func (m Model) Label() string {
 	if m.demo {
 		return "DEMO"
+	}
+	if m.Kind == Running {
+		return "RUN"
 	}
 	if m.Kind == Unknown {
 		return "LINK"
@@ -67,9 +72,12 @@ func (m *Model) Age(now time.Time) {
 	}
 	if now.Before(m.observedAt) || !now.Before(m.observedAt.Add(session.AttentionFreshFor)) {
 		m.Uncertain = true
-		if m.Count == 0 && m.Kind != Unknown {
-			m.Kind = Sync
+		if m.Count == 0 {
+			m.Kind = Running
 		}
+	}
+	if m.Kind == Idle && !m.idleUntil.IsZero() && !now.Before(m.idleUntil) {
+		m.Kind = Running
 	}
 }
 func (m Model) Cell() int {

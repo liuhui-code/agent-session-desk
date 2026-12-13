@@ -995,3 +995,5 @@ Alpha 4 门禁终态：准备提交 f87ab13 已推送；Verify 46840269977 的 L
 2026-12-12 Windows v2首轮（FL-018／FL-015／FL-016）：固定6cabe8e3候选在Win10 19045实际10s普通OpenTerminal／原shell与Session/Run／resize恢复1pass零skip；五项共同原生合同4pass、CLI helper遗漏bundle失败，最小测试修正与复验分开。[Windows记录](testing/results/2026-12-12-windows-terminal-v2.md)保留原失败；8h、桌面、整包升级回退和整体v2仍未通过。
 
 Windows后续：仅测试helper修正`3653de99`后同五项原生合同5顶层＋6拒绝子测试全部pass、零skip，CLI原进程／重开／显式stop通过，产品/runtime字节不变。固定bundle的8h原shell测试于北京时间2026-12-13 00:00:24实际启动，独立任务仍running；原shell身份与ConPTY实际加载摘要已有只读证据，预计08:00左右结束，尚无最终结果。保留初轮失败，Windows整体／实体／整包及普通默认状态不提升。
+
+2026-12-13 FL-018/020、FR-11/14：按用户澄清与 [ADR-0105](adr/0105-pet-session-activity-aggregation.md)，桌宠从全部当前 Session 聚合：到期待人工优先 WAIT，全部有有效空闲观察才 FREE，其余 RUN。后台与未开 Tab 同算，缺失／过期不误报空闲；原 pending／snooze／点击身份与输入授权保持。增加三个临时标量，不新增后端采样／进程。[本地 RED→GREEN 与检查](testing/results/2026-12-13-pet-session-activity.md)单列，本轮 Windows 原生／桌面和日常入口更新未执行，不提升完整接受。

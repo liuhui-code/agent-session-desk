@@ -183,7 +183,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-009](../COVERAGE.md#fl-009)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-08](../COVERAGE.md#fr-08)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0103](../../adr/0103-native-program-observation.md)、[ADR-0104](../../adr/0104-quiet-terminal-neutral-marker.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0103](../../adr/0103-native-program-observation.md)、[ADR-0104](../../adr/0104-quiet-terminal-neutral-marker.md)、[ADR-0105](../../adr/0105-pet-session-activity-aggregation.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：negative、state
 - 设计 / 执行：`designed / not_run`
@@ -200,11 +200,13 @@
 
 1. 让 A1 分别停留在无输出计算、等待外部结果、普通空提示符三种 oracle 状态
 2. 让管理器完成多轮观察，再切换其他会话并返回
+3. 对全部当前会话组合空闲／quiet、显式working、后台人工等待、paused、缺失／过期观察；切换或关闭Tab后复核桌宠
 
 #### 预期与不变量
 
 - 产品只使用实际获得的信号，工作状态保持未知或原有可证明状态
 - 没有因静默时长、CPU 低或 shell 存活而建立确定待批准/待回答事项或发送提醒
+- 桌宠任一到期人工提醒优先WAIT／WAIT?，全部会话有有效空闲观察才FREE，其余RUN；未开Tab／不可见会话同算，RUN仅为显示汇总，未获得Agent存活、ready、投递或批准依据
 
 #### 需要的证据
 
@@ -212,7 +214,7 @@
 - fixture 私有 oracle 与产品实际可见信号分开记录
 - 状态序列与通知调用计数
 
-说明：测试观察者知道真实原因，不等于产品具备该信息。 ADR-0103 原生标量／临时聚合状态提醒须与可信逐请求事件分开验收；无原生能力保持 unknown，观察和导航不输入。实际部分执行另见独立报告，不改本目录设计基线。 ADR-0104：健康、鲜活、完整且无显式程序状态时，静默圆点只代表终端安静；原始Agent状态保持unknown，不授予ready或自动输入权。
+说明：测试观察者知道真实原因，不等于产品具备该信息。 ADR-0103 原生标量／临时聚合状态提醒须与可信逐请求事件分开验收；无原生能力保持 unknown，观察和导航不输入。实际部分执行另见独立报告，不改本目录设计基线。 ADR-0104：健康、鲜活、完整且无显式程序状态时，静默圆点只代表终端安静；原始Agent状态保持unknown，不授予ready或自动输入权。 ADR-0105补充桌宠全部Session聚合及三类显示；保留鲜度、原Run和点击核验，观察失败不误报FREE。
 
 
 ### TC-ATTN-005

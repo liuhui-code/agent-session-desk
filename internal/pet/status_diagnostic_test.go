@@ -5,12 +5,12 @@ import (
 	"testing"
 )
 
-// Metadata unavailability is SYNC; only confirmed stream failure projects LINK.
+// Missing observation uses RUN without manufacturing human attention.
 func TestPetStatusDiagnosticSeparatesObservationFromTransportFailure(t *testing.T) {
 	for _, tc := range []struct {
 		known bool
 		want  string
-	}{{true, "FREE"}, {false, "SYNC"}, {true, "FREE"}} {
+	}{{true, "FREE"}, {false, "RUN"}, {true, "FREE"}} {
 		m := project(nil, tc.known)
 		if m.Label() != tc.want || m.Count != 0 {
 			t.Fatal(m, tc.want)
