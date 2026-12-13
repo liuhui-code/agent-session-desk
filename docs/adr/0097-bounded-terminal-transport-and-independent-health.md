@@ -1324,3 +1324,9 @@ native popup在替换Mode前拒绝超过u16行地址范围的文字，捕获器�
 §6.33 Windows首轮：用户要求开始测试后，固定候选在Windows10 19045／私有PS7.7完成10s原shell普通OpenTerminal、原身份／resize恢复，1pass零skip。共同五项原生合同4pass，CLI场景因测试helper丢失显式bundle路由失败；最小修正仅保留CLI原TerminalBundle，不改产品或PATH，原场景保留RED。[实际Windows记录](../testing/results/2026-12-12-windows-terminal-v2.md)区分复验及8h状态，不提前关闭§9整包／实体／慢宿主／8h门槛。
 
 §6.33 Windows续验：测试helper修正`3653de99`后相同五项＋六个拒绝子测试全部pass、零skip；产品／runtime原字节不变。一次性8h任务于北京时间2026-12-13 00:00:24开始，原shell回执、控制器／test／backend身份及实际加载的固定ConPTY摘要已观察；状态running，不能把267009或短时通过算8h成功。最终结果／正常清理及其余§9门槛仍待核对，见上述Windows记录。
+
+### 6.34 原宿主输出观察器保留完整终端文件（2026-12-13）
+
+用户实际反馈和前轮截图确认侧栏／正文重叠、折叠残留和分隔线漂移。本轮[实际诊断](../testing/results/2026-12-13-ui-terminal-file-contract.md)在真实 Windows Console／ConPTY 以独立最终单元格 RED→GREEN 定位：只转发 Fd 的原宿主输出观察器不满足固定框架的 term.File，导致输出模式保持 0x7，跳过框架初始化而非几何数据错误。最小适配仅对原文件转发完整 Read/Write/Close/Fd；Write 仍经过同一可靠副作用 fence，失败／短写／关闭不重放，非文件 writer 不增加终端能力。框架、tokens、协议和 runtime 指纹均不变。
+
+四阶段原生回归修复后为 0xF、最终单元格完全一致，退出恢复原模式。实际工作台／用户入口的后续验证另记；不回填之前失败的桌面或将未解释的宿主配置／退出证据升级为通过。
