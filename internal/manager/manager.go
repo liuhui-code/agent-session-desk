@@ -54,7 +54,13 @@ func (m *Manager) Start(ctx context.Context, l session.Launch) (session.Session,
 	if err := m.metadata.CheckWritable(ctx); err != nil {
 		return session.Session{}, fmt.Errorf("metadata not writable; terminal not started: %w", err)
 	}
-	v, err := m.Terminal.Start(ctx, l)
+	// Native shell editing is a derived launch detail, not a replacement user
+	// command or persisted startup text. Reapply once on each explicit new Run.
+	effective, err := prepareNativeShell(l)
+	if err != nil {
+		return session.Session{}, err
+	}
+	v, err := m.Terminal.Start(ctx, effective)
 	if err != nil {
 		return v, err
 	}

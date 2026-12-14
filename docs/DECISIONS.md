@@ -299,3 +299,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第4.16节补初始化进展容量：64项已接管buffer＋resize在consumer暂停时须同时容纳。只增加一个固定进展格，普通新输入仍64，原鼠标63项／释放规则不变；该决定依据隔离实际queue RED，整体metadata／RSS仍沿A2验证，不以放大普通队列解决卡顿。
 
 2026-12-14：按用户流畅性优先要求接受 [ADR-0112](adr/0112-retained-terminal-views.md)：取消末帧 512 KiB 总限制，默认 v2 保留十个后台客户端并降低后台读取频率，每次激活重新分配 UI 代次；旧轮询 adapter 保持原路径。实际结果与 Windows／资源边界见[报告](testing/results/2026-12-14-retained-terminal-views.md)。
+
+2026-12-15：[ADR-0113](adr/0113-native-shell-history-completion.md)按用户限定在普通 PowerShell 中启用原生历史建议与补全；固定 PSReadLine 离线包，不新增工作台命令历史／聊天框，不改变 Agent 输入。原始 Launch 与派生有效参数分开；[实际验证](testing/results/2026-12-15-shell-history-completion.md)单列平台门槛。

@@ -1019,3 +1019,5 @@ Windows后续：仅测试helper修正`3653de99`后同五项原生合同5顶层�
 2026-12-13 FL-018/020、FR-11/14：按用户澄清与 [ADR-0105](adr/0105-pet-session-activity-aggregation.md)，桌宠从全部当前 Session 聚合：到期待人工优先 WAIT，全部有有效空闲观察才 FREE，其余 RUN。后台与未开 Tab 同算，缺失／过期不误报空闲；原 pending／snooze／点击身份与输入授权保持。增加三个临时标量，不新增后端采样／进程。[本地 RED→GREEN 与检查](testing/results/2026-12-13-pet-session-activity.md)单列，后续 clean `2c88c26b` 的 Windows UI546/1462（12 skip）、pet39/62（1 skip）通过，原 v2 Status Test demo 已更新，2/2后台runtime身份保持、data读写0；新桌宠真实多会话实体流程仍待验，不提升完整接受。
 
 2026-12-14 FL-015／FL-018、FR-11／FR-12：[ADR-0112](adr/0112-retained-terminal-views.md)取消末帧 512 KiB 总限制，默认 v2 最多保留十个后台连接和最新帧，250ms 后台读取，切回原连接；UI 代次与绑定分开，旧输入回执失效。淘汰／关闭／删除／断线／退出释放原 owner。[本地检查](testing/results/2026-12-14-retained-terminal-views.md)与尚未执行的 Windows 实体、资源和发布分别记录。
+
+2026-12-15 FL-001／FL-002／FL-018、FR-01／FR-02／FR-11：[ADR-0113](adr/0113-native-shell-history-completion.md)为新建普通 PowerShell 提供 History 行内建议、RightArrow 接受、Tab 候选／路径补全、Ctrl+R 与前缀历史；原生 PSReadLine 2.4.5 固定包与明确程序集读行桥接，Agent／其他 shell 原生输入保持。用户原 Launch 不持久化派生脚本，缓存校验／禁用及复杂参数排除有回归。[检查与未完成门槛](testing/results/2026-12-15-shell-history-completion.md)分别记录，不提升整体 Windows 接受或发布。

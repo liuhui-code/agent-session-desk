@@ -174,3 +174,5 @@ M0 已有“列表/预览 → 自定义命令 → 全屏 attach → 返回”的
 2026-12-13：普通构建与 `transportv2runtime` 共同选择固定 v2 runtime，详见 [ADR-0098](adr/0098-default-v2-terminal-runtime.md)。跨 runtime 仍需完整包，不绕过仅程序更新／回退检查。未新增或升级依赖。
 
 2026-12-14：[ADR-0112](adr/0112-retained-terminal-views.md)按流畅性优先取消 UI 末帧 512 KiB 总计费，默认 v2 最多十个后台持久客户端加当前活动客户端；后台降低取屏频率，UI 输入仍只属于活动 Session。协议和连接内防护不变，无新依赖／数据迁移；完整内存与 Windows 资源成本另测。
+
+2026-12-15：[ADR-0113](adr/0113-native-shell-history-completion.md)新增随 exe 原样嵌入的 PSReadLine 2.4.5 官方包（BSD-2-Clause，234360 字节，固定 SHA256 见复用清单），用于新建普通 PowerShell 的原生编辑。Go 模块、psmux pin 和数据格式不变；首次按版本离线展开到用户缓存，不新增常驻进程，不重复保存命令历史。

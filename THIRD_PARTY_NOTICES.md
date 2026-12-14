@@ -99,3 +99,7 @@ ADR-0024 从同一固定提交选择性适配 `confirm_dialog.go`／`home_keys_d
 原[MIT 许可证](third_party/ultraviolet/LICENSE)随发行包保留。
 
 ADR-0109仅参考上述固定iTerm2 GPL v3机制，未复制产品源码或加入依赖。四个固定源成员及许可边界见[实际报告](docs/testing/results/2026-12-13-cursor-lifecycle.md)。
+
+## PSReadLine 2.4.5
+
+Microsoft Corporation／Jason Shirk，BSD-2-Clause。官方包原样嵌入普通 PowerShell 会话补全支持，保留包内 License.txt；[完整许可](third_party/psreadline/LICENSE.txt)、[固定来源与校验](third_party/psreadline/source.json)。包内模块不修改；internal/shellintegration/reader.ps1 从同版本 PSConsoleHostReadLine 适配，保留 BSD 归属。用户全局配置不修改。

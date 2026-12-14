@@ -252,3 +252,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0111](0111-native-selection-to-chat.md) | 右键将原生选区作为引用加入当前输入 | 已接受／源码实现 | [本轮验证](../testing/results/2026-12-13-selection-quote.md)，不提升完整终端／发布接受 |
 
 | [0112](0112-retained-terminal-views.md) | 保留十个后台 v2 连接，取消末帧 512 KiB 总限制 | 已接受／源码实现 | [本地验证](../testing/results/2026-12-14-retained-terminal-views.md)，Windows 实体与资源另验 |
+
+| [0113](0113-native-shell-history-completion.md) | 普通 PowerShell 的历史行内建议与原生补全 | 已接受／源码实现 | [检查与平台边界](../testing/results/2026-12-15-shell-history-completion.md) |

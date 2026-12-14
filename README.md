@@ -1,5 +1,7 @@
 # Agent Session Desk
 
+2026-12-15 开发中源码：新建普通 PowerShell 支持历史行内建议、右箭头接受、Tab 原生补全和 Ctrl+R 历史搜索；Agent CLI 保持原生输入。[用法](docs/SHELL_COMPLETION.md) · [验证边界](docs/testing/results/2026-12-15-shell-history-completion.md)。尚未更新公开 Alpha 7，Windows 实体操作另验。
+
 2026-12-14 开发中源码：默认 v2 保留最近十个后台终端连接，切回直接复用；末帧缓存取消 512 KiB 总限制，后台降低取屏频率。[决定](docs/adr/0112-retained-terminal-views.md) · [本地验证](docs/testing/results/2026-12-14-retained-terminal-views.md)。尚未更新已发布 Alpha 7，Windows 实体切换和新资源成本另验。
 
 2026-12-13 源码默认已按 [ADR-0098](docs/adr/0098-default-v2-terminal-runtime.md) 切为 v2 终端与配套固定 runtime；历史公开 Alpha 安装不自动替换。Windows 新整包与实际点击结果见[本轮记录](docs/testing/results/2026-12-13-default-v2-windows-click.md)，完整验收仍单列。
