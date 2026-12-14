@@ -75,6 +75,27 @@ jobs:
           Expand-Archive -LiteralPath $zip -DestinationPath build/portable-input/alpha3
           Invoke-WebRequest -Uri 'https://github.com/microsoft/terminal/releases/download/v1.25.3131.0/Microsoft.WindowsTerminal_1.25.3131.0_x64.zip' -OutFile build/portable-input/terminal.zip
           if ((Get-FileHash build/portable-input/terminal.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne '273d6f1502eca1b5bd95c43f5d4d7ec72cc503df340102f8659717e5bead3437') { throw 'Official Terminal archive mismatch' }
+      - name: Build isolated fixture for early v2 checks
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          go build -trimpath -o build/asd-fixture-windows-native.exe ./cmd/asd-fixture
+          if ($LASTEXITCODE -ne 0) { throw 'V2 fixture build failed' }
+      - name: Verify exact default v2 bundle with native shell and selection
+        run: |
+          New-Item -ItemType Directory -Force build/portable-v2-native | Out-Null
+          $env:ASD_NATIVE_EVIDENCE_DIR = (Resolve-Path build/portable-v2-native).Path
+          $env:ASD_V2_FIXED_RUNTIME_DIRECTORY = (Resolve-Path build/portable-input/distribution/terminal-runtime).Path
+          $env:ASD_TERMINAL_BUNDLE_TEST_DIR = $env:ASD_V2_FIXED_RUNTIME_DIRECTORY
+          $env:ASD_PSMUX_TEST_BINARY = Join-Path $env:ASD_V2_FIXED_RUNTIME_DIRECTORY 'psmux.exe'
+          $env:ASD_PSMUX_TEST_SHA256 = '1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83'
+          $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/asd-fixture-windows-native.exe).Path
+          $env:ASD_SHELL_TEST_BINARY = (Get-Command pwsh).Source
+          go test -race -count=1 -timeout=3m -v ./internal/backend -run '^(TestV2RuntimeProfileHasAnIndependentPinnedContract|TestFixedV2BundleRespectsSelectedRuntimeProfile|TestWindowsTerminalBundle.*)$' *> build/portable-input/v2-bundle-tests.txt
+          if ($LASTEXITCODE -ne 0) { Get-Content build/portable-input/v2-bundle-tests.txt; throw 'Native v2 bundle tests failed' }
+          $env:ASD_COPY_INPUT_BUNDLE = $env:ASD_V2_FIXED_RUNTIME_DIRECTORY
+          go test -count=1 -timeout=2m -v ./internal/ui -run '^TestWindowsNativeSelectionReturnsVisibleInputAndPaste$' *> build/portable-input/v2-selection-tests.txt
+          if ($LASTEXITCODE -ne 0) { Get-Content build/portable-input/v2-selection-tests.txt; throw 'Native selection/input test failed' }
       - name: Run existing native Windows gates
         run: |
           $psmux = ./tools/ci/install-psmux.ps1
@@ -107,19 +128,6 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $version -notlike "* $($env:ASD_RELEASE_TAG.Substring(1)) *" -or $version -match 'dirty') { throw 'Product version mismatch' }
           & ./build/portable-input/asd-windows-amd64.exe update package --program ./build/portable-input/asd-windows-amd64.exe --tag $env:ASD_RELEASE_TAG --output ./build/portable-input/asd-update.json
           if ($LASTEXITCODE -ne 0) { throw 'Native update contract generation failed' }
-      - name: Verify exact default v2 bundle with native shell and selection
-        run: |
-          $env:ASD_V2_FIXED_RUNTIME_DIRECTORY = (Resolve-Path build/portable-input/distribution/terminal-runtime).Path
-          $env:ASD_TERMINAL_BUNDLE_TEST_DIR = $env:ASD_V2_FIXED_RUNTIME_DIRECTORY
-          $env:ASD_PSMUX_TEST_BINARY = Join-Path $env:ASD_V2_FIXED_RUNTIME_DIRECTORY 'psmux.exe'
-          $env:ASD_PSMUX_TEST_SHA256 = '1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83'
-          $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/asd-fixture-windows-native.exe).Path
-          $env:ASD_SHELL_TEST_BINARY = (Get-Command pwsh).Source
-          go test -race -count=1 -timeout=3m -v ./internal/backend -run '^(TestV2RuntimeProfileHasAnIndependentPinnedContract|TestFixedV2BundleRespectsSelectedRuntimeProfile|TestWindowsTerminalBundle.*)$' *> build/portable-input/v2-bundle-tests.txt
-          if ($LASTEXITCODE -ne 0) { Get-Content build/portable-input/v2-bundle-tests.txt; throw 'Native v2 bundle tests failed' }
-          $env:ASD_COPY_INPUT_BUNDLE = $env:ASD_V2_FIXED_RUNTIME_DIRECTORY
-          go test -count=1 -timeout=2m -v ./internal/ui -run '^TestWindowsNativeSelectionReturnsVisibleInputAndPaste$' *> build/portable-input/v2-selection-tests.txt
-          if ($LASTEXITCODE -ne 0) { Get-Content build/portable-input/v2-selection-tests.txt; throw 'Native selection/input test failed' }
       - name: Package and verify native CLI migration boundaries
         run: |
           python -B tools/release/package_windows.py --program build/portable-input/asd-windows-amd64.exe --launcher build/portable-input/asd-launch.exe --contract build/portable-input/asd-update.json --runtime build/portable-input/distribution/terminal-runtime --licenses build/portable-input/distribution/licenses --terminal-zip build/portable-input/terminal.zip --source-zip build/portable-input/distribution/psmux-source.zip --build-info build/portable-input/build-info.txt --launcher-build-info build/portable-input/launcher-build-info.txt --output build/portable-release
@@ -146,6 +154,7 @@ jobs:
           name: portable-evidence-${{ github.sha }}
           path: |
             build/portable-native/
+            build/portable-v2-native/
             build/portable-check/
             build/portable-input/build-info.txt
             build/portable-input/launcher-build-info.txt

@@ -25,3 +25,5 @@ python3 -B tools/release/package_windows.py --program INPUT/asd-windows-amd64.ex
 
 
 公开输入分支只含固定运行库、许可证、完整源码 ZIP 与逐文件清单；不含产品程序、账号或会话数据。workflow 从固定仓库的完整提交读取 distribution-inputs.zip，继续 contents:read，不传签名链接／个人 token。输入获取和摘要校验在长门禁前执行；禁止以浮动分支名、旧 runtime 或跳过哈希代替准确输入。
+
+本轮固定输入还携带 Go 1.27.4 标准库原文、247 个 vendor 依赖超集的 Rust notices 索引及两个本地 crate 原许可，索引保留缺失 notice 的上游 VCS 或共享来源，不声明完整法律审计。实际 v2 功能检查先用隔离 fixture 执行；成功后原 Go/native 与完整资源门禁照常运行，再构建同源产品／launcher、原生生成合同及打包，全部通过后才上传候选。

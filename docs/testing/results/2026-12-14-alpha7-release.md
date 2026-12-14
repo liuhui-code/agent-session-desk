@@ -30,3 +30,13 @@ Go 新回归在管理 q 返回 QuitMsg 后模拟框架最后恢复写入，原�
 同源 portable 49186876657 的原七场景资源测量完成，但只读 GITHUB_TOKEN 下载未公开草稿输入返回 HTTP 403，未进入 v2 专项或正式打包；它不能替代独立 Verify 的资源失败。自动审批拒绝给 portable job 增加 contents:write，理由为扩大 CI 仓库写权限超出发布授权。该修改没有提交／应用；保留 contents:read，以仅授权该单文件的 GitHub 短时只读下载链接交付，仍核对 asset ID、SHA256、固定源码与实际 runtime 合同。临时链接经 event 文件读取并遮蔽，不进入源码／证据，不向 runner 发送账号或仓库写凭据。输入获取前置，过期／错摘要早停；没有提前公开输入或减少门禁。
 
 只读链接方案随后也被自动审批拒绝，理由是短时 bearer URL 可能保留于 workflow 元数据；该方案未实际发送或运行。两项方案均停止，不再要求用户批准。最终采用无凭据的公开静态输入分支 release-input/v2-20261214，准确输入提交 8a41214317e02b1c7cc1f60bdf47c2a8f9c757c6，三个根文件：README、5855 字节逐文件清单、6189022 字节输入 ZIP。ZIP 的 48 文件全部限定为 terminal-runtime、licenses、psmux-source.zip，逐项 SHA256 复核；没有 asd 程序、账号或会话数据。普通非 force 推送成功，未将二进制并入 main。CI 保持只读，按准确 Git 提交取得公开输入，原摘要和合同校验保持。前述授权问题已由更小权限替代解决，无需提高 CI 权限或传访问令牌。
+
+## 许可输入补齐与 Unicode fixture 对照
+
+最初 demo 衍生输入只有 48 文件，尚未携带 Go 标准库及完整 vendor notices，不用于最终发布。按与原生 runtime 构建相同的 vendor ZIP（841d1c40d70fcd9fe95052032652bdf3a3ea4615253a3c8c60652850d82cd699）补入 247 个依赖超集的 464 份 notice、两个本地 Rust crate 原文和 Go 1.27.4 LICENSE／PATENTS。三个缺原文的 crate 从各自 Cargo VCS 精确提交取得 workspace 许可；两个 GNU 目标包明确标注共享 winapi 0.3.9 来源，不假称原归档带有这些文件。索引是源码 notice 清单，不是精确链接图或法律合规结论，完整审计仍开放。最终公开输入提交 9eacb1a95d208ec0f7d984c4c74dc542686947b5，518 文件／7193335 字节，ZIP SHA256 2f64f3e5d921fc68fa995ddcdc9091338ba3ea2015adc782df9e6462c109afee；runtime、源码 ZIP 和 28 模块 Go 索引与旧输入完全同字节。
+
+源 0e5fdf08 的独立 Verify 49189474992 两项 job 均 success，含修复后完整短资源；同源 portable 49189517505 也完成资源，但新增 v2 bundle 测试在 normal.txt 实际取得 ALT??α，而非 ALT输入α，其余四项 v2 profile／拒绝检查通过，选区 UI 检查和打包未执行。这是保留的 RED，不能忽略或将问号作为正常 Unicode 断言。
+
+该 fixture 使用 Console.ReadLine，增加显式 CP437 应用对照和 UTF-8 声明：同一 Run、同一 SendText 输入先在 CP437 下观察替换，再在 65001 下要求完整原文，normal／alternate 的 ALT输入α 断言保持。编码回执、实际文件和原 PID／Session／Run 同时留证；只有原生结果才能确认这次归因，未改产品数据传输或用户程序的代码页。v2 功能检查前置以尽早暴露失败，原完整 native／Go／race／资源门禁及构建后打包合同仍全部必需。
+
+依据：[Console.InputEncoding 官方说明](https://learn.microsoft.com/en-us/dotnet/api/system.console.inputencoding)；[Console setter 的 reader 重置](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Console/src/System/Console.cs)与 [Windows 输入流编码路径](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Console/src/System/ConsolePal.Windows.cs)。不把当前 main 实现当作本次 PowerShell 内嵌 .NET 的版本升级，实际编码由受控进程回执确认。

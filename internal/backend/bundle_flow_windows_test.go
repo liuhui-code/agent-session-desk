@@ -33,7 +33,7 @@ func TestWindowsTerminalBundleInputHistoryAndReconnect(t *testing.T) {
 				t.Error(err)
 				return
 			}
-			for _, name := range []string{"bundle-flow.ps1", "root.json", "normal.txt", "alt.txt", "size.txt", "reopen.txt", "history-captures.jsonl"} {
+			for _, name := range []string{"bundle-flow.ps1", "root.json", "normal.txt", "alt.txt", "size.txt", "reopen.txt", "history-captures.jsonl", "encoding-control.json", "encoding-utf8.json", "cp437.txt"} {
 				data, err := os.ReadFile(filepath.Join(h.dir, name))
 				if os.IsNotExist(err) {
 					continue
@@ -66,7 +66,12 @@ func TestWindowsTerminalBundleInputHistoryAndReconnect(t *testing.T) {
 	}
 	live = observeBundleTest(t, h.ctx, live, s)
 	defer live.Close()
+	bundleWaitText(t, h.ctx, live, "BUNDLE_ENCODING_CONTROL_READY")
+	bundleEncoding(t, h, "encoding-control.json", 437)
+	bundleSubmit(t, h, live, "ALT输入α")
+	bundleExactFile(t, h, "cp437.txt", "ALT??α")
 	bundleWaitText(t, h.ctx, live, "BUNDLE_INPUT_READY")
+	bundleEncoding(t, h, "encoding-utf8.json", 65001)
 	bundleSubmit(t, h, live, "ALT输入α")
 	bundleExactFile(t, h, "normal.txt", "ALT输入α")
 	assertBundleHistory(t, h, s)
@@ -122,6 +127,22 @@ func TestWindowsTerminalBundleInputHistoryAndReconnect(t *testing.T) {
 	}
 	windows.CloseHandle(handle)
 	t.Logf("bundle flow retained original Session=%s Run=%s rootPID=%d creation=%d, exact Unicode, 40 history lines, alternate resize and prompt reconnect", s.ID, s.RunID, root.PID, root.Created)
+}
+
+func bundleEncoding(t *testing.T, h *nativeHarness, name string, input int) {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(h.dir, name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var value map[string]int
+	if err = json.Unmarshal(data, &value); err != nil {
+		t.Fatal(err)
+	}
+	if value["input"] != input || value["output"] != 65001 {
+		t.Fatal("fixture encoding differs", value)
+	}
+	t.Logf("native ReadLine encoding receipt %s: %s", name, data)
 }
 
 func bundleSubmit(t *testing.T, h *nativeHarness, live terminal.Connection, text string) {
@@ -202,11 +223,22 @@ func assertBundleHistory(t *testing.T, h *nativeHarness, s session.Session) {
 
 const bundleFlowScript = `
 $ErrorActionPreference='Stop'
+$initialInput=[Console]::InputEncoding.CodePage
+[Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance)
+[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+[Console]::InputEncoding=[Text.Encoding]::GetEncoding(437)
+@{initial=$initialInput;input=[Console]::InputEncoding.CodePage;output=[Console]::OutputEncoding.CodePage}|ConvertTo-Json|Set-Content encoding-control.json -Encoding utf8NoBOM
 $p=Get-Process -Id $PID
 @{PID=$PID;Created=$p.StartTime.ToUniversalTime().ToFileTimeUtc();Path=$p.Path}|ConvertTo-Json|Set-Content root.json -Encoding utf8NoBOM
 Clear-Host
 1..40|ForEach-Object{'history line '+$_}
 [IO.File]::WriteAllText((Join-Path $PWD 'seeded.txt'),'seeded')
+# Deliberate OEM control: the application cannot represent CJK in CP437.
+'BUNDLE_ENCODING_CONTROL_READY'
+$line=[Console]::ReadLine()
+[IO.File]::WriteAllText((Join-Path $PWD 'cp437.txt'),$line,[Text.UTF8Encoding]::new($false))
+[Console]::InputEncoding=[Text.UTF8Encoding]::new($false)
+@{input=[Console]::InputEncoding.CodePage;output=[Console]::OutputEncoding.CodePage}|ConvertTo-Json|Set-Content encoding-utf8.json -Encoding utf8NoBOM
 'BUNDLE_INPUT_READY'
 $line=[Console]::ReadLine()
 [IO.File]::WriteAllText((Join-Path $PWD 'normal.txt'),$line,[Text.UTF8Encoding]::new($false))

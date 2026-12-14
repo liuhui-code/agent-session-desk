@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-14 FL-015／FL-018：独立 Verify 的退出修复与完整资源复验已通过；发布 v2 专项保留受控 ReadLine 的 Unicode RED，新增同 Run 的 CP437／UTF-8 对照，normal／alternate 原文字断言不放宽。分发输入补齐固定 Go／Rust notices，完整许可审计仍开放；[实际发布记录](testing/results/2026-12-14-alpha7-release.md)区分每个源、失败与最终候选。
+
 2026-12-14 FL-015／FL-018：Alpha 7 的 Windows 资源门禁因管理 q 非零退出而失败；RED 复现内部退出提前关闭宿主输出，按 ADR-0097 分开模型撤销与 Program.Run 返回后的输出关闭。保留错误与可靠复制结果，[实际失败及复验](testing/results/2026-12-14-alpha7-release.md)单列，较早未知退出不追认为通过。
 
 2026-12-14 FL-002／FL-015／FL-016／FL-018：用户授权 main 合并／推送并发布 Alpha 7；默认 v2 与 ADR-0110／0111 纳入候选，沿 ADR-0072 核对配套 runtime／源码／许可与六附件。[发布记录](testing/results/2026-12-14-alpha7-release.md)单列门禁和公开状态，跨 runtime 仅程序更新仍拒绝，不提升整体 Windows／真实 Agent／资源接受。
