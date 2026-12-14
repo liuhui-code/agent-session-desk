@@ -21,3 +21,6 @@ python3 -B tools/release/package_windows.py --program INPUT/asd-windows-amd64.ex
 新目录先核对全部负载摘要，再实际执行 Start.cmd、空首开／默认新建／输入切换／重开及所有原进程清理。CLI 更新需独立验证在线拒绝、备份、入口切换、保留新数据回退与 repair；模拟 HTTP 不能冒充真实 GitHub 下载。准备包／草稿、公开发布与匿名下载核验分别留证，不覆盖旧 Release 或移动已有 tag。
 
 本地快速工具检查：`python3 -B -m unittest discover -s tools/release -p 'test_*.py'`。完整产品与原生检查遵循仓库 AGENTS.md；本工具检查不算 Windows 接受。
+
+
+未公开草稿资产不能由只读 GITHUB_TOKEN 直接下载；不扩大 CI 权限。发布者还须传入 distribution_url，即 GitHub 签发的该单文件短时只读下载链接。runner 从 event 文件取值、遮蔽日志并校验 GitHub HTTPS 存储域；不传账号 token。输入获取／摘要校验在长门禁前执行，记录只保留 asset ID 和摘要，不保存临时链接。过期须重新取得链接，不能跳过校验或提前公开草稿。

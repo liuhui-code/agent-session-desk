@@ -23,3 +23,8 @@ CodexSaver 发布审查被路由为 needs_codex（protected domain，0 模型请
 Go 新回归在管理 q 返回 QuitMsg 后模拟框架最后恢复写入，原代码确定得到 host clipboard output unavailable or write failed（RED）。Update 内 Model.Close 同时关闭了物理输出；现抽出 prepareQuit 仅停止模型、视图、输入，外部 Close 在 Program.Run 返回后再关闭 host output、收尾可靠复制 ticket。四个内部退出点统一，保留实际错误；GREEN 及相关排空／复制收尾 race 回归通过。原生完整复验结果完成后追加，不能仅据 Go 测试宣称现场已修复，也不将较早 3db697da 未知 exit 1 改为通过。
 
 资源助手新增失败后所属 driver pane 的最后 200 行取证及小型 routing fixture，原 gate、退出等待、所属进程检查不改。若取证自身失败仍保留原非零错误；不访问用户剪贴板或日常目录。
+
+
+后续只读代码追踪实际委派给 deepseek-v4-pro（1 次请求），工作者指出终端 reader 错误自身不直接产生 CLI 非零状态，并因缺少 Close／物理输出定义请求回 Codex；该报告未确认根因、无补丁或命令执行。Codex 独立读取 Close 与 host output、添加上述 RED、实现修复并复验；不将工作者推测作为产品证据。
+
+同源 portable 49186876657 的原七场景资源测量完成，但只读 GITHUB_TOKEN 下载未公开草稿输入返回 HTTP 403，未进入 v2 专项或正式打包；它不能替代独立 Verify 的资源失败。自动审批拒绝给 portable job 增加 contents:write，理由为扩大 CI 仓库写权限超出发布授权。该修改没有提交／应用；保留 contents:read，以仅授权该单文件的 GitHub 短时只读下载链接交付，仍核对 asset ID、SHA256、固定源码与实际 runtime 合同。临时链接经 event 文件读取并遮蔽，不进入源码／证据，不向 runner 发送账号或仓库写凭据。输入获取前置，过期／错摘要早停；没有提前公开输入或减少门禁。

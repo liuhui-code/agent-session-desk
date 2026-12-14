@@ -37,3 +37,6 @@ Alpha 5 首轮 Windows checkout 明确在 263 字符的已归档 Alpha 4 证据�
 ## 2026-12-14：默认 v2 发布输入
 
 Alpha 7 沿用离线合同及六附件，按 ADR-0098／0103 配套默认 v2 runtime。历史 Alpha 3 只作真实 v11 fixture；新 runtime／许可／源码作为显式 asset ID＋SHA256 绑定的未公开草稿输入，程序逐文件合同和模块 notice 集继续复核，源码 ZIP 另有固定摘要。原生合同、完整七场景资源和独立 Verify 不减少，另测实际 v2 shell／选择粘贴；最终公开前删除临时输入附件，发布后按准确资产 ID 与匿名下载复验。跨 runtime 仅程序更新继续拒绝。本轮[发布记录](../testing/results/2026-12-14-alpha7-release.md)保留失败与未完成项；流程变更不提升整体接受。
+
+
+2026-12-14 草稿输入权限补正：只读 GITHUB_TOKEN 对未公开草稿资产实际返回 403。自动审批拒绝扩大 portable job 的仓库写权限，本轮保留 contents:read。发布者将该单一公开分发物的短时只读签名下载链接通过 dispatch 交付，runner 从 event 文件取值并先遮蔽日志，仅接受 release-assets.githubusercontent.com 的 HTTPS 链接，不接收账号或仓库写凭据。输入按 asset ID 和 SHA256 留证，签名链接不进入源码／证据；仍须通过固定源码 ZIP 和实际程序 runtime／模块合同校验。输入获取前置，链接过期、403、错摘要均早停；workflow 不创建 tag／Release 或公开资产。

@@ -15,6 +15,10 @@ on:
         description: Unpublished draft asset ID containing verified v2 runtime, licenses and source
         required: true
         type: string
+      distribution_url:
+        description: Short-lived read-only URL for the pinned distribution asset
+        required: true
+        type: string
       distribution_sha256:
         description: SHA256 of that exact offline input archive
         required: true
@@ -59,6 +63,27 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Module verification failed' }
           python -B -m unittest discover -s tools/release -p 'test_*.py' -v
           if ($LASTEXITCODE -ne 0) { throw 'Release tool tests failed' }
+      - name: Obtain pinned v2 distribution and legacy migration fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.0-alpha.3 --repo liuhui-code/agent-session-desk --pattern asd-windows-x64-0.1.0-alpha.3.zip --dir build/portable-input
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline download failed' }
+          $zip = 'build/portable-input/asd-windows-x64-0.1.0-alpha.3.zip'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'd783e051535eeb17c8bb1f8a97c8e51d519de553fece5c2739c94c111ee3d48d') { throw 'Alpha 3 baseline hash mismatch' }
+          # Read the single-file URL from the event, not an echoed command/env.
+          $event = Get-Content -Raw $env:GITHUB_EVENT_PATH | ConvertFrom-Json
+          $url = [string]$event.inputs.distribution_url
+          Write-Output "::add-mask::$url"
+          $uri = [Uri]$url
+          if ($uri.Scheme -cne 'https' -or $uri.DnsSafeHost -cne 'release-assets.githubusercontent.com' -or $uri.UserInfo -ne '') { throw 'GitHub asset HTTPS URL required' }
+          Invoke-WebRequest -Uri $uri -OutFile build/portable-input/distribution.zip
+          if ((Get-FileHash build/portable-input/distribution.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:ASD_DISTRIBUTION_SHA256) { throw 'Distribution archive mismatch' }
+          Expand-Archive -LiteralPath build/portable-input/distribution.zip -DestinationPath build/portable-input/distribution
+          if ((Get-FileHash build/portable-input/distribution/psmux-source.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'ceaa015120589ada70b08177c13fad15e574589ba0588fa93c2b9b8feb8d631d') { throw 'Pinned v2 source archive mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath build/portable-input/alpha3
+          Invoke-WebRequest -Uri 'https://github.com/microsoft/terminal/releases/download/v1.25.3131.0/Microsoft.WindowsTerminal_1.25.3131.0_x64.zip' -OutFile build/portable-input/terminal.zip
+          if ((Get-FileHash build/portable-input/terminal.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne '273d6f1502eca1b5bd95c43f5d4d7ec72cc503df340102f8659717e5bead3437') { throw 'Official Terminal archive mismatch' }
       - name: Run existing native Windows gates
         run: |
           $psmux = ./tools/ci/install-psmux.ps1
@@ -91,23 +116,6 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $version -notlike "* $($env:ASD_RELEASE_TAG.Substring(1)) *" -or $version -match 'dirty') { throw 'Product version mismatch' }
           & ./build/portable-input/asd-windows-amd64.exe update package --program ./build/portable-input/asd-windows-amd64.exe --tag $env:ASD_RELEASE_TAG --output ./build/portable-input/asd-update.json
           if ($LASTEXITCODE -ne 0) { throw 'Native update contract generation failed' }
-      - name: Obtain pinned v2 distribution and legacy migration fixture
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download v0.1.0-alpha.3 --repo liuhui-code/agent-session-desk --pattern asd-windows-x64-0.1.0-alpha.3.zip --dir build/portable-input
-          if ($LASTEXITCODE -ne 0) { throw 'Baseline download failed' }
-          $zip = 'build/portable-input/asd-windows-x64-0.1.0-alpha.3.zip'
-          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'd783e051535eeb17c8bb1f8a97c8e51d519de553fece5c2739c94c111ee3d48d') { throw 'Alpha 3 baseline hash mismatch' }
-          # Native stdout redirection preserves bytes on the runner's PowerShell 7.4+.
-          gh api "repos/liuhui-code/agent-session-desk/releases/assets/$env:ASD_DISTRIBUTION_ASSET_ID" -H 'Accept: application/octet-stream' > build/portable-input/distribution.zip
-          if ($LASTEXITCODE -ne 0) { throw 'Draft distribution download failed' }
-          if ((Get-FileHash build/portable-input/distribution.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:ASD_DISTRIBUTION_SHA256) { throw 'Distribution archive mismatch' }
-          Expand-Archive -LiteralPath build/portable-input/distribution.zip -DestinationPath build/portable-input/distribution
-          if ((Get-FileHash build/portable-input/distribution/psmux-source.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'ceaa015120589ada70b08177c13fad15e574589ba0588fa93c2b9b8feb8d631d') { throw 'Pinned v2 source archive mismatch' }
-          Expand-Archive -LiteralPath $zip -DestinationPath build/portable-input/alpha3
-          Invoke-WebRequest -Uri 'https://github.com/microsoft/terminal/releases/download/v1.25.3131.0/Microsoft.WindowsTerminal_1.25.3131.0_x64.zip' -OutFile build/portable-input/terminal.zip
-          if ((Get-FileHash build/portable-input/terminal.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne '273d6f1502eca1b5bd95c43f5d4d7ec72cc503df340102f8659717e5bead3437') { throw 'Official Terminal archive mismatch' }
       - name: Verify exact default v2 bundle with native shell and selection
         run: |
           $env:ASD_V2_FIXED_RUNTIME_DIRECTORY = (Resolve-Path build/portable-input/distribution/terminal-runtime).Path
