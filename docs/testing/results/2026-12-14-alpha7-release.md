@@ -11,3 +11,7 @@ Windows 日常机 SSH 本轮超时，未执行远端发布操作；改在 hosted
 功能范围见 ADR-0098／0103／0110／0111 与各自实际报告。十份仅后台末帧、当前画面另算、512 KiB 总预算不变，单活动连接仍重建。右键 Add to chat 沿原 Run Paste，不额外 Enter；原生真实 Codex 的既有 11 顶层／19 含子项结果属于先前 `68d2fbf4`，不能冒用为本次新字节的实体宿主验证。Alpha 7 的 runtime 与 Alpha 6 不同，旧 U／仅程序跨 runtime 升级拒绝；使用完整 ZIP 新目录，不自动迁移活 Run／Agent 历史。metadata v12、UI v7；未签名实验预发行，完整桌面／IME／真实 Agent／新字节长稳和整体资源接受仍开放。
 
 CodexSaver 发布审查被路由为 needs_codex（protected domain，0 模型请求），本轮发布集成由 Codex 完成，无工作者补丁应用。
+
+## v2 原生测试消费者适配
+
+准备提交 `5094ac7f` 的 Linux Verify 与 Windows 命令专项已通过；独立 Windows 基础合同已进入资源阶段，尚未作为最终发布结果。审查本轮新启用的 bundle flow 发现它原为 legacy 消费者：直接读取 Rows、没有绑定／应用 v2 视图，也没有释放持有帧。仅将测试消费端适配为 v2 Bind／Apply、独立有界 Snapshot／Release 和单最新观察泵；普通 legacy 路径沿原接口。Unicode 精确输入、40 行历史、alternate resize、原 PID／Session／Run 和重开断言保持，等待尺寸消费者也释放帧；不改产品输入、runtime 或协议门槛。最终提交需重新执行门禁，旧候选状态另存。

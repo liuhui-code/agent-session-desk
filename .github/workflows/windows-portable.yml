@@ -117,7 +117,7 @@ jobs:
           $env:ASD_PSMUX_TEST_SHA256 = '1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83'
           $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/asd-fixture-windows-native.exe).Path
           $env:ASD_SHELL_TEST_BINARY = (Get-Command pwsh).Source
-          go test -count=1 -timeout=3m -v ./internal/backend -run '^(TestV2RuntimeProfileHasAnIndependentPinnedContract|TestFixedV2BundleRespectsSelectedRuntimeProfile|TestWindowsTerminalBundle.*)$' *> build/portable-input/v2-bundle-tests.txt
+          go test -race -count=1 -timeout=3m -v ./internal/backend -run '^(TestV2RuntimeProfileHasAnIndependentPinnedContract|TestFixedV2BundleRespectsSelectedRuntimeProfile|TestWindowsTerminalBundle.*)$' *> build/portable-input/v2-bundle-tests.txt
           if ($LASTEXITCODE -ne 0) { Get-Content build/portable-input/v2-bundle-tests.txt; throw 'Native v2 bundle tests failed' }
           $env:ASD_COPY_INPUT_BUNDLE = $env:ASD_V2_FIXED_RUNTIME_DIRECTORY
           go test -count=1 -timeout=2m -v ./internal/ui -run '^TestWindowsNativeSelectionReturnsVisibleInputAndPaste$' *> build/portable-input/v2-selection-tests.txt

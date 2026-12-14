@@ -64,6 +64,7 @@ func TestWindowsTerminalBundleInputHistoryAndReconnect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	live = observeBundleTest(t, h.ctx, live, s)
 	defer live.Close()
 	bundleWaitText(t, h.ctx, live, "BUNDLE_INPUT_READY")
 	bundleSubmit(t, h, live, "ALT输入α")
@@ -97,6 +98,7 @@ func TestWindowsTerminalBundleInputHistoryAndReconnect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	reopened = observeBundleTest(t, h.ctx, reopened, s)
 	defer reopened.Close()
 	// The fixture has returned to the ordinary PowerShell prompt in the same Run.
 	bundleSubmit(t, h, reopened, "'reopened' | Set-Content -LiteralPath 'reopen.txt'")
@@ -156,12 +158,14 @@ func bundleWaitText(t *testing.T, parent context.Context, live terminal.Connecti
 			t.Fatal(err)
 		}
 		var body strings.Builder
-		for _, row := range s.Rows {
-			for _, r := range row.Runs {
-				body.WriteString(r.Text)
+		for i := range s.RowCount() {
+			row := s.RowAt(i)
+			for j := range row.RunCount() {
+				body.WriteString(row.RunAt(j).Text)
 			}
 			body.WriteByte('\n')
 		}
+		s.Release()
 		if strings.Contains(body.String(), text) {
 			return
 		}

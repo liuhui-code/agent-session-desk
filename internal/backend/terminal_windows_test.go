@@ -81,7 +81,9 @@ func waitTerminalScreen(t *testing.T, parent context.Context, live terminal.Conn
 		if err != nil {
 			t.Fatal(err)
 		}
-		if screen.Width == width && screen.Height == height {
+		matches := screen.Width == width && screen.Height == height
+		screen.Release()
+		if matches {
 			return
 		}
 		if ctx.Err() != nil {
