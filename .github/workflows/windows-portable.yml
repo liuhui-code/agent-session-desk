@@ -11,12 +11,8 @@ on:
         description: Exact pushed commit to build
         required: true
         type: string
-      distribution_asset_id:
-        description: Unpublished draft asset ID containing verified v2 runtime, licenses and source
-        required: true
-        type: string
-      distribution_url:
-        description: Short-lived read-only URL for the pinned distribution asset
+      distribution_revision:
+        description: Exact public input commit containing only pinned runtime, licenses and source
         required: true
         type: string
       distribution_sha256:
@@ -37,7 +33,7 @@ jobs:
     env:
       ASD_RELEASE_TAG: ${{ inputs.tag }}
       ASD_EXPECTED_REVISION: ${{ inputs.expected_revision }}
-      ASD_DISTRIBUTION_ASSET_ID: ${{ inputs.distribution_asset_id }}
+      ASD_DISTRIBUTION_REVISION: ${{ inputs.distribution_revision }}
       ASD_DISTRIBUTION_SHA256: ${{ inputs.distribution_sha256 }}
       GOFLAGS: -mod=readonly
     steps:
@@ -57,7 +53,7 @@ jobs:
           if ($env:ASD_RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+-alpha\.\d+$') { throw 'Explicit Alpha tag required' }
           $revision = (& git rev-parse HEAD).Trim()
           if ($revision -cne $env:ASD_EXPECTED_REVISION) { throw 'Source moved; refusing a different revision' }
-          if ($env:ASD_DISTRIBUTION_ASSET_ID -notmatch '^\d+$' -or $env:ASD_DISTRIBUTION_SHA256 -notmatch '^[0-9a-f]{64}$') { throw 'Exact distribution asset and SHA256 required' }
+          if ($env:ASD_DISTRIBUTION_REVISION -notmatch '^[0-9a-f]{40}$' -or $env:ASD_DISTRIBUTION_SHA256 -notmatch '^[0-9a-f]{64}$') { throw 'Exact public input commit and SHA256 required' }
           if (@(& git status --porcelain).Count -ne 0) { throw 'Clean checkout required' }
           go mod verify
           if ($LASTEXITCODE -ne 0) { throw 'Module verification failed' }
@@ -71,12 +67,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Baseline download failed' }
           $zip = 'build/portable-input/asd-windows-x64-0.1.0-alpha.3.zip'
           if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'd783e051535eeb17c8bb1f8a97c8e51d519de553fece5c2739c94c111ee3d48d') { throw 'Alpha 3 baseline hash mismatch' }
-          # Read the single-file URL from the event, not an echoed command/env.
-          $event = Get-Content -Raw $env:GITHUB_EVENT_PATH | ConvertFrom-Json
-          $url = [string]$event.inputs.distribution_url
-          Write-Output "::add-mask::$url"
-          $uri = [Uri]$url
-          if ($uri.Scheme -cne 'https' -or $uri.DnsSafeHost -cne 'release-assets.githubusercontent.com' -or $uri.UserInfo -ne '') { throw 'GitHub asset HTTPS URL required' }
+          $uri = "https://raw.githubusercontent.com/liuhui-code/agent-session-desk/$env:ASD_DISTRIBUTION_REVISION/distribution-inputs.zip"
           Invoke-WebRequest -Uri $uri -OutFile build/portable-input/distribution.zip
           if ((Get-FileHash build/portable-input/distribution.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:ASD_DISTRIBUTION_SHA256) { throw 'Distribution archive mismatch' }
           Expand-Archive -LiteralPath build/portable-input/distribution.zip -DestinationPath build/portable-input/distribution

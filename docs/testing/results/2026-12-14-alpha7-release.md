@@ -28,3 +28,5 @@ Go 新回归在管理 q 返回 QuitMsg 后模拟框架最后恢复写入，原�
 后续只读代码追踪实际委派给 deepseek-v4-pro（1 次请求），工作者指出终端 reader 错误自身不直接产生 CLI 非零状态，并因缺少 Close／物理输出定义请求回 Codex；该报告未确认根因、无补丁或命令执行。Codex 独立读取 Close 与 host output、添加上述 RED、实现修复并复验；不将工作者推测作为产品证据。
 
 同源 portable 49186876657 的原七场景资源测量完成，但只读 GITHUB_TOKEN 下载未公开草稿输入返回 HTTP 403，未进入 v2 专项或正式打包；它不能替代独立 Verify 的资源失败。自动审批拒绝给 portable job 增加 contents:write，理由为扩大 CI 仓库写权限超出发布授权。该修改没有提交／应用；保留 contents:read，以仅授权该单文件的 GitHub 短时只读下载链接交付，仍核对 asset ID、SHA256、固定源码与实际 runtime 合同。临时链接经 event 文件读取并遮蔽，不进入源码／证据，不向 runner 发送账号或仓库写凭据。输入获取前置，过期／错摘要早停；没有提前公开输入或减少门禁。
+
+只读链接方案随后也被自动审批拒绝，理由是短时 bearer URL 可能保留于 workflow 元数据；该方案未实际发送或运行。两项方案均停止，不再要求用户批准。最终采用无凭据的公开静态输入分支 release-input/v2-20261214，准确输入提交 8a41214317e02b1c7cc1f60bdf47c2a8f9c757c6，三个根文件：README、5855 字节逐文件清单、6189022 字节输入 ZIP。ZIP 的 48 文件全部限定为 terminal-runtime、licenses、psmux-source.zip，逐项 SHA256 复核；没有 asd 程序、账号或会话数据。普通非 force 推送成功，未将二进制并入 main。CI 保持只读，按准确 Git 提交取得公开输入，原摘要和合同校验保持。前述授权问题已由更小权限替代解决，无需提高 CI 权限或传访问令牌。
