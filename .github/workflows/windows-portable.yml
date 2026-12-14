@@ -112,7 +112,6 @@ jobs:
         run: |
           $env:ASD_V2_FIXED_RUNTIME_DIRECTORY = (Resolve-Path build/portable-input/distribution/terminal-runtime).Path
           $env:ASD_TERMINAL_BUNDLE_TEST_DIR = $env:ASD_V2_FIXED_RUNTIME_DIRECTORY
-          $env:ASD_V2_WINDOWS_BUNDLE = $env:ASD_V2_FIXED_RUNTIME_DIRECTORY
           $env:ASD_PSMUX_TEST_BINARY = Join-Path $env:ASD_V2_FIXED_RUNTIME_DIRECTORY 'psmux.exe'
           $env:ASD_PSMUX_TEST_SHA256 = '1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83'
           $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/asd-fixture-windows-native.exe).Path
