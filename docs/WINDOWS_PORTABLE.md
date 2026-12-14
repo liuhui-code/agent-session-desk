@@ -1,6 +1,8 @@
-# Windows 便携预发布（Alpha 6）
+# Windows 便携预发布（Alpha 7）
 
-Alpha 6／5／4 的 metadata 均为 **v12**，Alpha 3 为 v11，UI 偏好仍为 v7，快捷键／启动／恢复等格式保持 v1，三份终端运行库不变。Alpha 5 的受管理便携安装可用原 U 面板按需同格式更新；Alpha 4 也可按既有显式 update CLI 合同更新，但不会自动出现 U。均须使用原安装的 backend/runtime/namespace/state，核对候选、正常退出相关 UI 后确认，不能仅复制新 exe 覆盖。独立 exe 或自定义作用域不支持工作台原地切换。
+Alpha 7 默认使用 v2 终端协议及匹配的固定运行库，包含程序状态观察、光标／历史浏览修复、最多十个后台末帧和选区右键 **Add to chat**。末帧仍受 512 KiB 总预算限制，切换时仍只保留一个活动连接；引用直接加入原 Agent 的原生输入，保留草稿、不额外发送 Enter，不新增聊天框。普通 shell 对多行粘贴可能自行执行，请按目标程序理解其原生输入行为。
+
+Alpha 7 与 Alpha 6／5／4 的 metadata 均为 **v12**，UI 偏好仍为 v7，其余格式 v1；**终端运行库已经变化，旧 Alpha 不能通过 U 或仅替换 exe 升到本版**。请将完整 ZIP 解压到新目录，保留原安装及有效备份；不会自动搬迁 data、活 Run 或 Agent 对话。新包内以后仅程序更新仍须实际合同完全相同、原作用域及相关 UI 正常退出。
 
 旧 Alpha 3 的 `update download/apply` 不支持跨状态格式升级，不能将两个版本的 exe 直接互换或用旧程序回退已经迁移的数据库。首次体验请完整解压到新目录，保留原安装和有效元数据备份；没有自动搬迁旧 data／后台会话。明确迁移旧数据前，须核对原 backend/runtime/namespace/state 作用域，并使用 `metadata backup/check/restore` 的显式流程；不要手改数据库版本、清库或覆盖项目／Agent 历史。
 

@@ -33,3 +33,7 @@ Context7 已核对 [Terminal portable settings 实现](https://github.com/micros
 Alpha 5 首轮 Windows checkout 明确在 263 字符的已归档 Alpha 4 证据路径失败，未运行产品门禁；Linux 同提交成功。仅在 Verify Windows 和 portable 的隔离 runner 上、checkout 之前设置 Git core.longpaths=true，失败即停止。不删除／改名历史证据，不改注册表、用户宿主、产品路径检查、构建／资源／身份门槛。通过相同根目录的真实 checkout 和后续全门禁验证，失败日志见 [Alpha 5 记录](../testing/results/2026-12-03-alpha5-release.md)。该设置不等于产品任意长路径或 Windows 10 兼容接受。
 
 依据：[Git for Windows 官方长路径说明](https://gitforwindows.org/git-cannot-create-a-file-or-directory-with-a-long-path.html)与[官方 FAQ](https://gitforwindows.org/faq)说明默认限制及 core.longpaths 的显式启用范围；不是产品文件系统能力承诺。Context7 的通用 Git 索引未覆盖 Windows 专项，按官方说明与实际失败日志核对。
+
+## 2026-12-14：默认 v2 发布输入
+
+Alpha 7 沿用离线合同及六附件，按 ADR-0098／0103 配套默认 v2 runtime。历史 Alpha 3 只作真实 v11 fixture；新 runtime／许可／源码作为显式 asset ID＋SHA256 绑定的未公开草稿输入，程序逐文件合同和模块 notice 集继续复核，源码 ZIP 另有固定摘要。原生合同、完整七场景资源和独立 Verify 不减少，另测实际 v2 shell／选择粘贴；最终公开前删除临时输入附件，发布后按准确资产 ID 与匿名下载复验。跨 runtime 仅程序更新继续拒绝。本轮[发布记录](../testing/results/2026-12-14-alpha7-release.md)保留失败与未完成项；流程变更不提升整体接受。

@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-14 FL-002／FL-015／FL-016／FL-018：用户授权 main 合并／推送并发布 Alpha 7；默认 v2 与 ADR-0110／0111 纳入候选，沿 ADR-0072 核对配套 runtime／源码／许可与六附件。[发布记录](testing/results/2026-12-14-alpha7-release.md)单列门禁和公开状态，跨 runtime 仅程序更新仍拒绝，不提升整体 Windows／真实 Agent／资源接受。
+
 2026-12-13 FL-002／FL-015／FL-018：按 [ADR-0111](adr/0111-native-selection-to-chat.md)接入选区右键 Add to chat，按原请求识别 native user_yank，引用后仅向原 Run Paste，不额外发送 Enter；取消／错目标／超界不重放。[本轮实际证据](testing/results/2026-12-13-selection-quote.md)区分模型、原生与完整体验／发布门槛。 最终本地 Go／race 各 3,081 含子项通过；Windows 第五轮 11 顶层／19 含子项通过，实际 Codex 保留草稿、显式 Enter 后才出现引用提交、宿主 OSC52=0；前四轮失败单列，实体宿主与整体接受不提升。 Demo 已交付干净源码 `68d2fbf4`，原快捷方式解析新程序、后台 runtime 精确身份 4/4 保持；后续文档不改产品字节。
 
 2026-12-13 FL-015／FL-018：按 [ADR-0110](adr/0110-ten-inactive-screen-snapshots.md)将源码后台末帧数量上限从四份改为十份，当前画面另算；512 KiB 总计费、按身份取回、只读与单活动连接保持。[实际检查](testing/results/2026-12-13-ten-screen-cache.md)区分模型 RED→GREEN 与后续检查，不提升 Windows／资源／发布接受。 后续用户确认的 demo 更新已完成：源码 `95c53f89`，Windows 五项缓存模型通过，原入口解析新构建，后台 runtime 精确身份 4/4 保持；真实多 shell／桌面与完整接受仍另验。
