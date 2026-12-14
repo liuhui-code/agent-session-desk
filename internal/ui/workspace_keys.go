@@ -190,7 +190,7 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 			m.status = "Finishing input before quitting…"
 			return nil
 		}
-		m.Close()
+		m.prepareQuit()
 		return tea.Quit
 	case "up", "k":
 		return m.move(-1)

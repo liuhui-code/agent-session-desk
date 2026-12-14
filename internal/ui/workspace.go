@@ -319,7 +319,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 			if m.preferences.busy {
 				return nil, true
 			}
-			m.Close()
+			m.prepareQuit()
 			return tea.Quit, true
 		}
 		if w.pending == 0 && w.transition == workspaceSwitch && !w.busy {

@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-14 FL-015／FL-018：Alpha 7 的 Windows 资源门禁因管理 q 非零退出而失败；RED 复现内部退出提前关闭宿主输出，按 ADR-0097 分开模型撤销与 Program.Run 返回后的输出关闭。保留错误与可靠复制结果，[实际失败及复验](testing/results/2026-12-14-alpha7-release.md)单列，较早未知退出不追认为通过。
+
 2026-12-14 FL-002／FL-015／FL-016／FL-018：用户授权 main 合并／推送并发布 Alpha 7；默认 v2 与 ADR-0110／0111 纳入候选，沿 ADR-0072 核对配套 runtime／源码／许可与六附件。[发布记录](testing/results/2026-12-14-alpha7-release.md)单列门禁和公开状态，跨 runtime 仅程序更新仍拒绝，不提升整体 Windows／真实 Agent／资源接受。
 
 2026-12-13 FL-002／FL-015／FL-018：按 [ADR-0111](adr/0111-native-selection-to-chat.md)接入选区右键 Add to chat，按原请求识别 native user_yank，引用后仅向原 Run Paste，不额外发送 Enter；取消／错目标／超界不重放。[本轮实际证据](testing/results/2026-12-13-selection-quote.md)区分模型、原生与完整体验／发布门槛。 最终本地 Go／race 各 3,081 含子项通过；Windows 第五轮 11 顶层／19 含子项通过，实际 Codex 保留草稿、显式 Enter 后才出现引用提交、宿主 OSC52=0；前四轮失败单列，实体宿主与整体接受不提升。 Demo 已交付干净源码 `68d2fbf4`，原快捷方式解析新程序、后台 runtime 精确身份 4/4 保持；后续文档不改产品字节。

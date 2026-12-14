@@ -192,7 +192,7 @@ func (m *Model) releaseEvent(msg tea.Msg) (tea.Cmd, bool) {
 					return nil, true
 				}
 				d.request = d.review
-				m.Close()
+				m.prepareQuit()
 				return tea.Quit, true
 			}
 			return nil, true

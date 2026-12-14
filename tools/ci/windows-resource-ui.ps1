@@ -90,7 +90,14 @@ function Stop-Manager {
     if (-not $script:held.ContainsKey($key)) { throw 'Missing retained TUI identity handle.' }
     if (-not $script:held[$key].process.WaitForExit(15000)) { throw 'TUI did not exit normally after management q.' }
     Write-Event 'ui-exited-after-q' @{ scenario = $Case.id; identity = $Case.ui_identity; exit_code = $script:held[$key].process.ExitCode }
-    if ($script:held[$key].process.ExitCode -ne 0) { throw 'TUI exited with a failure status.' }
+    if ($script:held[$key].process.ExitCode -ne 0) {
+        try {
+            $failed = Invoke-Mux $Case @('capture-pane', '-t', $Case.ui_target, '-p', '-S', '-200') -Driver
+            $failed | Set-Content -Encoding utf8 (Join-Path $evidence "$($Case.id)-$($Case.ui_name)-exit-failed.txt")
+            Write-Event 'ui-exit-failure-screen' @{ scenario = $Case.id; screen = $failed }
+        } catch { Write-Event 'ui-exit-failure-capture' @{ scenario = $Case.id; message = $_.Exception.Message } }
+        throw 'TUI exited with a failure status.'
+    }
     Assert-AsdResourceWindow $Case.ui_window 0
     $null = Invoke-Mux $Case @('kill-session', '-t', $Case.ui_name) -Driver
     Wait-AsdResourceWindowClosed $Case.ui_window

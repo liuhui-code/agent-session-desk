@@ -158,9 +158,8 @@ func newModelWithTokens(ctx context.Context, service Service, tokens designToken
 	return m
 }
 
-// Close releases pending reads. Call it after Program.Run even if the program
-// exits because of an external error or signal. It does not stop a session.
-func (m *Model) Close() {
+// prepareQuit revokes model work while Program.Run still owns the output.
+func (m *Model) prepareQuit() {
 	m.presentation = workspacePresentation{}
 	m.closed = true
 	if d := m.snippets.dialog; d != nil && d.cancel != nil {
@@ -175,7 +174,6 @@ func (m *Model) Close() {
 	if m.workspace != nil {
 		m.workspace.closeViews()
 	}
-	m.closeHostOutput()
 	m.launchSeed = nil
 	m.launch = nil
 	m.groupDialog, m.groupIntent = nil, nil
@@ -351,7 +349,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		switch msg.String() {
 		case "q", "ctrl+c":
-			m.Close()
+			m.prepareQuit()
 			return m, tea.Quit
 		case "h":
 			return m, m.openHistory()

@@ -15,3 +15,11 @@ CodexSaver 发布审查被路由为 needs_codex（protected domain，0 模型请
 ## v2 原生测试消费者适配
 
 准备提交 `5094ac7f` 的 Linux Verify 与 Windows 命令专项已通过；独立 Windows 基础合同已进入资源阶段，尚未作为最终发布结果。审查本轮新启用的 bundle flow 发现它原为 legacy 消费者：直接读取 Rows、没有绑定／应用 v2 视图，也没有释放持有帧。仅将测试消费端适配为 v2 Bind／Apply、独立有界 Snapshot／Release 和单最新观察泵；普通 legacy 路径沿原接口。Unicode 精确输入、40 行历史、alternate resize、原 PID／Session／Run 和重开断言保持，等待尺寸消费者也释放帧；不改产品输入、runtime 或协议门槛。最终提交需重新执行门禁，旧候选状态另存。
+
+## 原生资源失败与退出顺序 RED→GREEN
+
+准备源 278fc699cab4cb04ce2cea06d6c4b578101b9ca0 的 Verify 49186838801：Linux success，Windows 基础 native checks success，但资源失败，不能作为发布通过。Windows Server 2025 10.0.26100、镜像 win25-vs2026 20261207.335.1、PowerShell 7.6.10；仅完成 5 阶段／65 快照，managed-0 两次 q 为 0，managed-1 / recovery-idle 后 q 为 1。所选 fixture 有限输出实际完成 2499 行／639744 字节，after-load ACK 收到，F6 管理 footer 明确后才发送 q；不是焦点未确认时盲送。失败发生在 Stop-Manager 原非零退出门槛，不降低标准。资源原始 artifact 16707011688（467427 字节）SHA256 f6205252338ded28e443ee74d9e93787693be83cad056259ac7ca5821d299c36，本地回下载一致；失败摘要与事件另存。
+
+Go 新回归在管理 q 返回 QuitMsg 后模拟框架最后恢复写入，原代码确定得到 host clipboard output unavailable or write failed（RED）。Update 内 Model.Close 同时关闭了物理输出；现抽出 prepareQuit 仅停止模型、视图、输入，外部 Close 在 Program.Run 返回后再关闭 host output、收尾可靠复制 ticket。四个内部退出点统一，保留实际错误；GREEN 及相关排空／复制收尾 race 回归通过。原生完整复验结果完成后追加，不能仅据 Go 测试宣称现场已修复，也不将较早 3db697da 未知 exit 1 改为通过。
+
+资源助手新增失败后所属 driver pane 的最后 200 行取证及小型 routing fixture，原 gate、退出等待、所属进程检查不改。若取证自身失败仍保留原非零错误；不访问用户剪贴板或日常目录。

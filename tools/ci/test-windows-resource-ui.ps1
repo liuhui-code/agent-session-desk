@@ -65,3 +65,14 @@ foreach ($errorText in @('Connecting to the original terminal…', 'Terminal not
 if (-not (Test-AsdResourceUIReady "session-00`nfixture data" 1)) { throw 'Preliminary normal Tab screen was not recognized.' }
 if (Test-AsdResourceUIReady "No open views`nunknown owner" 0) { throw 'Unknown empty workspace was accepted.' }
 'Resource UI routing/ready guards passed. Unit substitutes only; original HWND and fixture ACK are independently required by native resource execution.'
+
+# Nonzero exits retain an owned-pane diagnostic and keep the original gate.
+$evidence = Join-Path ([IO.Path]::GetTempPath()) ('asd-resource-exit-test-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $evidence | Out-Null
+try {
+    $script:focus = 'management'; $case.ui_focus = 'management'; $case.ui_target = 'ui-fail:.%0'; $case.ui_name = 'ui-fail'
+    $process.exited = $false; $process.ExitCode = 1; $rejected = $false
+    try { Stop-Manager $case } catch { $rejected = $_.Exception.Message -eq 'TUI exited with a failure status.' }
+    $diagnostic = Join-Path $evidence 'managed-1-ui-fail-exit-failed.txt'
+    if (-not $rejected -or -not (Test-Path -LiteralPath $diagnostic) -or (Get-Content -Raw $diagnostic) -notmatch 'fixture data') { throw 'Nonzero exit gate or owned diagnostic was lost.' }
+} finally { Remove-Item -LiteralPath $evidence -Recurse -Force }
