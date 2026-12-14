@@ -1,0 +1,24 @@
+=== RUN   TestWindowsTerminalBundleInputHistoryAndReconnect
+    bundle_flow_windows_test.go:28: native Windows backend=psmux version=3.4.0 sha256=1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83 namespace=asd-native-67626604c487
+    bundle_flow_windows_test.go:70: native ReadLine encoding receipt encoding-control.json: {
+          "output": 65001,
+          "initial": 437,
+          "input": 437
+        }
+    bundle_flow_windows_test.go:74: native ReadLine encoding receipt encoding-utf8.json: {
+          "output": 65001,
+          "input": 65001
+        }
+    bundle_flow_windows_test.go:129: bundle flow retained original Session=97094d43ce9d3bfd5288a5e1942cdc70 Run=0fc17ecc753980447d2ad0daa4ea3f2e rootPID=1516 creation=134416857767508355, exact Unicode, 40 history lines, alternate resize and prompt reconnect
+--- PASS: TestWindowsTerminalBundleInputHistoryAndReconnect (2.04s)
+=== RUN   TestFixedV2BundleRespectsSelectedRuntimeProfile
+--- PASS: TestFixedV2BundleRespectsSelectedRuntimeProfile (0.03s)
+=== RUN   TestV2RuntimeProfileHasAnIndependentPinnedContract
+--- PASS: TestV2RuntimeProfileHasAnIndependentPinnedContract (0.01s)
+=== RUN   TestWindowsTerminalBundleRejectsSystemHostedExistingRun
+    bundle_windows_test.go:17: native Windows backend=psmux version=3.4.0 sha256=1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83 namespace=asd-native-a4fb7fb6c835
+--- PASS: TestWindowsTerminalBundleRejectsSystemHostedExistingRun (0.54s)
+=== RUN   TestWindowsTerminalBundleRejectsUnpinnedFilesBeforeRuntimeCreation
+--- PASS: TestWindowsTerminalBundleRejectsUnpinnedFilesBeforeRuntimeCreation (0.00s)
+PASS
+ok  	github.com/liuhui-code/agent-session-desk/internal/backend	3.762s

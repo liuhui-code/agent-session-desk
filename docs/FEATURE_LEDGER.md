@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-14 FL-002／FL-015／FL-016／FL-018：[Alpha 7 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7)，产品／注释标签固定 07a81c0b；同源 Verify、完整便携候选及命令专项全部成功，两个七场景资源流程正常清理，六附件草稿回下载匹配。[发布证据](testing/results/2026-12-14-alpha7-release.md)保留全部失败、编码对照、跳过和观察缺口；跨 runtime 升级须完整 ZIP，不提升整体接受。
+
 2026-12-14 FL-015／FL-018：独立 Verify 的退出修复与完整资源复验已通过；发布 v2 专项保留受控 ReadLine 的 Unicode RED，新增同 Run 的 CP437／UTF-8 对照，normal／alternate 原文字断言不放宽。分发输入补齐固定 Go／Rust notices，完整许可审计仍开放；[实际发布记录](testing/results/2026-12-14-alpha7-release.md)区分每个源、失败与最终候选。
 
 2026-12-14 FL-015／FL-018：Alpha 7 的 Windows 资源门禁因管理 q 非零退出而失败；RED 复现内部退出提前关闭宿主输出，按 ADR-0097 分开模型撤销与 Program.Run 返回后的输出关闭。保留错误与可靠复制结果，[实际失败及复验](testing/results/2026-12-14-alpha7-release.md)单列，较早未知退出不追认为通过。

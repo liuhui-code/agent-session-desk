@@ -1,0 +1,16 @@
+=== RUN   TestWindowsTerminalBundleInputHistoryAndReconnect
+    bundle_flow_windows_test.go:28: native Windows backend=psmux version=3.4.0 sha256=1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83 namespace=asd-native-82f7c45bda0a
+    bundle_flow_windows_test.go:71: waiting for normal.txt: context deadline exceeded (last observation: independent input differs: got "ALT??α" want "ALT输入α")
+--- FAIL: TestWindowsTerminalBundleInputHistoryAndReconnect (20.92s)
+=== RUN   TestFixedV2BundleRespectsSelectedRuntimeProfile
+--- PASS: TestFixedV2BundleRespectsSelectedRuntimeProfile (0.02s)
+=== RUN   TestV2RuntimeProfileHasAnIndependentPinnedContract
+--- PASS: TestV2RuntimeProfileHasAnIndependentPinnedContract (0.01s)
+=== RUN   TestWindowsTerminalBundleRejectsSystemHostedExistingRun
+    bundle_windows_test.go:17: native Windows backend=psmux version=3.4.0 sha256=1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83 namespace=asd-native-cb9ba8c91955
+--- PASS: TestWindowsTerminalBundleRejectsSystemHostedExistingRun (0.44s)
+=== RUN   TestWindowsTerminalBundleRejectsUnpinnedFilesBeforeRuntimeCreation
+--- PASS: TestWindowsTerminalBundleRejectsUnpinnedFilesBeforeRuntimeCreation (0.00s)
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/backend	21.512s
+FAIL

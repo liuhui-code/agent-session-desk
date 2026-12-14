@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "completed_utc": "2026-12-14T01:43:26.5178439Z",
+  "commit": "07a81c0b7c30f1e791025f16692813d1fade4a1e",
+  "runner_os": "Windows",
+  "image_os": "win25-vs2026",
+  "image_version": "20261207.335.1",
+  "windows_caption": "Microsoft Windows Server 2025 Datacenter",
+  "windows_version": "10.0.26100",
+  "windows_build": "26100",
+  "powershell": "7.6.10",
+  "architecture": "X64",
+  "psmux_release": "https://github.com/psmux/psmux/releases/tag/v3.4.0",
+  "psmux_sha256": "bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca",
+  "native_tests_passed": 10,
+  "commands": [
+    {
+      "name": "psmux-version",
+      "executable": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe",
+      "arguments": [
+        "-V"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 29,
+      "stdout": "psmux-version.stdout",
+      "stderr": "psmux-version.stderr"
+    },
+    {
+      "name": "go-version",
+      "executable": "go",
+      "arguments": [
+        "version"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 27,
+      "stdout": "go-version.stdout",
+      "stderr": "go-version.stderr"
+    },
+    {
+      "name": "fixed-tea-source",
+      "executable": "python",
+      "arguments": [
+        "-B",
+        "tools/ci/verify_fixed_tea.py"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 75,
+      "stdout": "fixed-tea-source.stdout",
+      "stderr": "fixed-tea-source.stderr"
+    },
+    {
+      "name": "fixed-uv-source",
+      "executable": "python",
+      "arguments": [
+        "-B",
+        "tools/ci/verify_fixed_ultraviolet.py"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 89,
+      "stdout": "fixed-uv-source.stdout",
+      "stderr": "fixed-uv-source.stderr"
+    },
+    {
+      "name": "fixed-uv-tests",
+      "executable": "go",
+      "arguments": [
+        "test",
+        "-race",
+        "-count=1",
+        "-timeout=3m",
+        "github.com/charmbracelet/ultraviolet/..."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 14956,
+      "stdout": "fixed-uv-tests.stdout",
+      "stderr": "fixed-uv-tests.stderr"
+    },
+    {
+      "name": "fixed-tea-tests",
+      "executable": "python",
+      "arguments": [
+        "-B",
+        "tools/ci/test_fixed_tea.py",
+        "--output",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\fixed-tea-tests"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 5964,
+      "stdout": "fixed-tea-tests.stdout",
+      "stderr": "fixed-tea-tests.stderr"
+    },
+    {
+      "name": "modules",
+      "executable": "go",
+      "arguments": [
+        "mod",
+        "verify"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1444,
+      "stdout": "modules.stdout",
+      "stderr": "modules.stderr"
+    },
+    {
+      "name": "unit",
+      "executable": "go",
+      "arguments": [
+        "test",
+        "-count=1",
+        "-timeout=5m",
+        "-json",
+        "./..."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 93520,
+      "stdout": "unit.stdout",
+      "stderr": "unit.stderr"
+    },
+    {
+      "name": "race",
+      "executable": "go",
+      "arguments": [
+        "test",
+        "-race",
+        "-count=1",
+        "-timeout=5m",
+        "./..."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 239376,
+      "stdout": "race.stdout",
+      "stderr": "race.stderr"
+    },
+    {
+      "name": "native-mouse-console",
+      "executable": "go",
+      "arguments": [
+        "test",
+        "-count=1",
+        "-timeout=1m",
+        "-v",
+        "-run",
+        "^TestWindowsNativeMouseConsoleDoesNotTypeReports$",
+        "./internal/ui"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1847,
+      "stdout": "native-mouse-console.stdout",
+      "stderr": "native-mouse-console.stderr"
+    },
+    {
+      "name": "vet",
+      "executable": "go",
+      "arguments": [
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 11336,
+      "stdout": "vet.stdout",
+      "stderr": "vet.stderr"
+    },
+    {
+      "name": "catalog",
+      "executable": "python",
+      "arguments": [
+        "-B",
+        "tools/test_catalog.py",
+        "check",
+        "--generated"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 453,
+      "stdout": "catalog.stdout",
+      "stderr": "catalog.stderr"
+    },
+    {
+      "name": "source-size",
+      "executable": "python",
+      "arguments": [
+        "-B",
+        "tools/ci/check_source_limits.py"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 732,
+      "stdout": "source-size.stdout",
+      "stderr": "source-size.stderr"
+    },
+    {
+      "name": "build-product",
+      "executable": "go",
+      "arguments": [
+        "build",
+        "-trimpath",
+        "-o",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-windows-native.exe",
+        "./cmd/asd"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 19944,
+      "stdout": "build-product.stdout",
+      "stderr": "build-product.stderr"
+    },
+    {
+      "name": "build-fixture",
+      "executable": "go",
+      "arguments": [
+        "build",
+        "-trimpath",
+        "-o",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe",
+        "./cmd/asd-fixture"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 550,
+      "stdout": "build-fixture.stdout",
+      "stderr": "build-fixture.stderr"
+    },
+    {
+      "name": "native-config",
+      "executable": "pwsh",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "tools/ci/windows-config.ps1",
+        "-ProductBinary",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-windows-native.exe",
+        "-FixtureBinary",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe",
+        "-PsmuxBinary",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe",
+        "-EvidenceDirectory",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\config"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 2622,
+      "stdout": "native-config.stdout",
+      "stderr": "native-config.stderr"
+    },
+    {
+      "name": "native-metadata",
+      "executable": "pwsh",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "tools/ci/windows-metadata.ps1",
+        "-ProductBinary",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-windows-native.exe",
+        "-FixtureBinary",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe",
+        "-PsmuxBinary",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe",
+        "-EvidenceDirectory",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\metadata"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 2756,
+      "stdout": "native-metadata.stdout",
+      "stderr": "native-metadata.stderr"
+    },
+    {
+      "name": "native-exit",
+      "executable": "pwsh",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "tools/ci/windows-exit.ps1",
+        "-ProductBinary",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-windows-native.exe",
+        "-FixtureBinary",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\asd-fixture-windows-native.exe",
+        "-PsmuxBinary",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe",
+        "-ShellBinary",
+        "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "-EvidenceDirectory",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\exit"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 3491,
+      "stdout": "native-exit.stdout",
+      "stderr": "native-exit.stderr"
+    },
+    {
+      "name": "native",
+      "executable": "go",
+      "arguments": [
+        "test",
+        "-count=1",
+        "-timeout=8m",
+        "-json",
+        "-run",
+        "^TestWindowsPsmuxNative",
+        "./internal/backend"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 12040,
+      "stdout": "native.stdout",
+      "stderr": "native.stderr"
+    }
+  ],
+  "result": "pass",
+  "failure": null,
+  "scope": "Native Windows process/backend contracts on this runner only; no interactive Windows Terminal, IME, focus, WSL-absence, memory budget or release acceptance."
+}

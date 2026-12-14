@@ -10,3 +10,5 @@
 - 此上限是用户选择的防护边界，不是 RSS 或长期资源预算验收。首次访问、容量淘汰等情况下仍可能出现 Connecting。
 
 [实际 RED→GREEN 与本地检查](../testing/results/2026-12-13-ten-screen-cache.md)单独记录；Windows 原生、日常安装和发布结果不沿用历史证据。
+
+2026-12-14：本行为已随 [Alpha 7](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7) 公开，程序源固定 07a81c0b；[实际发布核验](../testing/results/2026-12-14-alpha7-release.md)单列原生组件、资源、失败与公开字节，不提升原未完成的实体宿主和整体接受。

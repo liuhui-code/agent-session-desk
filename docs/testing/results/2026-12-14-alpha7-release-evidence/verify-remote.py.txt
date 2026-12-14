@@ -1,0 +1,77 @@
+"""Verify release metadata and real downloads; never print/store credentials or redirects."""
+import concurrent.futures,hashlib,json,subprocess,sys,time,urllib.error,urllib.request
+from pathlib import Path
+
+mode=sys.argv[1];assert mode in ('draft','public')
+root=Path(__file__).resolve().parent
+expected=json.loads((root/'assets-inspection.json').read_text())
+api='https://api.github.com/repos/liuhui-code/agent-session-desk'
+if mode=='draft':
+ info=json.loads(subprocess.check_output(['gh','api','repos/liuhui-code/agent-session-desk/releases/480949942']))
+else:
+ info=json.load(urllib.request.urlopen(urllib.request.Request(api+'/releases/tags/v0.1.0-alpha.7',headers={'Accept':'application/vnd.github+json','User-Agent':'asd-release-verification'}),timeout=45))
+assert info['id']==480949942 and info['tag_name']==expected['tag']
+assert info['draft']==(mode=='draft') and info['prerelease'] is True
+assert info['target_commitish']==expected['revision']
+assets={a['name']:a for a in info['assets']};assert set(assets)==set(expected['assets'])
+for n,a in assets.items():
+ e=expected['assets'][n]
+ assert a['state']=='uploaded' and a['size']==e['bytes'] and a['digest']=='sha256:'+e['sha256'],n
+secret=subprocess.check_output(['gh','auth','token'],text=True).strip() if mode=='draft' else None
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+ def redirect_request(self,req,fp,code,msg,headers,newurl):return None
+opener=urllib.request.build_opener(NoRedirect())
+urls={};direct={}
+for n,a in assets.items():
+ if mode=='draft':
+  # Authorization is used on the API origin only. Storage requests below have none.
+  req=urllib.request.Request(api+'/releases/assets/'+str(a['id'])+'?verify='+str(int(time.time())),headers={'Accept':'application/octet-stream','Authorization':'Bearer '+secret,'User-Agent':'asd-release-verification'})
+  try:
+   with opener.open(req,timeout=45) as r:
+    data=r.read(a['size']+1);assert len(data)==a['size'] and hashlib.sha256(data).hexdigest()==expected['assets'][n]['sha256']
+    direct[n]=data
+    continue
+  except urllib.error.HTTPError as e:
+   if e.code not in (301,302,303,307,308):raise
+   urls[n]=e.headers['Location']
+ else:
+  with urllib.request.urlopen(urllib.request.Request(a['browser_download_url'],headers={'User-Agent':'asd-release-verification'}),timeout=45) as r:urls[n]=r.geturl()
+ assert urls[n].startswith('https://')
+secret=None
+out=root/(mode+'-downloads');out.mkdir(exist_ok=True)
+parts=root/(mode+'-parts');parts.mkdir(exist_ok=True)
+chunk=1024*1024
+jobs=[]
+for n,a in assets.items():
+ if n in direct:continue
+ for start in range(0,a['size'],chunk):jobs.append((n,start,min(start+chunk,a['size'])-1,a['size']))
+
+def fetch(job):
+ n,start,end,total=job;p=parts/(n+'.'+str(start)+'.part');size=end-start+1
+ if p.exists() and p.stat().st_size==size:return
+ for attempt in range(3):
+  try:
+   req=urllib.request.Request(urls[n],headers={'Range':f'bytes={start}-{end}','Accept-Encoding':'identity','User-Agent':'asd-release-verification'})
+   with urllib.request.urlopen(req,timeout=45) as r:
+    assert r.status==206 or (r.status==200 and size==total)
+    if r.status==206:assert r.headers['Content-Range']==f'bytes {start}-{end}/{total}'
+    data=r.read(size+1);assert len(data)==size
+   p.write_bytes(data);return
+  except Exception:
+   if attempt==2:raise
+   time.sleep(1)
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+ for _ in pool.map(fetch,jobs):pass
+rows={}
+for n,a in assets.items():
+ p=out/n
+ if n in direct:p.write_bytes(direct[n])
+ else:
+  with p.open('wb') as f:
+   for start in range(0,a['size'],chunk):f.write((parts/(n+'.'+str(start)+'.part')).read_bytes())
+ h=hashlib.sha256(p.read_bytes()).hexdigest();assert p.stat().st_size==a['size'] and h==expected['assets'][n]['sha256'],n
+ rows[n]={'asset_id':a['id'],'bytes':p.stat().st_size,'sha256':h}
+ print('Verified',mode,n,p.stat().st_size,flush=True)
+result={'release_id':info['id'],'tag':info['tag_name'],'revision':expected['revision'],'draft':info['draft'],'prerelease':info['prerelease'],'published_at':info['published_at'],'anonymous_downloads':mode=='public','assets':rows}
+(root/(mode+'-verification.json')).write_text(json.dumps(result,indent=2)+'\n')

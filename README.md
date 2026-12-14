@@ -1,8 +1,10 @@
 # Agent Session Desk
 
-2026-12-13 源码默认已按 [ADR-0098](docs/adr/0098-default-v2-terminal-runtime.md) 切为 v2 终端与配套固定 runtime；历史公开 Alpha 安装不自动替换。Windows 新整包与实际点击结果见[本轮记录](docs/testing/results/2026-12-13-default-v2-windows-click.md)，完整验收／新发布仍单列。
+2026-12-13 源码默认已按 [ADR-0098](docs/adr/0098-default-v2-terminal-runtime.md) 切为 v2 终端与配套固定 runtime；历史公开 Alpha 安装不自动替换。Windows 新整包与实际点击结果见[本轮记录](docs/testing/results/2026-12-13-default-v2-windows-click.md)，完整验收仍单列。
 
-Windows x64 [**v0.1.0-alpha.6 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.6)：修复 Command 直接填写 `codex` 的 Windows 批处理入口，补真实 Codex 选择表单／隐藏光标与有界后台提醒。完整 ZIP 默认 Anya，metadata 继续 v12；Alpha 5 受管理便携安装可按 U 选择新 tag 审阅更新，Alpha 3 不能仅程序跨格式更新。[发布核验](docs/testing/results/2026-12-03-alpha6-release.md) · [发行说明](docs/testing/results/2026-12-03-alpha6-release-evidence/release-notes.md)。Windows CI、隔离真实 Codex 帧与用户实体 Windows 待验分开记录。
+Windows x64 [**v0.1.0-alpha.7 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7)：默认 v2 终端、最多十份后台末帧、选区右键 Add to chat、退出输出顺序与更新下载改进。**运行库已变化，请下载完整 ZIP 解压到新目录；旧 Alpha 不能通过 U／仅替换 exe 跨运行库升级。** [发布核验](docs/testing/results/2026-12-14-alpha7-release.md) · [发行说明](docs/testing/results/2026-12-14-alpha7-release-evidence/release-notes.md)。实验预发行，完整接受仍开放。
+
+历史 Windows x64 [**v0.1.0-alpha.6 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.6)：修复 Command 直接填写 `codex` 的 Windows 批处理入口，补真实 Codex 选择表单／隐藏光标与有界后台提醒。完整 ZIP 默认 Anya，metadata 继续 v12；Alpha 5 受管理便携安装可按 U 选择新 tag 审阅更新，Alpha 3 不能仅程序跨格式更新。[发布核验](docs/testing/results/2026-12-03-alpha6-release.md) · [发行说明](docs/testing/results/2026-12-03-alpha6-release-evidence/release-notes.md)。Windows CI、隔离真实 Codex 帧与用户实体 Windows 待验分开记录。
 
 历史 Windows x64 [**v0.1.0-alpha.5**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.5)：Ctrl+V／Enter、行内 Markdown、主动表单提醒、两字段新建与 U 原地更新。[发布核验](docs/testing/results/2026-12-03-alpha5-release.md) · [发行说明](docs/testing/results/2026-12-03-alpha5-release-evidence/release-notes.md)。
 

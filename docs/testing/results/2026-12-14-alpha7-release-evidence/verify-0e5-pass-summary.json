@@ -1,0 +1,130 @@
+{
+  "commit": "0e5fdf0876ba7c93a8ba9dc0ffb2c829d4fc94ce",
+  "native_summary_result": "pass",
+  "native_top_level_passed": 10,
+  "source_files_unchanged": 1345,
+  "command_exit_codes": {
+    "psmux-version": 0,
+    "go-version": 0,
+    "fixed-tea-source": 0,
+    "fixed-uv-source": 0,
+    "fixed-uv-tests": 0,
+    "fixed-tea-tests": 0,
+    "modules": 0,
+    "unit": 0,
+    "race": 0,
+    "native-mouse-console": 0,
+    "vet": 0,
+    "catalog": 0,
+    "source-size": 0,
+    "build-product": 0,
+    "build-fixture": 0,
+    "native-config": 0,
+    "native-metadata": 0,
+    "native-exit": 0,
+    "native": 0
+  },
+  "unit": {
+    "pass": {
+      "top": 1337,
+      "including_subtests": 3090
+    },
+    "fail": {
+      "top": 0,
+      "including_subtests": 0
+    },
+    "skip": {
+      "top": 68,
+      "including_subtests": 101
+    }
+  },
+  "native": {
+    "pass": {
+      "top": 10,
+      "including_subtests": 16
+    },
+    "fail": {
+      "top": 0,
+      "including_subtests": 0
+    },
+    "skip": {
+      "top": 0,
+      "including_subtests": 0
+    }
+  },
+  "resources": {
+    "result": "pass",
+    "samples": 280,
+    "phases": 22,
+    "scenarios": 7,
+    "cleanup": [
+      {
+        "scenario": "managed-0",
+        "normal_cleanup": true,
+        "remaining_owned_processes": [],
+        "collection_gaps": [],
+        "elapsed_ms": 32.0891
+      },
+      {
+        "scenario": "managed-1",
+        "normal_cleanup": true,
+        "remaining_owned_processes": [],
+        "collection_gaps": [],
+        "elapsed_ms": 28.8894
+      },
+      {
+        "scenario": "managed-5",
+        "normal_cleanup": true,
+        "remaining_owned_processes": [],
+        "collection_gaps": [],
+        "elapsed_ms": 31.4219
+      },
+      {
+        "scenario": "managed-10",
+        "normal_cleanup": true,
+        "remaining_owned_processes": [],
+        "collection_gaps": [],
+        "elapsed_ms": 33.624
+      },
+      {
+        "scenario": "direct-1",
+        "normal_cleanup": true,
+        "remaining_owned_processes": [],
+        "collection_gaps": [],
+        "elapsed_ms": 32.7197
+      },
+      {
+        "scenario": "direct-5",
+        "normal_cleanup": true,
+        "remaining_owned_processes": [],
+        "collection_gaps": [],
+        "elapsed_ms": 33.5456
+      },
+      {
+        "scenario": "direct-10",
+        "normal_cleanup": true,
+        "remaining_owned_processes": [],
+        "collection_gaps": [],
+        "elapsed_ms": 34.1759
+      }
+    ],
+    "product_sha256": "d37d4779279c15a31c5e3d10d0f4371e39ccacafd4b48b014c26cd8100678893",
+    "manager_exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "forced_cleanups": 0,
+    "measurement_host": {
+      "mode": "system",
+      "directory": null,
+      "files": [],
+      "version": null
+    }
+  }
+}

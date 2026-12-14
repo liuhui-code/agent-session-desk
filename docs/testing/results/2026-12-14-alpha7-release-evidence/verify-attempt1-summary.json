@@ -1,0 +1,83 @@
+{
+  "commit": "278fc699cab4cb04ce2cea06d6c4b578101b9ca0",
+  "native_summary_result": "pass",
+  "native_top_level_passed": 10,
+  "source_files_unchanged": 1343,
+  "command_exit_codes": {
+    "psmux-version": 0,
+    "go-version": 0,
+    "fixed-tea-source": 0,
+    "fixed-uv-source": 0,
+    "fixed-uv-tests": 0,
+    "fixed-tea-tests": 0,
+    "modules": 0,
+    "unit": 0,
+    "race": 0,
+    "native-mouse-console": 0,
+    "vet": 0,
+    "catalog": 0,
+    "source-size": 0,
+    "build-product": 0,
+    "build-fixture": 0,
+    "native-config": 0,
+    "native-metadata": 0,
+    "native-exit": 0,
+    "native": 0
+  },
+  "unit": {
+    "pass": {
+      "top": 1336,
+      "including_subtests": 3089
+    },
+    "fail": {
+      "top": 0,
+      "including_subtests": 0
+    },
+    "skip": {
+      "top": 68,
+      "including_subtests": 101
+    }
+  },
+  "native": {
+    "pass": {
+      "top": 10,
+      "including_subtests": 16
+    },
+    "fail": {
+      "top": 0,
+      "including_subtests": 0
+    },
+    "skip": {
+      "top": 0,
+      "including_subtests": 0
+    }
+  },
+  "resources": {
+    "result": "fail",
+    "samples": 65,
+    "phases": 5,
+    "scenarios": 2,
+    "cleanup": [
+      {
+        "scenario": "managed-0",
+        "normal_cleanup": true,
+        "remaining_owned_processes": [],
+        "collection_gaps": [],
+        "elapsed_ms": 27.908
+      }
+    ],
+    "product_sha256": "aa0cc709ac2da79b535dbcf7112f8b62bede809d5cbcfd7e960ea177045adc7e",
+    "manager_exit_codes": [
+      0,
+      0,
+      1
+    ],
+    "forced_cleanups": 4,
+    "measurement_host": {
+      "mode": "system",
+      "directory": null,
+      "files": [],
+      "version": null
+    }
+  }
+}

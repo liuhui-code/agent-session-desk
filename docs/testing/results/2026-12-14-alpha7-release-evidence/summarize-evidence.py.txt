@@ -1,0 +1,18 @@
+import collections,hashlib,json,sys
+from pathlib import Path
+root=Path(sys.argv[1]);load=lambda p:json.loads(p.read_text(encoding='utf-8-sig'))
+summary=load(root/'summary.json')
+before=load(root/'source-before.json');after=load(root/'source-after.json');assert before==after
+result={'commit':summary['commit'],'native_summary_result':summary['result'],'native_top_level_passed':summary['native_tests_passed'],'source_files_unchanged':len(before),'command_exit_codes':{c['name']:c['exit_code'] for c in summary['commands']}}
+for name in ['unit','native']:
+ rows=[json.loads(l) for l in (root/(name+'.stdout')).read_text(encoding='utf-8-sig').splitlines() if l.strip()]
+ counts={}
+ for action in ['pass','fail','skip']:
+  selected=[r for r in rows if r.get('Action')==action and r.get('Test')]
+  counts[action]={'top':sum('/' not in r['Test'] for r in selected),'including_subtests':len(selected)}
+ result[name]=counts
+resources=root/'resources'
+if (resources/'summary.json').exists():
+ r=load(resources/'summary.json');events=[json.loads(l) for l in (resources/'events.jsonl').read_text(encoding='utf-8-sig').splitlines() if l.strip()]
+ result['resources']={'result':r['result'],'samples':r['sample_count'],'phases':len(r['phases']),'scenarios':len(r['scenarios']),'cleanup':r['cleanup'],'product_sha256':r['binary_sha256']['product'],'manager_exit_codes':[e['data']['exit_code'] for e in events if e['event']=='ui-exited-after-q'],'forced_cleanups':sum(e['event']=='forced-owned-cleanup' for e in events),'measurement_host':r['measurement_driver_host']}
+print(json.dumps(result,indent=2))

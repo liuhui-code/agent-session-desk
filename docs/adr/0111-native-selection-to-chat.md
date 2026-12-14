@@ -17,3 +17,5 @@
 菜单复用 searchBox／selected 等既有角色，宽度、最小尺寸在 design_tokens.go。无 schema、配置或 runtime hash 变化，无新依赖。只保留一个菜单／请求及既有读者的一份 native intent；新引用按原生输入上限计量。成功提示在实时输入时不遮住最后一行，之后的输入沿既有通知清除路径。
 
 [实际 RED、GREEN、Windows 和限制](../testing/results/2026-12-13-selection-quote.md)分别记录；旧回切和复制证据不能充作本轮验收。此能力仅对现有可靠 v2 复制通道开放；legacy／关闭该通道时不猜测降级。
+
+2026-12-14：本行为已随 [Alpha 7](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7) 公开，程序源固定 07a81c0b；[实际发布核验](../testing/results/2026-12-14-alpha7-release.md)单列原生组件、资源、失败与公开字节，不提升原未完成的实体宿主和整体接受。

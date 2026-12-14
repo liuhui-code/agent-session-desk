@@ -1,5 +1,7 @@
 # 便携版更新与程序回退
 
+[Alpha 7 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7)。默认 v2 runtime 与 Alpha 6／5／4 不同，即使 metadata 同为 v12，旧 U／仅程序更新也不能跨 runtime 升级。使用完整 ZIP 新目录，保留原安装和有效备份；不自动搬迁 data、活 Run 或 Agent 对话。后续同合同程序更新仍须原 scope／runtime 和正常关闭 UI。[本轮发布核验](testing/results/2026-12-14-alpha7-release.md)。
+
 [Alpha 6 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.6)，实际原生更新合同与 Alpha 4／5 的格式及终端库逐项相同。Alpha 5 受管理 Windows amd64 便携安装可在下述 U 面板明确填写 `v0.1.0-alpha.6`，审阅后更新；须保留原 scope／runtime、干净候选并正常关闭工作台。Alpha 4 沿用显式 CLI；Alpha 3 v11 不能仅程序跨格式更新。[本次发布核验](testing/results/2026-12-03-alpha6-release.md)，用户 Windows 公网更新／窗口交接仍待验。
 
 [Alpha 5](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.5)新增下述 U 更新面板。与 Alpha 4 的实际原生更新合同格式／终端库逐项相同，仍是按需同格式程序更新；[历史发布与六附件核验](testing/results/2026-12-03-alpha5-release.md)单列。
@@ -14,15 +16,15 @@ Alpha 2 提供按需 update CLI；U 继续查询公开发布。没有后台检�
 
 ## 适用范围
 
-仅原生 Windows amd64、已有 alpha.json 的受管理便携目录和固定 terminal-runtime。首次换到支持 update probe 的程序仍走人工交付；历史 Alpha ZIP 不会因此自动具有更新能力。当前程序和候选都须为可识别的干净构建，并声明相同 SQLite 格式（公开 Alpha 3 为 v11，Alpha 4／5 为 v12）、UI v7、launch／keybindings／recent-dirs／Agent recovery v1 以及三份终端运行库哈希。
+仅原生 Windows amd64、已有 alpha.json 的受管理便携目录和固定 terminal-runtime。首次换到支持 update probe 的程序仍走人工交付；历史 Alpha ZIP 不会因此自动具有更新能力。当前程序和候选都须为可识别的干净构建，并声明相同 SQLite 格式（公开 Alpha 3 为 v11，Alpha 4／5／6／7 为 v12）、UI v7、launch／keybindings／recent-dirs／Agent recovery v1 以及三份终端运行库哈希。
 
 本轮只更新程序 exe；涉及后端、外部资源、新依赖许可证集合或状态格式变化的发布，须完整打包并另行验证。更新只切换安装入口，保留数据库格式、启动模板、界面偏好与快捷键文件，保留 Run 与已接受输入，不把新进程启动当作恢复对话。SHA256 和 GitHub HTTPS 只提供本次传输／资产一致性，不等于代码签名或独立发行者认证。
 
 ## 工作台内更新（Alpha 5）
 
-当前源码按 [ADR-0094](adr/0094-bounded-update-retries-and-progress-deadlines.md)补充下载韧性，**尚未发布到 Alpha 6 原包**：metadata／manifest／program 分阶段脱敏诊断，502／503／504 最多三次安全 GET，每次重新从规范入口开始，退避纳入期限。整次下载上限 10 分钟，正文连续 30 秒无正字节进度即终止；较短调用者期限与 C 取消仍生效。不会自动重做安装事务或把半流拼成候选。实际回归与现场待验见[修复报告](testing/results/2026-12-03-updater-resilient-downloads.md)。
+Alpha 7 按 [ADR-0094](adr/0094-bounded-update-retries-and-progress-deadlines.md)补充下载韧性，已随 Alpha 7 发布，Alpha 6 原包保持旧行为：metadata／manifest／program 分阶段脱敏诊断，502／503／504 最多三次安全 GET，每次重新从规范入口开始，退避纳入期限。整次下载上限 10 分钟，正文连续 30 秒无正字节进度即终止；较短调用者期限与 C 取消仍生效。不会自动重做安装事务或把半流拼成候选。实际回归与现场待验见[修复报告](testing/results/2026-12-03-updater-resilient-downloads.md)。
 
-当前未发布源码还分开显示发布查询／下载与安装检查／复查结果。下载前检查最多五秒且失败不下载；结束后复查使用独立最多五秒工作台 context，避免耗尽下载期限后误报 `Installation not ready` 并遮盖真正错误。检查超时、取消、busy 只表示状态未知，不能据此要求 repair；具体固定版本复现与边界见[检查专项](testing/results/2026-12-03-updater-inspection-context.md)。这是源码修复，公开 Alpha 5／6 字节仍保持旧行为。
+Alpha 7 还分开显示发布查询／下载与安装检查／复查结果。下载前检查最多五秒且失败不下载；结束后复查使用独立最多五秒工作台 context，避免耗尽下载期限后误报 `Installation not ready` 并遮盖真正错误。检查超时、取消、busy 只表示状态未知，不能据此要求 repair；具体固定版本复现与边界见[检查专项](testing/results/2026-12-03-updater-inspection-context.md)。该修复已随 Alpha 7 发布，Alpha 5／6 字节保持旧行为。
 
 按 [ADR-0091](adr/0091-workbench-portable-update-and-restart.md)，管理焦点 `U` 打开 Updates 面板；终端焦点的 U 仍发送给原程序。`R` 按需查询公开发布和当前安装，`D` 下载面板中显示的确切 tag，`X` 丢弃已暂存下载。只支持本机受管理 Windows amd64 便携目录的当前干净构建及原包内作用域；独立 exe、自定义 backend/runtime/namespace/state、其他平台只查询，不切换错目录。
 
@@ -77,7 +79,7 @@ $app = Join-Path $root (Get-Content -Raw .\alpha.json | ConvertFrom-Json).entryp
 
 intent 存在时不再 apply／rollback。repair 只核对旧／新入口完整文件的摘要：仍为旧入口则撤销准备、保留已下载候选供重新审阅；已是新入口则仅完成清理；两者都不是时拒绝自动修复。它不重新启动程序、重新做备份或恢复数据库。discard 仅清除已确认无安装事务的固定下载槽；不会删除根目录的版本或备份。未知文件／链接／无法核对的状态保留供人工检查。
 
-流式下载缓冲 32 KiB，产品最多 64 MiB、合同最多 32 KiB、API 元数据最多 256 KiB。公开 Alpha 6 及之前仍为下载整体两分钟／元数据五秒；当前未发布源码改为整次 10 分钟、metadata 20 秒、manifest 30 秒、每次响应头 30 秒及正文无进度 30 秒，包含退避且不随进度无限续期。Retry-After 超过有限等待预算时报告失败；取消或下载失败不切换入口。只有一个下载槽，最多三个本协议产品槽、三个轮转元数据备份及一个固定捕获临时槽；原目录已有的旧版本不自动删。当前和前版不用于准备新版本；未登记的槽拒绝覆盖。备份大小取决于现有数据库，这些数量限制不是磁盘总预算或长期 RSS 通过证明。
+流式下载缓冲 32 KiB，产品最多 64 MiB、合同最多 32 KiB、API 元数据最多 256 KiB。公开 Alpha 6 及之前仍为下载整体两分钟／元数据五秒；Alpha 7 改为整次 10 分钟、metadata 20 秒、manifest 30 秒、每次响应头 30 秒及正文无进度 30 秒，包含退避且不随进度无限续期。Retry-After 超过有限等待预算时报告失败；取消或下载失败不切换入口。只有一个下载槽，最多三个本协议产品槽、三个轮转元数据备份及一个固定捕获临时槽；原目录已有的旧版本不自动删。当前和前版不用于准备新版本；未登记的槽拒绝覆盖。备份大小取决于现有数据库，这些数量限制不是磁盘总预算或长期 RSS 通过证明。
 
 并发更新由安装目录内核文件锁串行拒绝；进程退出由 OS 释放。替换入口使用同目录完整临时文件再 rename，事务 intent 留作中断辨别；不是断电持久性或对不合作文件编辑器的原子 CAS 保证。不要在更新期间手改 alpha.json／版本文件、替换目录或从其他安装工具更新同一目录。
 

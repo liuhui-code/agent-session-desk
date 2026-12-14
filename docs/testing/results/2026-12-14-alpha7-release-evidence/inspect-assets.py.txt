@@ -1,0 +1,41 @@
+from pathlib import Path
+import hashlib,json,sys,zipfile
+root=Path(sys.argv[1]);revision=sys.argv[2];tag='v0.1.0-alpha.7'
+sha=lambda b:hashlib.sha256(b).hexdigest()
+expected={'asd-windows-x64-0.1.0-alpha.7.zip','asd-windows-amd64.exe','asd-update.json','manifest.json','psmux-source.zip','SHA256SUMS'}
+assert {p.name for p in root.iterdir()}==expected
+checks={line.split('  ',1)[1]:line.split('  ',1)[0] for line in (root/'SHA256SUMS').read_text().splitlines()}
+assert set(checks)==expected-{'SHA256SUMS'}
+for n,h in checks.items():assert sha((root/n).read_bytes())==h,n
+contract=json.loads((root/'asd-update.json').read_text(encoding='utf-8-sig'))
+assert contract['tag']==tag and contract['revision']==revision
+assert sha((root/'asd-windows-amd64.exe').read_bytes())==contract['sha256']
+assert (root/'asd-windows-amd64.exe').stat().st_size==contract['size']
+assert sha((root/'psmux-source.zip').read_bytes())=='ceaa015120589ada70b08177c13fad15e574589ba0588fa93c2b9b8feb8d631d'
+manifest=json.loads((root/'manifest.json').read_text(encoding='utf-8-sig'))
+assert manifest['product_source_commit']==revision and manifest['version']==tag
+assert not manifest['signed']
+with zipfile.ZipFile(root/'asd-windows-x64-0.1.0-alpha.7.zip') as z:
+ assert len(z.namelist())==len(set(z.namelist()))
+ assert set(z.namelist())==set(manifest['files'])|{'manifest.json'}
+ assert z.read('manifest.json')==(root/'manifest.json').read_bytes()
+ for n,h in manifest['files'].items():assert sha(z.read(n))==h,n
+ assert z.read('asd.exe')==(root/'asd-windows-amd64.exe').read_bytes()
+ assert z.read('asd-update.json')==(root/'asd-update.json').read_bytes()
+ assert not any(n.startswith('data/') for n in z.namelist())
+ for n,h in contract['compatibility']['runtime'].items():assert sha(z.read('terminal-runtime/'+n))==h,n
+ for n in ['build-info.txt','launcher-build-info.txt']:
+  text=z.read(n).decode('utf-8-sig');assert 'vcs.revision='+revision in text and 'vcs.modified=false' in text and '-tags' not in text
+ assert b'--pet --pet-style anya' in z.read('Start.cmd')
+ inputs=json.loads((Path(__file__).resolve().parent/'distribution-complete.json').read_text())
+ for n,h in inputs['files'].items():
+  if n.startswith(('licenses/','terminal-runtime/')):assert sha(z.read(n))==h,n
+ rust=json.loads(z.read('licenses/rust-dependencies.json'))
+ assert len(rust['crates'])==247 and rust['notices']==464
+ for crate in rust['crates']:
+  for notice in crate['notices'].values():assert sha(z.read('licenses/'+notice['path']))==notice['sha256']
+ assert z.read('licenses/go-toolchain/LICENSE')
+ assert z.read('licenses/rust-local/vt100-psmux/LICENSE')
+ assert z.read('licenses/rust-local/portable-pty-psmux/LICENSE.md')
+rows={p.name:{'bytes':p.stat().st_size,'sha256':sha(p.read_bytes())} for p in sorted(root.iterdir())}
+print(json.dumps({'tag':tag,'revision':revision,'payload_files':len(manifest['files']),'compatibility':contract['compatibility'],'assets':rows},indent=2))

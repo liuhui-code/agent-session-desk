@@ -1,5 +1,7 @@
 # Alpha 7 发布记录
 
+**已公开 [v0.1.0-alpha.7](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7)**，Release ID 480949942，draft=false、prerelease=true，公开时间 2026-12-14 01:59:38 UTC。产品与注释标签固定 07a81c0b7c30f1e791025f16692813d1fade4a1e，标签对象 33090f123187224d9d7825a544dff3ca2fbf383b。六附件服务端与实际草稿回下载的大小／SHA256 一致；公开匿名六附件回下载也全部匹配，注释标签与正文另经无认证 API 核对。[证据目录](2026-12-14-alpha7-release-evidence/)。
+
 2026-12-14。用户明确授权将当前代码合并 main、push 并发布 GitHub 新版。干净开发源 `dbde61a4778088f520f0b5ab4357ee7bda0eb915` 相对原 main `4f112795d273c1be424b43b05d45cdceb4289e9d` 有 184 提交，fast-forward 后普通推送成功；前两次 HTTP 分块传输中断，远端核对未变化，改有界缓冲后成功，未 force／丢提交。
 
 本轮准备 `v0.1.0-alpha.7`。版本识别 RED 显示旧 Alpha 6，变更常量后 GREEN；全套实际结果与最终产品提交、工作流、资产、公开状态在完成后追加，准备阶段不宣称已公开。
@@ -40,3 +42,41 @@ Go 新回归在管理 q 返回 QuitMsg 后模拟框架最后恢复写入，原�
 该 fixture 使用 Console.ReadLine，增加显式 CP437 应用对照和 UTF-8 声明：同一 Run、同一 SendText 输入先在 CP437 下观察替换，再在 65001 下要求完整原文，normal／alternate 的 ALT输入α 断言保持。编码回执、实际文件和原 PID／Session／Run 同时留证；只有原生结果才能确认这次归因，未改产品数据传输或用户程序的代码页。v2 功能检查前置以尽早暴露失败，原完整 native／Go／race／资源门禁及构建后打包合同仍全部必需。
 
 依据：[Console.InputEncoding 官方说明](https://learn.microsoft.com/en-us/dotnet/api/system.console.inputencoding)；[Console setter 的 reader 重置](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Console/src/System/Console.cs)与 [Windows 输入流编码路径](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Console/src/System/ConsolePal.Windows.cs)。不把当前 main 实现当作本次 PowerShell 内嵌 .NET 的版本升级，实际编码由受控进程回执确认。
+
+## 最终同源门禁与实际字节
+
+最终源 07a81c0b 的 [Verify 49192433197](https://github.com/liuhui-code/agent-session-desk/actions/runs/49192433197)、[portable 49192556007](https://github.com/liuhui-code/agent-session-desk/actions/runs/49192556007)、[命令专项 49192560277](https://github.com/liuhui-code/agent-session-desk/actions/runs/49192560277) 均 success；先前取消或失败不计为最终通过。
+
+| 检查 | 实际结果与边界 |
+| --- | --- |
+| Linux Verify | 全套 Go、race、vet、模块、固定 Tea／UV、目录及源码限制通过 |
+| 两套 Windows 基础门禁 | 各 1337 顶层／3090 含子项 pass，68 顶层／101 含子项 skip；19 个记录命令 exit 0；每套 1345 源指纹前后相同，不累计成两倍独立测试覆盖 |
+| 官方 psmux 原生 | 每套 10 顶层／16 含子项 pass，fail／skip 0 |
+| 两套完整短资源 | 各 7 场景、22 阶段、280 快照、7 正常清理；各 8 次 UI q 均 exit 0，forced cleanup 0。原始观察缺口完整保留，不能将未观测填零 |
+| 固定 v2 bundle | 5 backend 顶层 pass（race），1 UI native selection/input pass；fail／skip 0。实际 psmux 为 1b9758d4…，不以官方后端功能替代 |
+| 编码对照 | 同 Run 初始 InputEncoding 437；明确 CP437 下 ALT输入α 变成 ALT??α，明确 UTF-8 65001 下 normal／alternate 均精确原文，保留 40 行历史、resize、重连和原 PID／Session／Run |
+| 命令入口 | 12 顶层／27 含子项 pass，fail／skip 0；另一 probe job 按输入条件跳过 |
+| 原生打包 | 589 ZIP 文件／588 清单负载；版本、程序／launcher clean revision 与原生 update 合同一致 |
+| 兼容 fixture | 真 Alpha 3 受控 Session／Run 停止后 v11→v12，15 张旧表保持，v11 备份保留，旧读者和仅程序反向拒绝，配置字节不变；不等于活会话或 Agent 历史迁移 |
+
+资源测量使用官方 psmux 3.4.0、system measurement host；实际 v2 bundle 另有上表功能检查。本轮没有取得新版本 v2 全资源预算、长稳、完整 Windows Terminal／IME 或全部真实 Agent 接受。两套资源的实测产品 SHA256 均为 3a16a1a287af4aa2f6b24a3000980314f012ab9042ba565d577580131ca57eb6，与发布 exe 同字节；没有测量后重建换包。
+
+最终资源表、原始 samples／events、source-before／after、普通和 native 日志分别归档。Go 原生结果中的专用环境跳过不是通过；339 个目录案例的设计／not_run 基线保持。实际 v2 UI selection 是 Go 程序消息驱动的原生后端检查，不是实体鼠标／Windows Terminal 接受；此前真实 Codex 68d2fbf4 的边界保持。
+
+## 上传、标签与公开
+
+主分支实际 fast-forward 后正常推送，后续退出修复和 fixture 修正逐项提交；标签前核对远端 main 与所测源相同，所需开发源均为祖先。创建并普通推送唯一注释标签，无 force 或历史覆盖。草稿 target 更新期间 GitHub 回传自动 untagged 标识；正式标签推送后仅修正同一 Release ID 的 tag_name，没有重复创建版本。
+
+54,709,961 字节 candidate artifact SHA256 8e01bbce6d7af147aa3a47f176da5876f70ea06ca8c56c02d0fa716a1357de34。最初单流下载慢，最终以八段长度／Content-Range 校验后合并，完整摘要一致；原单流仅被本轮 Ctrl+C 停止，exit 130，不作为产品失败。最终独立目录防止重复下载覆盖正在核验的附件。
+
+删除本轮旧草稿输入资产 877075059，保留公开固定输入分支。仅上传六个正式附件，每个 uploaded，服务端 digest／size 与候选一致；按实际 asset ID 完整回下载再核对后公开同一草稿，prerelease=true、latest=false，未替用户更新或重启日常安装。
+
+完整 ZIP 37,773,796 字节，SHA256 d4454baa309eb843b74bc4211717062559c13af063f110c7b3a2f0d11fddd80c。独立 exe 28,119,552 字节；全部资产、runtime 和格式字段见 assets-inspection.json。metadata v12、UI v7，其余格式 v1；三文件 runtime 与 Alpha 6 不同，旧 U／仅程序不能跨库，使用新 ZIP 目录且不自动迁移活 Run。
+
+未签名实验预发行；已记录 Rust 套件继承失败未在本轮重跑整套或转绿，整体法律审计、平台／真实 Agent／长期资源及完整接受仍开放。原始 artifact 按 GitHub 留存策略可过期；本目录保存选定原始证据、来源 ID、摘要与复核脚本，不声明完整永久云端留存。
+
+## 公开匿名复核与最终记录
+
+公开后无认证 API 确认唯一 Release ID／draft=false／prerelease=true／公开时间／正文，注释标签对象 33090f12… 指向准确产品源 07a81c0b。无认证下载全部六附件逐一匹配候选大小与 SHA256，见 public-verification.json；没有携带账号认证或将认证头转给存储域。公开完整 ZIP SHA256 为 d4454baa309eb843b74bc4211717062559c13af063f110c7b3a2f0d11fddd80c。
+
+发布后只追加 README、更新说明、Feature Ledger、ADR 链接及本轮证据到 main，产品和标签不再变化。证据子目录保持原始字节；大文本采用逐文件 round-trip 校验的 gzip，raw-compression.json 记录原始／存储双摘要，另有递归 sha256.json，Git 内容回读另验；raw Windows CRLF／终端 padding 不为文档检查而重写。Windows 日常机本轮始终不可达，未更换用户 demo、安装、会话、设置或剪贴板。
