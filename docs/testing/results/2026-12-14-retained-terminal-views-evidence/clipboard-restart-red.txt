@@ -1,0 +1,5 @@
+--- FAIL: TestWorkspaceWarmLateClipboardIntentRetiresBeforeReaderRestarts (0.00s)
+    workspace_warm_test.go:232: replacement reader started before old intent completion
+FAIL
+FAIL	github.com/liuhui-code/agent-session-desk/internal/ui	1.009s
+FAIL

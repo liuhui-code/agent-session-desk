@@ -22,6 +22,8 @@ import (
 
 type uiV2Input struct{ run, operation, text string }
 type uiV2Service struct {
+	subscribeGate       <-chan struct{}
+	subscribeStarted    chan<- struct{}
 	inputGate           <-chan struct{}
 	inputStarted        chan<- struct{}
 	wheel               bool
@@ -247,6 +249,15 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 				return e
 			}
 		} else if q.Type == "event_subscribe" {
+			if s.subscribeStarted != nil {
+				select {
+				case s.subscribeStarted <- struct{}{}:
+				default:
+				}
+			}
+			if s.subscribeGate != nil {
+				<-s.subscribeGate
+			}
 			if e = send(wirev2.Control, []byte(fmt.Sprintf(`{"schema":1,"type":"event_subscription","request_id":%d,"binding":"%x","enabled":%t}`, q.ID, scope.Binding, s.clipboard || s.subscribeOnly || s.yank))); e != nil {
 				return e
 			}

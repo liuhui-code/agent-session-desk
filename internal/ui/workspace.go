@@ -45,6 +45,10 @@ const (
 )
 
 type workspaceState struct {
+	warm                                  []*workspaceWarm
+	generationSerial                      uint64
+	clipboardGeneration                   uint64
+	clipboardCancel                       context.CancelFunc
 	quote                                 *selectionQuoteState
 	streamSource                          session.Session
 	delivery                              *workspaceDelivery
@@ -135,7 +139,12 @@ func (w *workspaceState) disconnect() {
 	w.clipboardReading = false
 	w.split.dragging = false
 	w.split.hovered = false
-	w.generation++
+	w.generationSerial = max(w.generationSerial, w.generation) + 1
+	w.generation = w.generationSerial
+	if w.clipboardCancel != nil {
+		w.clipboardCancel()
+		w.clipboardCancel = nil
+	}
 	if w.cancel != nil {
 		w.cancel()
 		w.cancel = nil
@@ -170,6 +179,7 @@ func (m *Model) workspaceSessions() tea.Cmd {
 			}
 		}
 	}
+	w.pruneWarm()
 	if len(w.tabs) == 0 {
 		return nil
 	}
@@ -212,6 +222,9 @@ func (m *Model) readWorkspace() tea.Cmd {
 	w := m.workspace
 	w.readBusy = true
 	generation, conn, ctx := w.generation, w.conn, w.ctx
+	if w.target.Generation != 0 {
+		generation = w.target.Generation
+	}
 	slot := new(workspaceDelivery)
 	w.delivery = slot
 	read := presentationRead(ctx, conn, generation, m.presentation.cost)
@@ -426,58 +439,6 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		return nil, true
 	}
 	return nil, false
-}
-
-func (m *Model) activateWorkspaceNow(index int) tea.Cmd {
-	w := m.workspace
-	if len(w.tabs) == 0 {
-		return nil
-	}
-	index = (index + len(w.tabs)) % len(w.tabs)
-	if index == w.active && w.conn != nil {
-		return nil
-	}
-	// Take the incoming original before the outgoing screen can evict it.
-	screen := w.takeScreen(index)
-	w.rememberScreen()
-	w.disconnect()
-	w.active = index
-	w.err = nil
-	m.status = ""
-	m.selectWorkspaceSession(w.tabs[index].session)
-	cmd := m.connectWorkspace()
-	if w.busy && screen.Width > 0 {
-		w.replaceScreen(screen)
-	} else {
-		screen.Release()
-	}
-	if !w.busy {
-		w.transition = workspaceIdle
-	}
-	return cmd
-}
-
-func (m *Model) activateWorkspace(index int) tea.Cmd {
-	w := m.workspace
-	if len(w.tabs) == 0 || w.transition != workspaceIdle {
-		return nil
-	}
-	if w.busy {
-		m.status = "Tab is connecting; wait before switching"
-		return nil
-	}
-	index = (index + len(w.tabs)) % len(w.tabs)
-	if index == w.active && w.conn != nil {
-		return nil
-	}
-	w.transition = workspaceSwitch
-	w.switchTarget = w.tabs[index].viewID
-	m.selectWorkspaceSession(w.tabs[index].session)
-	if w.pending > 0 {
-		m.status = "Finishing input before switching tabs…"
-		return nil
-	}
-	return m.activateWorkspaceNow(index)
 }
 
 func (m *Model) selectWorkspaceSession(target session.Session) {

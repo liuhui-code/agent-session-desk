@@ -5,10 +5,9 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
-// Defensive retention bounds, not a resource acceptance budget. These are
-// display snapshots only: no client, history, cursor authority or disk writes.
+// Inactive display snapshots are bounded by count. Persistent connections
+// have their own ten-entry retention; neither cache owns terminal history.
 const workspaceSnapshotLimit = 10
-const workspaceSnapshotBytes = 512 * 1024
 
 type workspaceSnapshot struct {
 	key    string
@@ -18,7 +17,7 @@ type workspaceSnapshot struct {
 
 func screenRetentionBytes(s terminal.Screen) int {
 	if s.Width < 1 || s.Height < 1 || s.CopyMode || s.CopyPrompt != nil || s.Selection != nil || s.CopyCursor != nil || len(s.CopyHighlights) > 0 {
-		return workspaceSnapshotBytes + 1
+		return -1
 	}
 	// Charge generously for slice/object headers, allocator rounding and strings.
 	n := 512 + 2*len(s.Status)
@@ -41,7 +40,7 @@ func (w *workspaceState) rememberScreen() {
 	}
 	key := activityKey(w.tabs[w.active].session)
 	size := screenRetentionBytes(w.screen)
-	if size > workspaceSnapshotBytes {
+	if size < 0 {
 		return
 	}
 	s, ok := w.screen.Snapshot()
@@ -49,11 +48,9 @@ func (w *workspaceState) rememberScreen() {
 		return
 	}
 	var next []workspaceSnapshot
-	total := size
 	for _, entry := range w.snapshots {
-		if entry.key != key && len(next) < workspaceSnapshotLimit-1 && total+entry.bytes <= workspaceSnapshotBytes {
+		if entry.key != key && len(next) < workspaceSnapshotLimit-1 {
 			next = append(next, entry)
-			total += entry.bytes
 		} else {
 			entry.screen.Release()
 		}
@@ -87,6 +84,7 @@ func (w *workspaceState) snapshotScreen(index int, take bool) terminal.Screen {
 }
 
 func (w *workspaceState) closeViews() {
+	w.closeWarm()
 	w.disconnect()
 	w.buffered = nil
 	w.screen.Release()

@@ -57,7 +57,7 @@ func TestWorkspaceSnapshotBudgetAndIdentity(t *testing.T) {
 		for _, v := range w.snapshots {
 			total += v.bytes
 		}
-		if len(w.snapshots) > workspaceSnapshotLimit || total > workspaceSnapshotBytes {
+		if len(w.snapshots) > workspaceSnapshotLimit {
 			t.Fatal("snapshot cache grew beyond its global budget")
 		}
 	}
@@ -76,10 +76,15 @@ func TestWorkspaceSnapshotBudgetAndIdentity(t *testing.T) {
 	}
 	w.tabs[w.active].session.TerminalState = session.TerminalAvailable
 	before := len(w.snapshots)
-	w.screen.Rows[0].Runs[0].Text = strings.Repeat("x", workspaceSnapshotBytes)
+	w.screen.Rows[0].Runs[0].Text = strings.Repeat("x", 600*1024)
 	w.rememberScreen()
 	if len(w.snapshots) != before {
-		t.Fatal("oversized screen was cached")
+		t.Fatal("replacing a large screen changed entry count")
+	}
+	screen := w.lastScreen()
+	defer screen.Release()
+	if len(screen.Rows[0].Runs[0].Text) != 600*1024 {
+		t.Fatal("large screen was not retained")
 	}
 	w.closeViews()
 	if w.snapshots != nil {

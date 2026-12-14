@@ -1,5 +1,7 @@
 # Agent Session Desk
 
+2026-12-14 开发中源码：默认 v2 保留最近十个后台终端连接，切回直接复用；末帧缓存取消 512 KiB 总限制，后台降低取屏频率。[决定](docs/adr/0112-retained-terminal-views.md) · [本地验证](docs/testing/results/2026-12-14-retained-terminal-views.md)。尚未更新已发布 Alpha 7，Windows 实体切换和新资源成本另验。
+
 2026-12-13 源码默认已按 [ADR-0098](docs/adr/0098-default-v2-terminal-runtime.md) 切为 v2 终端与配套固定 runtime；历史公开 Alpha 安装不自动替换。Windows 新整包与实际点击结果见[本轮记录](docs/testing/results/2026-12-13-default-v2-windows-click.md)，完整验收仍单列。
 
 Windows x64 [**v0.1.0-alpha.7 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7)：默认 v2 终端、最多十份后台末帧、选区右键 Add to chat、退出输出顺序与更新下载改进。**运行库已变化，请下载完整 ZIP 解压到新目录；旧 Alpha 不能通过 U／仅替换 exe 跨运行库升级。** [发布核验](docs/testing/results/2026-12-14-alpha7-release.md) · [发行说明](docs/testing/results/2026-12-14-alpha7-release-evidence/release-notes.md)。实验预发行，完整接受仍开放。

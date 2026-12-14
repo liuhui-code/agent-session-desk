@@ -202,6 +202,15 @@ func (m *Model) Init() tea.Cmd {
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	msg = takeWorkspaceDelivery(msg)
+	if next, cmd, handled := m.warmWorkspaceEvent(msg); handled {
+		m.presentation.reuse = false
+		if stamp, ok := m.presentationStamp(); ok && m.presentation.valid && stamp == m.presentation.stamp {
+			m.presentation.reuse = true
+		}
+		return m, cmd
+	} else {
+		msg = next
+	}
 	stamp, track := m.beginPresentation(msg)
 	defer m.endPresentation(stamp, track)
 	if m.closed {

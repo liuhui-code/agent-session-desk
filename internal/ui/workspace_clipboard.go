@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"context"
 	"fmt"
 	"github.com/liuhui-code/agent-session-desk/internal/hostclipboard"
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
@@ -49,9 +50,15 @@ func (m *Model) readWorkspaceClipboard() tea.Cmd {
 	if !ok {
 		return nil
 	}
-	generation, ctx := w.generation, w.ctx
+	generation := w.generation
+	ctx, cancel := context.WithCancel(w.ctx)
+	w.clipboardCancel, w.clipboardGeneration = cancel, generation
 	w.clipboardReading = true
-	return func() tea.Msg { text, e := source.NextClipboard(ctx); return workspaceClipboard{generation, text, e} }
+	return func() tea.Msg {
+		defer cancel()
+		text, e := source.NextClipboard(ctx)
+		return workspaceClipboard{generation, text, e}
+	}
 }
 func (m *Model) submitHostClipboard(text string, generation uint64, notice string) tea.Cmd {
 	if m.clipboard.serial == math.MaxUint64 {

@@ -250,3 +250,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0110](0110-ten-inactive-screen-snapshots.md) | 十份后台末帧缓存，保留 512 KiB 总计费 | 已接受／源码实现 | [本地检查](../testing/results/2026-12-13-ten-screen-cache.md)，Windows／交付另验 |
 
 | [0111](0111-native-selection-to-chat.md) | 右键将原生选区作为引用加入当前输入 | 已接受／源码实现 | [本轮验证](../testing/results/2026-12-13-selection-quote.md)，不提升完整终端／发布接受 |
+
+| [0112](0112-retained-terminal-views.md) | 保留十个后台 v2 连接，取消末帧 512 KiB 总限制 | 已接受／源码实现 | [本地验证](../testing/results/2026-12-14-retained-terminal-views.md)，Windows 实体与资源另验 |

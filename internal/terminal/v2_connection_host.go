@@ -2,6 +2,7 @@ package terminal
 
 import (
 	"context"
+	"time"
 	"unsafe"
 
 	"github.com/liuhui-code/agent-session-desk/internal/terminal/wirev2"
@@ -87,12 +88,17 @@ func (c *PSMuxV2Connection) NextHostClipboard(ctx context.Context) (*HostClipboa
 		if e := c.enter(ctx, true); e != nil {
 			return nil, e
 		}
+		// UI visibility may cancel this reader while its reliable subscription
+		// is already on the wire. Finish that bounded handshake before retiring
+		// the reader; cancelling an uncertain control write closes the stream.
+		handshake, stop := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
 		enabled, e := func() (bool, error) {
+			defer stop()
 			defer c.leave()
-			if e := c.settle(ctx); e != nil {
+			if e := c.settle(handshake); e != nil {
 				return false, e
 			}
-			e := c.ensureHostSubscription(ctx)
+			e := c.ensureHostSubscription(handshake)
 			return e == nil, e
 		}()
 		if e != nil {

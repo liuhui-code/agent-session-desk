@@ -98,5 +98,9 @@ func TestWorkspaceCopyCancelDrainsQueuedMotionBeforeRunSwitch(t *testing.T) {
 	if h.m.workspace.err != nil {
 		t.Fatal(h.m.workspace.err)
 	}
+	if len(h.m.workspace.warm) != 1 || budget.Used() == 0 {
+		t.Fatal("drained original client was not retained")
+	}
+	h.m.Close()
 	h.until(func() bool { return budget.Used() == 0 })
 }

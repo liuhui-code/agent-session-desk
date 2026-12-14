@@ -76,9 +76,15 @@ func (m *Model) readWorkspaceHostClipboard(source terminal.HostClipboardSource) 
 			return nil
 		}
 	}
-	generation, ctx := w.generation, w.ctx
+	generation := w.generation
+	ctx, cancel := context.WithCancel(w.ctx)
+	w.clipboardCancel, w.clipboardGeneration = cancel, generation
 	w.clipboardReading = true
-	return func() tea.Msg { i, e := source.NextHostClipboard(ctx); return workspaceHostClipboard{generation, i, e} }
+	return func() tea.Msg {
+		defer cancel()
+		i, e := source.NextHostClipboard(ctx)
+		return workspaceHostClipboard{generation, i, e}
+	}
 }
 func (m *Model) resumeWorkspaceHostClipboard() tea.Cmd {
 	if consumer, ok := m.workspace.conn.(terminal.HostClipboardConsumer); ok && consumer.HostClipboardReadReady() {

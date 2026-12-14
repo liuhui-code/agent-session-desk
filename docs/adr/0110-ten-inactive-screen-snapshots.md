@@ -12,3 +12,5 @@
 [实际 RED→GREEN 与本地检查](../testing/results/2026-12-13-ten-screen-cache.md)单独记录；Windows 原生、日常安装和发布结果不沿用历史证据。
 
 2026-12-14：本行为已随 [Alpha 7](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7) 公开，程序源固定 07a81c0b；[实际发布核验](../testing/results/2026-12-14-alpha7-release.md)单列原生组件、资源、失败与公开字节，不提升原未完成的实体宿主和整体接受。
+
+2026-12-14：用户后续明确以流畅性优先，[ADR-0112](0112-retained-terminal-views.md)替代本 ADR 的 512 KiB 总限制及默认 v2 单客户端策略；本页保留 Alpha 7 的历史行为记录。

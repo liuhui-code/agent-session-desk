@@ -44,7 +44,7 @@ func testSessionCycleKeepsTargetScreen(t *testing.T, count int) {
 		for _, v := range h.m.workspace.snapshots {
 			total += v.bytes
 		}
-		if total > workspaceSnapshotBytes || len(h.m.workspace.snapshots) > workspaceSnapshotLimit {
+		if len(h.m.workspace.snapshots) > workspaceSnapshotLimit {
 			t.Fatal("retention budget increased")
 		}
 		h.run(cmd)

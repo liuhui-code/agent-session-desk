@@ -297,3 +297,5 @@ M0 使用后端 user option 做存活终端的发现，不建立临时 JSON 文�
 2026-12-04 ADR-0097第4.16节：[UI回执屏障](testing/results/2026-12-04-ui-native-input-drain.md)复用原workspace writer／pending／generation，有能力连接先排空再回执；不新增执行器。新接管与原buffer执行分开，避免导航冻结丢弃已接管输入。排空不确定优先于可恢复键拒绝，typed cause与安全格式分开；legacy原合同、完整v2适配／有序命令和Windows门禁保持。
 
 2026-12-04 ADR-0097第4.16节补初始化进展容量：64项已接管buffer＋resize在consumer暂停时须同时容纳。只增加一个固定进展格，普通新输入仍64，原鼠标63项／释放规则不变；该决定依据隔离实际queue RED，整体metadata／RSS仍沿A2验证，不以放大普通队列解决卡顿。
+
+2026-12-14：按用户流畅性优先要求接受 [ADR-0112](adr/0112-retained-terminal-views.md)：取消末帧 512 KiB 总限制，默认 v2 保留十个后台客户端并降低后台读取频率，每次激活重新分配 UI 代次；旧轮询 adapter 保持原路径。实际结果与 Windows／资源边界见[报告](testing/results/2026-12-14-retained-terminal-views.md)。

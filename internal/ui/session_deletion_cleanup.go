@@ -24,6 +24,11 @@ func (m *Model) forgetDeletedSessions(ids []string) {
 	m.sessions = withoutDeletedRows(m.sessions, ids)
 	m.cursor = min(m.cursor, max(0, len(m.sessions)-1))
 	if w := m.workspace; w != nil {
+		for i := len(w.warm) - 1; i >= 0; i-- {
+			if deletedID(ids, w.warm[i].source.ID) {
+				w.dropWarm(activityKey(w.warm[i].source))
+			}
+		}
 		var active uint64
 		activeDeleted := false
 		if w.active >= 0 && w.active < len(w.tabs) {

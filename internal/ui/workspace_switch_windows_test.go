@@ -95,8 +95,8 @@ func TestWindowsNativeWarmSessionSwitch(t *testing.T) {
 		started := time.Now()
 		cmd := h.m.activateWorkspace(index)
 		view := h.m.View()
-		if cmd == nil || !h.m.workspace.busy || h.m.workspace.conn != nil || view.Cursor != nil || !strings.Contains(view.Content, marker) || strings.Contains(view.Content, other) || !strings.Contains(view.Content, "last observed") {
-			t.Fatal("warm switch did not expose only its target's read-only snapshot")
+		if !strings.Contains(view.Content, marker) || strings.Contains(view.Content, other) || strings.Contains(view.Content, "Connecting to the original terminal") || (h.m.workspace.conn == nil && (!h.m.workspace.busy || !strings.Contains(view.Content, "last observed"))) {
+			t.Fatal("warm switch did not expose its original live view or legacy snapshot")
 		}
 		visible := time.Since(started)
 		h.run(cmd)
@@ -107,7 +107,7 @@ func TestWindowsNativeWarmSessionSwitch(t *testing.T) {
 		for _, entry := range h.m.workspace.snapshots {
 			total += entry.bytes
 		}
-		if total > workspaceSnapshotBytes || len(h.m.workspace.snapshots) > workspaceSnapshotLimit {
+		if len(h.m.workspace.snapshots) > workspaceSnapshotLimit {
 			t.Fatal("cache limit")
 		}
 		t.Logf("warm target=%d visible=%s connected=%s retained_charge=%d", index, visible, time.Since(started), total)

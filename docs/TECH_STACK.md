@@ -172,3 +172,5 @@ M0 已有“列表/预览 → 自定义命令 → 全屏 attach → 返回”的
 
 
 2026-12-13：普通构建与 `transportv2runtime` 共同选择固定 v2 runtime，详见 [ADR-0098](adr/0098-default-v2-terminal-runtime.md)。跨 runtime 仍需完整包，不绕过仅程序更新／回退检查。未新增或升级依赖。
+
+2026-12-14：[ADR-0112](adr/0112-retained-terminal-views.md)按流畅性优先取消 UI 末帧 512 KiB 总计费，默认 v2 最多十个后台持久客户端加当前活动客户端；后台降低取屏频率，UI 输入仍只属于活动 Session。协议和连接内防护不变，无新依赖／数据迁移；完整内存与 Windows 资源成本另测。

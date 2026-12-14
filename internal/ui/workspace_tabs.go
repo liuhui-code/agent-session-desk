@@ -75,6 +75,7 @@ func (m *Model) closeWorkspaceView(index int) tea.Cmd {
 	if index == w.active {
 		return m.closeWorkspaceTab()
 	}
+	w.dropWarm(activityKey(w.tabs[index].session))
 	w.tabs = append(w.tabs[:index], w.tabs[index+1:]...)
 	if index < w.active {
 		w.active--
