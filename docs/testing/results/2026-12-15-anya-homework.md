@@ -39,3 +39,14 @@
 尝试两份独立 CodexSaver bounded_impl（相位代码、素材／ADR 文档），均被 router 返回 needs_codex，分别命中 token／deploy，0 API calls。没有改写任务绕过检查，没有 worker 补丁；Codex 接手实现、素材、审核、检查和 Windows 操作。内置 imagegen 仅负责所示美术，素材不当作产品或实机证据。
 
 源代码与 Windows demo 交付单独记账：此处检查不自动宣称旧安装已热更新。完整失败、最终日志、预览与清理回执见[证据索引](2026-12-15-anya-homework-evidence/index.json)。
+
+
+## Windows demo 已更新
+
+用户当前桌面阿尼亚使用的 **Agent Session Desk v2 Status Test** 已于 **2026-12-16 00:20:05 北京时间**更新到 clean `aa0ee27d0ed8787ad6d83edce3475f77876ddc32`。普通 Windows amd64／CGO=0／trimpath 构建，`vcs.modified=false`；程序 30,277,632 字节，SHA256 `0a0ac30d20e225455f3516ca3b29eeac3e0d1e8f20efa5658bf72450d3e35a25`。没有重用旧测试 exe 冒充此产品程序；原生测试的九个生产相关文件之后未改变，末次仅补缓存构造 benchmark 和文档。
+
+新程序旁置为 `asd-anya-homework-aa0ee27d.exe`。进入原更新锁前后检查 UI 关闭、清单未变、无 pending／intent；原 `asd-reader-680b5b1f.exe` 保留，原清单非覆盖备份为 `alpha.before-anya-homework-aa0ee27d.json`，再同目录原子切换。备份 SHA256 `16eb2e94717bb44722eb003a4cd424df2c62a707648179fc9322b52bf0bc94e5`，新清单 `1c29292545c2d7de3dedf1f015aa55b8ac0a5886210ac2362a471f64de7bee02`。
+
+原快捷方式哈希不变，Start.cmd 仍传入 Anya；独立再次调用固定 launcher 实际解析到 clean `aa0ee27d`。metadata 12／UI 7／runtime 合同不变，安装内三个 runtime 文件实读哈希匹配。scoped 后台 runtime 前后 **0→0**，不冒充非零保活验收；交付脚本对用户 data 文件读写 0、工作台启动 0，没有替换运行中的进程。
+
+重新打开原 **Agent Session Desk v2 Status Test** 即采用新构建；RUN 写作业，FREE 坐姿眨眼，WAIT 保持原提醒。没有自动注入命令或更改真实 Session 状态，没有新 GitHub Release／标签或 main 推送。[交付回执与干净构建证据](2026-12-15-anya-homework-evidence/windows-demo/index.json)独立保存；build-info 原始尾 tab 留在 raw.gz，可读文本去尾空白。

@@ -1,6 +1,6 @@
 # 普通 shell 的历史建议与补全
 
-普通 Windows PowerShell／pwsh 新会话的增强已随 Alpha 8 发布；Windows **Agent Session Desk v2 Status Test** demo 现为 `680b5b1f`，额外包含初始化失败回退修复，见[交付记录](testing/results/2026-12-15-new-session-autonomous-prompt.md#windows-demo-后续交付)。已有运行中的 shell 不会被自动写入初始化命令，请新建普通终端使用。下面建议按键适用于初始化成功的环境；旧运行时不兼容时恢复原生输入，可能不具备新建议能力。此回退修复尚未公开发布。
+普通 Windows PowerShell／pwsh 新会话的增强已随 Alpha 8 发布；Windows **Agent Session Desk v2 Status Test** demo 现为 `aa0ee27d`，保留初始化失败回退修复并新增阿尼亚写作业动画，见[交付记录](testing/results/2026-12-15-new-session-autonomous-prompt.md#windows-demo-后续交付)。已有运行中的 shell 不会被自动写入初始化命令，请新建普通终端使用。下面建议按键适用于初始化成功的环境；旧运行时不兼容时恢复原生输入，可能不具备新建议能力。此回退修复尚未公开发布。
 
 输入命令前缀后，shell 在行尾显示历史建议。历史来自 PSReadLine 自己的记录；新账户／空历史需先执行一些普通命令。只接受建议不会自动执行。
 

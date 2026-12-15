@@ -57,4 +57,4 @@ tab_9 = ""       # 禁用第九个位置
 
 新建表单／预置选择及管理导航中的 Enter 仅用于该确认：宿主明确标记为 repeat 的后续 Enter 不会在异步创建／打开成功后变成 shell 输入。新的 Enter、正常终端内的 Enter 长按仍保持原生语义；不报告 repeat/release 的宿主不按时间猜测或吞键。当前为未发布修复，复现和能力边界见 [ADR-0118](adr/0118-confirmation-enter-input-ownership.md)。
 
-普通 PowerShell 的建议初始化若失败，会提示并恢复原输入；旧运行时可能没有行内历史建议。此回退不模拟 Enter，也不重放首命令，见 [ADR-0119](adr/0119-shell-reader-initialization-rollback.md)。Windows v2 Status Test demo 已更新到 `680b5b1f`，公开发行尚未更新。
+普通 PowerShell 的建议初始化若失败，会提示并恢复原输入；旧运行时可能没有行内历史建议。此回退不模拟 Enter，也不重放首命令，见 [ADR-0119](adr/0119-shell-reader-initialization-rollback.md)。此修复首次交付 `680b5b1f`，当前 Windows v2 Status Test demo 为 `aa0ee27d`（新增阿尼亚写作业动画），公开发行尚未更新。

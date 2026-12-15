@@ -1,0 +1,8 @@
+{
+  "source_revision": "aa0ee27d0ed8787ad6d83edce3475f77876ddc32",
+  "dirty": false,
+  "program_sha256": "0a0ac30d20e225455f3516ca3b29eeac3e0d1e8f20efa5658bf72450d3e35a25",
+  "bytes": 30277632,
+  "toolchain": "go1.27.4",
+  "flags": "GOOS=windows GOARCH=amd64 CGO_ENABLED=0; go build -trimpath ./cmd/asd"
+}
