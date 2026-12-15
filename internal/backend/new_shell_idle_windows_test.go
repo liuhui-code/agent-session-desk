@@ -89,6 +89,13 @@ func TestWindowsNewShellIdle(t *testing.T) {
 						time.Sleep(100 * time.Millisecond)
 					}
 				}
+				// Exercise identical size notifications and the management/native
+				// focus widths. A redraw must not submit an empty command.
+				for _, size := range [][2]int{{93, 31}, {93, 31}, {73, 30}, {93, 31}} {
+					if e := c.Resize(h.ctx, size[0], size[1]); e != nil {
+						t.Fatal("passive resize", e)
+					}
+				}
 				assertIdle(1)
 				bundleSubmit(t, h, c, "Add-Content -LiteralPath 'input.txt' -Value 'INPUT_ONCE'")
 				newShellFile(t, h, "input.txt", "INPUT_ONCE")
