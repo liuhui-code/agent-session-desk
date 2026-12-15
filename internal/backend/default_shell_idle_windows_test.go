@@ -89,12 +89,16 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 				}
 				assertIdle(1)
 				// First actual terminal input is after the no-input growth check.
-				bundleSubmit(t, h, c, `[IO.File]::WriteAllText('module.txt', [string](Get-Module PSReadLine).Version); [IO.File]::WriteAllText('bridge.txt', (Get-Command PSConsoleHostReadLine).Definition); [IO.File]::AppendAllText('input.txt', 'INPUT'+[Environment]::NewLine)`)
+				bundleSubmit(t, h, c, `[IO.File]::WriteAllText('module.txt', [string](Get-Module PSReadLine).Version); [IO.File]::WriteAllText('bridge.txt', (Get-Command PSConsoleHostReadLine).Definition); [IO.File]::WriteAllText('options.txt', [string](PSReadLine\Get-PSReadLineOption -ErrorAction Stop).EditMode); [IO.File]::AppendAllText('input.txt', 'INPUT'+[Environment]::NewLine)`)
 				newShellFile(t, h, "input.txt", "INPUT")
 				module, _ := os.ReadFile(filepath.Join(h.dir, "module.txt"))
 				bridge, _ := os.ReadFile(filepath.Join(h.dir, "bridge.txt"))
+				options, _ := os.ReadFile(filepath.Join(h.dir, "options.txt"))
+				if len(options) == 0 {
+					t.Fatal("native reader option command unavailable")
+				}
 				hasBridge := strings.Contains(string(bridge), "$reader.Invoke")
-				t.Logf("loaded module=%q exact bridge=%v", module, hasBridge)
+				t.Logf("loaded module=%q exact bridge=%v native edit mode=%q", module, hasBridge, options)
 				if !completion {
 					baseline = string(module)
 				}

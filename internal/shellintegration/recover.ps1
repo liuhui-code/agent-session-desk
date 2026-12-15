@@ -3,7 +3,7 @@
 Get-Module PSReadLine | Remove-Module -Force -ErrorAction SilentlyContinue
 foreach ($previousModule in $previousModules) {
     try {
-        Import-Module -Name $previousModule.Path -Force -Global -ErrorAction Stop
+        Import-Module -ModuleInfo $previousModule -Force -Global -ErrorAction Stop
     } catch {
         # The original function can still reference its already loaded assembly.
     }

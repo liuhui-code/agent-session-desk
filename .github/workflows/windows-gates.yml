@@ -48,7 +48,7 @@ jobs:
           go test -count=1 -timeout=5m -v ./internal/ui -run '^TestWindowsDefault(CreationIdle|IdleConsole)$' 1> build/new-session/model.log 2> build/new-session/model.stderr
           $modelExit = $LASTEXITCODE
           $env:ASD_TEST_PWSH = (Get-Command pwsh.exe).Source
-          go test -count=1 -timeout=2m -v ./internal/shellintegration -run '^TestReaderInitializationFailure$' 1> build/new-session/shell.log 2> build/new-session/shell.stderr
+          go test -count=1 -timeout=2m -v ./internal/shellintegration -run '^TestReader(InitializationFailure|ModuleRecovery)$' 1> build/new-session/shell.log 2> build/new-session/shell.stderr
           $shellExit = $LASTEXITCODE
           go test -count=1 -timeout=8m -v ./internal/backend -run '^TestWindowsDefaultShellIdle$' 1> build/new-session/probe.log 2> build/new-session/probe.stderr
           if ($LASTEXITCODE -ne 0 -or $modelExit -ne 0 -or $shellExit -ne 0) { throw 'New Session input or native idle regression failed' }
