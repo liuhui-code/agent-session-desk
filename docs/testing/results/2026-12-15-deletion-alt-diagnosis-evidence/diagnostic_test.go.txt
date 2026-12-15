@@ -1,0 +1,226 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"sync"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/liuhui-code/agent-session-desk/internal/manager"
+	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"github.com/liuhui-code/agent-session-desk/internal/store"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+
+type diagnosisBackend struct {
+	*persistentDeletionBackend
+	listError error
+	retained  bool
+}
+
+func (b *diagnosisBackend) List(ctx context.Context) ([]session.Session, error) {
+	b.mu.Lock()
+	err := b.listError
+	b.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	return b.persistentDeletionBackend.List(ctx)
+}
+func (b *diagnosisBackend) OpenTerminal(ctx context.Context, s session.Session, w, h int) (terminal.Connection, error) {
+	c, e := b.workspaceFixture.OpenTerminal(ctx, s, w, h)
+	if e != nil || !b.retained {
+		return c, e
+	}
+	return &warmTestConnection{&targetAwareConnection{Connection: c}}, nil
+}
+func (b *diagnosisBackend) Stop(ctx context.Context, s session.Session) error {
+	if err := b.persistentDeletionBackend.Stop(ctx, s); err != nil {
+		return err
+	}
+	b.mu.Lock()
+	stream := b.streams[s.ID]
+	b.mu.Unlock()
+	if stream != nil {
+		return stream.Close()
+	}
+	return nil
+}
+
+type diagnosisService struct {
+	*manager.Manager
+	readsMu       sync.Mutex
+	deletionReads int
+}
+
+func (s *diagnosisService) DeletedSessions(ctx context.Context, ids []string) ([]string, error) {
+	s.readsMu.Lock()
+	s.deletionReads++
+	s.readsMu.Unlock()
+	return s.Manager.DeletedSessions(ctx, ids)
+}
+func (s *diagnosisService) countReads() int {
+	s.readsMu.Lock()
+	defer s.readsMu.Unlock()
+	return s.deletionReads
+}
+func diagnosisFixture(t *testing.T, retained bool) (*workspaceHarness, *diagnosisService, *diagnosisBackend, *store.Store, session.Session, session.Session) {
+	t.Helper()
+	a := session.Session{ID: "11111111111111111111111111111111", RunID: "22222222222222222222222222222222", BackendID: "test_a", Title: "A", Command: "fixture.exe", TerminalState: session.TerminalAvailable}
+	b := a
+	b.ID = "33333333333333333333333333333333"
+	b.RunID = "44444444444444444444444444444444"
+	b.BackendID = "test_b"
+	b.Title = "B"
+	back := &diagnosisBackend{persistentDeletionBackend: &persistentDeletionBackend{workspaceFixture: &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return []session.Session{a, b}, nil }}}}, retained: retained}
+	db, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "metadata.sqlite3"), "diagnosis")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	svc := &diagnosisService{Manager: manager.New(back, db)}
+	h := newWorkspaceHarness(t, svc)
+	h.until(func() bool {
+		return len(h.m.sessions) == 2 && h.m.workspace.conn != nil && !h.m.workspace.busy && !h.m.listBusy && h.m.workspace.pending == 0
+	})
+	return h, svc, back, db, a, b
+}
+func TestDiagnosisExternalDeleteRefreshFailureRetainsAltCandidate(t *testing.T) {
+	for _, retained := range []bool{false, true} {
+		t.Run(fmt.Sprintf("retained=%v", retained), func(t *testing.T) {
+			h, svc, back, db, a, b := diagnosisFixture(t, retained)
+			h.send(tea.KeyPressMsg{Code: '2', Mod: tea.ModAlt})
+			h.until(func() bool {
+				return h.m.workspace.conn != nil && !h.m.workspace.busy && h.m.workspace.tabs[h.m.workspace.active].session.ID == b.ID
+			})
+			review, err := svc.PreviewSessionDeletion(h.ctx, a.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = svc.DeleteSession(h.ctx, review); err != nil {
+				t.Fatal(err)
+			}
+			ids, err := db.DeletedSessions(h.ctx, []string{a.ID})
+			if err != nil || len(ids) != 1 {
+				t.Fatal(ids, err)
+			}
+			physical, err := back.List(h.ctx)
+			if err != nil || len(physical) != 1 || physical[0].ID != b.ID {
+				t.Fatal(physical, err)
+			}
+			queries := svc.countReads()
+			back.mu.Lock()
+			back.listError = errors.New("controlled enumeration failure")
+			back.mu.Unlock()
+			h.run(h.m.loadSessions())
+			h.until(func() bool { return !h.m.listBusy && h.m.listErr != nil && (!retained || len(h.m.workspace.warm) == 0) })
+			if svc.countReads() != queries {
+				t.Fatal("metadata query was not skipped")
+			}
+			if len(h.m.sessions) != 2 || len(h.m.workspace.tabs) != 2 || !h.m.workspaceShortcutTarget(0) {
+				t.Fatal("old candidate not retained")
+			}
+			t.Logf("committed tombstone A=%s Run=%s Backend=%s; backend survivors=1; UI rows=%d views=%d; metadata queries before/after failed refresh=%d/%d; A Alt eligibility=true", a.ID, a.RunID, a.BackendID, len(h.m.sessions), len(h.m.workspace.tabs), queries, svc.countReads())
+			h.send(tea.KeyPressMsg{Code: '1', Mod: tea.ModAlt})
+			h.until(func() bool { return !h.m.workspace.busy && h.m.workspace.err != nil })
+			if !errors.Is(h.m.workspace.err, store.ErrSessionDeleted) || h.m.workspace.tabs[h.m.workspace.active].session.ID != a.ID {
+				t.Fatal("did not reproduce exact revoked identity", h.m.workspace.err)
+			}
+
+			for _, key := range []rune{'j', 'k', 'p'} {
+				h.send(tea.KeyPressMsg{Code: '2', Mod: tea.ModAlt})
+				h.until(func() bool {
+					return h.m.workspace.conn != nil && !h.m.workspace.busy && h.m.workspace.tabs[h.m.workspace.active].session.ID == b.ID
+				})
+				h.send(tea.KeyPressMsg{Code: key, Mod: tea.ModAlt})
+				h.until(func() bool { return !h.m.workspace.busy && h.m.workspace.err != nil })
+				if !errors.Is(h.m.workspace.err, store.ErrSessionDeleted) || h.m.workspace.tabs[h.m.workspace.active].session.ID != a.ID {
+					t.Fatalf("Alt+%c did not select exact revoked A: %v", key, h.m.workspace.err)
+				}
+				t.Logf("Alt+%c also selected revoked A and was rejected by metadata", key)
+			}
+			back.mu.Lock()
+			opensA := 0
+			for _, id := range back.opened {
+				if id == a.ID {
+					opensA++
+				}
+			}
+			starts := len(back.starts)
+			back.mu.Unlock()
+			if opensA != 1 || starts != 0 {
+				t.Fatal("revoked target reached backend or restarted", opensA, starts)
+			}
+			t.Logf("Alt+1 selected A; error=%v; A remains eligible=%v; backend A open count=%d (initial only); starts=%d", h.m.workspace.err, h.m.workspaceShortcutTarget(0), opensA, starts)
+			back.mu.Lock()
+			back.listError = nil
+			back.mu.Unlock()
+			h.run(h.m.loadSessions())
+			h.until(func() bool {
+				return !h.m.listBusy && len(h.m.sessions) == 1 && len(h.m.workspace.tabs) == 1 && h.m.workspace.conn != nil && !h.m.workspace.busy
+			})
+			if h.m.workspace.tabs[0].session.ID != b.ID {
+				t.Fatal("refresh did not purge exact A")
+			}
+			t.Logf("after successful refresh: UI rows=1 views=1, only B; deletion epoch=%d", h.m.deletionEpoch)
+		})
+	}
+}
+func TestDiagnosisLocalDeleteReceiptStillRevokesRetainedViews(t *testing.T) {
+	for _, retained := range []bool{false, true} {
+		t.Run(fmt.Sprintf("retained=%v", retained), func(t *testing.T) {
+			h, svc, _, db, a, b := diagnosisFixture(t, retained)
+			h.send(tea.KeyPressMsg{Code: '2', Mod: tea.ModAlt})
+			h.until(func() bool {
+				return h.m.workspace.conn != nil && !h.m.workspace.busy && h.m.workspace.tabs[h.m.workspace.active].session.ID == b.ID
+			})
+			h.send(tea.KeyPressMsg{Code: tea.KeyF6})
+			h.m.cursor = 0
+			h.send(tea.KeyPressMsg{Code: tea.KeyDelete})
+			h.until(func() bool { return h.m.sessionDeletion != nil && h.m.sessionDeletion.review != nil })
+			h.send(tea.KeyPressMsg{Code: 'y', Text: "y"})
+			h.until(func() bool {
+				return h.m.sessionDeletion == nil && len(h.m.sessions) == 1 && h.m.workspace.conn != nil && !h.m.workspace.busy
+			})
+			ids, err := db.DeletedSessions(h.ctx, []string{a.ID})
+			if err != nil || len(ids) != 1 {
+				t.Fatal(ids, err)
+			}
+			for _, key := range []rune{'1', '2', 'j', 'k', 'p'} {
+				h.send(tea.KeyPressMsg{Code: key, Mod: tea.ModAlt})
+				h.until(func() bool { return !h.m.workspace.busy && h.m.workspace.transition == workspaceIdle })
+				if len(h.m.workspace.tabs) != 1 || h.m.workspace.tabs[0].session.ID != b.ID {
+					t.Fatal("local Delete revived A", key)
+				}
+			}
+			t.Logf("local receipt retained=%v: tombstone A confirmed, only B listed/open; Alt 1/2/J/K/P excludes A; deletion reads=%d", retained, svc.countReads())
+		})
+	}
+}
+
+// This is the proposed invariant, intentionally RED on unchanged main.
+func TestDiagnosisDesiredRevocationDespiteEnumerationFailure(t *testing.T) {
+	h, svc, back, db, a, _ := diagnosisFixture(t, false)
+	review, err := svc.PreviewSessionDeletion(h.ctx, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = svc.DeleteSession(h.ctx, review); err != nil {
+		t.Fatal(err)
+	}
+	ids, err := db.DeletedSessions(h.ctx, []string{a.ID})
+	if err != nil || len(ids) != 1 {
+		t.Fatal(ids, err)
+	}
+	back.mu.Lock()
+	back.listError = errors.New("controlled enumeration failure")
+	back.mu.Unlock()
+	h.run(h.m.loadSessions())
+	h.until(func() bool { return !h.m.listBusy && h.m.listErr != nil })
+	if h.m.workspaceShortcutTarget(0) {
+		t.Fatalf("confirmed deleted A remains Alt candidate after failed enumeration; UI rows=%d views=%d", len(h.m.sessions), len(h.m.workspace.tabs))
+	}
+}
