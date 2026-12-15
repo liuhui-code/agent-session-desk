@@ -256,3 +256,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0113](0113-native-shell-history-completion.md) | 普通 PowerShell 的历史行内建议与原生补全 | 已接受／源码实现 | [检查与平台边界](../testing/results/2026-12-15-shell-history-completion.md) |
 
 | [0114](0114-terminal-profiles.md) | 可编辑终端预置配置，选择后新建当前工作台 Tab | 已接受／源码实现 | [实际检查](../testing/results/2026-12-15-terminal-profiles.md)，Windows／交付另验 |
+
+| [0115](0115-sidebar-add-session-button.md) | 会话列表 + 创建 Session，不自动新建独立 Tab／系统窗口 | 已接受／源码实现 | [本轮回归](../testing/results/2026-12-15-add-session-button.md)，P 保持原行为 |

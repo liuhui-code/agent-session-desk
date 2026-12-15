@@ -291,3 +291,5 @@ Alpha 5 的新建已简化为 **名称＋可选命令**：管理 `n` 保留一�
 连接行显示终端观测到的当前程序，隐藏 pwsh/powershell 等启动shell；无法识别则只显示连接状态。启动命令/历史保持原值。
 
 开发版新增[终端预置配置](docs/TERMINAL_PROFILES.md)：管理 `P` 选择保存的名称／目录／首条命令，Enter 在当前工作台新建 Tab 并执行；Ctrl+N 新增、Ctrl+E 编辑、Ctrl+S 保存。原 Run 重连不重放，现有公开版本与 demo 尚未更新。
+
+开发版会话列表上方 **[+]** 打开新建 Session 表单，确认后加入并选中会话列表，再按 Enter 在当前工作台使用；不会自动新建独立 Tab／系统窗口。P 预置入口保持原行为，见[本轮回归](docs/testing/results/2026-12-15-add-session-button.md)。

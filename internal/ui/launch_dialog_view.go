@@ -42,7 +42,11 @@ func (m *Model) renderLaunchDialog() (string, *tea.Cursor) {
 	width := m.launchWidth()
 	contentWidth := max(1, width-dialogStyle.GetHorizontalFrameSize())
 	var lines []string
-	lines = append(lines, m.styles.formTitle.Render("New terminal"))
+	title, action := "New terminal", "Create terminal"
+	if d.listOnly {
+		title, action = "New Session", "Create Session"
+	}
+	lines = append(lines, m.styles.formTitle.Render(title))
 	for range t.titleGap {
 		lines = append(lines, "")
 	}
@@ -63,9 +67,9 @@ func (m *Model) renderLaunchDialog() (string, *tea.Cursor) {
 			lines = append(lines, "")
 		}
 	}
-	button := m.styles.tab.Render("Create terminal")
+	button := m.styles.tab.Render(action)
 	if d.focus == len(d.fields) {
-		button = m.styles.tabActive.Render("Create terminal")
+		button = m.styles.tabActive.Render(action)
 	}
 	if d.busy {
 		button = m.styles.formHint.Render("Starting; wait for a definite result…")

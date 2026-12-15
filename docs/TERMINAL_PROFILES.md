@@ -73,3 +73,5 @@ command = ''
 成功打开会更新最近启动快照；之后管理 `n` 新建可以再次执行同一首条命令。重连已有 Run 不重放。名称／目录／命令分别限制为 256 B／32 KiB／64 KiB，Windows 编码启动参数仍受现有长度上限约束。
 
 [架构决定](adr/0114-terminal-profiles.md) · [实际检查与平台边界](testing/results/2026-12-15-terminal-profiles.md)
+
+会话列表上方 **[+]** 使用独立的新建 Session 表单，成功只加入列表；它不会触发本说明的 P 预置新 Tab 流程。

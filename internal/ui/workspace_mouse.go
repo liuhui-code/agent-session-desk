@@ -42,6 +42,10 @@ func (m *Model) workspaceClickNow(msg tea.MouseClickMsg) tea.Cmd {
 	if w.transition != workspaceIdle {
 		return nil
 	}
+	x, y, width := m.workspaceAddButton()
+	if msg.Button == tea.MouseLeft && width > 0 && msg.Y == y && msg.X >= x && msg.X < x+width {
+		return tea.Batch(m.finishProgramPointer(), m.beginSessionCreation())
+	}
 	if msg.Button == tea.MouseLeft && m.attentionHeaderHit(msg.X, msg.Y) {
 		return tea.Batch(m.finishProgramPointer(), m.beginAttentionCenter())
 	}

@@ -63,8 +63,11 @@ func TestWorkspaceLongTabTitleKeepsCloseAndNewButtonsReachable(t *testing.T) {
 	h := newWorkspaceHarness(t, service)
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker first") })
 	view := ansi.Strip(h.m.View().Content)
-	if strings.Contains(view, "×") || strings.Contains(view, "+") || strings.Contains(view, "Agent Session Desk") {
+	if strings.Contains(view, "×") || strings.Contains(view, "Agent Session Desk") {
 		t.Fatal("long title restored removed duplicate controls")
+	}
+	if strings.Count(view, "[+]") != 1 || !strings.Contains(strings.Split(view, "\n")[0], "[+]") {
+		t.Fatal("long title hid or duplicated the sidebar Session button")
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.send(tea.KeyPressMsg{Code: 'n', Text: "n"})

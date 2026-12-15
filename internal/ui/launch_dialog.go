@@ -28,6 +28,7 @@ type launchDialog struct {
 	dir             string
 	groupID         string
 	firstSession    bool
+	listOnly        bool
 	fields          []textinput.Model
 	focus           int
 	busy, uncertain bool
@@ -109,6 +110,9 @@ func (m *Model) launchEvent(msg tea.Msg) (tea.Cmd, bool) {
 		m.launch = nil
 		if result.rememberErr != nil {
 			m.status = "Terminal created; last launch settings could not be saved."
+		}
+		if d.listOnly {
+			return tea.Batch(m.acceptListedSession(result.session), m.rememberDirectory(result.dir)), true
 		}
 		return tea.Batch(m.acceptLaunchedSession(result.session), m.rememberDirectory(result.dir)), true
 	}

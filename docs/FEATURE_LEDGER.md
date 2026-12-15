@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-15 FL-001／FL-003／FL-018：按 [ADR-0115](adr/0115-sidebar-add-session-button.md)新增侧栏 + 的 Session 表单入口与仅列表回执，当前活动 Run 保持，P 不变。[本轮回归](testing/results/2026-12-15-add-session-button.md)区分本地与 Windows 实机；源码未发布。
+
 2026-12-15 FL-001／FL-003／FL-018：按 [ADR-0114](adr/0114-terminal-profiles.md)实现管理 P 的预置配置选择、新增／编辑／删除与新 Tab 启动，原终端输入不注入。[实际检查](testing/results/2026-12-15-terminal-profiles.md)区分本地模型／真实 Unix shell、Windows 编译与未执行门槛；未发布。
 
 2026-12-14 FL-002／FL-015／FL-016／FL-018：[Alpha 7 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7)，产品／注释标签固定 07a81c0b；同源 Verify、完整便携候选及命令专项全部成功，两个七场景资源流程正常清理，六附件草稿回下载匹配。[发布证据](testing/results/2026-12-14-alpha7-release.md)保留全部失败、编码对照、跳过和观察缺口；跨 runtime 升级须完整 ZIP，不提升整体接受。

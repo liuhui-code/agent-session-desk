@@ -16,7 +16,7 @@ func (m *Model) navigateWorkspace(target workspaceTransition) tea.Cmd {
 	if w.transition != workspaceIdle {
 		return nil
 	}
-	if target == workspaceLaunch || target == workspaceLaunchEdit {
+	if target == workspaceLaunch || target == workspaceLaunchEdit || target == workspaceSessionLaunch {
 		if _, ok := m.service.(groupService); ok {
 			m.launchGroup = m.selectedGroup()
 		}
@@ -36,6 +36,14 @@ func (m *Model) finishWorkspaceNavigation() tea.Cmd {
 	w.disconnect()
 	m.status = ""
 	switch target {
+	case workspaceSessionLaunch:
+		// Discovery during Start must not auto-open an initial Tab.
+		w.initialized = true
+		cmd := m.openLaunchDialog()
+		if m.launch != nil {
+			m.launch.listOnly = true
+		}
+		return cmd
 	case workspaceProfiles:
 		return m.openProfiles()
 	case workspaceUpdate:
