@@ -42,6 +42,7 @@ const (
 	workspaceAttention
 	workspaceAttentionCenter
 	workspaceUpdate
+	workspaceProfiles
 )
 
 type workspaceState struct {

@@ -21,6 +21,7 @@ import (
 )
 
 type Options struct {
+	ProfilesPath      string
 	Updates           UpdateActions
 	LoadDefaultLaunch func(context.Context) (session.Launch, error)
 	ReadClipboard     func(context.Context) (string, error)
@@ -56,6 +57,7 @@ type Options struct {
 
 func NewWithOptions(ctx context.Context, service Service, options Options) *Model {
 	m := New(ctx, service)
+	m.profiles.path = options.ProfilesPath
 	m.releaseUI.actions = options.Updates
 	m.readClipboard = options.ReadClipboard
 	m.hostZoom.adjust = options.ZoomHostFont

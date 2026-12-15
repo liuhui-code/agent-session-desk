@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-15：按用户选择接受 [ADR-0114](adr/0114-terminal-profiles.md)，管理 P 选择可编辑预置配置，在当前工作台新建 Tab 并执行一次首条命令；配置库独立于只读作者模板，保存／删除不操作已有 Run。
+
 2026-12-13：用户选择右键直接引用选中文字；按 [ADR-0111](adr/0111-native-selection-to-chat.md)加入当前原生输入区，不增加说明表单／聊天 composer，不额外发送 Enter；来源、输入与实际验证分开。
 
 2026-12-13：按用户要求接受 [ADR-0110](adr/0110-ten-inactive-screen-snapshots.md)，后台末帧上限四份改十份，512 KiB 总计费与单活动连接保持；实际检查见[报告](testing/results/2026-12-13-ten-screen-cache.md)。

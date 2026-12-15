@@ -161,3 +161,7 @@ $Scope = @(
 - 文档接手先读本页，再读 [Agent API](AGENT_API.md)、[功能索引](AGENT_ADAPTATION.md) 和相关 ADR／实际报告。新配置字段需同步读取器、版本规则、文档与定向验证；不要只添加示例键。
 
 本页与示例仅说明已实现的配置合同，不新增预置会话、运行时 watcher 或进程，也不改变已有安装和用户配置。
+
+## 可编辑终端预置配置（开发版）
+
+管理 `P` 打开名称搜索列表，选择后 Enter 在当前工作台创建新 Tab，执行一次首条命令。Ctrl+N 新增、Ctrl+E 编辑、Ctrl+S 保存；文件为 metadata 同级 `terminal-profiles.toml`，不会修改只读 `launch.toml`。完整字段、目录优先级和示例见[预置配置说明](TERMINAL_PROFILES.md)。

@@ -1,5 +1,7 @@
 # M0 源码复用清单
 
+2026-12-15 ADR-0114：仅通过 Context7 阅读 iTerm2 Profiles General 与 Menu Items 公开文档，参考选择命名配置后用命令／目录新建 Tab 的行为。未复制 iTerm2 产品源码、添加第三方依赖或迁移其许可证；产品实现独立使用既有 TOML／Bubbles／Bubble Tea／Lip Gloss API。来源与范围见 [ADR](adr/0114-terminal-profiles.md)。
+
 2026-12-03 ADR-0081 续查：原样构建 Alpha 6 携带的固定 psmux-source.zip（108 成员 SHA256 均未改）仅作本机诊断，不迁入 Rust 产品代码／二进制或更新依赖。Go overlay 探针独立编写，不编入产品，原 psmux MIT 许可保持；来源／构建哈希／字节与 Windows 边界见[报告](testing/results/2026-12-03-idle-terminal-stream.md)。
 
 2026-12-03 ADR-0094：下载修复只使用已固定 Go 1.27.4 的 net/http、context、time、sync 等标准 API；测试增加标准 testing/synctest。核对固定本机标准库源与官方文档、RFC 9110 Retry-After，独立实现，不复制第三方更新库或产品源码、无新模块依赖；Go 标准库原有许可范围保持。来源与边界见[ADR](adr/0094-bounded-update-retries-and-progress-deadlines.md)及[验证报告](testing/results/2026-12-03-updater-resilient-downloads.md)。

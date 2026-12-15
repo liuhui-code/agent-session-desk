@@ -20,6 +20,7 @@ func workspaceHelpSections() []helpSection {
 			{"Enter", "Open the selected session's original run"},
 			{"N", "Edit a launch configuration"},
 			{"n / + button", "Create from last/default configuration"},
+			{"P (navigation focus)", "Terminal profiles: select then open a new tab; Ctrl+N New, Ctrl+E Edit"},
 			{"x / × button", "Close only the view; keep the run alive"},
 			{"Delete (navigation / history)", "Review deleting this app Session; default Cancel; preserve files and Agent history"},
 			{"d (navigation focus)", "Confirm stopping the selected session; preserve tab and history"},

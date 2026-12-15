@@ -24,6 +24,9 @@ func (m *Model) managementFooterHints() (primary, secondary []footerHint) {
 		primary = append(primary, footerHint{"Enter", "Open"})
 	}
 	primary = append(primary, footerHint{"n", "New"})
+	if m.profiles.path != "" {
+		primary = append(primary, footerHint{"P", "Profiles"})
+	}
 	if _, ok := m.service.(sessionDeletionService); ok && !group {
 		primary = append(primary, footerHint{m.keyLabel("management", "delete_session"), "Delete session"})
 	}

@@ -289,3 +289,5 @@ Alpha 5 的新建已简化为 **名称＋可选命令**：管理 `n` 保留一�
 版本：version 显示revision；管理 U 或 check-update 查公开release，仅查询。
 
 连接行显示终端观测到的当前程序，隐藏 pwsh/powershell 等启动shell；无法识别则只显示连接状态。启动命令/历史保持原值。
+
+开发版新增[终端预置配置](docs/TERMINAL_PROFILES.md)：管理 `P` 选择保存的名称／目录／首条命令，Enter 在当前工作台新建 Tab 并执行；Ctrl+N 新增、Ctrl+E 编辑、Ctrl+S 保存。原 Run 重连不重放，现有公开版本与 demo 尚未更新。

@@ -119,6 +119,8 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 		return m.beginRecoveryCenter()
 	case "D":
 		return m.beginDiagnostics()
+	case "P":
+		return m.beginProfiles()
 	case "W":
 		return m.startProject()
 	case "U":

@@ -32,6 +32,9 @@ type presentationStamp struct {
 }
 
 func (m *Model) presentationStamp() (presentationStamp, bool) {
+	if m.profiles.dialog != nil {
+		return presentationStamp{}, false
+	}
 	w := m.workspace
 	if w == nil || m.selectionQuoteModal() || m.snippets.dialog != nil || m.recoveryUI.center != nil || m.diagnostic.open || m.releaseUI.open || m.attention.center != nil || m.attaching || m.history.open || m.help || m.launch != nil || m.densitySettings != nil || m.search != nil || m.rename != nil || m.groupDialog != nil || m.groupRemoval != nil || m.sessionStop != nil || m.sessionDeletion != nil {
 		return presentationStamp{}, false

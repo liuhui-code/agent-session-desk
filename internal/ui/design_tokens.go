@@ -28,8 +28,10 @@ type snippetTokens struct {
 }
 
 type quoteMenuTokens struct{ width, minWidth, minHeight int }
+type profileTokens struct{ minWidth, minHeight int }
 
 type designTokens struct {
+	profiles                             profileTokens
 	quoteMenu                            quoteMenuTokens
 	snippets                             snippetTokens
 	diagnostic                           diagnosticTokens
@@ -201,6 +203,7 @@ type markTokens struct {
 func defaultDesignTokens() designTokens {
 	colors, purple := themePalette("dark")
 	return designTokens{
+		profiles:   profileTokens{minWidth: 28, minHeight: 12},
 		quoteMenu:  quoteMenuTokens{width: 32, minWidth: 22, minHeight: 6},
 		snippets:   snippetTokens{previewRows: 12, minWidth: 32, minHeight: 10, tabSpaces: "    "},
 		diagnostic: diagnosticTokens{width: 96, gutter: 4, rows: 24, confirmWidth: 32, confirmHeight: 10, unchecked: "[ ]", checked: "[x]", actionOpen: "[", actionClose: "]", actionSeparator: " / "},

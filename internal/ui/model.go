@@ -54,6 +54,7 @@ type attachDoneMsg struct{ err error }
 // Model implements the stable Bubble Tea v2 API. Mutable UI state is touched
 // only by Init/Update; asynchronous commands return values, never mutate it.
 type Model struct {
+	profiles                         profileUIState
 	program                          programState
 	deletionEpoch                    uint64
 	hostZoom                         hostZoomState
@@ -156,44 +157,6 @@ func newModelWithTokens(ctx context.Context, service Service, tokens designToken
 		}
 	}
 	return m
-}
-
-// prepareQuit revokes model work while Program.Run still owns the output.
-func (m *Model) prepareQuit() {
-	m.presentation = workspacePresentation{}
-	m.closed = true
-	if d := m.snippets.dialog; d != nil && d.cancel != nil {
-		d.cancel()
-	}
-	m.snippets.dialog = nil
-	if d := m.recoveryUI.center; d != nil && d.cancel != nil {
-		d.cancel()
-	}
-	m.recoveryUI.center = nil
-	m.attention.center, m.attention.centerIntent = nil, nil
-	if m.workspace != nil {
-		m.workspace.closeViews()
-	}
-	m.launchSeed = nil
-	m.launch = nil
-	m.groupDialog, m.groupIntent = nil, nil
-	m.groupOrder = nil
-	m.sessionOrder = nil
-	if m.groupRemoval != nil && m.groupRemoval.cancel != nil {
-		m.groupRemoval.cancel()
-	}
-	m.groupRemoval, m.groupRemovalIntent = nil, nil
-	m.sessionStop, m.sessionStopIntent = nil, nil
-	m.sessionDeletion, m.sessionDeletionIntent = nil, nil
-	m.search = nil
-	m.rename = nil
-	m.renameTarget = nil
-	m.densitySettings = nil
-	m.cancelHistory()
-	m.cancel()
-	if m.previewCancel != nil {
-		m.previewCancel()
-	}
 }
 
 func (m *Model) Init() tea.Cmd {

@@ -254,3 +254,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0112](0112-retained-terminal-views.md) | 保留十个后台 v2 连接，取消末帧 512 KiB 总限制 | 已接受／源码实现 | [本地验证](../testing/results/2026-12-14-retained-terminal-views.md)，Windows 实体与资源另验 |
 
 | [0113](0113-native-shell-history-completion.md) | 普通 PowerShell 的历史行内建议与原生补全 | 已接受／源码实现 | [检查与平台边界](../testing/results/2026-12-15-shell-history-completion.md) |
+
+| [0114](0114-terminal-profiles.md) | 可编辑终端预置配置，选择后新建当前工作台 Tab | 已接受／源码实现 | [实际检查](../testing/results/2026-12-15-terminal-profiles.md)，Windows／交付另验 |

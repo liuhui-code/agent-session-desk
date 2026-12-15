@@ -36,6 +36,8 @@ func (m *Model) finishWorkspaceNavigation() tea.Cmd {
 	w.disconnect()
 	m.status = ""
 	switch target {
+	case workspaceProfiles:
+		return m.openProfiles()
 	case workspaceUpdate:
 		return m.openUpdates()
 	case workspaceHistory:

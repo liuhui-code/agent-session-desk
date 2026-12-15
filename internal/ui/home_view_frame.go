@@ -20,6 +20,15 @@ import (
 )
 
 func (m *Model) view() tea.View {
+	if m.profiles.dialog != nil {
+		content, cursor := m.renderProfiles()
+		view := tea.NewView(content)
+		view.AltScreen = true
+		m.applyViewColors(&view)
+		view.Cursor = cursor
+		view.MouseMode = tea.MouseModeCellMotion
+		return view
+	}
 	if m.selectionQuoteModal() {
 		q := m.workspace.quote
 		view := tea.NewView(renderQuoteMenu(m.renderWorkspace(), m.tokens, m.styles, m.width, m.height, q.x, q.y, m.selectionQuoteMenuBusy(), q.notice))
