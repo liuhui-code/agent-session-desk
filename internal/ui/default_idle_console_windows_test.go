@@ -48,6 +48,7 @@ func TestWindowsDefaultIdleConsoleChild(t *testing.T) {
 	load := func(context.Context) (session.Launch, error) {
 		l, e := session.DefaultTerminalLaunch()
 		l.Dir = root
+		l.Env = []string{"PSModulePath=" + filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "Modules")}
 		return l, e
 	}
 	m := NewWithOptions(ctx, manager.New(b, db), Options{LoadDefaultLaunch: load, LoadQuickLaunch: load})
