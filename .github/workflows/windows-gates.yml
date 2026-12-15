@@ -1,66 +1,20 @@
-name: Diagnose Alpha release gates
+name: Diagnose new Session shell idle
 on:
   workflow_dispatch:
     inputs:
-      command_entry:
-        description: Run isolated command entry probes instead of the resource diagnostic
-        type: boolean
-        default: false
       expected_revision:
-        description: Exact source revision for command entry probes
+        required: true
         type: string
-        required: false
 permissions:
   contents: read
 jobs:
-  probe:
-    if: ${{ !inputs.command_entry }}
-    runs-on: windows-2025
-    timeout-minutes: 25
-    defaults:
-      run:
-        shell: pwsh
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-        with:
-          go-version-file: go.mod
-          cache: true
-      - name: Verify repaired native contracts and full resource scenarios
-        run: |
-          go build -trimpath -buildvcs=true -o build/asd-windows-native.exe ./cmd/asd
-          if ($LASTEXITCODE -ne 0) { throw 'Product build failed' }
-          $psmux = ./tools/ci/install-psmux.ps1
-          go build -trimpath -buildvcs=true -o build/asd-fixture-windows-native.exe ./cmd/asd-fixture
-          if ($LASTEXITCODE -ne 0) { throw 'Fixture build failed' }
-          ./tools/ci/test-windows-resource-ui.ps1
-          ./tools/ci/test-windows-resource-drain.ps1
-          go test -race -count=1 -v -run 'Test(OpenHeld|ConcurrentOpen|SaveHeld|ConcurrentConnections|V11DeletionMigration)' ./internal/store
-          if ($LASTEXITCODE -ne 0) { throw 'Initialization contention regression failed' }
-          ./tools/ci/windows-resources.ps1 -PsmuxBinary $psmux -EvidenceDirectory build/gate-probe/resources
-          python -B tools/ci/summarize_resources.py build/gate-probe/resources
-          if ($LASTEXITCODE -ne 0) { throw 'Resource analysis failed' }
-      - name: Preserve probe evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: release-gate-probe-${{ github.sha }}
-          path: build/gate-probe/
-          if-no-files-found: error
-          retention-days: 14
-
-  command-entry:
-    if: ${{ inputs.command_entry }}
+  native-shell:
     runs-on: windows-2025
     timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
     steps:
-      - name: Enable Git long paths
-        run: git config --global core.longpaths true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
@@ -68,39 +22,36 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Run isolated command entry probes
+      - name: Probe exact Alpha 8 runtime and native shells
         env:
-          ASD_EXPECTED_REVISION: ${{ inputs.expected_revision }}
           GH_TOKEN: ${{ github.token }}
+          ASD_EXPECTED_REVISION: ${{ inputs.expected_revision }}
           GOFLAGS: -mod=readonly
           CGO_ENABLED: '0'
         run: |
-          if ((& git rev-parse HEAD).Trim() -cne $env:ASD_EXPECTED_REVISION) { throw 'Source changed' }
-          New-Item -ItemType Directory -Force build/command-entry | Out-Null
-          go build -o build/command-entry/fixture.exe ./cmd/asd-fixture
+          if ((& git rev-parse HEAD).Trim() -cne $env:ASD_EXPECTED_REVISION) { throw 'Source moved' }
+          New-Item -ItemType Directory -Force build/new-session | Out-Null
+          gh release download v0.1.0-alpha.8 --repo liuhui-code/agent-session-desk --pattern asd-windows-x64-0.1.0-alpha.8.zip --dir build/new-session
+          if ($LASTEXITCODE -ne 0) { throw 'Public runtime download failed' }
+          $zip = 'build/new-session/asd-windows-x64-0.1.0-alpha.8.zip'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne '82837b38eb680a55fc18e79a619df4ae757697826681c9a6fc87ee75e96b7d8a') { throw 'Published ZIP changed' }
+          Expand-Archive $zip build/new-session/portable
+          go build -o build/new-session/fixture.exe ./cmd/asd-fixture
           if ($LASTEXITCODE -ne 0) { throw 'Fixture build failed' }
-          go build -o build/command-entry/asd.exe ./cmd/asd
-          if ($LASTEXITCODE -ne 0) { throw 'Product build failed' }
-          gh release download v0.1.0-alpha.5 --repo liuhui-code/agent-session-desk --pattern asd-windows-amd64.exe --dir build/command-entry/published
-          if ($LASTEXITCODE -ne 0) { throw 'Published baseline download failed' }
-          if ((Get-FileHash build/command-entry/published/asd-windows-amd64.exe -Algorithm SHA256).Hash.ToLowerInvariant() -cne '373fe12b3cbf17c25ddca1a4197278c96732ee44be6f1da58cef177d79e03ee6') { throw 'Published baseline changed' }
-          gh release download v0.1.0-alpha.5 --repo liuhui-code/agent-session-desk --pattern asd-windows-x64-0.1.0-alpha.5.zip --dir build/command-entry/published
-          if ($LASTEXITCODE -ne 0) { throw 'Published portable download failed' }
-          if ((Get-FileHash build/command-entry/published/asd-windows-x64-0.1.0-alpha.5.zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne '80a2e595cddc5a0969c8768665db9177661965f0dfc4f1c709c8c76ac6dfdc5f') { throw 'Published portable changed' }
-          Expand-Archive build/command-entry/published/asd-windows-x64-0.1.0-alpha.5.zip build/command-entry/portable
-          $env:ASD_COMMAND_BUNDLE = (Resolve-Path build/command-entry/portable/terminal-runtime).Path
-          $env:ASD_PSMUX_TEST_BINARY = ./tools/ci/install-psmux.ps1
-          $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/command-entry/fixture.exe).Path
-          $env:ASD_PRODUCT_TEST_BINARY = (Resolve-Path build/command-entry/asd.exe).Path
-          $env:ASD_COMMAND_BASELINE_BINARY = (Resolve-Path build/command-entry/published/asd-windows-amd64.exe).Path
-          go test -count=1 -timeout=8m -v -run '^(TestWindowsCommand|TestWindowsLaunchEnvironmentAndScriptBoundary)' ./internal/backend ./internal/session 1> build/command-entry/probes.txt 2> build/command-entry/probes.stderr.txt
-          if ($LASTEXITCODE -ne 0) { throw 'Command entry probe failed' }
-      - name: Preserve probe evidence
+          $env:ASD_V2_WINDOWS_BUNDLE = (Resolve-Path build/new-session/portable/terminal-runtime).Path
+          $env:ASD_PSMUX_TEST_BINARY = Join-Path $env:ASD_V2_WINDOWS_BUNDLE 'psmux.exe'
+          $env:ASD_PSMUX_TEST_SHA256 = '1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83'
+          $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/new-session/fixture.exe).Path
+          $env:ASD_NEW_SHELL_IDLE = '1'
+          go test -count=1 -timeout=8m -v ./internal/backend -run '^TestWindowsNewShellIdle$' 1> build/new-session/probe.log 2> build/new-session/probe.stderr
+          if ($LASTEXITCODE -ne 0) { throw 'Native new shell idle regression failed' }
+      - name: Preserve synthetic probe evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: command-entry-${{ github.sha }}
+          name: new-session-idle-${{ github.sha }}
           path: |
-            build/command-entry/probes*
+            build/new-session/probe.log
+            build/new-session/probe.stderr
           if-no-files-found: warn
           retention-days: 14
