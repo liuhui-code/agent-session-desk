@@ -54,7 +54,7 @@ Windows Terminal 自带“＋”／Ctrl+Shift+T 创建宿主标签，不经过�
 
 当前开发版按 [ADR-0106](adr/0106-new-terminal-first-command.md)：`N` 只编辑名称与 **First command（可选首条命令）**。名称自动建议tab_N；命令留空读default模板，非空则先启动普通交互shell，再执行这一条命令，沿用模板目录／环境和组目录。比如Windows可填 `codex --model "model name"`、`cd C:\work` 或 `Get-Date | Select-Object -First 1`；变量、单引号与管道按PowerShell语法处理。带空格的程序路径按PowerShell用 `& 'C:\Tools Box\agent.exe'` 调用。命令不存在、失败或语法报错显示在终端里，仍可继续输入；明确的exit遵从shell退出语义。
 
-本机 **Agent Session Desk v2 Status Test** demo已更新到 `329a7b3b`，重新双击原快捷方式生效；[Windows原生与交付记录](testing/results/2026-12-13-initial-command.md)。
+本机 **Agent Session Desk v2 Status Test** demo 已更新到 `680b5b1f`，包含补全初始化失败的读行器回退修复；重新双击原快捷方式并新建 Session 验证。[Windows 交付记录](testing/results/2026-12-15-new-session-autonomous-prompt.md#windows-demo-后续交付)。
 
 该新语义替代 [ADR-0092](adr/0092-direct-command-arguments-and-windows-batch-entry.md) 的表单直接argv规则；已公开历史Alpha不自动变化。配置／CLI的executable与args仍独立，不二次拆分；明确恢复原启动快照保留原结构化参数。最近成功快照保存shell及启动命令，下一次 `n` 创建新Run时会再次执行；重连／重开原Tab不重放。`n` 仍按以下最近优先顺序读取配置，Name每次重新生成。
 

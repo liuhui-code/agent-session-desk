@@ -1,0 +1,27 @@
+{
+  "revision": "680b5b1f0ae647b7fb4a765590a58412e01f1bbe",
+  "dirty": false,
+  "program_sha256": "6315bf9b026e19943ed6b551e9cda165d4db5a547c76d4c7a884ee0b971b6475",
+  "program_bytes": 28876288,
+  "build": "GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath ./cmd/asd",
+  "toolchain": "go1.27.4",
+  "counts": {
+    "shell.log": {
+      "pass_including": 6,
+      "pass_top": 2,
+      "skip": 0,
+      "fail": 0
+    },
+    "ui.log": {
+      "pass_including": 12,
+      "pass_top": 3,
+      "skip": 0,
+      "fail": 0
+    }
+  },
+  "windows_shell_file_policy": "Restricted",
+  "deployment_shell_policy": "RemoteSigned",
+  "policy_changed": false,
+  "first_script_file_attempt": "denied by Windows PowerShell; no verification or manifest switch occurred",
+  "verification_scope": "Windows 10 model tests and noninteractive PowerShell 7 synthetic module recovery; no workbench, native shell idle or desktop input run"
+}

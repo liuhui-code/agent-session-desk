@@ -20,3 +20,5 @@
 ## 范围
 
 Windows Server 2025 的系统旧模块用于复现兼容路径，不能替代用户 Windows 10／实体 Windows Terminal 的现场验收。本地真实 PowerShell PTY、回退合成模块和 Windows 原生组件分开记录，不把文档目录校验当作产品测试。ADR-0118 的独立输入修复仍保留。
+
+2026-12-15 后续：用户授权的 Windows v2 Status Test demo 已更新到 clean `680b5b1f`；Windows 10 模型与 PowerShell 7 非交互合成恢复通过，原入口实际 probe／哈希核对成功。没有启动用户工作台或对默认 Windows PowerShell 5 做实体 shell 验收，不据此关闭上述门槛，详见报告“Windows demo 后续交付”。

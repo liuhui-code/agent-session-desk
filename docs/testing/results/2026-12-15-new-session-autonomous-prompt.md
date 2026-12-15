@@ -80,4 +80,21 @@ DeepSeek v4-pro 并行只读复核 shell 启动与取屏两条链路，指出初
 | 实际 reader／模块命令 | 原生默认 2.4.5 的新桥接存在；系统旧模块失败后恢复 2.0.0，与关闭初始化控制组一致，新桥接不存在且明确警告；每组实际 module-qualified Get-PSReadLineOption 都返回 Windows 编辑模式。没有将旧环境回退冒充新历史预测。 |
 | Windows 上 pwsh 的部分导入／完整模块恢复 | 两顶层／六含子项全通过，1.608 秒；含 StrictMode、原函数有／无及清单版本与导出命令恢复。 |
 
-本轮没有新增版本／标签或更改已发布 Alpha 8。已验证的是源码修复和有界原生组件对照；用户 Windows 10 的已安装版本尚未替换，实体 Windows Terminal、完整键盘／IME／资源、真实 Agent 等门槛保持各自范围。
+本轮没有新增版本／标签或更改已发布 Alpha 8。已验证的是源码修复和有界原生组件对照；上述代码回合结束时未替换用户安装；下节单独记录随后授权的 demo 交付。实体 Windows Terminal、完整键盘／IME／资源、真实 Agent 等门槛保持各自范围。
+
+
+## Windows demo 后续交付
+
+用户随后明确要求更新 Windows demo。机器已恢复可达：Windows 10 19045。只读核对发现，桌面 Alpha 入口仍是 11 月旧构建；依照既有 demo 交付约定，本次更新 **Agent Session Desk v2 Status Test**，目录 `%USERPROFILE%\asd-v2-status-20261213`，namespace 保持同名。未改动旧 Alpha 桌面入口。
+
+干净源码 `680b5b1f0ae647b7fb4a765590a58412e01f1bbe`，Go 1.27.4 普通 Windows amd64／CGO=0／trimpath 构建，`vcs.modified=false`。程序 `asd-reader-680b5b1f.exe`，28,876,288 字节，SHA256 `6315bf9b026e19943ed6b551e9cda165d4db5a547c76d4c7a884ee0b971b6475`。产品与 UI／shell 两个测试 exe 的三个哈希在 Windows 逐一验证；程序 probe 与原 launcher 的 metadata 12／UI 7 及全部 runtime 合同相同，安装内三个 runtime 文件也实读 SHA256 核验通过。
+
+Windows 10 实际执行：UI 三顶层／十二含子项、PowerShell 合成回退两顶层／六含子项，全部通过、零 fail／skip。UI 是受控模型，覆盖确认 repeat、+／n／N／P 空闲刷新和重连零重放；shell 使用已安装 PowerShell 7.7.0 的非交互临时模块，覆盖原函数有／无、StrictMode 和完整清单／导出命令恢复。没有运行工作台、真实 shell idle 或实体窗口输入；前节 Server 2025 的默认 shell／ConPTY 证据不因此升级为 Windows 10 实体接受。
+
+首次用 Windows PowerShell 5 执行暂存 ps1 被系统 Restricted 文件策略拒绝，尚未进入验证／切换；不记作测试通过。随后使用仓库既有交付流程的 PowerShell 7（RemoteSigned）执行同一验证，未改任何执行策略、profile 或用户历史。此检查不证明默认 Windows PowerShell 5 下所有补全／信任路径通过，先前 Restricted 发布者确认边界保持开放。
+
+于 **2026-12-15 23:35:04 北京时间**完成更新锁内切换：确认 UI 关闭、清单与 review 哈希相同、无 pending／intent；旁置新 exe，保留 `asd-selection-quote-68d2fbf4.exe`，以 File.Replace 非覆盖备份原清单为 `alpha.before-reader-680b5b1f.json` 后原子切换。备份 SHA256 `e90219eb5c52e1b46838d7c0635cb0b6ea4c9a041648fddb41ac5daee4bb9511`，新清单 `16eb2e94717bb44722eb003a4cd424df2c62a707648179fc9322b52bf0bc94e5`。
+
+原快捷方式 SHA256 前后一致；独立读回 Start.cmd，确认仍执行固定 asd-launch.exe，实际 launcher probe 解析到 clean `680b5b1f`。交付前后 scoped 后台 runtime 均 **0**，不是非零后台进程保活验收；未停止任何 Run。交付脚本对用户 data 文件读写 **0**，工作台启动 **0**，未操作桌面／剪贴板，未发布新 GitHub 版本或推送 main。
+
+重新双击原 **Agent Session Desk v2 Status Test**，新建 Session 验证修复。既有运行中的 shell 不会被自动注入初始化或重放首命令。[交付证据](2026-12-15-new-session-autonomous-evidence/windows-demo/index.json)保存构建信息、脚本、合成日志、准确计数及回执；build-info 的原始尾 tab 留在 raw.gz，可读文本去尾空白；不归档其他入口清单、私人会话数据或实际 PID 集合。本轮交付按既有流程由 Codex 执行，无新的 worker 补丁。
