@@ -14,6 +14,12 @@ var readerBridge string
 //go:embed recover.ps1
 var readerRecovery string
 
+const readerSnapshot = `$previousReader = $null
+$previousFunction = Get-Item Function:PSConsoleHostReadLine -ErrorAction SilentlyContinue
+if ($null -ne $previousFunction) { $previousReader = $previousFunction.ScriptBlock }
+$previousModules = @(Get-Module PSReadLine)
+`
+
 // Prepare is called only for a newly launched interactive PowerShell. The
 // caller persists the original launch description, so retries/recovery never
 // accumulate generated bootstraps or cache paths in user configuration.
@@ -34,5 +40,5 @@ func Prepare(executable string, args []string, cache string) ([]string, bool, er
 // It does not change execution policy, prompt, profiles or native history rules.
 func Bootstrap(manifest string) string {
 	quoted := "'" + strings.ReplaceAll(manifest, "'", "''") + "'"
-	return "& {\n$previousReader = (Get-Item Function:PSConsoleHostReadLine -ErrorAction SilentlyContinue).ScriptBlock\n$previousModules = @(Get-Module PSReadLine)\ntry { Get-Module PSReadLine | Remove-Module -Force -ErrorAction Stop\nImport-Module -Name " + quoted + " -Force -Global -ErrorAction Stop\n" + readerBridge + "\n" + configuration + "\n} catch {\n" + readerRecovery + "\n} }"
+	return "& {\n" + readerSnapshot + "try { Get-Module PSReadLine | Remove-Module -Force -ErrorAction Stop\nImport-Module -Name " + quoted + " -Force -Global -ErrorAction Stop\n" + readerBridge + "\n" + configuration + "\n} catch {\n" + readerRecovery + "\n} }"
 }

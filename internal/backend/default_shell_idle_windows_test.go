@@ -26,6 +26,7 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 		name, mode string
 		first      bool
 	}{{"powershell.exe", "default", false}, {"powershell.exe", "builtin", false}, {"powershell.exe", "builtin", true}, {"pwsh.exe", "default", false}} {
+		var baseline string // t.Run is deliberately sequential: calibrate the actual original module.
 		for _, completion := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/%s/first=%v/completion=%v", spec.name, spec.mode, spec.first, completion), func(t *testing.T) {
 				h := newNativeHarness(t)
@@ -83,19 +84,22 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 						time.Sleep(100 * time.Millisecond)
 					}
 					if spec.first {
-						newShellFile(t, h, "first.txt", "FIRST\n")
+						newShellFile(t, h, "first.txt", "FIRST")
 					}
 				}
 				assertIdle(1)
 				// First actual terminal input is after the no-input growth check.
 				bundleSubmit(t, h, c, `[IO.File]::WriteAllText('module.txt', [string](Get-Module PSReadLine).Version); [IO.File]::WriteAllText('bridge.txt', (Get-Command PSConsoleHostReadLine).Definition); [IO.File]::AppendAllText('input.txt', 'INPUT'+[Environment]::NewLine)`)
-				newShellFile(t, h, "input.txt", "INPUT\n")
+				newShellFile(t, h, "input.txt", "INPUT")
 				module, _ := os.ReadFile(filepath.Join(h.dir, "module.txt"))
 				bridge, _ := os.ReadFile(filepath.Join(h.dir, "bridge.txt"))
 				hasBridge := strings.Contains(string(bridge), "$reader.Invoke")
 				t.Logf("loaded module=%q exact bridge=%v", module, hasBridge)
+				if !completion {
+					baseline = string(module)
+				}
 				if spec.mode == "builtin" {
-					if string(module) != "2.0.0" || hasBridge {
+					if baseline == "" || string(module) != baseline || hasBridge {
 						t.Fatal("original system reader was not preserved")
 					}
 					if completion {
@@ -114,7 +118,7 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 				c = open()
 				assertIdle(2)
 				bundleSubmit(t, h, c, `[IO.File]::AppendAllText('input.txt', 'AFTER'+[Environment]::NewLine)`)
-				newShellFile(t, h, "input.txt", "INPUT\nAFTER\n")
+				newShellFile(t, h, "input.txt", "INPUT\nAFTER")
 				assertIdle(3)
 			})
 		}

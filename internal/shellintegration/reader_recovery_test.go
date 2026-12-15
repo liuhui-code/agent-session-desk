@@ -2,6 +2,7 @@ package shellintegration
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -17,12 +18,13 @@ func TestReaderInitializationFailure(t *testing.T) {
 	if binary == "" {
 		t.Skip("ASD_TEST_PWSH required for isolated process-local recovery")
 	}
-	for _, prior := range []bool{false, true} {
+	for _, spec := range []struct{ prior, strict bool }{{false, false}, {true, false}, {false, true}, {true, true}} {
+		prior := spec.prior
 		name := "without-reader"
 		if prior {
 			name = "with-reader"
 		}
-		t.Run(name, func(t *testing.T) {
+		t.Run(fmt.Sprintf("%s/strict=%v", name, spec.strict), func(t *testing.T) {
 			root := t.TempDir()
 			module := filepath.Join(root, "PSReadLine.psm1")
 			fake := `function PSConsoleHostReadLine { 'BROKEN' }
@@ -36,6 +38,9 @@ Export-ModuleMember -Function PSConsoleHostReadLine, Get-PSReadLineOption
 			script := "Remove-Item Function:PSConsoleHostReadLine -ErrorAction SilentlyContinue\n"
 			if prior {
 				script += "function global:PSConsoleHostReadLine { 'ORIGINAL' }\n"
+			}
+			if spec.strict {
+				script += "Set-StrictMode -Version 2; $ErrorActionPreference = 'Stop'\n"
 			}
 			script += Bootstrap(module) + "\n"
 			script += "if (-not $global:partialImportObserved) { throw 'Partial import not reached' }\n"
