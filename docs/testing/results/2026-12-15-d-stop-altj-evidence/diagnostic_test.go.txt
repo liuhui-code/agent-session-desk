@@ -1,0 +1,171 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/liuhui-code/agent-session-desk/internal/manager"
+	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"github.com/liuhui-code/agent-session-desk/internal/store"
+	"github.com/liuhui-code/agent-session-desk/internal/terminal"
+)
+
+type dAltBackend struct {
+	*persistentDeletionBackend
+	attempts []session.Session
+}
+
+func (b *dAltBackend) OpenTerminal(ctx context.Context, s session.Session, w, h int) (terminal.Connection, error) {
+	b.mu.Lock()
+	b.attempts = append(b.attempts, s)
+	stopped := b.stopped[s.ID]
+	b.mu.Unlock()
+	if stopped {
+		return nil, errors.New("controlled original backend target absent after Stop")
+	}
+	return b.workspaceFixture.OpenTerminal(ctx, s, w, h)
+}
+func (b *dAltBackend) countAttempts(id string) int {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	n := 0
+	for _, s := range b.attempts {
+		if s.ID == id {
+			n++
+		}
+	}
+	return n
+}
+func dAltHarness(t *testing.T) (*workspaceHarness, *dAltBackend, *store.Store, []session.Session) {
+	t.Helper()
+	rows := []session.Session{}
+	for i, name := range []string{"A", "B", "C"} {
+		rows = append(rows, session.Session{ID: strings.Repeat(fmt.Sprint(2*i+1), 32), RunID: strings.Repeat(fmt.Sprint(2*i+2), 32), BackendID: "backend_" + name, Title: name, Command: "fixture.exe", TerminalState: session.TerminalAvailable})
+	}
+	back := &dAltBackend{persistentDeletionBackend: &persistentDeletionBackend{workspaceFixture: &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return rows, nil }}}}}
+	db, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "metadata.sqlite3"), "d-altj-diagnosis")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	h := newWorkspaceHarness(t, manager.New(back, db))
+	h.until(func() bool {
+		return len(h.m.sessions) == 3 && h.m.workspace.conn != nil && !h.m.workspace.busy && !h.m.listBusy && h.m.workspace.pending == 0
+	})
+	return h, back, db, rows
+}
+func stopSelectedDiagnostic(t *testing.T, h *workspaceHarness, back *dAltBackend, db *store.Store, target session.Session) {
+	t.Helper()
+	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
+	h.m.selectWorkspaceSession(target)
+	h.send(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	h.until(func() bool { return h.m.sessionStop != nil })
+	if h.m.sessionDeletion != nil {
+		t.Fatal("d routed to Delete instead of Stop")
+	}
+	h.send(tea.KeyPressMsg{Code: 'y', Text: "y"})
+	h.until(func() bool {
+		return h.m.sessionStop == nil && len(h.m.sessions) == 2 && !h.m.listBusy && !h.m.workspace.busy
+	})
+	ids, err := db.DeletedSessions(h.ctx, []string{target.ID})
+	if err != nil || len(ids) != 0 {
+		t.Fatal("d wrote tombstone", ids, err)
+	}
+	rows, err := back.List(h.ctx)
+	if err != nil || len(rows) != 2 {
+		t.Fatal(rows, err)
+	}
+	history, err := db.History(h.ctx, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, r := range history {
+		if r.Session.ID == target.ID {
+			found = true
+			if r.Deleted || r.StopConfirmedAt == nil {
+				t.Fatal("not a retained stopped Run", r)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("lost stop history")
+	}
+	back.mu.Lock()
+	stops, starts := back.stops, len(back.starts)
+	back.mu.Unlock()
+	if stops != 1 || starts != 0 || h.m.listErr != nil {
+		t.Fatal("unexpected stop/start/list state", stops, starts, h.m.listErr)
+	}
+	t.Logf("d/y: target=%s Session=%s Run=%s Backend=%s; stops=1 starts=0 tombstones=0; UI rows=2 retained views=%d; enumeration error=nil", target.Title, target.ID, target.RunID, target.BackendID, len(h.m.workspace.tabs))
+}
+func TestDiagnosticDThenAltJReopensStoppedSelectedSession(t *testing.T) {
+	for _, visited := range []bool{false, true} {
+		t.Run(fmt.Sprintf("previously_viewed=%v", visited), func(t *testing.T) {
+			h, back, db, rows := dAltHarness(t)
+			if visited {
+				h.send(tea.KeyPressMsg{Code: 'j', Mod: tea.ModAlt})
+				h.until(func() bool {
+					return h.m.workspace.conn != nil && !h.m.workspace.busy && h.m.workspace.tabs[h.m.workspace.active].session.ID == rows[1].ID
+				})
+				h.send(tea.KeyPressMsg{Code: 'k', Mod: tea.ModAlt})
+				h.until(func() bool {
+					return h.m.workspace.conn != nil && !h.m.workspace.busy && h.m.workspace.tabs[h.m.workspace.active].session.ID == rows[0].ID
+				})
+			}
+			stopSelectedDiagnostic(t, h, back, db, rows[1])
+			h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
+			stopped := h.m.workspace.tabs[1]
+			if stopped.live || stopped.session.TerminalState != session.TerminalExited || !h.m.workspaceShortcutTarget(1) {
+				t.Fatal("unexpected stopped shortcut status", stopped)
+			}
+			before := back.countAttempts(rows[1].ID)
+			h.send(tea.KeyPressMsg{Code: 'j', Mod: tea.ModAlt})
+			h.until(func() bool { return !h.m.workspace.busy && h.m.workspace.err != nil })
+			if h.m.workspace.tabs[h.m.workspace.active].session.ID != rows[1].ID || back.countAttempts(rows[1].ID) != before+1 || !strings.Contains(h.m.workspace.err.Error(), "target absent after Stop") {
+				t.Fatal("exact d/AltJ symptom not reproduced", h.m.workspace.err)
+			}
+			if h.m.workspace.conn != nil {
+				t.Fatal("absent target acquired connection")
+			}
+			t.Logf("Alt+J selected stopped B: live=false TerminalState=%s; eligible=true; backend Open attempts %d->%d; error=%v; source list error=%v", stopped.session.TerminalState, before, back.countAttempts(rows[1].ID), h.m.workspace.err, h.m.listErr)
+		})
+	}
+}
+func TestDiagnosticDStopActiveReturnsOnlyAfterCycle(t *testing.T) {
+	h, back, db, rows := dAltHarness(t)
+	stopSelectedDiagnostic(t, h, back, db, rows[0])
+	for _, wanted := range []session.Session{rows[1], rows[2]} {
+		h.send(tea.KeyPressMsg{Code: 'j', Mod: tea.ModAlt})
+		h.until(func() bool {
+			return h.m.workspace.conn != nil && !h.m.workspace.busy && h.m.workspace.tabs[h.m.workspace.active].session.ID == wanted.ID
+		})
+		if h.m.workspace.err != nil {
+			t.Fatal(h.m.workspace.err)
+		}
+		t.Log("Alt+J first reaches live", wanted.Title)
+	}
+	before := back.countAttempts(rows[0].ID)
+	h.send(tea.KeyPressMsg{Code: 'j', Mod: tea.ModAlt})
+	h.until(func() bool { return !h.m.workspace.busy && h.m.workspace.err != nil })
+	if back.countAttempts(rows[0].ID) != before+1 || h.m.workspace.tabs[h.m.workspace.active].session.ID != rows[0].ID {
+		t.Fatal("cycle did not reach stopped A")
+	}
+	t.Log("third Alt+J reached stopped A and attempted backend reopen:", h.m.workspace.err)
+}
+func TestDiagnosticStoppedViewMustNotReopenBackendRED(t *testing.T) {
+	h, back, db, rows := dAltHarness(t)
+	stopSelectedDiagnostic(t, h, back, db, rows[1])
+	h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
+	before := back.countAttempts(rows[1].ID)
+	h.send(tea.KeyPressMsg{Code: 'j', Mod: tea.ModAlt})
+	h.until(func() bool { return !h.m.workspace.busy && h.m.workspace.transition == workspaceIdle })
+	if back.countAttempts(rows[1].ID) != before {
+		t.Fatal("read-only stopped-view navigation attempted live backend OpenTerminal")
+	}
+}

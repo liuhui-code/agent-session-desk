@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-15 FL-004／FL-018 现场澄清：Alpha 7 与 main 的管理 d 均为 Stop，Exited 视图按 ADR-0099 仍可 Alt 到达，但激活误走 live OpenTerminal。[同源双版本复现](testing/results/2026-12-15-d-stop-altj.md)均有明确 RED；与外部删除＋枚举失败缺口不同，产品未修改。
+
 2026-12-15 FL-004／FL-018 删除导航只读诊断：旧成功回执／成功刷新回归仍通过；[新条件复现](testing/results/2026-12-15-deletion-alt-diagnosis.md)确认“外部删除已提交＋本窗口枚举失败”跳过持久撤销，旧 live 仍可被 Alt 选中，Manager 正确拒绝旧身份。普通／warm 均复现，建议解耦撤销查询；产品未修改，尚未认定现场唯一原因。
 
 2026-12-15 FL-001／FL-003／FL-018：按 [ADR-0115](adr/0115-sidebar-add-session-button.md)新增侧栏 + 的 Session 表单入口与仅列表回执，当前活动 Run 保持，P 不变。[本轮回归](testing/results/2026-12-15-add-session-button.md)区分本地与 Windows 实机；源码未发布。
