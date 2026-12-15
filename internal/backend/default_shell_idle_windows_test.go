@@ -38,8 +38,13 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 					l.Env = append(l.Env, "PSModulePath="+filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "Modules"))
 				}
 				if completion {
+					manifest, e := shellintegration.Ensure(filepath.Join(h.dir, "module-cache"))
+					if e != nil {
+						t.Fatal(e)
+					}
+					code := strings.Replace(shellintegration.Bootstrap(manifest), "} catch { Write-Warning", "} catch { [IO.File]::WriteAllText('setup-error.txt', ($_ | Out-String)); Write-Warning", 1)
 					var eligible bool
-					l.Args, eligible, err = shellintegration.Prepare(shell, l.Args, filepath.Join(h.dir, "module-cache"))
+					l.Args, eligible, err = shellintegration.PrepareArgs(shell, l.Args, code)
 					if err != nil || !eligible {
 						t.Fatal(eligible, err)
 					}
@@ -51,6 +56,8 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 				}
 				s := h.start(l)
 				t.Cleanup(func() {
+					failure, _ := os.ReadFile(filepath.Join(h.dir, "setup-error.txt"))
+					t.Logf("synthetic bootstrap failure: %s", failure)
 					p, e := h.b.Preview(h.ctx, s, 200)
 					t.Logf("final untouched prompt capture (error=%v): %s", e, p.Text)
 				})
