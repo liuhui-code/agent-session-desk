@@ -14,15 +14,37 @@ const MaxAttentionItems = 256
 const MaxAttentionEventBytes = 16384
 
 type AttentionEvent struct {
-	ID      string `json:"attention_id"`
-	Version int64  `json:"version"`
-	Kind    string `json:"kind"`
-	State   string `json:"state"`
-	Title   string `json:"title"`
-	Detail  string `json:"detail,omitempty"`
+	ID      string           `json:"attention_id"`
+	Version int64            `json:"version"`
+	Kind    string           `json:"kind"`
+	State   string           `json:"state"`
+	Title   string           `json:"title"`
+	Detail  string           `json:"detail,omitempty"`
+	Origin  *AttentionOrigin `json:"origin,omitempty"`
+}
+
+// AttentionOrigin retains adapter identity without exposing transport metadata
+// as the user-facing question detail. It is not an authorization credential.
+type AttentionOrigin struct {
+	Adapter      string `json:"adapter"`
+	Instance     string `json:"instance"`
+	AgentSession string `json:"agent_session"`
+	RequestID    string `json:"request_id"`
 }
 
 func (e AttentionEvent) Fingerprint() (string, error) {
+	if o := e.Origin; o != nil {
+		for _, s := range []string{o.Adapter, o.Instance, o.AgentSession, o.RequestID} {
+			if s == "" || len(s) > 256 || !utf8.ValidString(s) {
+				return "", fmt.Errorf("invalid attention origin")
+			}
+			for _, r := range s {
+				if unicode.IsControl(r) {
+					return "", fmt.Errorf("invalid attention origin")
+				}
+			}
+		}
+	}
 	if !ValidID(e.ID) || e.Version < 1 || (e.Kind != "approval" && e.Kind != "question") || (e.State != "pending" && e.State != "resolved" && e.State != "withdrawn") {
 		return "", fmt.Errorf("invalid attention identity, version, kind or state")
 	}

@@ -9,7 +9,7 @@ import (
 func (m *Model) attentionSnapshotAt(now time.Time) session.AttentionSnapshot {
 	s := session.AttentionSnapshot{Items: m.attention.items, ObservedAt: m.attention.observedAt, Freshness: session.ObservationFresh}
 	s.Activity = m.companionActivityAt(now)
-	if m.listErr != nil || m.attaching {
+	if m.listErr != nil || m.attaching || m.attention.read.failed || (m.attention.read.httpEnabled && !m.attention.read.httpHealthy) {
 		s.Freshness = session.ObservationStale
 	}
 	if m.closed {

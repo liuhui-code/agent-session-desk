@@ -65,6 +65,14 @@ func runWorkbench(ctx context.Context, service *manager.Manager, info backend.In
 	model := ui.NewWithOptions(ctx, service, settings)
 	defer model.Close()
 	program := tea.NewProgram(model, tea.WithInput(input), tea.WithOutput(model.ObserveHostOutput(output)), tea.WithContext(ctx))
+	startAttention, e := prepareHTTPAttention(ctx, options, stateDir, metadata)
+	if e != nil {
+		return e
+	}
+	if startAttention != nil {
+		stopAttention := startAttention(program.Send)
+		defer stopAttention()
+	}
 	go func() {
 		if e := hotkey.Run(petCtx, keys.Wake(), func() { program.Send(ui.GlobalActivate{}) }); e != nil {
 			program.Send(ui.HotkeyFailure{})

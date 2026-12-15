@@ -14,6 +14,7 @@ func (m *Model) forgetDeletedSessions(ids []string) {
 		return
 	}
 	m.deletionEpoch++
+	m.invalidateAttentionRead()
 	m.listGeneration++
 	if m.listCancel != nil {
 		m.listCancel()

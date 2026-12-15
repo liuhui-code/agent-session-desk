@@ -17,6 +17,7 @@ type attentionService interface {
 	OpenAttention(context.Context, string, int64) (session.AttentionItem, error)
 }
 type attentionState struct {
+	read                 attentionReadState
 	sampling             formSampling
 	observedAt           time.Time
 	forms                formwatch.Tracker

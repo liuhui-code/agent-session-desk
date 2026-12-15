@@ -109,6 +109,7 @@ func (m *Model) attentionCenterEvent(msg tea.Msg) (tea.Cmd, bool) {
 		d.submitted = false
 		d.err = ""
 		m.listGeneration++
+		m.invalidateAttentionRead()
 		if m.listCancel != nil {
 			m.listCancel()
 		}

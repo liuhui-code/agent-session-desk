@@ -1,5 +1,7 @@
 # 原生 Agent 决策提醒
 
+开发中源码新增[只读 HTTP question 监听](ATTENTION_HTTP.md)：显式配置 SSE／完整 GET 和原 Run 绑定；不提交回答或审批，真实 CLI 待联调。
+
 Alpha 5 已含[有界终端表单推断](adr/0086-bounded-inferred-terminal-forms.md)：无需 Agent 上报，从活动 pane 的标准帧观察窄格式 inline 确认，显示 `Possible terminal form (inferred; verify)`／WAIT?。仅内存、不记录表单正文；CLI attention-list/status 仍只返回可信持久事项。推断不是 ready／审批／完成证据，不自动输入。Alpha 5 原包不覆盖真实 Codex 编号表单或后台首次出现；原[验证报告](testing/results/2026-12-02-terminal-form-inference.md)范围保持。
 
 后续未发布修复 [ADR-0093](adr/0093-observed-codex-selectors-and-background-forms.md)支持已验证的 Codex 授权／Plan 编号选择器，隐藏光标不再直接否定它；普通 composer 下方状态栏允许回答后双观察清除。每个既有 poll 最多读两个其他 psmux pane，单 worker／两秒总预算、16KiB 完整 live-grid；不读历史、不 attach／resize、不取 clipboard／bell，不写快照。后台没有光标元数据时仍不猜 inline `[y/N]` 输入边缘。切换、旧 Run、尺寸变化、截断、失败或过期回执受原身份／稳定性守卫；显式事项优先。工作台未运行、未识别格式和采样间瞬时表单不保证检测，静默也不判卡死或等待。真实 Codex、重放／宠物链与 Windows 待验分列于[本轮报告](testing/results/2026-12-03-codex-form-reminders.md)。

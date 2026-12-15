@@ -1,0 +1,16 @@
+{
+  "go_version": "go1.27.4 darwin/amd64",
+  "go_test": "pass",
+  "go_race": "pass",
+  "go_vet": "pass",
+  "go_mod_verify": "all modules verified",
+  "targeted_race_top_level_pass": 13,
+  "targeted_race_subtests_pass": 2,
+  "source_limits": "pass",
+  "catalog_generated": "pass; 339 designed/not_run; no product execution by catalog",
+  "diff_check": "pass",
+  "real_cli": "not_run; no environment",
+  "windows_desktop": "not_run",
+  "permission_discovery": "unsupported when only POST is known",
+  "delegation": "needs_codex before model call; no worker patch adopted"
+}

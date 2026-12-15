@@ -8,6 +8,12 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 )
 
+// PendingAttention reads only bound metadata. Discovery failure must not hide
+// new requests or their closure. Navigation separately revalidates the Run.
+func (m *Manager) PendingAttention(ctx context.Context) ([]session.AttentionItem, error) {
+	return m.metadata.PendingAttention(ctx)
+}
+
 // ReportAttention accepts an explicitly bound producer, never output heuristics.
 func (m *Manager) ReportAttention(ctx context.Context, c session.AgentCredential, event session.AttentionEvent) (session.AttentionItem, error) {
 	if _, err := event.Fingerprint(); err != nil {

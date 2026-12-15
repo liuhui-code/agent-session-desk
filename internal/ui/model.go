@@ -160,7 +160,7 @@ func newModelWithTokens(ctx context.Context, service Service, tokens designToken
 }
 
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.loadSessions(), m.schedulePoll(), m.syncSystemTheme())
+	return tea.Batch(m.loadSessions(), m.schedulePoll(), m.syncSystemTheme(), m.loadAttention(), m.scheduleAttention())
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -180,6 +180,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.observeDiagnostics(msg)
+	if cmd, handled := m.attentionReadEvent(msg); handled {
+		return m, cmd
+	}
 	if cmd, handled := m.hostZoomEvent(msg); handled {
 		return m, cmd
 	}
@@ -245,10 +248,14 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.groupOrderFailed = false
 		m.sessionOrderFailed = false
 		selected, hadSelection := m.selected()
-		m.attention.observedAt = msg.observedAt
+		if !m.independentAttention() {
+			m.attention.observedAt = msg.observedAt
+		}
 		m.sessions = msg.sessions
 		m.attention.forms.Reconcile(m.sessions)
-		m.acceptAttentionSnapshot(msg.attention)
+		if !m.independentAttention() {
+			m.acceptAttentionSnapshot(msg.attention)
+		}
 		m.publishAttention()
 		m.groups = msg.groups
 		m.orderStamps = msg.orderStamps

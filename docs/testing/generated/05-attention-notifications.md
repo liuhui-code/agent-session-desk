@@ -109,7 +109,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)
 - 需求：[FR-14](../COVERAGE.md#fr-14)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0117](../../adr/0117-readonly-http-question-attention.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / integration
 - 类型：functional、state
 - 设计 / 执行：`designed / not_run`
@@ -126,11 +126,13 @@
 
 1. A1 报告需要补充信息的请求 Q1
 2. 打开全局待处理列表，分别查看两条请求
+3. 配置只读 HTTP question SSE 与完整 GET 待办、原 Run 绑定；模拟 asked/replied/rejected 及启动时已 pending 的请求
 
 #### 预期与不变量
 
 - A 的原因为待回答，B 的原因为待批准；两者有独立身份，不仅显示同一个无原因的 waiting
 - 待回答事项可定位 A/A1；查看不会发送答案或改变 B 的审批状态
+- HTTP 问题沿显式待办进入 UI／宠物；POST question／permission 调用为零，仅 POST permission 不声明发现审批能力
 
 #### 需要的证据
 
@@ -377,7 +379,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-005](../COVERAGE.md#fl-005)、[FL-010](../COVERAGE.md#fl-010)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-04](../COVERAGE.md#fr-04)、[FR-09](../COVERAGE.md#fr-09)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0117](../../adr/0117-readonly-http-question-attention.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / contract
 - 类型：security、negative
 - 设计 / 执行：`designed / not_run`
@@ -394,11 +396,13 @@
 
 1. 分别提交有效 A1 事件、自报 B1 的事件、未知 namespace、旧连接令牌和伪造来源名称
 2. 查询两个会话的事项，并读取调用结果
+3. 使用相同 request ID 向两个明确绑定的 Agent session 发事件；替换 Run、停止或删除旧 Run 后重送
 
 #### 预期与不变量
 
 - 有效事件按合同接收；不匹配来源的调用被明确拒绝或隔离，不篡改 B1 状态
 - 拒绝结果不泄露作用域外事项，不只凭正文中的 Session 名称授予来源身份
+- 事项按服务器实例、原 Session/Run、Agent session 和 request ID 隔离；未绑定来源忽略，旧身份不能转投新 Run
 
 #### 需要的证据
 
@@ -489,7 +493,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)
 - 需求：[FR-14](../COVERAGE.md#fr-14)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0103](../../adr/0103-native-program-observation.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0103](../../adr/0103-native-program-observation.md)、[ADR-0117](../../adr/0117-readonly-http-question-attention.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：concurrency、state、stability
 - 设计 / 执行：`designed / not_run`
@@ -506,11 +510,13 @@
 
 1. 交付 E1 一次，再按相同内容和身份重复交付 100 次
 2. 让管理器观察同一状态多轮，重新打开待处理列表
+3. 重复投递 HTTP asked／replied，并以 GET 重复观察同一请求；重开监听后再次校准
 
 #### 预期与不变量
 
 - 只存在一个 Q1；持续观察和事件重送不产生新的待处理请求
 - 无新事件/显式重提醒操作时不会每次轮询都调用通知出口；实际调用按去重合同核对
+- 同一状态不增加版本或重置稍后；已结束墓碑不被迟到 asked 复活，重启沿用持久身份
 
 #### 需要的证据
 
@@ -712,7 +718,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-005](../COVERAGE.md#fl-005)、[FL-013](../COVERAGE.md#fl-013)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-04](../COVERAGE.md#fr-04)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0089](../../adr/0089-bounded-attention-freshness-and-stream-health.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0089](../../adr/0089-bounded-attention-freshness-and-stream-health.md)、[ADR-0117](../../adr/0117-readonly-http-question-attention.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：recovery、negative、state
 - 设计 / 执行：`designed / not_run`
@@ -729,11 +735,13 @@
 
 1. 只断开事件通道，不退出 Agent，也不提供回答或解决事件
 2. 继续查看 A1 并尝试进入其终端
+3. 断开 SSE 后使一个请求结束、另一个开始；重连 GET 先返回 500／非法列表，再返回完整成功列表；终端枚举同时失败
 
 #### 预期与不变量
 
 - Q1 不因断连自动变为已解决或已失效；来源当前状态不确定应可辨认
 - Agent 进程存活和事件通道失联分别呈现，进入终端不自动发送回答
+- 失败保留 pending 并标不确定；成功完整列表补漏并将缺项记 withdrawn（原因未知）；显式待办刷新与宠物更新不等待终端枚举，监听退出回收连接
 
 #### 需要的证据
 

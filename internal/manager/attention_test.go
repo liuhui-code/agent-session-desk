@@ -2,6 +2,7 @@ package manager_test
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -10,6 +11,47 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"github.com/liuhui-code/agent-session-desk/internal/store"
 )
+
+func TestPendingAttentionDoesNotDependOnTerminalEnumeration(t *testing.T) {
+	ctx := context.Background()
+	db, e := store.Open(ctx, filepath.Join(t.TempDir(), "db.sqlite3"), "a")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer db.Close()
+	v := observed()
+	if e = db.Save(ctx, v); e != nil {
+		t.Fatal(e)
+	}
+	c, e := session.NewAgentCredential(v.ID, v.RunID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = db.BindAgent(ctx, c, v); e != nil {
+		t.Fatal(e)
+	}
+	event := session.AttentionEvent{ID: strings.Repeat("e", 32), Version: 1, Kind: "question", State: "pending", Title: "Choose"}
+	if _, e = db.ReportAttention(ctx, c, event); e != nil {
+		t.Fatal(e)
+	}
+	m := manager.New(&terminal{err: errors.New("backend enumeration offline")}, db)
+	if _, e = m.Workspace(ctx); e == nil {
+		t.Fatal("fixture did not fail enumeration")
+	}
+	rows, e := m.PendingAttention(ctx)
+	if e != nil || len(rows) != 1 {
+		t.Fatal(rows, e)
+	}
+	event.Version = 2
+	event.State = "resolved"
+	if _, e = db.ReportAttention(ctx, c, event); e != nil {
+		t.Fatal(e)
+	}
+	rows, e = m.PendingAttention(ctx)
+	if e != nil || len(rows) != 0 {
+		t.Fatal(rows, e)
+	}
+}
 
 func TestAttentionOpenRevalidatesOriginalRunAndNeverControlsTerminal(t *testing.T) {
 	ctx := context.Background()

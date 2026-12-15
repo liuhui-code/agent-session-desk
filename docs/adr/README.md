@@ -260,3 +260,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0115](0115-sidebar-add-session-button.md) | 会话列表 + 创建 Session，不自动新建独立 Tab／系统窗口 | 已接受／源码实现 | [本轮回归](../testing/results/2026-12-15-add-session-button.md)，P 保持原行为 |
 
 | [0116](0116-management-d-session-deletion.md) | 管理 d 持久删除 Session，s 独立停止；撤销所有视图和 Alt 引用 | 已接受／源码实现 | [本地验证](../testing/results/2026-12-15-management-d-deletion.md)，Alpha 7 保留历史行为 |
+
+| [0117](0117-readonly-http-question-attention.md) | 通用可配置只读 HTTP question 生命周期、完整 GET 校准与独立待办刷新 | 已接受／源码实现 | [本地模拟](../testing/results/2026-12-15-http-question-attention.md)，真实 CLI／Windows 待验 |
