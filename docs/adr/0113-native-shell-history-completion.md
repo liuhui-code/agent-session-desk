@@ -21,4 +21,6 @@
 
 [实际检查与未完成的 Windows 门槛](../testing/results/2026-12-15-shell-history-completion.md)单独记录。
 
+2026-12-15 后续：[ADR-0119](0119-shell-reader-initialization-rollback.md)补充初始化失败回退。系统旧读行器环境复现了桥接缺方法后遗留全局函数、无操作 prompt 增长，原 warning 不足以保证原生输入安全。现在失败时撤销部分导入并恢复原 reader；旧运行时可能继续使用原模块、不具备新建议能力，不将模块清单版本当作实际读行器兼容证明。
+
 2026-12-15：本 ADR 的已实现切片已随 [Alpha 8](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8) 发布，准确产品源 a1741d4e。正式 CI、草稿及公开匿名六附件验证见[发布报告](../testing/results/2026-12-15-alpha8-release.md)；不提升本 ADR 其余开放门槛，真实 CLI／Windows 实体交互与完整资源接受仍按各自证据记账。

@@ -264,3 +264,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0117](0117-readonly-http-question-attention.md) | 通用可配置只读 HTTP question 生命周期、完整 GET 校准与独立待办刷新 | 已接受／源码实现 | [本地模拟](../testing/results/2026-12-15-http-question-attention.md)，真实 CLI／Windows 待验 |
 
 | [0118](0118-confirmation-enter-input-ownership.md) | 确认 Enter 的显式重复事件不跨异步新建／打开边界注入终端 | 已实现定向修复 | [复现与范围](../testing/results/2026-12-15-new-session-prompt-input.md)，无操作提示符与实体宿主分别核对 |
+
+| [0119](0119-shell-reader-initialization-rollback.md) | 补全初始化失败时撤销半安装读行器、恢复原生输入 | 已接受／源码实现 | [默认 prompt 与回退证据](../testing/results/2026-12-15-new-session-autonomous-prompt.md)，Windows 10 现场另验 |
