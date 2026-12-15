@@ -54,6 +54,7 @@ type attachDoneMsg struct{ err error }
 // Model implements the stable Bubble Tea v2 API. Mutable UI state is touched
 // only by Init/Update; asynchronous commands return values, never mutate it.
 type Model struct {
+	confirmationEnter                bool
 	profiles                         profileUIState
 	program                          programState
 	deletionEpoch                    uint64
@@ -177,6 +178,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	stamp, track := m.beginPresentation(msg)
 	defer m.endPresentation(stamp, track)
 	if m.closed {
+		return m, nil
+	}
+	if m.consumeConfirmationEnterRepeat(msg) {
 		return m, nil
 	}
 	m.observeDiagnostics(msg)

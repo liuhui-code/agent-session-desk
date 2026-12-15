@@ -52,7 +52,6 @@ func TestWindowsNewShellIdle(t *testing.T) {
 				}
 				c := open()
 				defer func() { _ = c.Close() }()
-				bundleWaitText(t, h.ctx, c, "ASD_IDLE_PROMPT>")
 				t.Cleanup(func() {
 					capture, _ := h.b.Preview(h.ctx, s, 80)
 					t.Logf("final synthetic capture: %s", capture.Text)
@@ -61,6 +60,7 @@ func TestWindowsNewShellIdle(t *testing.T) {
 						t.Logf("%s=%q", file, b)
 					}
 				})
+				bundleWaitText(t, h.ctx, c, "ASD_IDLE_PROMPT>")
 				assertIdle := func(want int) {
 					t.Helper()
 					waitNative(t, h.ctx, "expected prompt", func(_ context.Context) error {
