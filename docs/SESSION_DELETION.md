@@ -1,8 +1,8 @@
 # 删除本应用中的会话
 
-本文说明会话删除合同。2026-12-03 的全链路修复仍为本地成果，未推送／发布；不能据此认为用户当前发布包已包含该修复。[ADR-0079](adr/0079-reviewed-session-deletion.md)与[实际验证](testing/results/2026-12-01-session-deletion.md)分别说明语义和范围。
+本文按开发版 [ADR-0116](adr/0116-management-d-session-deletion.md)说明管理 d 删除、s 独立停止；公开 Alpha 7 的 d 仍是停止，新行为尚未发布。持久删除的对象／事务范围沿 [ADR-0079](adr/0079-reviewed-session-deletion.md)，本轮验证见[实际报告](testing/results/2026-12-15-management-d-deletion.md)。
 
-在管理模式选中会话后按 **Delete**；已停止而不在侧栏的会话，可在 **h 历史列表**选中任一该会话记录后按 Delete。删除的是整个逻辑 Session，不是那条历史 Run。原 **d** 仍仅停止，**x** 仍只关闭视图。终端焦点下的 Delete 继续传给原程序。
+在管理模式选中 Session 行后按 **Delete** 或 **d** 进入同一审阅删除流程；已停止而不在侧栏的会话，可在 **h 历史列表**选中任一该会话记录后按 **Delete**。删除的是整个逻辑 Session，不是那条历史 Run。组标题行的 **d** 仍只删除组结构；新增 `management.stop` 默认 **s** 只做停止确认，CLI 的 stop 不变。**x** 仍只关闭视图。终端焦点下的 **d**／**s**／Delete 继续传给原程序。
 
 确认框先核验并显示当前名称、完整 Session、最新 Run、程序、应用历史数量和影响。默认 **Cancel**；Enter 默认取消。确认运行中／仍有后台退出画面的终端时，按钮明确为 **Stop and delete**，可能丢失未保存工作。先处理已接受的终端输入，再打开确认，不向表单重放之前按下的 y／Enter；未完成或窗口过小的预览不能确认。
 
@@ -15,15 +15,17 @@
 
 停止终端和写数据库不能作为一个事务。若停止后 SQL 失败，原终端可能已经停止，但删除未确认；界面保留记录并提示返回刷新。不要把失败当成原进程已恢复，也不要自动重复确认。后端未知、多终端身份冲突、名称／归属／Run 集合已变化或未决恢复启动时拒绝，并要求重新核查。
 
-快捷键沿用 keybindings.toml：
+快捷键沿用 keybindings.toml，`schema_version` 仍为 1，程序不自动重写：
 
 ```toml
 schema_version = 1
 [management]
+delete = "d"
 delete_session = "delete"
+stop = "s"
 ```
 
-可换为 `ctrl+d`，空字符串禁用；对管理模式和历史删除入口一致生效。原 `management.delete` 仍是既有 d 的停止／删除组动作，不改旧配置语义。直接执行 Agent 的快捷键由终端焦点处理。
+均可改绑或空字符串禁用。`management.delete_session` 对管理模式和历史删除入口一致生效；`management.delete` 在 Session 行进入删除、在组标题行删除组；`management.stop` 只停止。直接执行 Agent 的快捷键由终端焦点处理。本次 d 变更与 stop 分离见 [ADR-0116](adr/0116-management-d-session-deletion.md)。
 
 metadata.sqlite3 事务迁移至 **v12**，新增作用域内删除标记；界面配置仍 v7。旧 v11 程序拒读新数据库，更新合同也拒绝 v11/v12 仅程序切换。使用新开发构建前正常关闭旧 UI 并保留有效元数据备份；不要通过改 user_version 或删库降级。原备份保留其原 schema。新记录按持久标记过滤，重开和迟到发现不会复活；这是逻辑删除，不是数据安全擦除，归档策略仍另行待办。
 

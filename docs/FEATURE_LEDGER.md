@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-15 FL-004／FL-018：按 [ADR-0116](adr/0116-management-d-session-deletion.md)将管理 d 改为持久删除 Session，独立 s 停止；[本地实际报告](testing/results/2026-12-15-management-d-deletion.md)验证 tombstone、视图／全部 Alt 撤销与零后台重连，历史 Alpha 7 未更新。
+
 2026-12-15 FL-004／FL-018 现场澄清：Alpha 7 与 main 的管理 d 均为 Stop，Exited 视图按 ADR-0099 仍可 Alt 到达，但激活误走 live OpenTerminal。[同源双版本复现](testing/results/2026-12-15-d-stop-altj.md)均有明确 RED；与外部删除＋枚举失败缺口不同，产品未修改。
 
 2026-12-15 FL-004／FL-018 删除导航只读诊断：旧成功回执／成功刷新回归仍通过；[新条件复现](testing/results/2026-12-15-deletion-alt-diagnosis.md)确认“外部删除已提交＋本窗口枚举失败”跳过持久撤销，旧 live 仍可被 Alt 选中，Manager 正确拒绝旧身份。普通／warm 均复现，建议解耦撤销查询；产品未修改，尚未认定现场唯一原因。

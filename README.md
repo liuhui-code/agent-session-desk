@@ -293,3 +293,5 @@ Alpha 5 的新建已简化为 **名称＋可选命令**：管理 `n` 保留一�
 开发版新增[终端预置配置](docs/TERMINAL_PROFILES.md)：管理 `P` 选择保存的名称／目录／首条命令，Enter 在当前工作台新建 Tab 并执行；Ctrl+N 新增、Ctrl+E 编辑、Ctrl+S 保存。原 Run 重连不重放，现有公开版本与 demo 尚未更新。
 
 开发版会话列表上方 **[+]** 打开新建 Session 表单，确认后加入并选中会话列表，再按 Enter 在当前工作台使用；不会自动新建独立 Tab／系统窗口。P 预置入口保持原行为，见[本轮回归](docs/testing/results/2026-12-15-add-session-button.md)。
+
+开发版管理模式：Session 行 **d／Delete 删除会话**，默认取消，成功后移除列表及全部视图／Alt 导航引用；**s 仅停止**，大写 S 仍为设置。组标题 d 沿原移除组语义，CLI stop 不变。Alpha 7 尚为 d 停止；[新决定与本地验证](docs/adr/0116-management-d-session-deletion.md)。

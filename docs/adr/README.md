@@ -258,3 +258,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0114](0114-terminal-profiles.md) | 可编辑终端预置配置，选择后新建当前工作台 Tab | 已接受／源码实现 | [实际检查](../testing/results/2026-12-15-terminal-profiles.md)，Windows／交付另验 |
 
 | [0115](0115-sidebar-add-session-button.md) | 会话列表 + 创建 Session，不自动新建独立 Tab／系统窗口 | 已接受／源码实现 | [本轮回归](../testing/results/2026-12-15-add-session-button.md)，P 保持原行为 |
+
+| [0116](0116-management-d-session-deletion.md) | 管理 d 持久删除 Session，s 独立停止；撤销所有视图和 Alt 引用 | 已接受／源码实现 | [本地验证](../testing/results/2026-12-15-management-d-deletion.md)，Alpha 7 保留历史行为 |

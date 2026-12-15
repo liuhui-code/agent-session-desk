@@ -138,6 +138,11 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 		if m.sidebarGroupSelected() {
 			return m.beginGroupRemoval()
 		}
+		if v, ok := m.selected(); ok {
+			return m.beginSessionDeletion(v.ID)
+		}
+		return nil
+	case "s":
 		return m.beginSessionStop()
 	case "shift+up", "ctrl+up", "+", "K":
 		return m.reorderSelectedSession(-1)

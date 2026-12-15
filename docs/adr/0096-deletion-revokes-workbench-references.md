@@ -1,5 +1,7 @@
 # ADR-0096：删除持久标记同步撤销工作台引用
 
+2026-12-15 入口更新：[ADR-0116](0116-management-d-session-deletion.md)按用户确认将管理 Session 行 d 改为持久删除，独立 UI 停止改为 s，CLI stop 保持；本文原 d=Stop 描述保留为历史。组移除、停止／删除数据范围与各自失败合同不变。
+
 2026-12-03，接受／已实现、本地验证；Windows 原生待验。细化 [ADR-0079](0079-reviewed-session-deletion.md)，保留 ADR-0095 紧凑流及既有 updater 修复，不改 schema 或删除数据范围。
 
 隔离真实 UI/Manager/SQLite 已确认：本窗口 Delete 回执的基础 Tab 清理通过；删除经下一次 Workspace 刷新传回另一已打开视图时，列表虽过滤 tombstone，Tab 却沿“枚举缺席不代表终止”规则保留，Alt+数字仍能选中。不能用枚举缺席直接关闭所有视图，它还可能是停止、断连或临时发现失败。现场确切入口未知，不把这条复现冒充完整 Windows 现场结论。

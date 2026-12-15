@@ -61,14 +61,14 @@ func TestSessionStopDefaultsToCancelAndStopsSelectedNotActiveRunOnce(t *testing.
 	h.until(func() bool { return h.m.workspace.conn != nil })
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.send(tea.KeyPressMsg{Code: tea.KeyDown})
-	h.send(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	h.send(tea.KeyPressMsg{Code: 's', Text: "s"})
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "Stop session?") })
 	h.send(tea.KeyPressMsg{Code: tea.KeyEnter})
 	h.until(func() bool { return h.m.workspace.conn != nil })
 	if s.count() != 0 || h.m.workspace.tabs[0].session.ID != "first" {
 		t.Fatal("default Enter stopped original terminal")
 	}
-	h.send(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	h.send(tea.KeyPressMsg{Code: 's', Text: "s"})
 	h.send(tea.KeyPressMsg{Code: 'y', Text: "y"})
 	h.send(tea.KeyPressMsg{Code: 'y', Text: "y"})
 	h.until(func() bool { return s.count() == 1 && !strings.Contains(h.m.View().Content, "Stop session?") })

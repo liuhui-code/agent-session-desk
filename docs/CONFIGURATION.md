@@ -167,3 +167,5 @@ $Scope = @(
 管理 `P` 打开名称搜索列表，选择后 Enter 在当前工作台创建新 Tab，执行一次首条命令。Ctrl+N 新增、Ctrl+E 编辑、Ctrl+S 保存；文件为 metadata 同级 `terminal-profiles.toml`，不会修改只读 `launch.toml`。完整字段、目录优先级和示例见[预置配置说明](TERMINAL_PROFILES.md)。
 
 会话列表上方的 **[+]** 打开现有新建 Session 表单，Ctrl+S 创建后只加入并选中列表项；按 Enter 或双击列表项在当前工作台使用。创建过程不自动开独立 Tab 或系统窗口。管理 `P` 的预置新 Tab 入口、`n`／`N` 仍沿原行为。按钮位于原留白行，侧栏隐藏时也隐藏。
+
+开发版管理 Session 行 `d`／Delete 共用持久删除流程，成功后撤销所有视图与 Alt 目标；`s` 独立停止并保留其原合同，`S` 设置。对应动作分别为 management.delete、management.delete_session、management.stop，可单独改绑／禁用；组标题 d 仍移除组，终端焦点保持原生按键。详见 [ADR-0116](adr/0116-management-d-session-deletion.md)。

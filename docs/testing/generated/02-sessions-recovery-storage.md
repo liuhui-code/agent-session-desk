@@ -557,7 +557,7 @@
 
 - 功能：[FL-004](../COVERAGE.md#fl-004)、[FL-011](../COVERAGE.md#fl-011)、[FL-013](../COVERAGE.md#fl-013)
 - 需求：[FR-03](../COVERAGE.md#fr-03)、[FR-10](../COVERAGE.md#fr-10)、[FR-12](../COVERAGE.md#fr-12)
-- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0079](../../adr/0079-reviewed-session-deletion.md)
+- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0079](../../adr/0079-reviewed-session-deletion.md)、[ADR-0116](../../adr/0116-management-d-session-deletion.md)
 - 优先级 / 阶段 / 层次：P2 / M2 / integration
 - 类型：functional、negative、recovery
 - 设计 / 执行：`designed / not_run`
@@ -576,6 +576,7 @@
 2. 对仍有后台终端的 A 明确确认 Stop and delete；再覆盖已确认停止且后端无终端的 A。
 3. 确认前改变名称／归属／Run 集合、制造同 Session 多终端或后端枚举失败；停止后注入 SQL／提交故障。
 4. 删除后核对列表、Tab、恢复拒绝、历史 Deleted 标记、输出记录及 B 的状态；重开数据库和 UI，并再次发布旧发现。
+5. 开发版管理 Session 行 d 与 Delete 均进入持久删除，确认后立刻 Alt+J 并遍历数字／Alt+K／Alt+P／Ctrl+PgUp/PgDn；验证 tombstone、全部视图／recent／warm 撤销及旧身份 backend Open 次数不增加。当前／非当前、未查看／已查看、最后一项、取消、迟到帧／枚举分别验证；s 独立停止不写 tombstone，组标题 d 不删成员。
 
 #### 预期与不变量
 
@@ -585,6 +586,7 @@
 - 过期／ABA／多终端／未知后端／未决恢复拒绝；重复确认和迟到回执不能影响其他 Session 或恢复删除目标。
 - B、项目文件和 Agent 自身历史不变；持久 tombstone 阻止重启与旧发现使 A 复活。
 - status/execution 继续 designed/not_run；局部模型／数据库证据不冒充 Windows／真实 Agent 完整验收。
+- 管理 d 不再保留 Exited 导航视图，删除成功撤销整个 Session 全部 Run 引用且旧身份被 Manager 在 backend.Open 前拒绝；s 仍只停止。默认取消、输入排空、未知失败不重试、外部文件和审计历史保留，现场 Windows 与本地模型证据分开。
 
 #### 需要的证据
 

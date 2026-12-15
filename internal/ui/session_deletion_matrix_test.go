@@ -191,7 +191,7 @@ func TestStopRemainsDistinctFromDeleteAndKeepsReadOnlyView(t *testing.T) {
 	h, _, db, a, _ := deletionRealHarness(t)
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.m.cursor = 0
-	h.send(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	h.send(tea.KeyPressMsg{Code: 's', Text: "s"})
 	h.until(func() bool { return h.m.sessionStop != nil })
 	h.send(tea.KeyPressMsg{Code: 'y', Text: "y"})
 	h.until(func() bool { return h.m.sessionStop == nil && len(h.m.sessions) == 1 })

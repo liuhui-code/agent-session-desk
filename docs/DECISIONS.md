@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-15：按用户明确确认接受 [ADR-0116](adr/0116-management-d-session-deletion.md)：管理 Session 行 d 复用 Delete 持久删除并撤销全部视图／Alt 引用，独立 s 只停止；组标题 d 仍移除组，原生终端按键保持。
+
 2026-12-15：按用户明确范围接受 [ADR-0115](adr/0115-sidebar-add-session-button.md)：会话列表 + 走现有表单，成功只加入／选中 Session，后续从列表明确打开，不自动新建独立 Tab 或系统窗口。P 保留预置新 Tab 行为。
 
 2026-12-15：按用户选择接受 [ADR-0114](adr/0114-terminal-profiles.md)，管理 P 选择可编辑预置配置，在当前工作台新建 Tab 并执行一次首条命令；配置库独立于只读作者模板，保存／删除不操作已有 Run。

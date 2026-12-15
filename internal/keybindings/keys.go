@@ -20,6 +20,7 @@ var Definitions = []Definition{
 	{"workspace", "previous", []string{"alt+p"}}, {"workspace", "next", []string{"alt+j", "ctrl+pgdown"}}, {"workspace", "back", []string{"alt+k", "ctrl+pgup"}},
 	{"workspace", "attention", []string{"alt+a"}}, {"workspace", "next_attention", []string{"alt+n"}}, {"workspace", "toggle_sidebar", []string{"ctrl+s"}}, {"workspace", "rename", []string{"f2"}}, {"workspace", "toggle_focus", []string{"f6"}},
 	{"management", "delete_session", []string{"delete"}},
+	{"management", "stop", []string{"s"}},
 	{"management", "profiles", []string{"P"}},
 	{"management", "diagnostics", []string{"D"}}, {"management", "recovery", []string{"R"}},
 	{"management", "search", []string{"/"}}, {"management", "group_mode", []string{"alt+v"}},

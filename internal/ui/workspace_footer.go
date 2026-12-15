@@ -28,7 +28,7 @@ func (m *Model) managementFooterHints() (primary, secondary []footerHint) {
 		primary = append(primary, footerHint{"P", "Profiles"})
 	}
 	if _, ok := m.service.(sessionDeletionService); ok && !group {
-		primary = append(primary, footerHint{m.keyLabel("management", "delete_session"), "Delete session"})
+		primary = append(primary, footerHint{m.keyLabel("management", "delete"), "Delete session"})
 	}
 	name := "Rename"
 	if m.workspace.err != nil {
@@ -52,6 +52,9 @@ func (m *Model) managementFooterHints() (primary, secondary []footerHint) {
 			key = "r"
 		}
 		secondary = append(secondary, footerHint{key, name})
+		if _, ok := m.service.(sessionStopService); ok {
+			secondary = append(secondary, footerHint{m.keyLabel("management", "stop"), "Stop"})
+		}
 		if _, ok := m.service.(visiblePaneService); ok {
 			secondary = append(secondary, footerHint{"V", "Copy screen"})
 		}

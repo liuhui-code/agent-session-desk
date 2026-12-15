@@ -13,3 +13,8 @@ rename = "f2"
 [management]
 new = "n"
 new_dialog = "N"
+
+# 开发版：d 删除当前 Session／组；Delete 也是 Session 删除入口；s 仅停止。
+delete = "d"
+delete_session = "delete"
+stop = "s"

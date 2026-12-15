@@ -16,7 +16,7 @@ func newStopFixture() *sessionStopFixture {
 }
 func openStop(t *testing.T, h *workspaceHarness) {
 	t.Helper()
-	h.send(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	h.send(tea.KeyPressMsg{Code: 's', Text: "s"})
 	h.until(func() bool { return h.m.sessionStop != nil })
 }
 
@@ -33,7 +33,7 @@ func TestSessionStopDrainsDraftAndNeverLeaksModalKeysOrPaste(t *testing.T) {
 	original.mu.Unlock()
 	h.send(tea.KeyPressMsg{Code: 'd', Text: "draft-dyn"})
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
-	h.send(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	h.send(tea.KeyPressMsg{Code: 's', Text: "s"})
 	if h.m.sessionStop != nil || h.m.workspace.transition != workspaceStop || s.count() != 0 {
 		t.Fatal("stop bypassed pending original input")
 	}
@@ -159,7 +159,7 @@ func TestSessionStopUnknownAndUnsupportedServiceDoNotOpenDialog(t *testing.T) {
 	h.until(func() bool { return h.m.workspace.conn != nil })
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.m.sessions[0].TerminalState = session.TerminalUnknown
-	h.send(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	h.send(tea.KeyPressMsg{Code: 's', Text: "s"})
 	if h.m.sessionStop != nil || h.m.sessionStopIntent != nil || s.count() != 0 {
 		t.Fatal("unknown target accepted")
 	}
@@ -171,7 +171,7 @@ func TestSessionStopInputFailureCancelsUnopenedReview(t *testing.T) {
 	h.until(func() bool { return h.m.workspace.conn != nil && h.m.workspace.pending == 0 })
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.m.workspace.pending = 1
-	h.send(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	h.send(tea.KeyPressMsg{Code: 's', Text: "s"})
 	if h.m.sessionStopIntent == nil {
 		t.Fatal("no identity-bound pending review")
 	}
@@ -186,7 +186,7 @@ func TestSessionStopServiceCapabilityRequired(t *testing.T) {
 	h := newWorkspaceHarness(t, s)
 	h.until(func() bool { return h.m.workspace.conn != nil })
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
-	h.send(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	h.send(tea.KeyPressMsg{Code: 's', Text: "s"})
 	if h.m.sessionStopIntent != nil || h.m.sessionStop != nil {
 		t.Fatal("unsupported stop service exposed confirmation")
 	}
