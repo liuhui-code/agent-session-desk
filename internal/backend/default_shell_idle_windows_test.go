@@ -1,0 +1,87 @@
+//go:build windows
+
+package backend
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/liuhui-code/agent-session-desk/internal/session"
+	"github.com/liuhui-code/agent-session-desk/internal/shellintegration"
+)
+
+// Preserve the ordinary prompt and empty command. Instrumenting prompt in a
+// startup script is intentionally NOT a substitute for this regression.
+func TestWindowsDefaultShellIdle(t *testing.T) {
+	if os.Getenv("ASD_NEW_SHELL_IDLE") != "1" {
+		t.Skip("explicit isolated native runtime required")
+	}
+	for _, name := range []string{"powershell.exe", "pwsh.exe"} {
+		for _, completion := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/completion=%v", name, completion), func(t *testing.T) {
+				h := newNativeHarness(t)
+				shell, err := exec.LookPath(name)
+				if err != nil {
+					t.Fatal(err)
+				}
+				l, err := session.DefaultTerminalLaunch()
+				if err != nil {
+					t.Fatal(err)
+				}
+				l.Executable, l.Dir, l.Name = shell, h.dir, "Untouched default shell"
+				if completion {
+					var eligible bool
+					l.Args, eligible, err = shellintegration.Prepare(shell, l.Args, filepath.Join(h.dir, "module-cache"))
+					if err != nil || !eligible {
+						t.Fatal(eligible, err)
+					}
+				}
+				s := h.start(l)
+				t.Cleanup(func() {
+					p, e := h.b.Preview(h.ctx, s, 200)
+					t.Logf("final untouched prompt capture (error=%v): %s", e, p.Text)
+				})
+				c, err := h.b.OpenTerminal(h.ctx, s, 180, 32)
+				if err != nil {
+					t.Fatal(err)
+				}
+				c = observeBundleTest(t, h.ctx, c, s)
+				defer c.Close()
+				h.waitPreview(s, "PS ")
+				counts := make([]int, 0, 30)
+				for i := 0; i < 30; i++ {
+					if err := c.Refresh(h.ctx); err != nil {
+						t.Fatal(err)
+					}
+					p, e := h.b.Preview(h.ctx, s, 200)
+					if e != nil {
+						t.Fatal(e)
+					}
+					n := strings.Count(p.Text, "PS ")
+					counts = append(counts, n)
+					if n != 1 {
+						t.Fatalf("default prompt grew without input: counts=%v screen=%s", counts, p.Text)
+					}
+					time.Sleep(100 * time.Millisecond)
+				}
+				t.Logf("untouched default prompt counts=%v", counts)
+				// First actual input occurs only AFTER the autonomous-growth check.
+				bundleSubmit(t, h, c, `[IO.File]::WriteAllText('module.txt', [string](Get-Module PSReadLine).Version); [IO.File]::WriteAllText('input.txt', 'INPUT_ONCE')`)
+				newShellFile(t, h, "input.txt", "INPUT_ONCE")
+				module, err := os.ReadFile(filepath.Join(h.dir, "module.txt"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Logf("actual loaded PSReadLine=%q", module)
+				if completion && string(module) != "2.4.5" {
+					t.Fatalf("requested integration silently fell back: module=%q", module)
+				}
+			})
+		}
+	}
+}
