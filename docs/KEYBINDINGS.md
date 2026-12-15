@@ -54,3 +54,5 @@ tab_9 = ""       # 禁用第九个位置
 终端焦点的 Shift+Tab 在当前 main 通过 BTab 传给固定 psmux，普通 Tab 和管理焦点语义保持；只处理纯 Shift（忽略锁定键状态），不合并 Ctrl/Alt 等其他修饰组合。Ctrl+C 没有新增全局绑定或双发信号；当前差异定位与待实机项见[报告](testing/results/2026-12-01-backtab-fix-and-ctrl-c.md)。该修复尚未进入公开 Alpha 3。
 
 禁用 `management.delete` 只禁用 d，Delete 别名需另禁用 `management.delete_session`；反之亦然。`management.stop` 默认 s 与已有自定义键冲突时，仍按严格冲突校验拒绝，不会自动覆盖用户绑定。大写 S 仍为设置。
+
+新建表单／预置选择及管理导航中的 Enter 仅用于该确认：宿主明确标记为 repeat 的后续 Enter 不会在异步创建／打开成功后变成 shell 输入。新的 Enter、正常终端内的 Enter 长按仍保持原生语义；不报告 repeat/release 的宿主不按时间猜测或吞键。当前为未发布修复，复现和能力边界见 [ADR-0118](adr/0118-confirmation-enter-input-ownership.md)。

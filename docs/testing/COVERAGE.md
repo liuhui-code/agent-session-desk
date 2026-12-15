@@ -5,7 +5,7 @@
 - 用例：339；全部 designed / not_run。
 - 依据明确：217；待决策：122；后置：0。
 - FL：20；FR：14，均有设计引用。
-- 已记录 ADR：117；本库引用 ADR：78。下方逐项列出数量，零引用不等于已覆盖。
+- 已记录 ADR：118；本库引用 ADR：79。下方逐项列出数量，零引用不等于已覆盖。
 - 本轮设计基线执行：0；没有产品通过结论。本表不统计后续独立运行报告，实际证据见 [results/](results/)。
 
 [总索引](CASE_INDEX.md) · [测试策略](TEST_STRATEGY.md) · [未决项](BUDGETS_AND_DECISIONS.md)
@@ -406,5 +406,6 @@
 | [ADR-0115](../adr/0115-sidebar-add-session-button.md) | 1 |
 | [ADR-0116](../adr/0116-management-d-session-deletion.md) | 1 |
 | [ADR-0117](../adr/0117-readonly-http-question-attention.md) | 4 |
+| [ADR-0118](../adr/0118-confirmation-enter-input-ownership.md) | 1 |
 
 FL-018 按 ADR-0014 纳入首版计划；沿用原 TC-DEFER 编号，不代表已实现或已验收。

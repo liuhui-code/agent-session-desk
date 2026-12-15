@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-15 FL-001／FL-002／FL-018：按 [ADR-0118](adr/0118-confirmation-enter-input-ownership.md)修复 Enter 确认在新建／打开成功后，显式 repeat 事件被转发到终端的归属缺口；普通 Enter 与终端内长按保持。[实际复现与验证](testing/results/2026-12-15-new-session-prompt-input.md)分别记录模型真实写入、PowerShell PTY 和 Windows 对照。现场版本／入口与无操作持续刷新的唯一根因未确认；本地修复尚未发布。
+
 2026-12-15：[Alpha 8 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8)，产品／注释标签固定 a1741d4e，包含 d 持久删除、可配置 HTTP question 只读监听、十后台 v2 连接、PowerShell 补全、P 预置和侧栏 +。正式同源门禁、草稿及公开匿名六附件回下载均通过，[发布报告](testing/results/2026-12-15-alpha8-release.md)保留首次失败、跳过和观察缺口。HTTP 监听默认关闭，真实 CLI 联调及整体资源／桌面接受仍开放。
 
 2026-12-15 FL-004／FL-018：按 [ADR-0116](adr/0116-management-d-session-deletion.md)将管理 d 改为持久删除 Session，独立 s 停止；[本地实际报告](testing/results/2026-12-15-management-d-deletion.md)验证 tombstone、视图／全部 Alt 撤销与零后台重连，历史 Alpha 7 未更新。

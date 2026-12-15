@@ -1,0 +1,27 @@
+{
+  "baseline": "0f25c15670c2436936bb8e4107c450824e7f3394",
+  "version": "0.1.0-alpha.8",
+  "product_changed_files": [
+    "internal/ui/model.go",
+    "internal/ui/confirmation_enter.go"
+  ],
+  "checks": {
+    "go_test": 0,
+    "go_race_serial": 0,
+    "targeted_race_ten": 0,
+    "go_vet": 0,
+    "go_mod_verify": 0,
+    "catalog_generated": 0,
+    "source_limits": 0,
+    "diff_check": 0
+  },
+  "first_race_failure": "No space left on device; six package build/testlog failures, preserved separately",
+  "source_sha256": {
+    "internal/ui/model.go": "b73343c050f1a548484097db793e1e99688348b84eb8b41b78e4ab51f9c91440",
+    "internal/ui/confirmation_enter.go": "60bcedd7f5ad0fd5ebcb83e7dd02af179c22259ca65e25a5fb067970c0c4f7b8",
+    "internal/ui/new_session_input_test.go": "3051d53ccc56d9296b24dbd897f7eda938f657c9aa2b7641a0c2a5c7b3b14352",
+    "internal/backend/new_shell_idle_windows_test.go": "cf4fe39476dc94a2f15aba17347bcd114f10dea825a02c2d83614a420b77d6fe",
+    "go.mod": "bb3edbb949517a8d84ff892b3c0e315f38155f5ddd386fd3fba46cb18f6392dd",
+    "go.sum": "fbd67b7e2a63c21105ddb9af71d10f0bf386026d97883b24a1a58a438b1cc892"
+  }
+}
