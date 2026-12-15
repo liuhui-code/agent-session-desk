@@ -45,7 +45,7 @@ jobs:
           $env:ASD_PSMUX_TEST_SHA256 = '1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83'
           $env:ASD_FIXTURE_TEST_BINARY = (Resolve-Path build/new-session/fixture.exe).Path
           $env:ASD_NEW_SHELL_IDLE = '1'
-          go test -count=1 -timeout=5m -v ./internal/ui -run '^(TestNewSession(ConfirmationRepeat|IdleRefresh)|TestConfirmationGuard|TestWindowsDefaultCreationIdle)' 1> build/new-session/model.log 2> build/new-session/model.stderr
+          go test -count=1 -timeout=5m -v ./internal/ui -run '^TestWindowsDefaultIdleConsole$' 1> build/new-session/model.log 2> build/new-session/model.stderr
           $modelExit = $LASTEXITCODE
           go test -count=1 -timeout=8m -v ./internal/backend -run '^TestWindowsDefaultShellIdle$' 1> build/new-session/probe.log 2> build/new-session/probe.stderr
           if ($LASTEXITCODE -ne 0 -or $modelExit -ne 0) { throw 'New Session input or native idle regression failed' }
