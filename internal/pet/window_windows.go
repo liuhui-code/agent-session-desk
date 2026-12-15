@@ -27,12 +27,14 @@ type nativeWindow struct {
 	style                  Style
 	tokens                 ui.PetTokens
 	images                 [4]*image.RGBA
+	working                [4]*image.RGBA
 	surface                *surface
 	pressed, moved, hidden bool
 	startPointer           point
 	startRect              rect
 	err                    error
 	paints                 int
+	workingPhaseMask       uint8
 	tray                   bool
 	live                   *Companion
 }
@@ -134,7 +136,8 @@ func runNative(ctx context.Context, o Options) error {
 			ExStyle                           uint32 `json:"ex_style"`
 			State                             Kind   `json:"state"`
 			Style                             Style  `json:"style"`
-		}{w.model.demo, os.Getpid(), hwnd, w.paints, foregroundBefore, foregroundAfter, uint32(actualStyle), w.model.Kind, w.style}
+			WorkingPhaseMask                  uint8  `json:"working_phase_mask"`
+		}{w.model.demo, os.Getpid(), hwnd, w.paints, foregroundBefore, foregroundAfter, uint32(actualStyle), w.model.Kind, w.style, w.workingPhaseMask}
 		f, err := os.OpenFile(o.Report, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 		if err != nil {
 			return err
@@ -163,26 +166,24 @@ func (w *nativeWindow) paint() error {
 	if w.hidden {
 		return nil
 	}
-	if err := w.surface.paint(w.hwnd, frame(w.model, w.tokens, w.images)); err != nil {
+	if err := w.surface.paint(w.hwnd, animatedFrame(w.model, w.tokens, w.images, w.working)); err != nil {
 		return err
 	}
 	w.paints++
+	if w.style == Anya && w.model.Kind == Running && w.working[0] != nil {
+		w.workingPhaseMask |= 1 << w.model.RunningFrame()
+	}
 	return nil
 }
 
 func (w *nativeWindow) armAnimation() {
 	killTimer.Call(w.hwnd, 1)
-	if w.hidden || w.model.Kind == Unknown || w.model.Kind == Sync {
+	if w.hidden {
 		return
 	}
-	delay := w.tokens.AlertMS
-	if w.model.Kind == Idle {
-		delay = w.tokens.OpenMS
-		if w.model.blink {
-			delay = w.tokens.BlinkMS
-		}
+	if delay := animationInterval(w.model, w.style, w.tokens); delay > 0 {
+		setTimer.Call(w.hwnd, 1, uintptr(delay), 0)
 	}
-	setTimer.Call(w.hwnd, 1, uintptr(delay), 0)
 }
 
 func (w *nativeWindow) changed() {

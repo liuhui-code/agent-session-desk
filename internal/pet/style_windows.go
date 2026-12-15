@@ -2,7 +2,7 @@
 
 package pet
 
-// Replace only the selected four frames. Keep the existing HWND, DIB, owner,
+// Replace only the selected character frames. Keep the existing HWND, DIB, owner,
 // pending item and blink state; no image cache is accumulated per character.
 func (w *nativeWindow) setStyle(style Style) error {
 	style, err := ParseStyle(string(style))
@@ -16,6 +16,10 @@ func (w *nativeWindow) setStyle(style Style) error {
 	if err != nil {
 		return err
 	}
-	w.style, w.images = style, images
+	working, err := workingSpritesForStyle(style, w.tokens.SpriteSize)
+	if err != nil {
+		return err
+	}
+	w.style, w.images, w.working = style, images, working
 	return nil
 }

@@ -128,6 +128,9 @@ func (m *Model) acceptObservation(view session.AttentionSnapshot, now time.Time)
 	next := projectObservation(view, now)
 	changed := next.Kind != m.Kind || next.Count != m.Count || next.Inferred != m.Inferred || next.Uncertain != m.Uncertain
 	next.blink = m.blink
+	if next.Kind == Running && m.Kind == Running {
+		next.runPhase = m.runPhase
+	}
 	*m = next
 	return changed
 }

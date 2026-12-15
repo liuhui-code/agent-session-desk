@@ -67,7 +67,7 @@ type PetTokens struct {
 	Width, Height, SpriteSize, SpriteTop, Margin, DragSlop int
 	BadgeX, BadgeY, BadgeRadius, BadgeScale                int
 	CaptionY, CaptionWidth, CaptionHeight, CaptionScale    int
-	OpenMS, BlinkMS, AlertMS, BreathOffset                 int
+	OpenMS, BlinkMS, AlertMS, RunningMS, BreathOffset      int
 	SpriteAnchorAlpha                                      uint8
 	Ink, Cream, Alert, Unknown                             color.RGBA
 }
@@ -210,7 +210,7 @@ func defaultDesignTokens() designTokens {
 		pet: PetTokens{MaxDPI: 384, Width: 160, Height: 176, SpriteSize: 128, SpriteTop: 18, Margin: 16, DragSlop: 4,
 			BadgeX: 126, BadgeY: 24, BadgeRadius: 17, BadgeScale: 2,
 			CaptionY: 152, CaptionWidth: 62, CaptionHeight: 20, CaptionScale: 2,
-			OpenMS: 3200, BlinkMS: 160, AlertMS: 600, BreathOffset: 1,
+			OpenMS: 3200, BlinkMS: 160, AlertMS: 600, RunningMS: 180, BreathOffset: 1,
 			SpriteAnchorAlpha: 200,
 			Ink:               color.RGBA{R: 83, G: 48, B: 32, A: 255}, Cream: color.RGBA{R: 255, G: 245, B: 222, A: 255},
 			Alert: color.RGBA{R: 255, G: 198, B: 81, A: 255}, Unknown: color.RGBA{R: 195, G: 197, B: 202, A: 255}},

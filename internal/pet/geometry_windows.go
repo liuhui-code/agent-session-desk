@@ -21,6 +21,10 @@ func (w *nativeWindow) resize(dpi int) error {
 	if err != nil {
 		return err
 	}
+	working, err := workingSpritesForStyle(w.style, t.SpriteSize)
+	if err != nil {
+		return err
+	}
 	s, err := newSurface(t.Width, t.Height)
 	if err != nil {
 		return err
@@ -28,7 +32,7 @@ func (w *nativeWindow) resize(dpi int) error {
 	if w.surface != nil {
 		w.surface.close()
 	}
-	w.tokens, w.images, w.surface = t, images, s
+	w.tokens, w.images, w.working, w.surface = t, images, working, s
 	return nil
 }
 

@@ -19,7 +19,7 @@ var spriteSheet []byte
 //go:embed assets/anya.png
 var anyaSpriteSheet []byte
 
-// Only four small premultiplied frames are retained. The decoded source sheet
+// The base pose cache is four small premultiplied frames. The decoded sheet
 // is not an animation cache; no new decode occurs on native timer callbacks.
 func sprites(size int) ([4]*image.RGBA, error) {
 	return spritesForStyle(Cat, size)
@@ -38,6 +38,19 @@ func spritesForStyle(style Style, size int) ([4]*image.RGBA, error) {
 	if style == Anya {
 		sheet = anyaSpriteSheet
 	}
+	out, err = decodeSpriteSheet(sheet, size)
+	if err != nil {
+		return out, err
+	}
+	for _, pose := range out[:2] {
+		keepPrimaryInkBand(pose)
+	}
+	alignBlink(out[:], ui.PetDesign().SpriteAnchorAlpha)
+	return out, nil
+}
+
+func decodeSpriteSheet(sheet []byte, size int) ([4]*image.RGBA, error) {
+	var out [4]*image.RGBA
 	src, err := png.Decode(bytes.NewReader(sheet))
 	if err != nil {
 		return out, err
@@ -71,10 +84,6 @@ func spritesForStyle(style Style, size int) ([4]*image.RGBA, error) {
 		}
 		out[i] = dst
 	}
-	for _, pose := range out[:2] {
-		keepPrimaryInkBand(pose)
-	}
-	alignBlink(out[:], ui.PetDesign().SpriteAnchorAlpha)
 	return out, nil
 }
 

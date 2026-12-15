@@ -1,0 +1,41 @@
+{
+  "go_test": {
+    "exit": 0,
+    "pass_top": 1391,
+    "pass_including": 3197,
+    "skip_top": 190,
+    "skip_including": 247,
+    "package_pass": 27
+  },
+  "go_race_retry": {
+    "exit": 0,
+    "pass_top": 1391,
+    "pass_including": 3197,
+    "skip_top": 190,
+    "skip_including": 247,
+    "package_pass": 27
+  },
+  "initial_pet_suite": "failed: loopback listen blocked in sandbox; rerun with existing local listener access passed",
+  "initial_race": "failed during builds; explicit Cgo diagnostic: link mapping output file failed: no space left on device; removed only reproducible task cache/artifacts and reran",
+  "windows_native": {
+    "pass_top": 9,
+    "pass_including": 19,
+    "skip": 0,
+    "fail": 0,
+    "paints": 9,
+    "phase_mask": 15,
+    "foreground_preserved": true,
+    "task_removed": true,
+    "remaining_owned_images": 0
+  },
+  "vet_exit": 0,
+  "mod_verify_exit": 0,
+  "catalog_cases": 339,
+  "catalog_status": "designed/not_run unchanged",
+  "source_limits": "pass; all implementation files <=500 lines",
+  "delegation": {
+    "code": "needs_codex; protected_hits=token; 0 API calls",
+    "docs": "needs_codex; protected_hits=deploy; 0 API calls",
+    "worker_patches_applied": 0
+  }
+}

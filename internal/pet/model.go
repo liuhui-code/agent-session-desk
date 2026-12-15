@@ -27,6 +27,7 @@ type Model struct {
 	Kind       Kind
 	Count      int
 	blink      bool
+	runPhase   uint8
 	demo       bool
 }
 
@@ -70,6 +71,7 @@ func (m *Model) Age(now time.Time) {
 	if m.demo || m.observedAt.IsZero() {
 		return
 	}
+	previous := m.Kind
 	if now.Before(m.observedAt) || !now.Before(m.observedAt.Add(session.AttentionFreshFor)) {
 		m.Uncertain = true
 		if m.Count == 0 {
@@ -78,6 +80,9 @@ func (m *Model) Age(now time.Time) {
 	}
 	if m.Kind == Idle && !m.idleUntil.IsZero() && !now.Before(m.idleUntil) {
 		m.Kind = Running
+	}
+	if m.Kind != previous {
+		m.runPhase = 0
 	}
 }
 func (m Model) Cell() int {
@@ -93,12 +98,18 @@ func (m Model) Cell() int {
 	}
 	return 0
 }
-func (m *Model) Tick() { m.blink = !m.blink }
+func (m *Model) Tick() {
+	m.blink = !m.blink
+	if m.Kind == Running {
+		m.runPhase = (m.runPhase + 1) % 4
+	}
+}
 func (m *Model) Next() {
 	if !m.demo {
 		return
 	}
 	m.blink = false
+	m.runPhase = 0
 	switch m.Kind {
 	case Idle:
 		m.Kind = Approval

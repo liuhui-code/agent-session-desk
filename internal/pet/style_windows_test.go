@@ -30,9 +30,15 @@ func TestWindowsPetSwitchesCharacterWithoutChangingAttentionOrSurface(t *testing
 		if len(w.images[0].Pix) != w.tokens.SpriteSize*w.tokens.SpriteSize*4 {
 			t.Fatal("replacement cache not bounded")
 		}
+		for _, im := range w.working {
+			if (choice == Cat && im != nil) || (choice == Anya && (im == nil || len(im.Pix) != w.tokens.SpriteSize*w.tokens.SpriteSize*4)) {
+				t.Fatal("writing cache not replaced with selected character")
+			}
+		}
 	}
 	before := w.images
-	if err := w.setStyle(Style("external.png")); err == nil || w.style != Anya || w.images != before || w.model != m {
+	beforeWorking := w.working
+	if err := w.setStyle(Style("external.png")); err == nil || w.style != Anya || w.images != before || w.working != beforeWorking || w.model != m {
 		t.Fatal("invalid style changed existing reminder")
 	}
 }

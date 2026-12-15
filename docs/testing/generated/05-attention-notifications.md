@@ -185,7 +185,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-009](../COVERAGE.md#fl-009)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-08](../COVERAGE.md#fr-08)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0103](../../adr/0103-native-program-observation.md)、[ADR-0104](../../adr/0104-quiet-terminal-neutral-marker.md)、[ADR-0105](../../adr/0105-pet-session-activity-aggregation.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0103](../../adr/0103-native-program-observation.md)、[ADR-0104](../../adr/0104-quiet-terminal-neutral-marker.md)、[ADR-0105](../../adr/0105-pet-session-activity-aggregation.md)、[ADR-0120](../../adr/0120-anya-homework-animation.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / integration
 - 类型：negative、state
 - 设计 / 执行：`designed / not_run`
@@ -203,12 +203,14 @@
 1. 让 A1 分别停留在无输出计算、等待外部结果、普通空提示符三种 oracle 状态
 2. 让管理器完成多轮观察，再切换其他会话并返回
 3. 对全部当前会话组合空闲／quiet、显式working、后台人工等待、paused、缺失／过期观察；切换或关闭Tab后复核桌宠
+4. Anya 的 RUN 连续观察四帧写作业；反复同状态更新、转 WAIT／FREE／再 RUN、隐藏恢复、切换猫和 DPI 变化；核对前台焦点、当前窗口、原注意事项与有界缓存。
 
 #### 预期与不变量
 
 - 产品只使用实际获得的信号，工作状态保持未知或原有可证明状态
 - 没有因静默时长、CPU 低或 shell 存活而建立确定待批准/待回答事项或发送提醒
 - 桌宠任一到期人工提醒优先WAIT／WAIT?，全部会话有有效空闲观察才FREE，其余RUN；未开Tab／不可见会话同算，RUN仅为显示汇总，未获得Agent存活、ready、投递或批准依据
+- 只有 Anya RUN 使用四帧循环，同状态刷新不重置、状态切换重置；其他状态、猫、提醒／点击授权保持。隐藏不动画，解码不发生于 timer；当前角色最多八张 RGBA，不累积角色缓存。RUN 含未知回退，不能以动画证明 Agent 工作／ready／进度。
 
 #### 需要的证据
 

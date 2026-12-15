@@ -13,6 +13,9 @@ func BenchmarkPetSpriteCache(b *testing.B) {
 				if _, err := spritesForStyle(style, ui.PetDesign().SpriteSize); err != nil {
 					b.Fatal(err)
 				}
+				if _, err := workingSpritesForStyle(style, ui.PetDesign().SpriteSize); err != nil {
+					b.Fatal(err)
+				}
 			}
 		})
 	}

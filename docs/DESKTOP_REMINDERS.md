@@ -1,5 +1,6 @@
 # 桌宠阻塞提醒
 
+2026-12-16 开发版：Anya 的 RUN 使用四帧伏案写作业循环，FREE 保留原坐姿眨眼、WAIT 保留原提醒。相同状态刷新不会重新开始动画；RUN 含未知回退，动画不是 Agent 进度证明。[预览、回归与交付状态](testing/results/2026-12-15-anya-homework.md)。
 2026-12-13 开发版：[全部 Session 状态聚合](adr/0105-pet-session-activity-aggregation.md)已实现，**任一到期待人工 → WAIT／WAIT?；全部空闲 → FREE；其余 → RUN**。未开 Tab／后台会话也参与；缺失或过期观察不算空闲。RUN 是其余状态的显示汇总，原故障和未知仍在工作台可查，不授予自动投递权。Windows demo 已更新到 `2c88c26b`，重新双击原 **Agent Session Desk v2 Status Test** 即可使用；原生模型／窗口回归与交付见[后续记录](testing/results/2026-12-13-pet-session-activity.md#windows-demo-后续交付2026-12-13)，新桌宠真实多会话实体流程仍待验。
 
 开发版（未发布）已加入**无需 Agent 上报的确认表单推断**：当前已连接 pane 光标附近的完整 `Allow …? [y/N]` 等窄格式稳定出现后，显示 **WAIT?** 和疑问角标。待办里标 `Possible terminal form (inferred; verify)`，详情明确来自最后观察的屏幕；点击只打开原会话，不替用户选项。普通问号、可辨认的代码/引用示例与复制历史不触发。
