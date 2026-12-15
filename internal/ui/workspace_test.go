@@ -222,7 +222,7 @@ func (h *workspaceHarness) until(check func() bool) {
 		case msg := <-h.messages:
 			h.send(msg)
 		case <-timeout.C:
-			h.t.Fatalf("workspace did not reach expected state:\n%s", h.m.View().Content)
+			h.t.Fatalf("workspace did not reach expected state: sessions=%d listBusy=%v listErr=%v attentionBusy=%v\n%s", len(h.m.sessions), h.m.listBusy, h.m.listErr, h.m.attention.read.busy, h.m.View().Content)
 		}
 	}
 }

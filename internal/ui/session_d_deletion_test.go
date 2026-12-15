@@ -61,6 +61,14 @@ func sessionDHarness(t *testing.T, retained, last bool) (*workspaceHarness, *ses
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { db.Close() })
+	// These key/remapping cases operate on already known live Sessions. Prepare
+	// their metadata before the UI's bounded wait rather than timing cold SQLite
+	// commits under the Windows race runner's concurrent storage workload.
+	for _, row := range rows {
+		if err := db.Save(context.Background(), row); err != nil {
+			t.Fatal(err)
+		}
+	}
 	h := newWorkspaceHarness(t, manager.New(back, db))
 	h.until(func() bool {
 		return len(h.m.sessions) == len(rows) && h.m.workspace.conn != nil && !h.m.workspace.busy && !h.m.listBusy && h.m.workspace.pending == 0
