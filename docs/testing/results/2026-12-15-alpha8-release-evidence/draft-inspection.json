@@ -1,0 +1,45 @@
+{
+  "revision": "a1741d4ea855cea53ceb82a79fdf2dec55138bcd",
+  "tag": "v0.1.0-alpha.8",
+  "assets": {
+    "SHA256SUMS": {
+      "size": 438,
+      "sha256": "22a376349a8a46741fead0630378dc7686b80eca3c920506211906514fb37748"
+    },
+    "asd-update.json": {
+      "size": 702,
+      "sha256": "3f4eaf7ea680ad682d7ed9d26e17275ae316c3747beb61a87d0f73b7885c5801"
+    },
+    "asd-windows-amd64.exe": {
+      "size": 28871680,
+      "sha256": "d58b31a8e653e9b2663a62f5dcbe54ddf7c64071199fab283d23d40bf43dfd3f"
+    },
+    "asd-windows-x64-0.1.0-alpha.8.zip": {
+      "size": 38285933,
+      "sha256": "82837b38eb680a55fc18e79a619df4ae757697826681c9a6fc87ee75e96b7d8a"
+    },
+    "manifest.json": {
+      "size": 71317,
+      "sha256": "2143d40a5f46cc726a6cf32a411707d8af24058f935fcd008f5a8cb7be03c017"
+    },
+    "psmux-source.zip": {
+      "size": 1836551,
+      "sha256": "ceaa015120589ada70b08177c13fad15e574589ba0588fa93c2b9b8feb8d631d"
+    }
+  },
+  "payload_files": 588,
+  "zip_files": 589,
+  "compatibility": {
+    "metadata": 12,
+    "ui": 7,
+    "launch": 1,
+    "keybindings": 1,
+    "recent_dirs": 1,
+    "recovery": 1,
+    "runtime": {
+      "OpenConsole.exe": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775",
+      "conpty.dll": "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492",
+      "psmux.exe": "1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83"
+    }
+  }
+}

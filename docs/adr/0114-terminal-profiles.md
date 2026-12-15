@@ -16,3 +16,5 @@
 参考 iTerm2 [Profiles General](https://iterm2.com/documentation-preferences-profiles-general.html) 的 Command／初始目录和 [菜单／Profiles](https://iterm2.com/documentation-menu-items.html) 的选择后打开体验。2026-12-15 通过 Context7 `/websites/iterm2` 阅读公开文档，没有复制 iTerm2 产品源码或增加依赖。交互目标借鉴不等于像素或全部 Profile 功能一致；快捷键、配色、标签、操作系统窗口和多 profile 批量启动不属于本轮。
 
 [使用说明](../TERMINAL_PROFILES.md)与[实际检查](../testing/results/2026-12-15-terminal-profiles.md)分开记录。macOS 模型／真实 Unix shell与 Windows 交叉构建不替代 Windows Terminal／psmux／真实 Agent 实机验收；SQLite、UI TOML 和 runtime pin 不升级。
+
+2026-12-15：本 ADR 的已实现切片已随 [Alpha 8](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8) 发布，准确产品源 a1741d4e。正式 CI、草稿及公开匿名六附件验证见[发布报告](../testing/results/2026-12-15-alpha8-release.md)；不提升本 ADR 其余开放门槛，真实 CLI／Windows 实体交互与完整资源接受仍按各自证据记账。

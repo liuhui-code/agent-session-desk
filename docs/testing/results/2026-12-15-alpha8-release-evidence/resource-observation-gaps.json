@@ -1,0 +1,29 @@
+{
+  "verify": {
+    "population_complete": false,
+    "managed_total_private_bytes_gaps": []
+  },
+  "portable": {
+    "population_complete": false,
+    "managed_total_private_bytes_gaps": [
+      {
+        "scenario": "managed-5",
+        "phase": "recovery-idle",
+        "complete_samples": 0,
+        "expected_samples": 12
+      },
+      {
+        "scenario": "managed-10",
+        "phase": "idle",
+        "complete_samples": 11,
+        "expected_samples": 12
+      },
+      {
+        "scenario": "managed-10",
+        "phase": "selected-output",
+        "complete_samples": 0,
+        "expected_samples": 12
+      }
+    ]
+  }
+}

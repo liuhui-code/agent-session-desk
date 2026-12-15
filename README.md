@@ -1,14 +1,16 @@
 # Agent Session Desk
 
-2026-12-15 开发中源码：新增[可配置的只读 HTTP question 监听](docs/ATTENTION_HTTP.md)，复用待办与宠物提醒；仅本地模拟验证，真实 CLI／Windows 待联调，公开 Alpha 7 未包含。
+Windows x64 [**v0.1.0-alpha.8 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8)：管理 d 持久删除、可配置只读 HTTP question 监听、十个后台 v2 连接、PowerShell 补全、P 预置与侧栏 +。监听默认关闭、需配置，真实 CLI HTTP 联调尚未验证。[发布核验](docs/testing/results/2026-12-15-alpha8-release.md)。
 
-2026-12-15 开发中源码：新建普通 PowerShell 支持历史行内建议、右箭头接受、Tab 原生补全和 Ctrl+R 历史搜索；Agent CLI 保持原生输入。[用法](docs/SHELL_COMPLETION.md) · [验证边界](docs/testing/results/2026-12-15-shell-history-completion.md)。尚未更新公开 Alpha 7，Windows 实体操作另验。
+2026-12-15 Alpha 8：新增[可配置的只读 HTTP question 监听](docs/ATTENTION_HTTP.md)，复用待办与宠物提醒；本地及 CI 模拟通过，真实 CLI／Windows 实体交互待联调。
 
-2026-12-14 开发中源码：默认 v2 保留最近十个后台终端连接，切回直接复用；末帧缓存取消 512 KiB 总限制，后台降低取屏频率。[决定](docs/adr/0112-retained-terminal-views.md) · [本地验证](docs/testing/results/2026-12-14-retained-terminal-views.md)。尚未更新已发布 Alpha 7，Windows 实体切换和新资源成本另验。
+2026-12-15 Alpha 8：新建普通 PowerShell 支持历史行内建议、右箭头接受、Tab 原生补全和 Ctrl+R 历史搜索；Agent CLI 保持原生输入。[用法](docs/SHELL_COMPLETION.md) · [验证边界](docs/testing/results/2026-12-15-shell-history-completion.md)。Windows 实体操作另验。
+
+2026-12-14 实现、Alpha 8 发布：默认 v2 保留最近十个后台终端连接，切回直接复用；末帧缓存取消 512 KiB 总限制，后台降低取屏频率。[决定](docs/adr/0112-retained-terminal-views.md) · [本地验证](docs/testing/results/2026-12-14-retained-terminal-views.md)。Windows 实体切换和完整新资源预算另验。
 
 2026-12-13 源码默认已按 [ADR-0098](docs/adr/0098-default-v2-terminal-runtime.md) 切为 v2 终端与配套固定 runtime；历史公开 Alpha 安装不自动替换。Windows 新整包与实际点击结果见[本轮记录](docs/testing/results/2026-12-13-default-v2-windows-click.md)，完整验收仍单列。
 
-Windows x64 [**v0.1.0-alpha.7 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7)：默认 v2 终端、最多十份后台末帧、选区右键 Add to chat、退出输出顺序与更新下载改进。**运行库已变化，请下载完整 ZIP 解压到新目录；旧 Alpha 不能通过 U／仅替换 exe 跨运行库升级。** [发布核验](docs/testing/results/2026-12-14-alpha7-release.md) · [发行说明](docs/testing/results/2026-12-14-alpha7-release-evidence/release-notes.md)。实验预发行，完整接受仍开放。
+历史 Windows x64 [**v0.1.0-alpha.7**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7)：默认 v2 终端、最多十份后台末帧、选区右键 Add to chat、退出输出顺序与更新下载改进。**运行库已变化，请下载完整 ZIP 解压到新目录；旧 Alpha 不能通过 U／仅替换 exe 跨运行库升级。** [发布核验](docs/testing/results/2026-12-14-alpha7-release.md) · [发行说明](docs/testing/results/2026-12-14-alpha7-release-evidence/release-notes.md)。实验预发行，完整接受仍开放。
 
 历史 Windows x64 [**v0.1.0-alpha.6 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.6)：修复 Command 直接填写 `codex` 的 Windows 批处理入口，补真实 Codex 选择表单／隐藏光标与有界后台提醒。完整 ZIP 默认 Anya，metadata 继续 v12；Alpha 5 受管理便携安装可按 U 选择新 tag 审阅更新，Alpha 3 不能仅程序跨格式更新。[发布核验](docs/testing/results/2026-12-03-alpha6-release.md) · [发行说明](docs/testing/results/2026-12-03-alpha6-release-evidence/release-notes.md)。Windows CI、隔离真实 Codex 帧与用户实体 Windows 待验分开记录。
 
@@ -68,7 +70,7 @@ Alpha 3 新增阿尼亚外观，Start.cmd 默认启用；也可右键 **Characte
 
 直接运行 CLI 时桌宠默认关闭；Alpha 3 的 Start.cmd 和本机日常快捷方式已启用。工作台退出一起关闭，隐藏或退出桌宠不解决事项、不停止会话。拖动可移动，右键或托盘可隐藏／恢复。原事项联动的[Windows 局部验证](docs/testing/results/2026-11-26-pet-blocking.md)和指定宿主的[桌面流程](docs/testing/results/2026-11-26-integrated-desktop.md)分别留证；决定见 [ADR-0051](docs/adr/0051-pet-existing-blocking-reminders.md)。
 
-Windows x64 当前体验包为上述 Alpha 5；[历史 Alpha 2](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)与 [Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留。完整解压到新目录使用，保留旧安装与数据；Alpha 3→4／5 不能使用仅程序跨格式更新；Alpha 4／5 同格式更新边界见 UPDATES。历史日常交付及修复见[交付报告](docs/testing/results/2026-11-26-integrated-desktop.md)，本次公开包验证单独记录。
+Windows x64 当前体验包为上述 Alpha 8；[历史 Alpha 2](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.2)与 [Alpha 1](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.1)保留。完整解压到新目录使用，保留旧安装与数据；更新边界见 [UPDATES](docs/UPDATES.md)，[本次公开包验证](docs/testing/results/2026-12-15-alpha8-release.md)与历史日常交付分开记录。
 
 Alpha 2 支持[打开外置 Markdown 文档](docs/EXTERNAL_MARKDOWN.md)：终端焦点下 `Ctrl+单击` 完整可见的本地 `.md`／`.markdown` 路径或基本 Markdown 链接，按 Windows 默认编辑器／阅读器打开。相对路径按原 pane 报告目录解析，推荐绝对路径；可显式加 `--document-app system-notepad`，保持默认关联；受控文档实际打开与原窗恢复见[桌面报告](docs/testing/results/2026-11-26-integrated-desktop.md)，其他阅读器与实体鼠标仍另验。
 
@@ -84,7 +86,7 @@ Alpha 4 已包含 OSC 8 隐藏的 Markdown 目标保留及满宽边框误拒绝�
 
 日常便携 Windows Terminal 的原生“＋”使用独立普通 PowerShell，英文标签名 `Terminal`；它与工作台内管理 `n`／`N` 新建 Session 分开。保留标题栏及窗口按钮，宿主界面配置为英文；已打开窗口的语言可能需下次正常重开宿主生效。[配置边界](docs/CONFIGURATION.md#原生-windows-terminal-新标签)与[实际验证](docs/testing/results/2026-11-28-native-terminal-default.md)单列；Alpha 2 包含此原生新标签配置。
 
-会话回切会先显示该 Run 的上次画面，重连验证完成后更新；期间底栏标明只读末帧。源码最多保留十份后台末帧／512 KiB 总计费缓存，当前显示画面另算，不增加后台终端连接；先达到数量或容量限制即淘汰，首次打开、缓存淘汰或超大画面仍可能出现连接提示。此次调整与检查见[缓存上限报告](docs/testing/results/2026-12-13-ten-screen-cache.md)，历史交付范围见[切换报告](docs/testing/results/2026-11-27-warm-session-switch.md)。
+Alpha 8 默认 v2 保留最近十个后台终端连接及最新帧，切回复用原连接；取消末帧 512 KiB 总限制。首次打开、连接已淘汰或实际断流后仍需重新连接；未确认的新连接只显示原 Run 的只读末帧，输入不会重放。详见[保留连接合同与证据](docs/adr/0112-retained-terminal-views.md)，完整资源预算及实体切换体验仍另验。
 
 v2 终端选中文字后，右键选择 **Add to chat** 可将选区作为 Markdown 引用粘贴到当前 agent 的原生输入区，保留原草稿，不额外发送 Enter；Esc 取消，不写系统剪贴板。普通 shell 的多行粘贴仍可能执行，具体 CLI 行为和本轮证据见[选区引用报告](docs/testing/results/2026-12-13-selection-quote.md)。
 
@@ -100,7 +102,7 @@ psmux Tab 的管理焦点 `V` 新鲜捕获并复制列表所选会话的当前 p
 
 管理焦点 `<`／`>` 调整并保存侧栏比例，拖动结束时保存最后位置；`=` 保存自动比例，随管理／终端焦点恢复 35%／18%。独立 `ui.toml v7` 保留手动比例与主题，v1–v6 只读加载后在显式修改时升级；保存失败恢复最后有效选择并显示错误，退出等待已接受保存。详见[比例保存验证](docs/testing/results/2026-11-24-split-preferences.md)。
 
-管理焦点选中会话按 `d` 打开停止确认，默认取消；明确确认前重新核对原 Session／Run 和名称。停止会终止该终端及程序，保留 Tab 视图、名称、分组和历史；`x` 仅关闭视图。详见[停止合同](docs/adr/0026-explicit-session-stop.md)与[局部验证](docs/testing/results/2026-11-24-session-stop.md)。
+Alpha 8 管理焦点选中会话按 `d`／Delete 打开持久删除确认，默认取消；确认后撤销列表、全部视图及 Alt 导航目标。管理 `s` 单独停止终端与程序，保留其自身停止语义；`x` 仅关闭视图。项目文件、Agent 历史及只读应用记录保留。详见[删除合同](docs/adr/0116-management-d-session-deletion.md)与[停止合同](docs/adr/0026-explicit-session-stop.md)。
 
 管理焦点选中组标题按 `d`，核对将删除的组结构和成员数量；默认取消，明确确认后将成员移入默认组，保留原 Tab、终端及历史。默认组不能删除。详见[删除组验证](docs/testing/results/2026-11-23-group-removal.md)。
 

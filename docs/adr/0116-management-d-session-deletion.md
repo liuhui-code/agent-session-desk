@@ -17,3 +17,5 @@
 Alpha 7 保留历史 d=Stop 行为；本轮是源码语义更新，不是对旧包的原地修补或发布声明。[按键说明](../KEYBINDINGS.md)、[删除说明](../SESSION_DELETION.md)和[本轮实际回归](../testing/results/2026-12-15-management-d-deletion.md)分别记录操作及证据。
 
 2026-12-15 发布门禁补记：Windows race 中一例 d 改绑测试在夹具初始化的 3 秒等待内未就绪，尚未进入删除断言；同源独立 portable 全套通过，故不能据此确认产品根因。现将该按键／删除夹具的既有 Session 元数据在 UI 启动前准备，按原场景测已有会话的操作；保留原 3 秒等待和全部持久删除／零重连断言，另增加失败时的读取状态诊断。冷元数据建库／写入合同仍由既有 Store／Manager 测试覆盖。首次失败、复验与最终发布结果见 [Alpha 8 报告](../testing/results/2026-12-15-alpha8-release.md)。
+
+2026-12-15：本 ADR 的已实现切片已随 [Alpha 8](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8) 发布，准确产品源 a1741d4e。正式 CI、草稿及公开匿名六附件验证见[发布报告](../testing/results/2026-12-15-alpha8-release.md)；不提升本 ADR 其余开放门槛，真实 CLI／Windows 实体交互与完整资源接受仍按各自证据记账。

@@ -1,5 +1,7 @@
 # 便携版更新与程序回退
 
+[Alpha 8 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8)，包含 d 持久删除及需显式配置的 HTTP question 只读监听；真实 CLI 联调尚未验证。Alpha 8 与 Alpha 7 的 metadata／UI／runtime 更新合同相同，受管理安装仍须通过完整合同、原作用域和 UI 正常退出检查；推荐完整 ZIP 新目录。旧于 Alpha 7 的版本不能仅程序跨 runtime 升级。[本轮发布与六附件核验](testing/results/2026-12-15-alpha8-release.md)。
+
 [Alpha 7 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.7)。默认 v2 runtime 与 Alpha 6／5／4 不同，即使 metadata 同为 v12，旧 U／仅程序更新也不能跨 runtime 升级。使用完整 ZIP 新目录，保留原安装和有效备份；不自动搬迁 data、活 Run 或 Agent 对话。后续同合同程序更新仍须原 scope／runtime 和正常关闭 UI。[本轮发布核验](testing/results/2026-12-14-alpha7-release.md)。
 
 [Alpha 6 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.6)，实际原生更新合同与 Alpha 4／5 的格式及终端库逐项相同。Alpha 5 受管理 Windows amd64 便携安装可在下述 U 面板明确填写 `v0.1.0-alpha.6`，审阅后更新；须保留原 scope／runtime、干净候选并正常关闭工作台。Alpha 4 沿用显式 CLI；Alpha 3 v11 不能仅程序跨格式更新。[本次发布核验](testing/results/2026-12-03-alpha6-release.md)，用户 Windows 公网更新／窗口交接仍待验。

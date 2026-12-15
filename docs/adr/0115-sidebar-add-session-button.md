@@ -13,3 +13,5 @@
 ## 验证
 
 [本轮实际报告](../testing/results/2026-12-15-add-session-button.md)记录 RED、定向回归、完整检查与平台边界。本地模型与编译不等于 Windows 桌面实际点击接受；没有更新用户 demo 或发布。
+
+2026-12-15：本 ADR 的已实现切片已随 [Alpha 8](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8) 发布，准确产品源 a1741d4e。正式 CI、草稿及公开匿名六附件验证见[发布报告](../testing/results/2026-12-15-alpha8-release.md)；不提升本 ADR 其余开放门槛，真实 CLI／Windows 实体交互与完整资源接受仍按各自证据记账。

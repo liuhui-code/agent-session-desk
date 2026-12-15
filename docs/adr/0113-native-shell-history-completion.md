@@ -20,3 +20,5 @@
 参考 iTerm2 [自动补全／shell integration 文档](https://iterm2.com/documentation-shell-integration.html)，借鉴其能力目标，不复制 GPL 产品代码；使用 PowerShell 官方原生编辑器交付类似操作，不宣称 iTerm2 浮动窗口像素一致。
 
 [实际检查与未完成的 Windows 门槛](../testing/results/2026-12-15-shell-history-completion.md)单独记录。
+
+2026-12-15：本 ADR 的已实现切片已随 [Alpha 8](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8) 发布，准确产品源 a1741d4e。正式 CI、草稿及公开匿名六附件验证见[发布报告](../testing/results/2026-12-15-alpha8-release.md)；不提升本 ADR 其余开放门槛，真实 CLI／Windows 实体交互与完整资源接受仍按各自证据记账。

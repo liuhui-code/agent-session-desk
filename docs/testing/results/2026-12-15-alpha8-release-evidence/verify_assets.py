@@ -95,10 +95,34 @@ def public_download(root, revision, tag, release_id):
     def download(asset):
         name = asset["name"]
         assert PurePosixPath(name).name == name and name not in {".", ".."}
-        req = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "asd-public-release-verification"})
-        with urllib.request.urlopen(req, timeout=90) as r, (root / name).open("xb") as f:
-            while block := r.read(1024 * 1024):
-                f.write(block)
+        size = asset["size"]
+        if size > 4 * 1024 * 1024:
+            count = 16 if size > 16 * 1024 * 1024 else 8
+            width = (size + count - 1) // count
+            ranges = [(start, min(size, start + width) - 1) for start in range(0, size, width)]
+            def chunk(bounds):
+                start, end = bounds
+                req = urllib.request.Request(asset["browser_download_url"], headers={
+                    "User-Agent": "asd-public-release-verification",
+                    "Range": "bytes=" + str(start) + "-" + str(end)})
+                for attempt in range(3):
+                    with urllib.request.urlopen(req, timeout=90) as response:
+                        assert response.status == 206
+                        assert response.headers.get("Content-Range") == "bytes " + str(start) + "-" + str(end) + "/" + str(size)
+                        body = response.read(end - start + 2)
+                        if len(body) == end - start + 1:
+                            return body
+                    assert attempt < 2, "Partial anonymous segment after bounded retries"
+            with ThreadPoolExecutor(max_workers=count) as parts:
+                blocks = list(parts.map(chunk, ranges))
+            with (root / name).open("xb") as f:
+                for block in blocks:
+                    f.write(block)
+        else:
+            req = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "asd-public-release-verification"})
+            with urllib.request.urlopen(req, timeout=90) as r, (root / name).open("xb") as f:
+                while block := r.read(1024 * 1024):
+                    f.write(block)
         assert (root / name).stat().st_size == asset["size"]
         assert asset["digest"] == "sha256:" + digest(root / name)
     with ThreadPoolExecutor(max_workers=4) as pool:

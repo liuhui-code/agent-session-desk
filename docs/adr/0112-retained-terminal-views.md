@@ -17,3 +17,5 @@
 参考 iTerm2 [会话读写／屏幕管理](https://github.com/gnachman/iTerm2/blob/master/sources/PTYSession/PTYSession.m)与[不可见视图更新节奏](https://github.com/gnachman/iTerm2/blob/master/sources/PTYSession/iTermUpdateCadenceController.m)的职责分离，仅借鉴策略，没有复制其 Objective-C 源码或引入依赖。这里由既有 psmux 持有终端过程和历史。
 
 连接、后台读取与屏幕内存会随保留数量增加；十份／250ms 是工作量边界，不是 RSS、用户端延迟或 Windows 长稳预算通过结论。[实际验证与限制](../testing/results/2026-12-14-retained-terminal-views.md)单独记录。
+
+2026-12-15：本 ADR 的已实现切片已随 [Alpha 8](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8) 发布，准确产品源 a1741d4e。正式 CI、草稿及公开匿名六附件验证见[发布报告](../testing/results/2026-12-15-alpha8-release.md)；不提升本 ADR 其余开放门槛，真实 CLI／Windows 实体交互与完整资源接受仍按各自证据记账。

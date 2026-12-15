@@ -36,3 +36,5 @@ HTTP 来源不可用、metadata 读取失败及后端枚举不确定分别保留
 ## 验证与开放项
 
 见 [本轮报告](../testing/results/2026-12-15-http-question-attention.md)。本地 httptest／SQLite／UI／宠物投影不代表真实 Agent、Windows 桌面或发布接受。未来须核实实际 URL／字段、完整列表范围、session/request 身份、自动拒绝／取消／退出的关闭行为、鉴权与服务器重启后的 ID 规则；未验证前不宣称任何品牌兼容。资源数字是防御上限，不是实测长稳或延迟承诺。
+
+2026-12-15：本 ADR 的已实现切片已随 [Alpha 8](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8) 发布，准确产品源 a1741d4e。正式 CI、草稿及公开匿名六附件验证见[发布报告](../testing/results/2026-12-15-alpha8-release.md)；不提升本 ADR 其余开放门槛，真实 CLI／Windows 实体交互与完整资源接受仍按各自证据记账。

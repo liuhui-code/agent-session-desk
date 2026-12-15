@@ -16,4 +16,8 @@ Windows x64 实验性预发行。首次使用请下载完整 `asd-windows-x64-0.
 
 附件包含完整 ZIP、独立程序、更新合同、负载清单、修改版 psmux 源码与 SHA256SUMS。请核对 SHA256SUMS。未签名实验预发行；真实 CLI HTTP 联调、实体 Windows Terminal／IME、长稳、完整资源预算与稳定版接受仍开放。Windows CI 模拟 HTTP 测试不替代实机联调。
 
-准确产品提交、CI 门禁及附件回下载结果将在发布前核验并记录于[发布报告](https://github.com/liuhui-code/agent-session-desk/blob/main/docs/testing/results/2026-12-15-alpha8-release.md)。
+准确产品提交、CI 门禁及附件回下载结果记录于[发布报告](https://github.com/liuhui-code/agent-session-desk/blob/main/docs/testing/results/2026-12-15-alpha8-release.md)。
+
+已核验产品提交：a1741d4ea855cea53ceb82a79fdf2dec55138bcd。
+
+[Linux／Windows Verify](https://github.com/liuhui-code/agent-session-desk/actions/runs/49532875762)、[Windows portable](https://github.com/liuhui-code/agent-session-desk/actions/runs/49533027334)、[命令入口专项](https://github.com/liuhui-code/agent-session-desk/actions/runs/49533034552)均通过。两套同源短资源各有七场景／22 阶段／280 快照和七次正常清理；不是两倍独立覆盖，观察缺口保留。v2 原生功能另测受控 shell 的输入／历史／resize／重连与选择粘贴。真实 Agent HTTP 联调、实体桌面／IME、长稳和完整资源预算仍待验。

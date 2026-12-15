@@ -1,6 +1,6 @@
 # 原生 Agent 决策提醒
 
-开发中源码新增[只读 HTTP question 监听](ATTENTION_HTTP.md)：显式配置 SSE／完整 GET 和原 Run 绑定；不提交回答或审批，真实 CLI 待联调。
+Alpha 8 新增[只读 HTTP question 监听](ATTENTION_HTTP.md)：显式配置 SSE／完整 GET 和原 Run 绑定；不提交回答或审批，真实 CLI 待联调。
 
 Alpha 5 已含[有界终端表单推断](adr/0086-bounded-inferred-terminal-forms.md)：无需 Agent 上报，从活动 pane 的标准帧观察窄格式 inline 确认，显示 `Possible terminal form (inferred; verify)`／WAIT?。仅内存、不记录表单正文；CLI attention-list/status 仍只返回可信持久事项。推断不是 ready／审批／完成证据，不自动输入。Alpha 5 原包不覆盖真实 Codex 编号表单或后台首次出现；原[验证报告](testing/results/2026-12-02-terminal-form-inference.md)范围保持。
 
