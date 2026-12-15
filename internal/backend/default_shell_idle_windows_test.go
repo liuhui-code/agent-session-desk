@@ -21,11 +21,11 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 	if os.Getenv("ASD_NEW_SHELL_IDLE") != "1" {
 		t.Skip("explicit isolated native runtime required")
 	}
-	for _, name := range []string{"powershell.exe", "pwsh.exe"} {
+	for _, spec := range []struct{ name, mode string }{{"powershell.exe", "default"}, {"powershell.exe", "builtin"}, {"powershell.exe", "restricted"}, {"pwsh.exe", "default"}} {
 		for _, completion := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s/completion=%v", name, completion), func(t *testing.T) {
+			t.Run(fmt.Sprintf("%s/%s/completion=%v", spec.name, spec.mode, completion), func(t *testing.T) {
 				h := newNativeHarness(t)
-				shell, err := exec.LookPath(name)
+				shell, err := exec.LookPath(spec.name)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -34,12 +34,20 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 					t.Fatal(err)
 				}
 				l.Executable, l.Dir, l.Name = shell, h.dir, "Untouched default shell"
+				if spec.mode == "builtin" {
+					l.Env = append(l.Env, "PSModulePath="+filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "Modules"))
+				}
 				if completion {
 					var eligible bool
 					l.Args, eligible, err = shellintegration.Prepare(shell, l.Args, filepath.Join(h.dir, "module-cache"))
 					if err != nil || !eligible {
 						t.Fatal(eligible, err)
 					}
+				}
+				if spec.mode == "restricted" {
+					// This only restricts this owned process. No Set-ExecutionPolicy
+					// or persistent machine/user policy change is performed.
+					l.Args = append([]string{"-ExecutionPolicy", "Restricted"}, l.Args...)
 				}
 				s := h.start(l)
 				t.Cleanup(func() {
@@ -71,7 +79,7 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 				}
 				t.Logf("untouched default prompt counts=%v", counts)
 				// First actual input occurs only AFTER the autonomous-growth check.
-				bundleSubmit(t, h, c, `[IO.File]::WriteAllText('module.txt', [string](Get-Module PSReadLine).Version); [IO.File]::WriteAllText('input.txt', 'INPUT_ONCE')`)
+				bundleSubmit(t, h, c, `[IO.File]::WriteAllText('module.txt', [string](Get-Module PSReadLine).Version); [IO.File]::WriteAllText('bridge.txt', (Get-Command PSConsoleHostReadLine).Definition); [IO.File]::WriteAllText('input.txt', 'INPUT_ONCE')`)
 				newShellFile(t, h, "input.txt", "INPUT_ONCE")
 				module, err := os.ReadFile(filepath.Join(h.dir, "module.txt"))
 				if err != nil {
@@ -80,6 +88,11 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 				t.Logf("actual loaded PSReadLine=%q", module)
 				if completion && string(module) != "2.4.5" {
 					t.Fatalf("requested integration silently fell back: module=%q", module)
+				}
+				bridge, _ := os.ReadFile(filepath.Join(h.dir, "bridge.txt"))
+				t.Logf("exact reader bridge installed=%v", strings.Contains(string(bridge), "$reader.Invoke"))
+				if completion && !strings.Contains(string(bridge), "$reader.Invoke") {
+					t.Fatal("module loaded but exact native reader bridge absent")
 				}
 			})
 		}
