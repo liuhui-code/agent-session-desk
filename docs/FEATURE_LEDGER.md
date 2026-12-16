@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-17 FL-001／FL-002／FL-018：用户指定 SSH 后真实 Windows 回归复现固定 PSReadLine 加载被拒绝：系统 PS5.1 为 Restricted；格式文件签名证书还在当前用户 Disallowed，PS7 RemoteSigned 对照同样失败。原生默认 shell 检查整体失败、三个开启路径仍回退 2.0.0。[实际证据](testing/results/2026-12-17-shell-reader-signature.md#windows-10-ssh-后续已复现交付被模块信任阻断)与 ADR-0126 保留，未更改策略／证书、未更新 demo，不将代码签名合同修正算作现场功能恢复。
+
 2026-12-16 FL-001／FL-003／FL-018：按 [ADR-0123](adr/0123-single-file-profiles-config.md)复用原 terminal-profiles.toml／schema 1／位置为唯一编辑库，UI 与离线 path／check／import 共用路径及存储；原地升级不重写、迁移按 ID 去重保留字段与顺序、冲突／无效／未来版本整次拒绝，跨目录相对 cwd 拒绝重解释。新增[完整字段、Windows 转义与迁移说明](TERMINAL_PROFILES.md)、真实解析器样例和[实际迁移／读写回归](testing/results/2026-12-16-profiles-config.md)。P／首命令一次／不重放保持；Windows 仅交叉构建，新 CLI 未发布或部署 demo。
 
 2026-12-16 FL-001／FL-003／FL-018：按 [ADR-0122](adr/0122-profiles-layout-and-feedback.md)修复 Profiles 搜索三行被按一行裁切、光标落入结果行；统一实际行／命中几何、成对字段滚动和固定操作区，长详情省略，校验聚焦／失败保留草稿、删除进度与成功反馈、主题输入同步。保留 P 原生边界、新 Tab、首命令一次与重连不重放。[同数据真实 View 对照及本地验证](testing/results/2026-12-16-profiles-layout.md)单列；Windows 仅交叉构建，实体字体／IME 未验证，未部署 demo 或发布。

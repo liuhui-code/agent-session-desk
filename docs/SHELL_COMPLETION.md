@@ -20,3 +20,5 @@ F2 保持工作台重命名。Agent CLI 运行时，上述按键仍交给它自�
 在启动工作台的环境，或对应 Launch 的 Env 中设置 `ASD_SHELL_COMPLETION=0`，可让新会话使用原来的 shell 启动方式。已运行的会话保持其当前设置。复杂自定义 PowerShell 参数、脚本文件、非交互命令不会被改写。
 
 本地真实 PowerShell PTY 与 Windows 实体操作分别验收，见[验证报告](testing/results/2026-12-15-shell-history-completion.md)。
+
+若新建 shell 仍为 PSReadLine 2.0.0、没有 PredictionSource，不应视为补全已启用。2026-12-17 真实 Windows SSH 检查发现有效 Restricted 策略及固定格式文件签名证书的 CurrentUser\Disallowed 拒绝，PS7 的 RemoteSigned 对照也失败；此次 demo 未更新。工作台不会自动更改策略、取消证书拒绝或确认信任；应先核实具体导入错误和签名状态。不要使用 Bypass、删除签名或盲目清空不信任库。[现场证据与下一步边界](testing/results/2026-12-17-shell-reader-signature.md#windows-10-ssh-后续已复现交付被模块信任阻断)。

@@ -29,3 +29,19 @@ Windows 默认 shell 原生回归不再要求 builtin 环境启用补全后回�
 本轮没有替换用户 Windows demo、修改其模块／profile／执行策略、推送或发布。demo 仍不能因本地提交而获得新代码；旧 Run 不自动重新初始化。后续需在实际 Windows PowerShell 5.1／原生终端路径验证真正加载的 2.4.5、History／InlineView、灰字接受、Tab 和安全回退；还须核对是否存在其他旧程序集、宿主虚拟终端能力或发布者信任阻碍。未验证前不承诺此一处修正即可消除用户全部现场问题。
 
 文档 bounded_impl 委派未在本轮等待中返回可用回执，已结束等待，由主模型完成两个原分配文档及其余实现／验证。未应用 worker 补丁；没有取得可核验的模型或 API 调用计数，不声称 worker 检查通过或零调用。
+
+## Windows 10 SSH 后续：已复现，交付被模块信任阻断
+
+用户指定 `ssh windows-pc` 后实际连接成功。本节是 `44f81d6d` 的新 Windows 执行，替代前文对应“not_run”状态，不追认为此前本机检查。候选、测试程序 SHA256 与[脱敏回执](2026-12-17-shell-reader-windows-evidence/diagnosis.json)固定；demo 仍是 `aa0ee27d`，没有切换 manifest。原始测试日志仅保存在隔离暂存目录，公共报告不保留用户主目录或终端正文。
+
+1. 首轮测试参数未加引号，PowerShell 将 `-test.v` 错解析为 `-test`，没有执行测试；修正调用参数并保留失败日志。该次不算产品失败。
+2. 精确签名合同在系统 PowerShell 5.1.19041.6456 实际执行，退出 1：Import-Module 被格式文件验证拒绝，尚未走到 GetMethod。全部五级策略 Undefined，系统有效策略 Restricted。
+3. 已安装 PowerShell 7 的有效策略为 RemoteSigned，但相同签名合同仍退出 1，显示格式文件被软件限制策略拒绝。不能声称仅改 RemoteSigned 就能解决。
+4. 对固定包三个原样文件独立检查：格式文件 SHA256 `1ca887463598d38aa18236a97a4193b2228d1d8434fa73cc8c7932f42a0565cf` 与仓库一致，无 Zone.Identifier；Authenticode 状态 NotTrusted。签名证书 `F5877012FBD62FABCBDC8D8CEE9C9585BA30DF79` 确实在 `Cert:\CurrentUser\Disallowed`。清单和 psm1 的签名状态 Valid，使用另一证书。预装 PS7 的格式文件也报告同一不信任签名证书；本节未核对其文件字节与固定包完全相同。
+5. 不改变任何策略或证书，执行真实固定 v2 runtime 的 TestWindowsDefaultShellIdle，整体退出 1，102.42 秒。三个 Windows PowerShell completion=true 子项实际加载 2.0.0、bridge=false，因“成功路径不得静默回退”断言失败；PS7 关闭和开启补全两项均没有可用 PSReadLine option command。精确失败位置见[摘录](2026-12-17-shell-reader-windows-evidence/native-failures.txt)。禁用路径的其他子项未报告失败；本次未使用 -v，不编造独立通过日志。
+
+这证明现场机器存在实际模块加载阻碍，能复现“旧模块／无预测”；不把反射参数修正当作现场问题全部解决，也不推断是谁、何时写入该拒绝记录。普通 X509Chain 的过期／Revoked／ExplicitDistrust 状态不能单独证明发行者真实吊销，应以 Authenticode 与后续完整信任验证为准。
+
+本轮仅在新隔离目录上传候选、测试和三个原样模块文件，复制已核对哈希的固定 runtime，创建测试自有 Session；未读取用户历史、修改 profile／执行策略／证书库、停止用户会话或自动答复发布者信任提示。结束只读审计：stage runtime 映像 0，demo UI 0；不扩大为全系统进程清理证明。没有启动实际 Windows Terminal UI，灰字颜色／右箭头／Tab 菜单实机验证仍阻塞；不能算已经补全测试通过。
+
+最小后续需先由用户决定如何处理当前用户中该精确证书的明确拒绝，并重新验证官方文件完整签名；若仍不受信任则停止。系统 PS5.1 还需用户明确允许的脚本加载策略配置，尽量限定工作台新普通 shell 的进程，保留组策略优先、Agent 原生输入和系统／用户级设置。先前只问 RemoteSigned 的授权不足以处理证书拒绝，不据此移除任何证书。ADR-0113／0119 的原约束是“不修改执行策略”“不自动答复信任提示”，本轮遵守，未应用例外。验证失败前不交付候选替换原 demo；推送、发布也未执行。

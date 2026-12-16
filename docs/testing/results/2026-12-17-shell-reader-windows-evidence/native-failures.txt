@@ -1,0 +1,17 @@
+--- FAIL: TestWindowsDefaultShellIdle (102.42s)
+    --- FAIL: TestWindowsDefaultShellIdle/powershell.exe/default/first=false/completion=true (7.27s)
+        default_shell_idle_windows_test.go:101: loaded module="2.0.0" exact bridge=false native edit mode="Windows"
+        default_shell_idle_windows_test.go:109: supported integration silently fell back
+    --- FAIL: TestWindowsDefaultShellIdle/powershell.exe/builtin/first=false/completion=true (7.16s)
+        default_shell_idle_windows_test.go:101: loaded module="2.0.0" exact bridge=false native edit mode="Windows"
+        default_shell_idle_windows_test.go:109: supported integration silently fell back
+    --- FAIL: TestWindowsDefaultShellIdle/powershell.exe/builtin/first=true/completion=true (7.30s)
+        default_shell_idle_windows_test.go:101: loaded module="2.0.0" exact bridge=false native edit mode="Windows"
+        default_shell_idle_windows_test.go:109: supported integration silently fell back
+    --- FAIL: TestWindowsDefaultShellIdle/pwsh.exe/default/first=false/completion=false (7.84s)
+        default_shell_idle_windows_test.go:98: native reader option command unavailable
+        default_shell_idle_windows_test.go:59: final original prompt capture (error=<nil>): Cannot load PSReadline module.  Console is running without PSReadline.
+    --- FAIL: TestWindowsDefaultShellIdle/pwsh.exe/default/first=false/completion=true (8.12s)
+        default_shell_idle_windows_test.go:98: native reader option command unavailable
+        default_shell_idle_windows_test.go:59: final original prompt capture (error=<nil>): Cannot load PSReadline module.  Console is running without PSReadline.
+FAIL

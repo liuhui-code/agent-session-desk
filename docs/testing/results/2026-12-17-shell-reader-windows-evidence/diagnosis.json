@@ -1,0 +1,97 @@
+{
+  "stage_runtime_process_count": 0,
+  "matching_disallowed_certificates": [
+    {
+      "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+      "thumbprint": "F5877012FBD62FABCBDC8D8CEE9C9585BA30DF79",
+      "store": "Cert:\\CurrentUser\\Disallowed"
+    }
+  ],
+  "native_exit": 1,
+  "system_effective_policy": "Restricted",
+  "policy_scopes": [
+    {
+      "policy": "Undefined",
+      "scope": "MachinePolicy"
+    },
+    {
+      "policy": "Undefined",
+      "scope": "UserPolicy"
+    },
+    {
+      "policy": "Undefined",
+      "scope": "Process"
+    },
+    {
+      "policy": "Undefined",
+      "scope": "CurrentUser"
+    },
+    {
+      "policy": "Undefined",
+      "scope": "LocalMachine"
+    }
+  ],
+  "demo_entrypoint": "asd-anya-homework-aa0ee27d.exe",
+  "demo_changed": false,
+  "utc": "2026-12-16T16:53:52.9447207Z",
+  "demo_revision": "aa0ee27d0ed8787ad6d83edce3475f77876ddc32",
+  "candidate_revision": "44f81d6d90c4506b839105b9b496a10696a99cba",
+  "demo_ui_count": 0,
+  "policy_changed": false,
+  "certificates_changed": false,
+  "fixed_package_files": [
+    {
+      "streams": [
+        ":$DATA"
+      ],
+      "thumbprint": "F5877012FBD62FABCBDC8D8CEE9C9585BA30DF79",
+      "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+      "sha256": "1ca887463598d38aa18236a97a4193b2228d1d8434fa73cc8c7932f42a0565cf",
+      "issuer": "CN=Microsoft Code Signing PCA 2011, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+      "status": "NotTrusted",
+      "file": "PSReadLine.format.ps1xml"
+    },
+    {
+      "streams": [
+        ":$DATA"
+      ],
+      "thumbprint": "3F56A45111684D454E231CFDC4DA5C8D370F9816",
+      "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+      "sha256": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e",
+      "issuer": "CN=Microsoft Code Signing PCA 2011, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+      "status": "Valid",
+      "file": "PSReadLine.psd1"
+    },
+    {
+      "streams": [
+        ":$DATA"
+      ],
+      "thumbprint": "3F56A45111684D454E231CFDC4DA5C8D370F9816",
+      "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+      "sha256": "9bc0252f616067ca5ef1d0328ec0b97c7d31c757f9fc80adee234ea6132a9c7e",
+      "issuer": "CN=Microsoft Code Signing PCA 2011, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+      "status": "Valid",
+      "file": "PSReadLine.psm1"
+    }
+  ],
+  "system_ps_version": "5.1.19041.6456",
+  "ps7_effective_policy": "RemoteSigned",
+  "signature_system_ps_exit": 1,
+  "signature_ps7_exit": 1,
+  "native_failed_subtests": [
+    "powershell.exe/default/first=false/completion=true",
+    "powershell.exe/builtin/first=false/completion=true",
+    "powershell.exe/builtin/first=true/completion=true",
+    "pwsh.exe/default/first=false/completion=false",
+    "pwsh.exe/default/first=false/completion=true"
+  ],
+  "native_test": "TestWindowsDefaultShellIdle",
+  "desktop_gray_prediction_and_menu": "not_run: module import blocked",
+  "remote_alias": "windows-pc",
+  "runtime_sha256": "1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83",
+  "artifacts": {
+    "product": "784c8bc69bfb7ecdb33b0014c3a6dd0eea51a170804d93e3853746b04d473c37",
+    "shellintegration_test": "c1bfe425b7a7b6f6a3e8ff66c958a6e4b134b0a28db93ebd7f3e87ffd5411dce",
+    "backend_test": "d5ac249032bafa14eb29eaf946cef37cefcf6eece0b30fed64f2d3ae6745262b"
+  }
+}

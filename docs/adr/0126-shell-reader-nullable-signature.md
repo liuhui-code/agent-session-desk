@@ -1,7 +1,7 @@
 # ADR-0126：按固定 PSReadLine 的精确可空参数绑定 ReadLine
 
 - 日期：2026-12-17
-- 状态：用户反馈后局部实现；真实 Windows／demo 更新待验
+- 状态：局部实现；Windows SSH 实测被模块信任阻断，demo 未更新
 - 关联：ADR-0113／0119、FL-001／002／018、FR-01／02／11、TC-LCH-001
 
 用户在 demo 中确认 PSReadLine 为 2.0.0，PredictionSource／PredictionViewStyle 没有值。这确认当前会话未得到预期的新预测读行器，不能据“曾更新 exe”声称功能可用；它本身不证明导入失败的准确阶段。
@@ -13,3 +13,5 @@ reader.ps1 只把反射参数类型改为 Nullable[bool]，精确匹配固定包
 Windows 默认 shell 的原生回归随之提高成功条件：补全启用时，包括初始仅系统旧模块路径的场景，都必须得到 2.4.5 和有效桥接；不能把回到 2.0.0 作为功能通过。禁用路径及真正部分导入失败的独立恢复回归保留。未执行 Windows 原生用例，不能声称该门槛已通过。
 
 本地真实 PowerShell PTY、签名 RED→GREEN、全部检查和剩余项见[报告](../testing/results/2026-12-17-shell-reader-signature.md)。已有 Run 不热替换读行器；本地提交不会自动更新 Windows demo。此次匹配修正是可核验的代码缺陷修复，用户机器是否还有旧程序集、宿主能力或策略等阻碍仍须真实 Windows 验证。
+
+2026-12-17 Windows 后续：经用户指定 SSH 连接实际执行，系统 PS5.1 的有效 Restricted 与固定格式文件签名证书在 CurrentUser\Disallowed 的拒绝均有证据；PS7 RemoteSigned 对照仍被拒绝。真实原生回归整体失败，三个系统 shell 开启补全仍为 2.0.0／无桥接。精确签名修正不足以解决该机器加载限制；不更改证书／策略、不切换 demo。详见[现场回执与范围](../testing/results/2026-12-17-shell-reader-signature.md#windows-10-ssh-后续已复现交付被模块信任阻断)。
