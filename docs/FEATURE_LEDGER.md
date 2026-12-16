@@ -1,5 +1,8 @@
 # Feature Ledger
 
+2026-12-16 FL-001／FL-003／FL-018：用户澄清 + 是原生终端 Tab 栏已有按钮，按 [ADR-0121](adr/0121-native-host-plus-session-intent.md)撤除误加侧栏控件，保留内部 listOnly 合同和 P 行为。原生宿主点击尚未接入；磁盘清理后已补跑本地撤除／输入回归，修正遗漏的旧按钮断言；固定官方宿主无配置改绑入口，定制宿主交付方案与 Windows 连接阻塞见[实际报告](testing/results/2026-12-16-native-host-plus.md)，不能计为原生 + 需求完成。
+
+
 2026-12-16 FL-015／FL-018／FL-020：按 [ADR-0120](adr/0120-anya-homework-animation.md)，Anya RUN 改为四帧伏案写作业；同状态观察不重置相位、WAIT 优先，猫和原空闲／提醒保持。当前 Anya 最多八张栅格，既有 timer 180ms，隐藏停；[实际预览与检查](testing/results/2026-12-15-anya-homework.md)区分生成素材、Go 渲染与 Windows 合成窗口，不提升真实 Agent 或完整资源接受。Windows demo 已更新 clean `aa0ee27d`，原 launcher／快捷方式核验通过，data 读写 0。
 2026-12-15 FL-001／FL-002／FL-018：按 [ADR-0118](adr/0118-confirmation-enter-input-ownership.md)修复 Enter 确认在新建／打开成功后，显式 repeat 事件被转发到终端的归属缺口；普通 Enter 与终端内长按保持。[实际复现与验证](testing/results/2026-12-15-new-session-prompt-input.md)分别记录模型真实写入、PowerShell PTY 和 Windows 对照。用户现已确认 Alpha 8、+／n／N、无操作仍持续新增；此现场由 [ADR-0119](adr/0119-shell-reader-initialization-rollback.md) 独立复现并实现补全初始化失败回退；系统旧 reader 下不能遗留全局半安装函数，Windows 10 实体宿主仍待复验。[无输入追查](testing/results/2026-12-15-new-session-autonomous-prompt.md)记录默认 shell 与原生 Console 对照；修复尚未公开发布；Windows **v2 Status Test** demo 已更新 clean `680b5b1f`，原快捷方式解析通过，data 读写 0；Windows 10 模型／非交互回退通过，实体 shell／窗口仍另验。
 

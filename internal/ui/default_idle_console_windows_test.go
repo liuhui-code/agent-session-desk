@@ -64,7 +64,7 @@ func TestWindowsDefaultIdleConsole(t *testing.T) {
 	if os.Getenv("ASD_NEW_SHELL_IDLE") != "1" || bundle == "" {
 		t.Skip("explicit owned native console probe required")
 	}
-	for _, entry := range []string{"+", "n", "N"} {
+	for _, entry := range []string{"n", "N"} {
 		t.Run(entry, func(t *testing.T) {
 			root := t.TempDir()
 			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
@@ -162,18 +162,8 @@ func TestWindowsDefaultIdleConsole(t *testing.T) {
 				return text
 			}
 			until("native UI empty", func(s string) bool { return strings.Contains(s, "No open views") })
-			if entry == "+" {
-				mouse := c.(terminal.ProgramMouseConnection)
-				if err := mouse.Mouse(ctx, "down", "left", 0, 2, 0); err != nil {
-					t.Fatal(err)
-				}
-				if err := mouse.Mouse(ctx, "up", "left", 0, 2, 0); err != nil {
-					t.Fatal(err)
-				}
-			} else {
-				if err := c.SendText(ctx, entry); err != nil {
-					t.Fatal(err)
-				}
+			if err := c.SendText(ctx, entry); err != nil {
+				t.Fatal(err)
 			}
 			if entry != "n" {
 				until("native blank form", func(s string) bool { return strings.Contains(s, "Name (optional)") })
@@ -190,14 +180,7 @@ func TestWindowsDefaultIdleConsole(t *testing.T) {
 				}
 				return false
 			})
-			if entry == "+" {
-				until("list-only creation acknowledged", func(s string) bool {
-					return !strings.Contains(s, "Name (optional)") && strings.Contains(s, "Session created")
-				})
-				if err := c.SendKey(ctx, "Enter"); err != nil {
-					t.Fatal(err)
-				}
-			}
+
 			until("native default prompt visible", func(s string) bool { return strings.Contains(s, "PS ") })
 			for i := 0; i < 30; i++ {
 				paint := capture()

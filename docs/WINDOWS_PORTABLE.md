@@ -2,7 +2,7 @@
 
 Alpha 8 沿用 Alpha 7 的固定 v2 终端运行库，保留最近十个后台 v2 连接，切回直接复用；末帧取消 512 KiB 总限制，后台降低取屏频率。终端选区右键 **Add to chat** 将引用加入原 Agent 的原生输入，保留草稿、不额外发送 Enter。普通 shell 对多行粘贴可能自行执行，请按目标程序理解其原生行为。
 
-管理模式选中 Session 后按 `d`／Delete，确认后持久删除 Session，并撤销列表、已打开视图和全部 Alt 导航目标；管理 `s` 是独立停止入口，组标题 `d` 仍为删除组。侧栏 `+` 创建会话列表中的 Session，不自动新建独立 Tab 或系统窗口；`P` 预置入口选择配置后打开当前工作台 Tab。普通 PowerShell 支持历史行内建议和原生补全，Agent CLI 保持原生输入。
+管理模式选中 Session 后按 `d`／Delete，确认后持久删除 Session，并撤销列表、已打开视图和全部 Alt 导航目标；管理 `s` 是独立停止入口，组标题 `d` 仍为删除组。开发源码撤除误加侧栏 `+`；原生终端 Tab 栏 `+` 改绑尚未实现，公开 Alpha 8 与 demo 仍保留旧行为。管理 `n`／`N` 继续新建；`P` 预置入口选择配置后打开当前工作台 Tab。普通 PowerShell 支持历史行内建议和原生补全，Agent CLI 保持原生输入。
 
 **HTTP question 监听默认关闭，必须配置。** 在实际 `metadata.sqlite3` 同目录放置 `attention-http.json`，填写现有 Agent server 的 SSE／完整 GET 待办 URL、字段映射及原 Run 凭据绑定。只监听 `question.asked/replied/rejected`，启动和重连校准、去重，并复用 UI／宠物提醒；GET 失败保留最后观察，不提交回答或审批。仅有 POST permission 无法发现新审批。本轮仅模拟验证，**真实 CLI 联调尚未验证，不声明品牌兼容**；工作台退出即停止监听。详见 [HTTP 配置合同](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.8/docs/ATTENTION_HTTP.md)。
 

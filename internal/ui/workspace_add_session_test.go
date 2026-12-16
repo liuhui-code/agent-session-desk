@@ -9,13 +9,10 @@ import (
 	"testing"
 )
 
-func clickSessionAdd(t *testing.T, h *workspaceHarness) {
+func requestListedSession(t *testing.T, h *workspaceHarness) {
 	t.Helper()
-	x, y, width := h.m.workspaceAddButton()
-	if width == 0 {
-		t.Fatal("missing +")
-	}
-	h.send(tea.MouseClickMsg{X: x, Y: y, Button: tea.MouseLeft})
+	// Model-level contract only; this is not a host titlebar click.
+	h.run(h.m.beginSessionCreation())
 }
 func submitSessionAdd(h *workspaceHarness) { h.send(tea.KeyPressMsg{Code: 's', Mod: tea.ModCtrl}) }
 func TestWorkspaceAddSessionListsWithoutOpeningTabThenSwitchesInWorkbench(t *testing.T) {
@@ -23,19 +20,19 @@ func TestWorkspaceAddSessionListsWithoutOpeningTabThenSwitchesInWorkbench(t *tes
 	before := len(h.m.workspace.tabs)
 	active := h.m.workspace.tabs[h.m.workspace.active].session
 	generation := h.m.listGeneration
-	clickSessionAdd(t, h)
+	requestListedSession(t, h)
 	if h.m.launch == nil || !h.m.launch.listOnly || profileStartCount(s) != 0 {
-		t.Fatal("+ bypassed existing form")
+		t.Fatal("list-only request bypassed existing form")
 	}
 	submitSessionAdd(h)
 	h.until(func() bool { return h.m.launch == nil && h.m.workspace.conn != nil && !h.m.workspace.busy })
 	selected, ok := h.m.selected()
 	if !ok || selected.ID != "created-1" || len(h.m.sessions) != len(sampleSessions())+1 || len(h.m.workspace.tabs) != before || !sameRun(active, h.m.workspace.tabs[h.m.workspace.active].session) || h.m.workspace.focused {
-		t.Fatal("+ opened Tab or failed to select listed Session")
+		t.Fatal("list-only creation opened Tab or failed to select Session")
 	}
 	for _, tab := range h.m.workspace.tabs {
 		if tab.session.ID == selected.ID {
-			t.Fatal("+ appended hidden extra Tab")
+			t.Fatal("list-only creation appended extra Tab")
 		}
 	}
 	h.send(sessionsMsg{generation: generation, sessions: sampleSessions()})
@@ -56,15 +53,10 @@ func TestWorkspaceAddSessionListsWithoutOpeningTabThenSwitchesInWorkbench(t *tes
 		return h.m.workspace.conn != nil && !h.m.workspace.busy && sameRun(active, h.m.workspace.tabs[h.m.workspace.active].session)
 	})
 }
-func TestWorkspaceAddSessionCancelAndRepeatedClicksDoNotStart(t *testing.T) {
+func TestWorkspaceAddSessionModelCancelDoesNotStart(t *testing.T) {
 	h, s := attentionUIFixture(t)
 	before := len(h.m.workspace.tabs)
-	clickSessionAdd(t, h)
-	original := h.m.launch
-	clickSessionAdd(t, h)
-	if h.m.launch != original {
-		t.Fatal("repeat click replaced dialog")
-	}
+	requestListedSession(t, h)
 	h.send(tea.KeyPressMsg{Code: tea.KeyEsc})
 	h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
 	if profileStartCount(s) != 0 || len(h.m.sessions) != len(sampleSessions()) || len(h.m.workspace.tabs) != before {
@@ -77,7 +69,7 @@ func TestWorkspaceAddSessionDiscoveryBeforeReceiptDoesNotOpenView(t *testing.T) 
 	s.startGate = gate
 	h := newWorkspaceHarness(t, s)
 	h.until(func() bool { return !h.m.listBusy })
-	clickSessionAdd(t, h)
+	requestListedSession(t, h)
 	submitSessionAdd(h)
 	submitSessionAdd(h)
 	h.until(func() bool { s.mu.Lock(); defer s.mu.Unlock(); return len(s.created) == 1 })
@@ -107,7 +99,7 @@ func TestWorkspaceAddSessionFailureHasNoPhantomTabOrRow(t *testing.T) {
 				s.startResult = session.Session{ID: "uncertain", RunID: "uncertain-run"}
 			}
 			before := len(h.m.workspace.tabs)
-			clickSessionAdd(t, h)
+			requestListedSession(t, h)
 			submitSessionAdd(h)
 			h.until(func() bool { return h.m.launch != nil && h.m.launch.err != nil && !h.m.launch.busy })
 			if len(h.m.workspace.tabs) != before || len(h.m.sessions) != len(sampleSessions()) {
@@ -132,9 +124,9 @@ func TestWorkspaceAddSessionDrainsOriginalDraftAndConsumesLaterInput(t *testing.
 	stream.gate = gate
 	stream.mu.Unlock()
 	h.send(tea.KeyPressMsg{Code: 'a', Text: "original draft"})
-	clickSessionAdd(t, h)
+	requestListedSession(t, h)
 	if h.m.launch != nil {
-		t.Fatal("+ opened before input drained")
+		t.Fatal("creation opened before input drained")
 	}
 	h.send(tea.PasteMsg{Content: "must not replay"})
 	close(gate)
@@ -154,23 +146,16 @@ func TestWorkspaceAddSessionDrainsOriginalDraftAndConsumesLaterInput(t *testing.
 		t.Fatal("navigation started Session")
 	}
 }
-func TestWorkspaceAddSessionDoesNotInterceptOtherHeaderClicks(t *testing.T) {
+func TestWorkspaceAttentionHeaderRemainsClickable(t *testing.T) {
 	h, s := attentionUIFixture(t)
-	x, y, width := h.m.workspaceAddButton()
-	for _, msg := range []tea.MouseClickMsg{{X: x, Y: y, Button: tea.MouseRight}, {X: x + width, Y: y, Button: tea.MouseLeft}} {
-		h.send(msg)
-	}
-	if h.m.launch != nil || profileStartCount(s) != 0 {
-		t.Fatal("outside/right click opened form")
-	}
 	h.send(sessionsMsg{sessions: sampleSessions(), attention: []session.AttentionItem{s.item}})
 	text, left, top := h.m.attentionHeader()
-	if text == "" || left < x+width || top != y {
-		t.Fatal("reminder overlaps +")
+	if text == "" {
+		t.Fatal("missing attention header")
 	}
 	h.send(tea.MouseClickMsg{X: left, Y: top, Button: tea.MouseLeft})
 	h.until(func() bool { return h.m.attention.center != nil })
 	if h.m.launch != nil {
-		t.Fatal("reminder click became +")
+		t.Fatal("reminder click opened creation")
 	}
 }

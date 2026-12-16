@@ -93,7 +93,7 @@
 
 - 功能：[FL-001](../COVERAGE.md#fl-001)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-01](../COVERAGE.md#fr-01)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0106](../../adr/0106-new-terminal-first-command.md)、[ADR-0114](../../adr/0114-terminal-profiles.md)、[ADR-0115](../../adr/0115-sidebar-add-session-button.md)、[ADR-0118](../../adr/0118-confirmation-enter-input-ownership.md)、[ADR-0119](../../adr/0119-shell-reader-initialization-rollback.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0106](../../adr/0106-new-terminal-first-command.md)、[ADR-0114](../../adr/0114-terminal-profiles.md)、[ADR-0115](../../adr/0115-sidebar-add-session-button.md)、[ADR-0118](../../adr/0118-confirmation-enter-input-ownership.md)、[ADR-0119](../../adr/0119-shell-reader-initialization-rollback.md)、[ADR-0121](../../adr/0121-native-host-plus-session-intent.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：functional
 - 设计 / 执行：`designed / not_run`
@@ -115,7 +115,7 @@
 3. UI 新建只在名称与可选首条命令两字段及按钮间导航；比较留空默认、普通交互终端中的命令成功／不存在／非零返回／抛错／语法错误、单引号／变量／管道／内置cd、tab_N 编号、取消及不确定结果；缩放并往返主题与颜色能力。确认首条命令后仍可输入，重连／重开视图不重放；配置／CLI 结构化参数不二次拆分。
 4. Delete 并确认删除中间的 tab_2 后，通过 Quick New／编辑表单及 UI 重开核对复用最小空号；tab_1/tab_3 与稳定 Session/Run 身份保持。
 5. 管理 P 打开预置配置，Ctrl+N 创建名称／目录／首条命令，Ctrl+S 保存后关闭重开；名称过滤、方向选择、Enter 与鼠标打开新 Tab。覆盖 Ctrl+E 编辑、Delete 默认取消／y 删除、外部修改冲突、损坏配置、重复提交、窄低屏与原 Run 草稿。
-6. 点击会话列表上方 +：确认出现现有 Session 创建表单，取消不启动，确认后只加入并选中列表、不自动追加 Tab；手动 Enter／双击能切换原 Run。空工作台、Start 前发现／后回执、重复点击／提交、失败／不确定、输入排空、隐藏侧栏与提醒共存分别验证；P 仍新建并聚焦 Tab，n／N 不改。
+6. 按 ADR-0121，确认不存在误加的侧栏 + 或其鼠标热区；待原生宿主适配后，通过终端 Tab 栏原有 + 打开现有 Session 表单，取消不启动，确认后只加入列表。不得用新增控件或临时终端 Tab 代替；P 预置保持。宿主接入尚未实现，不能标为通过。内部 listOnly 回执、重复提交与不重放合同单独验证。
 7. 在 N／P 的 Enter 确认及 + 创建后的列表 Enter 打开前后，以受控异步回执注入确认键的显式重复事件；分别观察无操作、刷新、resize、原 Run 重连，再明确发送正文与一次 Enter。单独对照终端原生 Enter 长按和不报告 release 的新 Enter。
 8. 普通 PowerShell 使用系统旧 PSReadLine，分别留空／填写一次首命令，经 +／n／N 创建；启动后完全不输入，比较原后端默认 prompt 与外层绘制、计数输入调用。另用部分导入后失败的合成模块验证原读行函数存在／不存在的回退；明确输入、原 Run 重连后再输入。
 
@@ -126,7 +126,7 @@
 - 只有明确创建才提交一次；常规UI新建将第二字段作为普通shell启动后执行的首条命令，沿用默认目录／环境，不把命令预先解析／查找为终端主程序。shell显示命令与语法错误，失败后保留交互终端；显式exit仍遵从shell。命令内单引号／变量／管道等按shell语义执行，Windows preset变量／目录在同一PowerShell中保持；空白沿默认配置。最近成功启动快照保存shell及启动参数，n创建新Run可再次执行；重连原Run不重放。恢复中心未编辑的原快照与配置／CLI保留原结构化合同。原平台传输、身份及不确定结果守卫保持；单行／长度限制在创建前拒绝且不回显正文。两字段及按钮均可导航，窄低屏保留输入／光标，不改变tokens；合成服务不冒充实际子进程或真实Agent结果。
 - 自动名称只避开当前 scoped 列表占用，不继续历史累计高水位；不重命名已有会话、不把名字当终端目标，不承诺跨客户端名称租约。
 - 保存／删除只操作 scoped terminal-profiles.toml，不启动或改已有 Run、作者 launch.toml；选择后仅新建一个产品 Tab，以普通 shell 启动参数执行首条命令，空命令普通 shell。显式目录优先于组／默认模板，环境来自默认模板；外部变更拒绝保存／启动，创建不确定时不重试，28×12 以下或选中行不可见时不启动。终端焦点 P 保持原生输入。
-- + 的矩形与渲染一致，占原顶部留白，提醒不重叠；不操作系统 Terminal +。只有表单明确提交才 Start 一次，成功合并 Session 并选中，保持原活动 Run／Tab 数，无系统新窗口。后续从列表明确打开仍沿既有路径；没有把窗口／Tab 创建伪装成 Session 创建。
+- 误加侧栏 + 已撤除，原区域点击不打开表单，提醒仍可点击；原生宿主 + 必须在创建终端前处理 ASD 新建 Session 意图，确认只 Start 一次且不追加独立 Tab／窗口。此宿主端行为尚未实现，模型调用不能代替实际点击验证。
 - 确认键的显式 repeat 事件不跨导航／异步创建归属进入终端或连接缓冲；正常终端自身的 Enter 重复和新的明确 Enter 保持。被动观察和原 Run 重连不发送正文／Enter／初始化，首条命令只在新 shell 启动时一次执行。缺少 repeat/release 信息的宿主不猜抬键或按时间吞输入；原生无操作提示符增长必须独立记录，不将模型通过当成未知现场复现。
 - 补全导入／桥接失败必须撤销半安装全局读行函数并恢复原模块清单版本、导出命令及原输入；无操作不新增 prompt、不转发输入，首命令仅一次且重连不重放。明确输入正常到达；支持的环境仍使用真实新 reader，旧环境明确记录原模块回退，不能用自定义 prompt／有首命令的计数替代空首命令默认 prompt 对照。Windows Server／ConPTY 不替代 Windows 10 实体宿主验收，Restricted 信任阻塞独立记录。
 

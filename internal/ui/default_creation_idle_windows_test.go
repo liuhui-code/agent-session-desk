@@ -69,10 +69,10 @@ func (c *defaultIdleConnection) DrainInputs(ctx context.Context) error {
 
 type defaultIdleRequest chan defaultIdleState
 type defaultIdleState struct {
-	launch, connected, focused, busy      bool
-	items, tabs, pending, x, y, uiPrompts int
-	source                                session.Session
-	view, native, err                     string
+	launch, connected, focused, busy bool
+	items, tabs, pending, uiPrompts  int
+	source                           session.Session
+	view, native, err                string
 }
 type defaultIdleModel struct{ *Model }
 
@@ -83,7 +83,6 @@ func (m *defaultIdleModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		g := m.workspaceGeometry()
 		s.native = w.screen.Render(g.width, g.height)
 		s.uiPrompts = strings.Count(s.native, "PS ")
-		s.x, s.y, _ = m.workspaceAddButton()
 		if len(w.tabs) > 0 {
 			s.source = w.tabs[w.active].session
 		}
@@ -104,7 +103,7 @@ func TestWindowsDefaultCreationIdle(t *testing.T) {
 	if os.Getenv("ASD_NEW_SHELL_IDLE") != "1" || bundle == "" {
 		t.Skip("explicit native default-shell probe required")
 	}
-	for _, entry := range []string{"+", "n", "N"} {
+	for _, entry := range []string{"n", "N"} {
 		for _, completion := range []string{"0", "1"} {
 			t.Run(entry+"/completion="+completion, func(t *testing.T) {
 				root := t.TempDir()
@@ -178,23 +177,16 @@ func TestWindowsDefaultCreationIdle(t *testing.T) {
 					t.Fatalf("%s: %+v", name, s)
 					return s
 				}
-				s := until("empty workspace", func(s defaultIdleState) bool {
+				until("empty workspace", func(s defaultIdleState) bool {
 					return s.items == 0 && !s.busy && strings.Contains(s.view, "No open views")
 				})
-				if entry == "+" {
-					p.Send(tea.MouseClickMsg{X: s.x, Y: s.y, Button: tea.MouseLeft})
-				} else {
-					p.Send(tea.KeyPressMsg{Code: rune(entry[0]), Text: entry})
-				}
+				p.Send(tea.KeyPressMsg{Code: rune(entry[0]), Text: entry})
 				if entry != "n" {
 					until("empty-first-command form", func(s defaultIdleState) bool { return s.launch })
 					p.Send(tea.KeyPressMsg{Code: 's', Mod: tea.ModCtrl})
 				}
-				if entry == "+" {
-					until("listed without view", func(s defaultIdleState) bool { return !s.launch && s.items == 1 && s.tabs == 0 })
-					p.Send(tea.KeyPressMsg{Code: tea.KeyEnter})
-				}
-				s = until("untouched default prompt", func(s defaultIdleState) bool { return s.connected && !s.busy && s.pending == 0 && s.uiPrompts > 0 })
+
+				s := until("untouched default prompt", func(s defaultIdleState) bool { return s.connected && !s.busy && s.pending == 0 && s.uiPrompts > 0 })
 				target := s.source
 				for i := 0; i < 30; i++ {
 					s = state()

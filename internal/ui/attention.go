@@ -188,11 +188,6 @@ func (m *Model) attentionHeader() (string, int, int) {
 		text = strings.ReplaceAll(text, "Alt+N", m.keyLabel("workspace", "next_attention"))
 	}
 	left, width := g.bodyX, g.bodyWidth
-	if _, _, buttonWidth := m.workspaceAddButton(); buttonWidth > 0 {
-		reserved := buttonWidth + lipgloss.Width(m.tokens.itemGap())
-		left += reserved
-		width = max(0, width-reserved)
-	}
 	text = cellTruncate(text, width, "")
 	return text, left, g.bodyY - 1
 }
@@ -203,7 +198,7 @@ func (m *Model) renderAttentionHeader(frame string) string {
 		return frame
 	}
 	lines := strings.Split(frame, "\n")
-	// Preserve the separate + surface to the left of this reminder.
+	// Preserve the outer inset to the left of this reminder.
 	lines[y] = ansi.Cut(lines[y], 0, x) + m.styles.attention.Render(text) + strings.Repeat(" ", max(0, m.width-x-lipgloss.Width(text)))
 	return strings.Join(lines, "\n")
 }

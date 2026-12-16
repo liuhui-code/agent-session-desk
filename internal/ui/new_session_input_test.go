@@ -39,8 +39,8 @@ func beginNewSessionInput(t *testing.T, h *workspaceHarness, entry string) {
 	t.Helper()
 	h.m.workspace.focused = false
 	switch entry {
-	case "+":
-		clickSessionAdd(t, h)
+	case "list-only-model":
+		requestListedSession(t, h)
 	case "N":
 		h.send(tea.KeyPressMsg{Code: 'N', Text: "N"})
 	case "P":
@@ -60,7 +60,7 @@ func beginNewSessionInput(t *testing.T, h *workspaceHarness, entry string) {
 }
 
 func TestNewSessionConfirmationRepeatDoesNotBecomeTerminalInput(t *testing.T) {
-	for _, entry := range []string{"+", "N", "P"} {
+	for _, entry := range []string{"list-only-model", "N", "P"} {
 		t.Run(entry, func(t *testing.T) {
 			h, s := attentionUIFixture(t)
 			gate := make(chan struct{})
@@ -71,7 +71,7 @@ func TestNewSessionConfirmationRepeatDoesNotBecomeTerminalInput(t *testing.T) {
 			// Repeated confirmation events while Start is in flight are modal input.
 			h.send(tea.KeyPressMsg{Code: tea.KeyEnter, IsRepeat: true})
 			close(gate)
-			if entry == "+" {
+			if entry == "list-only-model" {
 				h.until(func() bool { return h.m.launch == nil && !h.m.workspace.busy })
 				h.send(tea.KeyReleaseMsg{Code: tea.KeyEnter})
 				h.send(tea.KeyPressMsg{Code: tea.KeyEnter}) // explicit list-open
@@ -99,7 +99,7 @@ func TestNewSessionConfirmationRepeatDoesNotBecomeTerminalInput(t *testing.T) {
 }
 
 func TestNewSessionIdleRefreshAndReconnectDoNotReplayInput(t *testing.T) {
-	for _, entry := range []string{"+", "N", "n", "P"} {
+	for _, entry := range []string{"list-only-model", "N", "n", "P"} {
 		t.Run(entry, func(t *testing.T) {
 			h, s := attentionUIFixture(t)
 			if entry == "n" {
@@ -113,7 +113,7 @@ func TestNewSessionIdleRefreshAndReconnectDoNotReplayInput(t *testing.T) {
 				} else {
 					h.send(tea.KeyPressMsg{Code: 's', Mod: tea.ModCtrl})
 				}
-				if entry == "+" {
+				if entry == "list-only-model" {
 					h.until(func() bool { return h.m.launch == nil && !h.m.workspace.busy })
 					h.send(tea.KeyPressMsg{Code: tea.KeyEnter})
 				}

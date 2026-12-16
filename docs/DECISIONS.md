@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-16：用户澄清 + 指原生终端 Tab 栏已有按钮。按 [ADR-0121](adr/0121-native-host-plus-session-intent.md)撤除误加侧栏 +，更正 ADR-0115 入口；原生宿主接入未实现，P 保持现有行为。
+
 2026-12-15：按用户明确确认接受 [ADR-0116](adr/0116-management-d-session-deletion.md)：管理 Session 行 d 复用 Delete 持久删除并撤销全部视图／Alt 引用，独立 s 只停止；组标题 d 仍移除组，原生终端按键保持。
 
 2026-12-15：按用户明确范围接受 [ADR-0115](adr/0115-sidebar-add-session-button.md)：会话列表 + 走现有表单，成功只加入／选中 Session，后续从列表明确打开，不自动新建独立 Tab 或系统窗口。P 保留预置新 Tab 行为。

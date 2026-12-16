@@ -1,0 +1,62 @@
+{
+  "revision": {
+    "repository": "https://github.com/microsoft/terminal",
+    "tag": "v1.25.3131.0",
+    "commit": "f88b209f1e57e1d8ca35977260c3cddacccaeb31"
+  },
+  "files": [
+    {
+      "path": "src/cascadia/TerminalApp/TerminalPage.cpp",
+      "sha256": "80c34680a2637781e4fa090279b71f2c99f292127b7d51e28aa7cb939142ddf6",
+      "bytes": 244595,
+      "url": "https://raw.githubusercontent.com/microsoft/terminal/v1.25.3131.0/src/cascadia/TerminalApp/TerminalPage.cpp"
+    },
+    {
+      "path": "src/cascadia/TerminalApp/TabRowControl.xaml",
+      "sha256": "eb781119568e21025d641ec67d0e83a2ad18294de480476afe351ef882eb876b",
+      "bytes": 8613,
+      "url": "https://raw.githubusercontent.com/microsoft/terminal/v1.25.3131.0/src/cascadia/TerminalApp/TabRowControl.xaml"
+    },
+    {
+      "path": "src/cascadia/TerminalApp/TabRowControl.cpp",
+      "sha256": "c4947cb9b96525ce4b9392da8acdb3254a37a88cc1c815c1dcaf362b60e59611",
+      "bytes": 2753,
+      "url": "https://raw.githubusercontent.com/microsoft/terminal/v1.25.3131.0/src/cascadia/TerminalApp/TabRowControl.cpp"
+    },
+    {
+      "path": "doc/cascadia/profiles.schema.json",
+      "sha256": "1d77afd2be1b6ab8e5d7aed341f3ce218fcffc5920c6a63da8204b30e1ec9d79",
+      "bytes": 109711,
+      "url": "https://raw.githubusercontent.com/microsoft/terminal/v1.25.3131.0/doc/cascadia/profiles.schema.json"
+    },
+    {
+      "path": "src/cascadia/TerminalSettingsModel/GlobalAppSettings.h",
+      "sha256": "7b60347a1422d9dd00459d2a7b6f020ed1859f2ab8e8267d3517c5984a602e4e",
+      "bytes": 4476,
+      "url": "https://raw.githubusercontent.com/microsoft/terminal/v1.25.3131.0/src/cascadia/TerminalSettingsModel/GlobalAppSettings.h"
+    },
+    {
+      "path": "README.md",
+      "sha256": "bb09a9853ce71869bbf29592c49654be5e5891cd2ae3857bef3affe499fa6810",
+      "bytes": 19040,
+      "url": "https://raw.githubusercontent.com/microsoft/terminal/v1.25.3131.0/README.md"
+    },
+    {
+      "path": "src/cascadia/TerminalSettingsModel/MTSMSettings.h",
+      "sha256": "dad92d276700ff5886d5bee260a9edd1df83984cfa58b2a317aa1a9c5a792924",
+      "bytes": 22125,
+      "url": "https://raw.githubusercontent.com/microsoft/terminal/v1.25.3131.0/src/cascadia/TerminalSettingsModel/MTSMSettings.h"
+    }
+  ],
+  "TerminalPage.cpp_locations": {
+    "_newTabButton = tabRowImpl->NewTabButton();": 336,
+    "_newTabButton.Click(": 397,
+    "page->_OpenNewTerminalViaDropdown(NewTerminalArgs());": 408,
+    "_actionDispatch->DoAction(action.ActionAndArgs());": 1334,
+    "void TerminalPage::_OpenNewTerminalViaDropdown(": 1365,
+    "HRESULT TerminalPage::Initialize(HWND hwnd)": 237
+  },
+  "schema_contains_newTabButton": false,
+  "settings_registry_contains_NewTabButton": false,
+  "limits": "Static source audit only. No custom host built, no native button invoked."
+}

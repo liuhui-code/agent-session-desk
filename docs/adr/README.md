@@ -268,3 +268,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0119](0119-shell-reader-initialization-rollback.md) | 补全初始化失败时撤销半安装读行器、恢复原生输入 | 已接受／源码实现 | [默认 prompt 与回退证据](../testing/results/2026-12-15-new-session-autonomous-prompt.md)，Windows 10 现场另验 |
 
 | [0120](0120-anya-homework-animation.md) | 阿尼亚 RUN 的有界四帧写作业循环 | 已接受／源码实现 | [实际预览与 Windows 局部检查](../testing/results/2026-12-15-anya-homework.md)，长期资源／真实 Agent 另验 |
+
+| [0121](0121-native-host-plus-session-intent.md) | 更正 + 的目标为原生终端 Tab 栏，撤除误加侧栏按钮 | 语义已确认／宿主接入未实现 | [调查、补跑与宿主交付方案](../testing/results/2026-12-16-native-host-plus.md)，原生点击未完成 |

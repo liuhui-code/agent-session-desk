@@ -101,13 +101,13 @@ func TestInsetListFirstRowClickUsesRenderedCoordinates(t *testing.T) {
 	m.sessions, m.cursor = sampleSessions(), 1
 	m.sidebarMode = "flat"
 	m.workspace.focused = false
-	x, y, width := m.workspaceAddButton()
-	m.workspaceClick(tea.MouseClickMsg{X: x + width, Y: y, Button: tea.MouseLeft})
+	g := m.workspaceGeometry()
+	m.workspaceClick(tea.MouseClickMsg{X: g.listX, Y: g.listY - 1, Button: tea.MouseLeft})
 	if m.cursor != 1 {
 		t.Fatal("top margin selected a hidden row")
 	}
 	if m.launch != nil {
-		t.Fatal("margin outside the + button opened creation")
+		t.Fatal("top margin opened creation")
 	}
 	m.workspaceClick(tea.MouseClickMsg{X: 3, Y: 1, Button: tea.MouseLeft})
 	if m.cursor != 0 {

@@ -1,0 +1,90 @@
+{
+  "full": {
+    "exit": 0,
+    "top_level": {
+      "pass": 1391,
+      "skip": 190
+    },
+    "including_subtests": {
+      "pass": 3197,
+      "skip": 247
+    },
+    "packages": {
+      "skip": 6,
+      "pass": 27
+    }
+  },
+  "race": {
+    "exit": 0,
+    "top_level": {
+      "pass": 1391,
+      "skip": 190
+    },
+    "including_subtests": {
+      "pass": 3197,
+      "skip": 247
+    },
+    "packages": {
+      "skip": 6,
+      "pass": 27
+    }
+  },
+  "ui": {
+    "exit": 0,
+    "top_level": {
+      "pass": 611,
+      "skip": 4
+    },
+    "including_subtests": {
+      "pass": 1573,
+      "skip": 4
+    },
+    "packages": {
+      "pass": 1
+    }
+  },
+  "source": {
+    "base_commit": "42b48ad0d182a349c7a8abc5bc57593060e807fd",
+    "working_tree_modified": true,
+    "files": {
+      "internal/ui/attention.go": "a7ba983368368af3fe02268812de6c255841223717a08618e316a316258cc7b8",
+      "internal/ui/default_creation_idle_windows_test.go": "0adfe9e5eb477b1728d6a1fd78e38125b38184a2c9d0a43145613a5bf2dfa23e",
+      "internal/ui/default_idle_console_windows_test.go": "79e9bf3151096e9ce343dcb0cf89e48f7e4f8669a35fe063bc274678fe95c130",
+      "internal/ui/design_tokens.go": "faeeb57b920eccbc7fea94f8227d75ec0404eb818b0d962931f5ee9c3edd239d",
+      "internal/ui/new_session_input_test.go": "d9bc35ce7b6f1eb5c01678fdaf51053036a50e12c801652f12b84a2457a67ae6",
+      "internal/ui/workspace_add_button_test.go": "36a6f2dd052998c4546837523fecd67cf4cbdf1799943923878630abc0dd4534",
+      "internal/ui/workspace_add_session.go": "8120bbd8cfb073c6b155a801e2250eccb7d86e735018f1e132732d62729b4ee1",
+      "internal/ui/workspace_add_session_test.go": "357dfebeaf2c06e48d96a9ae317d977dcad43610b4a0cdedfdd1f208f0fae93c",
+      "internal/ui/workspace_controls_test.go": "117055b554f0d8c79468f524e2ead5a256257e3a480b821bb14ab9677cf65e9f",
+      "internal/ui/workspace_mouse.go": "d0c5e4d42449421f5158678209cbf1f340c1671057cdfaa2d86a67061c18931a",
+      "internal/ui/workspace_spacing_controls_test.go": "b7c1a9fc9c4517b9200f801eb5970727d5a4c5ec76f1e8006acfa2f3f1c9001a",
+      "internal/ui/workspace_view.go": "497a6f8b44f8e6fa3368b314b7a30e1447ddef82bcbac3f15cd90d39ab052f12"
+    }
+  },
+  "windows_cross_compile": {
+    "exit": 0,
+    "executed": false,
+    "bytes": 30604288,
+    "sha256": "e22820918098dc4deb20239f7288f459c7d8f4b80f930baefae4bb1873a959d7"
+  },
+  "native_windows": {
+    "executed": false,
+    "ssh_attempts": 2,
+    "ssh_return_codes": [
+      255,
+      255
+    ],
+    "reason": "Both SSH connections unavailable; no native host click or input executed",
+    "host_build_tools_verified": false
+  },
+  "vet": {
+    "exit": 0
+  },
+  "mod_verify": {
+    "exit": 0,
+    "output": "all modules verified"
+  },
+  "host_plus_implemented": false,
+  "platform": "Darwin/x86_64",
+  "go_version": "go version go1.27.4 darwin/amd64"
+}

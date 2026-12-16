@@ -54,7 +54,7 @@ func TestWorkspaceCloseButtonRemovesInactiveViewWithoutInterruptingActiveInput(t
 	}
 }
 
-func TestWorkspaceLongTabTitleKeepsCloseAndNewButtonsReachable(t *testing.T) {
+func TestWorkspaceLongTitleKeepsManagementCreationWithoutExtraControls(t *testing.T) {
 	service := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) {
 		rows := sampleSessions()
 		rows[0].Title = strings.Repeat("超长标题", 100)
@@ -66,8 +66,8 @@ func TestWorkspaceLongTabTitleKeepsCloseAndNewButtonsReachable(t *testing.T) {
 	if strings.Contains(view, "×") || strings.Contains(view, "Agent Session Desk") {
 		t.Fatal("long title restored removed duplicate controls")
 	}
-	if strings.Count(view, "[+]") != 1 || !strings.Contains(strings.Split(view, "\n")[0], "[+]") {
-		t.Fatal("long title hid or duplicated the sidebar Session button")
+	if strings.Contains(view, "[+]") {
+		t.Fatal("long title restored the removed sidebar Session button")
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.send(tea.KeyPressMsg{Code: 'n', Text: "n"})
