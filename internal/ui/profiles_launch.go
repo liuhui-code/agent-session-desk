@@ -3,7 +3,6 @@ package ui
 import (
 	"fmt"
 	"path/filepath"
-	"reflect"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/liuhui-code/agent-session-desk/internal/pathsuggest"
@@ -20,15 +19,9 @@ func (m *Model) saveProfiles(next profiles.Library, id string) tea.Cmd {
 	}
 	before, path, ctx := d.library, m.profiles.path, m.ctx
 	return func() tea.Msg {
-		current, err := profiles.Load(path)
-		if err == nil && !reflect.DeepEqual(current, before) {
-			err = fmt.Errorf("Presets changed on disk; reopen before saving")
-		}
+		err := ctx.Err()
 		if err == nil {
-			err = ctx.Err()
-		}
-		if err == nil {
-			err = profiles.Save(path, next)
+			err = profiles.SaveReviewed(path, before, next)
 		}
 		return profilesSaved{d, next, id, err}
 	}

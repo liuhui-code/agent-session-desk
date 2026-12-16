@@ -1,0 +1,95 @@
+{
+  "baseline_commit": "a0289a87718f6a096cb96a3e89c00c46eb71de66",
+  "files": [
+    {
+      "path": "internal/cli/cli.go",
+      "baseline_sha256": "ae36a9d7f37f5c81dd7da013ec46a0d61e5573432a899e5020dc2e395c4fb67f",
+      "final_sha256": "66c36fec4d9329d22f38393bd99df3b8bea69fde58c856d4d286729cd41ebcf8"
+    },
+    {
+      "path": "internal/cli/quick_launch.go",
+      "baseline_sha256": "c23063d5f92fe357ac1d5104de7c22d111976a2144f2f07e0f5779f11fac8d00",
+      "final_sha256": "51d142fb14b2a88e6916f65717c4b0671f7421e4c456f6c5c8bf90084d126e94"
+    },
+    {
+      "path": "internal/cli/profiles.go",
+      "baseline_sha256": null,
+      "final_sha256": "bf4c945b467626dd13b36f321727abdffffba4b24082661a6b5c82c26eaee893"
+    },
+    {
+      "path": "internal/cli/profiles_test.go",
+      "baseline_sha256": null,
+      "final_sha256": "5da1ab4fb9c344bf4866258790ad185c7ae1d0f5e16048f85b0a4ef755a0d72c"
+    },
+    {
+      "path": "internal/ui/profiles.go",
+      "baseline_sha256": "038ad1322da8a78c3e0eff0d9dcb140bfec0cb366d7eea0e9a5944e7613bf027",
+      "final_sha256": "cff86750f2fbb5d317c76ce96cbebface9cab41052cfb89c92ef0690f5fafd3d"
+    },
+    {
+      "path": "internal/ui/profiles_launch.go",
+      "baseline_sha256": "ec3844deaffe6400fd62d19c2b1d24c0844156e43505e9cd49656de82c345e49",
+      "final_sha256": "065ab8dd7f9dc45f34933b55325e10280525f53df4e00e53ecc3f9a342ad9415"
+    },
+    {
+      "path": "internal/ui/profiles_config_test.go",
+      "baseline_sha256": null,
+      "final_sha256": "b0fe5c245c4adbe54efa0a77badd2f6f46b0f493297f3670e099f54dd3b5dec2"
+    },
+    {
+      "path": "internal/profiles/document.go",
+      "baseline_sha256": null,
+      "final_sha256": "556a94a6ef3d067924bb21b09a3276246bf9f6626019fbcb3bf017b7246fa788"
+    },
+    {
+      "path": "internal/profiles/example_test.go",
+      "baseline_sha256": null,
+      "final_sha256": "3b3050cacd9d387157fd04409b44ca116806bd7bff9f1354ebd2319742168196"
+    },
+    {
+      "path": "internal/profiles/import.go",
+      "baseline_sha256": null,
+      "final_sha256": "34c301b7e3385df3f02622fe2354c57dc3e0bb56d2cb1d9646abc07928448d5e"
+    },
+    {
+      "path": "internal/profiles/import_test.go",
+      "baseline_sha256": null,
+      "final_sha256": "707f931b60c0228bd4181a10bd9df7cb33bce6048b779aa6072c546a1069ac26"
+    },
+    {
+      "path": "internal/profiles/library.go",
+      "baseline_sha256": "7686ca11a021a0a34ebe9d3d17b4b0003fad2db03ef3097604aa5313e4696a8f",
+      "final_sha256": "ee04ef4fa990e16a8dcb61ec190813ca32dbbf8a89f800b960acf835f26d1d92"
+    },
+    {
+      "path": "internal/profiles/library_test.go",
+      "baseline_sha256": "ddedf7de36adbeaf957a14857cc1894437d94186d4bc7d34d872c73505228801",
+      "final_sha256": "ddedf7de36adbeaf957a14857cc1894437d94186d4bc7d34d872c73505228801"
+    },
+    {
+      "path": "internal/profiles/write.go",
+      "baseline_sha256": null,
+      "final_sha256": "5794a4584c5ded77a34a40dfc2eff0f55f36b94b8a1070558f3c71ef7400cf14"
+    },
+    {
+      "path": "internal/profiles/write_test.go",
+      "baseline_sha256": null,
+      "final_sha256": "d3d59e1e7dd8064d680d565c49929b6fbf6ae6235306a50ebf3deb87ae966d96"
+    },
+    {
+      "path": "go.mod",
+      "baseline_sha256": "bb3edbb949517a8d84ff892b3c0e315f38155f5ddd386fd3fba46cb18f6392dd",
+      "final_sha256": "bb3edbb949517a8d84ff892b3c0e315f38155f5ddd386fd3fba46cb18f6392dd"
+    },
+    {
+      "path": "go.sum",
+      "baseline_sha256": "fbd67b7e2a63c21105ddb9af71d10f0bf386026d97883b24a1a58a438b1cc892",
+      "final_sha256": "fbd67b7e2a63c21105ddb9af71d10f0bf386026d97883b24a1a58a438b1cc892"
+    },
+    {
+      "path": "docs/examples/terminal-profiles.toml",
+      "baseline_sha256": null,
+      "final_sha256": "6b0baab966f837fceb6670230bb539243fd774b39d99971ef74ab16af9d707d0"
+    }
+  ]
+}

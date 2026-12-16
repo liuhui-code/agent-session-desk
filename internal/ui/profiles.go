@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 
@@ -90,6 +91,9 @@ func (m *Model) profilesEvent(msg tea.Msg) (tea.Cmd, bool) {
 		d.loading = false
 		if v.err != nil {
 			d.notice = "Presets unavailable; check configuration"
+			if errors.Is(v.err, profiles.ErrVersion) {
+				d.notice = "Unsupported Profiles version; original file preserved"
+			}
 			return nil, true
 		}
 		d.library = v.library

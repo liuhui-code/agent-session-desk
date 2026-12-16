@@ -298,6 +298,8 @@ Alpha 5 的新建已简化为 **名称＋可选命令**：管理 `n` 保留一�
 
 [终端预置配置](docs/TERMINAL_PROFILES.md)已随 Alpha 8 发布：管理 `P` 选择保存的名称／目录／首条命令，Enter 在当前工作台新建 Tab 并执行；Ctrl+N 新增、Ctrl+E 编辑、Ctrl+S 保存。原 Run 重连不重放。Windows **Agent Session Desk v2 Status Test** demo 已更新到 `aa0ee27d`，保留新建后读行失败回退修复，并新增阿尼亚 RUN 写作业动画，见[交付记录](docs/testing/results/2026-12-15-anya-homework.md#windows-demo-已更新)。
 
+当前开发源码沿用一份 `terminal-profiles.toml`（schema 1），新增离线 `profiles path`／`check [FILE]`／`import FILE`，便于用户和 AI 查询、校验及按原 ID 去重导入。UI 与 CLI 共用文件，旧版原地升级无需转换；[字段、Windows 转义、完整样例与迁移步骤](docs/TERMINAL_PROFILES.md)已补全。[本轮本地验证](docs/testing/results/2026-12-16-profiles-config.md)不等于新命令已包含于公开 Alpha 9、Windows demo 或完成实机验证。
+
 开发源码已撤除误加的侧栏 **[+]**。用户要求替换原生终端 Tab 栏已有 +，该宿主接入尚未完成；现有 n／N 新建和 P 预置保持。历史 Alpha 8 附件及 Windows demo 尚未包含此次撤除，见[调查与验证边界](docs/testing/results/2026-12-16-native-host-plus.md)。
 
 开发版管理模式：Session 行 **d／Delete 删除会话**，默认取消，成功后移除列表及全部视图／Alt 导航引用；**s 仅停止**，大写 S 仍为设置。组标题 d 沿原移除组语义，CLI stop 不变。Alpha 7 尚为 d 停止；[新决定与本地验证](docs/adr/0116-management-d-session-deletion.md)。

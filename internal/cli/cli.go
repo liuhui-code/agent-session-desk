@@ -58,6 +58,9 @@ Usage:
   asd [global options] attach SESSION_ID       Enter a full-screen terminal
   asd [global options] stop SESSION_ID         End this Run's backend session
   asd [global options] metadata check [FILE]   Check metadata without a backend
+  asd [global options] profiles path           Locate the shared Profiles TOML
+  asd [global options] profiles check [FILE]   Validate Profiles offline
+  asd [global options] profiles import FILE    Import schema 1 presets by stable ID
   asd [global options] metadata backup FILE    Back up metadata to a new file
   asd [global options] metadata restore FILE   Restore into an absent database
   asd update status|download|apply|rollback|repair|discard [options]
@@ -197,6 +200,12 @@ func run(ctx context.Context, args []string, input io.Reader, output, errorOutpu
 	options, stateDir, portableErr = applyPortableOptions(options, stateDir)
 	if portableErr != nil {
 		return portableErr
+	}
+	if command == "profiles" {
+		if configPath != "" {
+			return fmt.Errorf("--config is for launch templates; Profiles uses terminal-profiles.toml")
+		}
+		return profilesCommand(ctx, commandArgs, options, stateDir, output)
 	}
 	if command == "read" || command == "send" || command == "status" || command == "deliver" {
 		if configPath != "" {

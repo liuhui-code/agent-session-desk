@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-16：按用户集中配置与安全迁移要求接受 [ADR-0123](adr/0123-single-file-profiles-config.md)：沿用已有 terminal-profiles.toml／schema 1，不建立第二套或重建 ID；UI／CLI 共用，离线显式按 ID 导入，版本／类型／冲突拒绝保护原文件，跨目录相对 cwd 不悄悄改变含义。
+
 2026-12-16：用户确认 Windows 实机不可用，明确授权普通推送 main 并按正式 CI 发布已完成部分。Alpha 9 保留实机未验证及原生 + 未交付边界；不跳过既有门禁、不用替代按钮宣称完成，见[发布记录](testing/results/2026-12-16-alpha9-release.md)。
 
 2026-12-16：用户澄清 + 指原生终端 Tab 栏已有按钮。按 [ADR-0121](adr/0121-native-host-plus-session-intent.md)撤除误加侧栏 +，更正 ADR-0115 入口；原生宿主接入未实现，P 保持现有行为。

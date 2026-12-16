@@ -1,0 +1,158 @@
+{
+  "baseline_commit": "a0289a87718f6a096cb96a3e89c00c46eb71de66",
+  "schema_version": 1,
+  "go_version": "1.27.4",
+  "runs": {
+    "go-test": {
+      "pass_top": 1421,
+      "pass_including_subtests": 3253,
+      "skip_top": 191,
+      "skip_including_subtests": 248,
+      "failed_tests": [],
+      "failed_packages": [],
+      "package_pass": 27,
+      "raw_sha256": "3096ead8352c3e8ec74e71fcfd8902dd44e3a0f041ba36f8c74888e3f47c78c2"
+    },
+    "go-race": {
+      "pass_top": 1421,
+      "pass_including_subtests": 3253,
+      "skip_top": 191,
+      "skip_including_subtests": 248,
+      "failed_tests": [],
+      "failed_packages": [],
+      "package_pass": 27,
+      "raw_sha256": "950bb3fe7693f4a82f775c8579f7cf8165662b73e0bc2f5664636eac06172f55"
+    },
+    "targeted-final": {
+      "pass_top": 47,
+      "pass_including_subtests": 82,
+      "skip_top": 1,
+      "skip_including_subtests": 1,
+      "failed_tests": [],
+      "failed_packages": [],
+      "package_pass": 3,
+      "raw_sha256": "b5e39088ca7353438e8aaae475eeb8d39678451b64f3fc4ae776cb6f2b9c985d"
+    },
+    "cli-red": {
+      "pass_top": 0,
+      "pass_including_subtests": 0,
+      "skip_top": 0,
+      "skip_including_subtests": 0,
+      "failed_tests": [
+        "TestProfilesOfflinePathIsTheUIFileAndDoesNotCreateState",
+        "TestProfilesOfflineImportCheckAndRepeatedImport",
+        "TestProfilesOfflineInvalidVersionProtectsFileAndNeverUsesLaunchConfig"
+      ],
+      "failed_packages": [
+        "github.com/liuhui-code/agent-session-desk/internal/cli"
+      ],
+      "package_pass": 0,
+      "raw_sha256": "ad1043f8f6aea49d1950424952d7f24743638d284ac583ba408eb6d7fde54ad2"
+    },
+    "import-red": {
+      "pass_top": 0,
+      "pass_including_subtests": 0,
+      "skip_top": 0,
+      "skip_including_subtests": 0,
+      "failed_tests": [
+        "TestImportPreservesSourceBytesIdentityOrderAndRepeatsWithoutWriting"
+      ],
+      "failed_packages": [
+        "github.com/liuhui-code/agent-session-desk/internal/profiles"
+      ],
+      "package_pass": 0,
+      "raw_sha256": "97cd33ec85ecff28e1f4934a9630a23ff0747203117081d5140ce5c56232e8a5"
+    }
+  },
+  "binaries": [
+    {
+      "file": "asd",
+      "bytes": 25662192,
+      "sha256": "0eb0128764027d1a57ed4d5902c656e39ea0e116b71fa6d4944f0c4dd0399633",
+      "execution": "local macOS offline CLI"
+    },
+    {
+      "file": "cli-windows.test.exe",
+      "bytes": 32137216,
+      "sha256": "3a1b8290d69a4abba0062fc497e7a1e620e67b3c8920ca35fa91ec656874d753",
+      "execution": "not executed; cross-build only"
+    },
+    {
+      "file": "profiles-windows.test.exe",
+      "bytes": 5415424,
+      "sha256": "de00a8eb21ef5df238612db848c7e4ec79f9001b0501753813c6b8b87975c1a5",
+      "execution": "not executed; cross-build only"
+    },
+    {
+      "file": "ui-windows.test.exe",
+      "bytes": 30806528,
+      "sha256": "d977f84b34a8702132fe1ca434f5a42e33840869ffda52f0da9fbe0389bbc357",
+      "execution": "not executed; cross-build only"
+    }
+  ],
+  "checks": {
+    "vet": "exit 0",
+    "mod_verify": "all modules verified",
+    "source_limits": "all <= 500 lines",
+    "catalog_generated": "339 designed/not_run; product executions by catalog = 0",
+    "diff_check": "exit 0"
+  },
+  "windows_native_execution": false,
+  "artifacts": [
+    {
+      "file": "cli-red.jsonl.gz",
+      "bytes": 656,
+      "sha256": "cf1d920234688d8ff03bb7664e7c0cef3caf8b2319f274e8c81d603aa24e6e70"
+    },
+    {
+      "file": "delegation.json",
+      "bytes": 443,
+      "sha256": "42623c334a9556ee5e3c231a58e9cd36b8eb12e301ecd848d33052f79d6778e6"
+    },
+    {
+      "file": "documented-inline-check.json",
+      "bytes": 114,
+      "sha256": "f009aa1e0a78938071c7522a99b251df7d30c3d905cf6503cac8b351623dae44"
+    },
+    {
+      "file": "go-race.jsonl.gz",
+      "bytes": 224564,
+      "sha256": "b2a7477692b829aaf837e83b27fffe4c207f1e4992fdb8e206cd73b12c4b9b75"
+    },
+    {
+      "file": "go-test.jsonl.gz",
+      "bytes": 215155,
+      "sha256": "6feb2beced23da70c85833953439b16d2d5e3bb4df17307c3f0a0d51a7f426b4"
+    },
+    {
+      "file": "import-red.jsonl.gz",
+      "bytes": 405,
+      "sha256": "c96804d3ada57bf073cff0b1073fcaf1b766cea8ce53435a4d39fef7be570ad7"
+    },
+    {
+      "file": "legacy-format-fingerprints.json",
+      "bytes": 731,
+      "sha256": "b22978ccf4c071b90d35d3b462039c0036273f1c9c082fa503596039fc1adc78"
+    },
+    {
+      "file": "offline-demo.json",
+      "bytes": 2799,
+      "sha256": "c24be431442c8e91ede4625ecd626643b185f20f4e937f774018f585b8d42873"
+    },
+    {
+      "file": "offline_demo.py",
+      "bytes": 3087,
+      "sha256": "d8714f62aebfb7607765512797dd23dde78624ddc175b6e5a4b8f9fe65c7c9b0"
+    },
+    {
+      "file": "source-fingerprints.json",
+      "bytes": 3774,
+      "sha256": "fcc16017d7af017a5f38edc53c03f3e1237317f45bcc25f2ab16c58bd1a782a5"
+    },
+    {
+      "file": "targeted-final.jsonl.gz",
+      "bytes": 5762,
+      "sha256": "42abec556b7ff5daa94b2aec52865ff3e1ce815db543106a28e0159c5ffb2348"
+    }
+  ]
+}

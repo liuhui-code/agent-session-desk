@@ -1,0 +1,78 @@
+{
+  "kind": "local real CLI; synthetic files; no Windows execution",
+  "sample_sha256": "6b0baab966f837fceb6670230bb539243fd774b39d99971ef74ab16af9d707d0",
+  "imported_sha256": "6b0baab966f837fceb6670230bb539243fd774b39d99971ef74ab16af9d707d0",
+  "future_preserved_sha256": "839924d299021241d4a83bf5db82c4baedfdc14fc4f8dae4f3cd01bb2d20d4a2",
+  "backend_runtime_created": false,
+  "metadata_created": false,
+  "calls": [
+    {
+      "args": [
+        "path"
+      ],
+      "exit": 0,
+      "stdout": "/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/terminal-profiles.toml\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check"
+      ],
+      "exit": 0,
+      "stdout": "{\"path\":\"/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/terminal-profiles.toml\",\"schema_version\":1,\"profiles\":0,\"exists\":false}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/legacy-input.toml"
+      ],
+      "exit": 0,
+      "stdout": "{\"path\":\"/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/legacy-input.toml\",\"schema_version\":1,\"profiles\":4,\"exists\":true}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "import",
+        "/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/legacy-input.toml"
+      ],
+      "exit": 0,
+      "stdout": "{\"path\":\"/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/terminal-profiles.toml\",\"schema_version\":1,\"imported\":4,\"skipped\":0,\"created\":true}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "import",
+        "/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/legacy-input.toml"
+      ],
+      "exit": 0,
+      "stdout": "{\"path\":\"/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/terminal-profiles.toml\",\"schema_version\":1,\"imported\":0,\"skipped\":4,\"created\":false}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check"
+      ],
+      "exit": 0,
+      "stdout": "{\"path\":\"/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/terminal-profiles.toml\",\"schema_version\":1,\"profiles\":4,\"exists\":true}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "asd: unsupported Profiles schema_version; supported version is 1; original file preserved\n"
+    },
+    {
+      "args": [
+        "import",
+        "/tmp/asd-profiles-config-20261216/offline-profiles-4sy7u7a8/state/legacy-input.toml"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "asd: profile import destination: unsupported Profiles schema_version; supported version is 1; original file preserved\n"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# Profiles 的唯一可编辑库，版本号是整数。UTF-8 保存，建议无 BOM。
+# 使用同一可执行文件及参数运行 asd profiles path，找到实际文件位置。
+# 按 [[profiles]] 出现顺序显示；id 是稳定身份，改显示名不要改 id。
+# 新增项使用不同 id（1–64 个 ASCII 字母、数字、-、_）。
+schema_version = 1
+
+# cwd、command 都可省略，默认空字符串。空命令只打开普通 shell。
+[[profiles]]
+id = 'plain-shell'
+name = '普通终端'
+cwd = ''
+command = ''
+
+# TOML 单引号字面量不解释反斜杠，适合 Windows 路径。
+[[profiles]]
+id = 'web-dev'
+name = '中文项目 · 开发服务'
+cwd = 'C:\Projects\中文 app'
+command = 'npm run dev'
+
+# UNC 开头保留两个反斜杠。保存/读取配置不会执行命令。
+[[profiles]]
+id = 'agent-project'
+name = '共享目录 · Agent'
+cwd = '\\fileserver\team\agent-project'
+command = 'codex'
+
+# 双引号 TOML 字符串中：\" 产生 "，\\ 产生 \。
+# 解码结果只有一行；PowerShell 再处理引号、& 和分号。
+[[profiles]]
+id = 'quoted-tool'
+name = '带空格路径与混合引号'
+cwd = 'C:\Projects\quoted-tool'
+command = "Write-Output 'hello \"world\"'; & \"C:\\Program Files\\Tool\\tool.exe\" --flag"

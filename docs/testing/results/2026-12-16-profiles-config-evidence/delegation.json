@@ -1,0 +1,12 @@
+{
+  "mcp_requests": "Two bounded requests produced no usable result before waiting was stopped",
+  "cli_fallback": {
+    "provider": "deepseek",
+    "configured_model": "deepseek-v4-pro",
+    "status": "failed",
+    "message": "Worker provider failed; Codex should take over. Error: Failed to parse deepseek response (JSONDecodeError)"
+  },
+  "accepted_worker_patches": 0,
+  "worker_check_results": 0,
+  "final_author_and_verifier": "Codex"
+}

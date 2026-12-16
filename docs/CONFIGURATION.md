@@ -1,6 +1,6 @@
 # 配置与 Agent 接入
 
-更新：2026-12-03，适用于 Alpha 5 及当前 main；不代表日常安装已更新。先核对 `asd version`、exe SHA256 与安装来源；公开 Alpha、旧测试 exe 和日常快捷方式可能使用不同版本、不同数据目录。接口命令的完整合同见 [Agent API](AGENT_API.md)，功能状态见 [适配索引](AGENT_ADAPTATION.md)。
+更新：2026-12-16，本轮补充 Profiles 单文件及离线命令（仅当前开发源码），不代表日常安装已更新。先核对 `asd version`、exe SHA256 与安装来源；公开 Alpha、旧测试 exe 和日常快捷方式可能使用不同版本、不同数据目录。接口命令的完整合同见 [Agent API](AGENT_API.md)，功能状态见 [适配索引](AGENT_ADAPTATION.md)。
 
 ## 原生 Windows Terminal 新标签
 
@@ -30,7 +30,7 @@ Windows Terminal 自带“＋”／Ctrl+Shift+T 创建宿主标签，不经过�
 
 非便携、未显式指定时：namespace 为 `asd-m0`；Windows runtime 根目录为 `%LOCALAPPDATA%\agent-session-desk\m0`。不指定 state 时，若显式给了 runtime，数据库在 `<runtime>\<namespace>\metadata.sqlite3`；否则位于 `%APPDATA%\agent-session-desk\metadata.sqlite3`。这些是普通入口缺省值，不能套用到带显式参数的日常安装。
 
-同一数据库内按后端种类／绝对 runtime 位置／namespace 分作用域；Windows 作用域转为小写。同一个 state-dir 内，launch、last-launch、ui、keybindings 文件共用；recent-dirs 文件名另外包含 scope 哈希。隔离测试要同时使用独立 runtime、namespace、state，不要只改 namespace。
+同一数据库内按后端种类／绝对 runtime 位置／namespace 分作用域；Windows 作用域转为小写。同一个 state-dir 内，launch、last-launch、ui、keybindings、terminal-profiles 文件共用；recent-dirs 文件名另外包含 scope 哈希。隔离测试要同时使用独立 runtime、namespace、state，不要只改 namespace。
 
 ## 2. 文件分别放什么
 
@@ -38,6 +38,7 @@ Windows Terminal 自带“＋”／Ctrl+Shift+T 创建宿主标签，不经过�
 
 | 文件 | 当前格式 | 谁读写／生效时机 |
 | --- | --- | --- |
+| `terminal-profiles.toml` | schema_version=1 | Profiles 自定义库唯一编辑源；P 打开读取、UI 保存写回。当前 main 的离线 `profiles path/check/import` 使用同一路径；[字段、完整样例、Windows 转义与迁移](TERMINAL_PROFILES.md)，新 CLI 尚未发布 |
 | `launch.toml` | schema_version=1 | 作者默认模板；快速新建时读取。仅缺失且未指定 --config 时生成一次系统 shell 默认文件，已有文件不自动覆盖 |
 | `last-launch.toml` | schema_version=1，templates.last | 产品保存最近一次明确成功启动的完整配置；下次快速新建优先使用，不要把它当作作者模板 |
 | `ui.toml` | 当前写 v7，读 v1–v7 | 启动读取；界面接受的偏好修改会保存，手改前退出 UI，避免被内存中的旧偏好覆盖 |

@@ -15,7 +15,7 @@ func withQuickLaunch(settings ui.Options, opts backend.Options, stateDir, explic
 	metadata, _, pathErr := metadataPath(opts, stateDir)
 	dir := filepath.Dir(metadata)
 	if pathErr == nil {
-		settings.ProfilesPath = filepath.Join(dir, "terminal-profiles.toml")
+		settings.ProfilesPath, _ = profilesPathForMetadata(metadata)
 	}
 	defaults := explicit
 	if defaults == "" {

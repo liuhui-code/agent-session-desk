@@ -13,6 +13,8 @@
 
 ## 来源与边界
 
+2026-12-16：[ADR-0123](0123-single-file-profiles-config.md)确认已有单文件 schema 1 为唯一编辑源，沿用原位置与身份，增加共享路径的离线 path／check／import、按 ID 去重及原文件保护；不升级格式或改变启动合同。完整字段和迁移步骤见[说明](../TERMINAL_PROFILES.md)。
+
 2026-12-16：[ADR-0122](0122-profiles-layout-and-feedback.md)修复搜索框三行被裁成一行和光标错行，采用独立 Profiles geometry tokens、成对字段视口及保存／错误反馈；取代上节直接共用 search 几何的部分。其余库、P、Tab、首命令一次与不重放合同保持，见[同数据实际渲染对照](../testing/results/2026-12-16-profiles-layout.md)。
 
 参考 iTerm2 [Profiles General](https://iterm2.com/documentation-preferences-profiles-general.html) 的 Command／初始目录和 [菜单／Profiles](https://iterm2.com/documentation-menu-items.html) 的选择后打开体验。2026-12-15 通过 Context7 `/websites/iterm2` 阅读公开文档，没有复制 iTerm2 产品源码或增加依赖。交互目标借鉴不等于像素或全部 Profile 功能一致；快捷键、配色、标签、操作系统窗口和多 profile 批量启动不属于本轮。
