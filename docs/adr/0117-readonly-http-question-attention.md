@@ -38,3 +38,7 @@ HTTP 来源不可用、metadata 读取失败及后端枚举不确定分别保留
 见 [本轮报告](../testing/results/2026-12-15-http-question-attention.md)。本地 httptest／SQLite／UI／宠物投影不代表真实 Agent、Windows 桌面或发布接受。未来须核实实际 URL／字段、完整列表范围、session/request 身份、自动拒绝／取消／退出的关闭行为、鉴权与服务器重启后的 ID 规则；未验证前不宣称任何品牌兼容。资源数字是防御上限，不是实测长稳或延迟承诺。
 
 2026-12-15：本 ADR 的已实现切片已随 [Alpha 8](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8) 发布，准确产品源 a1741d4e。正式 CI、草稿及公开匿名六附件验证见[发布报告](../testing/results/2026-12-15-alpha8-release.md)；不提升本 ADR 其余开放门槛，真实 CLI／Windows 实体交互与完整资源接受仍按各自证据记账。
+
+## 后续：SSE 建连失败的 GET 补漏
+
+2026-12-16，用户授权按模拟修复，见 [ADR-0125](0125-http-question-sse-fallback.md)。旧连接失败直接返回、未读待办的历史行为和证据保留。当前源码在建连失败后进行串行、有界的 GET 校准，每次 fallback 完成（含失败）后至少间隔原 refresh（正式 10 秒），不受 1 秒 SSE 重连放大；成功不标事件流健康。GET 失败保留状态，完整列表缺项仅 withdrawn，取消一并结束请求；正常连接继续先订阅再 GET，显式原 Run 绑定保持。新[本地模拟记录](../testing/results/2026-12-16-http-question-sse-fallback.md)不能替代真实 CodeAgent／Windows 验证；本轮未发布。

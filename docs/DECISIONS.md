@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-16：按用户“按照模拟修复”，接受 [ADR-0125](adr/0125-http-question-sse-fallback.md)：SSE 建连失败后仍有界 GET question 待办，来源保持降级；原身份绑定、GET 失败保留和只读合同保持，真实 CodeAgent／Windows 待验。
+
 2026-12-16：针对 Alpha 9／DevEco Code 提问审批均漏报，按 [ADR-0124](adr/0124-deveco-terminal-form-attention.md)补独立终端表单识别，前后台共用原有界扫描／稳定观察，经列表和宠物显示推断提醒。不将 opt-in HTTP 误称默认 CLI 适配，不要求用户再次提供版本作为修复前提；源码合同验证和真实 DevEco／Windows 分列。
 
 2026-12-16：按用户集中配置与安全迁移要求接受 [ADR-0123](adr/0123-single-file-profiles-config.md)：沿用已有 terminal-profiles.toml／schema 1，不建立第二套或重建 ID；UI／CLI 共用，离线显式按 ID 导入，版本／类型／冲突拒绝保护原文件，跨目录相对 cwd 不悄悄改变含义。

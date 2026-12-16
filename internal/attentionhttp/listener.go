@@ -80,9 +80,16 @@ func (l *Listener) Run(ctx context.Context, health func(bool)) {
 		}
 	}
 	defer l.client.CloseIdleConnections()
+	var nextFallback time.Time
 	for ctx.Err() == nil {
 		report(false)
-		l.connected(ctx, report)
+		if !l.connected(ctx, report) && ctx.Err() == nil && !time.Now().Before(nextFallback) {
+			// An unavailable SSE endpoint must not hide a readable pending list.
+			// Keep this serialized with normal reconciliation, and throttle even
+			// failed GETs so the one-second reconnect loop cannot amplify reads.
+			_ = l.calibrate(ctx)
+			nextFallback = time.Now().Add(l.refresh)
+		}
 		report(false)
 		timer := time.NewTimer(l.retry)
 		select {
@@ -98,13 +105,14 @@ func (l *Listener) calibrate(ctx context.Context) error {
 	defer cancel()
 	return l.reconcile(ctx)
 }
-func (l *Listener) connected(parent context.Context, report func(bool)) {
+func (l *Listener) connected(parent context.Context, report func(bool)) (subscribed bool) {
 	ctx, cancel := context.WithTimeout(parent, l.lifetime)
 	defer cancel()
 	resp, err := l.get(ctx, l.config.EventsURL, true)
 	if err != nil {
 		return
 	}
+	subscribed = true
 	defer resp.Body.Close()
 	events := make(chan streamEvent, 64)
 	done := make(chan struct{})

@@ -2,6 +2,8 @@
 
 Alpha 8 提供此功能，默认关闭、需显式配置。本轮没有真实 CLI 环境，示例是协议合同，不是任何品牌的默认端点。
 
+以下包括 [ADR-0125](adr/0125-http-question-sse-fallback.md) 的后续源码修复，尚未发布，已安装的 Alpha 9 不包含此次 fallback 修复。
+
 把 `attention-http.json` 放在当前作用域 `metadata.sqlite3` 的同一目录，重开工作台生效。文件不存在则关闭功能；格式错误会使本次工作台启动返回配置错误。一个文件对应一个现有 Agent HTTP server，不会代你启动 server。URL 必须指向当前 CLI 实际使用的实例。
 
 ```json
@@ -55,6 +57,8 @@ GET 示例：
 
 监听器只发 GET，不调用 POST question／permission、回答或批准。只有 POST permission 时，不能发现新审批。当前也不支持需额外鉴权 header 的服务、WebSocket 或游标重放；凭据文件只用于本地 Run 绑定，不会发送到 HTTP server。不要把认证秘密放进 URL。
 
-启动／重连、每 10 秒及 question 事件后读列表；UI 每秒独立读持久待办并沿用宠物提醒。连接或读取失败保留事项并显示不确定，查看／稍后仍不解决；继续在原 CLI 中回答。工作台退出即停止监听，没有退出后的共享 Host 监测保证。存储仍累计最多 256 项，包含已结束墓碑；满额会标为监听不可用，不会静默清理。
+正常 SSE 路径在订阅成功后、每 10 秒及 question 事件后读列表。SSE 建连失败时也读取配置的完整待办：首次失败即可校准，每次 fallback 完成（含失败）后至少间隔 10 秒再尝试；重连仍按原 1 秒间隔，实际 GET 时刻会受连接尝试和请求耗时影响。fallback 成功仍保持事件流不可用状态，不标来源健康；GET 失败或非法保留旧事项，成功完整快照中的缺项记为 withdrawn。连接尝试在途时不并发启动 fallback。
+
+UI 每秒独立读持久待办并沿用宠物提醒。连接或读取失败保留事项并显示不确定，查看／稍后仍不解决；继续在原 CLI 中回答。工作台退出即停止监听，没有退出后的共享 Host 监测保证。存储仍累计最多 256 项，包含已结束墓碑；满额会标为监听不可用，不会静默清理。
 
 配置假设、竞态和容量边界见 [ADR-0117](adr/0117-readonly-http-question-attention.md)；本地模拟与真实环境待验分开见[报告](testing/results/2026-12-15-http-question-attention.md)。

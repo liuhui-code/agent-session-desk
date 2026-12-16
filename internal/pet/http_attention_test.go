@@ -32,6 +32,14 @@ func (s *httpAttentionTerminal) List(context.Context) ([]session.Session, error)
 }
 
 func TestHTTPQuestionReachesUIAndPetWhileTerminalEnumerationFails(t *testing.T) {
+	testHTTPQuestionToUIAndPet(t, false)
+}
+
+func TestHTTPQuestionFallbackReachesUIAndPetWhileSSEAndEnumerationFail(t *testing.T) {
+	testHTTPQuestionToUIAndPet(t, true)
+}
+
+func testHTTPQuestionToUIAndPet(t *testing.T, fallback bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	db, e := store.Open(ctx, filepath.Join(t.TempDir(), "metadata.sqlite3"), "http-pet")
@@ -52,6 +60,8 @@ func TestHTTPQuestionReachesUIAndPetWhileTerminalEnumerationFails(t *testing.T) 
 	}
 	var pending atomic.Bool
 	pending.Store(true)
+	var streamUnavailable atomic.Bool
+	streamUnavailable.Store(fallback)
 	events := make(chan string, 2)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
@@ -65,6 +75,10 @@ func TestHTTPQuestionReachesUIAndPetWhileTerminalEnumerationFails(t *testing.T) 
 			} else {
 				fmt.Fprint(w, `[]`)
 			}
+			return
+		}
+		if streamUnavailable.Load() {
+			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}
 		w.Header().Set("Content-Type", "text/event-stream")
@@ -110,6 +124,7 @@ func TestHTTPQuestionReachesUIAndPetWhileTerminalEnumerationFails(t *testing.T) 
 	defer func() { stop(); <-done }()
 	run(m.Init())
 	waiting := false
+	var itemID string
 	for {
 		select {
 		case msg := <-messages:
@@ -127,11 +142,22 @@ func TestHTTPQuestionReachesUIAndPetWhileTerminalEnumerationFails(t *testing.T) 
 				if projection.Kind != Question || view.Items[0].Inferred || view.Items[0].Source.RunID != source.RunID {
 					t.Fatal("wrong HTTP reminder projection", view)
 				}
+				if fallback && projection.Label() != "WAIT?" {
+					t.Fatal("degraded source presented as healthy", projection.Label())
+				}
+				itemID = view.Items[0].ID
 				waiting = true
 				pending.Store(false)
+				streamUnavailable.Store(false)
 				events <- `{"type":"question.replied","properties":{"requestID":"q1","sessionID":"native"}}`
 			}
 			if waiting && projection.Count == 0 {
+				if fallback {
+					item, err := db.Attention(ctx, itemID)
+					if err != nil || item.State != "withdrawn" {
+						t.Fatal("GET disappearance claimed answer", item.State, err)
+					}
+				}
 				if svc.writes.Load() != 0 {
 					t.Fatal("reminder wrote terminal input")
 				}

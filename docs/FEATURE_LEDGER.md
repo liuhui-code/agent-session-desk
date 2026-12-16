@@ -1050,3 +1050,5 @@ Windows后续：仅测试helper修正`3653de99`后同五项原生合同5顶层�
 2026-12-15 FL-001／FL-002／FL-018、FR-01／FR-02／FR-11：[ADR-0113](adr/0113-native-shell-history-completion.md)为新建普通 PowerShell 提供 History 行内建议、RightArrow 接受、Tab 候选／路径补全、Ctrl+R 与前缀历史；原生 PSReadLine 2.4.5 固定包与明确程序集读行桥接，Agent／其他 shell 原生输入保持。用户原 Launch 不持久化派生脚本，缓存校验／禁用及复杂参数排除有回归。[检查与未完成门槛](testing/results/2026-12-15-shell-history-completion.md)分别记录，不提升整体 Windows 接受或发布。
 
 2026-12-16 FL-020／FL-018、FR-14／FR-11：[ADR-0124](adr/0124-deveco-terminal-form-attention.md)补 DevEco 原生提问／审批面板识别，前台与后台 live-grid 共用有界规则，approval／question 经既有列表／宠物显示 WAIT?；不要求 HTTP 配置，不提交答案或批准。源码派生合同覆盖窄窗、无分隔侧栏、去重、原身份、旧帧与清除；[本地证据](testing/results/2026-12-16-deveco-attention.md)和真实 DevEco／Windows／发布边界分开。
+
+2026-12-16 FL-020／FR-14：[ADR-0125](adr/0125-http-question-sse-fallback.md)修复 SSE 建连失败阻止 GET question 补漏；原单 worker 串行校准、10 秒 fallback 下限、来源降级、失败保留与撤销语义保持。HTTP／存储／UI／宠物的[本地模拟证据](testing/results/2026-12-16-http-question-sse-fallback.md)与真实 CodeAgent／Windows 及发布分列。

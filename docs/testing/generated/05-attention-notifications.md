@@ -109,7 +109,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)
 - 需求：[FR-14](../COVERAGE.md#fr-14)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0117](../../adr/0117-readonly-http-question-attention.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0117](../../adr/0117-readonly-http-question-attention.md)、[ADR-0125](../../adr/0125-http-question-sse-fallback.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / integration
 - 类型：functional、state
 - 设计 / 执行：`designed / not_run`
@@ -127,12 +127,14 @@
 1. A1 报告需要补充信息的请求 Q1
 2. 打开全局待处理列表，分别查看两条请求
 3. 配置只读 HTTP question SSE 与完整 GET 待办、原 Run 绑定；模拟 asked/replied/rejected 及启动时已 pending 的请求
+4. SSE 分别返回 401／404／503／200 非事件流，保持 GET question 可用；核对有界 fallback 首次发现、重复去重、失败／非法 GET 保留、完整空列表撤销、恢复 SSE、在途 GET 取消，以及终端枚举失败时 UI／宠物仍收到事项。
 
 #### 预期与不变量
 
 - A 的原因为待回答，B 的原因为待批准；两者有独立身份，不仅显示同一个无原因的 waiting
 - 待回答事项可定位 A/A1；查看不会发送答案或改变 B 的审批状态
 - HTTP 问题沿显式待办进入 UI／宠物；POST question／permission 调用为零，仅 POST permission 不声明发现审批能力
+- SSE 建连失败后 GET 仍校准，fallback 完成后至少间隔现有 refresh（正式 10 秒），快速重连不放大 GET；来源保持降级／WAIT?，原 Session/Run 固定，完整缺项仅 withdrawn，零 POST／终端输入。
 
 #### 需要的证据
 

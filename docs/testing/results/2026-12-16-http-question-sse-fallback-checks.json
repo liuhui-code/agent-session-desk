@@ -1,0 +1,118 @@
+{
+  "baseline": "bf308667",
+  "go_version": "1.27.4",
+  "real_codeagent_executed": false,
+  "windows_native_executed": false,
+  "checks": {
+    "red": {
+      "command": "go test ./internal/attentionhttp -run 'Test(FailedSSE|FallbackRepeats|CancelStopsInflightFallback)' -count=1 -json",
+      "exit_code": 1,
+      "top_level": {
+        "fail": 3
+      },
+      "including_subtests": {
+        "fail": 7
+      },
+      "packages": {
+        "fail": 1
+      },
+      "output_sha256": "b17f03bee9ee0a7da4506318df142fbc35fd4657c9157c2615d5811d346f1cce"
+    },
+    "green": {
+      "command": "go test ./internal/attentionhttp -count=1 -json",
+      "exit_code": 0,
+      "top_level": {
+        "pass": 10
+      },
+      "including_subtests": {
+        "pass": 14
+      },
+      "packages": {
+        "pass": 1
+      },
+      "output_sha256": "216cde4153ece54e03ccea965cc3c843adca13d4992607b9fb2efa78c34208cf"
+    },
+    "targeted": {
+      "command": "go test ./internal/attentionhttp ./internal/pet ./internal/ui ./internal/cli -run 'Test(FailedSSE|FallbackRepeats|CancelStopsInflightFallback|HTTPQuestion|SSEReconnect|WorkbenchHTTP|IndependentAttention)' -count=1 -json",
+      "exit_code": 0,
+      "top_level": {
+        "pass": 8
+      },
+      "including_subtests": {
+        "pass": 12
+      },
+      "packages": {
+        "pass": 4
+      },
+      "output_sha256": "892ae5685fb58387e881c26663c637e05a84a0ffd987508b9c3285434a6f647f"
+    },
+    "full-final": {
+      "command": "go test ./... -json",
+      "exit_code": 0,
+      "top_level": {
+        "pass": 1434,
+        "skip": 191
+      },
+      "including_subtests": {
+        "pass": 3297,
+        "skip": 248
+      },
+      "packages": {
+        "skip": 6,
+        "pass": 27
+      },
+      "output_sha256": "bc0d210982978d9dc85b212762b088d75843611ed6e27742d04191ca3b55d676"
+    },
+    "race-final": {
+      "command": "go test -race ./... -json",
+      "exit_code": 0,
+      "top_level": {
+        "pass": 1434,
+        "skip": 191
+      },
+      "including_subtests": {
+        "pass": 3297,
+        "skip": 248
+      },
+      "packages": {
+        "skip": 6,
+        "pass": 27
+      },
+      "output_sha256": "97ebb2e317dd6ed6bdc8b3f24e3805228b1afb75c127357bba1be55cce96148a"
+    },
+    "go vet ./...": {
+      "exit_code": 0
+    },
+    "go mod verify": {
+      "exit_code": 0
+    },
+    "python3 -B tools/ci/check_source_limits.py": {
+      "exit_code": 0
+    },
+    "python3 -B tools/test_catalog.py check --generated": {
+      "exit_code": 0
+    },
+    "git diff --check": {
+      "exit_code": 0
+    }
+  },
+  "windows_cross_builds": {
+    "attentionhttp": {
+      "command": "GOOS=windows GOARCH=amd64 go test -c ./internal/attentionhttp",
+      "exit_code": 0,
+      "execution": "not_run",
+      "sha256": "8f771d7ab10fb446d3d4e1266f48076c3c5b452e363a8e988ee992eaa1cb5cb0"
+    },
+    "pet": {
+      "command": "GOOS=windows GOARCH=amd64 go test -c ./internal/pet",
+      "exit_code": 0,
+      "execution": "not_run",
+      "sha256": "5ed7bb6268571e4d4887d441ba572686858737ae2a7254a8f94fcec73eb5ff11"
+    }
+  },
+  "source_sha256": {
+    "internal/attentionhttp/listener.go": "b491cd216cddbae18239ff075c233585554477bfca0bf9ab14fed94fe2407785",
+    "internal/attentionhttp/fallback_test.go": "f7c173000a62ce9930008ad2ac2d43c62e4bfbf17960ff28c0b7ae7668276c26",
+    "internal/pet/http_attention_test.go": "a38eed59f5c86d9d4b065bf4993b7a5d9554f7e7c4ce7830e6f1888b56b1373c"
+  }
+}
