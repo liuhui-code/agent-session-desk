@@ -30,7 +30,7 @@ func (m *Model) editProfile(existing bool) tea.Cmd {
 		}
 		p.ID = id
 	}
-	e := &profileEditor{id: p.ID}
+	e := &profileEditor{id: p.ID, existing: existing}
 	for _, placeholder := range []string{"Preset name", "Blank: current group/default directory", "Optional: codex, npm run dev, git status"} {
 		f := textinput.New()
 		f.CharLimit = launchFieldLimit
@@ -89,10 +89,15 @@ func (m *Model) profileEditorKey(msg tea.KeyPressMsg) tea.Cmd {
 	}
 	if len(e.fields[e.focus].Value())+len(msg.Text) > launchFieldLimit {
 		d.notice = "Field exceeds byte limit"
+		e.validation = true
 		return nil
 	}
+	before := e.fields[e.focus].Value()
 	var cmd tea.Cmd
 	e.fields[e.focus], cmd = e.fields[e.focus].Update(msg)
+	if e.validation && e.fields[e.focus].Value() != before {
+		d.notice, e.validation = "", false
+	}
 	return cmd
 }
 func (m *Model) profileEditorPaste(msg tea.PasteMsg) tea.Cmd {
@@ -103,16 +108,33 @@ func (m *Model) profileEditorPaste(msg tea.PasteMsg) tea.Cmd {
 	}
 	if strings.ContainsAny(msg.Content, "\r\n\t") || len(e.fields[e.focus].Value())+len(msg.Content) > launchFieldLimit {
 		d.notice = "Preset fields require one line within the byte limit"
+		e.validation = true
 		return nil
 	}
+	before := e.fields[e.focus].Value()
 	var cmd tea.Cmd
 	e.fields[e.focus], cmd = e.fields[e.focus].Update(msg)
+	if e.validation && e.fields[e.focus].Value() != before {
+		d.notice, e.validation = "", false
+	}
 	return cmd
 }
 func (m *Model) saveProfileEditor() tea.Cmd {
 	d := m.profiles.dialog
+	if !m.profileFits() || d == nil || d.busy || d.editor == nil {
+		return nil
+	}
 	e := d.editor
 	p := profiles.Profile{ID: e.id, Name: strings.TrimSpace(e.fields[0].Value()), Dir: e.fields[1].Value(), Command: e.fields[2].Value()}
+	// Reuse the library validator instead of maintaining a second set of field
+	// limits in the UI. Isolate fields to focus the first invalid one.
+	checks := []profiles.Profile{{ID: p.ID, Name: p.Name}, {ID: p.ID, Name: "Preset", Dir: p.Dir}, {ID: p.ID, Name: "Preset", Command: p.Command}}
+	for i, check := range checks {
+		if err := profiles.Validate(profiles.Library{Version: 1, Profiles: []profiles.Profile{check}}); err != nil {
+			d.notice, e.validation = err.Error(), true
+			return m.focusProfileField(i)
+		}
+	}
 	next := profiles.Library{Version: 1, Profiles: append([]profiles.Profile(nil), d.library.Profiles...)}
 	found := false
 	for i := range next.Profiles {
@@ -129,5 +151,6 @@ func (m *Model) saveProfileEditor() tea.Cmd {
 		d.notice = err.Error()
 		return nil
 	}
+	e.validation = false
 	return m.saveProfiles(next, p.ID)
 }

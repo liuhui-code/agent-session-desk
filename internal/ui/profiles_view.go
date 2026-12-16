@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -8,8 +9,8 @@ import (
 )
 
 type profileHit struct {
-	y, index int
-	action   string
+	y, index, left, right int
+	action                string
 }
 type profileFrame struct {
 	content     string
@@ -18,11 +19,20 @@ type profileFrame struct {
 	left, right int
 }
 
+// Every child occupies one physical row. Carets, mouse rectangles and launch
+// visibility checks all consume this layout, rather than recounting strings.
+type profileLayout struct {
+	lines  []string
+	hits   []profileHit
+	cursor *tea.Cursor
+}
+
+func (m *Model) profileFits() bool {
+	return m.width >= m.tokens.profiles.minWidth && m.height >= m.tokens.profiles.minHeight
+}
 func (m *Model) profileDimensions() (int, int, int) {
-	width := max(1, min(m.width, m.tokens.search.preferredWidth))
-	content := max(0, width-m.styles.searchBox.GetHorizontalFrameSize())
-	rows := max(0, m.height-m.styles.searchBox.GetVerticalFrameSize())
-	return width, content, rows
+	width := max(1, min(m.width, m.tokens.profiles.preferredWidth))
+	return width, max(0, width-m.styles.profileBox.GetHorizontalFrameSize()), max(0, m.height-m.styles.profileBox.GetVerticalFrameSize())
 }
 func (m *Model) sizeProfiles() {
 	d := m.profiles.dialog
@@ -30,7 +40,7 @@ func (m *Model) sizeProfiles() {
 		return
 	}
 	_, width, _ := m.profileDimensions()
-	sizeInput(&d.input, max(1, width-m.styles.searchInput.GetHorizontalFrameSize()))
+	sizeInput(&d.input, max(1, width))
 	if d.editor != nil {
 		for i := range d.editor.fields {
 			sizeInput(&d.editor.fields[i], max(1, width))
@@ -41,146 +51,168 @@ func (m *Model) renderProfiles() (string, *tea.Cursor) {
 	f := m.profilesFrame()
 	return f.content, f.cursor
 }
+func (m *Model) profileRow(style lipgloss.Style, value string, width int) string {
+	return style.Width(width).Render(cellTruncate(value, width, m.tokens.marks.ellipsis))
+}
+func (m *Model) profileNoticeStyle() lipgloss.Style {
+	d := m.profiles.dialog
+	switch {
+	case d.busy:
+		return m.styles.formHint
+	case d.deleting:
+		return m.styles.profileWarning
+	case d.notice == "Preset saved" || d.notice == "Preset removed":
+		return m.styles.profileAction
+	default:
+		return m.styles.formError
+	}
+}
 
 func (m *Model) profilesFrame() profileFrame {
 	if m.width < 1 || m.height < 1 || m.profiles.dialog == nil {
 		return profileFrame{}
 	}
-	d := m.profiles.dialog
-	width, content, maxRows := m.profileDimensions()
-	var lines []string
-	var cursor *tea.Cursor
-	cursorRow := -1
-	var hits []profileHit
-	if d.editor != nil {
-		lines = append(lines, m.styles.searchTitle.Render("Edit terminal preset"))
-		labels := []string{"Name", "Working directory", "First command"}
-		for i := range d.editor.fields {
-			lines = append(lines, m.styles.formText.Render(labels[i]))
-			if i == d.editor.focus {
-				cursorRow = len(lines)
-				cursor = inputCursor(d.editor.fields[i])
-			}
-			hits = append(hits, profileHit{y: len(lines), index: i, action: "field"})
-			lines = append(lines, inputView(d.editor.fields[i]))
-		}
-		// Keep the focused input visible in short terminals using structural rows.
-		footerRows := 1
-		if d.notice != "" {
-			footerRows++
-		}
-		budget := max(1, maxRows-footerRows)
-		start := max(0, cursorRow-budget+1)
-		end := min(len(lines), start+budget)
-		lines = append([]string(nil), lines[start:end]...)
-		var visibleHits []profileHit
-		for _, hit := range hits {
-			if hit.y >= start && hit.y < end {
-				hit.y -= start
-				visibleHits = append(visibleHits, hit)
-			}
-		}
-		hits = visibleHits
-		if cursorRow >= start && cursorRow < end {
-			cursorRow -= start
-		} else {
-			cursor = nil
-		}
-		if d.notice != "" {
-			lines = append(lines, m.styles.formError.Render(label(d.notice)))
-		}
-		footer := "Ctrl+S Save · Esc Cancel"
-		if d.busy {
-			footer = "Saving…"
-		}
-		hits = append(hits, profileHit{y: len(lines), action: "save"})
-		style := m.styles.searchHint
-		if d.editor.focus == len(d.editor.fields) {
-			style = m.styles.searchSelected
-		}
-		lines = append(lines, style.Render(footer))
+	if !m.profileFits() {
+		message := fmt.Sprintf("Need %d×%d", m.tokens.profiles.minWidth, m.tokens.profiles.minHeight)
+		lines := []string{m.profileRow(m.styles.formTitle, "Profiles", m.width), m.profileRow(m.styles.formHint, message, m.width), m.profileRow(m.styles.formHint, "Esc Back", m.width)}
+		return profileFrame{content: fitFrame(strings.Join(lines, "\n"), m.width, m.height)}
+	}
+	width, content, rows := m.profileDimensions()
+	var layout profileLayout
+	if m.profiles.dialog.editor != nil {
+		layout = m.profileEditorLayout(content, rows)
 	} else {
-		lines = append(lines, m.styles.searchTitle.Render("Terminal profiles"))
-		cursorRow = len(lines)
-		cursor = inputCursor(d.input)
-		lines = append(lines, m.styles.searchInput.Width(content).Render(inputView(d.input)))
-		notice := d.notice
-		if d.loading {
-			notice = "Loading presets…"
-		}
-		if notice != "" {
-			lines = append(lines, m.styles.searchTip.Render(label(notice)))
-		}
-		visible := min(m.tokens.search.maxResults, max(0, maxRows-len(lines)-4))
-		start := max(0, d.cursor-visible+1)
-		end := min(len(d.rows), start+visible)
-		for i := start; i < end; i++ {
-			p := d.library.Profiles[d.rows[i]]
-			style := m.styles.searchResult
-			prefix := strings.Repeat(" ", lipgloss.Width(m.tokens.search.selected))
-			if i == d.cursor {
-				style = m.styles.searchSelected
-				prefix = m.tokens.search.selected
-			}
-			hits = append(hits, profileHit{y: len(lines), index: i, action: "select"})
-			lines = append(lines, style.Render(cellTruncate(prefix+p.Name, max(0, content-style.GetHorizontalFrameSize()), m.tokens.marks.ellipsis)))
-		}
-		dir, command := "Current group/default directory", "Ordinary shell"
-		if p, ok := m.selectedProfile(); ok {
-			if p.Dir != "" {
-				dir = p.Dir
-			}
-			if p.Command != "" {
-				command = p.Command
-			}
-		} else {
-			dir = "No presets selected"
-			command = "Ctrl+N creates a preset"
-		}
-		lines = append(lines, m.styles.formHint.Render("Directory: "+label(dir)), m.styles.formText.Render("Command: "+label(command)))
-		action := "Enter Open new tab"
-		if d.busy {
-			action = "Opening terminal…"
-		}
-		if d.deleting {
-			action = "y Remove preset · Esc Cancel"
-		}
-		hits = append(hits, profileHit{y: len(lines), action: "open"})
-		lines = append(lines, m.styles.searchSelected.Render(action))
-		help := "Ctrl+N New · Ctrl+E Edit · Del Remove · Esc Cancel"
-		if lipgloss.Width(help) > content {
-			help = "^N New · ^E Edit · Esc"
-		}
-		lines = append(lines, m.styles.searchHint.Render(help))
+		layout = m.profileListLayout(content, rows)
 	}
-	for i := range lines {
-		lines[i] = fitFrame(lines[i], content, 1)
-	}
-	box := m.styles.searchBox.Width(width).Render(fitFrame(strings.Join(lines, "\n"), content, min(maxRows, len(lines))))
+	box := m.styles.profileBox.Width(width).Render(strings.Join(layout.lines, "\n"))
 	bw, bh := lipgloss.Size(box)
 	x, y := max(0, (m.width-bw)/2), max(0, (m.height-bh)/2)
-	frame := profileFrame{content: overlayLaunchDialog(fitFrame("", m.width, m.height), box, x, y, m.width, m.height), left: x, right: x + bw}
-	top := y + m.styles.searchBox.GetBorderTopSize() + m.tokens.search.paddingY
-	for _, hit := range hits {
-		if hit.y < maxRows {
-			hit.y += top
-			frame.hits = append(frame.hits, hit)
+	left := x + m.styles.profileBox.GetBorderLeftSize() + m.tokens.profiles.paddingX
+	top := y + m.styles.profileBox.GetBorderTopSize() + m.tokens.profiles.paddingY
+	f := profileFrame{content: overlayLaunchDialog(fitFrame("", m.width, m.height), box, x, y, m.width, m.height), left: left, right: left + content}
+	for _, hit := range layout.hits {
+		hit.y += top
+		hit.left += left
+		hit.right += left
+		f.hits = append(f.hits, hit)
+	}
+	if c := layout.cursor; c != nil && m.profiles.dialog.ready && !m.profiles.dialog.busy && !m.profiles.dialog.loading {
+		c.X += left
+		c.Y += top
+		if c.X >= left && c.X < left+content && c.Y >= top && c.Y < top+len(layout.lines) {
+			f.cursor = c
 		}
 	}
-	if cursor != nil && !d.busy && !d.loading {
-		cursor.X += x + m.styles.searchBox.GetBorderLeftSize() + m.tokens.search.paddingX
-		cursor.Y += top + cursorRow
-		if d.editor == nil {
-			cursor.X += m.styles.searchInput.GetBorderLeftSize() + m.tokens.search.inputPaddingX
-			cursor.Y += m.styles.searchInput.GetBorderTopSize() + m.tokens.search.inputPaddingY
-		}
-		if cursor.X >= m.width || cursor.Y >= m.height || cursor.Y >= y+bh-m.styles.searchBox.GetBorderBottomSize() {
-			cursor = nil
-		}
-		frame.cursor = cursor
-	}
-	return frame
+	return f
 }
+
+func (m *Model) profileListLayout(width, rows int) profileLayout {
+	d := m.profiles.dialog
+	l := profileLayout{}
+	add := func(style lipgloss.Style, text string) { l.lines = append(l.lines, m.profileRow(style, text, width)) }
+	add(m.styles.formTitle, "Profiles")
+	l.cursor = inputCursor(d.input)
+	if l.cursor != nil {
+		l.cursor.Y += len(l.lines)
+	}
+	add(m.styles.formText, inputView(d.input))
+	position := min(d.cursor+1, len(d.rows))
+	status := fmt.Sprintf("%d/%d matches · %d presets", position, len(d.rows), len(d.library.Profiles))
+	if lipgloss.Width(status) > width {
+		status = fmt.Sprintf("%d/%d · %d presets", position, len(d.rows), len(d.library.Profiles))
+	}
+	statusStyle := m.styles.formHint
+	if d.notice != "" {
+		status, statusStyle = d.notice, m.profileNoticeStyle()
+	}
+	if d.loading {
+		status, statusStyle = "Loading presets…", m.styles.formHint
+	}
+	add(statusStyle, status)
+	// Three header and four footer rows stay pinned, including at 28×12.
+	visible := min(m.tokens.profiles.maxResults, max(1, rows-len(l.lines)-4))
+	start := max(0, d.cursor-visible+1)
+	end := min(len(d.rows), start+visible)
+	for i := start; i < end; i++ {
+		style, prefix := m.styles.formText, strings.Repeat(" ", lipgloss.Width(m.tokens.search.selected))
+		if i == d.cursor {
+			style, prefix = m.styles.profileSelected, m.tokens.search.selected
+		}
+		l.hits = append(l.hits, profileHit{y: len(l.lines), index: i, right: width, action: "select"})
+		add(style, prefix+label(d.library.Profiles[d.rows[i]].Name))
+	}
+	if len(d.rows) == 0 {
+		empty := "No matching presets"
+		if len(d.library.Profiles) == 0 {
+			empty = "No presets yet"
+		}
+		if !d.ready {
+			empty = "Presets unavailable"
+		}
+		if d.loading {
+			empty = "Please wait…"
+		}
+		add(m.styles.formHint, empty)
+	}
+	dir, command := "Group/default directory", "Ordinary shell"
+	if lipgloss.Width("cwd "+dir) > width {
+		dir = "Group/default"
+	}
+	p, selected := m.selectedProfile()
+	if selected {
+		if p.Dir != "" {
+			dir = p.Dir
+		}
+		if p.Command != "" {
+			command = p.Command
+		}
+	} else {
+		dir, command = "—", "—"
+	}
+	add(m.styles.formHint, "cwd "+label(dir))
+	add(m.styles.formText, "cmd "+label(command))
+	openLabel := "Enter Open new tab"
+	action := openLabel + " · Esc Back"
+	if lipgloss.Width(action) > width {
+		openLabel = "Enter Open"
+		action = openLabel + " · Esc Back"
+	}
+	if !selected || !d.ready {
+		action = "Ctrl+N New · Esc Back"
+	}
+	if !d.ready {
+		action = "Esc Back · Read only"
+	}
+	if d.deleting {
+		action = "y Remove · Esc Cancel"
+	}
+	if d.busy {
+		action = "Opening terminal…"
+		if d.deleting {
+			action = "Removing preset…"
+		}
+	}
+	if selected && d.ready && !d.busy && !d.deleting {
+		l.hits = append(l.hits, profileHit{y: len(l.lines), right: lipgloss.Width(openLabel), action: "open"})
+	}
+	add(m.styles.profileAction, action)
+	help := "↑↓ Select · Ctrl+N New · Ctrl+E Edit · Del Remove"
+	if lipgloss.Width(help) > width {
+		help = "↑↓ Select · ^N New · ^E Edit · Del"
+	}
+	if lipgloss.Width(help) > width {
+		help = "↑↓ ^N New ^E Edit Del"
+	}
+	if !d.ready {
+		help = "Fix config; reopen"
+	}
+	if d.loading || d.busy {
+		help = "Please wait for result"
+	}
+	add(m.styles.formHint, help)
+	return l
+}
+
 func (m *Model) profileClick(msg tea.MouseClickMsg) tea.Cmd {
 	if msg.Button != tea.MouseLeft {
 		return nil
@@ -189,12 +221,8 @@ func (m *Model) profileClick(msg tea.MouseClickMsg) tea.Cmd {
 	if d.deleting {
 		return nil
 	}
-	frame := m.profilesFrame()
-	if msg.X < frame.left || msg.X >= frame.right {
-		return nil
-	}
-	for _, hit := range frame.hits {
-		if msg.Y != hit.y {
+	for _, hit := range m.profilesFrame().hits {
+		if msg.Y != hit.y || msg.X < hit.left || msg.X >= hit.right {
 			continue
 		}
 		switch hit.action {

@@ -17,6 +17,7 @@ import (
 )
 
 type styles struct {
+	profileBox, profileSelected, profileAction, profileWarning                                                                           lipgloss.Style
 	activityIdle                                                                                                                         lipgloss.Style
 	attention                                                                                                                            lipgloss.Style
 	pathBox, pathBrowseBox, pathText, pathSelected, pathCustom, pathCustomSelected, pathHint                                             lipgloss.Style
@@ -128,6 +129,10 @@ func newStyles(t designTokens, profile colorprofile.Profile) styles {
 		sidebarSelected:           lipgloss.NewStyle().Foreground(t.colors.text).Background(t.colors.surface),
 		sidebarMetadataSelected:   lipgloss.NewStyle().Foreground(t.colors.dim).Background(t.colors.surface),
 		separatorDrag:             lipgloss.NewStyle().Foreground(t.colors.border),
+		profileBox:                lipgloss.NewStyle().Border(t.workspace.border).BorderForeground(t.colors.accent).Background(t.colors.surface).Padding(t.profiles.paddingY, t.profiles.paddingX),
+		profileSelected:           lipgloss.NewStyle().Foreground(t.colors.focusText).Background(t.colors.focusBackground).Bold(t.bold),
+		profileAction:             lipgloss.NewStyle().Foreground(t.colors.accent).Background(t.colors.surface).Bold(t.bold),
+		profileWarning:            lipgloss.NewStyle().Foreground(t.colors.yellow).Background(t.colors.surface),
 		formTitle:                 lipgloss.NewStyle().Foreground(t.colors.cyan).Background(t.colors.surface).Bold(t.bold),
 		formText:                  lipgloss.NewStyle().Foreground(t.colors.text).Background(t.colors.surface),
 		formHint:                  lipgloss.NewStyle().Foreground(t.colors.dim).Background(t.colors.surface),

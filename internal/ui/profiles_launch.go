@@ -15,6 +15,9 @@ func (m *Model) saveProfiles(next profiles.Library, id string) tea.Cmd {
 	d := m.profiles.dialog
 	d.busy = true
 	d.notice = "Saving preset…"
+	if d.deleting {
+		d.notice = "Removing preset…"
+	}
 	before, path, ctx := d.library, m.profiles.path, m.ctx
 	return func() tea.Msg {
 		current, err := profiles.Load(path)

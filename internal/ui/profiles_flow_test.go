@@ -211,9 +211,13 @@ func TestProfilesRenderBoundsMouseAndHiddenLaunch(t *testing.T) {
 			h.send(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
 			for _, edit := range []bool{false, true} {
 				if edit {
+					// Open at a usable size, then resize the live draft. A tiny
+					// panel intentionally exposes only its resize/escape path.
+					h.send(tea.WindowSizeMsg{Width: 120, Height: 32})
 					h.send(tea.KeyPressMsg{Code: 'e', Mod: tea.ModCtrl})
 					h.send(tea.KeyPressMsg{Code: tea.KeyTab})
 					h.send(tea.KeyPressMsg{Code: tea.KeyTab})
+					h.send(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
 				}
 				v := h.m.View()
 				if len(strings.Split(v.Content, "\n")) > size[1] {

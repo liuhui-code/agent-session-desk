@@ -29,9 +29,11 @@ type profileDialog struct {
 	cancel                         context.CancelFunc
 }
 type profileEditor struct {
-	id     string
-	fields []textinput.Model
-	focus  int
+	id         string
+	fields     []textinput.Model
+	focus      int
+	existing   bool
+	validation bool
 }
 type profilesLoaded struct {
 	dialog  *profileDialog
@@ -66,7 +68,7 @@ func (m *Model) openProfiles() tea.Cmd {
 	d.input.Placeholder = "Search presets…"
 	d.input.Prompt = m.tokens.search.prompt
 	d.input.SetVirtualCursor(false)
-	d.input.SetStyles(searchInputStyles(m.tokens.forDisplay(m.colorProfile)))
+	d.input.SetStyles(m.styles.formInput)
 	d.input.KeyMap.Paste.SetEnabled(false)
 	m.profiles.dialog = d
 	m.workspace.focused = false
@@ -102,6 +104,7 @@ func (m *Model) profilesEvent(msg tea.Msg) (tea.Cmd, bool) {
 		d.busy = false
 		if v.err != nil {
 			d.notice = v.err.Error()
+			d.deleting = false
 			return nil, true
 		}
 		d.library = v.library
@@ -109,6 +112,9 @@ func (m *Model) profilesEvent(msg tea.Msg) (tea.Cmd, bool) {
 		d.deleting = false
 		d.input.SetValue("")
 		d.notice = "Preset saved"
+		if v.selected == "" {
+			d.notice = "Preset removed"
+		}
 		m.filterProfiles(v.selected)
 		m.sizeProfiles()
 		return d.input.Focus(), true
@@ -162,7 +168,7 @@ func (m *Model) profilesEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		return nil, true
 	case tea.MouseWheelMsg:
-		if d.editor == nil && !d.busy && !d.loading && !d.deleting {
+		if m.profileFits() && d.editor == nil && !d.busy && !d.loading && !d.deleting {
 			if v.Button == tea.MouseWheelUp {
 				d.cursor = max(0, d.cursor-1)
 			} else {
@@ -174,12 +180,23 @@ func (m *Model) profilesEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if d.busy {
 			return nil, true
 		}
+		if !m.profileFits() {
+			if v.String() == "esc" || v.String() == "ctrl+c" {
+				if d.editor != nil {
+					return m.profileEditorKey(v), true
+				}
+				d.deleting = false
+				return m.closeProfiles(), true
+			}
+			return nil, true
+		}
 		if d.deleting {
 			switch v.String() {
 			case "y", "Y":
 				return m.deleteProfile(), true
 			case "esc", "ctrl+c", "enter":
 				d.deleting = false
+				d.notice = ""
 			}
 			return nil, true
 		}
@@ -226,7 +243,7 @@ func (m *Model) profilesEvent(msg tea.Msg) (tea.Cmd, bool) {
 		m.filterProfiles("")
 		return cmd, true
 	case tea.PasteMsg:
-		if d.busy || d.loading || d.deleting || !d.ready {
+		if !m.profileFits() || d.busy || d.loading || d.deleting || !d.ready {
 			return nil, true
 		}
 		if d.editor != nil {

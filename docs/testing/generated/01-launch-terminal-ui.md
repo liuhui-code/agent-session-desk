@@ -93,7 +93,7 @@
 
 - 功能：[FL-001](../COVERAGE.md#fl-001)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-01](../COVERAGE.md#fr-01)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0106](../../adr/0106-new-terminal-first-command.md)、[ADR-0114](../../adr/0114-terminal-profiles.md)、[ADR-0115](../../adr/0115-sidebar-add-session-button.md)、[ADR-0118](../../adr/0118-confirmation-enter-input-ownership.md)、[ADR-0119](../../adr/0119-shell-reader-initialization-rollback.md)、[ADR-0121](../../adr/0121-native-host-plus-session-intent.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0106](../../adr/0106-new-terminal-first-command.md)、[ADR-0114](../../adr/0114-terminal-profiles.md)、[ADR-0115](../../adr/0115-sidebar-add-session-button.md)、[ADR-0118](../../adr/0118-confirmation-enter-input-ownership.md)、[ADR-0119](../../adr/0119-shell-reader-initialization-rollback.md)、[ADR-0121](../../adr/0121-native-host-plus-session-intent.md)、[ADR-0122](../../adr/0122-profiles-layout-and-feedback.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：functional
 - 设计 / 执行：`designed / not_run`
@@ -118,6 +118,7 @@
 6. 按 ADR-0121，确认不存在误加的侧栏 + 或其鼠标热区；待原生宿主适配后，通过终端 Tab 栏原有 + 打开现有 Session 表单，取消不启动，确认后只加入列表。不得用新增控件或临时终端 Tab 代替；P 预置保持。宿主接入尚未实现，不能标为通过。内部 listOnly 回执、重复提交与不重放合同单独验证。
 7. 在 N／P 的 Enter 确认及 + 创建后的列表 Enter 打开前后，以受控异步回执注入确认键的显式重复事件；分别观察无操作、刷新、resize、原 Run 重连，再明确发送正文与一次 Enter。单独对照终端原生 Enter 长按和不报告 release 的新 Enter。
 8. 普通 PowerShell 使用系统旧 PSReadLine，分别留空／填写一次首命令，经 +／n／N 创建；启动后完全不输入，比较原后端默认 prompt 与外层绘制、计数输入调用。另用部分导入后失败的合成模块验证原读行函数存在／不存在的回退；明确输入、原 Run 重连后再输入。
+9. 使用同一合成预置库，在120×32、80×24、63×20、49×12、40×12、28×12及12×4、2×1对照改前改后的实际Profiles View。覆盖长中文名称、长目录／命令、搜索光标、最后一行选择、新建／编辑各字段和Save焦点、失败反馈、主题切换及Unicode中间光标。纯键盘Tab／Shift+Tab／Enter／Ctrl+S／Esc操作，并点击按钮边界与说明留白。
 
 #### 预期与不变量
 
@@ -129,6 +130,7 @@
 - 误加侧栏 + 已撤除，原区域点击不打开表单，提醒仍可点击；原生宿主 + 必须在创建终端前处理 ASD 新建 Session 意图，确认只 Start 一次且不追加独立 Tab／窗口。此宿主端行为尚未实现，模型调用不能代替实际点击验证。
 - 确认键的显式 repeat 事件不跨导航／异步创建归属进入终端或连接缓冲；正常终端自身的 Enter 重复和新的明确 Enter 保持。被动观察和原 Run 重连不发送正文／Enter／初始化，首条命令只在新 shell 启动时一次执行。缺少 repeat/release 信息的宿主不猜抬键或按时间吞输入；原生无操作提示符增长必须独立记录，不将模型通过当成未知现场复现。
 - 补全导入／桥接失败必须撤销半安装全局读行函数并恢复原模块清单版本、导出命令及原输入；无操作不新增 prompt、不转发输入，首命令仅一次且重连不重放。明确输入正常到达；支持的环境仍使用真实新 reader，旧环境明确记录原模块回退，不能用自定义 prompt／有首命令的计数替代空首命令默认 prompt 对照。Windows Server／ConPTY 不替代 Windows 10 实体宿主验收，Restricted 信任阻塞独立记录。
+- 按ADR-0122，搜索文字和光标同一物理行；标题、当前选中行、详情、操作与快捷键不重叠。长列表详情标省略号，字段全文／逻辑位置不变；窄窗完整标签与输入成对滚动，保存始终可见且仅实际按钮热区可提交。字段Enter只前进，Save上的Enter或Ctrl+S保存；校验聚焦首个无效字段，I/O失败保留草稿，取消保留原过滤／选择，移除中与成功使用正确反馈。损坏库只读，空状态不可启动；小于28×12仅提示调整尺寸，放大恢复草稿，无隐形输入或提交。主题变化不残留旧输入样式。记录真实Windows宿主／字体／缩放与IME结果，本地投影和交叉构建不得替代实机。P、新Tab、首命令一次及重连不重放保持。
 
 #### 需要的证据
 

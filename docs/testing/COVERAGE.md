@@ -5,7 +5,7 @@
 - 用例：339；全部 designed / not_run。
 - 依据明确：217；待决策：122；后置：0。
 - FL：20；FR：14，均有设计引用。
-- 已记录 ADR：121；本库引用 ADR：82。下方逐项列出数量，零引用不等于已覆盖。
+- 已记录 ADR：122；本库引用 ADR：83。下方逐项列出数量，零引用不等于已覆盖。
 - 本轮设计基线执行：0；没有产品通过结论。本表不统计后续独立运行报告，实际证据见 [results/](results/)。
 
 [总索引](CASE_INDEX.md) · [测试策略](TEST_STRATEGY.md) · [未决项](BUDGETS_AND_DECISIONS.md)
@@ -410,5 +410,6 @@
 | [ADR-0119](../adr/0119-shell-reader-initialization-rollback.md) | 1 |
 | [ADR-0120](../adr/0120-anya-homework-animation.md) | 1 |
 | [ADR-0121](../adr/0121-native-host-plus-session-intent.md) | 1 |
+| [ADR-0122](../adr/0122-profiles-layout-and-feedback.md) | 1 |
 
 FL-018 按 ADR-0014 纳入首版计划；沿用原 TC-DEFER 编号，不代表已实现或已验收。

@@ -270,3 +270,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0120](0120-anya-homework-animation.md) | 阿尼亚 RUN 的有界四帧写作业循环 | 已接受／源码实现 | [实际预览与 Windows 局部检查](../testing/results/2026-12-15-anya-homework.md)，长期资源／真实 Agent 另验 |
 
 | [0121](0121-native-host-plus-session-intent.md) | 更正 + 的目标为原生终端 Tab 栏，撤除误加侧栏按钮 | 语义已确认／宿主接入未实现 | [调查、补跑与宿主交付方案](../testing/results/2026-12-16-native-host-plus.md)，原生点击未完成 |
+
+| [0122](0122-profiles-layout-and-feedback.md) | Profiles 物理行布局、焦点成对滚动与保存／错误反馈 | 已实现／本地验证 | [实际 View 同数据对照与回归](../testing/results/2026-12-16-profiles-layout.md)，Windows 实机未执行 |

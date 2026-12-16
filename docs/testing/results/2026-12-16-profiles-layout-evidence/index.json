@@ -1,0 +1,288 @@
+{
+  "baseline_commit": "33f52aaa2a931c6e729d8cef3008724bcdfde134",
+  "go_version": "1.27.4",
+  "frames": {
+    "before": {
+      "count": 64,
+      "fixture_sha256": "f92989d04cb0c98f1db2d29faad9b1438beda5617a1ac32aa5f93ce475a79938",
+      "raw_sha256": "d49f027b5bb2a32c28349178b047ceff0de636ed42f2b612e70b3f5347312e59"
+    },
+    "after": {
+      "count": 64,
+      "fixture_sha256": "f92989d04cb0c98f1db2d29faad9b1438beda5617a1ac32aa5f93ce475a79938",
+      "raw_sha256": "3836bf15301f990b89880f573f4249a3f50c2e944f2c26c85dd0c9c384807083"
+    }
+  },
+  "runs": {
+    "go-test-complete": {
+      "pass_top": 1403,
+      "pass_including_subtests": 3221,
+      "skip_top": 191,
+      "skip_including_subtests": 248,
+      "failed_tests": [],
+      "package_pass": 27,
+      "failed_packages": [],
+      "raw_sha256": "02542caaabe117c321bbbdc8977f67f42d4a97bad4bbfde6933a49ec200fd601"
+    },
+    "go-race-complete": {
+      "pass_top": 1403,
+      "pass_including_subtests": 3221,
+      "skip_top": 191,
+      "skip_including_subtests": 248,
+      "failed_tests": [],
+      "package_pass": 27,
+      "failed_packages": [],
+      "raw_sha256": "f305efbb98a079bea68a37eba8ca25a76ac830a49129e49ba2632f38b4f290fa"
+    },
+    "profiles-green": {
+      "pass_top": 27,
+      "pass_including_subtests": 48,
+      "skip_top": 0,
+      "skip_including_subtests": 0,
+      "failed_tests": [],
+      "package_pass": 1,
+      "failed_packages": [],
+      "raw_sha256": "768a92e99eaa42adca870bf2b5157606967986104ffbcbe13da13ad09d389fae"
+    },
+    "red-search-cursor": {
+      "pass_top": 0,
+      "pass_including_subtests": 0,
+      "skip_top": 0,
+      "skip_including_subtests": 0,
+      "failed_tests": [
+        "TestProfilesSearchCursorSharesRenderedInputRow/[120_32]",
+        "TestProfilesSearchCursorSharesRenderedInputRow/[49_12]",
+        "TestProfilesSearchCursorSharesRenderedInputRow/[28_12]",
+        "TestProfilesSearchCursorSharesRenderedInputRow"
+      ],
+      "package_pass": 0,
+      "failed_packages": [
+        "github.com/liuhui-code/agent-session-desk/internal/ui"
+      ],
+      "raw_sha256": "28a691703bca1a46a4ba9ead29b2d46ba6fd3d8f53d2aacd3f9ae36fc6597459"
+    },
+    "red-validation-focus": {
+      "pass_top": 3,
+      "pass_including_subtests": 3,
+      "skip_top": 0,
+      "skip_including_subtests": 0,
+      "failed_tests": [
+        "TestProfilesEditorValidationFocusAndFailureKeepsDraft"
+      ],
+      "package_pass": 0,
+      "failed_packages": [
+        "github.com/liuhui-code/agent-session-desk/internal/ui"
+      ],
+      "raw_sha256": "b0603fb83ae2182dc3c54f7f38804663dd1eb20496059cfb1e590401c6f67a3e"
+    },
+    "red-theme-input": {
+      "pass_top": 0,
+      "pass_including_subtests": 0,
+      "skip_top": 0,
+      "skip_including_subtests": 0,
+      "failed_tests": [
+        "TestProfilesThemeChangeRestylesLiveInputsWithoutChangingDraft"
+      ],
+      "package_pass": 0,
+      "failed_packages": [
+        "github.com/liuhui-code/agent-session-desk/internal/ui"
+      ],
+      "raw_sha256": "9f676dfaff1f9a2fc9311edb31e059e0cabc09da24a099e2e98bc029fef5adae"
+    },
+    "red-inactive-areas": {
+      "pass_top": 0,
+      "pass_including_subtests": 0,
+      "skip_top": 0,
+      "skip_including_subtests": 0,
+      "failed_tests": [
+        "TestProfilesInactiveAreasCannotLaunchOrMoveSelection/open_action_excludes_Escape_hint",
+        "TestProfilesInactiveAreasCannotLaunchOrMoveSelection/read_only_has_no_text_caret",
+        "TestProfilesInactiveAreasCannotLaunchOrMoveSelection/tiny_wheel_preserves_selection",
+        "TestProfilesInactiveAreasCannotLaunchOrMoveSelection"
+      ],
+      "package_pass": 0,
+      "failed_packages": [
+        "github.com/liuhui-code/agent-session-desk/internal/ui"
+      ],
+      "raw_sha256": "c36528d01318b3678807505e66094a08e2ccb0fc10ca671e52cde1bcdbadabb9"
+    },
+    "chrome-oracle-first": {
+      "pass_top": 0,
+      "pass_including_subtests": 0,
+      "skip_top": 0,
+      "skip_including_subtests": 0,
+      "failed_tests": [
+        "TestProfilesNarrowChromeDoesNotTruncateLabels"
+      ],
+      "package_pass": 0,
+      "failed_packages": [
+        "github.com/liuhui-code/agent-session-desk/internal/ui"
+      ],
+      "raw_sha256": "8f04eed029ee97866cd39749c439781c780eee5bc18ac314ae0ad1d65dd28c75"
+    },
+    "oracle-failure-go-test": {
+      "pass_top": 1401,
+      "pass_including_subtests": 3216,
+      "skip_top": 191,
+      "skip_including_subtests": 248,
+      "failed_tests": [
+        "TestProfilesNarrowChromeDoesNotTruncateLabels"
+      ],
+      "package_pass": 26,
+      "failed_packages": [
+        "github.com/liuhui-code/agent-session-desk/internal/ui"
+      ],
+      "raw_sha256": "e9d82ba14c6b34ee5e0c1932e80bff15ebb39e219e5cdecdd0cbc355b2dcdc34"
+    },
+    "oracle-failure-go-race": {
+      "pass_top": 1401,
+      "pass_including_subtests": 3216,
+      "skip_top": 191,
+      "skip_including_subtests": 248,
+      "failed_tests": [
+        "TestProfilesNarrowChromeDoesNotTruncateLabels"
+      ],
+      "package_pass": 26,
+      "failed_packages": [
+        "github.com/liuhui-code/agent-session-desk/internal/ui"
+      ],
+      "raw_sha256": "0bb9c675485364128eab396f1e5411df4f20de2a079c84c553e2c39ec97c161c"
+    }
+  },
+  "windows": {
+    "execution": false,
+    "cross_build": "ui-windows-complete.test.exe",
+    "bytes": 30777344,
+    "sha256": "99904c311d39e28aff186f57eda94f7c595a8121fe5a980b7fcdd6dad864100d"
+  },
+  "checks": {
+    "vet": "exit 0",
+    "mod_verify": "all modules verified",
+    "source_limits": "exit 0",
+    "catalog_generated": "exit 0; 339 designed/not_run",
+    "diff_check": "exit 0"
+  },
+  "rendering": "actual Model.View; ANSI cell projection; macOS Quick Look; no Windows desktop",
+  "artifacts": [
+    {
+      "file": "028x12-save-error.png",
+      "bytes": 133757,
+      "sha256": "258d7198e2dab6a50c9d1b05c77feee28448c7c270dfa6a0070856498bfad040"
+    },
+    {
+      "file": "028x12-save-error.svg",
+      "bytes": 104831,
+      "sha256": "220410ab2d4d1d447ac6e40341af733374ca7e6271432bd4fbbe198704465758"
+    },
+    {
+      "file": "049x12-edit-2.png",
+      "bytes": 95152,
+      "sha256": "bc4d76a2549c1d8e1147c163e812a561f1816f46748696f7c70dfaa5cd98cda4"
+    },
+    {
+      "file": "049x12-edit-2.svg",
+      "bytes": 174028,
+      "sha256": "af67b26aaab251aa01d24d76c02f0a185b859339586c67aa068ff3a129157eb1"
+    },
+    {
+      "file": "063x20-list.png",
+      "bytes": 195562,
+      "sha256": "91a51e239d1d4f2f7492aad6aea32cf5d2e13469b2867eba6a79688707ffabe9"
+    },
+    {
+      "file": "063x20-list.svg",
+      "bytes": 347781,
+      "sha256": "9634470edb9c17be8a11c5a19e1f9f95604259e12b4975f1ef786592dd17d219"
+    },
+    {
+      "file": "080x24-new.png",
+      "bytes": 66525,
+      "sha256": "57157d0742ab701a4bdcd250e9d8117eb66fa8ca299d59ba545bffd3bc34b37c"
+    },
+    {
+      "file": "080x24-new.svg",
+      "bytes": 440787,
+      "sha256": "79d6a05ab01bb3a2c509692cb8b9b58d74b2f3cafe12b5074518a5ee8f755d6c"
+    },
+    {
+      "file": "chrome-oracle-first.jsonl.gz",
+      "bytes": 386,
+      "sha256": "86af347a0f671b7ccc23b2fe4655b52fb7a02f4f1750a09d24fb7e9ffa77425d"
+    },
+    {
+      "file": "collect_evidence.py",
+      "bytes": 5023,
+      "sha256": "5bb498b5bab07c4b4e8258e3afe488256211ca7ccf957b8d47518cb73e7428b2"
+    },
+    {
+      "file": "fixture.json",
+      "bytes": 14212,
+      "sha256": "f92989d04cb0c98f1db2d29faad9b1438beda5617a1ac32aa5f93ce475a79938"
+    },
+    {
+      "file": "frames-after.jsonl.gz",
+      "bytes": 7812,
+      "sha256": "cbfd38c29cd3309711758f19897d1fc93047cae9805a0b3785ac3c41d2585db1"
+    },
+    {
+      "file": "frames-before.jsonl.gz",
+      "bytes": 6454,
+      "sha256": "496a60f7b4029e32c55eb189f9c591a30b01421382e9dcfe6f1e199463b0efd5"
+    },
+    {
+      "file": "go-race-complete.jsonl.gz",
+      "bytes": 222155,
+      "sha256": "4bdf1c47ba9579f9eedfa6d3e6d31a32ac67344cc5b84396232430b3f348a05e"
+    },
+    {
+      "file": "go-test-complete.jsonl.gz",
+      "bytes": 213138,
+      "sha256": "b36abe640bff84830e3589a958895b3ca3cad36801b19c671d4c3391570f0d56"
+    },
+    {
+      "file": "oracle-failure-go-race.jsonl.gz",
+      "bytes": 221196,
+      "sha256": "c9d2bd2725e4e0aab24ba5fa9c9a9e9570c518694ab72ae6a75f115689806c01"
+    },
+    {
+      "file": "oracle-failure-go-test.jsonl.gz",
+      "bytes": 214112,
+      "sha256": "dc26a389741fa621061d89c242de93f5d4b3ae3fb6ef0022a931ae4c20a2d9d3"
+    },
+    {
+      "file": "profiles-green.jsonl.gz",
+      "bytes": 3319,
+      "sha256": "733d425bdfd2282f6d2d8e2d52633d7ae0aa5f5cb0dc31c82a88674c578725c2"
+    },
+    {
+      "file": "red-inactive-areas.jsonl.gz",
+      "bytes": 688,
+      "sha256": "31fad31384857d0cdb08e1e131f5f04f7f6bf9f6b3d006ee2774308e31837252"
+    },
+    {
+      "file": "red-search-cursor.jsonl.gz",
+      "bytes": 1369,
+      "sha256": "a6b17fc6dad9a0a24e6d76b6f6ef440005c433e08145d8381802f4bd7d14f403"
+    },
+    {
+      "file": "red-theme-input.jsonl.gz",
+      "bytes": 405,
+      "sha256": "65a078409a74dcdfadabebde235e876e0f68a4b83ce90f71330b7e67f042ce76"
+    },
+    {
+      "file": "red-validation-focus.jsonl.gz",
+      "bytes": 654,
+      "sha256": "c454f4a7580b381225ba6daa0d95cde9a3b1455cf8f5c9233c43642ad96ecf4c"
+    },
+    {
+      "file": "render_frames.py",
+      "bytes": 6448,
+      "sha256": "34a2218ff3f1a5fbfddaabe77ad4da3c8107d57b022442cf69947f6010a6e8fa"
+    },
+    {
+      "file": "source-fingerprints.json",
+      "bytes": 3490,
+      "sha256": "b2b449b7167358e1b361761496defebef9d4b0ee3e7aae153c3823fb42298010"
+    }
+  ]
+}

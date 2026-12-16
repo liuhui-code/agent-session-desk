@@ -40,6 +40,14 @@ func (m *Model) restyleUI() {
 			m.launch.fields[i].SetStyles(m.styles.formInput)
 		}
 	}
+	if d := m.profiles.dialog; d != nil {
+		d.input.SetStyles(m.styles.formInput)
+		if d.editor != nil {
+			for i := range d.editor.fields {
+				d.editor.fields[i].SetStyles(m.styles.formInput)
+			}
+		}
+	}
 	if m.rename != nil {
 		m.rename.input.SetStyles(m.styles.renameInput)
 	}
