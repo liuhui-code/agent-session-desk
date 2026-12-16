@@ -274,3 +274,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0122](0122-profiles-layout-and-feedback.md) | Profiles 物理行布局、焦点成对滚动与保存／错误反馈 | 已实现／本地验证 | [实际 View 同数据对照与回归](../testing/results/2026-12-16-profiles-layout.md)，Windows 实机未执行 |
 
 | [0123](0123-single-file-profiles-config.md) | 复用单文件 schema 1，离线查询／校验与保留身份的显式迁移 | 已实现／本地验证 | [实际迁移与 UI 读写证据](../testing/results/2026-12-16-profiles-config.md)，Windows 实机未执行 |
+
+| [0124](0124-deveco-terminal-form-attention.md) | DevEco 提问／审批面板复用列表与宠物推断提醒 | 已实现／本地合同验证 | [实际记录](../testing/results/2026-12-16-deveco-attention.md)，真实 CLI／Windows 未验证 |

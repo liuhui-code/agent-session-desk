@@ -1,0 +1,87 @@
+{
+  "baseline": "7e60d2a5",
+  "platform": "darwin/amd64",
+  "go": "1.27.4",
+  "native_windows_executed": false,
+  "real_deveco_executed": false,
+  "tests": {
+    "targeted-final": {
+      "exit_code": 0,
+      "top_level": {
+        "pass": 15
+      },
+      "including_subtests": {
+        "pass": 53
+      },
+      "packages": {
+        "pass": 3
+      },
+      "output_sha256": "53ad5a0a73db068e5c1f944d9c7c7201974326bd37f104ee4a01068c8f277a09",
+      "command": "go test ./internal/formwatch ./internal/ui ./internal/pet -run 'Test(DevEco|RealCodexForm|RecordedRealCodex|UnopenedBackgroundCodex|PassiveForm)' -count=1 -json"
+    },
+    "full-final": {
+      "exit_code": 0,
+      "top_level": {
+        "pass": 1430,
+        "skip": 191
+      },
+      "including_subtests": {
+        "pass": 3289,
+        "skip": 248
+      },
+      "packages": {
+        "skip": 6,
+        "pass": 27
+      },
+      "output_sha256": "9082b57e2a0861b39806f0492ad16644bb9ad82fbc0193aa69861fcc4f6f39f4",
+      "command": "go test ./... -json"
+    },
+    "race-final": {
+      "exit_code": 0,
+      "top_level": {
+        "pass": 1430,
+        "skip": 191
+      },
+      "including_subtests": {
+        "pass": 3289,
+        "skip": 248
+      },
+      "packages": {
+        "skip": 6,
+        "pass": 27
+      },
+      "output_sha256": "73104502ab9451e275a2e75f6d15f5b515de698e173511dbd73f72595b015195",
+      "command": "go test -race ./... -json"
+    }
+  },
+  "other_checks": {
+    "go vet ./...": 0,
+    "go mod verify": 0,
+    "python3 -B tools/ci/check_source_limits.py": 0,
+    "python3 -B tools/test_catalog.py check --generated": 0,
+    "git diff --check": 0
+  },
+  "windows_cross_builds": {
+    "formwatch": {
+      "exit_code": 0,
+      "sha256": "b69fb437e1c33d0e543f98851d4fab709e01d3b23f58c6ada00e2c252a71ea76",
+      "bytes": 6364672,
+      "execution": "not_run",
+      "command": "GOOS=windows GOARCH=amd64 go test -c ./internal/formwatch -o <temporary>/formwatch.test.exe"
+    },
+    "ui": {
+      "exit_code": 0,
+      "sha256": "d8ec86556a8cb75ef3a15939264c42bad53112faaefd6c17cbfd149a7a5df63e",
+      "bytes": 30839808,
+      "execution": "not_run",
+      "command": "GOOS=windows GOARCH=amd64 go test -c ./internal/ui -o <temporary>/ui.test.exe"
+    },
+    "pet": {
+      "exit_code": 0,
+      "sha256": "f1cc83cd4cae8afc85a67203a2bc531c4489bbb15a1df2eab248df7f7864e5eb",
+      "bytes": 31020544,
+      "execution": "not_run",
+      "command": "GOOS=windows GOARCH=amd64 go test -c ./internal/pet -o <temporary>/pet.test.exe"
+    }
+  }
+}

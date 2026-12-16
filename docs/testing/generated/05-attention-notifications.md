@@ -263,7 +263,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-009](../COVERAGE.md#fl-009)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-08](../COVERAGE.md#fr-08)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0086](../../adr/0086-bounded-inferred-terminal-forms.md)、[ADR-0093](../../adr/0093-observed-codex-selectors-and-background-forms.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0086](../../adr/0086-bounded-inferred-terminal-forms.md)、[ADR-0093](../../adr/0093-observed-codex-selectors-and-background-forms.md)、[ADR-0124](../../adr/0124-deveco-terminal-form-attention.md)
 - 优先级 / 阶段 / 层次：P1 / M2 / contract
 - 类型：functional、negative、state
 - 设计 / 执行：`designed / not_run`
@@ -283,6 +283,7 @@
 3. 切到 B，投递 A 旧代次帧并回 A；比较回答／取消后的真实 composer 与双观察消失、换 Run、结束。让未打开或侧栏隐藏 pane 首现表单，核对有界轮转／显式共存；辅助 attach、输入优先、任务／视图旧回执不得串源。
 4. 同 Run 显式 pending/snoozed 优先，可信事项关闭后原画面不复活；其他 Run 的显式事项共存
 5. 检查 UI/pet 来源、输入计数、CLI/store 的可信待办及本地扫描预算
+6. 用明确标记为源码派生而非实机捕获的 DevEco 合同输入覆盖审批、窄窗按钮、提问、自定义／多选、Review 和确认／拒绝子表单；分别经前台原生协议帧和未打开后台采样到列表／宠物。对照右侧栏、选中变化、不完整／引用／历史及旧代次。
 
 #### 预期与不变量
 
@@ -291,6 +292,7 @@
 - 显式生命周期及 snooze 优先，未变化的旧画面不在显式关闭后复活；点击只导航，原输入排空守卫保留
 - 推断不进入可信事件库，不成为 ready、批准、完成或自动输入能力；最多32条、本轮询≤16KiB/4096 runs，1000帧无poll不识别
 - 声明的 Codex 选择器与正常 composer 可出现／清除；无输出、卡死猜测、普通输出或历史不变成确定阻塞。后台一个 worker、每 poll 最多两 pane／两秒、只回传摘要；完整可见行数／几何及原身份校验，缺行／截断／失败仅未知。非声明格式、采样间瞬时切换、UI 退出后与 Windows 实体体验保持边界；视觉完全相同的裸示例仍可能误报，始终明确推断。
+- DevEco 适配不依赖 HTTP 配置，审批／提问类别分别到达现有 UI／宠物 WAIT?；稳定双观察、摘要去重、原 Session/Run/pane、双观察清除与零自动输入保持。源码合同通过不代表当前 stable 原生格式、Windows 实机或中文操作条已验证。
 
 #### 需要的证据
 
@@ -298,7 +300,7 @@
 - 规则版本、输入样本与匹配结果
 - UI/CLI 状态来源以及自动投递输入计数
 
-说明：ADR-0086/0093 的有界实现；实际真实 CLI／重放与本地执行见独立报告，catalog 状态保留 designed/not_run，不代表 Windows 或云端真实任务验收。
+说明：ADR-0086/0093 的有界实现；实际真实 CLI／重放与本地执行见独立报告，catalog 状态保留 designed/not_run，不代表 Windows 或云端真实任务验收。 ADR-0124 的本地合同证据另见 2026-12-16-deveco-attention.md。
 
 
 ### TC-ATTN-007

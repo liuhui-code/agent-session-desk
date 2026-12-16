@@ -9,3 +9,14 @@
 `approval` 为命令授权，`question` 为 Plan 选择题；`after`／`question-after` 为取消后，`question-answered` 为受控选择题回答后，`idle` 为普通 composer。测试通过真正的 Go psmux 解码／Model.Update／Companion.Publish 重放，而不是把这些帧伪称为 Windows ConPTY 执行。
 
 Codex 官方源码为 [Apache-2.0](https://github.com/openai/codex/blob/fcff6f6317b59220fa4a928b10c8f75cc706960d/LICENSE)；没有复制上游 Rust 产品代码或素材。测试 parser 的 MIT 来源沿既有 psmux 复用清单；iTerm2 仅供研究，没有复制其 GPL 产品代码。
+# DevEco 合同夹具（2026-12-16）
+
+`deveco-contract-*.txt` 是源码派生的人工合同输入，**不是运行 DevEco 的终端捕获**；中文问题／命令为公开合成内容。覆盖 permission、窄窗水平按钮换行、question、Review、Always allow、Reject permission。UI／pet 回归将这些输入装入原生帧协议替身，不等于 Windows／ConPTY 或真实 CLI 联调。
+
+参考第三方镜像 [CarSmallGuo/deveco-code](https://github.com/CarSmallGuo/deveco-code/tree/0.1.0-TD.4)，读取日期 2026-12-16：
+
+- `packages/opencode/src/cli/cmd/tui/routes/session/permission.tsx` SHA256 `1d2c88732f70b725caf8d0355bd9206cd12a2e5accd8a351d5235d6ab2394bdf`。
+- 同目录 `question.tsx` SHA256 `165b4d96f9ef4c67e3f4a9f8f8497e3c00c0867ff65654c6351acd5337449396`。
+- `component/border.tsx` 的 SplitBorder 为 `┃`；session route 在 pending 时以表单替换普通 composer，sidebar 为独立右侧区域。
+
+只参考可见文字／结构，未复制 Solid／OpenTUI 源码或引入其依赖。官方 npm `@deveco/deveco-code@stable` 本次查询为 `0.3.1-stable`，包装 MIT LICENSE 为 Copyright (c) 2025 opencode；镜像分支与官方 stable 的对应关系未证实，不能互换证据。

@@ -20,6 +20,7 @@ import (
 
 type formStreamService struct {
 	waitingFrame, clearedFrame []byte
+	expectedKind               Kind
 	source                     session.Session
 	screen                     chan bool
 	writes                     atomic.Int32
@@ -109,9 +110,17 @@ func TestRecordedRealCodexFramesReachPetAndClearWithoutAnyAnswer(t *testing.T) {
 }
 
 func testFormPollToCompanion(t *testing.T, form, cleared string) {
+	testFormServiceToCompanion(t, form, cleared, nil)
+}
+
+func testFormServiceToCompanion(t *testing.T, form, cleared string, svc *formStreamService) {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
-	svc := &formStreamService{source: session.Session{ID: "11111111111111111111111111111111", RunID: "22222222222222222222222222222222", BackendID: "synthetic-form", TerminalState: session.TerminalAvailable}, screen: make(chan bool, 1)}
+	if svc == nil {
+		svc = &formStreamService{}
+	}
+	svc.source = session.Session{ID: "11111111111111111111111111111111", RunID: "22222222222222222222222222222222", BackendID: "synthetic-form", TerminalState: session.TerminalAvailable}
+	svc.screen = make(chan bool, 1)
 	if form != "" {
 		load := func(name string) []byte {
 			b, err := os.ReadFile("../formwatch/testdata/codex-0.173.0-" + name + ".json")
@@ -166,6 +175,9 @@ func testFormPollToCompanion(t *testing.T, form, cleared string) {
 			v := c.snapshot()
 			projection := projectObservation(v, time.Now())
 			if !waiting && projection.Count == 1 {
+				if svc.expectedKind != "" && projection.Kind != svc.expectedKind {
+					t.Fatal("wrong form kind", projection.Kind)
+				}
 				if projection.Label() != "WAIT?" || !v.Items[0].Inferred || v.Items[0].Source.RunID != svc.source.RunID {
 					t.Fatal("wrong projection/Run")
 				}

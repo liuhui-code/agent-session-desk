@@ -33,8 +33,8 @@ func same(a, b session.Session) bool {
 }
 
 func (t *Tracker) Observe(source session.Session, screen terminal.Screen, now time.Time) {
-	d, f, k := detect(screen)
-	t.ObserveResult(source, Observation{d, f, k}, now)
+	d, f, k, kind := detectKind(screen)
+	t.ObserveResult(source, Observation{Digest: d, Found: f, Known: k, Kind: kind}, now)
 }
 
 func (t *Tracker) ObserveResult(source session.Session, observation Observation, now time.Time) {
@@ -90,10 +90,14 @@ func (t *Tracker) ObserveResult(source session.Session, observation Observation,
 		return
 	}
 	if e.item.ID == "" {
+		kind := "question"
+		if observation.Kind == "approval" {
+			kind = "approval"
+		}
 		t.serial++
 		id := sha256.Sum256([]byte(fmt.Sprintf("terminal-form:%s:%s:%s:%x:%d", source.ID, source.RunID, source.BackendID, digest, t.serial)))
 		e.item = session.AttentionItem{
-			AttentionEvent: session.AttentionEvent{ID: fmt.Sprintf("%x", id[:16]), Version: 1, Kind: "question", State: "pending", Title: "Possible terminal form (inferred; verify)", Detail: "Inferred from the last observed live screen. Open the original terminal to verify; no answer or approval is inferred."},
+			AttentionEvent: session.AttentionEvent{ID: fmt.Sprintf("%x", id[:16]), Version: 1, Kind: kind, State: "pending", Title: "Possible terminal form (inferred; verify)", Detail: "Inferred from the last observed live screen. Open the original terminal to verify; no answer or approval is inferred."},
 			Source:         source, Inferred: true, CreatedAt: now,
 		}
 	}

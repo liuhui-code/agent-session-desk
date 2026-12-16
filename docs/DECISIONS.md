@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-16：针对 Alpha 9／DevEco Code 提问审批均漏报，按 [ADR-0124](adr/0124-deveco-terminal-form-attention.md)补独立终端表单识别，前后台共用原有界扫描／稳定观察，经列表和宠物显示推断提醒。不将 opt-in HTTP 误称默认 CLI 适配，不要求用户再次提供版本作为修复前提；源码合同验证和真实 DevEco／Windows 分列。
+
 2026-12-16：按用户集中配置与安全迁移要求接受 [ADR-0123](adr/0123-single-file-profiles-config.md)：沿用已有 terminal-profiles.toml／schema 1，不建立第二套或重建 ID；UI／CLI 共用，离线显式按 ID 导入，版本／类型／冲突拒绝保护原文件，跨目录相对 cwd 不悄悄改变含义。
 
 2026-12-16：用户确认 Windows 实机不可用，明确授权普通推送 main 并按正式 CI 发布已完成部分。Alpha 9 保留实机未验证及原生 + 未交付边界；不跳过既有门禁、不用替代按钮宣称完成，见[发布记录](testing/results/2026-12-16-alpha9-release.md)。

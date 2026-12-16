@@ -11,6 +11,7 @@ import (
 type Observation struct {
 	Digest       [32]byte
 	Found, Known bool
+	Kind         string
 }
 
 // ScanVisible accepts only a complete current live grid supplied by a scoped
@@ -30,6 +31,13 @@ func ScanVisible(text string) Observation {
 	if len(lines) > terminal.MaxHeight {
 		return Observation{}
 	}
+	return scanPickers(lines)
+}
+
+func scanPickers(lines []string) Observation {
+	if o := devecoPicker(lines); o.Found || !o.Known {
+		return o
+	}
 	d, f, k := codexPicker(lines)
-	return Observation{d, f, k}
+	return Observation{Digest: d, Found: f, Known: k}
 }

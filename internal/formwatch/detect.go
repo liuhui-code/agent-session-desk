@@ -17,11 +17,16 @@ const maxScanRuns = 4096
 // detect returns only a digest. No prompt text escapes this bounded scan.
 // known=false means browsing, incomplete/ambiguous observation or scan budget;
 // it must never be interpreted as a confirmed disappearance.
-func detect(s terminal.Screen) (digest [32]byte, found, known bool) {
+func detect(s terminal.Screen) ([32]byte, bool, bool) {
+	d, f, k, _ := detectKind(s)
+	return d, f, k
+}
+
+func detectKind(s terminal.Screen) (digest [32]byte, found, known bool, kind string) {
 	if s.CopyMode || s.ScrollbackOffset != 0 || s.CopyPrompt != nil ||
 		s.Width < 1 || s.Width > terminal.MaxWidth || s.Height < 1 || s.Height > terminal.MaxHeight ||
 		s.Cursor.Y < 0 || s.Cursor.Y >= s.Height || s.Cursor.X < 0 || s.Cursor.X >= s.Width || s.RowCount() > s.Height {
-		return digest, false, false
+		return digest, false, false, ""
 	}
 	var lines [terminal.MaxHeight]string
 	bytes, runs := 0, 0
@@ -33,43 +38,43 @@ func detect(s terminal.Screen) (digest [32]byte, found, known bool) {
 			bytes += len(r.Text)
 			runs++
 			if bytes > MaxScanBytes || runs > maxScanRuns || r.Flags&64 != 0 || !utf8.ValidString(r.Text) {
-				return digest, false, false
+				return digest, false, false, ""
 			}
 			for _, c := range r.Text {
 				if unicode.IsControl(c) {
-					return digest, false, false
+					return digest, false, false, ""
 				}
 			}
 			b.WriteString(r.Text)
 		}
 		lines[y] = strings.TrimRight(b.String(), " ")
 	}
-	if d, found, known := codexPicker(lines[:s.Height]); found || !known {
-		return d, found, known
+	if o := scanPickers(lines[:s.Height]); o.Found || !o.Known {
+		return o.Digest, o.Found, o.Known, o.Kind
 	}
 	if !s.Cursor.Visible {
 		// A hidden cursor is normal in a selector and during work. It cannot
 		// validate legacy inline input, but an absent selector may clear a hint.
 		for _, line := range lines[:s.Height] {
 			if confirmation(line) {
-				return digest, false, false
+				return digest, false, false, ""
 			}
 		}
-		return digest, false, true
+		return digest, false, true, ""
 	}
 	// Codex's normal composer has status/help rows below the cursor. Those
 	// rows are not an incomplete legacy prompt, and must allow modal clearing.
 	if s.Cursor.X >= 2 && strings.TrimSpace(lines[s.Cursor.Y]) == "› Ask Codex to do anything" {
 		for _, line := range lines[s.Cursor.Y+1 : s.Height] {
 			if strings.Contains(line, "for agents · ? for shortcuts") {
-				return digest, false, true
+				return digest, false, true, ""
 			}
 		}
 	}
 	y := s.Cursor.Y
 	for _, line := range lines[y+1 : s.Height] {
 		if strings.TrimSpace(line) != "" {
-			return digest, false, false
+			return digest, false, false, ""
 		}
 	}
 	if lines[y] == "" && s.Cursor.X == 0 && y > 0 {
@@ -79,37 +84,37 @@ func detect(s terminal.Screen) (digest [32]byte, found, known bool) {
 	if !confirmation(text) {
 		// An answer being edited on the next line isn't evidence of completion.
 		if y > 0 && confirmation(lines[y-1]) {
-			return digest, false, false
+			return digest, false, false, ""
 		}
-		return digest, false, true
+		return digest, false, true, ""
 	}
 	// Require a complete, non-wrapping line and the cursor at its input edge.
 	line, ok := s.RowAt(y).DisplayLine(s.Width)
 	if !ok {
-		return digest, false, false
+		return digest, false, false, ""
 	}
 	end := 0
 	for i, cell := range line.Cells {
 		if cell.Hidden {
-			return digest, false, false
+			return digest, false, false, ""
 		}
 		if strings.TrimSpace(line.Text[cell.Start:cell.End]) != "" {
 			end = i + 1
 		}
 	}
 	if end >= s.Width || (y == s.Cursor.Y && s.Cursor.X < end) {
-		return digest, false, false
+		return digest, false, false, ""
 	}
 	// rows_v2 has no reliable isWrapped flag. A full preceding row could
 	// continue into this question, so do not guess a new logical prompt boundary.
 	if y > 0 {
 		previous, ok := s.RowAt(y - 1).DisplayLine(s.Width)
 		if !ok {
-			return digest, false, false
+			return digest, false, false, ""
 		}
 		for i, cell := range previous.Cells {
 			if i == s.Width-1 && strings.TrimSpace(previous.Text[cell.Start:cell.End]) != "" {
-				return digest, false, false
+				return digest, false, false, ""
 			}
 		}
 	}
@@ -123,15 +128,15 @@ func detect(s terminal.Screen) (digest [32]byte, found, known bool) {
 			t = strings.ToLower(t)
 			for _, marker := range []string{"example", "sample", "示例", "引用"} {
 				if strings.Contains(t, marker) {
-					return digest, false, true
+					return digest, false, true, ""
 				}
 			}
 		}
 	}
 	if fenced {
-		return digest, false, true
+		return digest, false, true, ""
 	}
-	return sha256.Sum256([]byte(text)), true, true
+	return sha256.Sum256([]byte(text)), true, true, ""
 }
 
 func confirmation(text string) bool {
