@@ -278,3 +278,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0124](0124-deveco-terminal-form-attention.md) | DevEco 提问／审批面板复用列表与宠物推断提醒 | 已实现／本地合同验证 | [实际记录](../testing/results/2026-12-16-deveco-attention.md)，真实 CLI／Windows 未验证 |
 
 | [0125](0125-http-question-sse-fallback.md) | SSE 建连失败后有界 GET question 补漏，保持来源降级 | 已实现／本地模拟验证 | [实际记录](../testing/results/2026-12-16-http-question-sse-fallback.md)，真实 CodeAgent／Windows 待验 |
+
+| [0126](0126-shell-reader-nullable-signature.md) | 固定 PSReadLine ReadLine 的精确可空参数匹配 | 已实现／本地验证 | [记录](../testing/results/2026-12-17-shell-reader-signature.md)，Windows／demo 待验 |

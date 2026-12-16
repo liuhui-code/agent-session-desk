@@ -269,3 +269,5 @@ ADR-0097 copy gesture资源、Go接收／control子预算和桥接为ASD独立MI
 2026-12-15：普通 PowerShell 历史建议采用官方 PSReadLine 2.4.5 包，固定标签提交 `98d5610f7210924b79f553d982e10a9bd64dd52f`，Gallery nupkg SHA256 `cb9390e9733208456c234a7971d1ec4a917886c239502aab68f4b71aa4bba235`。包与模块文件原样保留，无上游修改；[BSD-2-Clause 原文](../third_party/psreadline/LICENSE.txt)与[成员指纹](../third_party/psreadline/source.json)先记录后复用。原包保持原样；读行桥接从同版本 PSConsoleHostReadLine 适配并保留 BSD 归属，显式绑定实际导入程序集，避免旧版本类型缓存。其余启动／配置代码独立实现；不复制 iTerm2 产品代码。
 
 2026-12-16 ADR-0124：DevEco formwatch 识别器为 ASD 独立 Go 实现，只参考第三方镜像 CarSmallGuo/deveco-code 的 0.1.0-TD.4 分支可见 UI 文字与结构，未复制 Solid／OpenTUI 实现或新增依赖。官方 @deveco/deveco-code@0.3.1-stable 启动包装的 MIT LICENSE 为 Copyright (c) 2025 opencode；镜像／stable 对应关系未证明。两份参考源摘要及人工合同夹具性质见 [testdata 来源](../internal/formwatch/testdata/README.md)，不能把源码参考称真实 CLI／Windows 实测。
+
+2026-12-17 ADR-0126：原 PSReadLine 2.4.5 包、SHA256、BSD-2-Clause 及上游 bridge 归属不变；ASD 反射桥接的第三参数改为与实际包一致的 Nullable[bool]。没有修改模块成员、升级依赖或新复制上游实现；实际程序集严格匹配回归与平台边界见[记录](testing/results/2026-12-17-shell-reader-signature.md)。

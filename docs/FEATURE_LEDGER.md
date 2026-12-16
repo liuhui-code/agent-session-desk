@@ -1052,3 +1052,5 @@ Windows后续：仅测试helper修正`3653de99`后同五项原生合同5顶层�
 2026-12-16 FL-020／FL-018、FR-14／FR-11：[ADR-0124](adr/0124-deveco-terminal-form-attention.md)补 DevEco 原生提问／审批面板识别，前台与后台 live-grid 共用有界规则，approval／question 经既有列表／宠物显示 WAIT?；不要求 HTTP 配置，不提交答案或批准。源码派生合同覆盖窄窗、无分隔侧栏、去重、原身份、旧帧与清除；[本地证据](testing/results/2026-12-16-deveco-attention.md)和真实 DevEco／Windows／发布边界分开。
 
 2026-12-16 FL-020／FR-14：[ADR-0125](adr/0125-http-question-sse-fallback.md)修复 SSE 建连失败阻止 GET question 补漏；原单 worker 串行校准、10 秒 fallback 下限、来源降级、失败保留与撤销语义保持。HTTP／存储／UI／宠物的[本地模拟证据](testing/results/2026-12-16-http-question-sse-fallback.md)与真实 CodeAgent／Windows 及发布分列。
+
+2026-12-17 FL-001／002／018、FR-01／02／11：[ADR-0126](adr/0126-shell-reader-nullable-signature.md)按 PSReadLine 2.4.5 实际 ABI 绑定 Nullable[bool]；严格程序集匹配回归与真实本地 PTY 验证通过，安全回退与首命令一次／重连不重放保持。Windows 旧模块环境启用补全不得以退回 2.0.0 验收；[本轮证据](testing/results/2026-12-17-shell-reader-signature.md)与 Windows／demo 门槛分列。

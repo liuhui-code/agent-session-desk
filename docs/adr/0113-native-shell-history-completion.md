@@ -24,3 +24,5 @@
 2026-12-15 后续：[ADR-0119](0119-shell-reader-initialization-rollback.md)补充初始化失败回退。系统旧读行器环境复现了桥接缺方法后遗留全局函数、无操作 prompt 增长，原 warning 不足以保证原生输入安全。现在失败时撤销部分导入并恢复原 reader；旧运行时可能继续使用原模块、不具备新建议能力，不将模块清单版本当作实际读行器兼容证明。
 
 2026-12-15：本 ADR 的已实现切片已随 [Alpha 8](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8) 发布，准确产品源 a1741d4e。正式 CI、草稿及公开匿名六附件验证见[发布报告](../testing/results/2026-12-15-alpha8-release.md)；不提升本 ADR 其余开放门槛，真实 CLI／Windows 实体交互与完整资源接受仍按各自证据记账。
+
+2026-12-17 后续：[ADR-0126](0126-shell-reader-nullable-signature.md)将 reader 反射参数从 bool 改为固定包实际 Nullable[bool]。用户 demo 实际 2.0.0／无预测选项确认未启用预测，但尚未取得其初始异常；真实程序集严格匹配 RED→GREEN 与本地 PTY 通过不替代 Windows 实测。保留原初始化失败恢复，旧模块环境启用补全的原生回归必须得到 2.4.5／桥接；[实际记录](../testing/results/2026-12-17-shell-reader-signature.md)单列，本轮 demo 未更新。

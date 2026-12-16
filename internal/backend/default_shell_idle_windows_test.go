@@ -102,18 +102,14 @@ func TestWindowsDefaultShellIdle(t *testing.T) {
 				if !completion {
 					baseline = string(module)
 				}
-				if spec.mode == "builtin" {
-					if baseline == "" || string(module) != baseline || hasBridge {
-						t.Fatal("original system reader was not preserved")
-					}
-					if completion {
-						p, _ := h.b.Preview(h.ctx, s, 200)
-						if !strings.Contains(p.Text, "using the original shell input") {
-							t.Fatal("unsupported bridge fallback not disclosed")
-						}
-					}
-				} else if completion && (string(module) != "2.4.5" || !hasBridge) {
+				// A successful feature path must load the packaged reader even
+				// when the initial module search path contains only the old system
+				// module. Forced import failures are tested separately as rollback.
+				if completion && (string(module) != "2.4.5" || !hasBridge) {
 					t.Fatal("supported integration silently fell back")
+				}
+				if !completion && (baseline == "" || hasBridge) {
+					t.Fatal("disabled integration changed the original reader")
 				}
 				assertIdle(2)
 				if err := c.Close(); err != nil {

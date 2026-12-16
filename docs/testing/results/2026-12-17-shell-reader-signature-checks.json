@@ -1,0 +1,95 @@
+{
+  "baseline": "1d8798e2",
+  "go": "1.27.4",
+  "ASD_TEST_PWSH": "isolated PowerShell 7.5.4 macOS",
+  "windows_execution": "not_run",
+  "demo_updated": false,
+  "tests": {
+    "red": {
+      "command": "go test ./internal/shellintegration -run TestReaderBridgeUsesExactPackagedMethodSignature -count=1 -json",
+      "exit_code": 1,
+      "top_level": {
+        "fail": 1
+      },
+      "including_subtests": {
+        "fail": 1
+      },
+      "packages": {
+        "fail": 1
+      },
+      "output_sha256": "184966fe1e46c0956706e96791b362704f34645898484b17397c2808f9a0fb66"
+    },
+    "green": {
+      "command": "go test ./internal/shellintegration -count=1 -json",
+      "exit_code": 0,
+      "top_level": {
+        "pass": 12
+      },
+      "including_subtests": {
+        "pass": 27
+      },
+      "packages": {
+        "pass": 1
+      },
+      "output_sha256": "133a02013292ae75675cfe5235eadcdc28202ef20919e8f902e06d469a3075ad"
+    },
+    "full": {
+      "command": "go test ./... -json",
+      "exit_code": 0,
+      "top_level": {
+        "pass": 1438,
+        "skip": 188
+      },
+      "including_subtests": {
+        "pass": 3305,
+        "skip": 245
+      },
+      "packages": {
+        "skip": 6,
+        "pass": 27
+      },
+      "output_sha256": "d3cfa3bc9dbc292b56567b273fd2bb48896e20dd079e4f5b380c016d194c7fe2"
+    },
+    "race": {
+      "command": "go test -race ./... -json",
+      "exit_code": 0,
+      "top_level": {
+        "pass": 1438,
+        "skip": 188
+      },
+      "including_subtests": {
+        "pass": 3305,
+        "skip": 245
+      },
+      "packages": {
+        "skip": 6,
+        "pass": 27
+      },
+      "output_sha256": "23a4405f917d939074ececd595112d9e9de1ba2c98544f1562f3f411153388ff"
+    }
+  },
+  "checks": {
+    "go vet ./...": 0,
+    "go mod verify": 0,
+    "python3 -B tools/ci/check_source_limits.py": 0,
+    "python3 -B tools/test_catalog.py check --generated": 0,
+    "git diff --check": 0
+  },
+  "windows_cross_builds": {
+    "shellintegration": {
+      "exit_code": 0,
+      "executed": false,
+      "sha256": "c1bfe425b7a7b6f6a3e8ff66c958a6e4b134b0a28db93ebd7f3e87ffd5411dce"
+    },
+    "backend": {
+      "exit_code": 0,
+      "executed": false,
+      "sha256": "d5ac249032bafa14eb29eaf946cef37cefcf6eece0b30fed64f2d3ae6745262b"
+    }
+  },
+  "source_sha256": {
+    "internal/shellintegration/reader.ps1": "f7e939cc1cd1fb6e8d8c42815a9a3d39cd292c7fed0badbba2bc5b7e2717dad0",
+    "internal/shellintegration/reader_signature_test.go": "bf471466d1829496f93e8dae0da406a5550c83cffe7041276c793ad41e131848",
+    "internal/backend/default_shell_idle_windows_test.go": "c1226cfcad80ab5375c030cc6d3c6e56d3feee9ccda95e1d8363f435bff4ca73"
+  }
+}

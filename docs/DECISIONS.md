@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-17：用户确认 demo 实际 PSReadLine 2.0.0 且无预测选项，按 [ADR-0126](adr/0126-shell-reader-nullable-signature.md)修正固定包 ReadLine 的 Nullable[bool] 签名。保留完整失败恢复，提高旧模块环境启用补全的原生成功条件；本地签名／PTY 合同不代替 Windows 实测或 demo 更新。
+
 2026-12-16：按用户“按照模拟修复”，接受 [ADR-0125](adr/0125-http-question-sse-fallback.md)：SSE 建连失败后仍有界 GET question 待办，来源保持降级；原身份绑定、GET 失败保留和只读合同保持，真实 CodeAgent／Windows 待验。
 
 2026-12-16：针对 Alpha 9／DevEco Code 提问审批均漏报，按 [ADR-0124](adr/0124-deveco-terminal-form-attention.md)补独立终端表单识别，前后台共用原有界扫描／稳定观察，经列表和宠物显示推断提醒。不将 opt-in HTTP 误称默认 CLI 适配，不要求用户再次提供版本作为修复前提；源码合同验证和真实 DevEco／Windows 分列。

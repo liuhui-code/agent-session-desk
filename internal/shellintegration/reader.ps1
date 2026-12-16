@@ -7,7 +7,7 @@
 $readerType = (Get-Command PSReadLine\Get-PSReadLineOption -ErrorAction Stop).ImplementingType.Assembly.GetType('Microsoft.PowerShell.PSConsoleReadLine', $true)
 $reader = $readerType.GetMethod('ReadLine', [type[]]@(
     [System.Management.Automation.Runspaces.Runspace],
-    [System.Management.Automation.EngineIntrinsics], [bool]))
+    [System.Management.Automation.EngineIntrinsics], [Nullable[bool]]))
 if ($null -eq $reader) { throw 'Native shell reader unavailable' }
 $nativeReader = {
     [System.Diagnostics.DebuggerHidden()]
