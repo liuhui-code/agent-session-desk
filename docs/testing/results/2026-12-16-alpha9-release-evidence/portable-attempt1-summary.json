@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "completed_utc": "2026-12-16T02:33:11.5610466Z",
+  "commit": "bb3fa6c1f292227c016dc7b238ac74285186cf93",
+  "runner_os": "Windows",
+  "image_os": "win25-vs2026",
+  "image_version": "20261207.335.1",
+  "windows_caption": "Microsoft Windows Server 2025 Datacenter",
+  "windows_version": "10.0.26100",
+  "windows_build": "26100",
+  "powershell": "7.6.10",
+  "architecture": "X64",
+  "psmux_release": "https://github.com/psmux/psmux/releases/tag/v3.4.0",
+  "psmux_sha256": "bbe825a30f7cddc91b043084049143a381aba5f7e9e36e4d0bb587e296d262ca",
+  "native_tests_passed": 0,
+  "commands": [
+    {
+      "name": "psmux-version",
+      "executable": "D:\\a\\agent-session-desk\\agent-session-desk\\build\\ci-tools\\psmux-3.4.0\\release\\psmux.exe",
+      "arguments": [
+        "-V"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 45,
+      "stdout": "psmux-version.stdout",
+      "stderr": "psmux-version.stderr"
+    },
+    {
+      "name": "go-version",
+      "executable": "go",
+      "arguments": [
+        "version"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 19,
+      "stdout": "go-version.stdout",
+      "stderr": "go-version.stderr"
+    },
+    {
+      "name": "fixed-tea-source",
+      "executable": "python",
+      "arguments": [
+        "-B",
+        "tools/ci/verify_fixed_tea.py"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 49,
+      "stdout": "fixed-tea-source.stdout",
+      "stderr": "fixed-tea-source.stderr"
+    },
+    {
+      "name": "fixed-uv-source",
+      "executable": "python",
+      "arguments": [
+        "-B",
+        "tools/ci/verify_fixed_ultraviolet.py"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 57,
+      "stdout": "fixed-uv-source.stdout",
+      "stderr": "fixed-uv-source.stderr"
+    },
+    {
+      "name": "fixed-uv-tests",
+      "executable": "go",
+      "arguments": [
+        "test",
+        "-race",
+        "-count=1",
+        "-timeout=3m",
+        "github.com/charmbracelet/ultraviolet/..."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 10361,
+      "stdout": "fixed-uv-tests.stdout",
+      "stderr": "fixed-uv-tests.stderr"
+    },
+    {
+      "name": "fixed-tea-tests",
+      "executable": "python",
+      "arguments": [
+        "-B",
+        "tools/ci/test_fixed_tea.py",
+        "--output",
+        "D:\\a\\agent-session-desk\\agent-session-desk\\build\\portable-native\\fixed-tea-tests"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 5178,
+      "stdout": "fixed-tea-tests.stdout",
+      "stderr": "fixed-tea-tests.stderr"
+    },
+    {
+      "name": "modules",
+      "executable": "go",
+      "arguments": [
+        "mod",
+        "verify"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 898,
+      "stdout": "modules.stdout",
+      "stderr": "modules.stderr"
+    },
+    {
+      "name": "unit",
+      "executable": "go",
+      "arguments": [
+        "test",
+        "-count=1",
+        "-timeout=5m",
+        "-json",
+        "./..."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 94426,
+      "stdout": "unit.stdout",
+      "stderr": "unit.stderr"
+    },
+    {
+      "name": "race",
+      "executable": "go",
+      "arguments": [
+        "test",
+        "-race",
+        "-count=1",
+        "-timeout=5m",
+        "./..."
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 209192,
+      "stdout": "race.stdout",
+      "stderr": "race.stderr"
+    }
+  ],
+  "result": "fail",
+  "failure": "race failed with exit code 1",
+  "scope": "Native Windows process/backend contracts on this runner only; no interactive Windows Terminal, IME, focus, WSL-absence, memory budget or release acceptance."
+}

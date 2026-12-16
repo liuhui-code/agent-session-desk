@@ -1,0 +1,33 @@
+{
+  "source_fingerprints_unchanged": 1405,
+  "native_top_level": 10,
+  "commands_passed": 19,
+  "resources": {
+    "scenarios": 7,
+    "phases": 22,
+    "snapshots": 280,
+    "normal_cleanups": 7,
+    "product_sha256": "e77925bb9e0a3133c4e8e084a51c30ace7fa2c9c08a4f81f9e0691f781eda052",
+    "population_complete": false,
+    "private_bytes_gaps": [
+      {
+        "scenario": "managed-0",
+        "phase": "idle",
+        "valid": 0,
+        "expected": 12
+      },
+      {
+        "scenario": "managed-5",
+        "phase": "all-output",
+        "valid": 3,
+        "expected": 12
+      },
+      {
+        "scenario": "managed-10",
+        "phase": "selected-output",
+        "valid": 3,
+        "expected": 12
+      }
+    ]
+  }
+}

@@ -1,0 +1,435 @@
+{
+  "verify": {
+    "attempt": 1,
+    "conclusion": "success",
+    "headSha": "bb3fa6c1f292227c016dc7b238ac74285186cf93",
+    "jobs": [
+      {
+        "completedAt": "2026-12-16T02:41:51Z",
+        "conclusion": "success",
+        "databaseId": 153099314338,
+        "name": "Native contracts and resources (Windows Server 2025)",
+        "startedAt": "2026-12-16T02:25:30Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-16T02:25:32Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-16T02:25:31Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:25:33Z",
+            "conclusion": "success",
+            "name": "Enable Git long paths for evidence checkout",
+            "number": 2,
+            "startedAt": "2026-12-16T02:25:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:25:51Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 3,
+            "startedAt": "2026-12-16T02:25:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:26:13Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "number": 4,
+            "startedAt": "2026-12-16T02:25:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:34:15Z",
+            "conclusion": "success",
+            "name": "Run native Windows checks with pinned psmux",
+            "number": 5,
+            "startedAt": "2026-12-16T02:26:13Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:41:46Z",
+            "conclusion": "success",
+            "name": "Measure short native Windows resource baseline",
+            "number": 6,
+            "startedAt": "2026-12-16T02:34:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:41:47Z",
+            "conclusion": "success",
+            "name": "Summarize resource observations",
+            "number": 7,
+            "startedAt": "2026-12-16T02:41:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:41:49Z",
+            "conclusion": "success",
+            "name": "Upload actual verification evidence",
+            "number": 8,
+            "startedAt": "2026-12-16T02:41:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:41:49Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "number": 15,
+            "startedAt": "2026-12-16T02:41:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:41:50Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 16,
+            "startedAt": "2026-12-16T02:41:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:41:50Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 17,
+            "startedAt": "2026-12-16T02:41:50Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/49701383820/job/153099314338"
+      },
+      {
+        "completedAt": "2026-12-16T02:29:15Z",
+        "conclusion": "success",
+        "databaseId": 153099314658,
+        "name": "Go checks (Linux)",
+        "startedAt": "2026-12-16T02:25:31Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-16T02:25:34Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-16T02:25:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:25:42Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-16T02:25:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:25:50Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "number": 3,
+            "startedAt": "2026-12-16T02:25:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:29:12Z",
+            "conclusion": "success",
+            "name": "Verify source and tests",
+            "number": 4,
+            "startedAt": "2026-12-16T02:25:50Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:29:12Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "number": 7,
+            "startedAt": "2026-12-16T02:29:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:29:12Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 8,
+            "startedAt": "2026-12-16T02:29:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:29:12Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-16T02:29:12Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/49701383820/job/153099314658"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/49701383820"
+  },
+  "portable": {
+    "attempt": 2,
+    "conclusion": "success",
+    "headSha": "bb3fa6c1f292227c016dc7b238ac74285186cf93",
+    "jobs": [
+      {
+        "completedAt": "2026-12-16T02:52:09Z",
+        "conclusion": "success",
+        "databaseId": 153104142606,
+        "name": "portable",
+        "startedAt": "2026-12-16T02:35:28Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-16T02:35:31Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-16T02:35:29Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:35:33Z",
+            "conclusion": "success",
+            "name": "Enable Git long paths for evidence checkout",
+            "number": 2,
+            "startedAt": "2026-12-16T02:35:31Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:35:51Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 3,
+            "startedAt": "2026-12-16T02:35:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:36:15Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "number": 4,
+            "startedAt": "2026-12-16T02:35:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:36:21Z",
+            "conclusion": "success",
+            "name": "Check exact source and tag",
+            "number": 5,
+            "startedAt": "2026-12-16T02:36:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:36:28Z",
+            "conclusion": "success",
+            "name": "Obtain pinned v2 distribution and legacy migration fixture",
+            "number": 6,
+            "startedAt": "2026-12-16T02:36:21Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:36:45Z",
+            "conclusion": "success",
+            "name": "Build isolated fixture for early v2 checks",
+            "number": 7,
+            "startedAt": "2026-12-16T02:36:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:37:45Z",
+            "conclusion": "success",
+            "name": "Verify exact default v2 bundle with native shell and selection",
+            "number": 8,
+            "startedAt": "2026-12-16T02:36:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:44:10Z",
+            "conclusion": "success",
+            "name": "Run existing native Windows gates",
+            "number": 9,
+            "startedAt": "2026-12-16T02:37:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:51:49Z",
+            "conclusion": "success",
+            "name": "Run full short native resource gates",
+            "number": 10,
+            "startedAt": "2026-12-16T02:44:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:51:53Z",
+            "conclusion": "success",
+            "name": "Build clean product and fixed launcher",
+            "number": 11,
+            "startedAt": "2026-12-16T02:51:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:52:00Z",
+            "conclusion": "success",
+            "name": "Package and verify native CLI migration boundaries",
+            "number": 12,
+            "startedAt": "2026-12-16T02:51:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:52:04Z",
+            "conclusion": "success",
+            "name": "Upload six release candidate assets",
+            "number": 13,
+            "startedAt": "2026-12-16T02:52:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:52:05Z",
+            "conclusion": "success",
+            "name": "Preserve native and packaging evidence",
+            "number": 14,
+            "startedAt": "2026-12-16T02:52:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:52:06Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "number": 27,
+            "startedAt": "2026-12-16T02:52:05Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:52:08Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 28,
+            "startedAt": "2026-12-16T02:52:06Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:52:08Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 29,
+            "startedAt": "2026-12-16T02:52:08Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/49701453651/job/153104142606"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/49701453651"
+  },
+  "command": {
+    "attempt": 1,
+    "conclusion": "success",
+    "headSha": "bb3fa6c1f292227c016dc7b238ac74285186cf93",
+    "jobs": [
+      {
+        "completedAt": "2026-12-16T02:27:23Z",
+        "conclusion": "success",
+        "databaseId": 153099595788,
+        "name": "command-entry",
+        "startedAt": "2026-12-16T02:26:05Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-16T02:26:07Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-16T02:26:05Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:26:07Z",
+            "conclusion": "success",
+            "name": "Enable Git long paths",
+            "number": 2,
+            "startedAt": "2026-12-16T02:26:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:26:21Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 3,
+            "startedAt": "2026-12-16T02:26:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:26:51Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "number": 4,
+            "startedAt": "2026-12-16T02:26:21Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:27:18Z",
+            "conclusion": "success",
+            "name": "Run isolated command entry probes",
+            "number": 5,
+            "startedAt": "2026-12-16T02:26:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:27:19Z",
+            "conclusion": "success",
+            "name": "Preserve probe evidence",
+            "number": 6,
+            "startedAt": "2026-12-16T02:27:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:27:19Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "number": 11,
+            "startedAt": "2026-12-16T02:27:19Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:27:21Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 12,
+            "startedAt": "2026-12-16T02:27:19Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-16T02:27:21Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-12-16T02:27:21Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/49701468360/job/153099595788"
+      },
+      {
+        "completedAt": "2026-12-16T02:26:03Z",
+        "conclusion": "skipped",
+        "databaseId": 153099598476,
+        "name": "probe",
+        "startedAt": "2026-12-16T02:26:04Z",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/49701468360/job/153099598476"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/49701468360"
+  }
+}

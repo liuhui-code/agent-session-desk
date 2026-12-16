@@ -18,3 +18,7 @@ metadata v12、UI 偏好 v7、固定 v2 runtime 不变。推荐完整 ZIP 新目
 六附件包含完整 ZIP、同字节独立程序、更新合同、负载清单、修改版 psmux 源码及 SHA256SUMS。未签名实验预发布；完整资源预算、真实 CLI HTTP、实体桌面与长稳接受仍开放。
 
 [HTTP 配置](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.9/docs/ATTENTION_HTTP.md) · [宿主 + 方案与边界](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.9/docs/design/NATIVE_HOST_SESSION_PLUS.md) · [实际发布记录](https://github.com/liuhui-code/agent-session-desk/blob/main/docs/testing/results/2026-12-16-alpha9-release.md)。
+
+已核验产品提交：`bb3fa6c1f292227c016dc7b238ac74285186cf93`。
+
+[Linux／Windows Verify](https://github.com/liuhui-code/agent-session-desk/actions/runs/49701383820)、[Windows portable](https://github.com/liuhui-code/agent-session-desk/actions/runs/49701453651)、[命令入口专项](https://github.com/liuhui-code/agent-session-desk/actions/runs/49701468360)均通过。portable 首轮 race 的原三秒等待超时已保留；未改代码、超时、断言或门禁命令的同源复验通过，不声称已永久消除这一时序问题。两套短资源各为七场景／22 阶段／280 快照／七正常清理，观察缺口保留，不相加为独立覆盖。真实 CLI 与用户实机仍待验。

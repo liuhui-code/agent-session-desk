@@ -1,0 +1,67 @@
+{
+  "native_top_level": 10,
+  "commands_passed": 19,
+  "source_fingerprints_unchanged": 1405,
+  "unit": {
+    "top_level": {
+      "pass": 1404,
+      "skip": 79
+    },
+    "including_subtests": {
+      "pass": 3209,
+      "skip": 112
+    }
+  },
+  "resources": {
+    "scenarios": 7,
+    "phases": 22,
+    "snapshots": 280,
+    "normal_cleanups": 7,
+    "product_sha256": "e77925bb9e0a3133c4e8e084a51c30ace7fa2c9c08a4f81f9e0691f781eda052",
+    "population_complete": false,
+    "private_bytes_gaps": [
+      {
+        "scenario": "managed-5",
+        "phase": "all-output",
+        "valid": 9,
+        "expected": 12
+      },
+      {
+        "scenario": "managed-10",
+        "phase": "idle",
+        "valid": 0,
+        "expected": 12
+      },
+      {
+        "scenario": "managed-10",
+        "phase": "selected-output",
+        "valid": 0,
+        "expected": 12
+      },
+      {
+        "scenario": "managed-10",
+        "phase": "all-output",
+        "valid": 2,
+        "expected": 12
+      }
+    ]
+  },
+  "packaging": {
+    "revision": "bb3fa6c1f292227c016dc7b238ac74285186cf93",
+    "tag": "v0.1.0-alpha.9",
+    "version": "Agent Session Desk 0.1.0-alpha.9 bb3fa6c",
+    "native_cli_only": true,
+    "payload_files_verified": 588,
+    "metadata_migrated": [
+      11,
+      12
+    ],
+    "backup_retained_schema": 11,
+    "legacy_fixture_stopped": true,
+    "legacy_sessions": 1,
+    "legacy_runs": 1,
+    "legacy_tables_preserved": 15,
+    "fixture_config_bytes_unchanged": true,
+    "workbench_started": false
+  }
+}

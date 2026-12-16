@@ -1,6 +1,6 @@
 # 原生终端 + 的目标更正、补跑与宿主限制
 
-2026-12-16。侧栏误加入口已撤除并完成本地回归；**原生宿主 + 改绑尚未实现**。源码、测试与报告以本地 Git 提交保存，未 push、未发布、未更新 Windows demo。关联 ADR-0121、FL-001／FL-003／FL-018。实际记录：[checks.json](2026-12-16-native-host-plus-evidence/checks.json)。
+2026-12-16。侧栏误加入口已撤除并完成本地回归；**原生宿主 + 改绑尚未实现**。撤除代码保存于 89f0a4ec，随后随 [Alpha 9](2026-12-16-alpha9-release.md)（产品源 bb3fa6c1）正常推送并发布；Windows demo 未更新。关联 ADR-0121、FL-001／FL-003／FL-018。实际记录：[checks.json](2026-12-16-native-host-plus-evidence/checks.json)。
 
 ## 结论与可核验的限制
 

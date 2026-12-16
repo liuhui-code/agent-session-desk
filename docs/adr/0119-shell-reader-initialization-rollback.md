@@ -22,3 +22,5 @@
 Windows Server 2025 的系统旧模块用于复现兼容路径，不能替代用户 Windows 10／实体 Windows Terminal 的现场验收。本地真实 PowerShell PTY、回退合成模块和 Windows 原生组件分开记录，不把文档目录校验当作产品测试。ADR-0118 的独立输入修复仍保留。
 
 2026-12-15 后续：用户授权的 Windows v2 Status Test demo 已更新到 clean `680b5b1f`；Windows 10 模型与 PowerShell 7 非交互合成恢复通过，原入口实际 probe／哈希核对成功。没有启动用户工作台或对默认 Windows PowerShell 5 做实体 shell 验收，不据此关闭上述门槛，详见报告“Windows demo 后续交付”。
+
+2026-12-16：本 ADR 中已经完成的实现已随 [Alpha 9](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.9) 发布，受测产品源固定 bb3fa6c1；[同源 CI 与附件记录](../testing/results/2026-12-16-alpha9-release.md)单独保存。用户 Windows 实机不可用，本版未实测；原生宿主 + 改绑仍未交付，不把侧栏误加控件撤除算成该功能完成。此前准确源的局部原生证据不追认为本版实机接受。

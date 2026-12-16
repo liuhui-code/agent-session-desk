@@ -25,3 +25,5 @@
 ## 验证
 
 [实际报告](../testing/results/2026-12-15-new-session-prompt-input.md)分别记录模型 RED→GREEN、空闲刷新／原 Run 重连、显式输入、真实 PowerShell PTY 与隔离 Windows 诊断；保留测试准备失败和未复现的分支，不把交叉编译、mock 或 CI 原生组件当作实体 Windows Terminal 现场接受。
+
+2026-12-16：本 ADR 中已经完成的实现已随 [Alpha 9](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.9) 发布，受测产品源固定 bb3fa6c1；[同源 CI 与附件记录](../testing/results/2026-12-16-alpha9-release.md)单独保存。用户 Windows 实机不可用，本版未实测；原生宿主 + 改绑仍未交付，不把侧栏误加控件撤除算成该功能完成。此前准确源的局部原生证据不追认为本版实机接受。

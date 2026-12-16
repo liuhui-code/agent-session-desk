@@ -1,5 +1,8 @@
 # Feature Ledger
 
+2026-12-16：[Alpha 9 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.9)，产品／注释标签固定 bb3fa6c1，包含确认输入、读行器恢复、Anya RUN 动画及误加侧栏 + 撤除，P 保持。原生标签栏 + 改绑仍未交付，用户实机未验证；同源 CI、首轮等待超时与原源复验、附件核验及剩余资源／真实 CLI 边界见[发布报告](testing/results/2026-12-16-alpha9-release.md)。
+
+
 2026-12-16 FL-001／FL-003／FL-018：用户澄清 + 是原生终端 Tab 栏已有按钮，按 [ADR-0121](adr/0121-native-host-plus-session-intent.md)撤除误加侧栏控件，保留内部 listOnly 合同和 P 行为。原生宿主点击尚未接入；磁盘清理后已补跑本地撤除／输入回归，修正遗漏的旧按钮断言；固定官方宿主无配置改绑入口，定制宿主交付方案与 Windows 连接阻塞见[实际报告](testing/results/2026-12-16-native-host-plus.md)，不能计为原生 + 需求完成。
 
 

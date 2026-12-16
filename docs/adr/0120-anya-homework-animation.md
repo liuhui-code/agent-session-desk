@@ -15,3 +15,5 @@
 四档 DPI 的透明／预乘、循环与原图隔离、同状态观察保相位、WAIT 优先及原生绘制分别验证。预览由实际 frame 渲染器导出；合成状态的原生窗口检查不等于真实 Agent 进度、长期资源或完整视觉接受。Windows demo 的具体构建与交付另记，不因 ADR 接受便声称已部署。
 
 Windows demo 后续已更新 clean `aa0ee27d`；原 launcher 解析与哈希验证通过，数据文件未访问。原生合成状态检查、公开发布与长期资源仍分别记账，详见实际报告。
+
+2026-12-16：本 ADR 中已经完成的实现已随 [Alpha 9](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.9) 发布，受测产品源固定 bb3fa6c1；[同源 CI 与附件记录](../testing/results/2026-12-16-alpha9-release.md)单独保存。用户 Windows 实机不可用，本版未实测；原生宿主 + 改绑仍未交付，不把侧栏误加控件撤除算成该功能完成。此前准确源的局部原生证据不追认为本版实机接受。

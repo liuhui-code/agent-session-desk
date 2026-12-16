@@ -1,6 +1,8 @@
 # Agent Session Desk
 
-Windows x64 [**v0.1.0-alpha.8 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8)：管理 d 持久删除、可配置只读 HTTP question 监听、十个后台 v2 连接、PowerShell 补全、P 预置与侧栏 +。监听默认关闭、需配置，真实 CLI HTTP 联调尚未验证。[发布核验](docs/testing/results/2026-12-15-alpha8-release.md)。
+Windows x64 [**v0.1.0-alpha.9 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.9)：确认 Enter 隔离、PowerShell 读行器恢复、阿尼亚 RUN 写作业动画与误加侧栏 + 撤除。**原生 Windows Terminal 标签栏 + 改绑仍未交付；本版用户 Windows 实机未验证。** P 保持原行为，HTTP 监听仍需配置、真实 CLI 尚未联调。[发布与附件核验](docs/testing/results/2026-12-16-alpha9-release.md)。
+
+历史 Windows x64 [**v0.1.0-alpha.8**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8)：管理 d 持久删除、可配置只读 HTTP question 监听、十个后台 v2 连接、PowerShell 补全、P 预置与侧栏 +。监听默认关闭、需配置，真实 CLI HTTP 联调尚未验证。[发布核验](docs/testing/results/2026-12-15-alpha8-release.md)。
 
 2026-12-15 Alpha 8：新增[可配置的只读 HTTP question 监听](docs/ATTENTION_HTTP.md)，复用待办与宠物提醒；本地及 CI 模拟通过，真实 CLI／Windows 实体交互待联调。
 

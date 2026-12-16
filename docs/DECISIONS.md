@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-16：用户确认 Windows 实机不可用，明确授权普通推送 main 并按正式 CI 发布已完成部分。Alpha 9 保留实机未验证及原生 + 未交付边界；不跳过既有门禁、不用替代按钮宣称完成，见[发布记录](testing/results/2026-12-16-alpha9-release.md)。
+
 2026-12-16：用户澄清 + 指原生终端 Tab 栏已有按钮。按 [ADR-0121](adr/0121-native-host-plus-session-intent.md)撤除误加侧栏 +，更正 ADR-0115 入口；原生宿主接入未实现，P 保持现有行为。
 
 2026-12-15：按用户明确确认接受 [ADR-0116](adr/0116-management-d-session-deletion.md)：管理 Session 行 d 复用 Delete 持久删除并撤销全部视图／Alt 引用，独立 s 只停止；组标题 d 仍移除组，原生终端按键保持。
