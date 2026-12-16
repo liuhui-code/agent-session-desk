@@ -1,12 +1,16 @@
-# Windows 便携预发布（Alpha 8）
+# Windows 便携预发布（Alpha 9）
 
-Alpha 8 沿用 Alpha 7 的固定 v2 终端运行库，保留最近十个后台 v2 连接，切回直接复用；末帧取消 512 KiB 总限制，后台降低取屏频率。终端选区右键 **Add to chat** 将引用加入原 Agent 的原生输入，保留草稿、不额外发送 Enter。普通 shell 对多行粘贴可能自行执行，请按目标程序理解其原生行为。
+本版修复新建确认 Enter 的重复事件越过表单进入新终端的问题，并在 PowerShell 补全初始化失败时恢复原模块与读行器，避免目录／prompt 自行重复刷新。保留首条命令只执行一次、重连不重放。阿尼亚 RUN 改为伏案写作业动画，FREE／WAIT 与 P 预置入口保留原行为；撤除误加的侧栏 +。
 
-管理模式选中 Session 后按 `d`／Delete，确认后持久删除 Session，并撤销列表、已打开视图和全部 Alt 导航目标；管理 `s` 是独立停止入口，组标题 `d` 仍为删除组。开发源码撤除误加侧栏 `+`；原生终端 Tab 栏 `+` 改绑尚未实现，公开 Alpha 8 与 demo 仍保留旧行为。管理 `n`／`N` 继续新建；`P` 预置入口选择配置后打开当前工作台 Tab。普通 PowerShell 支持历史行内建议和原生补全，Agent CLI 保持原生输入。
+**本版 Windows 用户实机未验证。** 当前用户机不可用于测试；Windows 托管 CI 的原生合同／资源检查与用户 Windows Terminal 实体键鼠、IME、真实 Agent 分开记账。**原生标签栏 + 改绑仍未交付**，不要把侧栏按钮撤除当作该功能完成。
 
-**HTTP question 监听默认关闭，必须配置。** 在实际 `metadata.sqlite3` 同目录放置 `attention-http.json`，填写现有 Agent server 的 SSE／完整 GET 待办 URL、字段映射及原 Run 凭据绑定。只监听 `question.asked/replied/rejected`，启动和重连校准、去重，并复用 UI／宠物提醒；GET 失败保留最后观察，不提交回答或审批。仅有 POST permission 无法发现新审批。本轮仅模拟验证，**真实 CLI 联调尚未验证，不声明品牌兼容**；工作台退出即停止监听。详见 [HTTP 配置合同](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.8/docs/ATTENTION_HTTP.md)。
+Alpha 9 沿用 Alpha 7 的固定 v2 终端运行库，保留最近十个后台 v2 连接，切回直接复用；末帧取消 512 KiB 总限制，后台降低取屏频率。终端选区右键 **Add to chat** 将引用加入原 Agent 的原生输入，保留草稿、不额外发送 Enter。普通 shell 对多行粘贴可能自行执行，请按目标程序理解其原生行为。
 
-Alpha 8 的 metadata 为 **v12**、UI 偏好 v7，其余格式 v1，继续使用 Alpha 7 同一运行库。推荐完整 ZIP 新目录；旧于 Alpha 7 的版本不能仅替换 exe 跨运行库升级。Alpha 7 的受管理安装也须满足完整更新合同、原作用域及相关 UI 正常退出。保留原安装及有效备份，不会自动搬迁 data、活 Run 或 Agent 对话。
+管理模式选中 Session 后按 `d`／Delete，确认后持久删除 Session，并撤销列表、已打开视图和全部 Alt 导航目标；管理 `s` 是独立停止入口，组标题 `d` 仍为删除组。本版撤除误加侧栏 `+`；原生 Windows Terminal 标签栏原有 `+` → 新建 Session 的改绑仍未实现／未交付，当前仍打开普通 Terminal。管理 `n`／`N` 继续新建；`P` 预置入口选择配置后打开当前工作台 Tab。普通 PowerShell 支持历史行内建议和原生补全，Agent CLI 保持原生输入。
+
+**HTTP question 监听默认关闭，必须配置。** 在实际 `metadata.sqlite3` 同目录放置 `attention-http.json`，填写现有 Agent server 的 SSE／完整 GET 待办 URL、字段映射及原 Run 凭据绑定。只监听 `question.asked/replied/rejected`，启动和重连校准、去重，并复用 UI／宠物提醒；GET 失败保留最后观察，不提交回答或审批。仅有 POST permission 无法发现新审批。本轮仅模拟验证，**真实 CLI 联调尚未验证，不声明品牌兼容**；工作台退出即停止监听。详见 [HTTP 配置合同](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.9/docs/ATTENTION_HTTP.md)。
+
+Alpha 9 的 metadata 为 **v12**、UI 偏好 v7，其余格式 v1，继续使用 Alpha 7 同一运行库。推荐完整 ZIP 新目录；旧于 Alpha 7 的版本不能仅替换 exe 跨运行库升级。Alpha 7 的受管理安装也须满足完整更新合同、原作用域及相关 UI 正常退出。保留原安装及有效备份，不会自动搬迁 data、活 Run 或 Agent 对话。
 
 旧 Alpha 3 的 `update download/apply` 不支持跨状态格式升级，不能将两个版本的 exe 直接互换或用旧程序回退已经迁移的数据库。首次体验请完整解压到新目录，保留原安装和有效元数据备份；没有自动搬迁旧 data／后台会话。明确迁移旧数据前，须核对原 backend/runtime/namespace/state 作用域，并使用 `metadata backup/check/restore` 的显式流程；不要手改数据库版本、清库或覆盖项目／Agent 历史。
 
