@@ -1,6 +1,6 @@
 # 普通 shell 的历史建议与补全
 
-普通 Windows PowerShell／pwsh 新会话的增强已随 Alpha 8 发布；Windows **Agent Session Desk v2 Status Test** demo 现为 `aa0ee27d`，保留初始化失败回退修复并新增阿尼亚写作业动画，见[交付记录](testing/results/2026-12-15-new-session-autonomous-prompt.md#windows-demo-后续交付)。已有运行中的 shell 不会被自动写入初始化命令，请新建普通终端使用。下面建议按键适用于初始化成功的环境；旧运行时不兼容时恢复原生输入，可能不具备新建议能力。此回退修复尚未公开发布。
+普通 Windows PowerShell／pwsh 新会话使用 PSReadLine 提供原生建议和补全。功能随 Alpha 8 发布，读行器回退随 Alpha 9 发布。最新源码增加读行器可用性检查，旧模块有菜单能力时仍启用 Tab。Windows **Agent Session Desk v2 Status Test** demo 目前仍为 `aa0ee27d`。升级后请新建普通终端，已有 Run 保留原读行器。
 
 输入命令前缀后，shell 在行尾显示历史建议。历史来自 PSReadLine 自己的记录；新账户／空历史需先执行一些普通命令。只接受建议不会自动执行。
 
@@ -21,4 +21,9 @@ F2 保持工作台重命名。Agent CLI 运行时，上述按键仍交给它自�
 
 本地真实 PowerShell PTY 与 Windows 实体操作分别验收，见[验证报告](testing/results/2026-12-15-shell-history-completion.md)。
 
-若新建 shell 仍为 PSReadLine 2.0.0、没有 PredictionSource，不应视为补全已启用。2026-12-17 真实 Windows SSH 检查发现有效 Restricted 策略及固定格式文件签名证书的 CurrentUser\Disallowed 拒绝，PS7 的 RemoteSigned 对照也失败；此次 demo 未更新。工作台不会自动更改策略、取消证书拒绝或确认信任；应先核实具体导入错误和签名状态。不要使用 Bypass、删除签名或盲目清空不信任库。[现场证据与下一步边界](testing/results/2026-12-17-shell-reader-signature.md#windows-10-ssh-后续已复现交付被模块信任阻断)。
+
+系统 PowerShell 5.1 若仍显示 PSReadLine 2.0.0，且 PredictionSource 无值，表示当前还是旧读行器。启用补全后，支持 MenuComplete 的旧模块仍可使用 Tab。灰色历史建议需要成功加载支持 History／InlineView 的新读行器。
+
+使用已安装的 PowerShell 7 时，可在 [启动模板](LAUNCH_CONFIG.md)中将普通 shell 的 `executable` 配置为 `pwsh.exe` 的完整路径，参数使用 `["-NoLogo", "-NoProfile", "-NoExit"]`。也可用 CLI 显式新建，例如在安装目录执行 `asd.exe start -- pwsh.exe -NoProfile -NoExit`，前提是 pwsh.exe 在 PATH。新建后先执行一条普通命令，再输入它的前缀观察建议。
+
+Windows PowerShell 有效策略为 Restricted 时保留系统读行器。其他模块加载或初始化失败也可回退。工作台遵循当前策略与文件信任设置。[现场证据和本地回归](testing/results/2026-12-17-shell-completion-follow-up.md)。

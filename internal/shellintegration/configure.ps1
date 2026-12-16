@@ -10,7 +10,6 @@ try {
     if ($option.Parameters.ContainsKey('PredictionViewStyle')) {
         Set-PSReadLineOption -PredictionViewStyle InlineView -ErrorAction Stop
     }
-    Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete -ErrorAction Stop
     Set-PSReadLineKeyHandler -Key RightArrow -Function ForwardChar -ErrorAction Stop
     Set-PSReadLineKeyHandler -Key Ctrl+r -Function ReverseSearchHistory -ErrorAction Stop
     Set-PSReadLineKeyHandler -Key UpArrow -Function HistorySearchBackward -ErrorAction Stop

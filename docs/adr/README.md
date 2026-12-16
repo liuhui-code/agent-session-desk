@@ -280,3 +280,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0125](0125-http-question-sse-fallback.md) | SSE 建连失败后有界 GET question 补漏，保持来源降级 | 已实现／本地模拟验证 | [实际记录](../testing/results/2026-12-16-http-question-sse-fallback.md)，真实 CodeAgent／Windows 待验 |
 
 | [0126](0126-shell-reader-nullable-signature.md) | 固定 PSReadLine ReadLine 的精确可空参数匹配 | 已实现／本地验证 | [记录](../testing/results/2026-12-17-shell-reader-signature.md)，Windows／demo 待验 |
+
+| [0127](0127-shell-reader-health-and-tab-fallback.md) | 读行器可用性检查与旧模块 Tab 补全 | 已实现／本地验证 | [检查与 Windows 边界](../testing/results/2026-12-17-shell-completion-follow-up.md) |

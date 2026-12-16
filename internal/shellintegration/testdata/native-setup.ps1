@@ -8,6 +8,7 @@ $configuration = @{
     Version = (Get-Module PSReadLine).Version.ToString()
     Source = (Get-PSReadLineOption).PredictionSource.ToString()
     View = (Get-PSReadLineOption).PredictionViewStyle.ToString()
+    InlineColor = (Get-PSReadLineOption).InlinePredictionColor
     Tab = (Get-PSReadLineKeyHandler -Chord Tab).Function
 }
 Write-Output ('ASD_CONFIG=' + ($configuration | ConvertTo-Json -Compress))

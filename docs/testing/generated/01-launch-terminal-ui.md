@@ -93,7 +93,7 @@
 
 - 功能：[FL-001](../COVERAGE.md#fl-001)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-01](../COVERAGE.md#fr-01)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0106](../../adr/0106-new-terminal-first-command.md)、[ADR-0114](../../adr/0114-terminal-profiles.md)、[ADR-0115](../../adr/0115-sidebar-add-session-button.md)、[ADR-0118](../../adr/0118-confirmation-enter-input-ownership.md)、[ADR-0119](../../adr/0119-shell-reader-initialization-rollback.md)、[ADR-0121](../../adr/0121-native-host-plus-session-intent.md)、[ADR-0122](../../adr/0122-profiles-layout-and-feedback.md)、[ADR-0123](../../adr/0123-single-file-profiles-config.md)、[ADR-0126](../../adr/0126-shell-reader-nullable-signature.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0106](../../adr/0106-new-terminal-first-command.md)、[ADR-0114](../../adr/0114-terminal-profiles.md)、[ADR-0115](../../adr/0115-sidebar-add-session-button.md)、[ADR-0118](../../adr/0118-confirmation-enter-input-ownership.md)、[ADR-0119](../../adr/0119-shell-reader-initialization-rollback.md)、[ADR-0121](../../adr/0121-native-host-plus-session-intent.md)、[ADR-0122](../../adr/0122-profiles-layout-and-feedback.md)、[ADR-0123](../../adr/0123-single-file-profiles-config.md)、[ADR-0126](../../adr/0126-shell-reader-nullable-signature.md)、[ADR-0127](../../adr/0127-shell-reader-health-and-tab-fallback.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：functional
 - 设计 / 执行：`designed / not_run`
@@ -120,7 +120,7 @@
 8. 普通 PowerShell 使用系统旧 PSReadLine，分别留空／填写一次首命令，经 +／n／N 创建；启动后完全不输入，比较原后端默认 prompt 与外层绘制、计数输入调用。另用部分导入后失败的合成模块验证原读行函数存在／不存在的回退；明确输入、原 Run 重连后再输入。
 9. 使用同一合成预置库，在120×32、80×24、63×20、49×12、40×12、28×12及12×4、2×1对照改前改后的实际Profiles View。覆盖长中文名称、长目录／命令、搜索光标、最后一行选择、新建／编辑各字段和Save焦点、失败反馈、主题切换及Unicode中间光标。纯键盘Tab／Shift+Tab／Enter／Ctrl+S／Esc操作，并点击按钮边界与说明留白。
 10. 按ADR-0123，在无后端环境使用同一exe／参数执行profiles path、check [FILE]、import FILE；以旧schema 1库重复导入并手工编辑、P重开、UI保存，再读同一文件。覆盖相同ID相同内容／冲突、同名不同ID、顺序、未知版本／类型／字段、损坏或缺失源、合并超限、并发新目标发布、跨目录相对cwd及完整Windows转义样例。
-11. 用固定 PSReadLine 实际程序集严格匹配 ReadLine 的 Nullable[bool] 参数；在 Windows 初始系统旧模块路径中，启用补全后必须验证实际 2.4.5／桥接与预测能力，不把旧模块回退当作补全通过。另保持禁用／强制失败恢复、首命令一次及原 Run 重连不重放。
+11. 用固定 PSReadLine 实际程序集严格匹配 ReadLine 的 Nullable[bool] 参数；分开验证允许模块加载的原生 Windows shell 与 Restricted 对照。成功时检查实际 2.4.5／桥接、History／InlineView、PTY 样式、右箭头与 Tab 菜单，确认接受但未提交。Restricted／类型初始化失败保留原读行器，有 MenuComplete 的旧模块仍支持 Tab。另保持禁用、首命令一次及原 Run 重连不重放。
 
 #### 预期与不变量
 

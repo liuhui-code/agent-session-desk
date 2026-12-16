@@ -15,3 +15,5 @@ Windows 默认 shell 的原生回归随之提高成功条件：补全启用时�
 本地真实 PowerShell PTY、签名 RED→GREEN、全部检查和剩余项见[报告](../testing/results/2026-12-17-shell-reader-signature.md)。已有 Run 不热替换读行器；本地提交不会自动更新 Windows demo。此次匹配修正是可核验的代码缺陷修复，用户机器是否还有旧程序集、宿主能力或策略等阻碍仍须真实 Windows 验证。
 
 2026-12-17 Windows 后续：经用户指定 SSH 连接实际执行，系统 PS5.1 的有效 Restricted 与固定格式文件签名证书在 CurrentUser\Disallowed 的拒绝均有证据；PS7 RemoteSigned 对照仍被拒绝。真实原生回归整体失败，三个系统 shell 开启补全仍为 2.0.0／无桥接。精确签名修正不足以解决该机器加载限制；不更改证书／策略、不切换 demo。详见[现场回执与范围](../testing/results/2026-12-17-shell-reader-signature.md#windows-10-ssh-后续已复现交付被模块信任阻断)。
+
+后续 [ADR-0127](0127-shell-reader-health-and-tab-fallback.md)记录证书授权复验，以及候选类型初始化失败时的回退和旧模块 Tab 菜单。

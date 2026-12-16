@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-17：按 [ADR-0127](adr/0127-shell-reader-health-and-tab-fallback.md)在安装 PSReadLine 桥接前执行实际模块选项查询，Restricted 跳过替换，失败恢复原读行器。Tab 从已加载模块独立配置。
+
 2026-12-17：用户确认 demo 实际 PSReadLine 2.0.0 且无预测选项，按 [ADR-0126](adr/0126-shell-reader-nullable-signature.md)修正固定包 ReadLine 的 Nullable[bool] 签名。保留完整失败恢复，提高旧模块环境启用补全的原生成功条件；本地签名／PTY 合同不代替 Windows 实测或 demo 更新。
 
 2026-12-16：按用户“按照模拟修复”，接受 [ADR-0125](adr/0125-http-question-sse-fallback.md)：SSE 建连失败后仍有界 GET question 待办，来源保持降级；原身份绑定、GET 失败保留和只读合同保持，真实 CodeAgent／Windows 待验。

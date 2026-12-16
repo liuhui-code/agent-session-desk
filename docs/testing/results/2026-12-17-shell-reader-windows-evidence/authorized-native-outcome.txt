@@ -1,0 +1,18 @@
+    default_shell_idle_windows_test.go:101: loaded module="2.0.0" exact bridge=false native edit mode="Windows"
+    default_shell_idle_windows_test.go:98: native reader option command unavailable
+    default_shell_idle_windows_test.go:101: loaded module="2.0.0" exact bridge=false native edit mode="Windows"
+    default_shell_idle_windows_test.go:98: native reader option command unavailable
+    default_shell_idle_windows_test.go:101: loaded module="2.0.0" exact bridge=false native edit mode="Windows"
+    default_shell_idle_windows_test.go:98: native reader option command unavailable
+    default_shell_idle_windows_test.go:101: loaded module="2.4.5" exact bridge=false native edit mode="Windows"
+    default_shell_idle_windows_test.go:101: loaded module="2.4.5" exact bridge=true native edit mode="Windows"
+--- FAIL: TestWindowsDefaultShellIdle (130.27s)
+    --- PASS: TestWindowsDefaultShellIdle/powershell.exe/default/first=false/completion=false (21.27s)
+    --- FAIL: TestWindowsDefaultShellIdle/powershell.exe/default/first=false/completion=true (7.29s)
+    --- PASS: TestWindowsDefaultShellIdle/powershell.exe/builtin/first=false/completion=false (21.10s)
+    --- FAIL: TestWindowsDefaultShellIdle/powershell.exe/builtin/first=false/completion=true (7.50s)
+    --- PASS: TestWindowsDefaultShellIdle/powershell.exe/builtin/first=true/completion=false (21.05s)
+    --- FAIL: TestWindowsDefaultShellIdle/powershell.exe/builtin/first=true/completion=true (6.93s)
+    --- PASS: TestWindowsDefaultShellIdle/pwsh.exe/default/first=false/completion=false (22.28s)
+    --- PASS: TestWindowsDefaultShellIdle/pwsh.exe/default/first=false/completion=true (22.84s)
+FAIL

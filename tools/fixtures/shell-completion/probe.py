@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import pty
+import re
 import select
 import struct
 import subprocess
@@ -59,6 +60,9 @@ def main():
         for expected in ('"Version":"2.4.5"', '"Source":"History"',
                          '"View":"InlineView"', '"Tab":"MenuComplete"'):
             assert expected in config, ("configuration", expected, config)
+        options = json.loads(re.search(r"ASD_CONFIG=(\{[^\r\n]+\})", config)[1])
+        inline_color = options["InlineColor"].encode()
+        assert inline_color.startswith(b"\x1b[") and inline_color.endswith(b"m")
         stages.append("native-options")
 
         history = "Add-Content -LiteralPath '" + str(root / 'accepted.txt').replace("'", "''") + "' -Value 'ASD_HISTORY_PUBLIC'"
@@ -68,7 +72,8 @@ def main():
         history_start = len(transcript)
 
         send(b"Add-Con")
-        until(lambda: b"ASD_HISTORY_PUBLIC" in transcript[history_start:], "inline history suggestion")
+        until(lambda: re.search(re.escape(inline_color) + rb"[^\x1b\r\n]*ASD_HISTORY_PUBLIC",
+                               transcript[history_start:]), "styled inline history suggestion")
         assert not (root / "accepted.txt").exists(), "suggestion executed without acceptance"
         send(b"\x1b[C")
         assert not (root / "accepted.txt").exists(), "acceptance submitted command"
