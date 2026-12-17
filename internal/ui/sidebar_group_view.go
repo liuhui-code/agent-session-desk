@@ -25,7 +25,7 @@ func (m *Model) renderSidebarGroupAt(id string, level, width int) string {
 	if m.groupCollapsed(id) {
 		icon = t.groupCollapsed
 	}
-	gutter := strings.Repeat(" ", t.groupGutter)
+	gutter := strings.Repeat(" ", t.groupGutter+m.tokens.workspace.sidebarInset)
 	if selected && !m.workspace.focused {
 		nameStyle, partStyle = m.styles.groupSelectedName, m.styles.groupSelectedPart
 	}
@@ -36,11 +36,13 @@ func (m *Model) renderSidebarGroupAt(id string, level, width int) string {
 		}
 	}
 	name := g.Name
-	// Translate only the legacy built-in label, never custom group names.
-	if g.ID == session.DefaultGroupID && name == "\u6211\u7684\u4f1a\u8bdd" {
-		name = "My Sessions"
-	}
 	count := t.groupCountPrefix + strconv.Itoa(n) + t.groupCountSuffix
-	row := gutter + strings.Repeat(" ", level*t.indentWidth) + partStyle.Render(icon) + strings.Repeat(" ", m.tokens.layout.menuGap) + nameStyle.Render(label(name)) + partStyle.Render(count)
-	return cellTruncate(row, width, m.tokens.marks.ellipsis) + strings.Repeat(" ", max(0, width-lipgloss.Width(row)))
+	// The built-in group is the workspace, while user-authored names stay literal.
+	if g.ID == session.DefaultGroupID && (name == "My Sessions" || name == "\u6211\u7684\u4f1a\u8bdd") {
+		name, count = "Workspace", ""
+	}
+	prefix := gutter + strings.Repeat(" ", level*t.indentWidth)
+	row := partStyle.Render(prefix+icon+strings.Repeat(" ", m.tokens.layout.menuGap)) + nameStyle.Render(label(name)) + partStyle.Render(count)
+	row = cellTruncate(row, width, m.tokens.marks.ellipsis)
+	return row + partStyle.Render(strings.Repeat(" ", max(0, width-lipgloss.Width(row))))
 }

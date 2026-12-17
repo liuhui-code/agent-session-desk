@@ -93,8 +93,8 @@ func TestWorkspaceFooterModesRetainBoundedFramesAndTerminalOwnership(t *testing.
 						t.Fatal("footer overflow was hidden by final frame crop")
 					}
 					plain := ansi.Strip(lines[31])
-					if focused && strings.Contains(plain, "F6") {
-						t.Fatal("ordinary terminal hint remained visible without management focus")
+					if focused && width >= 10 && (!strings.Contains(plain, "F6") || strings.Contains(plain, "Navigation:")) {
+						t.Fatal("native footer lost focus shortcut or showed management commands")
 					}
 					if !focused && m.workspaceGeometry().bodyWidth >= m.tokens.layout.singleBelow && mode == "curated" && !strings.HasSuffix(strings.TrimSpace(plain), "S Settings  ? Help") {
 						t.Fatal("curated globals cropped")

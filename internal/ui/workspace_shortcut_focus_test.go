@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"github.com/charmbracelet/x/ansi"
 	"strings"
 	"testing"
 
@@ -33,7 +34,7 @@ func TestF2RestoresOriginFocusAndSidebarAfterClosing(t *testing.T) {
 				if h.m.workspace.focused != focused || h.m.workspace.sidebarHidden != hidden {
 					t.Fatalf("rename changed origin mode: focus=%v hidden=%v; want focus=%v hidden=%v", h.m.workspace.focused, h.m.workspace.sidebarHidden, focused, hidden)
 				}
-				if focused && h.m.workspaceFooterVisible() {
+				if focused && strings.Contains(ansi.Strip(h.m.View().Content), "Navigation:") {
 					t.Fatal("terminal return still shows management footer")
 				}
 				h.send(tea.KeyPressMsg{Code: 'j', Mod: tea.ModAlt})

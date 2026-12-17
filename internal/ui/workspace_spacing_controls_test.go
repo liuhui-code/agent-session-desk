@@ -16,7 +16,7 @@ func TestWorkspaceOuterInsetsRemainWhenSidebarIsHidden(t *testing.T) {
 		h.send(tea.WindowSizeMsg{Width: width, Height: 12})
 		h.m.workspace.sidebarHidden = true
 		g := h.m.workspaceGeometry()
-		if g.x != 2 || g.y != 1 || g.width != width-4 || g.height != 11 {
+		if g.x != 2 || g.y != g.bodyY+g.headerRows || g.width != width-4 || g.y+g.height != h.m.height-g.footerRows {
 			t.Errorf("hidden insets %d: %+v", width, g)
 		}
 		lines := strings.Split(ansi.Strip(h.m.View().Content), "\n")
@@ -36,7 +36,7 @@ func TestNavigationFooterIsAlwaysVisibleAndReservesItsOwnRow(t *testing.T) {
 	h.until(func() bool { return h.m.workspace.conn != nil })
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	g := h.m.workspaceGeometry()
-	if !h.m.workspaceFooterVisible() || g.y+g.height != h.m.height-1 {
+	if !h.m.workspaceFooterVisible() || g.y+g.height != h.m.height-g.footerRows {
 		t.Fatalf("management footer overlaps content: %+v", g)
 	}
 	last := strings.Split(ansi.Strip(h.m.View().Content), "\n")[h.m.height-1]
@@ -44,8 +44,8 @@ func TestNavigationFooterIsAlwaysVisibleAndReservesItsOwnRow(t *testing.T) {
 		t.Fatal("management shortcuts are hidden")
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
-	if h.m.workspaceFooterVisible() {
-		t.Fatal("ordinary terminal mode shows management footer")
+	if !strings.Contains(ansi.Strip(h.m.View().Content), "F6 Navigate") {
+		t.Fatal("terminal mode lacks its own shortcut bar")
 	}
 }
 
@@ -109,7 +109,7 @@ func TestInsetListFirstRowClickUsesRenderedCoordinates(t *testing.T) {
 	if m.launch != nil {
 		t.Fatal("top margin opened creation")
 	}
-	m.workspaceClick(tea.MouseClickMsg{X: 3, Y: 1, Button: tea.MouseLeft})
+	m.workspaceClick(tea.MouseClickMsg{X: g.listX + 1, Y: g.listY, Button: tea.MouseLeft})
 	if m.cursor != 0 {
 		t.Fatal("inset first row did not select first session")
 	}

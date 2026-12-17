@@ -36,36 +36,20 @@ func (m *Model) renderWorkspace() string {
 		content = w.screen.RenderWithCopyStyles(g.width, g.height, m.styles.copy)
 	}
 	content = fitFrame(content, g.width, g.height)
-	frameStyle := m.styles.terminalFrame
-	if w.focused && !terminal.SynchronizationPending(w.conn) {
-		frameStyle = m.styles.terminalFocused
-	}
-	right := frameStyle.Width(g.outerWidth).Height(g.terminalHeight).Render(content)
+	right := m.renderWorkspaceTerminal(g, content)
 	body := right
 	if g.left > 0 {
-		left := m.renderSessionList(g.left, g.bodyHeight)
-		separatorStyle := m.styles.separator
-		if w.split.hovered || w.split.dragging {
-			separatorStyle = m.styles.separatorDrag
+		left := m.renderWorkspaceSidebarPane(g)
+		dragging := w.split.hovered || w.split.dragging
+		style := m.styles.workspaceDivider
+		if dragging {
+			style = m.styles.separatorDrag
 		}
-		divider := m.tokens.divider()
-		if w.split.hovered || w.split.dragging {
-			divider = m.tokens.dividerWith(m.tokens.marks.dividerHandle)
-		}
-		separator := separatorStyle.Render(divider)
-		separatorLines := make([]string, g.bodyHeight)
-		for y := range separatorLines {
-			separatorLines[y] = strings.Repeat(" ", lipgloss.Width(divider))
-			if y >= m.tokens.workspace.dividerInsetRows && y < g.bodyHeight-m.tokens.workspace.dividerInsetRows {
-				separatorLines[y] = separator
-			}
-		}
-		body = lipgloss.JoinHorizontal(lipgloss.Top, fitFrame(left, g.left, g.bodyHeight), strings.Join(separatorLines, "\n"), right)
+		divider := style.Render(m.tokens.workspaceDivider(dragging))
+		body = lipgloss.JoinHorizontal(lipgloss.Top, left, strings.Repeat(divider+"\n", max(0, g.bodyHeight-1))+divider, right)
 	}
 	if g.above > 0 {
-		listHeight := g.listHeight
-		list := m.renderSessionList(g.listWidth, listHeight)
-		body = fitFrame(list, g.bodyWidth, listHeight)
+		body = m.renderWorkspaceSidebarPane(g)
 		if g.terminalHeight > 0 {
 			body += strings.Repeat("\n", m.tokens.layout.stackedGap+1) + right
 		}

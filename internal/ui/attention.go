@@ -171,9 +171,13 @@ func (m *Model) attentionHeader() (string, int, int) {
 			due++
 		}
 	}
-	text := fmt.Sprintf(m.tokens.attention.label, due)
+	t := m.tokens.attention
+	text := fmt.Sprintf(t.label, due)
+	compact := fmt.Sprintf(t.compactLabel, due)
 	if snoozed := len(m.attention.items) - due; snoozed > 0 {
-		text += fmt.Sprintf(m.tokens.attention.snoozedLabel, snoozed)
+		suffix := fmt.Sprintf(t.snoozedLabel, snoozed)
+		text += suffix
+		compact += suffix
 	}
 	observation := m.attentionSnapshotAt(time.Now())
 	uncertain := observation.Freshness != session.ObservationFresh
@@ -181,14 +185,17 @@ func (m *Model) attentionHeader() (string, int, int) {
 		uncertain = uncertain || !observation.TargetAvailable(item)
 	}
 	if uncertain {
-		text += m.tokens.attention.uncertain
+		text += t.uncertain
+		compact += t.uncertain
 	}
 	if m.workspace != nil && len(m.workspace.bindings.Overrides) > 0 {
 		text = strings.ReplaceAll(text, "Alt+A", m.keyLabel("workspace", "attention"))
 		text = strings.ReplaceAll(text, "Alt+N", m.keyLabel("workspace", "next_attention"))
 	}
 	left, width := g.bodyX, g.bodyWidth
-	text = cellTruncate(text, width, "")
+	if lipgloss.Width(text) > width {
+		text = cellTruncate(compact, width, m.tokens.marks.ellipsis)
+	}
 	return text, left, g.bodyY - 1
 }
 
@@ -199,7 +206,7 @@ func (m *Model) renderAttentionHeader(frame string) string {
 	}
 	lines := strings.Split(frame, "\n")
 	// Preserve the outer inset to the left of this reminder.
-	lines[y] = ansi.Cut(lines[y], 0, x) + m.styles.attention.Render(text) + strings.Repeat(" ", max(0, m.width-x-lipgloss.Width(text)))
+	lines[y] = ansi.Cut(lines[y], 0, x) + m.styles.workspaceAlert.Render(text) + strings.Repeat(" ", max(0, m.width-x-lipgloss.Width(text)))
 	return strings.Join(lines, "\n")
 }
 

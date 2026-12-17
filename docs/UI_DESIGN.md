@@ -1,5 +1,7 @@
 # 界面方向与历史设计稿
 
+2026-12-17 当前工作台以[已认可英文稿](design/workspace-graphite-preview-v2-en.png)为视觉基线，见 [ADR-0128](adr/0128-graphite-workspace.md) 与[实现对照](testing/results/2026-12-17-graphite-workspace.md)。下文的 v0.1 四张图继续作为历史探索。
+
 更新日期：2026-11-23。历史图稿版本：v0.1（2026-11-20）。
 
 **状态：v0.1 图稿未采纳。** 用户反馈其界面过于杂乱；下方四张设计图和[交互设计稿](design/agent-session-desk.html)保留为历史探索，**不作为实现基线**。示例会话与输出均为演示内容，现有图稿也没有通过 Windows 实机验证。

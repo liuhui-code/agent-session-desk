@@ -15,11 +15,11 @@ func TestWorkspaceSplitKeysOnlyAdjustInManagementFocus(t *testing.T) {
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker first") })
 	h.send(tea.KeyPressMsg{Code: '<', Text: "<"})
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
-	if h.m.workspaceGeometry().left != 40 {
+	if h.m.workspaceGeometry().left != 29 {
 		t.Fatal("default management split changed")
 	}
 	h.send(tea.KeyPressMsg{Code: '<', Text: "<"})
-	if h.m.workspaceGeometry().left != 46 {
+	if h.m.workspaceGeometry().left != 35 {
 		t.Fatal("management < did not shrink terminal by five percent")
 	}
 	h.until(func() bool {
@@ -28,7 +28,7 @@ func TestWorkspaceSplitKeysOnlyAdjustInManagementFocus(t *testing.T) {
 		service.mu.Unlock()
 		stream.mu.Lock()
 		defer stream.mu.Unlock()
-		return strings.Contains(strings.Join(stream.writes, ","), "size:67,30")
+		return strings.Contains(strings.Join(stream.writes, ","), "size:80,26")
 	})
 	service.mu.Lock()
 	stream := service.streams["first"]
@@ -48,7 +48,7 @@ func TestWorkspaceDividerDragChangesSplitWithoutTerminalInput(t *testing.T) {
 	h.send(tea.MouseClickMsg{X: g.bodyX + g.left + 1, Y: g.y + 1, Button: tea.MouseLeft})
 	h.send(tea.MouseMotionMsg{X: 60, Y: g.y + 1, Button: tea.MouseLeft})
 	h.send(tea.MouseReleaseMsg{X: 60, Y: g.y + 1, Button: tea.MouseLeft})
-	if h.m.workspaceGeometry().left != 58 {
+	if h.m.workspaceGeometry().left != 60 {
 		t.Fatal("divider did not follow drag to fifty percent")
 	}
 	h.until(func() bool {
@@ -57,7 +57,7 @@ func TestWorkspaceDividerDragChangesSplitWithoutTerminalInput(t *testing.T) {
 		service.mu.Unlock()
 		stream.mu.Lock()
 		defer stream.mu.Unlock()
-		return strings.Contains(strings.Join(stream.writes, ","), "size:55,31")
+		return strings.Contains(strings.Join(stream.writes, ","), "size:55,26")
 	})
 	service.mu.Lock()
 	stream := service.streams["first"]
@@ -85,21 +85,21 @@ func TestWorkspaceSplitBoundsResetAndClickWithoutMovement(t *testing.T) {
 	for range 30 {
 		h.send(tea.KeyPressMsg{Code: '<', Text: "<"})
 	}
-	if h.m.workspaceGeometry().left != 104 {
+	if h.m.workspaceGeometry().left != 108 {
 		t.Fatal("maximum split bound not applied")
 	}
 	for range 30 {
 		h.send(tea.KeyPressMsg{Code: '>', Text: ">"})
 	}
-	if h.m.workspaceGeometry().left != 11 {
+	if h.m.workspaceGeometry().left != 12 {
 		t.Fatal("minimum split bound not applied")
 	}
 	h.send(tea.KeyPressMsg{Code: '=', Text: "="})
-	if h.m.workspaceGeometry().left != 40 {
+	if h.m.workspaceGeometry().left != 29 {
 		t.Fatal("reset did not restore management default")
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
-	if h.m.workspaceGeometry().left != 20 {
-		t.Fatal("reset did not restore automatic compact sidebar")
+	if h.m.workspaceGeometry().left != 29 {
+		t.Fatal("reset did not restore stable automatic sidebar")
 	}
 }

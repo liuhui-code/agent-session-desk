@@ -22,7 +22,7 @@ func TestWorkspaceNavigationStartsAtTopAndClickUsesTheSameRow(t *testing.T) {
 		view := ansi.Strip(m.View().Content)
 		first := strings.Split(view, "\n")[m.workspaceGeometry().listY]
 		if !strings.Contains(first, m.sessions[0].Title) || strings.Contains(view, "Sessions 平铺") {
-			t.Errorf("width %d: navigation has a heading or top offset", width)
+			t.Errorf("width %d: first list row is not at its reported coordinate", width)
 		}
 		if width == 120 && !strings.Contains(first, "CONTENT") {
 			t.Error("content and navigation do not start on the same row")

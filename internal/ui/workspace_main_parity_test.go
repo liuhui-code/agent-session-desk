@@ -30,9 +30,9 @@ func TestNestedSessionCardHighlightIncludesIndentationAtEveryDensity(t *testing.
 				const width = 42
 				window := m.sidebarNavigationWindow(width, 20)
 				lines := strings.Split(m.renderWorkspaceSidebar(width, 20), "\n")
-				background := m.tokens.colors.focusBackground
+				background := m.tokens.workspacePalette(m.colorProfile).focusBackground
 				if focused {
-					background = m.tokens.colors.activeBackground
+					background = m.tokens.workspacePalette(m.colorProfile).activeBackground
 				}
 				r, g, b, _ := background.RGBA()
 				want := fmt.Sprintf("%d,%d,%d", r>>8, g>>8, b>>8)
@@ -42,7 +42,7 @@ func TestNestedSessionCardHighlightIncludesIndentationAtEveryDensity(t *testing.
 						continue
 					}
 					found = true
-					for y := hit.top; y < hit.top+min(hit.height, m.workspaceSidebarRows(width, 20)); y++ {
+					for y := hit.top; y < hit.top+min(hit.height, m.workspaceCardRows(hit.index, m.workspaceSidebarRows(width, 20))); y++ {
 						if ansi.StringWidth(lines[y]) != width {
 							t.Fatalf("card row width=%d", ansi.StringWidth(lines[y]))
 						}
@@ -73,14 +73,17 @@ func TestWorkspaceDividerStaysQuietAcrossFocusHoverAndDrag(t *testing.T) {
 		t.Helper()
 		g := m.workspaceGeometry()
 		line := strings.Split(m.View().Content, "\n")[g.y+2]
-		cell := ansi.Cut(line, g.bodyX+g.left, g.bodyX+g.left+3)
-		if ansi.Strip(cell) != " "+glyph+" " {
+		cell := ansi.Cut(line, g.bodyX+g.left, g.bodyX+g.left+1)
+		if ansi.Strip(cell) != glyph {
 			t.Fatalf("divider glyph: %q", ansi.Strip(cell))
 		}
-		c := m.tokens.colors.border
+		c := m.tokens.workspacePalette(m.colorProfile).border
+		if glyph == "┃" {
+			c = m.tokens.workspacePalette(m.colorProfile).accent
+		}
 		r, gc, b, _ := c.RGBA()
 		want := fmt.Sprintf("%d,%d,%d", r>>8, gc>>8, b>>8)
-		if got := testForegroundAt(line, g.bodyX+g.left+1); got != want {
+		if got := testForegroundAt(line, g.bodyX+g.left); got != want {
 			t.Fatalf("divider role differs: got %s want %s", got, want)
 		}
 	}

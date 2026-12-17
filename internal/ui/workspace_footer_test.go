@@ -2,7 +2,6 @@ package ui
 
 import (
 	"context"
-	"fmt"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -116,21 +115,16 @@ func TestWorkspaceNarrowTerminalFooterOmitsUnrenderableTargetInsteadOfAnIDSuffix
 	}
 }
 
-func TestWorkspaceTerminalFooterUsesSourceYellowBadgeAndNamesTheActiveRun(t *testing.T) {
-	service := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }}}
-	h := newWorkspaceHarness(t, service)
+func TestWorkspaceTerminalFooterKeepsShortcutsAndTargetsInHeader(t *testing.T) {
+	h := newWorkspaceHarness(t, directDragFixture())
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker first") })
-	r, g, b, _ := h.m.tokens.colors.yellow.RGBA()
-	want := fmt.Sprintf("%d,%d,%d", r>>8, g>>8, b>>8)
 	check := func(title string) {
-		line := h.m.renderTerminalFooter()
-		plain := ansi.Strip(line)
-		i := strings.Index(plain, "Terminal")
-		if i < 0 || !strings.Contains(plain, title) || !strings.Contains(plain, "F6") {
-			t.Fatalf("terminal badge/target missing: %q", plain)
-		}
-		if got := testBackgroundAt(line, ansi.StringWidth(plain[:i])); got != want {
-			t.Fatalf("terminal mode lost source yellow badge: %s want %s", got, want)
+		g := h.m.workspaceGeometry()
+		lines := strings.Split(ansi.Strip(h.m.View().Content), "\n")
+		footer := lines[len(lines)-1]
+		if strings.Contains(footer, title) || !strings.Contains(footer, "Alt+J/K Switch sessions") ||
+			!strings.Contains(ansi.Cut(lines[g.bodyY], g.x, h.m.width), title) {
+			t.Fatal("terminal title or shortcut is in the wrong region")
 		}
 	}
 	check("开发")

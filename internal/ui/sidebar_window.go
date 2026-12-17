@@ -16,30 +16,25 @@ func (m *Model) sidebarNavigationWindow(width, height int) sidebarWindow {
 	if height <= 0 {
 		return sidebarWindow{}
 	}
-	card := m.workspaceSidebarRows(width, height) + m.tokens.sidebar.cardGap
-	if !m.groupedSidebar() {
-		old := m.sessionListWindowForRows(height, card)
-		window := sidebarWindow{start: old.start, end: old.end, leading: old.leading, remaining: len(m.sessions) - old.end}
-		top := old.leading
-		for i := old.start; i < old.end && top < height; i++ {
-			drawn := min(card, height-top)
-			window.rows = append(window.rows, sidebarHit{index: i, top: top, height: drawn})
-			top += drawn
-		}
-		return window
+	rows := m.workspaceSidebarRows(width, height)
+	count, selected := len(m.sessions), m.cursor
+	itemAt := func(i int) sidebarItem { return sidebarItem{index: i} }
+	if m.groupedSidebar() {
+		items := m.sidebarItems()
+		count, selected = len(items), m.sidebarSelectedItem(items)
+		itemAt = func(i int) sidebarItem { return items[i] }
 	}
-	items := m.sidebarItems()
-	count := len(items)
 	if count == 0 {
 		return sidebarWindow{}
 	}
+	selected = min(max(0, selected), count-1)
 	itemHeight := func(i int) int {
-		if items[i].index < 0 {
+		item := itemAt(i)
+		if item.index < 0 {
 			return min(height, m.tokens.sidebar.groupRows)
 		}
-		return card
+		return m.workspaceCardRows(item.index, rows) + m.tokens.sidebar.cardGap
 	}
-	selected := m.sidebarSelectedItem(items)
 	build := func(start int) sidebarWindow {
 		window := sidebarWindow{start: start, end: start}
 		top := 0
@@ -55,7 +50,7 @@ func (m *Model) sidebarNavigationWindow(width, height int) sidebarWindow {
 				}
 				drawn = height - top
 			}
-			item := items[i]
+			item := itemAt(i)
 			window.rows = append(window.rows, sidebarHit{index: item.index, top: top, height: drawn, level: item.level, groupID: item.groupID})
 			top += drawn
 			window.end = i + 1
@@ -63,8 +58,14 @@ func (m *Model) sidebarNavigationWindow(width, height int) sidebarWindow {
 		window.remaining = count - window.end
 		return window
 	}
+	window := build(0)
+	if window.end == count {
+		return window
+	}
 	start := max(0, min(m.viewOffset, selected))
-	window := build(start)
+	if start != 0 {
+		window = build(start)
+	}
 	if selected >= window.end {
 		start = selected
 		budget := height

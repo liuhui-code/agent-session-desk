@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-17：FL-003／FL-018 按 [ADR-0128](adr/0128-graphite-workspace.md)实现英文石墨灰工作台，保留原生输入与导航。实际 View 的宽窗、管理、堆叠与窄窗对照、测试及 Windows 实测边界见[报告](testing/results/2026-12-17-graphite-workspace.md)。
+
 2026-12-17：FL-001／FL-002／FL-018 按 [ADR-0127](adr/0127-shell-reader-health-and-tab-fallback.md)核对读行器实际可用性后安装桥接，失败还原原读行器，支持菜单的旧模块保留 Tab 补全。真实 PowerShell PTY 历史样式、键和单次执行通过，Windows 新原生用例交叉构建，尚未更新 demo。见[验证记录](testing/results/2026-12-17-shell-completion-follow-up.md)。
 
 2026-12-17 FL-001／FL-002／FL-018：用户指定 SSH 后真实 Windows 回归复现固定 PSReadLine 加载被拒绝：系统 PS5.1 为 Restricted；格式文件签名证书还在当前用户 Disallowed，PS7 RemoteSigned 对照同样失败。原生默认 shell 检查整体失败、三个开启路径仍回退 2.0.0。[实际证据](testing/results/2026-12-17-shell-reader-signature.md#windows-10-ssh-后续已复现交付被模块信任阻断)与 ADR-0126 保留，未更改策略／证书、未更新 demo，不将代码签名合同修正算作现场功能恢复。

@@ -112,8 +112,8 @@ func TestDuplicateSessionNamesExposeDistinctIdentitiesInTabsListAndSearch(t *tes
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	view := ansi.Strip(h.m.View().Content)
 	for _, marker := range []string{"[first]", "[second]"} {
-		if strings.Count(view, marker) != 1 {
-			t.Errorf("single sidebar lacks identity cue %s", marker)
+		if !strings.Contains(view, marker) {
+			t.Errorf("workspace lacks identity cue %s", marker)
 		}
 	}
 	h.send(tea.KeyPressMsg{Code: '/', Text: "/"})

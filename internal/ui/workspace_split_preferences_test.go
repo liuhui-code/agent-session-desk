@@ -18,22 +18,22 @@ func TestWorkspaceSplitExplicitKeysPersistAndAutoReset(t *testing.T) {
 	h.until(func() bool { return h.m.workspace.conn != nil })
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.send(tea.KeyPressMsg{Code: '<', Text: "<"})
-	h.until(func() bool { b, _ := os.ReadFile(path); return strings.Contains(string(b), "sidebar_percent = 40") })
-	if h.m.workspaceSidebarPercent() != 40 {
+	h.until(func() bool { b, _ := os.ReadFile(path); return strings.Contains(string(b), "sidebar_percent = 29") })
+	if h.m.workspaceSidebarPercent() != 29 {
 		t.Fatal("manual split not visible")
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
-	if h.m.workspaceSidebarPercent() != 40 {
+	if h.m.workspaceSidebarPercent() != 29 {
 		t.Fatal("focus discarded manual ratio")
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.send(tea.KeyPressMsg{Code: '=', Text: "="})
 	h.until(func() bool { b, _ := os.ReadFile(path); return strings.Contains(string(b), "sidebar_percent = 0") })
-	if h.m.workspaceSidebarPercent() != 35 {
+	if h.m.workspaceSidebarPercent() != 24 {
 		t.Fatal("auto reset lost management default")
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
-	if h.m.workspaceSidebarPercent() != 18 {
+	if h.m.workspaceSidebarPercent() != 24 {
 		t.Fatal("auto reset lost terminal default")
 	}
 }
@@ -49,14 +49,14 @@ func TestWorkspaceSplitRestoresManualAcrossFileLoadAndKeepsNativeDraftIdentity(t
 	h.send(tea.KeyPressMsg{Code: 'd', Text: "original-draft"})
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	h.send(tea.KeyPressMsg{Code: '<', Text: "<"})
-	h.until(func() bool { return !h.m.preferences.busy && h.m.preferences.saved.SidebarPercent == 40 })
+	h.until(func() bool { return !h.m.preferences.busy && h.m.preferences.saved.SidebarPercent == 29 })
 	settings, e := config.LoadUI(path)
 	if e != nil {
 		t.Fatal(e)
 	}
 	reopened := newWorkspaceHarness(t, newStopFixture(), Options{SidebarPercent: settings.SidebarPercent, SidebarDensity: settings.SidebarDensity, SidebarMode: settings.SidebarMode})
 	reopened.until(func() bool { return reopened.m.workspace.conn != nil })
-	if reopened.m.workspaceSidebarPercent() != 40 || !sameRun(reopened.m.workspace.tabs[0].session, h.m.workspace.tabs[0].session) {
+	if reopened.m.workspaceSidebarPercent() != 29 || !sameRun(reopened.m.workspace.tabs[0].session, h.m.workspace.tabs[0].session) {
 		t.Fatal("reopen lost manual ratio or original identity")
 	}
 	original.mu.Lock()

@@ -89,6 +89,7 @@ type attentionTokens struct {
 	snoozedLabel                                                                string
 	marker, idle, label, uncertain                                              string
 	centerWidth, centerGutter, centerRows, actionWidth, actionHeight, helpBelow int
+	compactLabel                                                                string
 }
 
 type pathTokens struct {
@@ -162,6 +163,7 @@ type sidebarTokens struct {
 	selected, active, metadata, metadataMiddle, separator, radioMarker              string
 	underlineChoice                                                                 bool
 	settingsFocusedPrefix, settingsIdlePrefix                                       string
+	attentionSuffix, metadataActive, metadataCompact                                string
 }
 
 type dialogTokens struct {
@@ -173,16 +175,16 @@ type dialogTokens struct {
 }
 
 type workspaceTokens struct {
-	terminalHint, managementHint, copyHint                            string
-	sideInset, topInsetRows                                           int
-	footerRevealRows, dividerInsetRows                                int
-	headerGapRows, footerGapRows, footerRuleRows, footerBottomGapRows int
-	minTerminalRows                                                   int
-	sidebarPercent, compactPercent, minPane, tabPadding, maxTabWidth  int
-	splitStep, minSplitPercent, maxSplitPercent, dividerGrabSlop      int
-	splitNoticeDuration                                               time.Duration
-	doubleClickInterval                                               time.Duration
-	border                                                            lipgloss.Border
+	managementHint, copyHint                                                                                 string
+	sideInset, topInsetRows, contentInset, sidebarInset                                                      int
+	footerRevealRows, headerRows, sidebarHeaderRows                                                          int
+	headerMinWidth, chromeMinHeight, footerRuleRows, footerBottomGapRows                                     int
+	minTerminalRows                                                                                          int
+	sidebarPercent, stackedSidebarPercent, stackedSidebarRows, minPane, tabPadding, maxTabWidth, shortcutGap int
+	splitStep, minSplitPercent, maxSplitPercent, dividerGrabSlop                                             int
+	splitNoticeDuration                                                                                      time.Duration
+	doubleClickInterval                                                                                      time.Duration
+	border                                                                                                   lipgloss.Border
 }
 
 type palette struct{ bg, surface, border, text, dim, accent, activityBlue, cyan, red, yellow, activeBackground, activeText, groupText, focusBackground, focusText color.Color }
@@ -216,7 +218,7 @@ func defaultDesignTokens() designTokens {
 			SpriteAnchorAlpha: 200,
 			Ink:               color.RGBA{R: 83, G: 48, B: 32, A: 255}, Cream: color.RGBA{R: 255, G: 245, B: 222, A: 255},
 			Alert: color.RGBA{R: 255, G: 198, B: 81, A: 255}, Unknown: color.RGBA{R: 195, G: 197, B: 202, A: 255}},
-		attention: attentionTokens{marker: "! ", idle: "  ", label: "! %d need attention · Alt+N · Alt+A All", uncertain: " · last observed", snoozedLabel: " · %d snoozed", centerWidth: 84, centerGutter: 4, centerRows: 14, actionWidth: 27, actionHeight: 10, helpBelow: 58},
+		attention: attentionTokens{marker: "! ", idle: "  ", label: "! %d need attention · Alt+N · Alt+A All", compactLabel: "! %d need attention", uncertain: " · last observed", snoozedLabel: " · %d snoozed", centerWidth: 84, centerGutter: 4, centerRows: 14, actionWidth: 27, actionHeight: 10, helpBelow: 58},
 		paths:     pathTokens{background: lipgloss.Color("#222222"), purple: purple, paddingX: 1, width: 60, minWidth: 32, minHeight: 12, rows: 5, shortRows: 3, shortAt: 30, selected: "▶ ", idle: "  ", custom: "✎ Enter a custom path…", above: "↑ More above ", below: "↓ More below ", italic: true},
 		footer:    footerTokens{curatedHintLimit: 3, curatedGap: 2, fullRightGutter: 2, compactRightGutter: 1, compactBelow: 70, fullAbove: 100, fullKeyPadding: 1, labelGap: 1, hintGap: 1, blockGap: 2, separator: " │ ", inlineSeparator: " · ", targetPrefix: "→ ", contextSuffix: ":", badgePrefix: " -- ", badgeSuffix: " -- ", badgePadding: 1, contextColor: purple},
 		help:      helpTokens{hintItalic: true, shortWidth: 58, fullWidth: 72, wideWidth: 82, wideAt: 100, minWidth: 37, gutter: 8, paddingX: 2, paddingY: 1, shortKeyWidth: 9, keyWidth: 14, compactKeyWidth: 10, compactBelow: 47, shortIndent: 1, rowIndent: 2, columnGap: 1, sectionGap: 1, footerGap: 1, screenReserve: 8, minContentRows: 10, pageStep: 10, keyColor: purple, above: "▲ More above", below: "▼ More below", separator: " │ "},
@@ -230,9 +232,9 @@ func defaultDesignTokens() designTokens {
 		copy:            copyTokens{foreground: "idx:0", selection: "idx:3", match: "idx:6", current: "idx:5", mark: "idx:1", cursorShape: tea.CursorBlock},
 		activityUnknown: " ?", activityPaused: " ‖", programShellRunning: "command", programProgress: "progress", programQuiet: "quiet", programOutput: "output", programLabels: [7]string{"unknown", "idle", "working", "waiting", "done", "error", "paused"},
 		activityIdle: " ●", activityFrames: []string{" ⠋", " ⠙", " ⠹", " ⠸", " ⠼", " ⠴", " ⠦", " ⠧", " ⠇", " ⠏"},
-		sidebar:   sidebarTokens{cardGap: 1, groupRows: 2, groupBold: true, cardMinWidth: 28, cardRows: 2, fullRows: 3, selected: "  ", active: "┃ ", metadata: "  ╰ ", metadataMiddle: "  │ ", separator: " · ", settingsWidth: 66, settingsPaddingX: 2, settingsPaddingY: 1, radioGap: 2, radioMarker: ">", radioUnselected: " ", underlineChoice: true, settingsFocusedPrefix: "▶ ", settingsIdlePrefix: "  ", groupExpanded: "▾", groupCollapsed: "▸", rootShortcut: "1·", groupCountPrefix: " (", groupCountSuffix: ")", groupGutter: 0, indentWidth: 2, rootShortcutSuffix: "·"},
+		sidebar:   sidebarTokens{cardGap: 1, groupRows: 2, groupBold: true, cardMinWidth: 28, cardRows: 2, fullRows: 3, selected: "  ", active: "┃ ", metadata: "  ╰ ", metadataCompact: "  ", metadataActive: "┃ ", attentionSuffix: " !", metadataMiddle: "  │ ", separator: " · ", settingsWidth: 66, settingsPaddingX: 2, settingsPaddingY: 1, radioGap: 2, radioMarker: ">", radioUnselected: " ", underlineChoice: true, settingsFocusedPrefix: "▶ ", settingsIdlePrefix: "  ", groupExpanded: "▾", groupCollapsed: "▸", rootShortcut: "1·", groupCountPrefix: " (", groupCountSuffix: ")", groupGutter: 0, indentWidth: 2, rootShortcutSuffix: "·"},
 		dialog:    dialogTokens{preferredWidth: 86, minWidth: 44, gutter: 10, paddingX: 4, paddingY: 2, firstPaddingY: 1, titleGap: 1, fieldGap: 1, dimBackdrop: true, cursorShape: tea.CursorBar, cursorBlink: true},
-		workspace: workspaceTokens{terminalHint: "F6 Navigate · Alt+J/K Switch sessions", managementHint: "F6 Terminal · n New · / Search · S Settings · ? Help", copyHint: "Space Select · Enter Copy · / Search · Esc/q Back", sideInset: 2, topInsetRows: 1, footerRevealRows: 1, dividerInsetRows: 2, sidebarPercent: 35, compactPercent: 18, minPane: 8, tabPadding: 1, maxTabWidth: 32, splitStep: 5, minSplitPercent: 10, maxSplitPercent: 90, dividerGrabSlop: 2, minTerminalRows: 3, splitNoticeDuration: 1500 * time.Millisecond, doubleClickInterval: 500 * time.Millisecond, border: lipgloss.RoundedBorder()},
+		workspace: workspaceTokens{managementHint: "F6 Terminal · n New · / Search · S Settings · ? Help", copyHint: "Space Select · Enter Copy · / Search · Esc/q Back", topInsetRows: 1, contentInset: 2, sidebarInset: 1, footerRevealRows: 1, headerRows: 3, sidebarHeaderRows: 3, headerMinWidth: 18, chromeMinHeight: 10, footerRuleRows: 1, sidebarPercent: 24, stackedSidebarPercent: 35, stackedSidebarRows: 7, shortcutGap: 4, minPane: 8, tabPadding: 1, maxTabWidth: 32, splitStep: 5, minSplitPercent: 10, maxSplitPercent: 90, dividerGrabSlop: 2, minTerminalRows: 3, splitNoticeDuration: 1500 * time.Millisecond, doubleClickInterval: 500 * time.Millisecond, border: lipgloss.RoundedBorder()},
 		colors:    colors,
 		layout: layoutTokens{
 			singleBelow: 50, stackedBelow: 80, minFrameHeight: 5, minPreviewHeight: 10,
@@ -303,8 +305,26 @@ const previewTabWidth = 4
 
 func (t designTokens) chromeRows() int { return 2 + 2*t.layout.frameGap }
 
-func (t designTokens) workspaceChromeRows() int {
-	return 0 // No permanent workspace header, duplicate Tab strip or footer.
+// The approved graphite draft updates the workspace while other views retain
+// the earlier palette. The Light and System settings still choose Light on demand.
+func (t designTokens) workspacePalette(profile colorprofile.Profile) palette {
+	if t.colors.bg == lipgloss.Color("#000000") {
+		t.colors.bg, t.colors.surface = lipgloss.Color("#12151b"), lipgloss.Color("#1a1d23")
+		t.colors.text, t.colors.dim = lipgloss.Color("#e5e7eb"), lipgloss.Color("#aeb8c4")
+		t.colors.border, t.colors.groupText = lipgloss.Color("#3c424b"), lipgloss.Color("#aeb8c4")
+		t.colors.activeBackground, t.colors.activeText = lipgloss.Color("#213850"), t.colors.text
+		t.colors.focusBackground, t.colors.focusText = lipgloss.Color("#304d6b"), t.colors.text
+		t.colors.accent = lipgloss.Color("#60b9fb")
+		t.colors.yellow = lipgloss.Color("#ffcb56")
+	}
+	return t.forDisplay(profile).colors
+}
+
+func (t designTokens) workspaceDivider(dragging bool) string {
+	if dragging {
+		return t.marks.dividerHandle
+	}
+	return t.marks.divider
 }
 
 // Data measured from the fixed source renderer, not a general RGB converter.
@@ -313,6 +333,15 @@ func sourceIndexedColor(value color.Color, profile colorprofile.Profile) color.C
 		return nil
 	}
 	for _, rule := range [...]struct{ authored, ansi, ansi256 string }{
+		{"#12151b", "0", "233"},
+		{"#1a1d23", "0", "234"},
+		{"#e5e7eb", "15", "254"},
+		{"#aeb8c4", "7", "249"},
+		{"#3c424b", "8", "238"},
+		{"#213850", "4", "236"},
+		{"#304d6b", "4", "24"},
+		{"#60b9fb", "12", "111"},
+		{"#ffcb56", "11", "221"},
 		{"#38576b", "4", "24"},
 		{"#ffffff", "15", "15"},
 		{"#b3c7d4", "7", "152"},

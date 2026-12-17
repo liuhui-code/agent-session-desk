@@ -13,8 +13,8 @@ func TestWorkspaceChromeNeverCoversContentOnHover(t *testing.T) {
 	h := newWorkspaceHarness(t, &workspaceFixture{fakeService: directDragFixture().fakeService})
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker") })
 	h.send(tea.MouseMotionMsg{X: h.m.width - 1, Y: h.m.height - 1, Button: tea.MouseNone})
-	if h.m.workspaceFooterVisible() || strings.Contains(h.m.View().Content, "F6") {
-		t.Fatal("ordinary hover still reveals mode hints over content")
+	if !strings.Contains(h.m.View().Content, "F6") || !strings.Contains(h.m.View().Content, "shell marker") {
+		t.Fatal("reserved footer or native content disappeared on hover")
 	}
 	h.m.status = "Save failed"
 	if !strings.Contains(h.m.View().Content, "Save failed") {
@@ -48,7 +48,7 @@ func TestSidebarSpacingUsesSharedVisibleRows(t *testing.T) {
 	m.sidebarMode, m.cursor = "flat", 0
 	lines := strings.Split(m.renderWorkspaceSidebar(40, 20), "\n")
 	window := m.sidebarNavigationWindow(40, 20)
-	if len(window.rows) != 2 || window.rows[1].top <= m.workspaceSidebarRows(40, 20) {
+	if len(window.rows) != 2 || window.rows[1].top <= m.workspaceCardRows(0, m.workspaceSidebarRows(40, 20)) {
 		t.Fatal("session cards still touch without breathing room")
 	}
 	if strings.TrimSpace(ansi.Strip(lines[window.rows[1].top-1])) != "" {

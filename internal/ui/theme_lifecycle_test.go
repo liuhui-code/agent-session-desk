@@ -75,7 +75,7 @@ func TestThemeAndDensitySerializeLatestChoicesBeforeClosing(t *testing.T) {
 	h.until(func() bool { return h.m.densitySettings == nil && h.m.workspace.conn != nil })
 	h.send(uiPreferencesSaved{generation: old, settings: config.UISettings{Theme: "light", SidebarDensity: "compact"}})
 	s, e := config.LoadUI(path)
-	if e != nil || s.Theme != "dark" || s.SidebarDensity != "auto" || colorHex(h.m.View().BackgroundColor) != "000000" {
+	if e != nil || s.Theme != "dark" || s.SidebarDensity != "auto" || colorHex(h.m.View().BackgroundColor) != "12151b" {
 		t.Fatalf("latest persisted/applied choice lost: %+v %v", s, e)
 	}
 }

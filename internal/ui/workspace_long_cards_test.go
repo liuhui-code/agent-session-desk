@@ -53,7 +53,7 @@ func TestLongUnicodeCardsKeepFixedRowsAndSelectedBackground(t *testing.T) {
 						m.Close()
 						t.Fatal("title/metadata expanded fixed card height")
 					}
-					r, g, b, _ := m.tokens.colors.focusBackground.RGBA()
+					r, g, b, _ := m.tokens.workspacePalette(m.colorProfile).focusBackground.RGBA()
 					want := fmt.Sprintf("%d,%d,%d", r>>8, g>>8, b>>8)
 					for y, line := range lines {
 						if ansi.StringWidth(line) != width {
@@ -107,7 +107,7 @@ func TestLongCardViewportMetadataClickAndOpenKeepOriginalRunAcrossDensities(t *t
 						continue
 					}
 					found = true
-					y := g.y - g.above - h.m.styles.terminalFrame.GetBorderTopSize() + hit.top + hit.height - 1
+					y := g.listY + hit.top + hit.height - 1
 					h.send(tea.MouseClickMsg{X: 3, Y: y, Button: tea.MouseLeft})
 					selected, ok := h.m.selected()
 					if !ok || !sameStopTarget(selected, target) || h.m.workspace.focused {

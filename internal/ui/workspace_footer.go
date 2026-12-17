@@ -153,37 +153,31 @@ func (m *Model) renderManagementFooter() string {
 }
 
 func (m *Model) renderTerminalFooter() string {
-	t := m.tokens.footer
-	space := strings.Repeat(" ", t.labelGap)
-	gap := strings.Repeat(" ", t.blockGap)
-	badge := m.styles.footerBadge.Render(t.badgePrefix + "Terminal" + t.badgeSuffix)
-	choices := []string{"F6 Navigate" + t.inlineSeparator + "Alt+J/K switch tabs", "F6 Navigate" + t.inlineSeparator + "Alt+J/K", "F6 Navigate"}
+	focus := m.keyLabel("workspace", "toggle_focus")
+	if focus == "f6" {
+		focus = "F6"
+	}
+	switchKey := "Alt+J/K"
+	shortSwitch := switchKey
+	help := m.keyLabel("management", "help")
 	if len(m.workspace.bindings.Overrides) > 0 {
-		choices = []string{m.keyLabel("workspace", "toggle_focus") + " Navigate · " + m.keyLabel("workspace", "next") + " Next", m.keyLabel("workspace", "toggle_focus") + " Navigate"}
+		shortSwitch = m.keyLabel("workspace", "next")
+		switchKey = shortSwitch + " Next"
+	} else {
+		switchKey += " Switch sessions"
 	}
-	hint := choices[len(choices)-1]
-	for _, choice := range choices {
-		if lipgloss.Width(badge)+t.blockGap+lipgloss.Width(choice) <= m.width {
-			hint = choice
-			break
+	gap := strings.Repeat(" ", m.tokens.workspace.shortcutGap)
+	width := m.workspaceGeometry().bodyWidth
+	for _, hints := range [][]string{
+		{focus + " Navigate", switchKey, help + " Help"},
+		{focus + " Navigate", shortSwitch, help + " Help"},
+		{focus + " Navigate", help + " Help"},
+		{focus},
+	} {
+		line := strings.Join(hints, gap)
+		if cells := lipgloss.Width(line); cells <= width {
+			return strings.Repeat(" ", max(0, width-cells-m.tokens.workspace.contentInset)) + line
 		}
 	}
-	if lipgloss.Width(badge)+t.blockGap+lipgloss.Width(hint) > m.width {
-		badge = m.styles.footerCompactBadge.Render("Terminal")
-	}
-	if lipgloss.Width(badge)+t.blockGap+lipgloss.Width(hint) > m.width {
-		return cellTruncate(m.styles.dim.Render(m.keyLabel("workspace", "toggle_focus")), m.width, "")
-	}
-	line := badge
-	budget := m.width - lipgloss.Width(badge) - t.labelGap - lipgloss.Width(t.targetPrefix) - t.blockGap - lipgloss.Width(hint)
-	w := m.workspace
-	if budget > 0 && w.active >= 0 && w.active < len(w.tabs) {
-		// Measure at a normal Tab width first: a tiny optional footer budget
-		// must not turn a colliding name into only the end of its ID suffix.
-		title := m.sessionTitle(w.tabs[w.active].session, m.titlePeers(), max(budget, m.tokens.workspace.maxTabWidth))
-		if title != "" && lipgloss.Width(title) <= budget {
-			line += space + m.styles.footerDescription.Render(t.targetPrefix+title)
-		}
-	}
-	return line + gap + m.styles.dim.Render(hint)
+	return ""
 }

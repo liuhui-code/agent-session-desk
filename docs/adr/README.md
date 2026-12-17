@@ -282,3 +282,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0126](0126-shell-reader-nullable-signature.md) | 固定 PSReadLine ReadLine 的精确可空参数匹配 | 已实现／本地验证 | [记录](../testing/results/2026-12-17-shell-reader-signature.md)，Windows／demo 待验 |
 
 | [0127](0127-shell-reader-health-and-tab-fallback.md) | 读行器可用性检查与旧模块 Tab 补全 | 已实现／本地验证 | [检查与 Windows 边界](../testing/results/2026-12-17-shell-completion-follow-up.md) |
+
+| [0128](0128-graphite-workspace.md) | 已认可英文稿的石墨灰工作台 | 已实现／本地验证 | [实际 View 对照与回归](../testing/results/2026-12-17-graphite-workspace.md) |

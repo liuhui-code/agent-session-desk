@@ -30,9 +30,6 @@ func (m *Model) workspaceSidebarPercent() int {
 	if m.workspace.split.override {
 		return m.workspace.split.percent
 	}
-	if m.workspace.focused {
-		return m.tokens.workspace.compactPercent
-	}
 	return m.tokens.workspace.sidebarPercent
 }
 func (m *Model) workspaceSplitKey(msg tea.KeyPressMsg) (tea.Cmd, bool) {
@@ -109,7 +106,7 @@ func (m *Model) workspaceDividerHit(x, y int) bool {
 	g := m.workspaceGeometry()
 	top := g.bodyY
 	dividerX := g.bodyX + g.left
-	return g.left > 0 && y >= top && y < top+g.bodyHeight && x >= dividerX-m.tokens.workspace.dividerGrabSlop && x < dividerX+lipgloss.Width(m.tokens.divider())+m.tokens.workspace.dividerGrabSlop
+	return g.left > 0 && y >= top && y < top+g.bodyHeight && x >= dividerX-m.tokens.workspace.dividerGrabSlop && x < dividerX+lipgloss.Width(m.tokens.workspaceDivider(false))+m.tokens.workspace.dividerGrabSlop
 }
 func (m *Model) workspaceSplitMouseX(x int) tea.Cmd {
 	g := m.workspaceGeometry()

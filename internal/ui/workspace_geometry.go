@@ -9,34 +9,38 @@ import (
 type workspaceGeometry struct {
 	x, y, width, height, left, outerWidth, bodyHeight, above, terminalHeight, listWidth, listHeight int
 	bodyX, bodyY, bodyWidth, listX, listY                                                           int
+	headerRows, listHeaderRows, paneInset, listInset, footerRows                                    int
 }
 
 func (m *Model) workspaceGeometry() workspaceGeometry {
 	t := m.tokens
 	inset := min(t.workspace.sideInset, max(0, (m.width-t.workspace.minPane)/2))
-	top := min(t.workspace.topInsetRows, max(0, m.height-1))
-	footer := 0
-	if !m.workspace.focused {
-		footer = t.workspace.footerRevealRows
+	footer := min(t.workspace.footerRevealRows, m.height)
+	top := min(t.workspace.topInsetRows, max(0, m.height-footer-1))
+	wideChrome := m.height >= t.workspace.chromeMinHeight && m.width >= t.workspace.headerMinWidth
+	if wideChrome {
+		footer += t.workspace.footerRuleRows
 	}
 	bodyWidth := max(0, m.width-2*inset)
 	bodyHeight := max(0, m.height-top-footer)
-	left, gap := 0, lipgloss.Width(t.divider())
+	left, gap := 0, lipgloss.Width(t.workspaceDivider(false))
 	if !m.workspace.sidebarHidden && bodyWidth >= t.layout.stackedBelow {
-		left = max(t.workspace.minPane, bodyWidth*m.workspaceSidebarPercent()/100)
+		left = max(t.workspace.minPane, (bodyWidth*m.workspaceSidebarPercent()+50)/100)
 		left = min(left, max(0, bodyWidth-gap-t.workspace.minPane))
 	} else {
 		gap = 0
 	}
 	outer := max(0, bodyWidth-left-gap)
-	style := m.styles.terminalFrame
 	above, terminalHeight := 0, bodyHeight
 	minList := t.layout.stackedListMin
-	minFrame := style.GetVerticalFrameSize() + t.workspace.minTerminalRows
+	minFrame := t.workspace.minTerminalRows
 	if !m.workspace.sidebarHidden && bodyWidth < t.layout.stackedBelow && !m.workspace.focused {
 		above, terminalHeight = bodyHeight, 0
 		if bodyWidth >= t.layout.singleBelow && bodyHeight >= minList+t.layout.stackedGap+minFrame {
-			listHeight := max(minList, bodyHeight*m.workspaceSidebarPercent()/100)
+			listHeight := max(minList, bodyHeight*t.workspace.stackedSidebarPercent/100)
+			if bodyHeight >= t.workspace.stackedSidebarRows+t.layout.stackedGap+t.workspace.headerRows+minFrame {
+				listHeight = max(listHeight, t.workspace.stackedSidebarRows)
+			}
 			listHeight = min(listHeight, bodyHeight-t.layout.stackedGap-minFrame)
 			above = listHeight + t.layout.stackedGap
 			terminalHeight = bodyHeight - above
@@ -49,11 +53,27 @@ func (m *Model) workspaceGeometry() workspaceGeometry {
 			listHeight -= t.layout.stackedGap
 		}
 	}
+	header, listHeader := 0, 0
+	if wideChrome && outer >= t.workspace.headerMinWidth && terminalHeight >= t.workspace.headerRows+minFrame {
+		header = t.workspace.headerRows
+	}
+	minSidebarRows := minList
+	if above > 0 && terminalHeight > 0 {
+		// A title should not displace the second session in a stacked list.
+		minSidebarRows = 2 * (m.workspaceSidebarRows(listWidth, listHeight) + t.sidebar.cardGap)
+	}
+	if wideChrome && listWidth >= t.workspace.headerMinWidth && listHeight >= t.workspace.sidebarHeaderRows+minSidebarRows {
+		listHeader = t.workspace.sidebarHeaderRows
+	}
+	listInset := min(t.workspace.sidebarInset, max(0, listWidth-1))
+	paneInset := min(t.workspace.contentInset, max(0, (outer-t.workspace.minPane)/2))
 	return workspaceGeometry{
-		x: inset + left + gap + style.GetBorderLeftSize(), y: top + above + style.GetBorderTopSize(),
-		width: max(0, outer-style.GetHorizontalFrameSize()), height: max(0, terminalHeight-style.GetVerticalFrameSize()),
-		left: left, outerWidth: outer, bodyHeight: bodyHeight, above: above, terminalHeight: terminalHeight, listWidth: listWidth, listHeight: listHeight,
-		bodyX: inset, bodyY: top, bodyWidth: bodyWidth, listX: inset, listY: top,
+		x: inset + left + gap + paneInset, y: top + above + header,
+		width: max(0, outer-2*paneInset), height: max(0, terminalHeight-header),
+		left: left, outerWidth: outer, bodyHeight: bodyHeight, above: above, terminalHeight: terminalHeight,
+		listWidth: listWidth - listInset, listHeight: listHeight - listHeader, listHeaderRows: listHeader,
+		bodyX: inset, bodyY: top, bodyWidth: bodyWidth, listX: inset + listInset, listY: top + listHeader,
+		headerRows: header, paneInset: paneInset, listInset: listInset, footerRows: footer,
 	}
 }
 

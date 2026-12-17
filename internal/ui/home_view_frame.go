@@ -34,7 +34,7 @@ func (m *Model) view() tea.View {
 		view := tea.NewView(renderQuoteMenu(m.renderWorkspace(), m.tokens, m.styles, m.width, m.height, q.x, q.y, m.selectionQuoteMenuBusy(), q.notice))
 		view.AltScreen = true
 		view.MouseMode = tea.MouseModeCellMotion
-		m.applyViewColors(&view)
+		m.applyWorkspaceColors(&view)
 		return view
 	}
 	if m.releaseUI.open {
@@ -135,7 +135,7 @@ func (m *Model) view() tea.View {
 	if m.workspace != nil && !m.history.open && !m.help {
 		view := tea.NewView(m.renderWorkspace())
 		view.AltScreen = true
-		m.applyViewColors(&view)
+		m.applyWorkspaceColors(&view)
 		view.MouseMode = tea.MouseModeAllMotion
 		view.Cursor = m.workspaceCursor()
 		return view
