@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-17：FL-020 按 [ADR-0129](adr/0129-resident-pet-topmost.md)显式维护桌宠的非激活置顶；与用户点击后的工作台导航分离。[证据](testing/results/2026-12-17-resident-pet-topmost.md)分别记录本地参数回归、交叉构建与 Windows 实机待验。
+
 2026-12-17：FL-003／FL-018 按 [ADR-0128](adr/0128-graphite-workspace.md)实现英文石墨灰工作台，保留原生输入与导航。实际 View 的宽窗、管理、堆叠与窄窗对照、测试及 Windows 实测边界见[报告](testing/results/2026-12-17-graphite-workspace.md)。
 
 2026-12-17：FL-001／FL-002／FL-018 按 [ADR-0127](adr/0127-shell-reader-health-and-tab-fallback.md)核对读行器实际可用性后安装桥接，失败还原原读行器，支持菜单的旧模块保留 Tab 补全。真实 PowerShell PTY 历史样式、键和单次执行通过，Windows 新原生用例交叉构建，尚未更新 demo。见[验证记录](testing/results/2026-12-17-shell-completion-follow-up.md)。

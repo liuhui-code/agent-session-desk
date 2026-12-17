@@ -284,3 +284,5 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0127](0127-shell-reader-health-and-tab-fallback.md) | 读行器可用性检查与旧模块 Tab 补全 | 已实现／本地验证 | [检查与 Windows 边界](../testing/results/2026-12-17-shell-completion-follow-up.md) |
 
 | [0128](0128-graphite-workspace.md) | 已认可英文稿的石墨灰工作台 | 已实现／本地验证 | [实际 View 对照与回归](../testing/results/2026-12-17-graphite-workspace.md) |
+
+| [0129](0129-resident-pet-topmost.md) | 桌宠常驻置顶与键盘焦点分离 | 已实现／本地验证 | [定位与回归](../testing/results/2026-12-17-resident-pet-topmost.md) |

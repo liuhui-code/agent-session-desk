@@ -22,21 +22,23 @@ var activeWindow *nativeWindow // accessed only by the locked native UI thread
 var petProcedure = windows.NewCallback(petWindowProc)
 
 type nativeWindow struct {
-	hwnd                   uintptr
-	model                  Model
-	style                  Style
-	tokens                 ui.PetTokens
-	images                 [4]*image.RGBA
-	working                [4]*image.RGBA
-	surface                *surface
-	pressed, moved, hidden bool
-	startPointer           point
-	startRect              rect
-	err                    error
-	paints                 int
-	workingPhaseMask       uint8
-	tray                   bool
-	live                   *Companion
+	hwnd           uintptr
+	model          Model
+	style          Style
+	tokens         ui.PetTokens
+	images         [4]*image.RGBA
+	working        [4]*image.RGBA
+	surface        *surface
+	pressed, moved bool
+	residentLayer
+	foregroundHook   uintptr
+	startPointer     point
+	startRect        rect
+	err              error
+	paints           int
+	workingPhaseMask uint8
+	tray             bool
+	live             *Companion
 }
 
 func runNative(ctx context.Context, o Options) error {
@@ -93,13 +95,19 @@ func runNative(ctx context.Context, o Options) error {
 	if err := w.paint(); err != nil {
 		return err
 	}
-	showWindow.Call(w.hwnd, 4) // SW_SHOWNOACTIVATE
+	if err := w.position(true, w.applyLayer); err != nil {
+		return fmt.Errorf("show topmost pet: %w", err)
+	}
 	foregroundAfter, _, _ := getForeground.Call()
-	actualStyle, _, _ := getWindowStyle.Call(w.hwnd, ^uintptr(19)) // GWL_EXSTYLE
+	actualStyle, _, _ := getWindowStyle.Call(w.hwnd, gwlExStyle)
 	if err := w.addTray(); err != nil {
 		return err
 	}
 	defer w.removeTray()
+	if err := w.watchForeground(); err != nil {
+		return err
+	}
+	defer w.unwatchForeground()
 	w.armAnimation()
 	if o.Duration > 0 {
 		setTimer.Call(w.hwnd, 2, uintptr(max(1, o.Duration.Milliseconds())), 0)
@@ -201,6 +209,16 @@ func petWindowProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 		return defaultPetMessage(hwnd, msg, wp, lp)
 	}
 	switch msg {
+	case wmRepairLayer:
+		w.repair(w.applyLayer)
+		return 0
+	case wmWindowPosChanged:
+		if hwnd == w.hwnd && w.foregroundHook != 0 && !w.hidden {
+			style, _, _ := getWindowStyle.Call(hwnd, gwlExStyle)
+			if style&windowExTopmost == 0 {
+				w.postLayerRepair()
+			}
+		}
 	case wmLiveUpdate:
 		if w.live != nil {
 			view := w.live.snapshot()
@@ -279,6 +297,7 @@ func petWindowProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 		destroyWindow.Call(hwnd)
 		return 0
 	case wmDestroy:
+		w.unwatchForeground()
 		if w.live != nil {
 			w.live.setWake(nil)
 		}

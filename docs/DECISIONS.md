@@ -1,5 +1,7 @@
 # 决策记录
 
+2026-12-17：按 [ADR-0129](adr/0129-resident-pet-topmost.md)在启动、恢复与前台切换时以不激活方式维持桌宠置顶，隐藏保持由用户控制。
+
 2026-12-17：用户认可英文设计稿。按 [ADR-0128](adr/0128-graphite-workspace.md)实装工作台的石墨灰分栏、同排状态符号、快捷键底栏和窄窗布局。
 
 2026-12-17：按 [ADR-0127](adr/0127-shell-reader-health-and-tab-fallback.md)在安装 PSReadLine 桥接前执行实际模块选项查询，Restricted 跳过替换，失败恢复原读行器。Tab 从已加载模块独立配置。

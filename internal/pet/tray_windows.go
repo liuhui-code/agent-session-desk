@@ -53,9 +53,10 @@ func (w *nativeWindow) removeTray() {
 }
 
 func (w *nativeWindow) show() {
-	w.hidden = false
-	showWindow.Call(w.hwnd, 4)
-	w.changed()
+	// Keep the tray entry usable if Windows refuses a restore.
+	if err := w.position(true, w.applyLayer); err == nil {
+		w.changed()
+	}
 }
 
 func (w *nativeWindow) menu() {

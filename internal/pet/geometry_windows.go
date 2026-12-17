@@ -58,7 +58,7 @@ func (w *nativeWindow) place(initial bool) {
 		y = int(area.Bottom) - w.tokens.Height - w.tokens.Margin
 	}
 	x, y = clampPosition(x, y, w.tokens.Width, w.tokens.Height, int(area.Left), int(area.Top), int(area.Right), int(area.Bottom))
-	setWindowPos.Call(w.hwnd, 0, uintptr(int32(x)), uintptr(int32(y)), uintptr(w.tokens.Width), uintptr(w.tokens.Height), 0x0014) // NOZORDER | NOACTIVATE
+	setWindowPos.Call(w.hwnd, 0, uintptr(int32(x)), uintptr(int32(y)), uintptr(w.tokens.Width), uintptr(w.tokens.Height), swpNoZOrder|swpNoActivate)
 }
 
 func (w *nativeWindow) drag() {
@@ -76,5 +76,5 @@ func (w *nativeWindow) drag() {
 		return
 	}
 	x, y := clampPosition(int(w.startRect.Left)+dx, int(w.startRect.Top)+dy, w.tokens.Width, w.tokens.Height, int(area.Left), int(area.Top), int(area.Right), int(area.Bottom))
-	setWindowPos.Call(w.hwnd, 0, uintptr(int32(x)), uintptr(int32(y)), 0, 0, 0x0015) // NOSIZE | NOZORDER | NOACTIVATE
+	setWindowPos.Call(w.hwnd, 0, uintptr(int32(x)), uintptr(int32(y)), 0, 0, swpNoSize|swpNoZOrder|swpNoActivate)
 }

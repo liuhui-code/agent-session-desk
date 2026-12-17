@@ -1217,7 +1217,7 @@
 
 - 功能：[FL-020](../COVERAGE.md#fl-020)、[FL-002](../COVERAGE.md#fl-002)、[FL-012](../COVERAGE.md#fl-012)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-14](../COVERAGE.md#fr-14)、[FR-02](../COVERAGE.md#fr-02)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0006](../../adr/0006-human-attention-and-notifications.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0129](../../adr/0129-resident-pet-topmost.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / windows_e2e
 - 类型：concurrency、compatibility、usability
 - 设计 / 执行：`designed / not_run`
@@ -1235,11 +1235,13 @@
 
 1. 每个变体隔离复位，在 A 的预编辑、确认字符、普通输入与提交前分别让 B1 发出独立的新请求 Q1/Q2/Q3/Q4，并核对出口确实被调用
 2. 查看提醒到达后 A 的焦点、草稿和实际输入字节，再手动返回管理器
+3. 在隔离 Windows 桌面启动原生常驻桌宠，切换两个覆盖其位置的受控普通窗口。对子进程测试自己的宠物移除置顶位，观测修复。隐藏后切换应用，再走托盘恢复，检查 HWND、置顶位、Z 序、可见性、位置和各受控编辑控件的键盘焦点。
 
 #### 预期与不变量
 
 - 提醒不抢焦点、不自动切换会话、不插入正文、不触发提交或输入法确认
 - A 原输入保持所属对象和内容；B 的事项可在待处理入口发现，B 无自动输入
+- 显示中的宠物保持在受控普通窗口之上且不激活。隐藏不被切换应用打断，托盘恢复只重建宠物自身的可见置顶层，不改变编辑焦点或位置。
 
 #### 需要的证据
 

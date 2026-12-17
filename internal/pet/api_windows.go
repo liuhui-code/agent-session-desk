@@ -22,6 +22,8 @@ var (
 	showWindow       = user.NewProc("ShowWindow")
 	setWindowText    = user.NewProc("SetWindowTextW")
 	setWindowPos     = user.NewProc("SetWindowPos")
+	setWinEventHook  = user.NewProc("SetWinEventHook")
+	unhookWinEvent   = user.NewProc("UnhookWinEvent")
 	getWindowRect    = user.NewProc("GetWindowRect")
 	getWindowStyle   = user.NewProc("GetWindowLongPtrW")
 	getCursorPos     = user.NewProc("GetCursorPos")
@@ -53,22 +55,25 @@ var (
 )
 
 const (
-	wmDestroy        = 0x0002
-	wmClose          = 0x0010
-	wmMouseActivate  = 0x0021
-	wmTimer          = 0x0113
-	wmMouseMove      = 0x0200
-	wmLeftDown       = 0x0201
-	wmLeftUp         = 0x0202
-	wmRightUp        = 0x0205
-	wmCaptureChanged = 0x0215
-	wmDisplayChange  = 0x007e
-	wmDPIChanged     = 0x02e0
-	wmTray           = 0x8001
-	wmLiveUpdate     = 0x8002
-	wmCommand        = 0x0111
-	petStyle         = 0x80000000 // WS_POPUP
-	petExStyle       = 0x08080088 // NOACTIVATE | LAYERED | TOOLWINDOW | TOPMOST
+	wmDestroy          = 0x0002
+	wmClose            = 0x0010
+	wmMouseActivate    = 0x0021
+	wmTimer            = 0x0113
+	wmMouseMove        = 0x0200
+	wmLeftDown         = 0x0201
+	wmLeftUp           = 0x0202
+	wmRightUp          = 0x0205
+	wmCaptureChanged   = 0x0215
+	wmWindowPosChanged = 0x0047
+	wmDisplayChange    = 0x007e
+	wmDPIChanged       = 0x02e0
+	wmTray             = 0x8001
+	wmLiveUpdate       = 0x8002
+	wmRepairLayer      = 0x8003
+	wmCommand          = 0x0111
+	petStyle           = 0x80000000                   // WS_POPUP
+	petExStyle         = 0x08080080 | windowExTopmost // NOACTIVATE | LAYERED | TOOLWINDOW | TOPMOST
+	gwlExStyle         = ^uintptr(19)                 // -20
 )
 
 type point struct{ X, Y int32 }
