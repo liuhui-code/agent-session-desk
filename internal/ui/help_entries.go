@@ -12,6 +12,7 @@ func workspaceHelpSections() []helpSection {
 		{"Build", [][2]string{{release.Build(), "U Check releases"}, {"update CLI", "Explicit download, offline apply and program rollback; docs/UPDATES.md"}}},
 		{"Tabs and terminals", [][2]string{
 			{"F6", "Toggle navigation/terminal focus"},
+			{"r", "Retry the disconnected terminal from navigation"},
 			{"Ctrl+S", "Show/hide sidebar (outside dialogs)"},
 			{"Alt+J / Alt+K", "Next / previous session; preserve terminal draft"},
 			{"Alt+1–9", "Go directly to an open tab by its current position"},
@@ -53,7 +54,7 @@ func workspaceHelpSections() []helpSection {
 			{"h", "Read-only history; no terminal input"},
 			{"R", "Recovery: reattach, review a new Session, or explicitly restore"},
 			{"D", "Diagnostics: status, recent failures and sanitized export"},
-			{"v", "Native selection/search; Space Select, Enter Copy, / Search"},
+			{"v", "Native selection: Space Select, Enter Copy, / Search, Esc/q Back"},
 			{"V", "Copy the selected session's current screen, excluding history"},
 			{"Ctrl+click", "Open a visible local .md/.markdown reference in the external editor"},
 			{"Left drag", "Drag to select when the program has not requested mouse input"},

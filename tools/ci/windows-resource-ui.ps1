@@ -54,40 +54,54 @@ function Start-Manager {
 }
 
 function Get-AsdResourceUIFocus {
-    param([string]$Screen, [bool]$ConfirmedTerminal = $false)
-    $rows = @($Screen -split "`r?`n" | Where-Object { $_.Trim().Length -gt 0 })
-    if ($rows.Count -gt 0) {
-        $footer = $rows[-1].Trim()
-        if ($footer -match '^Navigation(?::|\s|·|$)' -and $footer -match '(?:q|Quit)(?:\s|$)') { return 'management' }
-
-    }
-    # Terminal footer is intentionally hidden. Only the isolated fixture's
-    # one-shot input ACK plus exclusive test control establishes this ownership.
-    if ($ConfirmedTerminal -and (Test-AsdResourceUIReady $Screen 1)) { return 'terminal' }
+    param([string]$Screen, [string]$ConfirmedFocus)
+    # An empty workbench has no target for terminal input. An active fixture
+    # requires its recorded input ACK and this driver's exclusive control.
+    if ($ConfirmedFocus -eq 'management' -and (Test-AsdResourceUIReady $Screen 0)) { return 'management' }
+    if ($ConfirmedFocus -eq 'terminal' -and (Test-AsdResourceUIReady $Screen 1)) { return 'terminal' }
     throw 'Resource UI focus is unknown; no exit text was sent.'
+}
+
+function Test-AsdResourceNavigationHelp {
+    param([string]$Screen)
+    return ($Screen -match '(?m)^\s*│\s*Quick start\s*│' -and
+        $Screen -match 'F6\s+Return to navigation/terminal focus' -and
+        $Screen -match 'Tab All shortcuts\s+│\s+Esc Close')
 }
 
 function Stop-Manager {
     param([object]$Case)
     $screen = Invoke-Mux $Case @('capture-pane', '-t', $Case.ui_target, '-p') -Driver
     Assert-AsdResourceWindow $Case.ui_window
-    $before = Get-AsdResourceUIFocus $screen ($Case.ui_focus -eq 'terminal')
+    $before = Get-AsdResourceUIFocus $screen $Case.ui_focus
+    $key = "$($Case.ui_identity.process_id):$($Case.ui_identity.creation_filetime)"
+    if (-not $script:held.ContainsKey($key)) { throw 'Missing retained TUI identity handle.' }
+    $helpScreen = ''
     if ($before -eq 'terminal') {
         $null = Invoke-Mux $Case @('send-keys', '-t', $Case.ui_target, 'F6') -Driver
+        # Navigation owns Help. Send one probe only to this controlled fixture
+        # workbench. If F6 did not arrive, never send Escape or quit text.
+        $null = Invoke-Mux $Case @('send-keys', '-t', $Case.ui_target, '-l', '?') -Driver
         $wait = [Diagnostics.Stopwatch]::StartNew()
         do {
             $screen = Invoke-Mux $Case @('capture-pane', '-t', $Case.ui_target, '-p') -Driver
-            $focus = 'unknown'
-            try { $focus = Get-AsdResourceUIFocus $screen } catch { }
-            if ($focus -eq 'management') { break }
+            if (Test-AsdResourceNavigationHelp $screen) { $helpScreen = $screen; break }
             Start-Sleep -Milliseconds 100
         } while ($wait.Elapsed.TotalSeconds -lt 5)
-        if ($focus -ne 'management') { throw 'Resource UI did not confirm management focus after F6; q was not sent.' }
+        if ($helpScreen -eq '') { throw 'Resource UI did not confirm management focus after F6; q was not sent.' }
+        $null = Invoke-Mux $Case @('send-keys', '-t', $Case.ui_target, 'Escape') -Driver
+        $wait.Restart()
+        do {
+            $screen = Invoke-Mux $Case @('capture-pane', '-t', $Case.ui_target, '-p') -Driver
+            $ready = (-not (Test-AsdResourceNavigationHelp $screen) -and (Test-AsdResourceUIReady $screen 1))
+            if ($ready) { break }
+            Start-Sleep -Milliseconds 100
+        } while ($wait.Elapsed.TotalSeconds -lt 5)
+        if (-not $ready) { throw 'Resource navigation did not return from Help; q was not sent.' }
     }
-    Write-Event 'ui-management-focus-confirmed' @{ scenario = $Case.id; previous_focus = $before; screen = $screen }
+    Assert-AsdResourceWindow $Case.ui_window
+    Write-Event 'ui-management-focus-confirmed' @{ scenario = $Case.id; previous_focus = $before; screen = $screen; help = $helpScreen }
     $null = Invoke-Mux $Case @('send-keys', '-t', $Case.ui_target, '-l', 'q') -Driver
-    $key = "$($Case.ui_identity.process_id):$($Case.ui_identity.creation_filetime)"
-    if (-not $script:held.ContainsKey($key)) { throw 'Missing retained TUI identity handle.' }
     if (-not $script:held[$key].process.WaitForExit(15000)) { throw 'TUI did not exit normally after management q.' }
     Write-Event 'ui-exited-after-q' @{ scenario = $Case.id; identity = $Case.ui_identity; exit_code = $script:held[$key].process.ExitCode }
     if ($script:held[$key].process.ExitCode -ne 0) {
@@ -108,10 +122,10 @@ function Stop-Manager {
 
 function Test-AsdResourceUIReady {
     param([string]$Screen, [int]$Count)
-    if ($Screen -match '(?i)Connecting to (?:the )?original terminal|Terminal not interactive|Reconnecting.*read-only|Connection failed') { return $false }
+    if ($Screen -match '(?i)Connecting to (?:the )?original terminal|Terminal not interactive|Terminal disconnected|Read-only last observed screen|Reconnecting.*read-only|Connection failed') { return $false }
     if ($Count -eq 0) {
-        if ($Screen -notmatch 'No open views') { return $false }
-        try { return (Get-AsdResourceUIFocus $Screen) -eq 'management' } catch { return $false }
+        return ($Screen -match '(?m)^\s*Sessions\s+Terminal\s*$' -and
+            $Screen -match '│\s*No open views · Create a terminal or reopen one from the sidebar')
     }
     # Text is only a preliminary screen check; Start-Manager additionally
     # requires the real HWND binding and exactly one downstream fixture ACK.

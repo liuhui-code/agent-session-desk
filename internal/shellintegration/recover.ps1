@@ -13,4 +13,4 @@ if ($null -ne $previousReader) {
 } else {
     Remove-Item Function:PSConsoleHostReadLine -ErrorAction SilentlyContinue
 }
-Write-Warning 'Shell suggestions unavailable; using the original shell input.'
+Write-Warning 'Packaged line editor unavailable; using the original shell input.'

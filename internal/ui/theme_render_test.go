@@ -23,7 +23,7 @@ func TestThemesKeepModelsIndependentAndRetainLayoutTokens(t *testing.T) {
 	if dark.tokens.layout != light.tokens.layout || dark.tokens.workspace != light.tokens.workspace {
 		t.Fatal("theme altered geometry")
 	}
-	if colorHex(light.tokens.footer.contextColor) != "7847bd" || colorHex(light.tokens.help.keyColor) != "7847bd" || colorHex(light.tokens.rename.borderColor) != "7847bd" {
+	if colorHex(light.tokens.help.keyColor) != "7847bd" || colorHex(light.tokens.rename.borderColor) != "7847bd" {
 		t.Fatal("light palette retained dark purple sub-roles")
 	}
 	light.applyUITheme("dark")

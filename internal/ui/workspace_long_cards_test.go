@@ -6,21 +6,37 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/charmbracelet/x/ansi"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 )
 
-func TestLongCardTitleUsesSourceColumnCropWithoutInventingAnEllipsis(t *testing.T) {
+func TestLongCardTitleMarksItsCellBoundaryWithAnEllipsis(t *testing.T) {
 	m := New(context.Background(), &workspaceFixture{})
 	defer m.Close()
 	m.sessions = []session.Session{{ID: "one", RunID: "run-one", Title: "abcdefghijklmnopqrstuvwxyz0123456789"}}
 	m.cursor = 0
 	m.workspace.focused = false
 	got := ansi.Strip(m.workspaceSidebarCard(0, 28, 1, 0)[0])
-	// The pinned card renderer fits the identity line with an empty tail.
-	if got != "  abcdefghijklmnopqrstuvwxyz" {
-		t.Fatalf("card differs from source column crop: %q", got)
+	if got != "  abcdefghijklmnopqrstuvwxy…" {
+		t.Fatalf("card did not mark the truncated title: %q", got)
+	}
+}
+
+func TestLongWaitingCardKeepsItsStatusOnTheNameRow(t *testing.T) {
+	m := New(context.Background(), &workspaceFixture{})
+	t.Cleanup(m.Close)
+	s := session.Session{ID: "one", RunID: "run-one", Title: strings.Repeat("中文任务", 12), TerminalState: session.TerminalAvailable}
+	m.sessions = []session.Session{s}
+	m.attention.items = []session.AttentionItem{{AttentionEvent: session.AttentionEvent{Kind: "question", State: "pending"}, Source: s}}
+	m.activity.entries = map[string]activityEntry{activityKey(s): {seen: time.Now()}}
+	got := strings.TrimSpace(ansi.Strip(m.workspaceSidebarCard(0, 22, 1, 0)[0]))
+	if !strings.HasPrefix(got, "中文") || !strings.HasSuffix(got, "… WAIT") {
+		t.Fatalf("long name and pending status did not fit one row: %q", got)
+	}
+	if got := strings.TrimSpace(ansi.Strip(m.workspaceSidebarCard(0, 6, 1, 0)[0])); !strings.HasSuffix(got, "!") {
+		t.Fatalf("very narrow card lost its pending marker: %q", got)
 	}
 }
 

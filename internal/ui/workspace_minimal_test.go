@@ -11,7 +11,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
-func TestWorkspaceHeadingAndFooterBoundTheNativeContent(t *testing.T) {
+func TestWorkspaceHeadingLeavesNativeContentThroughLastRow(t *testing.T) {
 	h := newWorkspaceHarness(t, &workspaceFixture{fakeService: directDragFixture().fakeService})
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker") })
 	view := ansi.Strip(h.m.View().Content)
@@ -24,7 +24,7 @@ func TestWorkspaceHeadingAndFooterBoundTheNativeContent(t *testing.T) {
 	if strings.Count(view, h.m.workspace.tabs[0].session.Title) != 2 {
 		t.Fatal("active session lacks a sidebar row and a terminal heading")
 	}
-	if g.y != g.bodyY+g.headerRows || g.y+g.height != h.m.height-g.footerRows || g.width != g.outerWidth-2*g.paneInset {
+	if g.y != g.bodyY+g.headerRows || g.y+g.height != h.m.height || g.width != g.outerWidth-2*g.paneInset {
 		t.Fatalf("terminal content did not fit between reserved chrome: %+v", g)
 	}
 	if h.m.View().Cursor == nil || h.m.View().Cursor.Y != g.y {
@@ -32,7 +32,7 @@ func TestWorkspaceHeadingAndFooterBoundTheNativeContent(t *testing.T) {
 	}
 }
 
-func TestFooterKeepsLastNativeRowAndCursorVisibleWhileShowingFeedback(t *testing.T) {
+func TestWorkspaceFeedbackKeepsLastNativeRowAndCursorVisible(t *testing.T) {
 	h := newWorkspaceHarness(t, &workspaceFixture{fakeService: directDragFixture().fakeService})
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker") })
 	w := h.m.workspace
@@ -42,11 +42,11 @@ func TestFooterKeepsLastNativeRowAndCursorVisibleWhileShowingFeedback(t *testing
 	h.m.status = "Save failed"
 	h.send(tea.MouseMotionMsg{X: h.m.width - 1, Y: h.m.height - 1, Button: tea.MouseNone})
 	if !strings.Contains(h.m.View().Content, "LAST_ROW") || h.m.View().Cursor == nil {
-		t.Fatal("status footer covered last native row or cursor")
+		t.Fatal("workspace feedback covered last native row or cursor")
 	}
 	h.m.status = ""
 	h.send(tea.MouseMotionMsg{X: h.m.width - 1, Y: h.m.height - 2, Button: tea.MouseNone})
-	if !strings.Contains(h.m.View().Content, "LAST_ROW") || h.m.View().Cursor == nil || h.m.View().Cursor.Y != h.m.height-h.m.workspaceGeometry().footerRows-1 {
+	if !strings.Contains(h.m.View().Content, "LAST_ROW") || h.m.View().Cursor == nil || h.m.View().Cursor.Y != h.m.height-1 {
 		t.Fatal("leave did not restore original output/cursor")
 	}
 	h.m.status = "Save failed"
@@ -55,18 +55,11 @@ func TestFooterKeepsLastNativeRowAndCursorVisibleWhileShowingFeedback(t *testing
 	}
 }
 
-func TestQuietFooterConsumesItsMouseSurfaceButPreservesNativeDragRelease(t *testing.T) {
+func TestLastNativeRowReceivesProgramMouse(t *testing.T) {
 	h, s := newProgramMouseHarness(t)
 	g := h.m.workspaceGeometry()
 	h.m.status = "Save failed"
-	h.send(tea.MouseMotionMsg{X: g.x + 3, Y: h.m.height - 1, Button: tea.MouseNone})
-	h.send(tea.MouseClickMsg{X: g.x + 3, Y: h.m.height - 1, Button: tea.MouseLeft})
-	h.send(tea.MouseReleaseMsg{X: g.x + 3, Y: h.m.height - 1, Button: tea.MouseLeft})
-	h.send(tea.MouseWheelMsg{X: g.x + 3, Y: h.m.height - 1, Button: tea.MouseWheelDown})
-	if got := directDragWrites(s, "first"); got != "" {
-		t.Fatalf("overlay leaked mouse events: %q", got)
-	}
-	last := g.y + g.height - 1
+	last := h.m.height - 1
 	h.send(tea.MouseClickMsg{X: g.x + 3, Y: last, Button: tea.MouseLeft})
 	h.send(tea.MouseMotionMsg{X: g.x + 4, Y: h.m.height - 1, Button: tea.MouseLeft})
 	h.send(tea.MouseReleaseMsg{X: g.x + 4, Y: h.m.height - 1, Button: tea.MouseLeft})
@@ -76,7 +69,7 @@ func TestQuietFooterConsumesItsMouseSurfaceButPreservesNativeDragRelease(t *test
 	}
 }
 
-func TestFooterHoverDoesNotResizeOrWriteAndTypingKeepsShortcuts(t *testing.T) {
+func TestBottomHoverDoesNotResizeOrWriteAndTypingRemainsLiteral(t *testing.T) {
 	h := newWorkspaceHarness(t, &workspaceFixture{fakeService: directDragFixture().fakeService})
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker") && h.m.workspace.pending == 0 })
 	g := h.m.workspaceGeometry()
@@ -88,21 +81,21 @@ func TestFooterHoverDoesNotResizeOrWriteAndTypingKeepsShortcuts(t *testing.T) {
 	}
 	before := readWrites()
 	h.send(tea.MouseMotionMsg{X: g.x + 1, Y: h.m.height - 1, Button: tea.MouseNone})
-	if !strings.Contains(ansi.Strip(h.m.View().Content), "F6 Navigate") {
-		t.Fatal("bottom-edge hover removed shortcut help")
+	if strings.Contains(ansi.Strip(h.m.View().Content), "F6 Navigate") {
+		t.Fatal("bottom-edge hover exposed shortcuts")
 	}
 	if h.m.workspaceGeometry() != g || !reflect.DeepEqual(readWrites(), before) {
-		t.Fatal("revealing the footer resized or wrote to the terminal")
+		t.Fatal("hover resized or wrote to the terminal")
 	}
 	h.send(tea.MouseMotionMsg{X: g.x + 1, Y: h.m.height - 2, Button: tea.MouseNone})
-	if !strings.Contains(ansi.Strip(h.m.View().Content), "F6 Navigate") {
-		t.Fatal("footer vanished on leave")
+	if strings.Contains(ansi.Strip(h.m.View().Content), "F6 Navigate") {
+		t.Fatal("leaving bottom edge exposed shortcuts")
 	}
 	h.send(tea.MouseMotionMsg{X: g.x + 1, Y: h.m.height - 1, Button: tea.MouseNone})
 	h.send(tea.KeyPressMsg{Code: 'x', Text: "x"})
 	h.until(func() bool { return h.m.workspace.pending == 0 })
-	if !strings.Contains(ansi.Strip(h.m.View().Content), "F6 Navigate") {
-		t.Fatal("typing removed shortcut help")
+	if strings.Contains(ansi.Strip(h.m.View().Content), "F6 Navigate") {
+		t.Fatal("typing exposed shortcuts")
 	}
 	if got := readWrites(); !reflect.DeepEqual(got, append(before, "text:x")) {
 		t.Fatalf("hover or typing changed input ownership: %q", got)

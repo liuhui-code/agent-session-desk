@@ -47,7 +47,7 @@ type designTokens struct {
 	pet                                  PetTokens
 	attention                            attentionTokens
 	paths                                pathTokens
-	footer                               footerTokens
+	inlineSeparator                      string
 	help                                 helpTokens
 	confirm                              confirmTokens
 	group                                groupTokens
@@ -97,15 +97,6 @@ type pathTokens struct {
 	paddingX, paddingY, width, minWidth, minHeight, rows, shortRows, shortAt int
 	selected, idle, custom, above, below                                     string
 	italic                                                                   bool
-}
-
-type footerTokens struct {
-	curatedHintLimit, curatedGap                                                      int
-	fullRightGutter, compactRightGutter                                               int
-	compactBelow, fullAbove, fullKeyPadding, labelGap, hintGap, blockGap              int
-	separator, inlineSeparator, targetPrefix, contextSuffix, badgePrefix, badgeSuffix string
-	badgePadding                                                                      int
-	contextColor                                                                      color.Color
 }
 
 type helpTokens struct {
@@ -163,7 +154,7 @@ type sidebarTokens struct {
 	selected, active, metadata, metadataMiddle, separator, radioMarker              string
 	underlineChoice                                                                 bool
 	settingsFocusedPrefix, settingsIdlePrefix                                       string
-	attentionSuffix, metadataActive, metadataCompact                                string
+	attentionSuffix, compactAttentionSuffix, metadataActive, metadataCompact        string
 }
 
 type dialogTokens struct {
@@ -175,16 +166,15 @@ type dialogTokens struct {
 }
 
 type workspaceTokens struct {
-	managementHint, copyHint                                                                                 string
-	sideInset, topInsetRows, contentInset, sidebarInset                                                      int
-	footerRevealRows, headerRows, sidebarHeaderRows                                                          int
-	headerMinWidth, chromeMinHeight, footerRuleRows, footerBottomGapRows                                     int
-	minTerminalRows                                                                                          int
-	sidebarPercent, stackedSidebarPercent, stackedSidebarRows, minPane, tabPadding, maxTabWidth, shortcutGap int
-	splitStep, minSplitPercent, maxSplitPercent, dividerGrabSlop                                             int
-	splitNoticeDuration                                                                                      time.Duration
-	doubleClickInterval                                                                                      time.Duration
-	border                                                                                                   lipgloss.Border
+	sideInset, topInsetRows, contentInset, sidebarInset                                         int
+	headerRows, sidebarHeaderRows                                                               int
+	headerMinWidth, chromeMinHeight                                                             int
+	minTerminalRows                                                                             int
+	sidebarPercent, stackedSidebarPercent, stackedSidebarRows, minPane, tabPadding, maxTabWidth int
+	splitStep, minSplitPercent, maxSplitPercent, dividerGrabSlop, dividerInsetRows              int
+	splitNoticeDuration                                                                         time.Duration
+	doubleClickInterval                                                                         time.Duration
+	border                                                                                      lipgloss.Border
 }
 
 type palette struct{ bg, surface, border, text, dim, accent, activityBlue, cyan, red, yellow, activeBackground, activeText, groupText, focusBackground, focusText color.Color }
@@ -218,12 +208,12 @@ func defaultDesignTokens() designTokens {
 			SpriteAnchorAlpha: 200,
 			Ink:               color.RGBA{R: 83, G: 48, B: 32, A: 255}, Cream: color.RGBA{R: 255, G: 245, B: 222, A: 255},
 			Alert: color.RGBA{R: 255, G: 198, B: 81, A: 255}, Unknown: color.RGBA{R: 195, G: 197, B: 202, A: 255}},
-		attention: attentionTokens{marker: "! ", idle: "  ", label: "! %d need attention · Alt+N · Alt+A All", compactLabel: "! %d need attention", uncertain: " · last observed", snoozedLabel: " · %d snoozed", centerWidth: 84, centerGutter: 4, centerRows: 14, actionWidth: 27, actionHeight: 10, helpBelow: 58},
-		paths:     pathTokens{background: lipgloss.Color("#222222"), purple: purple, paddingX: 1, width: 60, minWidth: 32, minHeight: 12, rows: 5, shortRows: 3, shortAt: 30, selected: "▶ ", idle: "  ", custom: "✎ Enter a custom path…", above: "↑ More above ", below: "↓ More below ", italic: true},
-		footer:    footerTokens{curatedHintLimit: 3, curatedGap: 2, fullRightGutter: 2, compactRightGutter: 1, compactBelow: 70, fullAbove: 100, fullKeyPadding: 1, labelGap: 1, hintGap: 1, blockGap: 2, separator: " │ ", inlineSeparator: " · ", targetPrefix: "→ ", contextSuffix: ":", badgePrefix: " -- ", badgeSuffix: " -- ", badgePadding: 1, contextColor: purple},
-		help:      helpTokens{hintItalic: true, shortWidth: 58, fullWidth: 72, wideWidth: 82, wideAt: 100, minWidth: 37, gutter: 8, paddingX: 2, paddingY: 1, shortKeyWidth: 9, keyWidth: 14, compactKeyWidth: 10, compactBelow: 47, shortIndent: 1, rowIndent: 2, columnGap: 1, sectionGap: 1, footerGap: 1, screenReserve: 8, minContentRows: 10, pageStep: 10, keyColor: purple, above: "▲ More above", below: "▼ More below", separator: " │ "},
-		confirm:   confirmTokens{preferredWidth: 52, responsiveBelow: 60, narrowGutter: 8, paddingX: 2, paddingY: 1, sectionGap: 1, buttonPadding: 2, buttonGap: 2, nameIndent: 2, titlePrefix: "⚠  ", bullet: "• ", focusedPrefix: "▸ ", idlePrefix: "  ", nameOpen: "\"", nameClose: "\""},
-		group:     groupTokens{placeholderColor: lipgloss.Color("240"), labelWidth: 14, inputWidth: 30, choicePadding: 1, modeSeparator: " ─── ", modeOpen: "[", modeClose: "]"},
+		attention:       attentionTokens{marker: "! ", idle: "  ", label: "! %d need attention · Alt+N · Alt+A All", compactLabel: "! %d need attention", uncertain: " · last observed", snoozedLabel: " · %d snoozed", centerWidth: 84, centerGutter: 4, centerRows: 14, actionWidth: 27, actionHeight: 10, helpBelow: 58},
+		paths:           pathTokens{background: lipgloss.Color("#222222"), purple: purple, paddingX: 1, width: 60, minWidth: 32, minHeight: 12, rows: 5, shortRows: 3, shortAt: 30, selected: "▶ ", idle: "  ", custom: "✎ Enter a custom path…", above: "↑ More above ", below: "↓ More below ", italic: true},
+		inlineSeparator: " · ",
+		help:            helpTokens{hintItalic: true, shortWidth: 58, fullWidth: 72, wideWidth: 82, wideAt: 100, minWidth: 37, gutter: 8, paddingX: 2, paddingY: 1, shortKeyWidth: 9, keyWidth: 14, compactKeyWidth: 10, compactBelow: 47, shortIndent: 1, rowIndent: 2, columnGap: 1, sectionGap: 1, footerGap: 1, screenReserve: 8, minContentRows: 10, pageStep: 10, keyColor: purple, above: "▲ More above", below: "▼ More below", separator: " │ "},
+		confirm:         confirmTokens{preferredWidth: 52, responsiveBelow: 60, narrowGutter: 8, paddingX: 2, paddingY: 1, sectionGap: 1, buttonPadding: 2, buttonGap: 2, nameIndent: 2, titlePrefix: "⚠  ", bullet: "• ", focusedPrefix: "▸ ", idlePrefix: "  ", nameOpen: "\"", nameClose: "\""},
+		group:           groupTokens{placeholderColor: lipgloss.Color("240"), labelWidth: 14, inputWidth: 30, choicePadding: 1, modeSeparator: " ─── ", modeOpen: "[", modeClose: "]"},
 		// Pinned group_dialog.go: v1 Width 44/30 excludes the two border cells.
 		rename: renameTokens{preferredWidth: 46, minWidth: 32, gutter: 8, inputWidth: 32, paddingX: 2, paddingY: 1, prompt: "> ", warningPrefix: "⚠ ", borderColor: purple},
 		// Pinned search.go: v1 Width 60/30 includes padding, excludes border.
@@ -232,9 +222,9 @@ func defaultDesignTokens() designTokens {
 		copy:            copyTokens{foreground: "idx:0", selection: "idx:3", match: "idx:6", current: "idx:5", mark: "idx:1", cursorShape: tea.CursorBlock},
 		activityUnknown: " ?", activityPaused: " ‖", programShellRunning: "command", programProgress: "progress", programQuiet: "quiet", programOutput: "output", programLabels: [7]string{"unknown", "idle", "working", "waiting", "done", "error", "paused"},
 		activityIdle: " ●", activityFrames: []string{" ⠋", " ⠙", " ⠹", " ⠸", " ⠼", " ⠴", " ⠦", " ⠧", " ⠇", " ⠏"},
-		sidebar:   sidebarTokens{cardGap: 1, groupRows: 2, groupBold: true, cardMinWidth: 28, cardRows: 2, fullRows: 3, selected: "  ", active: "┃ ", metadata: "  ╰ ", metadataCompact: "  ", metadataActive: "┃ ", attentionSuffix: " !", metadataMiddle: "  │ ", separator: " · ", settingsWidth: 66, settingsPaddingX: 2, settingsPaddingY: 1, radioGap: 2, radioMarker: ">", radioUnselected: " ", underlineChoice: true, settingsFocusedPrefix: "▶ ", settingsIdlePrefix: "  ", groupExpanded: "▾", groupCollapsed: "▸", rootShortcut: "1·", groupCountPrefix: " (", groupCountSuffix: ")", groupGutter: 0, indentWidth: 2, rootShortcutSuffix: "·"},
+		sidebar:   sidebarTokens{cardGap: 1, groupRows: 2, groupBold: true, cardMinWidth: 28, cardRows: 2, fullRows: 3, selected: "  ", active: "┃ ", metadata: "  ╰ ", metadataCompact: "  ", metadataActive: "┃ ", attentionSuffix: " WAIT", compactAttentionSuffix: "!", metadataMiddle: "  │ ", separator: " · ", settingsWidth: 66, settingsPaddingX: 2, settingsPaddingY: 1, radioGap: 2, radioMarker: ">", radioUnselected: " ", underlineChoice: true, settingsFocusedPrefix: "▶ ", settingsIdlePrefix: "  ", groupExpanded: "▾", groupCollapsed: "▸", rootShortcut: "1·", groupCountPrefix: " (", groupCountSuffix: ")", groupGutter: 0, indentWidth: 2, rootShortcutSuffix: "·"},
 		dialog:    dialogTokens{preferredWidth: 86, minWidth: 44, gutter: 10, paddingX: 4, paddingY: 2, firstPaddingY: 1, titleGap: 1, fieldGap: 1, dimBackdrop: true, cursorShape: tea.CursorBar, cursorBlink: true},
-		workspace: workspaceTokens{managementHint: "F6 Terminal · n New · / Search · S Settings · ? Help", copyHint: "Space Select · Enter Copy · / Search · Esc/q Back", topInsetRows: 1, contentInset: 2, sidebarInset: 1, footerRevealRows: 1, headerRows: 3, sidebarHeaderRows: 3, headerMinWidth: 18, chromeMinHeight: 10, footerRuleRows: 1, sidebarPercent: 24, stackedSidebarPercent: 35, stackedSidebarRows: 7, shortcutGap: 4, minPane: 8, tabPadding: 1, maxTabWidth: 32, splitStep: 5, minSplitPercent: 10, maxSplitPercent: 90, dividerGrabSlop: 2, minTerminalRows: 3, splitNoticeDuration: 1500 * time.Millisecond, doubleClickInterval: 500 * time.Millisecond, border: lipgloss.RoundedBorder()},
+		workspace: workspaceTokens{topInsetRows: 1, contentInset: 2, sidebarInset: 1, headerRows: 3, sidebarHeaderRows: 3, headerMinWidth: 18, chromeMinHeight: 10, sidebarPercent: 24, stackedSidebarPercent: 35, stackedSidebarRows: 7, minPane: 8, tabPadding: 1, maxTabWidth: 32, splitStep: 5, minSplitPercent: 10, maxSplitPercent: 90, dividerGrabSlop: 2, dividerInsetRows: 2, minTerminalRows: 3, splitNoticeDuration: 1500 * time.Millisecond, doubleClickInterval: 500 * time.Millisecond, border: lipgloss.RoundedBorder()},
 		colors:    colors,
 		layout: layoutTokens{
 			singleBelow: 50, stackedBelow: 80, minFrameHeight: 5, minPreviewHeight: 10,
@@ -266,7 +256,7 @@ func (t designTokens) withTheme(theme string) designTokens {
 	if theme == "light" {
 		t.paths.background = lipgloss.Color("#dcdde2")
 	}
-	t.footer.contextColor, t.help.keyColor, t.rename.borderColor = purple, purple, purple
+	t.help.keyColor, t.rename.borderColor = purple, purple
 	return t
 }
 
@@ -394,7 +384,7 @@ func sourceIndexedColor(value color.Color, profile colorprofile.Profile) color.C
 }
 
 func (t designTokens) forLimitedDisplay(profile colorprofile.Profile) designTokens {
-	for _, value := range []*color.Color{&t.paths.background, &t.paths.purple, &t.colors.bg, &t.colors.surface, &t.colors.activeBackground, &t.colors.activeText, &t.colors.groupText, &t.colors.focusBackground, &t.colors.focusText, &t.colors.border, &t.colors.text, &t.colors.dim, &t.colors.accent, &t.colors.activityBlue, &t.colors.cyan, &t.colors.red, &t.colors.yellow, &t.footer.contextColor, &t.help.keyColor, &t.rename.borderColor, &t.group.placeholderColor, &t.search.placeholderColor, &t.search.countColor} {
+	for _, value := range []*color.Color{&t.paths.background, &t.paths.purple, &t.colors.bg, &t.colors.surface, &t.colors.activeBackground, &t.colors.activeText, &t.colors.groupText, &t.colors.focusBackground, &t.colors.focusText, &t.colors.border, &t.colors.text, &t.colors.dim, &t.colors.accent, &t.colors.activityBlue, &t.colors.cyan, &t.colors.red, &t.colors.yellow, &t.help.keyColor, &t.rename.borderColor, &t.group.placeholderColor, &t.search.placeholderColor, &t.search.countColor} {
 		*value = sourceIndexedColor(*value, profile)
 	}
 	if profile == colorprofile.ASCII || profile == colorprofile.NoTTY {

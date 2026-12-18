@@ -24,10 +24,10 @@ func (m *Model) renderWorkspace() string {
 	switch {
 	case len(w.tabs) == 0:
 		content = m.styles.dim.Render("No open views · Create a terminal or reopen one from the sidebar")
-	case w.busy && w.screen.Width == 0:
+	case w.busy && (w.screen.Width == 0 || g.bodyY == 0):
 		content = m.styles.dim.Render("Connecting to the original terminal…")
 	case w.err != nil:
-		if w.screen.Width > 0 && w.screen.Height > 0 {
+		if w.screen.Width > 0 && w.screen.Height > 0 && g.bodyY > 0 {
 			content = w.screen.RenderWithCopyStyles(g.width, g.height, m.styles.copy)
 		} else {
 			content = m.styles.error.Render("Terminal not interactive: " + label(terminal.FailureSummary(w.err)))
@@ -40,13 +40,7 @@ func (m *Model) renderWorkspace() string {
 	body := right
 	if g.left > 0 {
 		left := m.renderWorkspaceSidebarPane(g)
-		dragging := w.split.hovered || w.split.dragging
-		style := m.styles.workspaceDivider
-		if dragging {
-			style = m.styles.separatorDrag
-		}
-		divider := style.Render(m.tokens.workspaceDivider(dragging))
-		body = lipgloss.JoinHorizontal(lipgloss.Top, left, strings.Repeat(divider+"\n", max(0, g.bodyHeight-1))+divider, right)
+		body = lipgloss.JoinHorizontal(lipgloss.Top, left, m.renderWorkspaceDivider(g.bodyHeight), right)
 	}
 	if g.above > 0 {
 		body = m.renderWorkspaceSidebarPane(g)
@@ -54,7 +48,29 @@ func (m *Model) renderWorkspace() string {
 			body += strings.Repeat("\n", m.tokens.layout.stackedGap+1) + right
 		}
 	}
-	return m.renderWorkspaceOverlay(m.renderAttentionHeader(m.padWorkspaceBody(body, g)))
+	frame := m.renderWorkspaceNotice(m.padWorkspaceBody(body, g), g)
+	return m.renderWorkspaceCopyPrompt(m.renderAttentionHeader(frame), g)
+}
+
+func (m *Model) renderWorkspaceDivider(height int) string {
+	w := m.workspace
+	grabbing := w.split.hovered || w.split.dragging
+	style := m.styles.workspaceDivider
+	if grabbing || w.terminalInputFocused() {
+		style = m.styles.workspaceDividerAccent
+	}
+	glyph := m.tokens.workspaceDivider(grabbing)
+	line := style.Render(glyph)
+	gap := m.styles.workspaceSidebar.Render(strings.Repeat(" ", lipgloss.Width(glyph)))
+	inset := min(m.tokens.workspace.dividerInsetRows, max(0, (height-1)/2))
+	rows := make([]string, height)
+	for y := range rows {
+		rows[y] = line
+		if y < inset || y >= height-inset {
+			rows[y] = gap
+		}
+	}
+	return strings.Join(rows, "\n")
 }
 
 func (m *Model) workspaceCursor() *tea.Cursor {
@@ -74,9 +90,6 @@ func (m *Model) workspaceCursor() *tea.Cursor {
 		return nil
 	}
 	if native.X < 0 || native.X >= g.width || native.Y < 0 || native.Y >= g.height {
-		return nil
-	}
-	if m.workspaceFooterVisible() && g.y+native.Y == m.height-1 {
 		return nil
 	}
 	cursor := tea.NewCursor(g.x+native.X, g.y+native.Y)

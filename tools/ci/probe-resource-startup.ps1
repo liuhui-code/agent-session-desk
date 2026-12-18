@@ -10,6 +10,7 @@ $evidence = [IO.Path]::GetFullPath('build/gate-probe')
 $experiment = Join-Path $evidence 'runtime'
 New-Item -ItemType Directory -Force $experiment | Out-Null
 . (Join-Path $PSScriptRoot 'windows-resource-process.ps1')
+. (Join-Path $PSScriptRoot 'windows-resource-ui.ps1')
 $mux = (Resolve-Path $PsmuxBinary).Path
 $product = (Resolve-Path $ProductBinary).Path
 $terminal = (Resolve-Path $TerminalBinary).Path
@@ -44,11 +45,11 @@ try {
             $relayed = $true
         }
         try { $screen = Mux @('capture-pane', '-t', 'ui', '-p') } catch { $screen = '' }
-        if ($screen -match 'Navigation.*(?:q|Quit)' -and $relayed) { break }
+        if ($relayed -and (Test-AsdResourceUIReady $screen 0)) { break }
         Start-Sleep -Milliseconds 100
     } while ($clock.Elapsed.TotalSeconds -lt 25)
     $screen | Set-Content -Encoding utf8 (Join-Path $evidence 'screen.txt')
-    if (-not $relayed -or $screen -notmatch 'Navigation') { throw 'Real workspace was not ready in owned Terminal' }
+    if (-not $relayed -or -not (Test-AsdResourceUIReady $screen 0)) { throw 'Real workspace was not ready in owned Terminal' }
     $null = Mux @('send-keys', '-t', 'ui', '-l', 'q')
     Start-Sleep -Milliseconds 500
 } catch { $failure = $_.Exception.Message }

@@ -3,74 +3,54 @@ package ui
 import (
 	"strings"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
-
-	tea "charm.land/bubbletea/v2"
 )
 
-func (m *Model) workspaceFooterVisible() bool {
-	return m.height > 0
-}
-
-func (m *Model) workspaceFooterHit(x, y int) bool {
-	g := m.workspaceGeometry()
-	return x >= g.bodyX && x < g.bodyX+g.bodyWidth && y >= m.height-g.footerRows && y < m.height && m.workspaceFooterVisible()
-}
-
-func (m *Model) workspaceFooterMotion(msg tea.MouseMotionMsg) bool {
-	w := m.workspace
-	w.footerHovered = false
-	if msg.Button != tea.MouseNone || msg.Mod != 0 || w.programPointer != nil || w.copyPointer != nil || w.split.dragging {
-		return false
-	}
-	if m.workspaceFooterHit(msg.X, msg.Y) {
-		w.programHover.latest = nil
-		return true
-	}
-	return false
-}
-
-func (m *Model) renderWorkspaceOverlay(body string) string {
-	if !m.workspaceFooterVisible() || m.height < 1 {
-		return body
+func (m *Model) renderWorkspaceNotice(frame string, g workspaceGeometry) string {
+	if g.bodyY == 0 {
+		return frame
 	}
 	w := m.workspace
-	text := m.renderTerminalFooter()
-	if !w.focused {
-		view := *m
-		view.width = m.workspaceGeometry().bodyWidth
-		text = view.renderManagementFooter()
-	} else if w.screen.CopyMode {
-		text = m.tokens.workspace.copyHint
-		if w.screen.Status != "" {
-			text = "History · " + label(w.screen.Status)
-		}
-	}
-	if m.status != "" && !(w.focused && !w.screen.CopyMode && (copySuccessNotice(m.status) || selectionQuoteSuccessNotice(m.status))) {
-		text = label(m.status)
-	}
-	if w.busy && w.screen.Width > 0 {
-		text = "Reconnecting · read-only last observed screen"
-	}
-	if m.listErr != nil {
-		text = "Backend state unknown: " + label(m.listErr.Error())
-	}
-	if w.err != nil {
-		text = "Terminal not interactive · r Retry · q Quit: " + label(terminal.FailureSummary(w.err))
+	var notice string
+	switch {
+	case w.err != nil:
 		if w.screen.Width > 0 {
-			text = "Read-only last observed screen; disconnected. r Retry · q Quit. " + label(terminal.FailureSummary(w.err))
+			notice = "Read-only last observed screen · disconnected: " + label(terminal.FailureSummary(w.err))
+		} else {
+			notice = "Terminal disconnected: " + label(terminal.FailureSummary(w.err))
+		}
+	case m.listErr != nil:
+		notice = "Backend state unknown: " + label(m.listErr.Error())
+	case w.busy && w.screen.Width > 0:
+		notice = "Read-only last observed screen"
+	case w.busy || w.transition == workspaceSwitch:
+		return frame
+	case m.status == "" && w.focused && w.screen.CopyMode && w.screen.CopyPrompt == nil && w.screen.Status != "":
+		notice = "History · " + label(w.screen.Status)
+	case !w.focused || w.screen.CopyMode || (!copySuccessNotice(m.status) && !selectionQuoteSuccessNotice(m.status)):
+		notice = label(m.status)
+	}
+	if notice == "" {
+		return frame
+	}
+	x, y, width := g.bodyX, g.bodyY-1, g.bodyWidth
+	if reminder, _, _ := m.attentionHeader(); reminder != "" || (w.busy && g.headerRows > 0) {
+		switch {
+		case g.headerRows > 0:
+			x, y, width = g.x, g.y-1, g.width
+		case g.height > 0 && (w.err != nil || (w.busy && w.screen.Width > 0)):
+			// In a short window the reminder owns the top row. The
+			// retained terminal has no input and must say so in its pane.
+			x, y, width = g.x, g.y, g.width
+		default:
+			return frame
 		}
 	}
-	if prompt, cursor := m.workspaceCopyPrompt(); cursor != nil {
-		text = prompt
-	}
-	lines := strings.Split(body, "\n")
-	g := m.workspaceGeometry()
-	line := strings.Repeat(" ", g.bodyX) + ensureExactWidth(cellTruncate(text, g.bodyWidth, ""), g.bodyWidth)
-	lines[m.height-1] = m.styles.workspaceHeadingMuted.Render(ensureExactWidth(line, m.width))
-	if g.footerRows > m.tokens.workspace.footerRevealRows {
-		lines[m.height-g.footerRows] = m.styles.workspaceRule.Render(strings.Repeat(m.tokens.marks.rule, m.width))
-	}
+	lines := strings.Split(frame, "\n")
+	line := lines[y]
+	notice = ensureExactWidth(cellTruncate(notice, width, ""), width)
+	lines[y] = ansi.Cut(line, 0, x) + m.styles.workspaceHeadingMuted.Render(notice) + ansi.Cut(line, x+width, m.width)
 	return strings.Join(lines, "\n")
 }
 

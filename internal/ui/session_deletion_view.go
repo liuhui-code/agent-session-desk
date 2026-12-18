@@ -48,7 +48,7 @@ func (m *Model) sessionDeletionBox() (string, bool) {
 	if lipgloss.Width(buttons) > width {
 		buttons = lipgloss.JoinVertical(lipgloss.Left, button(action, d.focus == 0, true), button("Cancel", d.focus == 1, false))
 	}
-	hint := strings.Join([]string{"y Confirm", "n Cancel", "←/→ Select", "Enter", "Esc"}, m.tokens.footer.inlineSeparator)
+	hint := strings.Join([]string{"y Confirm", "n Cancel", "←/→ Select", "Enter", "Esc"}, m.tokens.inlineSeparator)
 	if d.busy {
 		hint = "Verifying, stopping if needed, and committing deletion…"
 	} else if d.submitted {
@@ -75,7 +75,7 @@ func (m *Model) renderSessionDeletion() string {
 		if m.sessionDeletion.busy {
 			hint = "Deleting; wait for the result"
 		} else if m.sessionDeletion.submitted {
-			hint = "Outcome unknown" + m.tokens.footer.inlineSeparator + "Esc Back and refresh to verify"
+			hint = "Outcome unknown" + m.tokens.inlineSeparator + "Esc Back and refresh to verify"
 		}
 		compact := m.styles.confirmDetails.Render("Enlarge the window to review the complete message") + "\n" + m.styles.confirmHint.Render(hint)
 		box = m.styles.confirmBox.Width(outer).Render(fitFrame(compact, width, max(0, m.height-m.styles.confirmBox.GetVerticalFrameSize())))

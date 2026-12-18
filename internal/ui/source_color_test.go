@@ -10,24 +10,15 @@ import (
 )
 
 func TestWorkspaceUsesPinnedSourceEmittedRGBWithoutChangingAuthoredPalette(t *testing.T) {
-	for _, tc := range []struct{ theme, footer, key, wantForeground, wantBackground, authoredAccent, authoredDim string }{
-		{"dark", "compact", "Enter", "0,0,0", "187,187,187", "bbbbbb", "777777"},
-		{"light", "curated", "Enter", "105,109,124", "default", "34548a", "6a6d7c"},
+	for _, tc := range []struct{ theme, wantForeground, wantBackground, authoredAccent, authoredDim string }{
+		{"dark", "187,187,187", "34,34,34", "bbbbbb", "777777"},
+		{"light", "120,71,189", "233,233,236", "34548a", "6a6d7c"},
 	} {
 		t.Run(tc.theme, func(t *testing.T) {
-			m := NewWithOptions(context.Background(), newGroupedFixture(), Options{Theme: tc.theme, Footer: tc.footer, SidebarMode: "flat"})
+			m := NewWithOptions(context.Background(), newGroupedFixture(), Options{Theme: tc.theme, SidebarMode: "flat"})
 			defer m.Close()
-			m.width, m.height = 160, 32
-			m.sessions, m.cursor, m.workspace.focused = sampleSessions(), 0, false
-			line := m.renderManagementFooter()
-			// Measure the key column after localized context, not its UTF-8 byte index.
-			plain := ansi.Strip(line)
-			start := strings.Index(plain, tc.key)
-			if start < 0 {
-				t.Fatal("missing key")
-			}
-			start = ansi.StringWidth(plain[:start])
-			if fg, bg := testForegroundAt(line, start), testBackgroundAt(line, start); fg != tc.wantForeground || bg != tc.wantBackground {
+			line := m.styles.helpKey.Render("F6")
+			if fg, bg := testForegroundAt(line, 0), testBackgroundAt(line, 0); fg != tc.wantForeground || bg != tc.wantBackground {
 				t.Fatalf("source RGB mismatch: fg=%s bg=%s", fg, bg)
 			}
 			if colorHex(m.tokens.colors.accent) != tc.authoredAccent || colorHex(m.tokens.colors.dim) != tc.authoredDim {

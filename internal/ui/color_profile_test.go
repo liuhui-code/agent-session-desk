@@ -5,7 +5,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"context"
 	"github.com/charmbracelet/colorprofile"
-	"github.com/charmbracelet/x/ansi"
 	"github.com/liuhui-code/agent-session-desk/internal/config"
 	"regexp"
 	"strings"
@@ -14,7 +13,7 @@ import (
 )
 
 func TestReportedANSI256UsesPinnedSourcePaletteWithoutChangingAuthorTokens(t *testing.T) {
-	m := NewWithOptions(context.Background(), newGroupedFixture(), Options{Footer: "compact", SidebarMode: "flat"})
+	m := NewWithOptions(context.Background(), newGroupedFixture(), Options{SidebarMode: "flat"})
 	defer m.Close()
 	m.width, m.height = 160, 32
 	m.sessions, m.cursor, m.workspace.focused = sampleSessions(), 0, false
@@ -22,15 +21,9 @@ func TestReportedANSI256UsesPinnedSourcePaletteWithoutChangingAuthorTokens(t *te
 	if cmd != nil {
 		t.Fatal("color capability started a command")
 	}
-	line := m.renderManagementFooter()
-	plain := ansi.Strip(line)
-	i := strings.Index(plain, "Enter")
-	if i < 0 {
-		t.Fatal("missing Enter hint")
-	}
-	x := ansi.StringWidth(plain[:i])
-	if fg, bg := testForegroundAt(line, x), testBackgroundAt(line, x); fg != "idx:0" || bg != "idx:7" {
-		t.Fatalf("source palette not selected: fg=%s bg=%s", fg, bg)
+	line := m.styles.helpKey.Render("F6")
+	if fg, bg := testForegroundAt(line, 0), testBackgroundAt(line, 0); fg != "idx:7" || bg != "idx:235" {
+		t.Fatalf("source Help palette not selected: fg=%s bg=%s", fg, bg)
 	}
 	if colorHex(m.tokens.colors.bg) != "000000" || colorHex(m.tokens.colors.accent) != "bbbbbb" {
 		t.Fatal("capability replaced authored palette")

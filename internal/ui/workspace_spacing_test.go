@@ -13,8 +13,8 @@ func TestWorkspaceChromeNeverCoversContentOnHover(t *testing.T) {
 	h := newWorkspaceHarness(t, &workspaceFixture{fakeService: directDragFixture().fakeService})
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker") })
 	h.send(tea.MouseMotionMsg{X: h.m.width - 1, Y: h.m.height - 1, Button: tea.MouseNone})
-	if !strings.Contains(h.m.View().Content, "F6") || !strings.Contains(h.m.View().Content, "shell marker") {
-		t.Fatal("reserved footer or native content disappeared on hover")
+	if strings.Contains(h.m.View().Content, "F6") || !strings.Contains(h.m.View().Content, "shell marker") {
+		t.Fatal("hover obscured native content or showed a shortcut")
 	}
 	h.m.status = "Save failed"
 	if !strings.Contains(h.m.View().Content, "Save failed") {

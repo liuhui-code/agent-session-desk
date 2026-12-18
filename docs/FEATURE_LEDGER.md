@@ -1,5 +1,9 @@
 # Feature Ledger
 
+2026-12-18：FL-001／FL-002／FL-018 按 [ADR-0130](adr/0130-powershell-51-native-completion.md)适配 Windows PowerShell 5.1 的原生读行器与 Tab 降级。FL-003／FL-018 按 [ADR-0131](adr/0131-workspace-without-status-footer.md)移除工作区常驻底栏，切换时末行留给终端，快捷键在 Help。[实际验证与实机边界](testing/results/2026-12-18-ps51-quiet-workspace.md)。
+
+2026-12-18：FL-003／FL-018 按 [ADR-0128 补记](adr/0128-graphite-workspace.md#2026-12-18-侧栏与焦点细化)更新石墨灰侧栏和焦点提示。[对照证据](testing/results/2026-12-18-workspace-focus.md)记录实际 View、窄窗、输入与分栏验证。
+
 2026-12-17：FL-020 按 [ADR-0129](adr/0129-resident-pet-topmost.md)显式维护桌宠的非激活置顶；与用户点击后的工作台导航分离。[证据](testing/results/2026-12-17-resident-pet-topmost.md)分别记录本地参数回归、交叉构建与 Windows 实机待验。
 
 2026-12-17：FL-003／FL-018 按 [ADR-0128](adr/0128-graphite-workspace.md)实现英文石墨灰工作台，保留原生输入与导航。实际 View 的宽窗、管理、堆叠与窄窗对照、测试及 Windows 实测边界见[报告](testing/results/2026-12-17-graphite-workspace.md)。

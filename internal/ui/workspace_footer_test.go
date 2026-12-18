@@ -12,59 +12,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 )
 
-func TestWorkspaceManagementFooterKeepsWideActionChipsAndCompactNavigation(t *testing.T) {
-	service := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }}}
-	h := newWorkspaceHarness(t, service)
-	h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
-	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
-	// Exact pinned source output; authored accent remains #7aa2f7.
-	want := "187,187,187"
-	for _, width := range []int{120, 80, 63} {
-		h.send(tea.WindowSizeMsg{Width: width, Height: 32})
-		line := h.m.renderManagementFooter()
-		plain := ansi.Strip(line)
-		if width == 120 {
-			i := strings.Index(plain, "Enter")
-			if i < 0 {
-				t.Fatalf("wide footer lost selected-session Enter action: %q", plain)
-			}
-			if got := testBackgroundAt(line, ansi.StringWidth(plain[:i])); got != want {
-				t.Fatalf("wide action lost accent chip: %s want %s", got, want)
-			}
-		} else if !strings.Contains(plain, "Alt+J/K") {
-			t.Fatalf("compact footer lost session navigation: %q", plain)
-		}
-		for _, key := range []string{"F6", "?", "q"} {
-			if !strings.Contains(plain, key) {
-				t.Fatalf("%d footer lost %s", width, key)
-			}
-		}
-	}
-}
-
-func TestWorkspaceFooterContextMatchesSelectedGroupAndUnavailableSession(t *testing.T) {
-	m := New(context.Background(), &workspaceFixture{})
-	t.Cleanup(m.Close)
-	m.width, m.height = 160, 32
-	m.sidebarMode = "grouped"
-	m.cursor = -1
-	footer := ansi.Strip(m.renderManagementFooter())
-	if strings.Contains(footer, "Collapse") || strings.Contains(footer, "Expand") || strings.Contains(footer, "Open") || !strings.Contains(footer, "New") {
-		t.Fatalf("group footer has an unwanted fold/open hint or lost New: %s", footer)
-	}
-	m.sidebarCollapsed = true
-	if footer = ansi.Strip(m.renderManagementFooter()); strings.Contains(footer, "Expand") || strings.Contains(footer, "Collapse") || strings.Contains(footer, "Open") {
-		t.Fatalf("collapsed group has unwanted action hint: %s", footer)
-	}
-	m.sessions = sampleSessions()
-	m.cursor = 0
-	m.sessions[0].TerminalState = session.TerminalExited
-	if footer = ansi.Strip(m.renderManagementFooter()); strings.Contains(footer, "Enter") {
-		t.Fatalf("unavailable session advertises Enter: %s", footer)
-	}
-}
-
-func TestWorkspaceFooterBreakpointsAndLongActiveTitlesStayInsideViewport(t *testing.T) {
+func TestWorkspaceLongActiveTitlesStayInsideViewport(t *testing.T) {
 	service := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }}}
 	h := newWorkspaceHarness(t, service)
 	h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
@@ -87,42 +35,14 @@ func TestWorkspaceFooterBreakpointsAndLongActiveTitlesStayInsideViewport(t *test
 	}
 }
 
-func TestWorkspaceFullFooterKeepsQuitAtSourceRightGutter(t *testing.T) {
-	m := New(context.Background(), newGroupedFixture())
-	t.Cleanup(m.Close)
-	m.sessions = sampleSessions()
-	m.cursor = 0
-	m.width, m.height = 160, 32
-	m.sidebarMode = "flat"
-	line := ansi.Strip(m.renderManagementFooter())
-	if !strings.HasSuffix(line, "q Quit") || lipgloss.Width(line) != m.width {
-		t.Fatalf("source full-tier quit/right-gutter anchor missing: width=%d %q", lipgloss.Width(line), line)
-	}
-}
-
-func TestWorkspaceNarrowTerminalFooterOmitsUnrenderableTargetInsteadOfAnIDSuffix(t *testing.T) {
-	m := New(context.Background(), &workspaceFixture{})
-	t.Cleanup(m.Close)
-	m.width, m.height = 49, 32
-	m.sessions = sampleSessions()
-	m.sessions[0].Title = "Copy A"
-	m.sessions[1].Title = "Copy B"
-	m.workspace.tabs = []workspaceTab{{viewID: 1, session: m.sessions[0]}, {viewID: 2, session: m.sessions[1]}}
-	m.workspace.focused = true
-	line := ansi.Strip(m.renderTerminalFooter())
-	if strings.Contains(line, m.tokens.footer.targetPrefix) || strings.Contains(line, "]") || !strings.Contains(line, "F6") || !strings.Contains(line, "Alt+J/K") {
-		t.Fatalf("narrow footer displays a target fragment or loses navigation: %q", line)
-	}
-}
-
-func TestWorkspaceTerminalFooterKeepsShortcutsAndTargetsInHeader(t *testing.T) {
+func TestWorkspaceTerminalHeadingShowsTheActiveSession(t *testing.T) {
 	h := newWorkspaceHarness(t, directDragFixture())
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker first") })
 	check := func(title string) {
 		g := h.m.workspaceGeometry()
 		lines := strings.Split(ansi.Strip(h.m.View().Content), "\n")
-		footer := lines[len(lines)-1]
-		if strings.Contains(footer, title) || !strings.Contains(footer, "Alt+J/K Switch sessions") ||
+		bottom := lines[len(lines)-1]
+		if strings.Contains(bottom, title) || strings.Contains(bottom, "Alt+J/K") ||
 			!strings.Contains(ansi.Cut(lines[g.bodyY], g.x, h.m.width), title) {
 			t.Fatal("terminal title or shortcut is in the wrong region")
 		}

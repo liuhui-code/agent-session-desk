@@ -9,20 +9,16 @@ import (
 type workspaceGeometry struct {
 	x, y, width, height, left, outerWidth, bodyHeight, above, terminalHeight, listWidth, listHeight int
 	bodyX, bodyY, bodyWidth, listX, listY                                                           int
-	headerRows, listHeaderRows, paneInset, listInset, footerRows                                    int
+	headerRows, listHeaderRows, paneInset, listInset                                                int
 }
 
 func (m *Model) workspaceGeometry() workspaceGeometry {
 	t := m.tokens
 	inset := min(t.workspace.sideInset, max(0, (m.width-t.workspace.minPane)/2))
-	footer := min(t.workspace.footerRevealRows, m.height)
-	top := min(t.workspace.topInsetRows, max(0, m.height-footer-1))
+	top := min(t.workspace.topInsetRows, max(0, m.height-1))
 	wideChrome := m.height >= t.workspace.chromeMinHeight && m.width >= t.workspace.headerMinWidth
-	if wideChrome {
-		footer += t.workspace.footerRuleRows
-	}
 	bodyWidth := max(0, m.width-2*inset)
-	bodyHeight := max(0, m.height-top-footer)
+	bodyHeight := max(0, m.height-top)
 	left, gap := 0, lipgloss.Width(t.workspaceDivider(false))
 	if !m.workspace.sidebarHidden && bodyWidth >= t.layout.stackedBelow {
 		left = max(t.workspace.minPane, (bodyWidth*m.workspaceSidebarPercent()+50)/100)
@@ -73,7 +69,7 @@ func (m *Model) workspaceGeometry() workspaceGeometry {
 		left: left, outerWidth: outer, bodyHeight: bodyHeight, above: above, terminalHeight: terminalHeight,
 		listWidth: listWidth - listInset, listHeight: listHeight - listHeader, listHeaderRows: listHeader,
 		bodyX: inset, bodyY: top, bodyWidth: bodyWidth, listX: inset + listInset, listY: top + listHeader,
-		headerRows: header, paneInset: paneInset, listInset: listInset, footerRows: footer,
+		headerRows: header, paneInset: paneInset, listInset: listInset,
 	}
 }
 

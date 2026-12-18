@@ -1,19 +1,31 @@
 # Session-local native editing. Never changes a profile or history policy.
+if (!(Test-Path Function:PSConsoleHostReadLine)) { return }
+$activeModule = @(Get-Module PSReadLine)
+if ($activeModule.Count -ne 1) { return }
+$commands = $activeModule[0].ExportedCommands
+$keyHandler = $commands['Set-PSReadLineKeyHandler']
+if ($null -eq $keyHandler) { return }
+
+foreach ($completion in @('MenuComplete', 'TabCompleteNext')) {
+    try {
+        & $keyHandler -Key Tab -Function $completion -ErrorAction Stop
+        break
+    } catch {
+        # Older readers can support native cycling without a menu.
+    }
+}
+
 try {
-    $option = Get-Command Set-PSReadLineOption -ErrorAction Stop
-    if ($option.Parameters.ContainsKey('PredictionSource')) {
-        Set-PSReadLineOption -PredictionSource History -ErrorAction Stop
-    } else {
-        Write-Warning 'History suggestions unavailable; native shell editing remains available.'
-        return
-    }
+    $option = $commands['Set-PSReadLineOption']
+    if ($null -eq $option -or !$option.Parameters.ContainsKey('PredictionSource')) { return }
+    & $option -PredictionSource History -ErrorAction Stop
     if ($option.Parameters.ContainsKey('PredictionViewStyle')) {
-        Set-PSReadLineOption -PredictionViewStyle InlineView -ErrorAction Stop
+        & $option -PredictionViewStyle InlineView -ErrorAction Stop
     }
-    Set-PSReadLineKeyHandler -Key RightArrow -Function ForwardChar -ErrorAction Stop
-    Set-PSReadLineKeyHandler -Key Ctrl+r -Function ReverseSearchHistory -ErrorAction Stop
-    Set-PSReadLineKeyHandler -Key UpArrow -Function HistorySearchBackward -ErrorAction Stop
-    Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward -ErrorAction Stop
+    & $keyHandler -Key RightArrow -Function ForwardChar -ErrorAction Stop
+    & $keyHandler -Key Ctrl+r -Function ReverseSearchHistory -ErrorAction Stop
+    & $keyHandler -Key UpArrow -Function HistorySearchBackward -ErrorAction Stop
+    & $keyHandler -Key DownArrow -Function HistorySearchForward -ErrorAction Stop
 } catch {
     Write-Warning 'Shell suggestions unavailable; native shell editing remains available.'
 }

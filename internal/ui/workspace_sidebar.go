@@ -89,7 +89,8 @@ func (m *Model) workspaceSidebarCard(index, width, rowLines, level int) []string
 	}
 	w := m.workspace
 	active := w.active >= 0 && w.active < len(w.tabs) && sameRun(w.tabs[w.active].session, s)
-	if active {
+	markActive := active && !w.focused
+	if markActive {
 		prefix = m.tokens.sidebar.active
 	}
 	gutter := strings.Repeat(" ", m.tokens.sidebar.groupGutter)
@@ -97,17 +98,19 @@ func (m *Model) workspaceSidebarCard(index, width, rowLines, level int) []string
 	// Adding it after Render leaves holes in selected/active nested rows.
 	gutter += strings.Repeat(" ", max(0, level-1)*m.tokens.sidebar.indentWidth)
 	prefix = gutter + prefix
-	// The pinned card crops its first line without a tail; metadata wrapping
-	// owns its separate ellipsis. Keep product collision identity suffixes.
-	marker := ""
+	marker, status := "", ""
 	if m.sessionNeedsAttention(s) {
 		marker = m.tokens.sidebar.attentionSuffix
-	}
-	status := m.activityMark(s)
-	if marker == "" && (s.TerminalState == session.TerminalUnknown || s.TerminalState == session.TerminalExited) {
+		if lipgloss.Width(prefix+marker) >= width {
+			marker = m.tokens.sidebar.compactAttentionSuffix
+		}
+		prefix = cellTruncate(prefix, max(0, width-lipgloss.Width(marker)), "")
+	} else if s.TerminalState == session.TerminalUnknown || s.TerminalState == session.TerminalExited {
 		status = m.tokens.sidebar.separator + terminalLabel(s.TerminalState)
+	} else {
+		status = m.activityMark(s)
 	}
-	title := m.sessionTitleWithTail(s, m.sessions, max(0, width-lipgloss.Width(prefix+marker+status)), "")
+	title := m.sessionTitle(s, m.sessions, width-lipgloss.Width(prefix+marker+status))
 	fit := func(text string) string {
 		text = cellTruncate(text, width, "")
 		return text + strings.Repeat(" ", max(0, width-lipgloss.Width(text)))
@@ -123,14 +126,18 @@ func (m *Model) workspaceSidebarCard(index, width, rowLines, level int) []string
 		titleStyle, metadataStyle = m.styles.sidebarNavigationSelected, m.styles.sidebarNavigationMetadata
 	}
 	line := titleStyle.Render(prefix + title)
-	if active {
+	if markActive {
 		line = m.styles.workspaceFocus.Inherit(titleStyle).Render(prefix) + titleStyle.Render(title)
 	}
 	if marker != "" {
 		line += m.styles.workspaceAlert.Inherit(titleStyle).Render(marker)
 	}
 	if status != "" {
-		line += m.styles.activityIdle.Inherit(titleStyle).Render(status)
+		style := m.styles.activityIdle
+		if !active && status == m.tokens.activityIdle {
+			style = m.styles.sidebarIdleStatus
+		}
+		line += style.Inherit(titleStyle).Render(status)
 	}
 	line += titleStyle.Render(strings.Repeat(" ", max(0, width-lipgloss.Width(line))))
 	lines := []string{line}
@@ -173,7 +180,7 @@ func (m *Model) workspaceSidebarCard(index, width, rowLines, level int) []string
 			if i < len(wrapped) {
 				text = wrapped[i]
 			}
-			if active && m.sidebarDensity == "compact" && rowLines == m.tokens.sidebar.cardRows {
+			if markActive && m.sidebarDensity == "compact" && rowLines == m.tokens.sidebar.cardRows {
 				prefix = gutter + m.tokens.sidebar.metadataActive
 				lines = append(lines, m.styles.workspaceFocus.Inherit(metadataStyle).Render(prefix)+metadataStyle.Render(strings.TrimPrefix(fit(prefix+text), prefix)))
 				continue

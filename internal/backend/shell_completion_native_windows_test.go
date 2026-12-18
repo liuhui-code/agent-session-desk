@@ -36,7 +36,7 @@ func TestWindowsShellCompletionNative(t *testing.T) {
 		"function global:prompt { 'ASD_COMPLETION> ' }",
 		"$o = PSReadLine\\Get-PSReadLineOption",
 		"$tab = (PSReadLine\\Get-PSReadLineKeyHandler -Chord Tab).Function",
-		"[IO.File]::WriteAllText('options.txt', (@([string](Get-Module PSReadLine).Version, $o.PredictionSource, $o.PredictionViewStyle, $tab) -join ','))",
+		"[IO.File]::WriteAllText('options.txt', (@([string](Get-Module PSReadLine).Version, [string]$o.PredictionSource, [string]$o.PredictionViewStyle, $tab, $PSVersionTable.PSEdition) -join ','))",
 	}, "; "))
 	if err != nil {
 		t.Fatal(err)
@@ -58,8 +58,19 @@ func TestWindowsShellCompletionNative(t *testing.T) {
 	}
 	c := open()
 	defer func() { c.Close() }()
-	bundleExactFile(t, h, "options.txt", "2.4.5,History,InlineView,MenuComplete")
 	bundleWaitText(t, h.ctx, c, "ASD_COMPLETION>")
+	options, err := os.ReadFile(filepath.Join(h.dir, "options.txt"))
+	fields := strings.Split(string(options), ",")
+	if err != nil || len(fields) != 5 || fields[0] == "" || fields[1] != "History" || fields[3] != "MenuComplete" {
+		t.Fatalf("native history/menu options: %q, %v", options, err)
+	}
+	// The initial prediction release on Windows PowerShell had only inline
+	// suggestions and did not expose a view-style option. The frame below
+	// must still show the actual inline suggestion.
+	if (fields[4] != "Desktop" && fields[0] != "2.4.5") ||
+		(fields[2] != "InlineView" && !(fields[4] == "Desktop" && fields[2] == "")) {
+		t.Fatalf("native reader version or prediction style: %q", options)
+	}
 
 	key := func(name string) {
 		t.Helper()

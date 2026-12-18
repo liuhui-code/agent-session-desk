@@ -16,7 +16,7 @@ func TestWorkspaceOuterInsetsRemainWhenSidebarIsHidden(t *testing.T) {
 		h.send(tea.WindowSizeMsg{Width: width, Height: 12})
 		h.m.workspace.sidebarHidden = true
 		g := h.m.workspaceGeometry()
-		if g.x != 2 || g.y != g.bodyY+g.headerRows || g.width != width-4 || g.y+g.height != h.m.height-g.footerRows {
+		if g.x != 2 || g.y != g.bodyY+g.headerRows || g.width != width-4 || g.y+g.height != h.m.height {
 			t.Errorf("hidden insets %d: %+v", width, g)
 		}
 		lines := strings.Split(ansi.Strip(h.m.View().Content), "\n")
@@ -31,21 +31,23 @@ func TestWorkspaceOuterInsetsRemainWhenSidebarIsHidden(t *testing.T) {
 	}
 }
 
-func TestNavigationFooterIsAlwaysVisibleAndReservesItsOwnRow(t *testing.T) {
+func TestNavigationShortcutsStayInHelp(t *testing.T) {
 	h := newWorkspaceHarness(t, directDragFixture())
 	h.until(func() bool { return h.m.workspace.conn != nil })
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	g := h.m.workspaceGeometry()
-	if !h.m.workspaceFooterVisible() || g.y+g.height != h.m.height-g.footerRows {
-		t.Fatalf("management footer overlaps content: %+v", g)
+	if g.y+g.height != h.m.height {
+		t.Fatalf("navigation reserved a permanent bottom row: %+v", g)
 	}
 	last := strings.Split(ansi.Strip(h.m.View().Content), "\n")[h.m.height-1]
-	if !strings.Contains(last, "F6") || !strings.Contains(last, "Alt+J/K") || !strings.Contains(last, "F2") {
-		t.Fatal("management shortcuts are hidden")
+	if strings.Contains(last, "F6") || strings.Contains(last, "Alt+J/K") || strings.Contains(last, "? Help") {
+		t.Fatal("navigation shows shortcuts at the bottom")
 	}
-	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
-	if !strings.Contains(ansi.Strip(h.m.View().Content), "F6 Navigate") {
-		t.Fatal("terminal mode lacks its own shortcut bar")
+	h.send(tea.KeyPressMsg{Code: '?', Text: "?"})
+	h.until(func() bool { return strings.Contains(h.m.View().Content, "Quick start") })
+	h.send(tea.KeyPressMsg{Code: tea.KeyTab})
+	if !strings.Contains(ansi.Strip(h.m.View().Content), "Toggle navigation/terminal focus") {
+		t.Fatal("full help lacks the focus shortcut")
 	}
 }
 

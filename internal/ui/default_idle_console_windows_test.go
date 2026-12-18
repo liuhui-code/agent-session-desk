@@ -208,7 +208,14 @@ func TestWindowsDefaultIdleConsole(t *testing.T) {
 			if err := c.SendKey(ctx, "F6"); err != nil {
 				t.Fatal(err)
 			}
-			until("management before normal quit", func(s string) bool { return strings.Contains(s, "Navigation:") })
+			if err := c.SendText(ctx, "?"); err != nil {
+				t.Fatal(err)
+			}
+			until("navigation help visible before normal quit", func(s string) bool { return strings.Contains(s, "Quick start") })
+			if err := c.SendKey(ctx, "Escape"); err != nil {
+				t.Fatal(err)
+			}
+			until("navigation help dismissed", func(s string) bool { return !strings.Contains(s, "Quick start") })
 			if err := c.SendText(ctx, "q"); err != nil {
 				t.Fatal(err)
 			}

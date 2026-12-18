@@ -23,7 +23,7 @@ type presentationStamp struct {
 	width, height, cursor, top int
 	active                     int
 	generation                 uint64
-	focused, failed, footer    bool
+	focused, failed            bool
 	synchronizing              bool
 	closed                     bool
 	status                     string
@@ -39,7 +39,7 @@ func (m *Model) presentationStamp() (presentationStamp, bool) {
 	if w == nil || m.selectionQuoteModal() || m.snippets.dialog != nil || m.recoveryUI.center != nil || m.diagnostic.open || m.releaseUI.open || m.attention.center != nil || m.attaching || m.history.open || m.help || m.launch != nil || m.densitySettings != nil || m.search != nil || m.rename != nil || m.groupDialog != nil || m.groupRemoval != nil || m.sessionStop != nil || m.sessionDeletion != nil {
 		return presentationStamp{}, false
 	}
-	return presentationStamp{workspace: w, width: m.width, height: m.height, cursor: m.cursor, top: m.viewOffset, active: w.active, generation: w.generation, focused: w.focused, synchronizing: terminal.SynchronizationPending(w.conn), failed: w.err != nil, footer: w.footerHovered, closed: m.closed, status: m.status, geometry: m.workspaceGeometry(), split: w.split}, true
+	return presentationStamp{workspace: w, width: m.width, height: m.height, cursor: m.cursor, top: m.viewOffset, active: w.active, generation: w.generation, focused: w.focused, synchronizing: terminal.SynchronizationPending(w.conn), failed: w.err != nil, closed: m.closed, status: m.status, geometry: m.workspaceGeometry(), split: w.split}, true
 }
 
 func (m *Model) beginPresentation(msg tea.Msg) (presentationStamp, bool) {

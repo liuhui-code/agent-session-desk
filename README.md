@@ -1,5 +1,7 @@
 # Agent Session Desk
 
+Windows x64 **v0.1.0-alpha.10 候选**包含石墨灰工作区、底栏移除、PowerShell 5.1 原生补全适配、离线 Profiles 命令和桌宠非激活置顶。六会话恢复超时仍待实机确认。[发布核验](docs/testing/results/2026-12-18-alpha10-release.md)。
+
 Windows x64 [**v0.1.0-alpha.9 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.9)：确认 Enter 隔离、PowerShell 读行器恢复、阿尼亚 RUN 写作业动画与误加侧栏 + 撤除。**原生 Windows Terminal 标签栏 + 改绑仍未交付；本版用户 Windows 实机未验证。** P 保持原行为，HTTP 监听仍需配置、真实 CLI 尚未联调。[发布与附件核验](docs/testing/results/2026-12-16-alpha9-release.md)。
 
 历史 Windows x64 [**v0.1.0-alpha.8**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.8)：管理 d 持久删除、可配置只读 HTTP question 监听、十个后台 v2 连接、PowerShell 补全、P 预置与侧栏 +。监听默认关闭、需配置，真实 CLI HTTP 联调尚未验证。[发布核验](docs/testing/results/2026-12-15-alpha8-release.md)。
@@ -108,7 +110,7 @@ Alpha 8 管理焦点选中会话按 `d`／Delete 打开持久删除确认，默�
 
 管理焦点选中组标题按 `d`，核对将删除的组结构和成员数量；默认取消，明确确认后将成员移入默认组，保留原 Tab、终端及历史。默认组不能删除。详见[删除组验证](docs/testing/results/2026-11-23-group-removal.md)。
 
-管理 `?` 打开居中的“五键入门”，`Tab` 切换全部快捷键；完整页可用方向键／j/k、翻页键和 Home/End 滚动。帮助中的其他按键及整段粘贴只关闭帮助，不同时执行原动作或写入终端。底栏按宽度保留键／说明层级，终端模式显示实际活动目标；过窄时省略目标标题，保留导航。整体还原的当前差异见[逐项清单](docs/design/UI_PARITY_AUDIT.md)。
+管理 `?` 打开居中的“五键入门”，`Tab` 切换全部快捷键；完整页可用方向键／j/k、翻页键和 Home/End 滚动。帮助中的其他按键及整段粘贴只关闭帮助，不同时执行原动作或写入终端。工作区的末行用于显示终端或会话列表。整体还原的当前差异见[逐项清单](docs/design/UI_PARITY_AUDIT.md)。
 
 通过一条 CLI 命令启动本地 agent，在清晰、美观的 TUI 中管理多个会话，并让会话能够读取彼此的输出、传递任务和返回结果。
 
@@ -274,7 +276,7 @@ Tab 管理模式现可按 `/` 搜索当前会话，选择后接回原 Run；查�
 
 未声明鼠标的实时终端可直接左键拖选，按下／单击和同格微动不发输入，首次实际拖动才交给原生选区；管理焦点 `v` 进入原生复制模式后也可拖选。切 Tab／缩放等取消本地手势，不自动补发释放；可用 Esc 取消保留的原生选区。声明鼠标的程序已接左／中／右单按钮按下、拖动、释放与 Shift／Alt／Ctrl，切 Tab 等主动操作前先沿原队列释放；外部模式变化时保留未知，详见[程序左键本地验证](docs/testing/results/2026-11-24-program-mouse.md)。无按钮／无修饰运动已通过原 pane 转发，由后台判断 any-event 跟踪；中间位置有界合并。修饰悬停、多按钮和弦仍未接入，Windows 程序鼠标和实际选区／剪贴板仍待验证，见[程序按钮／悬停本地验证](docs/testing/results/2026-11-24-program-mouse-buttons.md)、[直接拖选](docs/testing/results/2026-11-24-direct-drag.md)与[原生模式](docs/testing/results/2026-11-24-copy-pointer.md)。
 
-页脚模式：在独立 `ui.toml v7` 中可选 `footer = "full"`、`"compact"`、`"minimal"` 或 `"curated"`；修改后重开 UI。默认 full 随宽度分级，compact 固定键＋说明，minimal 固定仅键，curated 只列少量上下文及设置／帮助。小于 50 列仍用窄窗提示，终端焦点继续保留黄色模式／F6。大小写和首尾空白归一化，未知值回退 full；其他设置保存保留该选择。详见[验证和边界](docs/testing/results/2026-11-24-footer-modes.md)。
+工作区已移除常驻底栏。处于终端焦点时按 `F6` 返回导航，再按 `?` 查看帮助。既有 `ui.toml v7` 的 `footer` 值仍可载入和保存，当前工作区忽略该值。[决策记录](docs/adr/0131-workspace-without-status-footer.md)。
 
 固定主题使用来源实际 TrueColor 显示值；作者配色保留，程序自身的终端颜色不变。[精确配色验证](docs/testing/results/2026-11-24-source-colors.md)与 Windows／字体／色彩降级接受分别记录。
 

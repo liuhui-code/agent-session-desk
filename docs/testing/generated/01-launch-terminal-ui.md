@@ -93,7 +93,7 @@
 
 - 功能：[FL-001](../COVERAGE.md#fl-001)、[FL-016](../COVERAGE.md#fl-016)
 - 需求：[FR-01](../COVERAGE.md#fr-01)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0106](../../adr/0106-new-terminal-first-command.md)、[ADR-0114](../../adr/0114-terminal-profiles.md)、[ADR-0115](../../adr/0115-sidebar-add-session-button.md)、[ADR-0118](../../adr/0118-confirmation-enter-input-ownership.md)、[ADR-0119](../../adr/0119-shell-reader-initialization-rollback.md)、[ADR-0121](../../adr/0121-native-host-plus-session-intent.md)、[ADR-0122](../../adr/0122-profiles-layout-and-feedback.md)、[ADR-0123](../../adr/0123-single-file-profiles-config.md)、[ADR-0126](../../adr/0126-shell-reader-nullable-signature.md)、[ADR-0127](../../adr/0127-shell-reader-health-and-tab-fallback.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0039](../../adr/0039-launch-dialog-environment-overrides.md)、[ADR-0090](../../adr/0090-simple-session-creation-and-chronological-defaults.md)、[ADR-0092](../../adr/0092-direct-command-arguments-and-windows-batch-entry.md)、[ADR-0099](../../adr/0099-interactive-navigation-resize-and-host-zoom.md)、[ADR-0106](../../adr/0106-new-terminal-first-command.md)、[ADR-0114](../../adr/0114-terminal-profiles.md)、[ADR-0115](../../adr/0115-sidebar-add-session-button.md)、[ADR-0118](../../adr/0118-confirmation-enter-input-ownership.md)、[ADR-0119](../../adr/0119-shell-reader-initialization-rollback.md)、[ADR-0121](../../adr/0121-native-host-plus-session-intent.md)、[ADR-0122](../../adr/0122-profiles-layout-and-feedback.md)、[ADR-0123](../../adr/0123-single-file-profiles-config.md)、[ADR-0126](../../adr/0126-shell-reader-nullable-signature.md)、[ADR-0127](../../adr/0127-shell-reader-health-and-tab-fallback.md)、[ADR-0130](../../adr/0130-powershell-51-native-completion.md)
 - 优先级 / 阶段 / 层次：P0 / M0 / windows_e2e
 - 类型：functional
 - 设计 / 执行：`designed / not_run`
@@ -120,7 +120,7 @@
 8. 普通 PowerShell 使用系统旧 PSReadLine，分别留空／填写一次首命令，经 +／n／N 创建；启动后完全不输入，比较原后端默认 prompt 与外层绘制、计数输入调用。另用部分导入后失败的合成模块验证原读行函数存在／不存在的回退；明确输入、原 Run 重连后再输入。
 9. 使用同一合成预置库，在120×32、80×24、63×20、49×12、40×12、28×12及12×4、2×1对照改前改后的实际Profiles View。覆盖长中文名称、长目录／命令、搜索光标、最后一行选择、新建／编辑各字段和Save焦点、失败反馈、主题切换及Unicode中间光标。纯键盘Tab／Shift+Tab／Enter／Ctrl+S／Esc操作，并点击按钮边界与说明留白。
 10. 按ADR-0123，在无后端环境使用同一exe／参数执行profiles path、check [FILE]、import FILE；以旧schema 1库重复导入并手工编辑、P重开、UI保存，再读同一文件。覆盖相同ID相同内容／冲突、同名不同ID、顺序、未知版本／类型／字段、损坏或缺失源、合并超限、并发新目标发布、跨目录相对cwd及完整Windows转义样例。
-11. 用固定 PSReadLine 实际程序集严格匹配 ReadLine 的 Nullable[bool] 参数；分开验证允许模块加载的原生 Windows shell 与 Restricted 对照。成功时检查实际 2.4.5／桥接、History／InlineView、PTY 样式、右箭头与 Tab 菜单，确认接受但未提交。Restricted／类型初始化失败保留原读行器，有 MenuComplete 的旧模块仍支持 Tab。另保持禁用、首命令一次及原 Run 重连不重放。
+11. 用固定 PSReadLine 实际程序集严格匹配 ReadLine 的 Nullable[bool] 参数。分别验证 Windows PowerShell 5.1 当前加载兼容读行器、允许加载固定包及 Restricted／包不可用的原生输入。可预测路径检查 History、行内样式和右箭头；旧读行器验证候选菜单或顺序补全。通过与工作区一致的 Tab 键事件确认编辑行候选、接受后无执行、明确 Enter 只执行一次，原 Run 重连后仍可补全，覆盖禁用与首命令不重放。
 
 #### 预期与不变量
 
@@ -1988,7 +1988,7 @@
 
 - 功能：[FL-003](../COVERAGE.md#fl-003)
 - 需求：[FR-03](../COVERAGE.md#fr-03)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0017](../../adr/0017-sidebar-density-preferences.md)、[ADR-0022](../../adr/0022-default-group-sidebar-navigation.md)、[ADR-0027](../../adr/0027-persistent-workspace-split.md)、[ADR-0034](../../adr/0034-configured-footer-modes.md)、[ADR-0035](../../adr/0035-pinned-source-display-colors.md)、[ADR-0036](../../adr/0036-framework-color-profile-display.md)、[ADR-0037](../../adr/0037-directory-pickers-and-bounded-recents.md)、[ADR-0041](../../adr/0041-minimal-workspace-and-iterm-appearance.md)、[ADR-0101](../../adr/0101-copy-notice-keeps-live-input-visible.md)、[ADR-0128](../../adr/0128-graphite-workspace.md)
+- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0017](../../adr/0017-sidebar-density-preferences.md)、[ADR-0022](../../adr/0022-default-group-sidebar-navigation.md)、[ADR-0027](../../adr/0027-persistent-workspace-split.md)、[ADR-0034](../../adr/0034-configured-footer-modes.md)、[ADR-0035](../../adr/0035-pinned-source-display-colors.md)、[ADR-0036](../../adr/0036-framework-color-profile-display.md)、[ADR-0037](../../adr/0037-directory-pickers-and-bounded-recents.md)、[ADR-0041](../../adr/0041-minimal-workspace-and-iterm-appearance.md)、[ADR-0101](../../adr/0101-copy-notice-keeps-live-input-visible.md)、[ADR-0128](../../adr/0128-graphite-workspace.md)、[ADR-0131](../../adr/0131-workspace-without-status-footer.md)
 - 优先级 / 阶段 / 层次：P1 / M0 / manual
 - 类型：usability、functional
 - 设计 / 执行：`designed / not_run`
@@ -2006,15 +2006,15 @@
 #### 操作步骤
 
 1. 分别以零个、一个和多个会话启动管理器，查看默认页面。
-2. 按 ADR-0128 核对 Sessions／Workspace／会话标题、24% 默认分栏、灰线、英文文案及冷蓝焦点。确认不存在模式标签、重复 Tab 条或终端整框；用 Ctrl+PgUp/PgDn、侧栏双击／管理 Enter 打开原逻辑视图，管理 n/x 新建或只关闭视图，检查标题行不触发终端写入或隐藏操作。
+2. 按 ADR-0128 核对 Sessions／Workspace／会话标题、24% 默认分栏、竖线两端留白、英文文案及冷蓝焦点。核对侧栏标题只显示 Sessions。用 Ctrl+PgUp/PgDn、侧栏双击／管理 Enter 打开原逻辑视图，管理 n/x 新建或只关闭视图，检查标题行不触发终端写入或隐藏操作。
 3. 管理焦点 S 打开设置，向下选择侧栏密度行，再用左右／h/l 和空格切换 full／compact／minimal／auto；保存成功后退出并重新打开 UI。
 4. 管理焦点检查 Workspace 默认组和自定义组计数，Alt+V 往返平铺，1 定位组标题，Enter／右／l／Tab 切换折叠；退出重开检查模式／折叠／密度。
 5. 管理 ? 打开五键入门，Tab 切全部快捷键；分别在宽／窄／低窗口用 j/k、方向键、PgUp/PgDn、Ctrl+U/D、Home/End、g/G 到达首尾页，再切回短页。
 6. 帮助中点击 Tab／滚轮不操作后台；在短／全帮助分别粘贴 n、q、j、Tab 字符和多行，核对消费整段并关闭，不解释载荷；另用 n、q、Ctrl+C、F6、Ctrl+PgDn、Enter 关闭，核对没有同时新建、退出、切换或向原终端提交；打开前阻塞已接受输入，完成写入后才显示帮助。
-7. 在 12／49／63／80／120／160 列核对标题、堆叠和底栏收缩。分别测试终端原末行显示和光标、底栏回执、悬停／键盘／粘贴以及拖动跨底栏后释放到原目标。
+7. 在 12／49／63／80／120／160 列核对标题和堆叠。切换 Session 时比较连接中与已连帧的末行、有效终端尺寸和光标，测试键盘／粘贴、末行鼠标与主动搜索提示。
 8. 以相同合成数据与尺寸核对主界面管理／终端焦点、空白、连接中、错误和长字段；在各密度选择嵌套组中的会话，检查缩进及元信息整行高亮；鼠标悬停／按住／移出分隔符并缩放，核对粗线和颜色及输入归属。
 9. 调整并保存侧栏比例，拖动中观测磁盘不变；用无按钮松开／漏松开后移动等结束，再重开。穿插其他偏好保存、旧回执、写失败和等待退出。
-10. 通过隔离 ui.toml v7 配置 full／compact／minimal／curated，50 列前后、70／100／101／160 列及组／空列表／不可连接行核对；修改主题／密度后重开，测试终端焦点 S／方向键仍属程序。
+10. 通过隔离 ui.toml v7 加载历史底栏模式 full／compact／minimal／curated，修改主题／密度后重开核对值保持，工作区显示一致；测试终端焦点 S／方向键仍属程序。
 11. 在固定来源和产品 TrueColor helper 中分别读取作者色值与实际显示值，逐单元格对照两主题 20 角色及 6 组合；再在真实 View 同时显示原终端 RGB／索引属性，分开检查管理样式和终端内容。
 12. 固定 TrueColor／ANSI256／ANSI／ASCII，在来源与产品真实渲染器禁用输入、只写内存，对照 24 颜色／6 组合；再向实际 Model 报告能力，往返有限能力／TrueColor，检查模态、原 Run／草稿和默认色请求／复位包。
 13. 在新建／创建分组目录字段对照来源建议：预选与自定义项、浏览／编辑／软选择、Tab 文件系统轮换、非空无效目录留在字段；输入期间延迟扫描，关闭／换字段／新弹窗后交付旧结果。按主题、四能力与宽／窄／低窗口核对浮层和输入焦点。
@@ -2029,10 +2029,10 @@
 - 默认组标题一行；ui.toml v7 串行保存整份偏好，旧 v1–v6 加载不改写，显式修改才升级；模式／折叠不改变原 Run 或终端输入。
 - 帮助还原来源居中紫框、标题／分区／键列角色及短／全列表切换，全部实际命令可滚动到达；末页不显示下方更多，来源与中文换行差异如实记录。
 - 帮助消费关闭键一次，粘贴消费整段并关闭、鼠标留在帮助，不操作后台；原 Tab／Session/Run、CLI 草稿、偏好及生命周期不改，不提供未实现业务的虚假快捷键。
-- 按 ADR-0128 预留独立的英文底栏，较宽时含灰色分隔线。回执、错误和搜索提示替换提示内容，末行终端输出和光标始终保持可见。鼠标悬停不触发终端写入或 resize。
-- 嵌套选中／活动卡片的缩进、标题和元信息保持完整 surface 背景；分隔符常态灰色、悬停／拖动蓝色粗线，移出／几何变化清除过期悬停。纯悬停不改变选择、比例、焦点或写入终端；来源组件、模型帧和真实 Windows 交互分别记账。
+- 按 ADR-0131 移除底栏及横线，空间归工作区。切换时末行没有状态或快捷键闪现，原末行显示、光标与输入按终端区域路由。Help 提供快捷键，主动历史搜索显示自己的临时提示。鼠标悬停不触发终端写入或 resize。
+- 嵌套选中／活动卡片的缩进、标题和元信息保持完整 surface 背景。长名省略后同行状态保持可见，待办显示暖色 WAIT，极窄时用 !。分隔符在管理焦点下细灰、终端可输入时细蓝、悬停／拖动时粗蓝，各态保持两端空隙。移出／几何变化清除过期悬停，纯悬停不改变选择、比例、焦点或写入终端。
 - ui.toml 自 v4 的 0 自动／10–90 手动合同保持；旧 v1–v6 加载不改写，显式保存升级 v7，旧 max-v6 读写拒绝 v7。拖动结束仅保存最后预览一次，不依赖松开坐标；运动预览不夹带进其他整份保存，旧成功不回退较新比例，失败恢复旧有效值、显示错误并取消等待退出。终端键仍只输入原 Run。
-- 默认 full 仍宽度自适应，compact／minimal 强制对应层级，curated 最多三个真实上下文动作并保留最后 S／?；窄于 50 列沿既有提示。配置经其他整份保存保留，旧 v1–v6 只读／显式升级且旧程序拒读 v7；来源配置归一化与精确 SGR 差异单列，不把 112 模型帧或 144 来源参考状态当作 Windows／整帧接受。
+- 历史底栏设置在其他整份保存中保留，其值不影响工作区显示。旧 v1–v6 加载及显式升级合同保持，旧程序仍拒读 v7。
 - 非工作台的来源兼容色按原规则，工作台深色栏目使用批准稿取样的显式石墨灰色值。测试分开比较角色和终端内容属性。原终端 RGB／索引颜色、身份与输入不改；16／256 色、Windows／字体／恢复和整体视觉仍需独立证据，前轮差异档案保留。
 - 四能力各 30 项固定显示角色精确一致，ANSI／256 比较调色板索引而非用户终端的绝对 RGB；无色去管理属性，作者 tokens 与原终端屏幕属性不改。有限模式不请求 RGB 默认色，未知／坏能力不覆盖已知值；默认色包复位不冒充实际恢复，用户自定义调色板／Windows／完整视觉仍需独立执行。
 - 分组 Tab/Enter 只采纳不提交，Esc 先隐藏；新建自定义项回编辑，实际项 Enter 采纳并下一项。自动扫描仅路径形查询、显式 Tab 可补齐普通相对目录，单次至多 10000 条／20 候选，至多一个实际扫描／一个最新待发；迟到结果不改新输入，极小视口恢复编辑焦点。最近目录按 backend scope 分离，成功明确启动后才记录，20 条／4096 字节／192 KiB；坏版本拒绝覆盖，保存失败不重复启动。独立 UI 建议缓存不充当历史或备份内容，ui.toml v7／SQLite v5 不变。

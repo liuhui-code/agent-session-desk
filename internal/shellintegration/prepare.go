@@ -26,14 +26,16 @@ const readerPolicyCheck = `if ([Environment]::OSVersion.Platform -eq [PlatformID
 }
 `
 
-const tabCompletion = `if (Test-Path Function:PSConsoleHostReadLine) {
-    $activeModule = @(Get-Module PSReadLine)
-    if ($activeModule.Count -eq 1 -and $activeModule[0].ExportedCommands.ContainsKey('Set-PSReadLineKeyHandler')) {
-        $tabHandler = $activeModule[0].ExportedCommands['Set-PSReadLineKeyHandler']
+const reuseDesktopReader = `$reuseReader = $false
+if ($PSVersionTable.PSEdition -eq 'Desktop' -and $null -ne $previousReader -and $previousModules.Count -eq 1) {
+    $commands = $previousModules[0].ExportedCommands
+    if ($commands.ContainsKey('Get-PSReadLineOption') -and $commands.ContainsKey('Set-PSReadLineOption') -and
+        $commands['Set-PSReadLineOption'].Parameters.ContainsKey('PredictionSource')) {
         try {
-            & $tabHandler -Key Tab -Function MenuComplete -ErrorAction Stop
+            $null = & $commands['Get-PSReadLineOption'] -ErrorAction Stop
+            $reuseReader = $true
         } catch {
-            Write-Warning 'Tab menu unavailable; keeping native shell editing.'
+            # Try the packaged reader when the current one cannot initialize.
         }
     }
 }
@@ -59,13 +61,13 @@ func Prepare(executable string, args []string, cache string) ([]string, bool, er
 // It does not change execution policy, prompt, profiles or native history rules.
 func Bootstrap(manifest string) string {
 	quoted := "'" + strings.ReplaceAll(manifest, "'", "''") + "'"
-	return "& {\n" + readerSnapshot +
-		"$readerReady = $false\n$readerChanged = $false\ntry {\n" + readerPolicyCheck +
+	return "& {\n" + readerSnapshot + reuseDesktopReader +
+		"if (!$reuseReader) {\n$readerChanged = $false\ntry {\n" + readerPolicyCheck +
 		"$readerChanged = $true\nGet-Module PSReadLine | Remove-Module -Force -ErrorAction Stop\n" +
 		"$candidateModule = Import-Module -Name " + quoted + " -Force -Global -PassThru -ErrorAction Stop\n" +
 		// Reflection alone does not initialize the native reader's type.
 		"$null = & $candidateModule.ExportedCommands['Get-PSReadLineOption'] -ErrorAction Stop\n" + readerBridge +
-		"\n$readerReady = $true\n} catch {\nif ($readerChanged) {\n" + readerRecovery +
-		"\n} else {\nWrite-Warning 'PowerShell policy blocks history suggestions; using the original shell input.'\n}\n}\n" +
-		tabCompletion + "if ($readerReady) {\n" + configuration + "\n}\n}"
+		"\n} catch {\nif ($readerChanged) {\n" + readerRecovery +
+		"\n} else {\nWrite-Warning 'PowerShell policy blocks the packaged line editor; keeping native shell input.'\n}\n}\n}\n" +
+		configuration + "\n}"
 }

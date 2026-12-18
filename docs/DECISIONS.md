@@ -1,5 +1,9 @@
 # 决策记录
 
+2026-12-18：按 [ADR-0130](adr/0130-powershell-51-native-completion.md)复用 Windows PowerShell 5.1 已加载且可用的预测读行器，并使 Tab 菜单降级到原生顺序补全。按 [ADR-0131](adr/0131-workspace-without-status-footer.md)移除工作区常驻底栏，快捷键查阅集中到 Help。
+
+2026-12-18：按 [ADR-0128 补记](adr/0128-graphite-workspace.md#2026-12-18-侧栏与焦点细化)调整侧栏标题、分隔线留白和输入焦点显示。同行待办标记优先占位，快捷键和原生输入继续走原路径。
+
 2026-12-17：按 [ADR-0129](adr/0129-resident-pet-topmost.md)在启动、恢复与前台切换时以不激活方式维持桌宠置顶，隐藏保持由用户控制。
 
 2026-12-17：用户认可英文设计稿。按 [ADR-0128](adr/0128-graphite-workspace.md)实装工作台的石墨灰分栏、同排状态符号、快捷键底栏和窄窗布局。

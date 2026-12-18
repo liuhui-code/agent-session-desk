@@ -28,7 +28,7 @@ func TestWorkspaceSplitKeysOnlyAdjustInManagementFocus(t *testing.T) {
 		service.mu.Unlock()
 		stream.mu.Lock()
 		defer stream.mu.Unlock()
-		return strings.Contains(strings.Join(stream.writes, ","), "size:80,26")
+		return strings.Contains(strings.Join(stream.writes, ","), "size:80,28")
 	})
 	service.mu.Lock()
 	stream := service.streams["first"]
@@ -57,7 +57,7 @@ func TestWorkspaceDividerDragChangesSplitWithoutTerminalInput(t *testing.T) {
 		service.mu.Unlock()
 		stream.mu.Lock()
 		defer stream.mu.Unlock()
-		return strings.Contains(strings.Join(stream.writes, ","), "size:55,26")
+		return strings.Contains(strings.Join(stream.writes, ","), "size:55,28")
 	})
 	service.mu.Lock()
 	stream := service.streams["first"]

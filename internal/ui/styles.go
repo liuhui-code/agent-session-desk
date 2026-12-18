@@ -21,9 +21,7 @@ type styles struct {
 	activityIdle                                                                                                                                                      lipgloss.Style
 	attention                                                                                                                                                         lipgloss.Style
 	pathBox, pathBrowseBox, pathText, pathSelected, pathCustom, pathCustomSelected, pathHint                                                                          lipgloss.Style
-	footerCuratedKey                                                                                                                                                  lipgloss.Style
 	settingsSection, settingsFocusMarker, settingsChoiceIdle, settingsRadioIdle                                                                                       lipgloss.Style
-	footerContext, footerKey, footerFullKey, footerDescription, footerSeparator                                                                                       lipgloss.Style
 	helpBox, helpTitle, helpSection, helpKey, helpText, helpHint, helpNote, helpTab, helpScroll                                                                       lipgloss.Style
 	confirmBox, confirmNoticeBox, confirmTitle, confirmNoticeTitle, confirmWarning, confirmDetails, confirmHint, confirmError                                         lipgloss.Style
 	confirmDelete, confirmDeleteFocused, confirmCancel, confirmCancelFocused                                                                                          lipgloss.Style
@@ -37,7 +35,7 @@ type styles struct {
 	copy                                                                                                                                                              terminal.CopyStyles
 	settingsBox, settingsTitle, settingsText, settingsHint, settingsChoice, settingsRadio, settingsFocused, settingsError                                             lipgloss.Style
 	sidebarNavigationSelected, sidebarNavigationMetadata, sidebarActive, sidebarMetadataActive, sidebarSelected, sidebarMetadataSelected                              lipgloss.Style
-	separatorDrag                                                                                                                                                     lipgloss.Style
+	workspaceDividerAccent, sidebarIdleStatus                                                                                                                         lipgloss.Style
 	formTitle, formText, formHint, formError                                                                                                                          lipgloss.Style
 	dialog, backdrop                                                                                                                                                  lipgloss.Style
 	formInput                                                                                                                                                         textinput.Styles
@@ -70,12 +68,6 @@ func newStyles(t designTokens, profile colorprofile.Profile) styles {
 		pathCustom:                lipgloss.NewStyle().Foreground(t.paths.purple).Background(t.paths.background).Italic(t.paths.italic),
 		pathCustomSelected:        lipgloss.NewStyle().Foreground(t.colors.cyan).Background(t.paths.background).Bold(t.bold).Italic(t.paths.italic),
 		pathHint:                  lipgloss.NewStyle().Foreground(t.colors.border).Background(t.paths.background),
-		footerCuratedKey:          lipgloss.NewStyle().Foreground(t.colors.dim).Bold(t.bold),
-		footerContext:             lipgloss.NewStyle().Foreground(t.footer.contextColor).Bold(t.bold),
-		footerKey:                 lipgloss.NewStyle().Foreground(t.colors.bg).Background(t.colors.accent).Bold(t.bold),
-		footerFullKey:             lipgloss.NewStyle().Foreground(t.colors.bg).Background(t.colors.accent).Bold(t.bold).PaddingLeft(t.footer.fullKeyPadding).PaddingRight(t.footer.fullKeyPadding),
-		footerDescription:         lipgloss.NewStyle().Foreground(t.colors.text),
-		footerSeparator:           lipgloss.NewStyle().Foreground(t.colors.border),
 		helpBox:                   lipgloss.NewStyle().Border(t.workspace.border).BorderForeground(t.help.keyColor).Background(t.colors.surface).Padding(t.help.paddingY, t.help.paddingX),
 		helpTitle:                 lipgloss.NewStyle().Foreground(t.colors.accent).Background(t.colors.surface).Bold(t.bold),
 		helpSection:               lipgloss.NewStyle().Foreground(t.colors.cyan).Background(t.colors.surface).Bold(t.bold),
@@ -139,7 +131,8 @@ func newStyles(t designTokens, profile colorprofile.Profile) styles {
 		sidebarMetadataActive:     lipgloss.NewStyle().Foreground(w.dim).Background(w.activeBackground),
 		sidebarSelected:           lipgloss.NewStyle().Foreground(w.text).Background(w.surface),
 		sidebarMetadataSelected:   lipgloss.NewStyle().Foreground(w.dim).Background(w.surface),
-		separatorDrag:             sidebar.Foreground(w.accent),
+		workspaceDividerAccent:    sidebar.Foreground(w.accent),
+		sidebarIdleStatus:         lipgloss.NewStyle().Foreground(w.dim),
 		profileBox:                lipgloss.NewStyle().Border(t.workspace.border).BorderForeground(t.colors.accent).Background(t.colors.surface).Padding(t.profiles.paddingY, t.profiles.paddingX),
 		profileSelected:           lipgloss.NewStyle().Foreground(t.colors.focusText).Background(t.colors.focusBackground).Bold(t.bold),
 		profileAction:             lipgloss.NewStyle().Foreground(t.colors.accent).Background(t.colors.surface).Bold(t.bold),

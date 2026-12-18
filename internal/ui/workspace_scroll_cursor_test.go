@@ -78,9 +78,6 @@ func TestWorkspaceRefusedWheelDoesNotChangeHistoryCursor(t *testing.T) {
 	g := h.m.workspaceGeometry()
 	scrollCursorFrame(h, 6, false)
 	h.send(tea.KeyPressMsg{Code: tea.KeyUp})
-	// Keep this assertion above the queue-error footer; footer occlusion has its
-	// own cursor contract and must not be mistaken for changing wheel intent.
-	h.m.workspace.screen.CopyCursor.Y = 2
 	if h.m.View().Cursor == nil {
 		t.Fatal("test cursor was not visible before refusal")
 	}

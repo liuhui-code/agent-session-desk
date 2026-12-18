@@ -90,7 +90,7 @@ func TestLaunchDialogKeepsUpstreamRegularAndFirstSessionPadding(t *testing.T) {
 	}
 }
 
-func TestWorkspaceNarrowFooterKeepsHelpQuitAndTerminalFocusKeys(t *testing.T) {
+func TestWorkspaceNarrowFramesKeepBottomQuietAndHelpReachable(t *testing.T) {
 	for _, width := range []int{27, 49, 63} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {
 			service := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return sampleSessions(), nil }}}
@@ -99,12 +99,12 @@ func TestWorkspaceNarrowFooterKeepsHelpQuitAndTerminalFocusKeys(t *testing.T) {
 			h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 			h.send(tea.WindowSizeMsg{Width: width, Height: 25})
 			h.send(tea.MouseMotionMsg{X: 0, Y: h.m.height - 1, Button: tea.MouseNone})
-			footer := ansi.Strip(strings.Split(h.m.View().Content, "\n")[24])
-			for _, key := range []string{"?", "q", "F6"} {
-				if !strings.Contains(footer, key) {
-					t.Fatalf("%d-column footer lost reachable key %s: %q", width, key, footer)
-				}
+			bottom := ansi.Strip(strings.Split(h.m.View().Content, "\n")[24])
+			if strings.Contains(bottom, "F6") || strings.Contains(bottom, "? Help") {
+				t.Fatalf("%d-column frame shows legacy shortcuts: %q", width, bottom)
 			}
+			h.send(tea.KeyPressMsg{Code: '?', Text: "?"})
+			h.until(func() bool { return strings.Contains(h.m.View().Content, "Quick start") })
 		})
 	}
 }

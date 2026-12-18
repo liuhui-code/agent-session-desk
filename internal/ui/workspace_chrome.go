@@ -24,13 +24,7 @@ func (m *Model) renderWorkspaceSidebarPane(g workspaceGeometry) string {
 	raw := m.renderWorkspaceSidebar(g.listWidth, g.listHeight)
 	list := make([]string, 0, g.listHeight+g.listHeaderRows)
 	if g.listHeaderRows > 0 {
-		padding := m.tokens.workspace.contentInset
-		title := fill(padding) + m.styles.workspaceSideTitle.Render("Sessions")
-		hint := m.keyLabel("management", "new") + " New"
-		space := width - lipgloss.Width(title) - lipgloss.Width(hint) - padding
-		if space > 0 && hint != "— New" {
-			title += fill(space) + m.styles.workspaceSideHint.Render(hint)
-		}
+		title := fill(m.tokens.workspace.contentInset) + m.styles.workspaceSideTitle.Render("Sessions")
 		list = append(list, title+fill(width-lipgloss.Width(title)))
 		for i := 1; i < g.listHeaderRows; i++ {
 			list = append(list, fill(width))
@@ -73,12 +67,16 @@ func (m *Model) renderWorkspaceTerminal(g workspaceGeometry, content string) str
 		}
 	}
 	style := m.styles.workspaceHeadingMuted
-	if w.focused && w.conn != nil && w.err == nil && !w.busy {
+	if w.terminalInputFocused() {
 		style = m.styles.workspaceHeading
 	}
 	header := padding + style.Render(cellTruncate(title, g.width, m.tokens.marks.ellipsis)) + "\n" +
 		padding + m.styles.workspaceRule.Render(strings.Repeat(m.tokens.marks.rule, g.width))
 	return fitFrame(header, g.outerWidth, g.headerRows) + "\n" + strings.Join(lines, "\n")
+}
+
+func (w *workspaceState) terminalInputFocused() bool {
+	return w.focused && w.conn != nil && w.err == nil && !w.busy
 }
 
 func workspaceProgram(s session.Session) string {

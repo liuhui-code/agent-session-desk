@@ -62,7 +62,6 @@ type workspaceState struct {
 	document                              *documentOpen
 	documentPointer                       bool
 	sidebarHidden, sidebarFocusBeforeHide bool
-	footerHovered                         bool
 	directories                           directoryState
 	programPointer                        *workspaceProgramPointer
 	programHover                          workspaceProgramHover
@@ -128,7 +127,6 @@ func (w *workspaceState) disconnect() {
 		w.document = nil
 	}
 	w.documentPointer = false
-	w.footerHovered = false
 	w.programPointer = nil
 	w.programHover = workspaceProgramHover{}
 	w.copyPointer = nil
@@ -203,7 +201,6 @@ func (m *Model) workspaceSessions() tea.Cmd {
 
 func (m *Model) workspaceSize() tea.Cmd {
 	w := m.workspace
-	w.footerHovered = false
 	release := tea.Batch(m.finishProgramPointer(), m.finishCopyPointer())
 	w.split.hovered = false
 	if w.conn == nil {
@@ -251,16 +248,16 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 	case workspaceSplitTick:
 		return m.workspaceSplitExpired(), true
 	case tea.MouseWheelMsg:
-		if m.workspaceFooterHit(msg.X, msg.Y) && w.programPointer == nil && w.copyPointer == nil {
+		if m.workspaceCopyPromptHit(msg.X, msg.Y) && w.programPointer == nil && w.copyPointer == nil {
 			return nil, true
 		}
 		if !m.attaching && !m.history.open && !m.help && m.launch == nil {
-			w.footerHovered = false
 			return m.workspaceWheel(msg), true
 		}
 		return nil, true
 	case tea.MouseMotionMsg:
-		if m.workspaceFooterMotion(msg) {
+		if msg.Button == tea.MouseNone && msg.Mod == 0 && w.programPointer == nil && w.copyPointer == nil && !w.split.dragging && m.workspaceCopyPromptHit(msg.X, msg.Y) {
+			w.programHover.latest = nil
 			return nil, true
 		}
 		if !m.attaching && !m.history.open && !m.help && m.launch == nil {
@@ -285,23 +282,20 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		return nil, true
 	case tea.MouseClickMsg:
-		if m.workspaceFooterHit(msg.X, msg.Y) && w.programPointer == nil && w.copyPointer == nil {
+		if m.workspaceCopyPromptHit(msg.X, msg.Y) && w.programPointer == nil && w.copyPointer == nil {
 			return nil, true
 		}
 		if !m.attaching && !m.history.open && !m.help && m.launch == nil {
-			w.footerHovered = false
 			return m.workspaceClick(msg), true
 		}
 		return nil, true
 	case tea.PasteMsg:
-		w.footerHovered = false
 		release := tea.Batch(m.finishProgramPointer(), m.finishCopyPointer())
 		if !m.attaching && !m.history.open && !m.help && w.focused && len(w.tabs) > 0 && w.transition != workspaceQuit && w.transition != workspaceClose && w.transition != workspaceAttention {
 			return tea.Batch(release, m.workspaceWrite(workspaceInput{kind: "paste", text: msg.Content})), true
 		}
 		return release, true
 	case tea.KeyPressMsg:
-		w.footerHovered = false
 		if m.attaching {
 			return nil, true
 		}

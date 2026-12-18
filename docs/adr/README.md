@@ -286,3 +286,6 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0128](0128-graphite-workspace.md) | 已认可英文稿的石墨灰工作台 | 已实现／本地验证 | [实际 View 对照与回归](../testing/results/2026-12-17-graphite-workspace.md) |
 
 | [0129](0129-resident-pet-topmost.md) | 桌宠常驻置顶与键盘焦点分离 | 已实现／本地验证 | [定位与回归](../testing/results/2026-12-17-resident-pet-topmost.md) |
+
+| [0130](0130-powershell-51-native-completion.md) | Windows PowerShell 5.1 原生补全 | 已实现／本地验证 | [回归与 Windows 边界](../testing/results/2026-12-18-ps51-quiet-workspace.md) |
+| [0131](0131-workspace-without-status-footer.md) | 移除工作区常驻底栏 | 已实现／本地验证 | [工作区回归](../testing/results/2026-12-18-ps51-quiet-workspace.md) |

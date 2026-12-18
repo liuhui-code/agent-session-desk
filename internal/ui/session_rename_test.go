@@ -297,13 +297,12 @@ func TestSessionRenameChangesSelectedBackgroundLabelWithoutSwitchingOrTerminalIn
 	h.until(func() bool {
 		return strings.Contains(h.m.View().Content, "shell marker first") && strings.Contains(h.m.View().Content, "中文新名")
 	})
-	h.send(tea.MouseMotionMsg{X: 0, Y: h.m.height - 1, Button: tea.MouseNone})
-	if !strings.Contains(ansi.Strip(h.m.View().Content), "Navigation") {
-		t.Fatal("rename success hid management focus and reachable navigation hints")
-	}
 	if h.m.workspace.focused || h.m.workspace.tabs[h.m.workspace.active].session.ID != "first" {
 		t.Fatal("renaming selected background session activated it")
 	}
+	h.send(tea.KeyPressMsg{Code: '?', Text: "?"})
+	h.until(func() bool { return strings.Contains(h.m.View().Content, "Quick start") })
+	h.send(tea.KeyPressMsg{Code: tea.KeyEscape})
 	service.mu.Lock()
 	defer service.mu.Unlock()
 	if len(service.renamed) != 1 || service.renamed[0].ID != "second" || len(service.starts) != 0 {

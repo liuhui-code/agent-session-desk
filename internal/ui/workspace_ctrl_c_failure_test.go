@@ -49,8 +49,8 @@ func TestDisconnectedWorkspaceCtrlCDoesNotQuitOrReplay(t *testing.T) {
 			if after != before || len(w.buffered) != 0 {
 				t.Fatal("Ctrl+C wrote/replayed input to failed terminal")
 			}
-			if !strings.Contains(h.m.View().Content, "q Quit") {
-				t.Fatal("failed view must show explicit quit action")
+			if !strings.Contains(h.m.View().Content, "disconnected") {
+				t.Fatal("failed view must show why terminal input is unavailable")
 			}
 			h.send(tea.KeyPressMsg{Code: 'q', Text: "q"})
 			if !h.m.closed {

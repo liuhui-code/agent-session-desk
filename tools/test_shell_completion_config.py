@@ -15,15 +15,16 @@ PWSH = os.environ.get("ASD_TEST_PWSH") or shutil.which("pwsh")
 class ShellCompletionConfigTests(unittest.TestCase):
     def run_script(self, source=True, view=True, fail=False):
         configuration = (ROOT / "internal/shellintegration/configure.ps1").read_text()
-        parameters = "@{" + ("PredictionSource=1;" if source else "")
-        parameters += ("PredictionViewStyle=1;" if view else "") + "}"
+        parameters = ["$ErrorAction"]
+        if source:
+            parameters.append("$PredictionSource")
+        if view:
+            parameters.append("$PredictionViewStyle")
         script = """
 $global:options = @(); $global:keys = @(); $global:warnings = @()
-function Get-Command { param($Name,$ErrorAction)
-    [pscustomobject]@{ Parameters = PARAMETERS }
-}
+function PSConsoleHostReadLine { }
 function Set-PSReadLineOption {
-    param($PredictionSource,$PredictionViewStyle,$ErrorAction)
+    param(PARAMETERS)
     FAIL
     if ($PredictionSource) { $global:options += @{PredictionSource=$PredictionSource} }
     if ($PredictionViewStyle) { $global:options += @{PredictionViewStyle=$PredictionViewStyle} }
@@ -31,11 +32,17 @@ function Set-PSReadLineOption {
 function Set-PSReadLineKeyHandler { param($Key,$Function,$ErrorAction)
     $global:keys += @{Key=$Key; Function=$Function}
 }
+function Get-Module { param($Name)
+    [pscustomobject]@{ ExportedCommands = @{
+        'Set-PSReadLineOption' = (Get-Command Set-PSReadLineOption)
+        'Set-PSReadLineKeyHandler' = (Get-Command Set-PSReadLineKeyHandler)
+    } }
+}
 function Write-Warning { param($Message) $global:warnings += $Message }
 & { CONFIGURATION }
 @{Options=@($global:options);Keys=@($global:keys);Warnings=@($global:warnings)} |
     ConvertTo-Json -Depth 5 -Compress
-""".replace("PARAMETERS", parameters).replace("FAIL", "throw 'fixture'" if fail else "")
+""".replace("PARAMETERS", ",".join(parameters)).replace("FAIL", "throw 'fixture'" if fail else "")
         script = script.replace("CONFIGURATION", configuration)
         with tempfile.TemporaryDirectory() as directory:
             env = dict(os.environ)
@@ -61,9 +68,9 @@ function Write-Warning { param($Message) $global:warnings += $Message }
 
     def test_unsupported_source_keeps_native_shell(self):
         result = self.run_script(source=False)
-        self.assertFalse(result["Keys"])
+        self.assertEqual(result["Keys"], [{"Key": "Tab", "Function": "MenuComplete"}])
         self.assertFalse(result["Options"])
-        self.assertEqual(len(result["Warnings"]), 1)
+        self.assertFalse(result["Warnings"])
 
     def test_missing_view_keeps_history_suggestions(self):
         result = self.run_script(view=False)
@@ -73,7 +80,7 @@ function Write-Warning { param($Message) $global:warnings += $Message }
     def test_configuration_error_does_not_abort_shell(self):
         result = self.run_script(fail=True)
         self.assertEqual(len(result["Warnings"]), 1)
-        self.assertFalse(result["Keys"])
+        self.assertEqual(result["Keys"], [{"Key": "Tab", "Function": "MenuComplete"}])
 
 
 if __name__ == "__main__":
