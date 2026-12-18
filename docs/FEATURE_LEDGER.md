@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-18：[Alpha 10 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.10)，产物固定 `b6c538d8`。Windows Server 2025 同源原生、短资源、命令入口和便携迁移门禁通过，六件公开附件已逐字节核验。用户桌面、PowerShell 5.1 专项与六会话恢复超时待实机验证。[发布记录](testing/results/2026-12-18-alpha10-release.md)。
+
 2026-12-18：FL-001／FL-002／FL-018 按 [ADR-0130](adr/0130-powershell-51-native-completion.md)适配 Windows PowerShell 5.1 的原生读行器与 Tab 降级。FL-003／FL-018 按 [ADR-0131](adr/0131-workspace-without-status-footer.md)移除工作区常驻底栏，切换时末行留给终端，快捷键在 Help。[实际验证与实机边界](testing/results/2026-12-18-ps51-quiet-workspace.md)。
 
 2026-12-18：FL-003／FL-018 按 [ADR-0128 补记](adr/0128-graphite-workspace.md#2026-12-18-侧栏与焦点细化)更新石墨灰侧栏和焦点提示。[对照证据](testing/results/2026-12-18-workspace-focus.md)记录实际 View、窄窗、输入与分栏验证。
