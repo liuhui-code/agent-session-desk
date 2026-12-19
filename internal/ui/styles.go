@@ -17,32 +17,32 @@ import (
 )
 
 type styles struct {
-	profileBox, profileSelected, profileAction, profileWarning                                                                                                        lipgloss.Style
-	activityIdle                                                                                                                                                      lipgloss.Style
-	attention                                                                                                                                                         lipgloss.Style
-	pathBox, pathBrowseBox, pathText, pathSelected, pathCustom, pathCustomSelected, pathHint                                                                          lipgloss.Style
-	settingsSection, settingsFocusMarker, settingsChoiceIdle, settingsRadioIdle                                                                                       lipgloss.Style
-	helpBox, helpTitle, helpSection, helpKey, helpText, helpHint, helpNote, helpTab, helpScroll                                                                       lipgloss.Style
-	confirmBox, confirmNoticeBox, confirmTitle, confirmNoticeTitle, confirmWarning, confirmDetails, confirmHint, confirmError                                         lipgloss.Style
-	confirmDelete, confirmDeleteFocused, confirmCancel, confirmCancelFocused                                                                                          lipgloss.Style
-	groupInput                                                                                                                                                        textinput.Styles
-	groupLabel, groupContext, groupMode, groupChoice, groupChoiceSelected                                                                                             lipgloss.Style
-	groupName, groupPart, groupHotkey, groupSelectedName, groupSelectedPart                                                                                           lipgloss.Style
-	renameBox, renameTitle, renameHint                                                                                                                                lipgloss.Style
-	renameInput                                                                                                                                                       textinput.Styles
-	searchTip                                                                                                                                                         lipgloss.Style
-	searchBox, searchInput, searchTitle, searchResult, searchSelected, searchCount, searchHint                                                                        lipgloss.Style
-	copy                                                                                                                                                              terminal.CopyStyles
-	settingsBox, settingsTitle, settingsText, settingsHint, settingsChoice, settingsRadio, settingsFocused, settingsError                                             lipgloss.Style
-	sidebarNavigationSelected, sidebarNavigationMetadata, sidebarActive, sidebarMetadataActive, sidebarSelected, sidebarMetadataSelected                              lipgloss.Style
-	workspaceDividerAccent, sidebarIdleStatus                                                                                                                         lipgloss.Style
-	formTitle, formText, formHint, formError                                                                                                                          lipgloss.Style
-	dialog, backdrop                                                                                                                                                  lipgloss.Style
-	formInput                                                                                                                                                         textinput.Styles
-	tab, tabActive                                                                                                                                                    lipgloss.Style
-	title, highlight, dim, error, text, key, separator, panelTitle                                                                                                    lipgloss.Style
-	workspaceSidebar, workspaceHeading, workspaceHeadingMuted, workspaceSideTitle, workspaceSideHint, workspaceDivider, workspaceRule, workspaceFocus, workspaceAlert lipgloss.Style
-	menuDot, menuGap                                                                                                                                                  string
+	profileBox, profileSelected, profileAction, profileWarning                                                                                          lipgloss.Style
+	activityIdle                                                                                                                                        lipgloss.Style
+	attention                                                                                                                                           lipgloss.Style
+	pathBox, pathBrowseBox, pathText, pathSelected, pathCustom, pathCustomSelected, pathHint                                                            lipgloss.Style
+	settingsSection, settingsFocusMarker, settingsChoiceIdle, settingsRadioIdle                                                                         lipgloss.Style
+	helpBox, helpTitle, helpSection, helpKey, helpText, helpHint, helpNote, helpTab, helpScroll                                                         lipgloss.Style
+	confirmBox, confirmNoticeBox, confirmTitle, confirmNoticeTitle, confirmWarning, confirmDetails, confirmHint, confirmError                           lipgloss.Style
+	confirmDelete, confirmDeleteFocused, confirmCancel, confirmCancelFocused                                                                            lipgloss.Style
+	groupInput                                                                                                                                          textinput.Styles
+	groupLabel, groupContext, groupMode, groupChoice, groupChoiceSelected                                                                               lipgloss.Style
+	groupName, groupPart, groupHotkey, groupSelectedName, groupSelectedPart                                                                             lipgloss.Style
+	renameBox, renameTitle, renameHint                                                                                                                  lipgloss.Style
+	renameInput                                                                                                                                         textinput.Styles
+	searchTip                                                                                                                                           lipgloss.Style
+	searchBox, searchInput, searchTitle, searchResult, searchSelected, searchCount, searchHint                                                          lipgloss.Style
+	copy                                                                                                                                                terminal.CopyStyles
+	settingsBox, settingsTitle, settingsText, settingsHint, settingsChoice, settingsRadio, settingsFocused, settingsError                               lipgloss.Style
+	sidebarNavigationSelected, sidebarNavigationMetadata, sidebarActive, sidebarMetadataActive, sidebarSelected, sidebarMetadataSelected                lipgloss.Style
+	workspaceDividerAccent, sidebarIdleStatus                                                                                                           lipgloss.Style
+	formTitle, formText, formHint, formError                                                                                                            lipgloss.Style
+	dialog, backdrop                                                                                                                                    lipgloss.Style
+	formInput                                                                                                                                           textinput.Styles
+	tab, tabActive                                                                                                                                      lipgloss.Style
+	title, highlight, dim, error, text, key, separator, panelTitle                                                                                      lipgloss.Style
+	workspaceSidebar, workspaceHeading, workspaceHeadingMuted, workspaceTitleMuted, workspaceSideHint, workspaceDivider, workspaceFocus, workspaceAlert lipgloss.Style
+	menuDot, menuGap                                                                                                                                    string
 }
 
 func newStyles(t designTokens, profile colorprofile.Profile) styles {
@@ -50,14 +50,14 @@ func newStyles(t designTokens, profile colorprofile.Profile) styles {
 	t = t.forDisplay(profile)
 	base := lipgloss.NewStyle().Foreground(w.text).Background(w.bg)
 	sidebar := lipgloss.NewStyle().Foreground(w.text).Background(w.surface)
+	heading := lipgloss.NewStyle().Background(w.titleBackground).Bold(profile != colorprofile.ASCII && profile != colorprofile.NoTTY)
 	return styles{
 		workspaceSidebar:          sidebar,
-		workspaceHeading:          base.Bold(profile != colorprofile.ASCII && profile != colorprofile.NoTTY),
+		workspaceHeading:          heading.Foreground(w.titleText),
 		workspaceHeadingMuted:     base.Foreground(w.dim),
-		workspaceSideTitle:        sidebar.Bold(profile != colorprofile.ASCII && profile != colorprofile.NoTTY),
+		workspaceTitleMuted:       heading.Foreground(w.titleMuted),
 		workspaceSideHint:         sidebar.Foreground(w.dim),
-		workspaceDivider:          sidebar.Foreground(w.border),
-		workspaceRule:             base.Foreground(w.border),
+		workspaceDivider:          sidebar.Foreground(w.dividerText),
 		workspaceFocus:            lipgloss.NewStyle().Foreground(w.accent),
 		workspaceAlert:            lipgloss.NewStyle().Foreground(w.yellow).Bold(t.bold),
 		attention:                 lipgloss.NewStyle().Foreground(t.colors.yellow).Bold(t.bold),

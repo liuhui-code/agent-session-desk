@@ -1988,7 +1988,7 @@
 
 - 功能：[FL-003](../COVERAGE.md#fl-003)
 - 需求：[FR-03](../COVERAGE.md#fr-03)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0017](../../adr/0017-sidebar-density-preferences.md)、[ADR-0022](../../adr/0022-default-group-sidebar-navigation.md)、[ADR-0027](../../adr/0027-persistent-workspace-split.md)、[ADR-0034](../../adr/0034-configured-footer-modes.md)、[ADR-0035](../../adr/0035-pinned-source-display-colors.md)、[ADR-0036](../../adr/0036-framework-color-profile-display.md)、[ADR-0037](../../adr/0037-directory-pickers-and-bounded-recents.md)、[ADR-0041](../../adr/0041-minimal-workspace-and-iterm-appearance.md)、[ADR-0101](../../adr/0101-copy-notice-keeps-live-input-visible.md)、[ADR-0128](../../adr/0128-graphite-workspace.md)、[ADR-0131](../../adr/0131-workspace-without-status-footer.md)
+- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0017](../../adr/0017-sidebar-density-preferences.md)、[ADR-0022](../../adr/0022-default-group-sidebar-navigation.md)、[ADR-0027](../../adr/0027-persistent-workspace-split.md)、[ADR-0034](../../adr/0034-configured-footer-modes.md)、[ADR-0035](../../adr/0035-pinned-source-display-colors.md)、[ADR-0036](../../adr/0036-framework-color-profile-display.md)、[ADR-0037](../../adr/0037-directory-pickers-and-bounded-recents.md)、[ADR-0041](../../adr/0041-minimal-workspace-and-iterm-appearance.md)、[ADR-0101](../../adr/0101-copy-notice-keeps-live-input-visible.md)、[ADR-0128](../../adr/0128-graphite-workspace.md)、[ADR-0131](../../adr/0131-workspace-without-status-footer.md)、[ADR-0132](../../adr/0132-session-discovery-timeout.md)、[ADR-0134](../../adr/0134-workspace-bottom-notices.md)、[ADR-0135](../../adr/0135-workspace-heading-bands.md)、[ADR-0136](../../adr/0136-workspace-compact-headers-and-divider.md)
 - 优先级 / 阶段 / 层次：P1 / M0 / manual
 - 类型：usability、functional
 - 设计 / 执行：`designed / not_run`
@@ -2006,19 +2006,21 @@
 #### 操作步骤
 
 1. 分别以零个、一个和多个会话启动管理器，查看默认页面。
-2. 按 ADR-0128 核对 Sessions／Workspace／会话标题、24% 默认分栏、竖线两端留白、英文文案及冷蓝焦点。核对侧栏标题只显示 Sessions。用 Ctrl+PgUp/PgDn、侧栏双击／管理 Enter 打开原逻辑视图，管理 n/x 新建或只关闭视图，检查标题行不触发终端写入或隐藏操作。
+2. 按 ADR-0128／0135／0136 核对 Sessions／Workspace／会话标题、24% 默认分栏、竖线与正文边界、英文文案及冷蓝焦点。检查共用的独立标题底色、粗体和单行高度，Workspace 紧接 Sessions，63×20 堆叠保留第二个会话与 WAIT。用 Ctrl+PgUp/PgDn、侧栏双击／管理 Enter 打开原逻辑视图，管理 n/x 新建或只关闭视图，检查标题行不触发终端写入或隐藏操作。
 3. 管理焦点 S 打开设置，向下选择侧栏密度行，再用左右／h/l 和空格切换 full／compact／minimal／auto；保存成功后退出并重新打开 UI。
 4. 管理焦点检查 Workspace 默认组和自定义组计数，Alt+V 往返平铺，1 定位组标题，Enter／右／l／Tab 切换折叠；退出重开检查模式／折叠／密度。
 5. 管理 ? 打开五键入门，Tab 切全部快捷键；分别在宽／窄／低窗口用 j/k、方向键、PgUp/PgDn、Ctrl+U/D、Home/End、g/G 到达首尾页，再切回短页。
 6. 帮助中点击 Tab／滚轮不操作后台；在短／全帮助分别粘贴 n、q、j、Tab 字符和多行，核对消费整段并关闭，不解释载荷；另用 n、q、Ctrl+C、F6、Ctrl+PgDn、Enter 关闭，核对没有同时新建、退出、切换或向原终端提交；打开前阻塞已接受输入，完成写入后才显示帮助。
 7. 在 12／49／63／80／120／160 列核对标题和堆叠。切换 Session 时比较连接中与已连帧的末行、有效终端尺寸和光标，测试键盘／粘贴、末行鼠标与主动搜索提示。
-8. 以相同合成数据与尺寸核对主界面管理／终端焦点、空白、连接中、错误和长字段；在各密度选择嵌套组中的会话，检查缩进及元信息整行高亮；鼠标悬停／按住／移出分隔符并缩放，核对粗线和颜色及输入归属。
-9. 调整并保存侧栏比例，拖动中观测磁盘不变；用无按钮松开／漏松开后移动等结束，再重开。穿插其他偏好保存、旧回执、写失败和等待退出。
-10. 通过隔离 ui.toml v7 加载历史底栏模式 full／compact／minimal／curated，修改主题／密度后重开核对值保持，工作区显示一致；测试终端焦点 S／方向键仍属程序。
-11. 在固定来源和产品 TrueColor helper 中分别读取作者色值与实际显示值，逐单元格对照两主题 20 角色及 6 组合；再在真实 View 同时显示原终端 RGB／索引属性，分开检查管理样式和终端内容。
-12. 固定 TrueColor／ANSI256／ANSI／ASCII，在来源与产品真实渲染器禁用输入、只写内存，对照 24 颜色／6 组合；再向实际 Model 报告能力，往返有限能力／TrueColor，检查模态、原 Run／草稿和默认色请求／复位包。
-13. 在新建／创建分组目录字段对照来源建议：预选与自定义项、浏览／编辑／软选择、Tab 文件系统轮换、非空无效目录留在字段；输入期间延迟扫描，关闭／换字段／新弹窗后交付旧结果。按主题、四能力与宽／窄／低窗口核对浮层和输入焦点。
-14. 在实时提示符位于原终端最后一行时拖选合成文字，释放不复制；Ctrl+C复制且保留高亮，再直接Ctrl+V并显式Enter。分别检查真实CopyMode/Selection、焦点、连接、原提示符/草稿和live cursor。
+8. 隔离注入状态查询超时、窗格未知和列表漏报。观察冷启动、首次重试、连续失败、手动刷新和成功恢复。按原连接切换活动和后台标签，穿插正式退出、原生流故障及排队切换时目标消失。
+9. 在宽窗、短窗和隐藏侧栏中显示及清除底部状态提示，加入一条待办并点击实际提示行。在同一窗口切换原 Session 和触发原生历史搜索，核对终端末行、提示行及底边空隙。
+10. 以相同合成数据与尺寸核对主界面管理／终端焦点、空白、连接中、错误和长字段；在各密度选择嵌套组中的会话，检查缩进及元信息整行高亮；鼠标悬停／按住／移出分隔符并缩放，核对粗线和颜色及输入归属。
+11. 调整并保存侧栏比例，拖动中观测磁盘不变；用无按钮松开／漏松开后移动等结束，再重开。穿插其他偏好保存、旧回执、写失败和等待退出。
+12. 通过隔离 ui.toml v7 加载历史底栏模式 full／compact／minimal／curated，修改主题／密度后重开核对值保持，工作区显示一致；测试终端焦点 S／方向键仍属程序。
+13. 在固定来源和产品 TrueColor helper 中分别读取作者色值与实际显示值，逐单元格对照两主题 20 角色及 6 组合；再在真实 View 同时显示原终端 RGB／索引属性，分开检查管理样式和终端内容。
+14. 固定 TrueColor／ANSI256／ANSI／ASCII，在来源与产品真实渲染器禁用输入、只写内存，对照 24 颜色／6 组合；再向实际 Model 报告能力，往返有限能力／TrueColor，检查模态、原 Run／草稿和默认色请求／复位包。
+15. 在新建／创建分组目录字段对照来源建议：预选与自定义项、浏览／编辑／软选择、Tab 文件系统轮换、非空无效目录留在字段；输入期间延迟扫描，关闭／换字段／新弹窗后交付旧结果。按主题、四能力与宽／窄／低窗口核对浮层和输入焦点。
+16. 在实时提示符位于原终端最后一行时拖选合成文字，释放不复制；Ctrl+C复制且保留高亮，再直接Ctrl+V并显式Enter。分别检查真实CopyMode/Selection、焦点、连接、原提示符/草稿和live cursor。
 
 #### 预期与不变量
 
@@ -2029,8 +2031,9 @@
 - 默认组标题一行；ui.toml v7 串行保存整份偏好，旧 v1–v6 加载不改写，显式修改才升级；模式／折叠不改变原 Run 或终端输入。
 - 帮助还原来源居中紫框、标题／分区／键列角色及短／全列表切换，全部实际命令可滚动到达；末页不显示下方更多，来源与中文换行差异如实记录。
 - 帮助消费关闭键一次，粘贴消费整段并关闭、鼠标留在帮助，不操作后台；原 Tab／Session/Run、CLI 草稿、偏好及生命周期不改，不提供未实现业务的虚假快捷键。
-- 按 ADR-0131 移除底栏及横线，空间归工作区。切换时末行没有状态或快捷键闪现，原末行显示、光标与输入按终端区域路由。Help 提供快捷键，主动历史搜索显示自己的临时提示。鼠标悬停不触发终端写入或 resize。
-- 嵌套选中／活动卡片的缩进、标题和元信息保持完整 surface 背景。长名省略后同行状态保持可见，待办显示暖色 WAIT，极窄时用 !。分隔符在管理焦点下细灰、终端可输入时细蓝、悬停／拖动时粗蓝，各态保持两端空隙。移出／几何变化清除过期悬停，纯悬停不改变选择、比例、焦点或写入终端。
+- 按 ADR-0131 移除常驻快捷菜单和横线，按 ADR-0134 将临时状态和待办放入底部独立行，并在常规尺寸保留底边空隙。切换时底部不闪切换指引，终端末行显示、光标和输入按终端区域路由。Help 提供快捷键，主动历史搜索使用终端末行。消息显示、消失或鼠标悬停不触发终端写入或 resize。
+- 查询超时显示稳定提示并退避，手动刷新可使用空闲查询槽。冷启动区分等待和已确认空列表，未知或暂时漏报时凭原生连接证据保持原输入。真实退出或流失败撤销权限，切换到无效目标不得显示前一标签的画面或重放输入。
+- 嵌套选中／活动卡片的缩进、标题和元信息保持完整 surface 背景。长名省略后同行状态保持可见，待办显示暖色 WAIT，极窄时用 !。分隔符常态为高对比粗竖线，终端可输入时用焦点色，悬停／拖动时切换实心分隔符。各态贯穿正文，提示行和外边距保留。缓存画面在终端标题内完整显示只读标记。移出／几何变化清除过期悬停，纯悬停不改变选择、比例、焦点或写入终端。
 - ui.toml 自 v4 的 0 自动／10–90 手动合同保持；旧 v1–v6 加载不改写，显式保存升级 v7，旧 max-v6 读写拒绝 v7。拖动结束仅保存最后预览一次，不依赖松开坐标；运动预览不夹带进其他整份保存，旧成功不回退较新比例，失败恢复旧有效值、显示错误并取消等待退出。终端键仍只输入原 Run。
 - 历史底栏设置在其他整份保存中保留，其值不影响工作区显示。旧 v1–v6 加载及显式升级合同保持，旧程序仍拒读 v7。
 - 非工作台的来源兼容色按原规则，工作台深色栏目使用批准稿取样的显式石墨灰色值。测试分开比较角色和终端内容属性。原终端 RGB／索引颜色、身份与输入不改；16／256 色、Windows／字体／恢复和整体视觉仍需独立证据，前轮差异档案保留。

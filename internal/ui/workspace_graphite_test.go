@@ -126,12 +126,15 @@ func TestGraphiteWorkspaceExportDesignFrames(t *testing.T) {
 		return terminal.Run{Text: text, Width: len(text), Foreground: foreground}
 	}
 	for _, size := range []struct {
-		name          string
+		name, theme   string
 		width, height int
 		focused       bool
 	}{
-		{"wide", 120, 40, true}, {"navigation", 120, 40, false}, {"stacked", 63, 20, false}, {"narrow", 49, 12, true}, {"tiny", 12, 4, true},
+		{"wide", "dark", 120, 40, true}, {"navigation", "dark", 120, 40, false}, {"stacked", "dark", 63, 20, false},
+		{"narrow", "dark", 49, 12, true}, {"tiny", "dark", 12, 4, true},
+		{"light-navigation", "light", 120, 40, false},
 	} {
+		m.applyUITheme(size.theme)
 		m.width, m.height, w.focused = size.width, size.height, size.focused
 		g := m.workspaceGeometry()
 		w.screen = terminal.Screen{Width: g.width, Height: g.height, Cursor: terminal.Cursor{X: len(prompt + "git st"), Y: 3, Visible: true, Shape: 6}, Rows: []terminal.Row{
@@ -140,8 +143,11 @@ func TestGraphiteWorkspaceExportDesignFrames(t *testing.T) {
 			{Runs: []terminal.Run{run(prompt, "rgb:104,184,244"), run("git st", ""), run("atus --short", "rgb:118,121,126")}},
 		}}
 		view := m.View()
-		if size.name == "narrow" && !strings.Contains(strings.Split(ansi.Strip(view.Content), "\n")[0], "last observed") {
-			t.Fatal("narrow attention banner lost its freshness qualifier")
+		if size.name == "stacked" && !strings.Contains(ansi.Strip(view.Content), "API Review WAIT") {
+			t.Fatal("stacked titles displaced the second visible session and its attention marker")
+		}
+		if size.name == "narrow" && !strings.Contains(strings.Split(ansi.Strip(view.Content), "\n")[g.noticeY], "last observed") {
+			t.Fatal("narrow bottom reminder lost its freshness qualifier")
 		}
 		if size.name == "wide" {
 			for _, label := range []string{"Terminal ●", "API Review WAIT", "Regression Tests ⠋", "Docs ●", "Shell Tools ●", "Release Verification Fo… ●"} {
@@ -156,7 +162,6 @@ func TestGraphiteWorkspaceExportDesignFrames(t *testing.T) {
 				}
 			}
 			if g.left != 29 || colorHex(view.BackgroundColor) != "12151b" ||
-				testBackgroundAt(lines[g.bodyY], g.left-1) != "26,29,35" ||
 				testBackgroundAt(lines[g.listY], g.listX+5) != "26,29,35" {
 				t.Fatal("graphite sidebar surface or approved pane proportion differs")
 			}

@@ -234,18 +234,24 @@ func (m *Model) workspaceKeyNow(msg tea.KeyPressMsg) tea.Cmd {
 		if !ok {
 			return nil
 		}
-		if selected.TerminalState != session.TerminalAvailable {
-			m.status = "Target terminal is not interactive"
-			return nil
-		}
+		openable := (workspaceTab{session: selected, live: true}).canConnect()
 		for i, tab := range w.tabs {
 			if sameRun(tab.session, selected) {
+				if !openable && (selected.TerminalState != session.TerminalUnknown || selected.PaneExit != nil ||
+					activityKey(tab.session) != activityKey(selected) || !w.hasOriginalClient(i)) {
+					m.status = "Target terminal is not interactive"
+					return nil
+				}
 				w.focused = true
 				if i == w.active && w.conn != nil {
 					return m.workspaceSize()
 				}
 				return m.activateWorkspace(i)
 			}
+		}
+		if !openable {
+			m.status = "Target terminal is not interactive"
+			return nil
 		}
 		w.nextID++
 		w.tabs = append(w.tabs, workspaceTab{viewID: w.nextID, session: selected, live: true})

@@ -11,13 +11,17 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
-func TestWorkspaceSessionSwitchKeepsBottomRowAvailableToTerminal(t *testing.T) {
+func TestWorkspaceSessionSwitchKeepsNativeLastRowAndBottomGapQuiet(t *testing.T) {
 	h := newWorkspaceHarness(t, directDragFixture())
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker first") })
 	assertNoBottomStatus := func() {
 		t.Helper()
 		lines := strings.Split(ansi.Strip(h.m.View().Content), "\n")
-		last := lines[len(lines)-1]
+		g := h.m.workspaceGeometry()
+		if strings.TrimSpace(lines[len(lines)-1]) != "" {
+			t.Fatal("session switch occupied the bottom gap")
+		}
+		last := lines[g.noticeY]
 		for _, text := range []string{"F6 Navigate", "? Help", "switching", "Reconnecting", "last observed"} {
 			if strings.Contains(last, text) {
 				t.Fatalf("bottom row contains workspace status or shortcuts: %q", last)
@@ -42,8 +46,9 @@ func TestWorkspaceSessionSwitchKeepsBottomRowAvailableToTerminal(t *testing.T) {
 	h.send(workspaceFrame{generation: w.generation, screen: screen})
 	view := h.m.View()
 	lines := strings.Split(ansi.Strip(view.Content), "\n")
-	if !strings.Contains(lines[h.m.height-1], "original draft") || view.Cursor == nil || view.Cursor.Y != h.m.height-1 {
-		t.Fatal("bottom row does not show the active terminal's draft and cursor")
+	lastNative := g.y + g.height - 1
+	if !strings.Contains(lines[lastNative], "original draft") || view.Cursor == nil || view.Cursor.Y != lastNative {
+		t.Fatal("last terminal row does not show the active draft and cursor")
 	}
 	h.send(tea.KeyPressMsg{Code: 'k', Mod: tea.ModAlt})
 	assertNoBottomStatus()

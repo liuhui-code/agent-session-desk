@@ -40,11 +40,16 @@ type SessionActivity struct {
 // AttentionSnapshot keeps metadata freshness separate from terminal health,
 // display activity and pending evidence. It grants no Agent input authority.
 type AttentionSnapshot struct {
-	Items      []AttentionItem
-	ObservedAt time.Time
-	Freshness  ObservationFreshness
-	Stream     StreamObservation
-	Activity   SessionActivity
+	Items           []AttentionItem
+	ObservedAt      time.Time
+	Freshness       ObservationFreshness
+	Stream          StreamObservation
+	Activity        SessionActivity
+	HTTPUnavailable bool
+}
+
+func (s AttentionSnapshot) SourceAvailable(item AttentionItem) bool {
+	return !s.HTTPUnavailable || item.Origin == nil || item.Origin.Adapter != "http-question-v1"
 }
 
 func (s AttentionSnapshot) EffectiveFreshness(now time.Time) ObservationFreshness {
@@ -64,7 +69,7 @@ func (s AttentionSnapshot) Clone() AttentionSnapshot {
 
 func (s AttentionSnapshot) TargetAvailable(item AttentionItem) bool {
 	t := s.Stream.Source
-	return item.TerminalAvailable && !((s.Stream.Health == StreamFailed || s.Stream.Health == StreamSynchronizing) &&
+	return s.SourceAvailable(item) && item.TerminalAvailable && !((s.Stream.Health == StreamFailed || s.Stream.Health == StreamSynchronizing) &&
 		t.ID == item.Source.ID && t.RunID == item.Source.RunID && t.BackendID == item.Source.BackendID)
 }
 

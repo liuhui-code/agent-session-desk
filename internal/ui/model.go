@@ -121,6 +121,7 @@ type Model struct {
 	listGeneration     uint64
 	listCancel         context.CancelFunc
 	listErr            error
+	discoveryRetry     discoveryRetry
 	help               bool
 	helpPage           helpPage
 	attaching          bool
@@ -241,6 +242,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, m.loadSessions()
 		}
 		m.listErr = msg.err
+		m.discoveryRetry.record(msg.err, time.Now())
 		if msg.err != nil {
 			m.publishAttention()
 			m.invalidatePreview()

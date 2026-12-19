@@ -138,7 +138,7 @@ func TestAttentionLateResolvedResultAndUnavailableObservationDoNotNavigate(t *te
 	}
 }
 
-func TestAttentionHeaderClickAndRenderingBoundaries(t *testing.T) {
+func TestBottomAttentionClickAndRenderingBoundaries(t *testing.T) {
 	for _, size := range [][2]int{{160, 40}, {120, 32}, {63, 20}, {49, 12}, {12, 4}, {2, 1}} {
 		t.Run(fmt.Sprint(size), func(t *testing.T) {
 			h, s := attentionUIFixture(t)
@@ -153,7 +153,7 @@ func TestAttentionHeaderClickAndRenderingBoundaries(t *testing.T) {
 					t.Fatalf("row overflow %q", line)
 				}
 			}
-			text, x, y := h.m.attentionHeader()
+			text, x, y := h.m.workspaceReminderAt()
 			if text != "" {
 				h.send(tea.MouseClickMsg{X: x, Y: y, Button: tea.MouseLeft})
 				if h.m.attention.center == nil && h.m.attention.centerIntent == nil {
@@ -164,11 +164,11 @@ func TestAttentionHeaderClickAndRenderingBoundaries(t *testing.T) {
 	}
 }
 
-func TestAttentionHeaderClickWorksWithSidebarHidden(t *testing.T) {
+func TestBottomAttentionClickWorksWithSidebarHidden(t *testing.T) {
 	h, s := attentionUIFixture(t)
 	h.m.workspace.sidebarHidden = true
 	h.send(sessionsMsg{sessions: sampleSessions(), attention: []session.AttentionItem{s.item}})
-	text, x, y := h.m.attentionHeader()
+	text, x, y := h.m.workspaceReminderAt()
 	if text == "" {
 		t.Fatal("hidden sidebar lost reminder")
 	}
@@ -183,7 +183,7 @@ func TestAttentionHeaderClickWorksWithSidebarHidden(t *testing.T) {
 	}
 }
 
-func TestAttentionHeaderClickReleasesOriginalProgramPointer(t *testing.T) {
+func TestBottomAttentionClickReleasesOriginalProgramPointer(t *testing.T) {
 	h, s := attentionUIFixture(t)
 	h.until(func() bool { return h.m.workspace.screen.Width > 0 })
 	frame := h.m.workspace.screen
@@ -196,7 +196,7 @@ func TestAttentionHeaderClickReleasesOriginalProgramPointer(t *testing.T) {
 	if h.m.workspace.programPointer == nil {
 		t.Fatal("program gesture did not start")
 	}
-	_, x, y := h.m.attentionHeader()
+	_, x, y := h.m.workspaceReminderAt()
 	h.send(tea.MouseClickMsg{X: x, Y: y, Button: tea.MouseLeft})
 	h.until(func() bool { return h.m.attention.center != nil })
 	h.send(tea.KeyPressMsg{Code: tea.KeyEnter})

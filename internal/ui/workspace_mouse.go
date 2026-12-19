@@ -42,7 +42,7 @@ func (m *Model) workspaceClickNow(msg tea.MouseClickMsg) tea.Cmd {
 	if w.transition != workspaceIdle {
 		return nil
 	}
-	if msg.Button == tea.MouseLeft && m.attentionHeaderHit(msg.X, msg.Y) {
+	if msg.Button == tea.MouseLeft && m.workspaceReminderHit(msg.X, msg.Y) {
 		return tea.Batch(m.finishProgramPointer(), m.beginAttentionCenter())
 	}
 	w.split.dragging = false

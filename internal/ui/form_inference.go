@@ -27,12 +27,42 @@ func (m *Model) pollForms(now time.Time) {
 	m.publishAttention()
 }
 
+func (m *Model) observeForwardedAttention(source session.Session, conn terminal.Connection, screen terminal.Screen) {
+	if m.closed || conn == nil || !terminal.FrameSynchronized(conn, screen) {
+		return
+	}
+	seen, original := false, false
+	for _, live := range m.sessions {
+		if live.ID != source.ID {
+			continue
+		}
+		seen = true
+		if !sameRun(live, source) || live.BackendID != source.BackendID {
+			continue
+		}
+		if live.TerminalState == session.TerminalExited || live.PaneExit != nil {
+			return
+		}
+		original = true
+	}
+	if seen && !original {
+		return
+	}
+	if m.attention.forms.ObserveForwarded(source, screen, time.Now()) {
+		m.rebuildAttention()
+		m.publishAttention()
+	}
+}
+
 func (m *Model) rebuildAttention() {
 	a := &m.attention
 	old := a.items
 	n := len(a.reported)
+	availability := session.AttentionSnapshot{HTTPUnavailable: a.read.httpEnabled && !a.read.httpHealthy}
 	for _, explicit := range a.reported {
-		a.forms.Suppress(explicit.Source)
+		if availability.SourceAvailable(explicit) {
+			a.forms.Suppress(explicit.Source)
+		}
 	}
 	native := m.programItems()
 	for _, item := range native {
@@ -51,9 +81,17 @@ func (m *Model) rebuildAttention() {
 	for _, item := range append(native, inferred...) {
 		suppressed := false
 		for _, explicit := range a.reported {
-			if sameRun(explicit.Source, item.Source) && explicit.Source.BackendID == item.Source.BackendID {
+			if availability.SourceAvailable(explicit) && sameRun(explicit.Source, item.Source) && explicit.Source.BackendID == item.Source.BackendID {
 				suppressed = true
 				break
+			}
+		}
+		if item.Inferred && !suppressed {
+			for _, explicit := range native {
+				if explicit.TerminalAvailable && explicit.Kind == item.Kind && sameRun(explicit.Source, item.Source) && explicit.Source.BackendID == item.Source.BackendID {
+					suppressed = true
+					break
+				}
 			}
 		}
 		if !suppressed && len(a.items) < session.MaxAttentionItems {

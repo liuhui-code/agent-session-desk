@@ -1,15 +1,19 @@
 package ui
 
 import (
+	"slices"
+	"time"
+
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
-	"time"
 )
 
 func (m *Model) attentionSnapshotAt(now time.Time) session.AttentionSnapshot {
 	s := session.AttentionSnapshot{Items: m.attention.items, ObservedAt: m.attention.observedAt, Freshness: session.ObservationFresh}
+	s.HTTPUnavailable = m.attention.read.httpEnabled && !m.attention.read.httpHealthy
 	s.Activity = m.companionActivityAt(now)
-	if m.listErr != nil || m.attaching || m.attention.read.failed || (m.attention.read.httpEnabled && !m.attention.read.httpHealthy) {
+	if m.listErr != nil || m.attaching || m.attention.read.failed ||
+		(s.HTTPUnavailable && !slices.ContainsFunc(s.Items, s.SourceAvailable)) {
 		s.Freshness = session.ObservationStale
 	}
 	if m.closed {

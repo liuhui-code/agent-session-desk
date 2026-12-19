@@ -289,3 +289,8 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 
 | [0130](0130-powershell-51-native-completion.md) | Windows PowerShell 5.1 原生补全 | 已实现／本地验证 | [回归与 Windows 边界](../testing/results/2026-12-18-ps51-quiet-workspace.md) |
 | [0131](0131-workspace-without-status-footer.md) | 移除工作区常驻底栏 | 已实现／本地验证 | [工作区回归](../testing/results/2026-12-18-ps51-quiet-workspace.md) |
+| [0132](0132-session-discovery-timeout.md) | 限时会话发现、失败退避和原终端连续性 | 已实现 | [复现与验证](../testing/results/2026-12-18-session-discovery-timeout.md) |
+| [0133](0133-forwarded-attention-events.md) | 在收到终端画面时筛选介入事件 | 已实现 | [复现与验证](../testing/results/2026-12-18-forwarded-attention-events.md) |
+| [0134](0134-workspace-bottom-notices.md) | 工作区临时提示与待办使用底部间距 | 已实现 | [回归](../testing/results/2026-12-18-workspace-bottom-notices.md) |
+| [0135](0135-workspace-heading-bands.md) | 工作区统一标题底色并对齐分栏线 | 已实现 | [回归](../testing/results/2026-12-19-workspace-heading-bands.md) |
+| [0136](0136-workspace-compact-headers-and-divider.md) | 单行标题、高对比分栏及堆叠行数 | 已实现／本地验证 | [回归](../testing/results/2026-12-19-workspace-hierarchy.md) |

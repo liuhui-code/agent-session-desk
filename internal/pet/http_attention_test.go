@@ -35,12 +35,12 @@ func TestHTTPQuestionReachesUIAndPetWhileTerminalEnumerationFails(t *testing.T) 
 	testHTTPQuestionToUIAndPet(t, false)
 }
 
-func TestHTTPQuestionFallbackReachesUIAndPetWhileSSEAndEnumerationFail(t *testing.T) {
+func TestHTTPQuestionReminderSurvivesSSEAndEnumerationFailure(t *testing.T) {
 	testHTTPQuestionToUIAndPet(t, true)
 }
 
-func testHTTPQuestionToUIAndPet(t *testing.T, fallback bool) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+func testHTTPQuestionToUIAndPet(t *testing.T, disconnect bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	db, e := store.Open(ctx, filepath.Join(t.TempDir(), "metadata.sqlite3"), "http-pet")
 	if e != nil {
@@ -61,7 +61,7 @@ func testHTTPQuestionToUIAndPet(t *testing.T, fallback bool) {
 	var pending atomic.Bool
 	pending.Store(true)
 	var streamUnavailable atomic.Bool
-	streamUnavailable.Store(fallback)
+	var failedSubscriptions, pendingReads atomic.Int32
 	events := make(chan string, 2)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
@@ -70,6 +70,7 @@ func testHTTPQuestionToUIAndPet(t *testing.T, fallback bool) {
 			return
 		}
 		if r.URL.Path == "/question" {
+			pendingReads.Add(1)
 			if pending.Load() {
 				fmt.Fprint(w, `[{"id":"q1","sessionID":"native"}]`)
 			} else {
@@ -78,6 +79,7 @@ func testHTTPQuestionToUIAndPet(t *testing.T, fallback bool) {
 			return
 		}
 		if streamUnavailable.Load() {
+			failedSubscriptions.Add(1)
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}
@@ -88,6 +90,9 @@ func testHTTPQuestionToUIAndPet(t *testing.T, fallback bool) {
 			case <-r.Context().Done():
 				return
 			case text := <-events:
+				if text == "disconnect" {
+					return
+				}
 				fmt.Fprintf(w, "data: %s\n\n", text)
 				w.(http.Flusher).Flush()
 			}
@@ -123,7 +128,7 @@ func testHTTPQuestionToUIAndPet(t *testing.T, fallback bool) {
 	}()
 	defer func() { stop(); <-done }()
 	run(m.Init())
-	waiting := false
+	waiting, reconnected := false, false
 	var itemID string
 	for {
 		select {
@@ -142,20 +147,28 @@ func testHTTPQuestionToUIAndPet(t *testing.T, fallback bool) {
 				if projection.Kind != Question || view.Items[0].Inferred || view.Items[0].Source.RunID != source.RunID {
 					t.Fatal("wrong HTTP reminder projection", view)
 				}
-				if fallback && projection.Label() != "WAIT?" {
-					t.Fatal("degraded source presented as healthy", projection.Label())
-				}
 				itemID = view.Items[0].ID
 				waiting = true
 				pending.Store(false)
-				streamUnavailable.Store(false)
+				if disconnect {
+					streamUnavailable.Store(true)
+					events <- "disconnect"
+					continue
+				}
 				events <- `{"type":"question.replied","properties":{"requestID":"q1","sessionID":"native"}}`
 			}
+			if waiting && disconnect && !reconnected && failedSubscriptions.Load() >= 2 {
+				if projection.Count != 1 || projection.Label() != "WAIT?" || pendingReads.Load() != 1 {
+					t.Fatal("failed subscriptions changed the retained reminder or fetched the pending list", view, pendingReads.Load())
+				}
+				reconnected = true
+				streamUnavailable.Store(false)
+			}
 			if waiting && projection.Count == 0 {
-				if fallback {
+				if disconnect {
 					item, err := db.Attention(ctx, itemID)
-					if err != nil || item.State != "withdrawn" {
-						t.Fatal("GET disappearance claimed answer", item.State, err)
+					if !reconnected || err != nil || item.State != "withdrawn" {
+						t.Fatal("absence on real reconnect was mistaken for a reply or polled early", item.State, err)
 					}
 				}
 				if svc.writes.Load() != 0 {

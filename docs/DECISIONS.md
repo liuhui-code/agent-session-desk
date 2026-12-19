@@ -1,5 +1,15 @@
 # 决策记录
 
+2026-12-19 按 [ADR-0136](adr/0136-workspace-compact-headers-and-divider.md)将两侧标题压成一行，使用独立底色并加强分栏，堆叠时为标题单独分配空间。
+
+2026-12-19 按 [ADR-0135](adr/0135-workspace-heading-bands.md)统一工作区标题带底色，竖线连续覆盖正文并对齐留白边界。
+
+2026-12-18 按 [ADR-0134](adr/0134-workspace-bottom-notices.md)把工作区临时状态与待办提示移到底部，共用一行并保留底边空隙，维持切换画面、原生末行与帮助快捷键合同。
+
+2026-12-18 按 [ADR-0133](adr/0133-forwarded-attention-events.md)在收到已核验的终端画面时筛选人工介入记录，并撤除定时读取 HTTP 待办的旧路径。[实际验证](testing/results/2026-12-18-forwarded-attention-events.md)。
+
+2026-12-18 按 [ADR-0132](adr/0132-session-discovery-timeout.md)实现会话发现有界并发、端口登记核对、查询退避和独立的终端连接存续判断。[实际记录](testing/results/2026-12-18-session-discovery-timeout.md)分别保留状态查询、原生视图和启动器的执行证据。
+
 2026-12-18：按 [ADR-0130](adr/0130-powershell-51-native-completion.md)复用 Windows PowerShell 5.1 已加载且可用的预测读行器，并使 Tab 菜单降级到原生顺序补全。按 [ADR-0131](adr/0131-workspace-without-status-footer.md)移除工作区常驻底栏，快捷键查阅集中到 Help。
 
 2026-12-18：按 [ADR-0128 补记](adr/0128-graphite-workspace.md#2026-12-18-侧栏与焦点细化)调整侧栏标题、分隔线留白和输入焦点显示。同行待办标记优先占位，快捷键和原生输入继续走原路径。

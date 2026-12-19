@@ -77,7 +77,7 @@ func TestWorkspaceDividerShowsFocusAndKeepsDragFeedback(t *testing.T) {
 		if ansi.Strip(cell) != glyph {
 			t.Fatalf("divider glyph: %q", ansi.Strip(cell))
 		}
-		c := m.tokens.workspacePalette(m.colorProfile).border
+		c := m.tokens.workspacePalette(m.colorProfile).dividerText
 		if accent {
 			c = m.tokens.workspacePalette(m.colorProfile).accent
 		}
@@ -87,24 +87,24 @@ func TestWorkspaceDividerShowsFocusAndKeepsDragFeedback(t *testing.T) {
 			t.Fatalf("divider role differs: got %s want %s", got, want)
 		}
 	}
-	check("│", false)
+	check("┃", false)
 	m.workspace.focused = true
-	check("│", false)
+	check("┃", false)
 	m.workspace.conn = &workspaceStream{closed: make(chan struct{})}
-	check("│", true)
+	check("┃", true)
 	m.workspace.focused = false
 	g := m.workspaceGeometry()
 	m.workspaceSplitMotion(tea.MouseMotionMsg{X: g.bodyX + g.left + 1, Y: g.y, Button: tea.MouseNone})
-	check("┃", true)
+	check("█", true)
 	if m.cursor != 0 || m.workspace.focused || m.workspace.pending != 0 || m.workspace.split.override {
 		t.Fatal("hover changed selection, input ownership or split")
 	}
 	m.workspaceSplitMotion(tea.MouseMotionMsg{X: 0, Y: g.y, Button: tea.MouseNone})
-	check("│", false)
+	check("┃", false)
 	m.workspaceClick(tea.MouseClickMsg{X: g.bodyX + g.left + 1, Y: g.y, Button: tea.MouseLeft})
-	check("┃", true)
+	check("█", true)
 	m.workspaceSplitRelease(tea.MouseReleaseMsg{X: 0, Y: g.y, Button: tea.MouseLeft})
-	check("│", false)
+	check("┃", false)
 	m.workspaceSplitMotion(tea.MouseMotionMsg{X: g.bodyX + g.left + 1, Y: g.y, Button: tea.MouseNone})
 	m.Update(tea.WindowSizeMsg{Width: 63, Height: 25})
 	if m.workspace.split.hovered {

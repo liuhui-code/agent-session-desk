@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const Version = "0.1.0-alpha.10"
+const Version = "0.1.0-alpha.11"
 
 func Build() string {
 	v := Version

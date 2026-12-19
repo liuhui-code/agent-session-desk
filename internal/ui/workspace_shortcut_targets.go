@@ -10,13 +10,13 @@ import (
 func (m *Model) workspaceShortcutTarget(index int) bool {
 	w := m.workspace
 	t := w.tabs[index]
-	if index == w.active && w.conn != nil && w.err == nil {
+	if w.hasOriginalClient(index) {
 		return true
 	}
 	if t.session.TerminalState == session.TerminalExited {
 		return true // Explicit Stop retains its existing read-only navigation contract.
 	}
-	return t.live && t.session.TerminalState == session.TerminalAvailable && t.session.PaneExit == nil
+	return t.canConnect()
 }
 func (m *Model) workspaceNumberShortcut(position int) tea.Cmd {
 	for i := range m.workspace.tabs {

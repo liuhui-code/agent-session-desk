@@ -34,7 +34,7 @@ func (m *Model) workspaceCopyPrompt() (string, *tea.Cursor) {
 }
 
 func (m *Model) workspaceCopyPromptHit(x, y int) bool {
-	if m.workspace.screen.CopyPrompt == nil || y != m.height-1 {
+	if m.workspace.screen.CopyPrompt == nil {
 		return false
 	}
 	_, cursor := m.workspaceCopyPrompt()

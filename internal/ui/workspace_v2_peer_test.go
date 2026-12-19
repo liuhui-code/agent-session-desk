@@ -34,6 +34,7 @@ type uiV2Service struct {
 	clipboard           bool
 	receipts            []string
 	mouse               bool
+	initialText         string
 	*workspaceFixture
 	t       *testing.T
 	mu      sync.Mutex
@@ -101,6 +102,15 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 	if features&(wirev2.ProgramMouse|wirev2.CopyPointer) != 0 {
 		cols = 4
 	}
+	view := uiV2FeatureScreen(scope, 1, features)
+	if s.initialText != "" {
+		// This test-only payload contains ASCII terminal output.
+		cols = uint16(len(s.initialText))
+		body, _ := json.Marshal(s.initialText)
+		view = []byte(strings.Replace(string(view), `"cols":1`, fmt.Sprintf(`"cols":%d`, cols), 1))
+		view = []byte(strings.Replace(string(view), `"text":"x","fg":"default","bg":"default","flags":0,"width":1`,
+			fmt.Sprintf(`"text":%s,"fg":"default","bg":"default","flags":0,"width":%d`, body, cols), 1))
+	}
 	bound, e := wirev2.EncodeBound(wirev2.Bound{RequestID: bind.RequestID, Features: features, Scope: scope, Cols: cols, Rows: 1})
 	if e != nil {
 		return e
@@ -108,7 +118,7 @@ func (s *uiV2Service) serve(peer net.Conn, scope wirev2.ViewScope, features wire
 	if e = writeUIV2(peer, wirev2.Control, 1, bound); e != nil {
 		return e
 	}
-	if e = writeUIV2(peer, wirev2.View, 2, uiV2FeatureScreen(scope, 1, features)); e != nil {
+	if e = writeUIV2(peer, wirev2.View, 2, view); e != nil {
 		return e
 	}
 	message, seq, total := uint64(3), uint64(1), uint64(0)
@@ -307,6 +317,9 @@ func (s *uiV2Service) OpenTerminal(ctx context.Context, target session.Session, 
 	go func() { done <- s.serve(peer, scope, features, string(target.RunID)) }()
 	open := terminal.OpenPSMuxV2Input
 	cols := 1
+	if s.initialText != "" {
+		cols = len(s.initialText)
+	}
 	if s.mouse {
 		open = terminal.OpenPSMuxV2Mouse
 		cols = 4

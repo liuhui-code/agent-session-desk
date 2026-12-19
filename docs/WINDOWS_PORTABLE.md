@@ -1,16 +1,16 @@
-# Windows 便携预发布（Alpha 10）
+# Windows 便携预发布（Alpha 11）
 
-Alpha 10 更新石墨灰工作区，移除切换 Session 时刷新的常驻底栏。导航焦点按 `?` 查看 Help，`Tab` 展开全部快捷键。Windows PowerShell 5.1 优先复用已加载且支持预测的 PSReadLine，Tab 优先使用原生菜单，菜单绑定失败时尝试顺序补全。新增离线 `profiles path`、`profiles check` 和 `profiles import`，与 `P` 预置共用配置。桌宠置顶保持独立于工作台键盘焦点。
+Alpha 11 使用单行高对比标题和更清楚的分隔线，Workspace 紧接 Sessions。临时提示位于底部留白上方，普通会话切换时保持安静。导航焦点按 `?` 查看 Help，`Tab` 展开全部快捷键。会话发现以原有期限为限并发核对，失败时退避，并保留经验证的原终端。
 
-**本版 Windows 用户实机未验证。** 此前 Windows 10 仅对较早的 UI demo 构建运行了七项使用合成终端的 UI 测试。正式候选的 Windows 托管 CI 原生合同和短资源场景与用户 Windows Terminal、实体键鼠、IME、真实 Agent 实测分开记录。六会话恢复超时仍待实机复查。原生标签栏 + 仍打开普通 Terminal。
+**本版 Windows 用户桌面待验。** 较早 Windows 10 demo 跑过限定 UI 回归。较早的隔离台架中，两版均重新打开了六个合成会话，当时未复现用户报告的恢复超时。原故障原因、实体键鼠、IME、PowerShell 5.1 专项和真实 Agent 联调仍待验证。[发布范围](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.11/docs/testing/results/2026-12-19-alpha11-release.md)。
 
-Alpha 10 沿用 Alpha 7 的固定 v2 终端运行库，保留最近十个后台 v2 连接，切回直接复用；末帧取消 512 KiB 总限制，后台降低取屏频率。终端选区右键 **Add to chat** 将引用加入原 Agent 的原生输入，保留草稿、不额外发送 Enter。普通 shell 对多行粘贴可能自行执行，请按目标程序理解其原生行为。
+Alpha 11 沿用 Alpha 7 的固定 v2 终端运行库。终端选区右键 **Add to chat** 将引用加入原 Agent 的原生输入，保留草稿，发送由用户在原终端操作。普通 shell 对多行粘贴可能自行执行，请按目标程序理解其原生行为。
 
 管理模式选中 Session 后按 `d`／Delete，确认后持久删除 Session，并撤销列表、已打开视图和全部 Alt 导航目标；管理 `s` 是独立停止入口，组标题 `d` 仍为删除组。Alpha 9 已撤除误加的侧栏 `+`。管理 `n`／`N` 继续新建，`P` 预置入口选择配置后打开当前工作台 Tab。普通 PowerShell 支持历史行内建议和原生补全，Agent CLI 保持原生输入。
 
-**HTTP question 监听默认关闭，必须配置。** 在实际 `metadata.sqlite3` 同目录放置 `attention-http.json`，填写现有 Agent server 的 SSE／完整 GET 待办 URL、字段映射及原 Run 凭据绑定。只监听 `question.asked/replied/rejected`，启动、重连和 SSE 连接失败后有界校准、去重，并复用 UI／宠物提醒。GET 失败保留最后观察，回答或审批由用户在原终端提交。真实 CLI 联调尚待验证。工作台退出即停止监听。[HTTP 配置合同](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.10/docs/ATTENTION_HTTP.md)。
+工作台在接收并核验终端画面时筛选可见的结构化提问和审批事件，无需 HTTP 配置。可选 HTTP SSE 默认关闭，需显式配置。成功订阅后或收到已绑定事件时才发起待办校准，订阅失败时只重试订阅。回答和审批仍由用户在原终端提交。[HTTP 配置合同](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.11/docs/ATTENTION_HTTP.md)。
 
-Alpha 10 的 metadata 为 **v12**、UI 偏好 v7，其余格式 v1，继续使用 Alpha 7 同一运行库。推荐完整 ZIP 新目录；旧于 Alpha 7 的版本不能仅替换 exe 跨运行库升级。Alpha 7 起的受管理安装也须满足完整更新合同、原作用域及相关 UI 正常退出。保留原安装及有效备份，不会自动搬迁 data、活 Run 或 Agent 对话。
+Alpha 11 的 metadata 为 **v12**、UI 偏好 v7，其余格式 v1，继续使用 Alpha 7 同一运行库。推荐完整 ZIP 新目录。旧于 Alpha 7 的版本需要使用完整包升级运行库。Alpha 7 起的受管理安装也须满足完整更新合同、原作用域及相关 UI 正常退出。保留原安装及有效备份，不会自动搬迁 data、活 Run 或 Agent 对话。
 
 旧 Alpha 3 的 `update download/apply` 不支持跨状态格式升级，不能将两个版本的 exe 直接互换或用旧程序回退已经迁移的数据库。首次体验请完整解压到新目录，保留原安装和有效元数据备份；没有自动搬迁旧 data／后台会话。明确迁移旧数据前，须核对原 backend/runtime/namespace/state 作用域，并使用 `metadata backup/check/restore` 的显式流程；不要手改数据库版本、清库或覆盖项目／Agent 历史。
 

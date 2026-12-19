@@ -149,7 +149,7 @@ func TestWorkspaceAddSessionDrainsOriginalDraftAndConsumesLaterInput(t *testing.
 func TestWorkspaceAttentionHeaderRemainsClickable(t *testing.T) {
 	h, s := attentionUIFixture(t)
 	h.send(sessionsMsg{sessions: sampleSessions(), attention: []session.AttentionItem{s.item}})
-	text, left, top := h.m.attentionHeader()
+	text, left, top := h.m.workspaceReminderAt()
 	if text == "" {
 		t.Fatal("missing attention header")
 	}

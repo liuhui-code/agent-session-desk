@@ -434,9 +434,7 @@ func (b *Backend) Stop(ctx context.Context, s session.Session) error {
 	}
 	_, err := b.run(ctx, maxControlBytes, "kill-session", "-t", s.BackendID)
 	if err == nil {
-		b.discovery.mu.Lock()
-		delete(b.discovery.records, s.BackendID)
-		b.discovery.mu.Unlock()
+		b.discovery.forget(s.BackendID)
 	}
 	return err
 }

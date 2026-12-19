@@ -100,12 +100,13 @@ func (m *Model) refreshWorkspace() tea.Cmd {
 // Defer only optional polling; explicit metadata reconciliation after a user
 // action must still run while its terminal view reconnects.
 func (m *Model) pollWorkspace() tea.Cmd {
-	m.pollForms(time.Now())
+	now := time.Now()
+	m.pollForms(now)
 	if m.workspaceConnecting() {
 		return m.schedulePoll()
 	}
 	// Snapshot passive work before the automatic refresh enqueues its own write.
 	forms := m.sampleForms()
 	activity := m.sampleActivity()
-	return tea.Batch(m.refreshWorkspace(), activity, forms, m.loadSessions(), m.loadPreview(), m.schedulePoll())
+	return tea.Batch(m.refreshWorkspace(), activity, forms, m.pollDiscovery(now), m.loadPreview(), m.schedulePoll())
 }

@@ -76,6 +76,7 @@ type workspaceState struct {
 	transition                            workspaceTransition
 	pending                               int
 	switchTarget                          uint64
+	switchSource                          string
 	buffered                              []workspaceInput
 	inputs                                chan workspaceInput
 	service                               workspaceService
@@ -186,10 +187,17 @@ func (m *Model) workspaceSessions() tea.Cmd {
 	tab := w.tabs[w.active]
 	// Enumeration absence is uncertainty, not a failure of the native client.
 	// Its own identity checks and stream errors remain authoritative.
-	if !tab.live && (w.conn != nil || w.busy) {
+	if !tab.live {
 		return nil
 	}
-	if !tab.live || tab.session.TerminalState != session.TerminalAvailable {
+	if tab.live && (w.conn != nil || w.busy) && activityKey(tab.session) != activityKey(w.streamSource) {
+		m.failWorkspace(fmt.Errorf("Original terminal identity changed; view retained"))
+		return nil
+	}
+	if tab.live && tab.session.TerminalState == session.TerminalUnknown && tab.session.PaneExit == nil {
+		return nil
+	}
+	if !tab.canConnect() {
 		m.failWorkspace(fmt.Errorf("Target terminal is not interactive; view retained, no automatic restart"))
 		return nil
 	}
@@ -197,6 +205,10 @@ func (m *Model) workspaceSessions() tea.Cmd {
 		return m.connectWorkspace()
 	}
 	return nil
+}
+
+func (t workspaceTab) canConnect() bool {
+	return t.live && t.session.TerminalState == session.TerminalAvailable && t.session.PaneExit == nil
 }
 
 func (m *Model) workspaceSize() tea.Cmd {
@@ -333,10 +345,13 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		if w.pending == 0 && w.transition == workspaceSwitch && !w.busy {
 			for i, tab := range w.tabs {
-				if tab.viewID == w.switchTarget {
+				if tab.viewID == w.switchTarget && activityKey(tab.session) == w.switchSource {
 					return m.activateWorkspaceNow(i), true
 				}
 			}
+			w.transition = workspaceIdle
+			w.buffered = nil
+			m.status = "Tab target changed before switching"
 		}
 		return m.resumeWorkspaceHostClipboard(), true
 
@@ -361,6 +376,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 			w.conn = msg.conn
 			w.replaceScreen(msg.screen)
 			m.observeProgram(w.streamSource, w.screen.Program, time.Now())
+			m.observeForwardedAttention(w.streamSource, w.conn, w.screen)
 			m.activity.layoutKey = ""
 			m.activityViewport(msg.width, msg.height)
 			m.rememberWorkspace()
@@ -412,6 +428,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		w.readBusy = false
 		w.replaceScreen(msg.screen)
 		m.observeProgram(w.streamSource, w.screen.Program, time.Now())
+		m.observeForwardedAttention(w.streamSource, w.conn, w.screen)
 		m.validateProgramHover()
 		if w.programPointer != nil && !m.programPointerCurrent(w.programPointer) {
 			w.programPointer = nil

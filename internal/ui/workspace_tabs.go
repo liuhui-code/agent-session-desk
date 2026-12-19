@@ -48,10 +48,9 @@ func (m *Model) closeWorkspaceTabNow() tea.Cmd {
 	w.replaceScreen(terminal.Screen{})
 	w.buffered = nil
 	w.transition = workspaceIdle
-	m.status = "View closed; the run continues. Reopen it from the sidebar."
+	m.status = "View closed. The run continues and can be reopened from the sidebar."
 	if len(w.tabs) == 0 {
 		w.focused = false
-		m.status = "Navigation focus; n New, Enter Reopen. The original run continues."
 		return nil
 	}
 	return m.activateWorkspaceNow(w.active)

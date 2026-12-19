@@ -9,6 +9,7 @@ package ui
 import (
 	"strings"
 
+	"github.com/liuhui-code/agent-session-desk/internal/session"
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 
 	tea "charm.land/bubbletea/v2"
@@ -22,16 +23,26 @@ func (m *Model) renderWorkspace() string {
 	w, g := m.workspace, m.workspaceGeometry()
 	var content string
 	switch {
+	case len(w.tabs) == 0 && m.listErr != nil:
+		if g.noticeY < 0 {
+			content = m.styles.error.Render(m.discoveryNotice())
+		} else {
+			content = m.styles.dim.Render("Waiting to load the session list…")
+		}
+	case len(w.tabs) == 0 && m.listBusy && !m.diagnostic.discoveryObserved:
+		content = m.styles.dim.Render("Checking for existing sessions…")
 	case len(w.tabs) == 0:
 		content = m.styles.dim.Render("No open views · Create a terminal or reopen one from the sidebar")
-	case w.busy && (w.screen.Width == 0 || g.bodyY == 0):
+	case w.busy && (w.screen.Width == 0 || g.headerRows == 0):
 		content = m.styles.dim.Render("Connecting to the original terminal…")
 	case w.err != nil:
-		if w.screen.Width > 0 && w.screen.Height > 0 && g.bodyY > 0 {
+		if w.screen.Width > 0 && w.screen.Height > 0 && g.noticeY >= 0 {
 			content = w.screen.RenderWithCopyStyles(g.width, g.height, m.styles.copy)
 		} else {
 			content = m.styles.error.Render("Terminal not interactive: " + label(terminal.FailureSummary(w.err)))
 		}
+	case w.conn == nil && !w.busy && w.screen.Width == 0 && (!w.tabs[w.active].live || w.tabs[w.active].session.TerminalState == session.TerminalUnknown):
+		content = m.styles.dim.Render("Waiting to verify the original terminal…")
 	default:
 		content = w.screen.RenderWithCopyStyles(g.width, g.height, m.styles.copy)
 	}
@@ -49,7 +60,7 @@ func (m *Model) renderWorkspace() string {
 		}
 	}
 	frame := m.renderWorkspaceNotice(m.padWorkspaceBody(body, g), g)
-	return m.renderWorkspaceCopyPrompt(m.renderAttentionHeader(frame), g)
+	return m.renderWorkspaceCopyPrompt(frame, g)
 }
 
 func (m *Model) renderWorkspaceDivider(height int) string {
@@ -61,16 +72,7 @@ func (m *Model) renderWorkspaceDivider(height int) string {
 	}
 	glyph := m.tokens.workspaceDivider(grabbing)
 	line := style.Render(glyph)
-	gap := m.styles.workspaceSidebar.Render(strings.Repeat(" ", lipgloss.Width(glyph)))
-	inset := min(m.tokens.workspace.dividerInsetRows, max(0, (height-1)/2))
-	rows := make([]string, height)
-	for y := range rows {
-		rows[y] = line
-		if y < inset || y >= height-inset {
-			rows[y] = gap
-		}
-	}
-	return strings.Join(rows, "\n")
+	return strings.TrimSuffix(strings.Repeat(line+"\n", height), "\n")
 }
 
 func (m *Model) workspaceCursor() *tea.Cursor {

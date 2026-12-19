@@ -24,7 +24,7 @@ func TestWorkspaceHeadingLeavesNativeContentThroughLastRow(t *testing.T) {
 	if strings.Count(view, h.m.workspace.tabs[0].session.Title) != 2 {
 		t.Fatal("active session lacks a sidebar row and a terminal heading")
 	}
-	if g.y != g.bodyY+g.headerRows || g.y+g.height != h.m.height || g.width != g.outerWidth-2*g.paneInset {
+	if g.y != g.bodyY+g.headerRows || g.y+g.height != g.noticeY || g.noticeY != h.m.height-2 || g.width != g.outerWidth-2*g.paneInset {
 		t.Fatalf("terminal content did not fit between reserved chrome: %+v", g)
 	}
 	if h.m.View().Cursor == nil || h.m.View().Cursor.Y != g.y {
@@ -46,7 +46,8 @@ func TestWorkspaceFeedbackKeepsLastNativeRowAndCursorVisible(t *testing.T) {
 	}
 	h.m.status = ""
 	h.send(tea.MouseMotionMsg{X: h.m.width - 1, Y: h.m.height - 2, Button: tea.MouseNone})
-	if !strings.Contains(h.m.View().Content, "LAST_ROW") || h.m.View().Cursor == nil || h.m.View().Cursor.Y != h.m.height-1 {
+	g := h.m.workspaceGeometry()
+	if !strings.Contains(h.m.View().Content, "LAST_ROW") || h.m.View().Cursor == nil || h.m.View().Cursor.Y != g.y+g.height-1 {
 		t.Fatal("leave did not restore original output/cursor")
 	}
 	h.m.status = "Save failed"
@@ -59,10 +60,10 @@ func TestLastNativeRowReceivesProgramMouse(t *testing.T) {
 	h, s := newProgramMouseHarness(t)
 	g := h.m.workspaceGeometry()
 	h.m.status = "Save failed"
-	last := h.m.height - 1
+	last := g.y + g.height - 1
 	h.send(tea.MouseClickMsg{X: g.x + 3, Y: last, Button: tea.MouseLeft})
-	h.send(tea.MouseMotionMsg{X: g.x + 4, Y: h.m.height - 1, Button: tea.MouseLeft})
-	h.send(tea.MouseReleaseMsg{X: g.x + 4, Y: h.m.height - 1, Button: tea.MouseLeft})
+	h.send(tea.MouseMotionMsg{X: g.x + 4, Y: last, Button: tea.MouseLeft})
+	h.send(tea.MouseReleaseMsg{X: g.x + 4, Y: last, Button: tea.MouseLeft})
 	h.until(func() bool { return h.m.workspace.pending == 0 })
 	if got := directDragWrites(s, "first"); got != fmt.Sprintf("pointer:down,3,%d;pointer:drag,4,%d;pointer:up,4,%d", g.height-1, g.height-1, g.height-1) {
 		t.Fatalf("bottom edge stole a native drag/release: %q", got)

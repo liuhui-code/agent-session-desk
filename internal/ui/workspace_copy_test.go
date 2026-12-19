@@ -202,12 +202,17 @@ func TestWorkspaceNativeSearchPromptKeepsCursorAndUnicodeInputVisible(t *testing
 			h.send(tea.WindowSizeMsg{Width: width, Height: 32})
 			view := h.m.View()
 			cursor := view.Cursor
-			if cursor == nil || cursor.X != h.m.workspaceGeometry().x+min(95, h.m.workspaceGeometry().width-1) || cursor.Y != h.m.height-1 {
+			g := h.m.workspaceGeometry()
+			last := g.y + g.height - 1
+			if cursor == nil || cursor.X != g.x+min(95, g.width-1) || cursor.Y != last {
 				t.Fatalf("native search cursor is not at the visible prompt: %+v", cursor)
 			}
-			bottom := ansi.Strip(strings.Split(view.Content, "\n")[31])
+			bottom := ansi.Strip(strings.Split(view.Content, "\n")[last])
 			if !strings.Contains(bottom, "(search) ") || !strings.Contains(bottom, "needle") {
 				t.Fatal("prompt label or input at cursor was clipped")
+			}
+			if !h.m.workspaceCopyPromptHit(cursor.X, last) || h.m.workspaceCopyPromptHit(cursor.X, g.noticeY) {
+				t.Fatal("copy prompt hit area overlaps the workspace notice")
 			}
 			h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 			if h.m.View().Cursor != nil {

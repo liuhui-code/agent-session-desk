@@ -28,7 +28,7 @@ func TestSSEReconnectRepairsMissedRequestsAndClosuresWithoutPOST(t *testing.T) {
 	status := 200
 	posts := 0
 	connections := 0
-	gets := 0
+	failedReconnect := false
 	messages := make(chan string, 16)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
@@ -41,18 +41,20 @@ func TestSSEReconnectRepairsMissedRequestsAndClosuresWithoutPOST(t *testing.T) {
 		if r.URL.Path == "/question" {
 			mu.Lock()
 			s, b := status, snapshot
-			gets++
+			if s != http.StatusOK && connections >= 2 {
+				failedReconnect = true
+			}
 			mu.Unlock()
 			w.WriteHeader(s)
 			fmt.Fprint(w, b)
 			return
 		}
-		w.Header().Set("Content-Type", "text/event-stream")
-		w.WriteHeader(200)
-		w.(http.Flusher).Flush()
 		mu.Lock()
 		connections++
 		mu.Unlock()
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.WriteHeader(200)
+		w.(http.Flusher).Flush()
 		for {
 			select {
 			case <-r.Context().Done():
@@ -70,7 +72,6 @@ func TestSSEReconnectRepairsMissedRequestsAndClosuresWithoutPOST(t *testing.T) {
 	l.config.EventsURL = server.URL + "/events"
 	l.config.PendingURL = server.URL + "/question"
 	l.retry = 5 * time.Millisecond
-	l.refresh = 20 * time.Millisecond
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() { defer close(done); l.Run(ctx, nil) }()
@@ -103,13 +104,14 @@ func TestSSEReconnectRepairsMissedRequestsAndClosuresWithoutPOST(t *testing.T) {
 	status = 500
 	mu.Unlock()
 	messages <- "disconnect"
-	waitFor(t, func() bool { mu.Lock(); defer mu.Unlock(); return connections >= 2 && gets >= 3 })
+	waitFor(t, func() bool { mu.Lock(); defer mu.Unlock(); return failedReconnect })
 	if !count(2) {
 		t.Fatal("failed reconnect GET lost pending")
 	}
 	mu.Lock()
 	status = 200
 	mu.Unlock()
+	messages <- "disconnect"
 	waitFor(t, func() bool {
 		rows, _ := db.PendingAttention(ctx)
 		found := false

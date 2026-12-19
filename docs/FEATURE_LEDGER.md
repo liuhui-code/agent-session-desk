@@ -1,6 +1,16 @@
 # Feature Ledger
 
+2026-12-19 FL-003／FL-018 按 [ADR-0136](adr/0136-workspace-compact-headers-and-divider.md)收紧 Sessions 到 Workspace 的距离，加强标题与分栏的视觉区分。堆叠保留当前第二会话与介入提示，缓存画面在同一行标题内标只读。[本地回归](testing/results/2026-12-19-workspace-hierarchy.md)。
+
+2026-12-19 FL-003／FL-018 按 [ADR-0135](adr/0135-workspace-heading-bands.md)统一 Sessions 与终端标题带底色，分栏线与正文边界对齐。[回归与 Windows demo 记录](testing/results/2026-12-19-workspace-heading-bands.md)。
+
 2026-12-18：[Alpha 10 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.10)，产物固定 `b6c538d8`。Windows Server 2025 同源原生、短资源、命令入口和便携迁移门禁通过，六件公开附件已逐字节核验。用户桌面、PowerShell 5.1 专项与六会话恢复超时待实机验证。[发布记录](testing/results/2026-12-18-alpha10-release.md)。
+
+2026-12-18 FL-018／FL-020 按 [ADR-0133](adr/0133-forwarded-attention-events.md)在已验证的现有终端帧上观察配对事件，撤除定时 HTTP 待办 GET。可见画面仅提供推断，实际覆盖见[验证记录](testing/results/2026-12-18-forwarded-attention-events.md)。
+
+2026-12-18 FL-003／FL-018／FL-020 按 [ADR-0134](adr/0134-workspace-bottom-notices.md)移动工作区临时提示与待办。保留底边空隙，消息变化不触发终端 resize。[布局与输入回归](testing/results/2026-12-18-workspace-bottom-notices.md)。
+
+2026-12-18 FL-003／FL-004／FL-006／FL-018 按 [ADR-0132](adr/0132-session-discovery-timeout.md)在原期限内减少发现等待，冷启动区分正在查询、查询失败和已确认空列表，暂时未知保留经验证的原终端，重试和原生画面各自计时。[测试结果与现场边界](testing/results/2026-12-18-session-discovery-timeout.md)。
 
 2026-12-18：FL-001／FL-002／FL-018 按 [ADR-0130](adr/0130-powershell-51-native-completion.md)适配 Windows PowerShell 5.1 的原生读行器与 Tab 降级。FL-003／FL-018 按 [ADR-0131](adr/0131-workspace-without-status-footer.md)移除工作区常驻底栏，切换时末行留给终端，快捷键在 Help。[实际验证与实机边界](testing/results/2026-12-18-ps51-quiet-workspace.md)。
 

@@ -75,8 +75,10 @@ if (-not (Test-AsdResourceUIReady $empty 0)) { throw 'Actual current empty works
 foreach ($errorText in @('Connecting to the original terminal…', 'Terminal not interactive: stream failed', 'Reconnecting · read-only last observed screen', 'Read-only last observed screen', 'Terminal disconnected: stale')) {
     if (Test-AsdResourceUIReady "session-00`n$errorText" 1) { throw 'A disconnected or connecting Tab was accepted.' }
 }
+if (Test-AsdResourceUIReady "  session-00      Read-only  `r`nfixture data" 1) { throw 'A compact read-only Tab was accepted.' }
 if (-not (Test-AsdResourceUIReady "session-00`nfixture data" 1)) { throw 'Preliminary normal Tab screen was not recognized.' }
 if (Test-AsdResourceUIReady "No open views`nunknown owner" 0) { throw 'Unknown empty workspace was accepted.' }
+if (Test-AsdResourceUIReady ($empty.Replace('Sessions', 'Other output')) 0) { throw 'The empty-state message without the workspace headings was accepted.' }
 'Resource UI routing/ready guards passed. Unit substitutes only; original HWND and fixture ACK are independently required by native resource execution.'
 
 # Nonzero exits retain an owned-pane diagnostic and keep the original gate.

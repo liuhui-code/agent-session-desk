@@ -3,6 +3,7 @@ package formwatch
 import (
 	"crypto/sha256"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/liuhui-code/agent-session-desk/internal/session"
@@ -24,8 +25,10 @@ type entry struct {
 // lifecycle timestamps. It never persists output, reports events or grants an
 // automatic delivery/approval capability. Call at most once per existing poll.
 type Tracker struct {
-	entries []entry
-	serial  uint64
+	entries          []entry
+	serial           uint64
+	forwarded        []session.AttentionItem
+	retiredForwarded []retiredForwardedEvent
 }
 
 func same(a, b session.Session) bool {
@@ -113,6 +116,14 @@ func (t *Tracker) remove(i int) {
 // Missing discovery is uncertainty. Only an observed ended/replaced Run removes
 // an inference; hidden/inactive panes aren't declared completed.
 func (t *Tracker) Reconcile(sessions []session.Session) {
+	t.forwarded = slices.DeleteFunc(t.forwarded, func(item session.AttentionItem) bool {
+		for _, s := range sessions {
+			if s.ID == item.Source.ID {
+				return !same(s, item.Source) || s.TerminalState == session.TerminalExited || s.PaneExit != nil
+			}
+		}
+		return false
+	})
 	for i := len(t.entries) - 1; i >= 0; i-- {
 		e := &t.entries[i]
 		for _, s := range sessions {
@@ -130,44 +141,62 @@ func (t *Tracker) Reconcile(sessions []session.Session) {
 }
 
 func (t *Tracker) Items(sessions []session.Session) []session.AttentionItem {
-	items := make([]session.AttentionItem, 0, len(t.entries))
+	items := make([]session.AttentionItem, 0, len(t.entries)+len(t.forwarded))
+	for _, item := range t.forwarded {
+		items = append(items, availableItem(item, sessions))
+	}
 	for _, e := range t.entries {
 		if e.item.ID == "" || e.suppressed {
 			continue
 		}
 		item := e.item
-		item.Source, item.TerminalAvailable = e.source, false
-		for _, s := range sessions {
-			if same(e.source, s) && s.TerminalState == session.TerminalAvailable && s.PaneExit == nil {
-				item.TerminalAvailable = true
-				break
-			}
+		item.Source = e.source
+		if !slices.ContainsFunc(t.forwarded, func(received session.AttentionItem) bool {
+			return same(received.Source, item.Source) && received.Kind == item.Kind
+		}) {
+			items = append(items, availableItem(item, sessions))
 		}
-		items = append(items, item)
 	}
 	return items
 }
 
+func availableItem(item session.AttentionItem, sessions []session.Session) session.AttentionItem {
+	item.TerminalAvailable = slices.ContainsFunc(sessions, func(s session.Session) bool {
+		return same(item.Source, s) && s.TerminalState == session.TerminalAvailable && s.PaneExit == nil
+	})
+	return item
+}
+
 func (t *Tracker) View(id string, now time.Time) {
-	for i := range t.entries {
-		if t.entries[i].item.ID == id {
-			t.entries[i].item.ViewedAt = &now
-		}
+	if item := t.findItem(id); item != nil {
+		item.ViewedAt = &now
 	}
 }
 func (t *Tracker) Snooze(id string, duration time.Duration, now time.Time) {
-	for i := range t.entries {
-		e := &t.entries[i]
-		if e.item.ID != id {
-			continue
-		}
-		e.item.SnoozedUntil = nil
-		if duration > 0 {
-			until := now.Add(duration)
-			e.item.SnoozedUntil = &until
-		}
-		e.item.ReminderRevision++
+	item := t.findItem(id)
+	if item == nil {
+		return
 	}
+	item.SnoozedUntil = nil
+	if duration > 0 {
+		until := now.Add(duration)
+		item.SnoozedUntil = &until
+	}
+	item.ReminderRevision++
+}
+
+func (t *Tracker) findItem(id string) *session.AttentionItem {
+	for i := range t.forwarded {
+		if t.forwarded[i].ID == id {
+			return &t.forwarded[i]
+		}
+	}
+	for i := range t.entries {
+		if t.entries[i].item.ID == id {
+			return &t.entries[i].item
+		}
+	}
+	return nil
 }
 
 // Suppress binds trusted precedence to this observed form occurrence, so a
@@ -183,6 +212,8 @@ func (t *Tracker) Suppress(source session.Session) {
 // ForgetSession is used only after an application-confirmed deletion receipt;
 // ordinary enumeration absence must keep its separate uncertainty semantics.
 func (t *Tracker) ForgetSession(id string) {
+	t.forwarded = slices.DeleteFunc(t.forwarded, func(item session.AttentionItem) bool { return item.Source.ID == id })
+	t.retiredForwarded = slices.DeleteFunc(t.retiredForwarded, func(event retiredForwardedEvent) bool { return event.sessionID == id })
 	for i := len(t.entries) - 1; i >= 0; i-- {
 		if t.entries[i].source.ID == id {
 			t.remove(i)

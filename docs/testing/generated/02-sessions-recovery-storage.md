@@ -674,7 +674,7 @@
 
 - 功能：[FL-006](../COVERAGE.md#fl-006)
 - 需求：[FR-05](../COVERAGE.md#fr-05)
-- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)
+- 决策：[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0004](../../adr/0004-cli-agents-and-session-messaging.md)、[ADR-0132](../../adr/0132-session-discovery-timeout.md)
 - 优先级 / 阶段 / 层次：P0 / M2 / windows_e2e
 - 类型：functional、state
 - 设计 / 执行：`designed / not_run`
@@ -691,11 +691,13 @@
 
 1. 正常退出 TUI。
 2. 从夹具侧确认任务继续，重新启动管理器发现并接回 A、B。
+3. 在独立 Windows 便携包中用 Start.cmd 分别重开一个和六个原会话，记录启动器绑定、列表和首屏时间，抽查原进程和原窗格。另用隔离故障在发现阶段延迟精确查询，连续核对原会话身份。
 
 #### 预期与不变量
 
 - 两个 Run 与 nonce 均不变，后台继续读取终端输出。
 - 重开界面不重复创建 agent 或后端 session。
+- 状态查询迟到时不接受部分列表或假空结果。启动器阶段、后端发现和首屏分别记录，受控故障和发布版本实机结论分别记证。
 - 没有消费者时不额外宣称消息自动处理。
 
 #### 需要的证据

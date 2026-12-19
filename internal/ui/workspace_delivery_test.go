@@ -45,7 +45,7 @@ func TestWorkspaceCloseRetiresOpenedConnectionWhoseMessageNeverReachedUpdate(t *
 	fixture := &workspaceFixture{frame: func(session.Session, int, int) terminal.Screen { return screen }}
 	m := New(context.Background(), fixture)
 	m.width, m.height = 120, 32
-	m.workspace.tabs = []workspaceTab{{viewID: 1, session: sampleSessions()[0]}}
+	m.workspace.tabs = []workspaceTab{{viewID: 1, session: sampleSessions()[0], live: true}}
 	cmd := m.connectWorkspace()
 	if cmd == nil {
 		t.Fatal("missing isolated open command")

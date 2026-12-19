@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -22,13 +23,14 @@ func TestWorkspaceSplitKeysOnlyAdjustInManagementFocus(t *testing.T) {
 	if h.m.workspaceGeometry().left != 35 {
 		t.Fatal("management < did not shrink terminal by five percent")
 	}
+	wantSize := fmt.Sprintf("size:80,%d", h.m.workspaceGeometry().height)
 	h.until(func() bool {
 		service.mu.Lock()
 		stream := service.streams["first"]
 		service.mu.Unlock()
 		stream.mu.Lock()
 		defer stream.mu.Unlock()
-		return strings.Contains(strings.Join(stream.writes, ","), "size:80,28")
+		return strings.Contains(strings.Join(stream.writes, ","), wantSize)
 	})
 	service.mu.Lock()
 	stream := service.streams["first"]
@@ -51,13 +53,14 @@ func TestWorkspaceDividerDragChangesSplitWithoutTerminalInput(t *testing.T) {
 	if h.m.workspaceGeometry().left != 60 {
 		t.Fatal("divider did not follow drag to fifty percent")
 	}
+	wantSize := fmt.Sprintf("size:55,%d", h.m.workspaceGeometry().height)
 	h.until(func() bool {
 		service.mu.Lock()
 		stream := service.streams["first"]
 		service.mu.Unlock()
 		stream.mu.Lock()
 		defer stream.mu.Unlock()
-		return strings.Contains(strings.Join(stream.writes, ","), "size:55,28")
+		return strings.Contains(strings.Join(stream.writes, ","), wantSize)
 	})
 	service.mu.Lock()
 	stream := service.streams["first"]

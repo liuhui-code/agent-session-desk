@@ -16,6 +16,12 @@ func (m *Model) applyWorkspaceColors(view *tea.View) {
 	}
 }
 
+func (m *Model) workspaceHeadingRow(content string, inset, width int) string {
+	fill := m.styles.workspaceHeading
+	return fill.Render(strings.Repeat(" ", inset)) + content +
+		fill.Render(strings.Repeat(" ", max(0, width-inset-lipgloss.Width(content))))
+}
+
 func (m *Model) renderWorkspaceSidebarPane(g workspaceGeometry) string {
 	width := g.listWidth + g.listInset
 	fill := func(n int) string {
@@ -24,11 +30,8 @@ func (m *Model) renderWorkspaceSidebarPane(g workspaceGeometry) string {
 	raw := m.renderWorkspaceSidebar(g.listWidth, g.listHeight)
 	list := make([]string, 0, g.listHeight+g.listHeaderRows)
 	if g.listHeaderRows > 0 {
-		title := fill(m.tokens.workspace.contentInset) + m.styles.workspaceSideTitle.Render("Sessions")
-		list = append(list, title+fill(width-lipgloss.Width(title)))
-		for i := 1; i < g.listHeaderRows; i++ {
-			list = append(list, fill(width))
-		}
+		title := m.styles.workspaceHeading.Render("Sessions")
+		list = append(list, m.workspaceHeadingRow(title, m.tokens.workspace.contentInset, width))
 	}
 	if g.listHeight > 0 {
 		for _, line := range strings.Split(ensureExactHeight(raw, g.listHeight), "\n") {
@@ -56,23 +59,37 @@ func (m *Model) renderWorkspaceTerminal(g workspaceGeometry, content string) str
 	}
 	title := "Terminal"
 	w := m.workspace
+	note := ""
+	titleWidth := g.width
+	if w.busy && w.screen.Width > 0 {
+		note = "Read-only last observed screen"
+		gap := m.tokens.layout.itemGap
+		if lipgloss.Width(note)+gap+lipgloss.Width(title) > g.width {
+			note = "Read-only"
+		}
+		titleWidth -= lipgloss.Width(note) + gap
+	}
 	if w.active >= 0 && w.active < len(w.tabs) {
 		s := w.tabs[w.active].session
-		title = m.sessionTitle(s, m.titlePeers(), g.width)
+		title = m.sessionTitle(s, m.titlePeers(), titleWidth)
 		if program := workspaceProgram(s); program != "" && !strings.EqualFold(title, program) {
 			extra := m.tokens.sidebar.separator + program
-			if lipgloss.Width(title+extra) <= g.width {
+			if lipgloss.Width(title+extra) <= titleWidth {
 				title += extra
 			}
 		}
 	}
-	style := m.styles.workspaceHeadingMuted
+	style := m.styles.workspaceTitleMuted
 	if w.terminalInputFocused() {
 		style = m.styles.workspaceHeading
 	}
-	header := padding + style.Render(cellTruncate(title, g.width, m.tokens.marks.ellipsis)) + "\n" +
-		padding + m.styles.workspaceRule.Render(strings.Repeat(m.tokens.marks.rule, g.width))
-	return fitFrame(header, g.outerWidth, g.headerRows) + "\n" + strings.Join(lines, "\n")
+	title = cellTruncate(title, titleWidth, m.tokens.marks.ellipsis)
+	header := style.Render(title)
+	if note != "" {
+		gap := g.width - lipgloss.Width(title) - lipgloss.Width(note)
+		header += m.styles.workspaceHeading.Render(strings.Repeat(" ", gap)) + m.styles.workspaceTitleMuted.Render(note)
+	}
+	return m.workspaceHeadingRow(header, g.paneInset, g.outerWidth) + "\n" + strings.Join(lines, "\n")
 }
 
 func (w *workspaceState) terminalInputFocused() bool {

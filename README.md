@@ -1,6 +1,8 @@
 # Agent Session Desk
 
-Windows x64 [**v0.1.0-alpha.10 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.10)。包含石墨灰工作区、底栏移除、PowerShell 5.1 原生补全适配、离线 Profiles 命令和桌宠非激活置顶。Windows Server 2025 同源门禁通过，用户桌面、PowerShell 5.1 专项和六会话恢复超时仍待实机验证。[发布核验](docs/testing/results/2026-12-18-alpha10-release.md)。
+Windows x64 正在准备 **v0.1.0-alpha.11**。本版收紧工作区标题和分栏，底部提示在普通会话切换时保持安静，改进会话发现超时与终端画面中的待办事件识别。[发布验证记录](docs/testing/results/2026-12-19-alpha11-release.md)。
+
+Windows x64 [**v0.1.0-alpha.10**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.10) 包含石墨灰工作区、PowerShell 5.1 原生补全适配、离线 Profiles 命令和桌宠非激活置顶。[发布核验](docs/testing/results/2026-12-18-alpha10-release.md)。
 
 历史 Windows x64 [**v0.1.0-alpha.9**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.9)：确认 Enter 隔离、PowerShell 读行器恢复、阿尼亚 RUN 写作业动画与误加侧栏 + 撤除。**原生 Windows Terminal 标签栏 + 改绑仍未交付；本版用户 Windows 实机未验证。** P 保持原行为，HTTP 监听仍需配置、真实 CLI 尚未联调。[发布与附件核验](docs/testing/results/2026-12-16-alpha9-release.md)。
 
@@ -86,7 +88,7 @@ Alpha 4 已包含 OSC 8 隐藏的 Markdown 目标保留及满宽边框误拒绝�
 - **眨眼保持稳定**：保留眨眼，修正睁眼／闭眼图的身体横向偏移；清理猫身与名字之间随换帧跳动的碎片，见[补充验证](docs/testing/results/2026-11-26-pet-fragment.md)。
 - **日常入口已更新**：退出旧工作台，再用桌面快捷方式重开即可生效，后台 Run 保留；本次公开 Alpha 2 已包含这些功能；日常旧安装不会自动替换。
 
-当前工作区只显示侧栏会话／分组导航，共享左右留白与顶部间距，隐藏侧栏后内容仍保留边距。`Alt+J/K` 切换会话视图，Alpha 2 新增 [`Alt+1～9` 直达当前已打开的第 1～9 个视图](docs/testing/results/2026-11-28-numbered-tabs.md)（可重绑／禁用），`Ctrl+S` 显隐侧栏，`F6` 切换管理／终端焦点；管理模式固定显示底部快捷键，已移除分组 Expand／Collapse 提示。`F2` 重命名当前活动／所选项；管理 `n` 直接沿最近成功／默认配置创建，`N` 显式编辑，`x` 只关闭视图。最新本机范围见[留白与快捷键验证](docs/testing/results/2026-11-26-workspace-spacing-controls.md)，公开 Alpha 字节仍以其发布报告为准。
+工作区侧栏显示会话与分组。`Alt+J/K` 切换会话视图，[`Alt+1～9` 直达已打开的视图](docs/testing/results/2026-11-28-numbered-tabs.md)，`Ctrl+S` 显隐侧栏，`F6` 切换管理与终端焦点。管理模式按 `?` 查看快捷键。`F2` 重命名当前活动或选中项，`n` 沿用最近成功或默认配置创建，`N` 显式编辑，`x` 关闭视图。临时提示在底部留白上方显示。[标题与分栏预览](docs/testing/results/2026-12-19-workspace-hierarchy.md)。
 
 日常便携 Windows Terminal 的原生“＋”使用独立普通 PowerShell，英文标签名 `Terminal`；它与工作台内管理 `n`／`N` 新建 Session 分开。保留标题栏及窗口按钮，宿主界面配置为英文；已打开窗口的语言可能需下次正常重开宿主生效。[配置边界](docs/CONFIGURATION.md#原生-windows-terminal-新标签)与[实际验证](docs/testing/results/2026-11-28-native-terminal-default.md)单列；Alpha 2 包含此原生新标签配置。
 

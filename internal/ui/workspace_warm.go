@@ -51,12 +51,31 @@ func (w *workspaceState) pruneWarm() {
 	for i := len(w.warm) - 1; i >= 0; i-- {
 		v := w.warm[i]
 		for _, tab := range w.tabs {
-			if sameRun(tab.session, v.source) && tab.live && tab.session.TerminalState != session.TerminalAvailable {
+			if sameRun(tab.session, v.source) && tab.live && !v.matches(tab) {
 				w.dropWarm(activityKey(v.source))
 				break
 			}
 		}
 	}
+}
+
+func (v *workspaceWarm) matches(tab workspaceTab) bool {
+	return v.conn != nil && v.ctx.Err() == nil && tab.live && tab.session.PaneExit == nil &&
+		activityKey(tab.session) == activityKey(v.source) &&
+		(tab.session.TerminalState == session.TerminalAvailable || tab.session.TerminalState == session.TerminalUnknown)
+}
+
+func (w *workspaceState) hasOriginalClient(index int) bool {
+	tab := w.tabs[index]
+	if index == w.active && w.conn != nil && w.err == nil && activityKey(tab.session) == activityKey(w.streamSource) {
+		return true
+	}
+	for _, v := range w.warm {
+		if v.matches(tab) {
+			return true
+		}
+	}
+	return false
 }
 
 func (w *workspaceState) dropWarm(key string) {
@@ -79,7 +98,7 @@ func (w *workspaceState) takeWarm(index int) *workspaceWarm {
 			continue
 		}
 		w.warm = append(w.warm[:i], w.warm[i+1:]...)
-		if !tab.live || tab.session.TerminalState != session.TerminalAvailable || v.ctx.Err() != nil {
+		if !v.matches(tab) {
 			v.close()
 			return nil
 		}
@@ -189,6 +208,7 @@ func (m *Model) warmWorkspaceEvent(msg tea.Msg) (tea.Msg, tea.Cmd, bool) {
 		}
 		v.screen.Release()
 		v.screen = frame.screen
+		m.observeForwardedAttention(v.source, v.conn, v.screen)
 		return nil, readWarmWorkspace(v), true
 	}
 	return msg, nil, false

@@ -3,12 +3,9 @@ package ui
 import (
 	"context"
 	"fmt"
-	"github.com/charmbracelet/x/ansi"
-	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/liuhui-code/agent-session-desk/internal/formwatch"
 	"github.com/liuhui-code/agent-session-desk/internal/session"
 )
@@ -159,58 +156,29 @@ func (m *Model) sessionNeedsAttention(target session.Session) bool {
 	return false
 }
 
-// The existing top margin hosts the reminder; terminal geometry never changes.
-func (m *Model) attentionHeader() (string, int, int) {
-	g := m.workspaceGeometry()
-	if len(m.attention.items) == 0 || g.bodyY == 0 || g.bodyWidth == 0 {
-		return "", 0, 0
+func (m *Model) attentionNotice(width int) string {
+	if len(m.attention.items) == 0 || width <= 0 {
+		return ""
 	}
+	now := time.Now()
 	due := 0
 	for _, item := range m.attention.items {
-		if item.ReminderDue(time.Now()) {
+		if item.ReminderDue(now) {
 			due++
 		}
 	}
 	t := m.tokens.attention
 	text := fmt.Sprintf(t.label, due)
-	compact := fmt.Sprintf(t.compactLabel, due)
 	if snoozed := len(m.attention.items) - due; snoozed > 0 {
-		suffix := fmt.Sprintf(t.snoozedLabel, snoozed)
-		text += suffix
-		compact += suffix
+		text += fmt.Sprintf(t.snoozedLabel, snoozed)
 	}
-	observation := m.attentionSnapshotAt(time.Now())
+	observation := m.attentionSnapshotAt(now)
 	uncertain := observation.Freshness != session.ObservationFresh
 	for _, item := range m.attention.items {
 		uncertain = uncertain || !observation.TargetAvailable(item)
 	}
 	if uncertain {
 		text += t.uncertain
-		compact += t.uncertain
 	}
-	if m.workspace != nil && len(m.workspace.bindings.Overrides) > 0 {
-		text = strings.ReplaceAll(text, "Alt+A", m.keyLabel("workspace", "attention"))
-		text = strings.ReplaceAll(text, "Alt+N", m.keyLabel("workspace", "next_attention"))
-	}
-	left, width := g.bodyX, g.bodyWidth
-	if lipgloss.Width(text) > width {
-		text = cellTruncate(compact, width, m.tokens.marks.ellipsis)
-	}
-	return text, left, g.bodyY - 1
-}
-
-func (m *Model) renderAttentionHeader(frame string) string {
-	text, x, y := m.attentionHeader()
-	if text == "" {
-		return frame
-	}
-	lines := strings.Split(frame, "\n")
-	// Preserve the outer inset to the left of this reminder.
-	lines[y] = ansi.Cut(lines[y], 0, x) + m.styles.workspaceAlert.Render(text) + strings.Repeat(" ", max(0, m.width-x-lipgloss.Width(text)))
-	return strings.Join(lines, "\n")
-}
-
-func (m *Model) attentionHeaderHit(x, y int) bool {
-	text, left, top := m.attentionHeader()
-	return text != "" && y == top && x >= left && x < left+lipgloss.Width(text)
+	return cellTruncate(text, width, m.tokens.marks.ellipsis)
 }

@@ -14,6 +14,9 @@ import (
 // narrow fake multiplexer. It does not emulate ConPTY or establish Windows
 // compatibility. Every test uses an isolated state and command log.
 func TestMain(m *testing.M) {
+	if dir := os.Getenv("ASD_TEST_DISCOVERY_FIXTURE"); dir != "" {
+		os.Exit(serveDiscoveryFixture(dir, os.Args[1:]))
+	}
 	if os.Getenv("ASD_TEST_BACKEND_HELPER") == "1" {
 		os.Exit(fakeBackend(os.Args[1:]))
 	}
@@ -87,7 +90,8 @@ func fakeBackend(args []string) int {
 		save()
 	case "show-options":
 		if route != state.Name {
-			return 93
+			fmt.Fprint(os.Stderr, "no server running on session")
+			return 1
 		}
 		fmt.Println(state.Metadata)
 	case "list-sessions":

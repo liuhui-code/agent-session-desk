@@ -16,11 +16,11 @@ type Sink interface {
 	ReportAttention(context.Context, session.AgentCredential, session.AttentionEvent) (session.AttentionItem, error)
 }
 type Listener struct {
-	config                   Config
-	bindings                 []Binding
-	sink                     Sink
-	client                   *http.Client
-	retry, refresh, lifetime time.Duration
+	config   Config
+	bindings []Binding
+	sink     Sink
+	client   *http.Client
+	retry    time.Duration
 }
 
 func New(c Config, bindings []Binding, sink Sink, client *http.Client) (*Listener, error) {
@@ -42,7 +42,7 @@ func New(c Config, bindings []Binding, sink Sink, client *http.Client) (*Listene
 	}
 	copyClient := *client
 	copyClient.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	return &Listener{c, append([]Binding(nil), bindings...), sink, &copyClient, time.Second, 10 * time.Second, 60 * time.Second}, nil
+	return &Listener{c, append([]Binding(nil), bindings...), sink, &copyClient, time.Second}, nil
 }
 func (l *Listener) get(ctx context.Context, address string, stream bool) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
@@ -80,16 +80,9 @@ func (l *Listener) Run(ctx context.Context, health func(bool)) {
 		}
 	}
 	defer l.client.CloseIdleConnections()
-	var nextFallback time.Time
 	for ctx.Err() == nil {
 		report(false)
-		if !l.connected(ctx, report) && ctx.Err() == nil && !time.Now().Before(nextFallback) {
-			// An unavailable SSE endpoint must not hide a readable pending list.
-			// Keep this serialized with normal reconciliation, and throttle even
-			// failed GETs so the one-second reconnect loop cannot amplify reads.
-			_ = l.calibrate(ctx)
-			nextFallback = time.Now().Add(l.refresh)
-		}
+		l.connected(ctx, report)
 		report(false)
 		timer := time.NewTimer(l.retry)
 		select {
@@ -105,15 +98,13 @@ func (l *Listener) calibrate(ctx context.Context) error {
 	defer cancel()
 	return l.reconcile(ctx)
 }
-func (l *Listener) connected(parent context.Context, report func(bool)) (subscribed bool) {
-	ctx, cancel := context.WithTimeout(parent, l.lifetime)
+func (l *Listener) connected(parent context.Context, report func(bool)) {
+	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 	resp, err := l.get(ctx, l.config.EventsURL, true)
 	if err != nil {
 		return
 	}
-	subscribed = true
-	defer resp.Body.Close()
 	events := make(chan streamEvent, 64)
 	done := make(chan struct{})
 	go func() { defer close(done); readSSE(ctx, resp.Body, events) }()
@@ -122,14 +113,10 @@ func (l *Listener) connected(parent context.Context, report func(bool)) (subscri
 	// during GET, and overflow ends the connection so the next GET repairs gaps.
 	err = l.calibrate(ctx)
 	report(err == nil)
-	tick := time.NewTicker(l.refresh)
-	defer tick.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-tick.C:
-			report(l.calibrate(ctx) == nil)
 		case e, ok := <-events:
 			if !ok || e.err != nil {
 				return

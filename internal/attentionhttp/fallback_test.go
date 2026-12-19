@@ -10,11 +10,11 @@ import (
 	"time"
 )
 
-func TestFailedSSEStillCalibratesQuestionWithoutClaimingHealthy(t *testing.T) {
+func TestFailedSSEDoesNotPollPendingOrClaimHealth(t *testing.T) {
 	for _, status := range []int{401, 404, 503, 200} {
 		t.Run(fmt.Sprint(status), func(t *testing.T) {
 			t.Parallel()
-			l, db, source := fixture(t)
+			l, db, _ := fixture(t)
 			var streams, gets, mutations atomic.Int32
 			var healthy atomic.Bool
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -35,7 +35,7 @@ func TestFailedSSEStillCalibratesQuestionWithoutClaimingHealthy(t *testing.T) {
 			}))
 			defer server.Close()
 			l.config.EventsURL, l.config.PendingURL = server.URL+"/events", server.URL+"/question"
-			l.retry, l.refresh = 5*time.Millisecond, time.Hour
+			l.retry = 5 * time.Millisecond
 			ctx, cancel := context.WithCancel(context.Background())
 			done := make(chan struct{})
 			go func() {
@@ -47,48 +47,26 @@ func TestFailedSSEStillCalibratesQuestionWithoutClaimingHealthy(t *testing.T) {
 				})
 			}()
 			defer func() { cancel(); <-done }()
-			waitFor(t, func() bool {
-				rows, err := db.PendingAttention(ctx)
-				return err == nil && len(rows) == 1 && streams.Load() >= 4
-			})
+			waitFor(t, func() bool { return streams.Load() >= 4 })
 			rows, err := db.PendingAttention(ctx)
-			if err != nil || len(rows) != 1 || rows[0].Source.RunID != source.RunID || rows[0].Version != 1 {
-				t.Fatal("wrong fallback identity", rows, err)
-			}
-			if gets.Load() != 1 || healthy.Load() || mutations.Load() != 0 {
-				t.Fatal("unbounded fallback, false health or HTTP mutation", gets.Load(), healthy.Load(), mutations.Load())
+			if err != nil || len(rows) != 0 || gets.Load() != 0 || healthy.Load() || mutations.Load() != 0 {
+				t.Fatal("failed SSE read pending, changed state or claimed health", len(rows), gets.Load(), healthy.Load(), mutations.Load(), err)
 			}
 		})
 	}
 }
 
-func TestFallbackRepeatsRetainsFailedGETClearsAndRecoversSSE(t *testing.T) {
-	l, db, _ := fixture(t)
-	var mode, gets, mutations atomic.Int32
-	var healthy atomic.Bool
+func TestIdleSSEDoesNotPollPendingOrReconnect(t *testing.T) {
+	l, _, _ := fixture(t)
+	requests := make(chan string, 4)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "GET" {
-			mutations.Add(1)
-			w.WriteHeader(405)
+		select {
+		case requests <- r.URL.Path:
+		case <-r.Context().Done():
 			return
 		}
 		if r.URL.Path == "/question" {
-			gets.Add(1)
-			switch mode.Load() {
-			case 0:
-				fmt.Fprint(w, `[{"id":"q1","sessionID":"native-a"}]`)
-			case 1:
-				w.WriteHeader(500)
-				fmt.Fprint(w, `[]`)
-			case 2:
-				fmt.Fprint(w, `{"not":"an array"}`)
-			default:
-				fmt.Fprint(w, `[]`)
-			}
-			return
-		}
-		if mode.Load() != 4 {
-			w.WriteHeader(503)
+			fmt.Fprint(w, "[]")
 			return
 		}
 		w.Header().Set("Content-Type", "text/event-stream")
@@ -97,47 +75,37 @@ func TestFallbackRepeatsRetainsFailedGETClearsAndRecoversSSE(t *testing.T) {
 	}))
 	defer server.Close()
 	l.config.EventsURL, l.config.PendingURL = server.URL+"/events", server.URL+"/question"
-	l.retry, l.refresh = 5*time.Millisecond, 20*time.Millisecond
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
-	go func() { defer close(done); l.Run(ctx, healthy.Store) }()
+	go func() { defer close(done); l.Run(ctx, nil) }()
 	defer func() { cancel(); <-done }()
-	waitFor(t, func() bool { return gets.Load() >= 3 })
-	rows, err := db.PendingAttention(ctx)
-	if err != nil || len(rows) != 1 || rows[0].Version != 1 {
-		t.Fatal("fallback duplicate or missing item", rows, err)
-	}
-	id := rows[0].ID
-	for _, phase := range []int32{1, 2} {
-		mode.Store(phase)
-		before := gets.Load()
-		waitFor(t, func() bool { return gets.Load() >= before+2 })
-		rows, err = db.PendingAttention(ctx)
-		if err != nil || len(rows) != 1 || rows[0].ID != id || rows[0].Version != 1 || healthy.Load() {
-			t.Fatal("failed GET lost pending or changed source health", rows, err)
+	for _, want := range []string{"/events", "/question"} {
+		select {
+		case request := <-requests:
+			if request != want {
+				t.Fatalf("initial request = %q, want %q", request, want)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("initial request %q never arrived", want)
 		}
 	}
-	mode.Store(3)
-	waitFor(t, func() bool { rows, err := db.PendingAttention(ctx); return err == nil && len(rows) == 0 })
-	item, err := db.Attention(ctx, id)
-	if err != nil || item.State != "withdrawn" || item.Version != 2 || healthy.Load() {
-		t.Fatal("snapshot disappearance falsely resolved or made SSE healthy", item, err)
-	}
-	mode.Store(4)
-	waitFor(t, healthy.Load)
-	if mutations.Load() != 0 {
-		t.Fatal("listener wrote decisions")
+	select {
+	case request := <-requests:
+		t.Fatalf("idle stream caused an extra %q request", request)
+	case <-time.After(100 * time.Millisecond):
 	}
 }
 
-func TestCancelStopsInflightFallbackGETAndReconnect(t *testing.T) {
+func TestCancelStopsInflightSnapshotAndSSE(t *testing.T) {
 	l, _, _ := fixture(t)
 	started, ended := make(chan struct{}), make(chan struct{})
 	var streams atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/question" {
 			streams.Add(1)
-			w.WriteHeader(503)
+			w.Header().Set("Content-Type", "text/event-stream")
+			w.(http.Flusher).Flush()
+			<-r.Context().Done()
 			return
 		}
 		close(started)
@@ -155,14 +123,14 @@ func TestCancelStopsInflightFallbackGETAndReconnect(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		cancel()
 		<-done
-		t.Fatal("fallback GET never started")
+		t.Fatal("snapshot GET never started")
 	}
 	cancel()
 	for _, ch := range []chan struct{}{ended, done} {
 		select {
 		case <-ch:
 		case <-time.After(time.Second):
-			t.Fatal("cancel did not stop fallback GET")
+			t.Fatal("cancel did not stop snapshot GET")
 		}
 	}
 	if streams.Load() != 1 {

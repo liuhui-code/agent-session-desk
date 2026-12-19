@@ -73,6 +73,7 @@ func (m *Model) attentionReadEvent(msg tea.Msg) (tea.Cmd, bool) {
 		} else if m.status == httpAttentionUnavailable {
 			m.status = ""
 		}
+		m.rebuildAttention()
 		m.publishAttention()
 		return m.loadAttention(), true
 	case attentionTick:

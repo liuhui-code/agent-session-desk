@@ -184,7 +184,7 @@ func (m *Model) renderFrame() string {
 		footer = m.styles.dim.Render(cellTruncate(label(m.status), max(0, m.width-m.tokens.layout.statusHelpWidth), m.tokens.marks.ellipsis)) + m.tokens.itemGap() + "? Help" + m.tokens.itemGap() + "q Quit"
 	}
 	if !m.history.open && m.listErr != nil {
-		footer = m.styles.error.Render("Backend state unknown: "+label(m.listErr.Error())) + m.tokens.itemGap() + "r Retry"
+		footer = m.styles.error.Render(m.discoveryNotice()) + m.tokens.itemGap() + "r Retry"
 	}
 	return fitFrame(header+m.tokens.sectionBreak()+ensureExactHeight(content, contentHeight)+m.tokens.sectionBreak()+footer, m.width, m.height)
 }
