@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-19 [Alpha 11 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.11)，产品固定 `6cb205d7`。Windows Server 2025 同源门禁与六件公开附件核验通过。用户桌面及原六会话恢复超时仍待复查。[发布记录](testing/results/2026-12-19-alpha11-release.md)。
+
 2026-12-19 FL-003／FL-018 按 [ADR-0136](adr/0136-workspace-compact-headers-and-divider.md)收紧 Sessions 到 Workspace 的距离，加强标题与分栏的视觉区分。堆叠保留当前第二会话与介入提示，缓存画面在同一行标题内标只读。[本地回归](testing/results/2026-12-19-workspace-hierarchy.md)。
 
 2026-12-19 FL-003／FL-018 按 [ADR-0135](adr/0135-workspace-heading-bands.md)统一 Sessions 与终端标题带底色，分栏线与正文边界对齐。[回归与 Windows demo 记录](testing/results/2026-12-19-workspace-heading-bands.md)。

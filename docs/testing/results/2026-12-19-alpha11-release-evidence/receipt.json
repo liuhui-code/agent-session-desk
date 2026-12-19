@@ -1,0 +1,160 @@
+{
+  "tag": "v0.1.0-alpha.11",
+  "release_url": "https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.11",
+  "release_id": 488651242,
+  "published_at": "2026-12-19T00:53:52Z",
+  "source": "6cb205d7101fc41fd92168666cd1b36e9b795cb2",
+  "annotated_tag_object": "c544bb97f1cb44b48eb9de9e9a5b4b9da82d5913",
+  "workflows": [
+    {
+      "conclusion": "success",
+      "databaseId": 50418873822,
+      "headSha": "6cb205d7101fc41fd92168666cd1b36e9b795cb2",
+      "status": "completed",
+      "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/50418873822",
+      "workflowName": "Diagnose Alpha release gates"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 50418869635,
+      "headSha": "6cb205d7101fc41fd92168666cd1b36e9b795cb2",
+      "status": "completed",
+      "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/50418869635",
+      "workflowName": "Verify Windows portable release candidate"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 50418841568,
+      "headSha": "6cb205d7101fc41fd92168666cd1b36e9b795cb2",
+      "status": "completed",
+      "url": "https://github.com/liuhui-code/agent-session-desk/actions/runs/50418841568",
+      "workflowName": "Verify"
+    }
+  ],
+  "assets": {
+    "asd-windows-amd64.exe": {
+      "size": 30445568,
+      "sha256": "5760b920d6b2bd4588292043aaedb7f730d8096bbf0209a2ed0c928207a460f1"
+    },
+    "asd-update.json": {
+      "size": 703,
+      "sha256": "f9df56af73498ec0f430a05e6a08136c56621592af4388e5fc86a5c098136df5"
+    },
+    "manifest.json": {
+      "size": 71318,
+      "sha256": "70a268b21411be730596789de07f8f005987c8c2269de6d06b18770b3da70d9f"
+    },
+    "psmux-source.zip": {
+      "size": 1836551,
+      "sha256": "ceaa015120589ada70b08177c13fad15e574589ba0588fa93c2b9b8feb8d631d"
+    },
+    "asd-windows-x64-0.1.0-alpha.11.zip": {
+      "size": 39688957,
+      "sha256": "cd48e31f08f736a30ee428a6e3f108bca9c46d18b22b10b4ed1ac0fc3d423cf3"
+    },
+    "SHA256SUMS": {
+      "size": 439,
+      "sha256": "cd976e4a5832cafae2a999c4a9e77fc2c354ebb1dcc672a6ff00f6162088e59f"
+    }
+  },
+  "artifacts": {
+    "verify-evidence.zip": {
+      "id": 17281642250,
+      "name": "windows-native-evidence-6cb205d7101fc41fd92168666cd1b36e9b795cb2",
+      "size_in_bytes": 1214308,
+      "digest": "sha256:0d3e4e500fa1148fc9667d2f78d65fbea86688a469f7fe3668f38f799ad00ff7"
+    },
+    "portable-evidence.zip": {
+      "id": 17281847258,
+      "name": "portable-evidence-6cb205d7101fc41fd92168666cd1b36e9b795cb2",
+      "size_in_bytes": 1232753,
+      "digest": "sha256:b1da21ef7fd4bcbefd5c2ce72b2a10cfc2bc99b44d89ce1087774d09cbe6055f"
+    },
+    "candidate-artifact.zip": {
+      "id": 17281652957,
+      "name": "portable-v0.1.0-alpha.11-6cb205d7101fc41fd92168666cd1b36e9b795cb2",
+      "size_in_bytes": 58545353,
+      "digest": "sha256:deb7e472e592e1c6d31af42a1f691a7a13824056eb4c47b536503d3700c4f595"
+    },
+    "command-evidence.zip": {
+      "id": 17280966823,
+      "name": "command-entry-6cb205d7101fc41fd92168666cd1b36e9b795cb2",
+      "size_in_bytes": 1986,
+      "digest": "sha256:f7df361fdbcdfb89120f91e273d94c94b8b354357c39d12be2a8b918d1421f12"
+    }
+  },
+  "compatibility": {
+    "metadata": 12,
+    "ui": 7,
+    "launch": 1,
+    "keybindings": 1,
+    "recent_dirs": 1,
+    "recovery": 1,
+    "runtime": {
+      "OpenConsole.exe": "b17e48b07ef153b420f0a6e178bacd31fb4c3390e21ae746586213fc0719a775",
+      "conpty.dll": "e971856f89748dc3b458125e9afdd79b5e9574a7c937676116d3cbbd3b71f492",
+      "psmux.exe": "1b9758d4488f244dd653c4a4e1cd3cbcd29793961e969c87d717c54094224a83"
+    }
+  },
+  "portable_payload_files": 588,
+  "windows_automation": {
+    "verify": {
+      "windows": "10.0.26100",
+      "image": "20261213.340.1",
+      "psmux_tests": 10,
+      "commands": 19,
+      "scenarios": 7,
+      "phases": 22,
+      "snapshots": 280,
+      "normal_cleanups": 7,
+      "population_complete": false,
+      "product_sha256": "5760b920d6b2bd4588292043aaedb7f730d8096bbf0209a2ed0c928207a460f1"
+    },
+    "portable": {
+      "windows": "10.0.26100",
+      "image": "20261213.340.1",
+      "psmux_tests": 10,
+      "commands": 19,
+      "scenarios": 7,
+      "phases": 22,
+      "snapshots": 280,
+      "normal_cleanups": 7,
+      "population_complete": false,
+      "product_sha256": "5760b920d6b2bd4588292043aaedb7f730d8096bbf0209a2ed0c928207a460f1"
+    },
+    "migration": {
+      "revision": "6cb205d7101fc41fd92168666cd1b36e9b795cb2",
+      "tag": "v0.1.0-alpha.11",
+      "version": "Agent Session Desk 0.1.0-alpha.11 6cb205d",
+      "native_cli_only": true,
+      "payload_files_verified": 588,
+      "metadata_migrated": [
+        11,
+        12
+      ],
+      "backup_retained_schema": 11,
+      "legacy_fixture_stopped": true,
+      "legacy_sessions": 1,
+      "legacy_runs": 1,
+      "legacy_tables_preserved": 15,
+      "fixture_config_bytes_unchanged": true,
+      "workbench_started": false
+    },
+    "portable-input/v2-bundle-tests.txt": {
+      "top_level": 5,
+      "including_subtests": 5
+    },
+    "portable-input/v2-selection-tests.txt": {
+      "top_level": 1,
+      "including_subtests": 1
+    }
+  },
+  "command_entry": {
+    "top_level": 12,
+    "including_subtests": 27,
+    "failure": 0,
+    "skip": 0
+  },
+  "public_download_verified": true,
+  "user_windows_desktop_validated": false
+}
