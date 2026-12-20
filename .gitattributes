@@ -9,8 +9,9 @@ go.sum text eol=lf
 tools/ci/*.json text eol=lf
 # Terminal captures are byte evidence; preserve VT CRLF and ANSI sequences.
 docs/testing/results/2026-11-23-upstream-visual-comparison-evidence/frames/* -text
-# Synthetic DevEco grids use LF; their line boundaries become terminal cells in tests.
+# Synthetic question grids use LF; their line boundaries become terminal cells in tests.
 internal/formwatch/testdata/deveco-contract-*.txt text eol=lf
+internal/formwatch/testdata/codeagent-question-synthetic.txt text eol=lf
 # Checksummed rename evidence includes intentional terminal cell padding.
 docs/testing/results/2026-11-23-session-rename-evidence/** -text -whitespace
 # Checksummed grouped-sidebar captures retain deliberate terminal padding.
