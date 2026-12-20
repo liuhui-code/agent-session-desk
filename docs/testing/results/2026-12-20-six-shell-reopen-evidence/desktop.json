@@ -1,0 +1,312 @@
+{
+  "checks": [
+    {
+      "identities": 6,
+      "label": "before-first-window",
+      "list_ms": 371
+    },
+    {
+      "identities": 6,
+      "label": "after-first-close",
+      "list_ms": 314
+    },
+    {
+      "identities": 6,
+      "label": "after-reopen",
+      "list_ms": 397
+    },
+    {
+      "identities": 6,
+      "label": "after-second-close",
+      "list_ms": 395
+    }
+  ],
+  "clean": [
+    {
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "slot": 3
+    },
+    {
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "slot": 2
+    },
+    {
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "slot": 1
+    },
+    {
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "slot": 6
+    },
+    {
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "slot": 5
+    },
+    {
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "slot": 4
+    }
+  ],
+  "clipboard": false,
+  "desktopDemoHash": "85d9cc4b1c0d6f408bbf1bb536808d88b160ebcea6fdcf7e848df6e4ff3d4237",
+  "remaining": [],
+  "shells": [
+    {
+      "backend": "asd_02700df4fa9e267899874247b65716f4_02b6aeff5548f93ddf48f2e919d08fba",
+      "filetime": "134422161497385034",
+      "launch_ms": 1379,
+      "pid": 12216,
+      "run": "02b6aeff5548f93ddf48f2e919d08fba",
+      "session": "02700df4fa9e267899874247b65716f4",
+      "slot": 1,
+      "version": "5.1.19041.6456"
+    },
+    {
+      "backend": "asd_327288898c05630f9566c36b439d0a0f_72d81494a2062a14b84861b832e3b1c7",
+      "filetime": "134422161514793897",
+      "launch_ms": 505,
+      "pid": 16704,
+      "run": "72d81494a2062a14b84861b832e3b1c7",
+      "session": "327288898c05630f9566c36b439d0a0f",
+      "slot": 2,
+      "version": "5.1.19041.6456"
+    },
+    {
+      "backend": "asd_54b7e49b46469e861d6a394e87e17b3d_8f0176fa0982fc5dcd5260826328de3b",
+      "filetime": "134422161531371775",
+      "launch_ms": 539,
+      "pid": 5784,
+      "run": "8f0176fa0982fc5dcd5260826328de3b",
+      "session": "54b7e49b46469e861d6a394e87e17b3d",
+      "slot": 3,
+      "version": "5.1.19041.6456"
+    },
+    {
+      "backend": "asd_0d0eed0939e4f07ba23b5b3090023684_4bcb9c4340dfd54bc15e4dc768129a0b",
+      "filetime": "134422161547945223",
+      "launch_ms": 509,
+      "pid": 19388,
+      "run": "4bcb9c4340dfd54bc15e4dc768129a0b",
+      "session": "0d0eed0939e4f07ba23b5b3090023684",
+      "slot": 4,
+      "version": "7.7.0"
+    },
+    {
+      "backend": "asd_9240984ad0b5489cd6771f95f5e5e9b1_a873a4aa5f2feb000f1efbc1bd49e858",
+      "filetime": "134422161561081436",
+      "launch_ms": 511,
+      "pid": 7864,
+      "run": "a873a4aa5f2feb000f1efbc1bd49e858",
+      "session": "9240984ad0b5489cd6771f95f5e5e9b1",
+      "slot": 5,
+      "version": "7.7.0"
+    },
+    {
+      "backend": "asd_d524e5b5833d0ba3829ca32889e24c8c_a09a9eec90b36d575ba2555e2d745d48",
+      "filetime": "134422161574136898",
+      "launch_ms": 501,
+      "pid": 17936,
+      "run": "a09a9eec90b36d575ba2555e2d745d48",
+      "session": "d524e5b5833d0ba3829ca32889e24c8c",
+      "slot": 6,
+      "version": "7.7.0"
+    }
+  ],
+  "status": "passed",
+  "switches": [
+    {
+      "ms": 184,
+      "slot": 1
+    },
+    {
+      "ms": 608,
+      "slot": 6
+    },
+    {
+      "ms": 403,
+      "slot": 1
+    },
+    {
+      "ms": 258,
+      "slot": 1
+    },
+    {
+      "ms": 550,
+      "slot": 2
+    },
+    {
+      "ms": 282,
+      "slot": 3
+    },
+    {
+      "ms": 279,
+      "slot": 4
+    },
+    {
+      "ms": 274,
+      "slot": 5
+    },
+    {
+      "ms": 275,
+      "slot": 6
+    },
+    {
+      "ms": 121,
+      "slot": 1
+    },
+    {
+      "ms": 125,
+      "slot": 2
+    },
+    {
+      "ms": 129,
+      "slot": 3
+    },
+    {
+      "ms": 124,
+      "slot": 4
+    },
+    {
+      "ms": 125,
+      "slot": 5
+    },
+    {
+      "ms": 123,
+      "slot": 6
+    },
+    {
+      "ms": 115,
+      "slot": 1
+    },
+    {
+      "ms": 218,
+      "slot": 2
+    },
+    {
+      "ms": 195,
+      "slot": 3
+    },
+    {
+      "ms": 128,
+      "slot": 4
+    },
+    {
+      "ms": 120,
+      "slot": 5
+    },
+    {
+      "ms": 120,
+      "slot": 6
+    },
+    {
+      "ms": 119,
+      "slot": 1
+    },
+    {
+      "ms": 223,
+      "slot": 2
+    },
+    {
+      "ms": 201,
+      "slot": 3
+    },
+    {
+      "ms": 176,
+      "slot": 4
+    },
+    {
+      "ms": 118,
+      "slot": 5
+    },
+    {
+      "ms": 121,
+      "slot": 6
+    },
+    {
+      "ms": 143,
+      "slot": 1
+    },
+    {
+      "ms": 473,
+      "slot": 2
+    },
+    {
+      "ms": 154,
+      "slot": 3
+    },
+    {
+      "ms": 116,
+      "slot": 4
+    },
+    {
+      "ms": 116,
+      "slot": 5
+    },
+    {
+      "ms": 167,
+      "slot": 6
+    },
+    {
+      "ms": 348,
+      "slot": 1
+    }
+  ],
+  "taskAbsent": true,
+  "version": "v0.1.0-demo.latest.20261220",
+  "windows": [
+    {
+      "bound_ms": 1770,
+      "close_ms": 650,
+      "exit": 0,
+      "label": "initial",
+      "pid": 920,
+      "ready_ms": 2209,
+      "visibleNames": 6
+    },
+    {
+      "bound_ms": 919,
+      "close_ms": 163,
+      "exit": 0,
+      "label": "reopen",
+      "pid": 9976,
+      "ready_ms": 1320,
+      "visibleNames": 6
+    }
+  ],
+  "witness": [
+    {
+      "lines": [
+        "DRAFT01"
+      ],
+      "slot": 1
+    },
+    {
+      "lines": [],
+      "slot": 2
+    },
+    {
+      "lines": [],
+      "slot": 3
+    },
+    {
+      "lines": [],
+      "slot": 4
+    },
+    {
+      "lines": [],
+      "slot": 5
+    },
+    {
+      "lines": [
+        "SLOT06"
+      ],
+      "slot": 6
+    }
+  ]
+}

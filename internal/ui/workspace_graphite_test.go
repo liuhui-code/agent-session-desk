@@ -24,12 +24,12 @@ func TestGraphiteWorkspaceShowsStableChromeWithoutCoveringTerminal(t *testing.T)
 	})
 	before := h.m.workspaceGeometry()
 	lines := strings.Split(ansi.Strip(h.m.View().Content), "\n")
-	if !strings.Contains(lines[1], "Sessions") || strings.Contains(lines[1], "n New") ||
-		!strings.Contains(lines[1], h.m.workspace.tabs[0].session.Title) {
-		t.Fatalf("missing aligned workspace headings: %q", lines[1])
+	if !strings.Contains(lines[before.bodyY], h.m.workspace.tabs[0].session.Title) || strings.Contains(lines[before.bodyY], "Sessions") ||
+		!strings.Contains(lines[before.bodyY], "shell marker first") {
+		t.Fatalf("missing aligned workspace contents: %q", lines[before.bodyY])
 	}
-	if strings.TrimSpace(lines[len(lines)-1]) != "" {
-		t.Fatalf("unexpected content below the terminal: %q", lines[len(lines)-1])
+	if strings.TrimSpace(lines[len(lines)-1]) != "Terminal" {
+		t.Fatalf("terminal mode missing from the feedback row: %q", lines[len(lines)-1])
 	}
 	if strings.Contains(strings.Join(lines, "\n"), "Terminal Input") {
 		t.Fatal("obsolete input label remains")
@@ -38,6 +38,9 @@ func TestGraphiteWorkspaceShowsStableChromeWithoutCoveringTerminal(t *testing.T)
 	after := h.m.workspaceGeometry()
 	if h.m.workspace.focused || before.left != after.left || before.width != after.width || before.height != after.height {
 		t.Fatalf("focus changed wide geometry: before=%+v after=%+v", before, after)
+	}
+	if bottom := strings.Split(ansi.Strip(h.m.View().Content), "\n")[after.noticeY]; !strings.HasPrefix(strings.TrimSpace(bottom), "Navigation") {
+		t.Fatalf("F6 did not make navigation mode clear: %q", bottom)
 	}
 }
 
@@ -144,13 +147,13 @@ func TestGraphiteWorkspaceExportDesignFrames(t *testing.T) {
 		}}
 		view := m.View()
 		if size.name == "stacked" && !strings.Contains(ansi.Strip(view.Content), "API Review WAIT") {
-			t.Fatal("stacked titles displaced the second visible session and its attention marker")
+			t.Fatal("stacking displaced the second visible session and its attention marker")
 		}
 		if size.name == "narrow" && !strings.Contains(strings.Split(ansi.Strip(view.Content), "\n")[g.noticeY], "last observed") {
 			t.Fatal("narrow bottom reminder lost its freshness qualifier")
 		}
 		if size.name == "wide" {
-			for _, label := range []string{"Terminal ●", "API Review WAIT", "Regression Tests ⠋", "Docs ●", "Shell Tools ●", "Release Verification Fo… ●"} {
+			for _, label := range []string{"Terminal ●", "API Review WAIT", "Regression Tests ⠋", "Docs ●", "Shell Tools ●", "Release Verificatio… ●"} {
 				if !strings.Contains(ansi.Strip(view.Content), label) {
 					t.Fatalf("missing inline %q", label)
 				}

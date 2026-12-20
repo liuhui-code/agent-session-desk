@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // This is the single style definition site. Tokens are copied into each model;
@@ -143,7 +144,7 @@ type copyTokens struct {
 
 type sidebarTokens struct {
 	groupExpanded, groupCollapsed, rootShortcut, groupCountPrefix, groupCountSuffix string
-	groupGutter, indentWidth                                                        int
+	groupGutter, indentWidth, childIndent, indentContentMin                         int
 	rootShortcutSuffix                                                              string
 	radioUnselected                                                                 string
 	cardGap, groupRows                                                              int
@@ -166,9 +167,7 @@ type dialogTokens struct {
 
 type workspaceTokens struct {
 	sideInset, topInsetRows, contentInset, sidebarInset                                         int
-	noticeRows, bottomInsetRows, noticeGap                                                      int
-	headerRows                                                                                  int
-	headerMinWidth, chromeMinHeight                                                             int
+	noticeRows, noticeGap, modeCompactBelow, modePadding                                        int
 	minTerminalRows, stackedTerminalRows                                                        int
 	sidebarPercent, stackedSidebarPercent, stackedSidebarRows, minPane, tabPadding, maxTabWidth int
 	splitStep, minSplitPercent, maxSplitPercent, dividerGrabSlop                                int
@@ -176,12 +175,13 @@ type workspaceTokens struct {
 	splitNoticeDuration                                                                         time.Duration
 	doubleClickInterval                                                                         time.Duration
 	border                                                                                      lipgloss.Border
+	documentUnderline                                                                           ansi.Underline
 }
 
 type palette struct {
 	bg, surface, border, text, dim, accent, activityBlue, cyan, red, yellow color.Color
 	activeBackground, activeText, groupText, focusBackground, focusText     color.Color
-	titleBackground, titleText, titleMuted, dividerText                     color.Color
+	modeBackground, modeText, dividerText                                   color.Color
 }
 type layoutTokens struct {
 	singleBelow, stackedBelow                                      int
@@ -227,9 +227,9 @@ func defaultDesignTokens() designTokens {
 		copy:            copyTokens{foreground: "idx:0", selection: "idx:3", match: "idx:6", current: "idx:5", mark: "idx:1", cursorShape: tea.CursorBlock},
 		activityUnknown: " ?", activityPaused: " ‖", programShellRunning: "command", programProgress: "progress", programQuiet: "quiet", programOutput: "output", programLabels: [7]string{"unknown", "idle", "working", "waiting", "done", "error", "paused"},
 		activityIdle: " ●", activityFrames: []string{" ⠋", " ⠙", " ⠹", " ⠸", " ⠼", " ⠴", " ⠦", " ⠧", " ⠇", " ⠏"},
-		sidebar:   sidebarTokens{cardGap: 1, groupRows: 2, groupBold: true, cardMinWidth: 28, cardRows: 2, fullRows: 3, selected: "  ", active: "┃ ", metadata: "  ╰ ", metadataCompact: "  ", metadataActive: "┃ ", attentionSuffix: " WAIT", compactAttentionSuffix: "!", metadataMiddle: "  │ ", separator: " · ", settingsWidth: 66, settingsPaddingX: 2, settingsPaddingY: 1, radioGap: 2, radioMarker: ">", radioUnselected: " ", underlineChoice: true, settingsFocusedPrefix: "▶ ", settingsIdlePrefix: "  ", groupExpanded: "▾", groupCollapsed: "▸", rootShortcut: "1·", groupCountPrefix: " (", groupCountSuffix: ")", groupGutter: 0, indentWidth: 2, rootShortcutSuffix: "·"},
+		sidebar:   sidebarTokens{cardGap: 1, groupRows: 2, groupBold: true, cardMinWidth: 28, cardRows: 2, fullRows: 3, selected: "  ", active: "┃ ", metadata: "  ╰ ", metadataCompact: "  ", metadataActive: "┃ ", attentionSuffix: " WAIT", compactAttentionSuffix: "!", metadataMiddle: "  │ ", separator: " · ", settingsWidth: 66, settingsPaddingX: 2, settingsPaddingY: 1, radioGap: 2, radioMarker: ">", radioUnselected: " ", underlineChoice: true, settingsFocusedPrefix: "▶ ", settingsIdlePrefix: "  ", groupExpanded: "▾", groupCollapsed: "▸", rootShortcut: "1·", groupCountPrefix: " (", groupCountSuffix: ")", groupGutter: 0, indentWidth: 2, childIndent: 4, indentContentMin: 16, rootShortcutSuffix: "·"},
 		dialog:    dialogTokens{preferredWidth: 86, minWidth: 44, gutter: 10, paddingX: 4, paddingY: 2, firstPaddingY: 1, titleGap: 1, fieldGap: 1, dimBackdrop: true, cursorShape: tea.CursorBar, cursorBlink: true},
-		workspace: workspaceTokens{topInsetRows: 1, bottomInsetRows: 1, noticeRows: 1, noticeGap: 2, contentInset: 2, sidebarInset: 1, headerRows: 1, headerMinWidth: 18, chromeMinHeight: 10, sidebarPercent: 24, stackedSidebarPercent: 35, stackedSidebarRows: 7, minPane: 8, tabPadding: 1, maxTabWidth: 32, splitStep: 5, minSplitPercent: 10, maxSplitPercent: 90, dividerGrabSlop: 2, dividerGrabMark: "█", minTerminalRows: 3, stackedTerminalRows: 6, splitNoticeDuration: 1500 * time.Millisecond, doubleClickInterval: 500 * time.Millisecond, border: lipgloss.RoundedBorder()},
+		workspace: workspaceTokens{topInsetRows: 1, noticeRows: 1, noticeGap: 2, modeCompactBelow: 24, modePadding: 1, contentInset: 2, sidebarInset: 1, sidebarPercent: 24, stackedSidebarPercent: 35, stackedSidebarRows: 7, minPane: 8, tabPadding: 1, maxTabWidth: 32, splitStep: 5, minSplitPercent: 10, maxSplitPercent: 90, dividerGrabSlop: 2, dividerGrabMark: "█", minTerminalRows: 3, stackedTerminalRows: 6, splitNoticeDuration: 1500 * time.Millisecond, doubleClickInterval: 500 * time.Millisecond, border: lipgloss.RoundedBorder(), documentUnderline: ansi.UnderlineStyleSingle},
 		colors:    colors,
 		layout: layoutTokens{
 			singleBelow: 50, stackedBelow: 80, minFrameHeight: 5, minPreviewHeight: 10,
@@ -311,11 +311,11 @@ func (t designTokens) workspacePalette(profile colorprofile.Profile) palette {
 		t.colors.focusBackground, t.colors.focusText = lipgloss.Color("#304d6b"), t.colors.text
 		t.colors.accent = lipgloss.Color("#60b9fb")
 		t.colors.yellow = lipgloss.Color("#ffcb56")
-		t.colors.titleBackground, t.colors.titleText = lipgloss.Color("#34465b"), lipgloss.Color("#f4f7fa")
-		t.colors.titleMuted, t.colors.dividerText = lipgloss.Color("#d4dee9"), lipgloss.Color("#8699b0")
+		t.colors.modeBackground, t.colors.modeText = lipgloss.Color("#34465b"), lipgloss.Color("#f4f7fa")
+		t.colors.dividerText = lipgloss.Color("#8699b0")
 	} else {
-		t.colors.titleBackground, t.colors.titleText = lipgloss.Color("#acbfd8"), lipgloss.Color("#253044")
-		t.colors.titleMuted, t.colors.dividerText = lipgloss.Color("#37445b"), lipgloss.Color("#435673")
+		t.colors.modeBackground, t.colors.modeText = lipgloss.Color("#acbfd8"), lipgloss.Color("#253044")
+		t.colors.dividerText = lipgloss.Color("#435673")
 	}
 	return t.forDisplay(profile).colors
 }
@@ -344,11 +344,9 @@ func sourceIndexedColor(value color.Color, profile colorprofile.Profile) color.C
 		{"#ffcb56", "11", "221"},
 		{"#34465b", "4", "238"},
 		{"#f4f7fa", "15", "255"},
-		{"#d4dee9", "7", "253"},
 		{"#8699b0", "7", "110"},
 		{"#acbfd8", "7", "146"},
 		{"#253044", "0", "235"},
-		{"#37445b", "0", "238"},
 		{"#435673", "0", "60"},
 		{"#38576b", "4", "24"},
 		{"#ffffff", "15", "15"},
@@ -405,9 +403,8 @@ func (t designTokens) forLimitedDisplay(profile colorprofile.Profile) designToke
 	for _, value := range []*color.Color{&t.paths.background, &t.paths.purple, &t.colors.bg, &t.colors.surface, &t.colors.activeBackground, &t.colors.activeText, &t.colors.groupText, &t.colors.focusBackground, &t.colors.focusText, &t.colors.border, &t.colors.text, &t.colors.dim, &t.colors.accent, &t.colors.activityBlue, &t.colors.cyan, &t.colors.red, &t.colors.yellow, &t.help.keyColor, &t.rename.borderColor, &t.group.placeholderColor, &t.search.placeholderColor, &t.search.countColor} {
 		*value = sourceIndexedColor(*value, profile)
 	}
-	t.colors.titleBackground = sourceIndexedColor(t.colors.titleBackground, profile)
-	t.colors.titleText = sourceIndexedColor(t.colors.titleText, profile)
-	t.colors.titleMuted = sourceIndexedColor(t.colors.titleMuted, profile)
+	t.colors.modeBackground = sourceIndexedColor(t.colors.modeBackground, profile)
+	t.colors.modeText = sourceIndexedColor(t.colors.modeText, profile)
 	t.colors.dividerText = sourceIndexedColor(t.colors.dividerText, profile)
 	if profile == colorprofile.ASCII || profile == colorprofile.NoTTY {
 		t.paths.italic = false

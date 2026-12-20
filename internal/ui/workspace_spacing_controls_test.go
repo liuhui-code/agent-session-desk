@@ -16,12 +16,12 @@ func TestWorkspaceOuterInsetsRemainWhenSidebarIsHidden(t *testing.T) {
 		h.send(tea.WindowSizeMsg{Width: width, Height: 12})
 		h.m.workspace.sidebarHidden = true
 		g := h.m.workspaceGeometry()
-		if g.x != 2 || g.y != g.bodyY+g.headerRows || g.width != width-4 || g.y+g.height != g.noticeY || g.noticeY != h.m.height-2 {
+		if g.x != 2 || g.y != g.bodyY || g.width != width-4 || g.y+g.height != g.noticeY || g.noticeY != h.m.height-1 {
 			t.Errorf("hidden insets %d: %+v", width, g)
 		}
 		lines := strings.Split(ansi.Strip(h.m.View().Content), "\n")
-		if strings.TrimSpace(lines[0]) != "" || strings.TrimSpace(lines[len(lines)-1]) != "" {
-			t.Fatal("outer spacing contains content")
+		if strings.TrimSpace(lines[0]) != "" || !strings.HasPrefix(strings.TrimSpace(lines[g.noticeY]), "Term") {
+			t.Fatal("the top margin or terminal mode row is missing")
 		}
 		for _, line := range lines {
 			if ansi.StringWidth(line) != width {
@@ -36,11 +36,12 @@ func TestNavigationShortcutsStayInHelp(t *testing.T) {
 	h.until(func() bool { return h.m.workspace.conn != nil })
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	g := h.m.workspaceGeometry()
-	if g.y+g.height != g.noticeY || g.noticeY != h.m.height-2 {
+	if g.y+g.height != g.noticeY || g.noticeY != h.m.height-1 {
 		t.Fatalf("navigation changed the space for a transient notice: %+v", g)
 	}
 	last := strings.Split(ansi.Strip(h.m.View().Content), "\n")[g.noticeY]
-	if strings.Contains(last, "F6") || strings.Contains(last, "Alt+J/K") || strings.Contains(last, "? Help") {
+	if !strings.HasPrefix(strings.TrimSpace(last), "Navigation") || strings.Contains(last, "F6") ||
+		strings.Contains(last, "Alt+J/K") || strings.Contains(last, "? Help") {
 		t.Fatal("navigation shows shortcuts at the bottom")
 	}
 	h.send(tea.KeyPressMsg{Code: '?', Text: "?"})

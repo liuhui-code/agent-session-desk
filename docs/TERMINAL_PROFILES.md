@@ -2,7 +2,7 @@
 
 Profiles 的名称、工作目录和首命令集中在 **一份 `terminal-profiles.toml`**。沿用 Alpha 8／9 的 `schema_version = 1` 和原位置，已有文件不搬迁、不改 ID、不自动重写。UI 和下述离线命令使用同一路径解析、校验和存储；不要另建第二份供界面专用的配置。
 
-本文对应当前开发源码；新增 `profiles path/check/import` 尚未包含在公开 Alpha 9 或 Windows demo 中。路径与配置格式兼容旧版不等于新 CLI 已发布。[实现与实际验证](testing/results/2026-12-16-profiles-config.md)单列平台边界。
+Alpha 12 提供 `profiles path/check/import`，这些命令也已在 2026-12-20 Windows demo 上用于导入和核对预置。旧版的文件位置与 schema 1 格式兼容。[配置命令的实现与验证](testing/results/2026-12-16-profiles-config.md)。
 
 ## 找到唯一配置文件
 
@@ -48,6 +48,7 @@ Profiles 的名称、工作目录和首命令集中在 **一份 `terminal-profil
 | `Ctrl+N` | 新增一个终端配置预设。 |
 | `Ctrl+E` | 编辑当前选中的配置。 |
 | `Delete` | 请求移除当前选中的预设；仅移除预设记录，不删除工作目录或文件，也不修改 `launch.toml`。 |
+| `Ctrl+V`（Windows 编辑字段） | 在当前光标处粘贴单行文本。 |
 | `Ctrl+S` | 保存当前编辑内容，但不启动 Tab 或命令。 |
 | `Tab` / `Shift+Tab` | 在三个字段与 Save preset 按钮间前后循环。 |
 | `Enter`（编辑中） | 字段内移到下一项；仅在 Save preset 按钮上提交保存。 |

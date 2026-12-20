@@ -210,6 +210,16 @@ func TestWindowsWheelHistoryHidesInputCaretUntilLivePage(t *testing.T) {
 			t.Errorf("historical page still shows old input caret: copy=%t offset=%d visible=%t", s.copy, s.offset, s.viewVisible)
 		}
 	}
+	beforeClick := s
+	p.Send(tea.MouseClickMsg{X: s.x + 7, Y: s.y + 4, Button: tea.MouseLeft})
+	p.Send(tea.MouseReleaseMsg{X: s.x + 7, Y: s.y + 4, Button: tea.MouseLeft})
+	s = wait(func(s scrollProbeState) bool {
+		return s.sequence > beforeClick.sequence && s.pending == 0 && s.copyCursor != nil && s.copyCursor.X == 7 && s.copyCursor.Y == 4
+	})
+	trace("history-click", s)
+	if !s.copy || s.offset != beforeClick.offset || s.viewVisible {
+		t.Error("click in history changed the viewport or showed an editable caret")
+	}
 	s = switchTo(other.ID)
 	trace("other-live", s)
 	if s.copy || !s.viewVisible || s.runID != other.RunID {

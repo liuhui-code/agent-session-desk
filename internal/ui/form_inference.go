@@ -15,40 +15,41 @@ import (
 func (m *Model) pollForms(now time.Time) {
 	w := m.workspace
 	if w != nil && w.conn != nil && terminal.FrameSynchronized(w.conn, w.screen) && !w.busy && w.err == nil && w.transition == workspaceIdle && !m.attaching && !m.closed && w.active >= 0 && w.active < len(w.tabs) {
-		source := w.streamSource
-		for _, live := range m.sessions {
-			if sameRun(live, source) && live.BackendID == source.BackendID && live.TerminalState == session.TerminalAvailable && live.PaneExit == nil {
-				m.attention.forms.Observe(live, w.screen, now)
-				break
-			}
+		if source, ok := m.attentionStreamSource(w.streamSource); ok {
+			m.attention.forms.Observe(source, w.screen, now)
 		}
 	}
 	m.rebuildAttention()
 	m.publishAttention()
 }
 
-func (m *Model) observeForwardedAttention(source session.Session, conn terminal.Connection, screen terminal.Screen) {
-	if m.closed || conn == nil || !terminal.FrameSynchronized(conn, screen) {
-		return
+// The caller has already verified the stream and frame. A temporarily missing
+// discovery row does not revoke that stream; it still cannot authorize navigating
+// to an unavailable target. A known replacement or exit revokes observation.
+func (m *Model) attentionStreamSource(source session.Session) (session.Session, bool) {
+	if source.TerminalState != session.TerminalAvailable || source.PaneExit != nil {
+		return source, false
 	}
-	seen, original := false, false
 	for _, live := range m.sessions {
 		if live.ID != source.ID {
 			continue
 		}
-		seen = true
-		if !sameRun(live, source) || live.BackendID != source.BackendID {
-			continue
+		if !sameRun(live, source) || live.BackendID != source.BackendID || live.TerminalState == session.TerminalExited || live.PaneExit != nil {
+			return source, false
 		}
-		if live.TerminalState == session.TerminalExited || live.PaneExit != nil {
-			return
+		if live.TerminalState == session.TerminalAvailable {
+			return live, true
 		}
-		original = true
+		break
 	}
-	if seen && !original {
+	return source, true
+}
+
+func (m *Model) observeForwardedAttention(source session.Session, conn terminal.Connection, screen terminal.Screen) {
+	if m.closed || conn == nil || !terminal.FrameSynchronized(conn, screen) {
 		return
 	}
-	if m.attention.forms.ObserveForwarded(source, screen, time.Now()) {
+	if source, ok := m.attentionStreamSource(source); ok && m.attention.forms.ObserveForwarded(source, screen, time.Now()) {
 		m.rebuildAttention()
 		m.publishAttention()
 	}

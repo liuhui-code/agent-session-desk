@@ -35,25 +35,15 @@ type documentOpened struct {
 
 func (m *Model) startDocumentClick(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 	w := m.workspace
-	locks := tea.ModCapsLock | tea.ModNumLock | tea.ModScrollLock
-	if msg.Button != tea.MouseLeft || msg.Mod & ^locks != tea.ModCtrl || !w.focused || w.conn == nil || w.busy || w.err != nil || w.transition != workspaceIdle || len(w.tabs) == 0 || w.programPointer != nil || w.copyPointer != nil {
+	if msg.Button != tea.MouseLeft || !documentCtrl(msg.Mod) {
 		return nil, false
 	}
-	if !terminal.FrameSynchronized(w.conn, w.screen) {
-		return nil, false
-	}
-	g := m.workspaceGeometry()
-	x, y := msg.X-g.x, msg.Y-g.y
-	width, height := min(g.width, w.screen.Width), min(g.height, w.screen.Height)
-	if x < 0 || x >= width || y < 0 || y >= height || y >= w.screen.RowCount() || w.screen.CopyPrompt != nil {
-		return nil, false
-	}
-	ref, ok := m.workspaceDocumentReference(x, y, width)
+	hit, ok := m.workspaceDocumentAt(msg.X, msg.Y)
 	if !ok {
 		return nil, false
 	}
 	w.documentPointer = true
-	if ref == "" {
+	if hit.ref == "" {
 		m.status = "Could not open Markdown: invalid explicit link metadata"
 		return nil, true
 	}
@@ -66,21 +56,43 @@ func (m *Model) startDocumentClick(msg tea.MouseClickMsg) (tea.Cmd, bool) {
 		m.status = "External Markdown opening unavailable"
 		return nil, true
 	}
+	op := w.newDocumentOpen()
+	w.document = op
+	m.status = "Opening Markdown…"
+	return resolveDocument(service, op, hit.ref), true
+}
+
+func documentCtrl(mod tea.KeyMod) bool {
+	locks := tea.ModCapsLock | tea.ModNumLock | tea.ModScrollLock
+	return mod & ^locks == tea.ModCtrl
+}
+
+func (w *workspaceState) newDocumentOpen() *documentOpen {
 	ctx, cancel := context.WithTimeout(w.ctx, 5*time.Second)
 	op := &documentOpen{generation: w.generation, target: w.tabs[w.active].session, ctx: ctx, cancel: cancel, copyMode: w.screen.CopyMode, offset: w.screen.ScrollbackOffset}
 	op.frame, _ = w.screen.FrameIdentity()
-	// The async resolver must not pin a borrowed typed frame via a small link.
+	return op
+}
+
+func resolveDocument(service markdownService, op *documentOpen, ref string) tea.Cmd {
+	// Do not pin a borrowed typed frame via a small link.
 	ref = strings.Clone(ref)
-	w.document = op
-	m.status = "Opening Markdown…"
 	return func() tea.Msg {
-		path, err := service.ResolveMarkdown(ctx, op.target, ref)
+		path, err := service.ResolveMarkdown(op.ctx, op.target, ref)
 		return documentResolved{op, path, err}
-	}, true
+	}
+}
+
+func (w *workspaceState) documentTargetCurrent(op *documentOpen) bool {
+	return op.generation == w.generation && w.conn != nil && w.err == nil && w.transition == workspaceIdle && w.active >= 0 && w.active < len(w.tabs) &&
+		sameStopTarget(w.tabs[w.active].session, op.target) && op.copyMode == w.screen.CopyMode && op.offset == w.screen.ScrollbackOffset &&
+		terminal.FrameSynchronized(w.conn, w.screen) && documentFrameEpochMatches(op.frame, w.screen)
 }
 func (m *Model) documentEvent(msg tea.Msg) (tea.Cmd, bool) {
 	w := m.workspace
 	switch v := msg.(type) {
+	case documentHoverResolved:
+		return m.finishDocumentHover(v), true
 	case tea.MouseReleaseMsg:
 		if w.documentPointer && (v.Button == tea.MouseLeft || v.Button == tea.MouseNone) {
 			w.documentPointer = false
@@ -95,7 +107,7 @@ func (m *Model) documentEvent(msg tea.Msg) (tea.Cmd, bool) {
 		if op == nil || w.document != op {
 			return nil, true
 		}
-		if v.err == nil && (op.generation != w.generation || w.conn == nil || w.err != nil || w.transition != workspaceIdle || len(w.tabs) == 0 || !sameStopTarget(w.tabs[w.active].session, op.target) || op.copyMode != w.screen.CopyMode || op.offset != w.screen.ScrollbackOffset || !terminal.FrameSynchronized(w.conn, w.screen) || !documentFrameEpochMatches(op.frame, w.screen)) {
+		if v.err == nil && !w.documentTargetCurrent(op) {
 			v.err = fmt.Errorf("original view changed")
 		}
 		if v.err != nil {

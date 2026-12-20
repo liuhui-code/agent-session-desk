@@ -220,6 +220,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		var split tea.Cmd
 		if m.workspace != nil {
+			m.workspace.documentHover.clear()
+			m.workspace.documentHover.pointed = false
 			split = m.finishWorkspaceSplit()
 		}
 		m.width, m.height = max(0, msg.Width), max(0, msg.Height)

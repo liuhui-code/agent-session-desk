@@ -1,0 +1,134 @@
+{
+  "windowsBuild": "19045",
+  "status": "passed",
+  "cycles": [
+    {
+      "slot": 2,
+      "firstRecoveryMs": 50723,
+      "uiMs": 4159,
+      "cancelVerified": true,
+      "tombstone": true,
+      "originalRunGone": true,
+      "survivors": [
+        1
+      ]
+    },
+    {
+      "slot": 3,
+      "firstRecoveryMs": 85877,
+      "uiMs": 2646,
+      "cancelVerified": false,
+      "tombstone": true,
+      "originalRunGone": true,
+      "survivors": [
+        1
+      ]
+    },
+    {
+      "slot": 4,
+      "firstRecoveryMs": 132054,
+      "uiMs": 3398,
+      "cancelVerified": false,
+      "tombstone": true,
+      "originalRunGone": true,
+      "survivors": [
+        1
+      ]
+    },
+    {
+      "slot": 5,
+      "firstRecoveryMs": 189333,
+      "uiMs": 6285,
+      "cancelVerified": false,
+      "tombstone": true,
+      "originalRunGone": true,
+      "survivors": [
+        1
+      ]
+    },
+    {
+      "slot": 1,
+      "firstRecoveryMs": 216663,
+      "uiMs": 2500,
+      "cancelVerified": false,
+      "tombstone": true,
+      "originalRunGone": true,
+      "survivors": []
+    }
+  ],
+  "cleanup": [
+    {
+      "originalEnded": true,
+      "fromProductDelete": true,
+      "slot": 2
+    },
+    {
+      "originalEnded": true,
+      "fromProductDelete": true,
+      "slot": 1
+    },
+    {
+      "originalEnded": true,
+      "fromProductDelete": true,
+      "slot": 3
+    },
+    {
+      "originalEnded": true,
+      "fromProductDelete": true,
+      "slot": 5
+    },
+    {
+      "originalEnded": true,
+      "fromProductDelete": true,
+      "slot": 4
+    }
+  ],
+  "clipboardUsed": false,
+  "audit": {
+    "demoSha": "85d9cc4b1c0d6f408bbf1bb536808d88b160ebcea6fdcf7e848df6e4ff3d4237",
+    "privateImages": [],
+    "liveOriginals": [],
+    "taskAbsent": true
+  },
+  "build": "d60fe2febaa7d7ce11f2e1d3f93d4fb772d3b133b49e2266a255262a8426a3b3",
+  "shellVersions": {
+    "5.1.19041.6456": 3,
+    "7.7.0": 2
+  },
+  "windows": [
+    {
+      "label": "deletion",
+      "bound_ms": 9136,
+      "ready_ms": 9983,
+      "exit": 0,
+      "close_ms": 208
+    }
+  ],
+  "observedSlots": {
+    "2": {
+      "consoleCount": 1,
+      "shellIdentityVerified": true,
+      "psmuxIdentityVerified": true
+    },
+    "4": {
+      "consoleCount": 1,
+      "shellIdentityVerified": true,
+      "psmuxIdentityVerified": true
+    },
+    "5": {
+      "consoleCount": 1,
+      "shellIdentityVerified": true,
+      "psmuxIdentityVerified": true
+    },
+    "1": {
+      "consoleCount": 1,
+      "shellIdentityVerified": true,
+      "psmuxIdentityVerified": true
+    },
+    "3": {
+      "consoleCount": 1,
+      "shellIdentityVerified": true,
+      "psmuxIdentityVerified": true
+    }
+  }
+}

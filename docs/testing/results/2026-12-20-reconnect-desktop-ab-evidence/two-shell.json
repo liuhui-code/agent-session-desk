@@ -1,0 +1,1283 @@
+{
+  "windowsBuild": "19045",
+  "variants": {
+    "A": "85d9cc4b1c0d6f408bbf1bb536808d88b160ebcea6fdcf7e848df6e4ff3d4237",
+    "B": "d60fe2febaa7d7ce11f2e1d3f93d4fb772d3b133b49e2266a255262a8426a3b3"
+  },
+  "status": "passed",
+  "keys": 69,
+  "texts": 18,
+  "clipboardUsed": false,
+  "shellVersions": {
+    "5.1.19041.6456": 1,
+    "7.7.0": 1
+  },
+  "windows": [
+    {
+      "variant": "A",
+      "block": 1,
+      "bound_ms": 5121,
+      "ready_ms": 6495,
+      "visibleNames": 2,
+      "exit": 0,
+      "close_ms": 249
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "bound_ms": 2927,
+      "ready_ms": 4082,
+      "visibleNames": 2,
+      "exit": 0,
+      "close_ms": 357
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "bound_ms": 2118,
+      "ready_ms": 2769,
+      "visibleNames": 2,
+      "exit": 0,
+      "close_ms": 725
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "bound_ms": 2762,
+      "ready_ms": 3888,
+      "visibleNames": 2,
+      "exit": 0,
+      "close_ms": 763
+    }
+  ],
+  "identityChecks": [
+    {
+      "label": "before-AB",
+      "identities": 2,
+      "list_ms": 1511
+    },
+    {
+      "label": "closed-1",
+      "identities": 2,
+      "list_ms": 445
+    },
+    {
+      "label": "closed-2",
+      "identities": 2,
+      "list_ms": 421
+    },
+    {
+      "label": "closed-3",
+      "identities": 2,
+      "list_ms": 410
+    },
+    {
+      "label": "closed-4",
+      "identities": 2,
+      "list_ms": 456
+    }
+  ],
+  "trace": [
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 605,
+          "start": 14
+        },
+        {
+          "state": "target-live",
+          "finish": 961,
+          "start": 640
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 605
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-switch",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 654,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 944,
+          "start": 669
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 654
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-switch",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 719,
+          "start": 1
+        },
+        {
+          "state": "target-live",
+          "finish": 977,
+          "start": 735
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 719
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-switch",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 1010,
+          "start": 4
+        },
+        {
+          "state": "target-live",
+          "finish": 1746,
+          "start": 1037
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1010
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-switch",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 1022,
+          "start": 7
+        },
+        {
+          "state": "target-live",
+          "finish": 1374,
+          "start": 1034
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1022
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "help-close",
+      "slot": 2,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 805,
+          "start": 5
+        },
+        {
+          "state": "target-live",
+          "finish": 1089,
+          "start": 827
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 805
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "help-return",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 445,
+          "start": 3
+        },
+        {
+          "state": "target-live",
+          "finish": 722,
+          "start": 464
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 445
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "help-close",
+      "slot": 1,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 672,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1417,
+          "start": 696
+        },
+        {
+          "state": "target-live",
+          "finish": 1701,
+          "start": 1439
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1417
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "help-return",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 532,
+          "start": 3
+        },
+        {
+          "state": "target-live",
+          "finish": 1136,
+          "start": 545
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 532
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "help-close",
+      "slot": 2,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 957,
+          "start": 20
+        },
+        {
+          "state": "target-live",
+          "finish": 1355,
+          "start": 980
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 957
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "help-return",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 584,
+          "start": 1
+        },
+        {
+          "state": "target-live",
+          "finish": 1165,
+          "start": 604
+        },
+        {
+          "state": "target-live",
+          "finish": 2158,
+          "start": 1202
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1165
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "help-close",
+      "slot": 1,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 641,
+          "start": 6
+        },
+        {
+          "state": "target-live",
+          "finish": 1028,
+          "start": 667
+        },
+        {
+          "state": "target-live",
+          "finish": 2240,
+          "start": 1054
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1028
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "help-return",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 445,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1563,
+          "start": 471
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 445
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 917,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1411,
+          "start": 940
+        },
+        {
+          "state": "target-live",
+          "finish": 1687,
+          "start": 1430
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1411
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-switch",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 808,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1570,
+          "start": 833
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 808
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-switch",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 732,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 972,
+          "start": 742
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 732
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-switch",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 243,
+          "start": 4
+        },
+        {
+          "state": "target-live",
+          "finish": 948,
+          "start": 261
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 243
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-switch",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 550,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 924,
+          "start": 562
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 550
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "help-close",
+      "slot": 2,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 755,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1366,
+          "start": 775
+        },
+        {
+          "state": "target-live",
+          "finish": 1652,
+          "start": 1389
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1366
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "help-return",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 399,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 662,
+          "start": 418
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 399
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "help-close",
+      "slot": 1,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 711,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1324,
+          "start": 756
+        },
+        {
+          "state": "target-live",
+          "finish": 1693,
+          "start": 1353
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1324
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "help-return",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 687,
+          "start": 7
+        },
+        {
+          "state": "target-live",
+          "finish": 1364,
+          "start": 703
+        },
+        {
+          "state": "target-live",
+          "finish": 1622,
+          "start": 1381
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1364
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "help-close",
+      "slot": 2,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 920,
+          "start": 1
+        },
+        {
+          "state": "target-live",
+          "finish": 1380,
+          "start": 948
+        },
+        {
+          "state": "target-live",
+          "finish": 1639,
+          "start": 1403
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1380
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "help-return",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 438,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 688,
+          "start": 451
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 438
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "help-close",
+      "slot": 1,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 525,
+          "start": 12
+        },
+        {
+          "state": "target-live",
+          "finish": 1198,
+          "start": 547
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 525
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "help-return",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 414,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 684,
+          "start": 431
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 414
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "warm-up",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 409,
+          "start": 3
+        },
+        {
+          "state": "target-live",
+          "finish": 679,
+          "start": 434
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 409
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "warm-switch",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 606,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 965,
+          "start": 626
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 606
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "warm-switch",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 388,
+          "start": 1
+        },
+        {
+          "state": "target-live",
+          "finish": 874,
+          "start": 409
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 388
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "warm-switch",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 553,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1846,
+          "start": 580
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 553
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "warm-switch",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 1029,
+          "start": 2
+        },
+        {
+          "state": "target-live",
+          "finish": 1565,
+          "start": 1048
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1029
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "help-close",
+      "slot": 2,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 929,
+          "start": 7
+        },
+        {
+          "state": "target-live",
+          "finish": 1465,
+          "start": 953
+        },
+        {
+          "state": "target-live",
+          "finish": 1834,
+          "start": 1485
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1465
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "help-return",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 772,
+          "start": 6
+        },
+        {
+          "state": "target-live",
+          "finish": 1216,
+          "start": 805
+        },
+        {
+          "state": "target-live",
+          "finish": 1545,
+          "start": 1237
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1216
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "help-close",
+      "slot": 1,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 1360,
+          "start": 5
+        },
+        {
+          "state": "target-live",
+          "finish": 1820,
+          "start": 1389
+        },
+        {
+          "state": "target-live",
+          "finish": 2557,
+          "start": 1831
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1820
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "help-return",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 790,
+          "start": 4
+        },
+        {
+          "state": "target-live",
+          "finish": 1131,
+          "start": 816
+        },
+        {
+          "state": "target-live",
+          "finish": 1404,
+          "start": 1150
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1131
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "help-close",
+      "slot": 2,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 473,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1464,
+          "start": 492
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 473
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "help-return",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 688,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1043,
+          "start": 708
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 688
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "help-close",
+      "slot": 1,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 498,
+          "start": 7
+        },
+        {
+          "state": "target-live",
+          "finish": 751,
+          "start": 519
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 498
+    },
+    {
+      "variant": "B",
+      "block": 3,
+      "scenario": "help-return",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 759,
+          "start": 8
+        },
+        {
+          "state": "target-live",
+          "finish": 1030,
+          "start": 771
+        },
+        {
+          "state": "target-live",
+          "finish": 1918,
+          "start": 1046
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1030
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "warm-up",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 743,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1125,
+          "start": 763
+        },
+        {
+          "state": "target-live",
+          "finish": 1427,
+          "start": 1139
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1125
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "warm-switch",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 827,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1503,
+          "start": 861
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 827
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "warm-switch",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 753,
+          "start": 14
+        },
+        {
+          "state": "target-live",
+          "finish": 1376,
+          "start": 781
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 753
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "warm-switch",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 638,
+          "start": 2
+        },
+        {
+          "state": "target-live",
+          "finish": 1086,
+          "start": 663
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 638
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "warm-switch",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 817,
+          "start": 12
+        },
+        {
+          "state": "target-live",
+          "finish": 1594,
+          "start": 838
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 817
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "help-close",
+      "slot": 2,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 675,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1563,
+          "start": 702
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 675
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "help-return",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 727,
+          "start": 12
+        },
+        {
+          "state": "target-live",
+          "finish": 1028,
+          "start": 739
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 727
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "help-close",
+      "slot": 1,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 430,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 707,
+          "start": 452
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 430
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "help-return",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 618,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 919,
+          "start": 631
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 618
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "help-close",
+      "slot": 2,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 516,
+          "start": 1
+        },
+        {
+          "state": "target-live",
+          "finish": 797,
+          "start": 535
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 516
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "help-return",
+      "slot": 1,
+      "key": "previous",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 582,
+          "start": 3
+        },
+        {
+          "state": "target-live",
+          "finish": 906,
+          "start": 608
+        },
+        {
+          "state": "target-live",
+          "finish": 1148,
+          "start": 917
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 906
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "help-close",
+      "slot": 1,
+      "key": "escape",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 688,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1702,
+          "start": 707
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 688
+    },
+    {
+      "variant": "A",
+      "block": 4,
+      "scenario": "help-return",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 395,
+          "start": 2
+        },
+        {
+          "state": "target-live",
+          "finish": 651,
+          "start": 413
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 395
+    }
+  ],
+  "cleanup": [
+    {
+      "slot": 1,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 2,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    }
+  ],
+  "audit": {
+    "privateImages": [],
+    "taskAbsent": true,
+    "previousTaskAbsent": true,
+    "demoSha": "85d9cc4b1c0d6f408bbf1bb536808d88b160ebcea6fdcf7e848df6e4ff3d4237",
+    "witness": [
+      {
+        "slot": 1,
+        "tokens": [
+          "DRAFT01"
+        ]
+      },
+      {
+        "slot": 2,
+        "tokens": [
+          "SLOT02"
+        ]
+      }
+    ]
+  }
+}

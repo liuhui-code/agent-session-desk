@@ -69,7 +69,7 @@ func TestGroupedTreeRendersNestedEmptyGroupsAndUsesTheirOwnMouseRows(t *testing.
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker first") })
 	h.send(tea.KeyPressMsg{Code: tea.KeyF6})
 	view := ansi.Strip(h.m.View().Content)
-	if !strings.Contains(view, "▾ 项目 (0)") || !strings.Contains(view, "▾ 审核 (1)") || !strings.Contains(view, "▾ Workspace") {
+	if !strings.Contains(view, "▾ 项目 (0)") || !strings.Contains(view, "▾ 审核 (1)") || !strings.Contains(view, "▾ WORKSPACE") {
 		t.Fatalf("tree/members missing:\n%s", view)
 	}
 	for y, line := range strings.Split(view, "\n") {

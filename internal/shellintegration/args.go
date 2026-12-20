@@ -11,14 +11,28 @@ import (
 // PrepareArgs transforms only an ordinary interactive PowerShell launch. Script
 // files, arbitrary CLI options and every other program retain native behavior.
 func PrepareArgs(executable string, args []string, bootstrap string) ([]string, bool, error) {
+	return prepareArgs(executable, args, bootstrap, "")
+}
+
+// PrepareDirectoryArgs installs a session-local directory report after the
+// original startup body so the current prompt can be wrapped as configured.
+func PrepareDirectoryArgs(executable string, args []string, bootstrap string) ([]string, bool, error) {
+	return prepareArgs(executable, args, bootstrap, directoryPrompt)
+}
+
+func prepareArgs(executable string, args []string, bootstrap, after string) ([]string, bool, error) {
 	flags, body, ok, err := interactiveArgs(executable, args)
 	if err != nil || !ok {
 		return append([]string(nil), args...), ok, err
 	}
-	if bootstrap == "" {
-		return nil, true, fmt.Errorf("shell completion bootstrap missing")
+	if bootstrap == "" && after == "" {
+		return nil, true, fmt.Errorf("shell integration bootstrap missing")
 	}
-	encoded := encodeCommand(bootstrap + "\n" + body)
+	startup := bootstrap + "\n" + body
+	if after != "" {
+		startup += "\n" + after
+	}
+	encoded := encodeCommand(startup)
 	if len(encoded) > 30000 {
 		return nil, true, fmt.Errorf("shell startup command exceeds Windows command limit")
 	}

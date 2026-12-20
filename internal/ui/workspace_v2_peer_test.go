@@ -40,6 +40,7 @@ type uiV2Service struct {
 	mu      sync.Mutex
 	seen    []uiV2Input
 	budgets map[string]*wirev2.ViewBudget
+	peers   map[string]net.Conn
 	next    byte
 }
 
@@ -341,6 +342,9 @@ func (s *uiV2Service) OpenTerminal(ctx context.Context, target session.Session, 
 	}
 	s.mu.Lock()
 	s.budgets[target.RunID] = first.ProjectionBudget()
+	if s.peers != nil {
+		s.peers[target.RunID] = peer
+	}
 	s.mu.Unlock()
 	c, e := terminal.NewPSMuxV2Connection(core, first, string(target.ID), string(target.RunID))
 	s.t.Cleanup(func() {

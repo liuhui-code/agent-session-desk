@@ -42,16 +42,67 @@ func TestWorkspaceWheelHistoryDoesNotLeaveInputCaretOnOldRow(t *testing.T) {
 		t.Fatalf("live input caret not restored: %+v", c)
 	}
 }
+
+func TestWorkspaceCopyPointerDoesNotShowEditableCaret(t *testing.T) {
+	for _, history := range []bool{false, true} {
+		name := "drag on live page"
+		if history {
+			name = "click in history"
+		}
+		t.Run(name, func(t *testing.T) {
+			h, s := newDirectDragHarness(t)
+			w, g := h.m.workspace, h.m.workspaceGeometry()
+			live := w.screen
+			live.Cursor = terminal.Cursor{X: 5, Y: 0, Visible: true}
+			h.send(workspaceFrame{generation: w.generation, screen: live})
+			if history {
+				scrollCursorFrame(h, 6, false)
+				h.send(tea.KeyPressMsg{Code: tea.KeyUp}) // Start with explicit keyboard copy navigation.
+			}
+			h.send(tea.MouseClickMsg{X: g.x + 3, Y: g.y, Button: tea.MouseLeft})
+			if !history {
+				h.send(tea.MouseMotionMsg{X: g.x + 8, Y: g.y, Button: tea.MouseLeft})
+			}
+			selected := live
+			selected.CopyMode = true
+			selected.CopyCursor = &terminal.Cursor{X: 8, Y: 0, Visible: true}
+			if !history {
+				selected.Selection = &terminal.Selection{StartCol: 3, EndCol: 8}
+			} else {
+				selected.ScrollbackOffset = 6
+				selected.CopyCursor.X = 3
+			}
+			h.send(workspaceFrame{generation: w.generation, screen: selected})
+			h.send(tea.MouseReleaseMsg{X: g.x + selected.CopyCursor.X, Y: g.y, Button: tea.MouseLeft})
+			h.until(func() bool { return w.pending == 0 })
+			if got := directDragWrites(s, "first"); !strings.Contains(got, "pointer:up") {
+				t.Fatalf("selection gesture did not reach the terminal: %q", got)
+			}
+			view, footer := h.m.View(), h.m.workspaceFooter(g)
+			if view.Cursor != nil || strings.TrimSpace(footer.mode) != "Copy mode" {
+				t.Fatalf("pointer selection appeared editable: cursor=%+v mode=%q", view.Cursor, footer.mode)
+			}
+			h.send(tea.KeyPressMsg{Code: 'z', Text: "z"})
+			if h.m.View().Cursor != nil {
+				t.Fatal("ordinary text turned a selection endpoint into an input caret")
+			}
+			h.send(tea.KeyPressMsg{Code: tea.KeyEscape})
+			h.until(func() bool { return w.pending == 0 })
+			h.send(workspaceFrame{generation: w.generation, screen: live})
+			if c := h.m.View().Cursor; c == nil || c.X != g.x+5 || c.Y != g.y || strings.TrimSpace(h.m.workspaceFooter(g).mode) != "Terminal" {
+				t.Fatalf("live frame did not restore the original caret and mode: %+v", c)
+			}
+		})
+	}
+}
 func TestWorkspaceExplicitHistoryInteractionRetainsNativeCopyCaret(t *testing.T) {
-	for _, kind := range []string{"key-event", "copy-mode", "pointer", "selection"} {
+	for _, kind := range []string{"key-event", "copy-mode"} {
 		t.Run(kind, func(t *testing.T) {
 			h := scrollCursorHarness(t)
 			g := h.m.workspaceGeometry()
 			h.send(tea.MouseWheelMsg{X: g.x + 3, Y: g.y + 2, Button: tea.MouseWheelUp})
-			scrollCursorFrame(h, 6, kind == "selection")
-			if kind != "selection" {
-				h.run(h.m.workspaceWrite(workspaceInput{kind: kind, key: terminal.KeyEvent{Key: "Up"}, text: "down", x: 2, y: 2}))
-			}
+			scrollCursorFrame(h, 6, true)
+			h.run(h.m.workspaceWrite(workspaceInput{kind: kind, key: terminal.KeyEvent{Identity: terminal.IdentityUp}}))
 			if c := h.m.View().Cursor; c == nil || c.X != g.x+14 || c.Y != g.y+g.height-1 {
 				t.Fatalf("explicit copy caret hidden: %+v", c)
 			}

@@ -29,7 +29,7 @@ func (s *warmTestService) OpenTerminal(ctx context.Context, v session.Session, w
 	return &warmTestConnection{&targetAwareConnection{Connection: c}}, nil
 }
 
-func TestWorkspaceWarmRetentionEvictsAndClosesExactOwners(t *testing.T) {
+func warmRetentionRows() []session.Session {
 	rows := sampleSessions()
 	for i := 2; i < 12; i++ {
 		s := rows[0]
@@ -37,6 +37,11 @@ func TestWorkspaceWarmRetentionEvictsAndClosesExactOwners(t *testing.T) {
 		s.RunID = fmt.Sprint("run-", i)
 		rows = append(rows, s)
 	}
+	return rows
+}
+
+func TestWorkspaceWarmRetentionEvictsAndClosesExactOwners(t *testing.T) {
+	rows := warmRetentionRows()
 	f := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return rows, nil }}}
 	h := newWorkspaceHarness(t, &warmTestService{f})
 	h.until(func() bool { return h.m.workspace.conn != nil })
@@ -91,6 +96,25 @@ func TestWorkspaceWarmRetentionEvictsAndClosesExactOwners(t *testing.T) {
 	}
 }
 
+func TestWorkspaceWarmEvictionLeavesReadOnlyScreenForReturn(t *testing.T) {
+	rows := warmRetentionRows()
+	f := &workspaceFixture{fakeService: fakeService{list: func(context.Context) ([]session.Session, error) { return rows, nil }}}
+	h := newWorkspaceHarness(t, &warmTestService{f})
+	h.until(func() bool { return h.m.workspace.conn != nil })
+	for i := 1; i < len(rows); i++ {
+		h.send(tea.KeyPressMsg{Code: 'j', Mod: tea.ModAlt})
+		h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
+	}
+	h.send(tea.KeyPressMsg{Code: 'j', Mod: tea.ModAlt})
+	view := h.m.View()
+	if !strings.Contains(view.Content, "shell marker first") || strings.Contains(view.Content, "shell marker 11") || strings.Contains(view.Content, "Connecting to the original terminal") {
+		t.Fatal("connection eviction discarded the returning view's own screen")
+	}
+	if view.Cursor != nil || h.m.workspace.conn != nil || !strings.Contains(view.Content, "Read-only last observed screen") {
+		t.Fatal("evicted connection returned with live input authority")
+	}
+}
+
 func TestWorkspaceWarmInactiveClose(t *testing.T) {
 	h, f := newWarmHarness(t)
 	h.run(h.m.activateWorkspaceNow(1))
@@ -122,7 +146,14 @@ func TestWorkspaceWarmBackgroundFailureOnlyClosesItsOwnClient(t *testing.T) {
 	if h.m.workspace.conn != active || h.m.workspace.err != nil {
 		t.Fatal("background failure disconnected foreground")
 	}
-	h.run(h.m.activateWorkspaceNow(0))
+	h.send(tea.KeyPressMsg{Code: 'k', Mod: tea.ModAlt})
+	view := h.m.View()
+	if !strings.Contains(view.Content, "shell marker first") || strings.Contains(view.Content, "shell marker second") || strings.Contains(view.Content, "Connecting to the original terminal") {
+		t.Fatal("reconnecting after a background failure should show only the target's last screen")
+	}
+	if view.Cursor != nil || h.m.workspace.conn != nil || !strings.Contains(view.Content, "Read-only last observed screen") {
+		t.Fatal("last screen acquired live authority while its background client reconnects")
+	}
 	h.until(func() bool { return h.m.workspace.conn != nil && !h.m.workspace.busy })
 	f.mu.Lock()
 	opens := len(f.opened)

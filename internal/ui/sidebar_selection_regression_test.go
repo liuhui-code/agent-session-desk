@@ -18,7 +18,7 @@ func TestGroupSelectionKeepsTitleColumn(t *testing.T) {
 	a := ansi.Strip(m.renderSidebarGroupAt("default", 1, 40))
 	m.cursor = -1
 	b := ansi.Strip(m.renderSidebarGroupAt("default", 1, 40))
-	if strings.Index(a, "Workspace") != strings.Index(b, "Workspace") {
+	if strings.Index(a, "WORKSPACE") != strings.Index(b, "WORKSPACE") {
 		t.Fatalf("selection shifted: %q / %q", a, b)
 	}
 }

@@ -1,0 +1,1405 @@
+{
+  "windowsBuild": "19045",
+  "variants": {
+    "A": "85d9cc4b1c0d6f408bbf1bb536808d88b160ebcea6fdcf7e848df6e4ff3d4237",
+    "B": "d60fe2febaa7d7ce11f2e1d3f93d4fb772d3b133b49e2266a255262a8426a3b3"
+  },
+  "status": "passed",
+  "keys": 48,
+  "texts": 0,
+  "clipboardUsed": false,
+  "shellVersions": {
+    "5.1.19041.6456": 6,
+    "7.7.0": 6
+  },
+  "windows": [
+    {
+      "variant": "A",
+      "block": 1,
+      "bound_ms": 4770,
+      "ready_ms": 7998,
+      "visibleNames": 11,
+      "exit": 0,
+      "close_ms": 5806
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "bound_ms": 3536,
+      "ready_ms": 6800,
+      "visibleNames": 11,
+      "exit": 0,
+      "close_ms": 1500
+    }
+  ],
+  "identityChecks": [
+    {
+      "label": "before-AB",
+      "identities": 12,
+      "list_ms": 2550
+    },
+    {
+      "label": "closed-1",
+      "identities": 12,
+      "list_ms": 1873
+    },
+    {
+      "label": "closed-2",
+      "identities": 12,
+      "list_ms": 2752
+    }
+  ],
+  "trace": [
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 716,
+          "start": 24
+        },
+        {
+          "state": "target-live",
+          "finish": 1037,
+          "start": 757
+        },
+        {
+          "state": "target-live",
+          "finish": 1396,
+          "start": 1047
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1037
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 3,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1326,
+          "start": 0
+        },
+        {
+          "state": "connecting",
+          "finish": 2412,
+          "start": 1355
+        },
+        {
+          "state": "target-live",
+          "finish": 3229,
+          "start": 2435
+        },
+        {
+          "state": "target-live",
+          "finish": 4417,
+          "start": 3318
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 3229
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 4,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 694,
+          "start": 5
+        },
+        {
+          "state": "target-live",
+          "finish": 1012,
+          "start": 729
+        },
+        {
+          "state": "target-live",
+          "finish": 1302,
+          "start": 1027
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1012
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 5,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1211,
+          "start": 2
+        },
+        {
+          "state": "connecting",
+          "finish": 2388,
+          "start": 1242
+        },
+        {
+          "state": "target-live",
+          "finish": 2802,
+          "start": 2416
+        },
+        {
+          "state": "target-live",
+          "finish": 3098,
+          "start": 2825
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2802
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 6,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 559,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 851,
+          "start": 576
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 559
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 7,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1159,
+          "start": 11
+        },
+        {
+          "state": "target-live",
+          "finish": 1977,
+          "start": 1174
+        },
+        {
+          "state": "target-live",
+          "finish": 2284,
+          "start": 1998
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1977
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 8,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 478,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 780,
+          "start": 497
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 478
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 9,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1123,
+          "start": 4
+        },
+        {
+          "state": "target-live",
+          "finish": 2227,
+          "start": 1156
+        },
+        {
+          "state": "target-live",
+          "finish": 2594,
+          "start": 2248
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2227
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 10,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1376,
+          "start": 66
+        },
+        {
+          "state": "connecting",
+          "finish": 2541,
+          "start": 1420
+        },
+        {
+          "state": "target-live",
+          "finish": 3013,
+          "start": 2567
+        },
+        {
+          "state": "target-live",
+          "finish": 3378,
+          "start": 3035
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 3013
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 11,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1113,
+          "start": 0
+        },
+        {
+          "state": "connecting",
+          "finish": 1973,
+          "start": 1145
+        },
+        {
+          "state": "target-live",
+          "finish": 2683,
+          "start": 1994
+        },
+        {
+          "state": "target-live",
+          "finish": 3737,
+          "start": 2704
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2683
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "warm-up",
+      "slot": 12,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 659,
+          "start": 5
+        },
+        {
+          "state": "target-live",
+          "finish": 981,
+          "start": 694
+        },
+        {
+          "state": "target-live",
+          "finish": 1396,
+          "start": 994
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 981
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 1,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1005,
+          "start": 0
+        },
+        {
+          "state": "connecting",
+          "finish": 2255,
+          "start": 1047
+        },
+        {
+          "state": "target-live",
+          "finish": 2888,
+          "start": 2272
+        },
+        {
+          "state": "target-live",
+          "finish": 4165,
+          "start": 2903
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2888
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1026,
+          "start": 8
+        },
+        {
+          "state": "target-live",
+          "finish": 1449,
+          "start": 1049
+        },
+        {
+          "state": "target-live",
+          "finish": 1824,
+          "start": 1460
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1449
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 3,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 474,
+          "start": 0
+        },
+        {
+          "state": "connecting",
+          "finish": 1028,
+          "start": 485
+        },
+        {
+          "state": "target-live",
+          "finish": 1756,
+          "start": 1045
+        },
+        {
+          "state": "target-live",
+          "finish": 2753,
+          "start": 1781
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1756
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 4,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 701,
+          "start": 1
+        },
+        {
+          "state": "target-live",
+          "finish": 1819,
+          "start": 716
+        },
+        {
+          "state": "target-live",
+          "finish": 2887,
+          "start": 1836
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1819
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 5,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 531,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1005,
+          "start": 549
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 531
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 6,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1069,
+          "start": 8
+        },
+        {
+          "state": "target-live",
+          "finish": 2187,
+          "start": 1099
+        },
+        {
+          "state": "target-live",
+          "finish": 3007,
+          "start": 2210
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2187
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 7,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 850,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1507,
+          "start": 867
+        },
+        {
+          "state": "target-live",
+          "finish": 1896,
+          "start": 1527
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1507
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 8,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1177,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 2055,
+          "start": 1201
+        },
+        {
+          "state": "target-live",
+          "finish": 2368,
+          "start": 2076
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2055
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 9,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 507,
+          "start": 1
+        },
+        {
+          "state": "target-live",
+          "finish": 863,
+          "start": 527
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 507
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 10,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 507,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 789,
+          "start": 519
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 507
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 11,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 450,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 738,
+          "start": 473
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 450
+    },
+    {
+      "variant": "A",
+      "block": 1,
+      "scenario": "lru",
+      "slot": 12,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1362,
+          "start": 0
+        },
+        {
+          "state": "connecting",
+          "finish": 2759,
+          "start": 1391
+        },
+        {
+          "state": "target-live",
+          "finish": 3572,
+          "start": 2801
+        },
+        {
+          "state": "target-live",
+          "finish": 3851,
+          "start": 3582
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 3572
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 951,
+          "start": 0
+        },
+        {
+          "state": "connecting",
+          "finish": 1886,
+          "start": 983
+        },
+        {
+          "state": "target-live",
+          "finish": 2563,
+          "start": 1910
+        },
+        {
+          "state": "target-live",
+          "finish": 2993,
+          "start": 2581
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2563
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 3,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1358,
+          "start": 12
+        },
+        {
+          "state": "target-live",
+          "finish": 2478,
+          "start": 1437
+        },
+        {
+          "state": "target-live",
+          "finish": 3274,
+          "start": 2512
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2478
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 4,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1157,
+          "start": 11
+        },
+        {
+          "state": "target-live",
+          "finish": 1829,
+          "start": 1189
+        },
+        {
+          "state": "target-live",
+          "finish": 3163,
+          "start": 1894
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1829
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 5,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 798,
+          "start": 8
+        },
+        {
+          "state": "target-live",
+          "finish": 1131,
+          "start": 818
+        },
+        {
+          "state": "target-live",
+          "finish": 1749,
+          "start": 1153
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1131
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 6,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1027,
+          "start": 6
+        },
+        {
+          "state": "target-live",
+          "finish": 1736,
+          "start": 1047
+        },
+        {
+          "state": "target-live",
+          "finish": 2020,
+          "start": 1751
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1736
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 7,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 590,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1020,
+          "start": 612
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 590
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 8,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1072,
+          "start": 2
+        },
+        {
+          "state": "target-live",
+          "finish": 1865,
+          "start": 1100
+        },
+        {
+          "state": "target-live",
+          "finish": 2152,
+          "start": 1884
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1865
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 9,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1021,
+          "start": 12
+        },
+        {
+          "state": "target-live",
+          "finish": 1555,
+          "start": 1077
+        },
+        {
+          "state": "target-live",
+          "finish": 1838,
+          "start": 1568
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1555
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 10,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1090,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 2036,
+          "start": 1111
+        },
+        {
+          "state": "target-live",
+          "finish": 2326,
+          "start": 2057
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2036
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 11,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 988,
+          "start": 0
+        },
+        {
+          "state": "connecting",
+          "finish": 2202,
+          "start": 1012
+        },
+        {
+          "state": "target-live",
+          "finish": 2576,
+          "start": 2222
+        },
+        {
+          "state": "target-live",
+          "finish": 2897,
+          "start": 2596
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2576
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "warm-up",
+      "slot": 12,
+      "key": "next",
+      "samples": [
+        {
+          "state": "connecting",
+          "finish": 1080,
+          "start": 11
+        },
+        {
+          "state": "connecting",
+          "finish": 2366,
+          "start": 1100
+        },
+        {
+          "state": "target-live",
+          "finish": 3658,
+          "start": 2385
+        },
+        {
+          "state": "target-live",
+          "finish": 5049,
+          "start": 3684
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 3658
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 1,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-live",
+          "finish": 875,
+          "start": 13
+        },
+        {
+          "state": "target-live",
+          "finish": 1660,
+          "start": 895
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 875
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 2,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 1241,
+          "start": 5
+        },
+        {
+          "state": "target-live",
+          "finish": 1687,
+          "start": 1260
+        },
+        {
+          "state": "target-live",
+          "finish": 2101,
+          "start": 1709
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1687
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 3,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 1316,
+          "start": 4
+        },
+        {
+          "state": "target-read-only",
+          "finish": 2701,
+          "start": 1347
+        },
+        {
+          "state": "target-live",
+          "finish": 4082,
+          "start": 2721
+        },
+        {
+          "state": "target-live",
+          "finish": 5305,
+          "start": 4124
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 4082
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 4,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 1239,
+          "start": 6
+        },
+        {
+          "state": "target-read-only",
+          "finish": 2563,
+          "start": 1296
+        },
+        {
+          "state": "target-live",
+          "finish": 2852,
+          "start": 2577
+        },
+        {
+          "state": "target-live",
+          "finish": 4347,
+          "start": 2868
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 2852
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 5,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 1108,
+          "start": 14
+        },
+        {
+          "state": "target-live",
+          "finish": 1894,
+          "start": 1137
+        },
+        {
+          "state": "target-live",
+          "finish": 2347,
+          "start": 1910
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1894
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 6,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 1498,
+          "start": 14
+        },
+        {
+          "state": "target-read-only",
+          "finish": 2284,
+          "start": 1515
+        },
+        {
+          "state": "target-live",
+          "finish": 3225,
+          "start": 2294
+        },
+        {
+          "state": "target-live",
+          "finish": 4326,
+          "start": 3278
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 3225
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 7,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 993,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1896,
+          "start": 1026
+        },
+        {
+          "state": "target-live",
+          "finish": 3082,
+          "start": 1909
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1896
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 8,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 718,
+          "start": 4
+        },
+        {
+          "state": "target-live",
+          "finish": 1125,
+          "start": 741
+        },
+        {
+          "state": "target-live",
+          "finish": 1548,
+          "start": 1150
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1125
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 9,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 1123,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1747,
+          "start": 1153
+        },
+        {
+          "state": "target-live",
+          "finish": 3011,
+          "start": 1762
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1747
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 10,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 762,
+          "start": 0
+        },
+        {
+          "state": "target-live",
+          "finish": 1109,
+          "start": 798
+        },
+        {
+          "state": "target-live",
+          "finish": 1498,
+          "start": 1122
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1109
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 11,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 1112,
+          "start": 12
+        },
+        {
+          "state": "target-live",
+          "finish": 1712,
+          "start": 1131
+        },
+        {
+          "state": "target-live",
+          "finish": 2026,
+          "start": 1733
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1712
+    },
+    {
+      "variant": "B",
+      "block": 2,
+      "scenario": "lru",
+      "slot": 12,
+      "key": "next",
+      "samples": [
+        {
+          "state": "target-read-only",
+          "finish": 1079,
+          "start": 9
+        },
+        {
+          "state": "target-live",
+          "finish": 1707,
+          "start": 1105
+        },
+        {
+          "state": "target-live",
+          "finish": 2004,
+          "start": 1736
+        }
+      ],
+      "ready": true,
+      "firstLiveMs": 1707
+    }
+  ],
+  "cleanup": [
+    {
+      "slot": 4,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 5,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 6,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 1,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 2,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 3,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 10,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 11,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 12,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 7,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 8,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    },
+    {
+      "slot": 9,
+      "originalEnded": true,
+      "result": "backend_session_stopped",
+      "failed": false
+    }
+  ],
+  "audit": {
+    "privateImages": [],
+    "taskAbsent": true,
+    "previousTaskAbsent": true,
+    "demoSha": "85d9cc4b1c0d6f408bbf1bb536808d88b160ebcea6fdcf7e848df6e4ff3d4237",
+    "witness": [
+      {
+        "slot": 1,
+        "tokens": []
+      },
+      {
+        "slot": 2,
+        "tokens": []
+      },
+      {
+        "slot": 3,
+        "tokens": []
+      },
+      {
+        "slot": 4,
+        "tokens": []
+      },
+      {
+        "slot": 5,
+        "tokens": []
+      },
+      {
+        "slot": 6,
+        "tokens": []
+      },
+      {
+        "slot": 7,
+        "tokens": []
+      },
+      {
+        "slot": 8,
+        "tokens": []
+      },
+      {
+        "slot": 9,
+        "tokens": []
+      },
+      {
+        "slot": 10,
+        "tokens": []
+      },
+      {
+        "slot": 11,
+        "tokens": []
+      },
+      {
+        "slot": 12,
+        "tokens": []
+      }
+    ]
+  }
+}

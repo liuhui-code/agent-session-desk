@@ -138,6 +138,8 @@ func fakeBackend(args []string) int {
 			fmt.Println(g)
 		} else if args[len(args)-1] == "#{pane_current_path}" {
 			fmt.Println(os.Getenv("ASD_TEST_PANE_DIRECTORY"))
+		} else if args[len(args)-1] == "#{pane_path}" {
+			fmt.Println(os.Getenv("ASD_TEST_REPORTED_PANE_DIRECTORY"))
 		} else if args[len(args)-1] == "#{pane_id}|#{pane_dead}" || args[len(args)-1] == "#{pane_id}|#{pane_dead}|#{pane_current_command}" {
 			if raw := os.Getenv("ASD_TEST_PANE_TUPLE"); raw != "" {
 				fmt.Println(raw)

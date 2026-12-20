@@ -29,6 +29,7 @@ type presentationStamp struct {
 	status                     string
 	geometry                   workspaceGeometry
 	split                      workspaceSplit
+	documentUnderline          documentRange
 }
 
 func (m *Model) presentationStamp() (presentationStamp, bool) {
@@ -39,7 +40,7 @@ func (m *Model) presentationStamp() (presentationStamp, bool) {
 	if w == nil || m.selectionQuoteModal() || m.snippets.dialog != nil || m.recoveryUI.center != nil || m.diagnostic.open || m.releaseUI.open || m.attention.center != nil || m.attaching || m.history.open || m.help || m.launch != nil || m.densitySettings != nil || m.search != nil || m.rename != nil || m.groupDialog != nil || m.groupRemoval != nil || m.sessionStop != nil || m.sessionDeletion != nil {
 		return presentationStamp{}, false
 	}
-	return presentationStamp{workspace: w, width: m.width, height: m.height, cursor: m.cursor, top: m.viewOffset, active: w.active, generation: w.generation, focused: w.focused, synchronizing: terminal.SynchronizationPending(w.conn), failed: w.err != nil, closed: m.closed, status: m.status, geometry: m.workspaceGeometry(), split: w.split}, true
+	return presentationStamp{workspace: w, width: m.width, height: m.height, cursor: m.cursor, top: m.viewOffset, active: w.active, generation: w.generation, focused: w.focused, synchronizing: terminal.SynchronizationPending(w.conn), failed: w.err != nil, closed: m.closed, status: m.status, geometry: m.workspaceGeometry(), split: w.split, documentUnderline: m.documentUnderline()}, true
 }
 
 func (m *Model) beginPresentation(msg tea.Msg) (presentationStamp, bool) {

@@ -52,6 +52,7 @@ func (m *Model) editProfile(existing bool) tea.Cmd {
 }
 func (m *Model) focusProfileField(index int) tea.Cmd {
 	e := m.profiles.dialog.editor
+	e.cancelClipboardPaste()
 	for i := range e.fields {
 		e.fields[i].Blur()
 	}
@@ -64,14 +65,19 @@ func (m *Model) focusProfileField(index int) tea.Cmd {
 func (m *Model) profileEditorKey(msg tea.KeyPressMsg) tea.Cmd {
 	d := m.profiles.dialog
 	e := d.editor
+	if clipboardShortcut(msg) {
+		return m.readProfileClipboard(msg)
+	}
+	if msg.String() == "ctrl+s" {
+		return m.saveProfileEditor()
+	}
+	e.cancelClipboardPaste()
 	switch msg.String() {
 	case "esc", "ctrl+c":
 		d.editor = nil
 		d.notice = ""
 		m.sizeProfiles()
 		return d.input.Focus()
-	case "ctrl+s":
-		return m.saveProfileEditor()
 	case "tab", "shift+tab":
 		step := 1
 		if msg.String() == "shift+tab" {
@@ -103,6 +109,7 @@ func (m *Model) profileEditorKey(msg tea.KeyPressMsg) tea.Cmd {
 func (m *Model) profileEditorPaste(msg tea.PasteMsg) tea.Cmd {
 	d := m.profiles.dialog
 	e := d.editor
+	e.cancelClipboardPaste()
 	if e.focus >= len(e.fields) {
 		return nil
 	}
@@ -125,6 +132,10 @@ func (m *Model) saveProfileEditor() tea.Cmd {
 		return nil
 	}
 	e := d.editor
+	if e.paste != nil {
+		d.notice, e.validation = "Reading clipboard; save again after the paste", true
+		return nil
+	}
 	p := profiles.Profile{ID: e.id, Name: strings.TrimSpace(e.fields[0].Value()), Dir: e.fields[1].Value(), Command: e.fields[2].Value()}
 	// Reuse the library validator instead of maintaining a second set of field
 	// limits in the UI. Isolate fields to focus the first invalid one.

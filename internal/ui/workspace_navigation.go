@@ -32,7 +32,8 @@ func (m *Model) finishWorkspaceNavigation() tea.Cmd {
 	w := m.workspace
 	target := w.transition
 	w.transition = workspaceIdle
-	w.closeWarm()
+	w.closeWarm(true)
+	w.rememberScreen()
 	w.disconnect()
 	m.status = ""
 	switch target {

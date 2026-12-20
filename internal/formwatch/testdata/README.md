@@ -20,3 +20,7 @@ Codex 官方源码为 [Apache-2.0](https://github.com/openai/codex/blob/fcff6f63
 - `component/border.tsx` 的 SplitBorder 为 `┃`；session route 在 pending 时以表单替换普通 composer，sidebar 为独立右侧区域。
 
 只参考可见文字／结构，未复制 Solid／OpenTUI 源码或引入其依赖。官方 npm `@deveco/deveco-code@stable` 本次查询为 `0.3.1-stable`，包装 MIT LICENSE 为 Copyright (c) 2025 opencode；镜像分支与官方 stable 的对应关系未证实，不能互换证据。
+
+# 华为 CodeAgent 合成提问夹具（2026-12-20）
+
+`codeagent-question-synthetic.txt` 从公开的第三方替身提问布局推导，问题和选项为合成内容。它覆盖 `AskUserQuestion`、带唯一高亮的编号组和专用操作条。它与真实 CLI 捕获分别记录。[AI HUB-Huawei 固定替身，提交 fbf9e9c4](https://github.com/TianLin0509/ai-hub-huawei/blob/fbf9e9c464c07a2c3d2c9e7ad10d1c952612b630/tests/fixtures/codeagent-permission-standin/fake-permission.js)。

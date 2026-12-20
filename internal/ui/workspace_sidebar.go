@@ -93,10 +93,15 @@ func (m *Model) workspaceSidebarCard(index, width, rowLines, level int) []string
 	if markActive {
 		prefix = m.tokens.sidebar.active
 	}
-	gutter := strings.Repeat(" ", m.tokens.sidebar.groupGutter)
+	t := m.tokens.sidebar
+	gutterWidth := t.groupGutter
+	if level > 0 {
+		indent := t.childIndent + (level-1)*t.indentWidth
+		gutterWidth += min(indent, max(0, width-gutterWidth-t.indentContentMin))
+	}
 	// Indentation is part of the card surface, as in the pinned renderer.
 	// Adding it after Render leaves holes in selected/active nested rows.
-	gutter += strings.Repeat(" ", max(0, level-1)*m.tokens.sidebar.indentWidth)
+	gutter := strings.Repeat(" ", gutterWidth)
 	prefix = gutter + prefix
 	marker, status := "", ""
 	if m.sessionNeedsAttention(s) {

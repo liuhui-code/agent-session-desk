@@ -39,7 +39,10 @@ func (m *Model) renderSidebarGroupAt(id string, level, width int) string {
 	count := t.groupCountPrefix + strconv.Itoa(n) + t.groupCountSuffix
 	// The built-in group is the workspace, while user-authored names stay literal.
 	if g.ID == session.DefaultGroupID && (name == "My Sessions" || name == "\u6211\u7684\u4f1a\u8bdd") {
-		name, count = "Workspace", ""
+		name, count = "WORKSPACE", ""
+		if !selected || m.workspace.focused {
+			nameStyle = m.styles.workspaceDefaultGroupName
+		}
 	}
 	prefix := gutter + strings.Repeat(" ", level*t.indentWidth)
 	row := partStyle.Render(prefix+icon+strings.Repeat(" ", m.tokens.layout.menuGap)) + nameStyle.Render(label(name)) + partStyle.Render(count)

@@ -11,21 +11,19 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
-func TestWorkspaceSessionSwitchKeepsNativeLastRowAndBottomGapQuiet(t *testing.T) {
+func TestWorkspaceSessionSwitchKeepsNativeLastRowAndModeQuiet(t *testing.T) {
 	h := newWorkspaceHarness(t, directDragFixture())
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker first") })
+	bottom := h.m.height - 1
+	mode := strings.Split(h.m.View().Content, "\n")[bottom]
+	if strings.TrimSpace(ansi.Strip(mode)) != "Terminal" {
+		t.Fatalf("terminal mode label missing: %q", mode)
+	}
 	assertNoBottomStatus := func() {
 		t.Helper()
-		lines := strings.Split(ansi.Strip(h.m.View().Content), "\n")
-		g := h.m.workspaceGeometry()
-		if strings.TrimSpace(lines[len(lines)-1]) != "" {
-			t.Fatal("session switch occupied the bottom gap")
-		}
-		last := lines[g.noticeY]
-		for _, text := range []string{"F6 Navigate", "? Help", "switching", "Reconnecting", "last observed"} {
-			if strings.Contains(last, text) {
-				t.Fatalf("bottom row contains workspace status or shortcuts: %q", last)
-			}
+		lines := strings.Split(h.m.View().Content, "\n")
+		if h.m.workspaceGeometry().noticeY != bottom || lines[bottom] != mode {
+			t.Fatalf("session switch changed the bottom feedback row: %q", lines[bottom])
 		}
 	}
 	assertNoBottomStatus()
@@ -61,8 +59,8 @@ func TestShortWorkspaceShowsRetainedDisconnectBesideAttention(t *testing.T) {
 	h.send(tea.WindowSizeMsg{Width: 120, Height: 8})
 	h.send(sessionsMsg{sessions: sampleSessions(), attention: []session.AttentionItem{s.item}})
 	g := h.m.workspaceGeometry()
-	if g.headerRows != 0 || g.height < 2 {
-		t.Fatal("fixture did not show a short workspace without a header")
+	if g.y != g.bodyY || g.height < 2 {
+		t.Fatal("fixture did not show a short workspace")
 	}
 	w := h.m.workspace
 	rows := make([]terminal.Row, g.height)

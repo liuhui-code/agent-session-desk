@@ -18,6 +18,8 @@
 
 UI 每次至多一个解析／打开意图。异步解析结果必须仍属于原视图 generation 与 Session／Run／backend/command；切会话或断连取消，旧结果不能转投新会话。Ctrl 点击与配套释放／移动被消费，不开始原程序鼠标手势或选区；无 Ctrl 和其他普通输入保持原路由，不发送路径、选择或回车。
 
+2026-12-20 补充：Windows PowerShell 的 runspace 目录可能和进程目录不同。新建的普通交互 shell 在每次提示符显示时，通过 OSC 9;9 报告其文件系统目录。保留原提示符和配置文件，并在切到其他 provider 时使旧目录失效。已核验目标 pane 为 PowerShell 时读取解析器的纯报告目录；其他程序继续使用原生目录观察。旧 PowerShell 若未上报目录，使用绝对路径或启动新版交互 shell。参考 [PowerShell 工作目录](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_locations) 和 [Windows Terminal 目录报告](https://learn.microsoft.com/en-us/windows/terminal/tutorials/new-tab-same-directory)。
+
 文件必须存在且为普通本地文件，先规范化并解析符号链接，再检查最终 Markdown 扩展名。拒绝网络／设备路径、非 file URI、驱动器相对路径、ADS、控制字符和可执行扩展；不展开环境值或命令表达式。解析与系统关联打开之间不是文件系统原子快照，文档内容不冻结。使用 ShellExecuteExW 的 open 动作，独立 lpFile、NULL lpParameters，无 cmd／PowerShell／拼接命令；锁定线程初始化 STA COM，SEE_MASK_NOASYNC 保证无消息循环线程的委派完成，错误返回现有状态栏。成功只声称系统打开请求已返回，不能声称用户已读或渲染成功。
 
 ## 验证和开放项

@@ -15,8 +15,12 @@ type workspaceSnapshot struct {
 	screen terminal.Screen
 }
 
+func cacheableWorkspaceScreen(s terminal.Screen) bool {
+	return s.Width > 0 && s.Height > 0 && !s.CopyMode && s.CopyPrompt == nil && s.Selection == nil && s.CopyCursor == nil && len(s.CopyHighlights) == 0
+}
+
 func screenRetentionBytes(s terminal.Screen) int {
-	if s.Width < 1 || s.Height < 1 || s.CopyMode || s.CopyPrompt != nil || s.Selection != nil || s.CopyCursor != nil || len(s.CopyHighlights) > 0 {
+	if !cacheableWorkspaceScreen(s) {
 		return -1
 	}
 	// Charge generously for slice/object headers, allocator rounding and strings.
@@ -38,15 +42,24 @@ func (w *workspaceState) rememberScreen() {
 	if w.conn == nil || w.busy || w.err != nil || w.active < 0 || w.active >= len(w.tabs) {
 		return
 	}
-	key := activityKey(w.tabs[w.active].session)
-	size := screenRetentionBytes(w.screen)
+	w.rememberSnapshot(w.tabs[w.active].session, w.screen)
+}
+
+func (w *workspaceState) rememberSnapshot(source session.Session, screen terminal.Screen) {
+	size := screenRetentionBytes(screen)
 	if size < 0 {
 		return
 	}
-	s, ok := w.screen.Snapshot()
+	s, ok := screen.Snapshot()
 	if !ok {
-		return
+		// A failed v2 stream closes its budget before the UI receives the error.
+		// Its last immutable frame can still be retained without another lease.
+		s, ok = screen.RetainReadOnly()
+		if !ok {
+			return
+		}
 	}
+	key := activityKey(source)
 	var next []workspaceSnapshot
 	for _, entry := range w.snapshots {
 		if entry.key != key && len(next) < workspaceSnapshotLimit-1 {
@@ -84,7 +97,7 @@ func (w *workspaceState) snapshotScreen(index int, take bool) terminal.Screen {
 }
 
 func (w *workspaceState) closeViews() {
-	w.closeWarm()
+	w.closeWarm(false)
 	w.disconnect()
 	w.buffered = nil
 	w.screen.Release()

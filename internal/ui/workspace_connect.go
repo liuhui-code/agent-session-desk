@@ -23,16 +23,24 @@ func (m *Model) connectWorkspace() tea.Cmd {
 	if g.width < 1 || g.height < 1 {
 		return nil
 	}
-	w.rememberScreen()
+	target := w.tabs[w.active].session
 	w.disconnect()
-	w.replaceScreen(w.lastScreen())
+	// A failed attempt may have already taken this Run's cached screen.
+	cached := w.takeScreen(w.active)
+	if activityKey(w.streamSource) == activityKey(target) && cacheableWorkspaceScreen(w.screen) {
+		if current, ok := w.screen.RetainReadOnly(); ok {
+			cached.Release()
+			cached = current
+		}
+	}
+	w.replaceScreen(cached)
 	w.err = nil
 	w.busy = true
 	m.diagnostic.connectStart = time.Now()
 	m.diagnostic.connectGeneration = w.generation
 	m.pauseActivity()
 	w.ctx, w.cancel = context.WithCancel(m.ctx)
-	generation, ctx, service, target := w.generation, w.ctx, w.service, w.tabs[w.active].session
+	generation, ctx, service := w.generation, w.ctx, w.service
 	w.target = terminal.ViewTarget{SessionID: string(target.ID), RunID: string(target.RunID), Generation: generation, DeletionGeneration: m.deletionEpoch}
 	boundTarget := w.target
 	w.streamSource = target

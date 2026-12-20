@@ -12,6 +12,8 @@
 - 原已接受输入和鼠标取消按 FIFO 排空后才能切换。复制宿主效果仍在进行、待交付选区引用或手势未退休时保留旧断开路径；后台宿主剪贴板读取取消，迟到请求拒绝，不在回切时重放。
 - 关闭后台 Tab、明确删除、观察到终端不可用、后台流失败和数量淘汰关闭对应客户端；管理模态操作关闭保留客户端以延续现有交互隔离；UI 退出释放全部客户端、交付槽和屏幕，不结束 Run。发现列表暂时缺失仍是未知，不当作进程退出。
 
+2026-12-20 修正画面寿命。后台断流、热连接淘汰、前台断开及进入管理模态时，将可用的同 Session／Run／后端末帧保存在既有有界快照中。v2 已关闭预算时保留已计费的不可变只读画面引用，剥离该引用的实时帧身份。重连失败后，后续尝试仍可用当前同源末帧。输入继续等待新的连接与首帧核验。首次访问、另一个 Run、快照被淘汰、复制态或几何不足以标注时，仍以正常进度与失败提示为准。[回归记录](../testing/results/2026-12-20-reconnect-screen-retention.md)。
+
 ## 参考与代价
 
 参考 iTerm2 [会话读写／屏幕管理](https://github.com/gnachman/iTerm2/blob/master/sources/PTYSession/PTYSession.m)与[不可见视图更新节奏](https://github.com/gnachman/iTerm2/blob/master/sources/PTYSession/iTermUpdateCadenceController.m)的职责分离，仅借鉴策略，没有复制其 Objective-C 源码或引入依赖。这里由既有 psmux 持有终端过程和历史。

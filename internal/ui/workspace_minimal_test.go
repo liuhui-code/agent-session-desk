@@ -11,7 +11,7 @@ import (
 	"github.com/liuhui-code/agent-session-desk/internal/terminal"
 )
 
-func TestWorkspaceHeadingLeavesNativeContentThroughLastRow(t *testing.T) {
+func TestWorkspaceLeavesNativeContentThroughLastRow(t *testing.T) {
 	h := newWorkspaceHarness(t, &workspaceFixture{fakeService: directDragFixture().fakeService})
 	h.until(func() bool { return strings.Contains(h.m.View().Content, "shell marker") })
 	view := ansi.Strip(h.m.View().Content)
@@ -21,10 +21,10 @@ func TestWorkspaceHeadingLeavesNativeContentThroughLastRow(t *testing.T) {
 		}
 	}
 	g := h.m.workspaceGeometry()
-	if strings.Count(view, h.m.workspace.tabs[0].session.Title) != 2 {
-		t.Fatal("active session lacks a sidebar row and a terminal heading")
+	if strings.Count(view, h.m.workspace.tabs[0].session.Title) != 1 {
+		t.Fatal("active session should appear in the sidebar once")
 	}
-	if g.y != g.bodyY+g.headerRows || g.y+g.height != g.noticeY || g.noticeY != h.m.height-2 || g.width != g.outerWidth-2*g.paneInset {
+	if g.y != g.bodyY || g.y+g.height != g.noticeY || g.noticeY != h.m.height-1 || g.width != g.outerWidth-2*g.paneInset {
 		t.Fatalf("terminal content did not fit between reserved chrome: %+v", g)
 	}
 	if h.m.View().Cursor == nil || h.m.View().Cursor.Y != g.y {

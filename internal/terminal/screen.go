@@ -15,6 +15,7 @@ const (
 type Screen struct {
 	Program                     ProgramObservation
 	owner                       *screenOwner
+	readOnly                    bool
 	Width, Height               int
 	Cursor                      Cursor
 	Rows                        []Row

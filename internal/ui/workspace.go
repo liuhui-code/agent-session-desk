@@ -61,6 +61,7 @@ type workspaceState struct {
 	bindings                              keybindings.Map
 	document                              *documentOpen
 	documentPointer                       bool
+	documentHover                         documentHover
 	sidebarHidden, sidebarFocusBeforeHide bool
 	directories                           directoryState
 	programPointer                        *workspaceProgramPointer
@@ -128,6 +129,8 @@ func (w *workspaceState) disconnect() {
 		w.document = nil
 	}
 	w.documentPointer = false
+	w.documentHover.clear()
+	w.documentHover = documentHover{}
 	w.programPointer = nil
 	w.programHover = workspaceProgramHover{}
 	w.copyPointer = nil
@@ -260,6 +263,8 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 	case workspaceSplitTick:
 		return m.workspaceSplitExpired(), true
 	case tea.MouseWheelMsg:
+		w.documentHover.clear()
+		w.documentHover.pointed = false
 		if m.workspaceCopyPromptHit(msg.X, msg.Y) && w.programPointer == nil && w.copyPointer == nil {
 			return nil, true
 		}
@@ -279,7 +284,8 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 			if cmd, handled := m.moveCopyPointer(msg); handled {
 				return cmd, true
 			}
-			return m.workspaceSplitMotion(msg), true
+			hover := m.documentHoverMotion(msg)
+			return tea.Batch(hover, m.workspaceSplitMotion(msg)), true
 		}
 		return nil, true
 	case tea.MouseReleaseMsg:
@@ -294,6 +300,8 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		return nil, true
 	case tea.MouseClickMsg:
+		w.documentHover.clear()
+		w.documentHover.pointed = false
 		if m.workspaceCopyPromptHit(msg.X, msg.Y) && w.programPointer == nil && w.copyPointer == nil {
 			return nil, true
 		}
@@ -312,8 +320,14 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 			return nil, true
 		}
 		if !m.history.open && !m.help {
-			return m.workspaceKey(msg), true
+			hover := m.documentHoverKey(msg.Key(), true)
+			return tea.Batch(hover, m.workspaceKey(msg)), true
 		}
+	case tea.KeyReleaseMsg:
+		return m.documentHoverKey(msg.Key(), false), false
+	case tea.BlurMsg:
+		w.documentHover.clear()
+		w.documentHover.pointed = false
 
 	case workspaceInputDone:
 		if msg.generation != w.generation {
@@ -427,6 +441,7 @@ func (m *Model) workspaceEvent(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		w.readBusy = false
 		w.replaceScreen(msg.screen)
+		m.validateDocumentHover()
 		m.observeProgram(w.streamSource, w.screen.Program, time.Now())
 		m.observeForwardedAttention(w.streamSource, w.conn, w.screen)
 		m.validateProgramHover()

@@ -123,10 +123,10 @@ function Stop-Manager {
 function Test-AsdResourceUIReady {
     param([string]$Screen, [int]$Count)
     if ($Screen -match '(?i)Connecting to (?:the )?original terminal|Terminal not interactive|Terminal disconnected|Read-only last observed screen|Reconnecting.*read-only|Connection failed' -or
-        $Screen -match '(?m)[ \t]{2,}Read-only[ \t]*\r?$') { return $false }
+        $Screen -match '(?m)(?:^|[ \t]{2})[ \t]*Read-only[ \t]*\r?$') { return $false }
     if ($Count -eq 0) {
-        return ($Screen -match '(?m)^[ \t]*Sessions[ \t]+┃[ \t]+Terminal[ \t]*\r?$' -and
-            $Screen -match '(?m)┃[ \t]+No open views · Create a terminal or reopen one from the sidebar[ \t]*\r?$')
+        return ($Screen -match '(?m)^[ \t]*[▾▸] WORKSPACE[ \t]+┃[ \t]+No open views · Create a terminal or reopen one from the sidebar[ \t]*\r?$' -and
+            $Screen -match '(?m)^[ \t]*Navigation\s*\z')
     }
     # Text is only a preliminary screen check; Start-Manager additionally
     # requires the real HWND binding and exactly one downstream fixture ACK.

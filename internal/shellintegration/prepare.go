@@ -45,6 +45,19 @@ if ($PSVersionTable.PSEdition -eq 'Desktop' -and $null -ne $previousReader -and 
 // caller persists the original launch description, so retries/recovery never
 // accumulate generated bootstraps or cache paths in user configuration.
 func Prepare(executable string, args []string, cache string) ([]string, bool, error) {
+	return prepare(executable, args, cache, PrepareArgs)
+}
+
+// PrepareWithDirectory keeps completion and terminal directory reporting
+// independent. An empty cache requests only the directory reporter.
+func PrepareWithDirectory(executable string, args []string, cache string) ([]string, bool, error) {
+	if cache == "" {
+		return PrepareDirectoryArgs(executable, args, "")
+	}
+	return prepare(executable, args, cache, PrepareDirectoryArgs)
+}
+
+func prepare(executable string, args []string, cache string, apply func(string, []string, string) ([]string, bool, error)) ([]string, bool, error) {
 	_, _, ok, err := interactiveArgs(executable, args)
 	if !ok || err != nil {
 		return args, ok, err
@@ -53,7 +66,7 @@ func Prepare(executable string, args []string, cache string) ([]string, bool, er
 	if err != nil {
 		return nil, true, err
 	}
-	return PrepareArgs(executable, args, Bootstrap(manifest))
+	return apply(executable, args, Bootstrap(manifest))
 }
 
 // Bootstrap runs before any optional original startup command. Import globally

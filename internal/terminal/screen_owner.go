@@ -32,6 +32,16 @@ func (s Screen) Retain() bool {
 	return true
 }
 
+// RetainReadOnly keeps already-paid screen storage for display after its
+// connection has ended. Only this value loses its live frame identity.
+func (s Screen) RetainReadOnly() (Screen, bool) {
+	if !s.Retain() {
+		return Screen{}, false
+	}
+	s.readOnly = true
+	return s, true
+}
+
 // Release retires this owning value. Do not use copies made without Retain.
 func (s *Screen) Release() {
 	if s == nil {

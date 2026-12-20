@@ -1,5 +1,9 @@
 # 决策记录
 
+2026-12-19 按 [ADR-0137 侧栏层级](adr/0137-workspace-quiet-mode-feedback.md#侧栏层级)强调 WORKSPACE，并在分组中让会话名与元信息缩进相对于父组文字。
+
+2026-12-19 按 [ADR-0137](adr/0137-workspace-quiet-mode-feedback.md)移除两侧顶部标题，将物理末行用于模式反馈和实际提示。
+
 2026-12-19 按 [ADR-0136](adr/0136-workspace-compact-headers-and-divider.md)将两侧标题压成一行，使用独立底色并加强分栏，堆叠时为标题单独分配空间。
 
 2026-12-19 按 [ADR-0135](adr/0135-workspace-heading-bands.md)统一工作区标题带底色，竖线连续覆盖正文并对齐留白边界。

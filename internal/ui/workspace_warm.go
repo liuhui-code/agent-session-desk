@@ -40,8 +40,13 @@ func (v *workspaceWarm) close() {
 	v.screen.Release()
 }
 
-func (w *workspaceState) closeWarm() {
-	for _, v := range w.warm {
+func (w *workspaceState) closeWarm(keepScreens bool) {
+	// Remember the newest clients last so they stay at the head of the cache.
+	for i := len(w.warm) - 1; i >= 0; i-- {
+		v := w.warm[i]
+		if keepScreens {
+			w.rememberSnapshot(v.source, v.screen)
+		}
 		v.close()
 	}
 	w.warm = nil
@@ -121,7 +126,9 @@ func (m *Model) parkWorkspace() bool {
 	w.warm = append([]*workspaceWarm{v}, w.warm...)
 	for len(w.warm) > workspaceSnapshotLimit {
 		last := len(w.warm) - 1
-		w.warm[last].close()
+		evicted := w.warm[last]
+		w.rememberSnapshot(evicted.source, evicted.screen)
+		evicted.close()
 		w.warm = w.warm[:last]
 	}
 	return true
@@ -202,6 +209,7 @@ func (m *Model) warmWorkspaceEvent(msg tea.Msg) (tea.Msg, tea.Cmd, bool) {
 		}
 		if err != nil {
 			frame.screen.Release()
+			w.rememberSnapshot(v.source, v.screen)
 			v.close()
 			w.warm = append(w.warm[:i], w.warm[i+1:]...)
 			return nil, nil, true

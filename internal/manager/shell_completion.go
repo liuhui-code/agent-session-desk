@@ -22,6 +22,11 @@ func prepareNativeShell(l session.Launch) (session.Launch, error) {
 		}
 	}
 	if enabled == "0" {
+		args, _, err := shellintegration.PrepareWithDirectory(l.Executable, l.Args, "")
+		if err != nil {
+			return l, err
+		}
+		l.Args = args
 		return l, nil
 	}
 	// Eligibility is checked before reading or creating any cache directory.
@@ -36,7 +41,7 @@ func prepareNativeShell(l session.Launch) (session.Launch, error) {
 	if err != nil {
 		return l, fmt.Errorf("shell completion cache unavailable; set ASD_SHELL_COMPLETION=0 to use the ordinary shell")
 	}
-	args, _, err := shellintegration.Prepare(l.Executable, l.Args, cache)
+	args, _, err := shellintegration.PrepareWithDirectory(l.Executable, l.Args, cache)
 	if err != nil {
 		return l, fmt.Errorf("shell completion setup failed; set ASD_SHELL_COMPLETION=0 to use the ordinary shell: %w", err)
 	}

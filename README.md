@@ -2,6 +2,8 @@
 
 Windows x64 [**v0.1.0-alpha.11 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.11)。本版收紧工作区标题和分栏，底部提示在普通会话切换时保持安静，改进会话发现超时与终端画面中的待办事件识别。Windows Server 2025 同源门禁通过，用户 Windows 桌面和原六会话超时仍待复查。[发布核验](docs/testing/results/2026-12-19-alpha11-release.md)。
 
+Alpha 12 候选包含会话重连时的同源只读末帧、PowerShell 当前目录下的 Markdown 链接、Profiles 编辑粘贴和单行模式反馈。[Windows 实机重连对照](docs/testing/results/2026-12-20-reconnect-desktop-ab.md) · [会话删除资源复验](docs/testing/results/2026-12-20-session-deletion-resources.md)。
+
 Windows x64 [**v0.1.0-alpha.10**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.10) 包含石墨灰工作区、PowerShell 5.1 原生补全适配、离线 Profiles 命令和桌宠非激活置顶。[发布核验](docs/testing/results/2026-12-18-alpha10-release.md)。
 
 历史 Windows x64 [**v0.1.0-alpha.9**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.9)：确认 Enter 隔离、PowerShell 读行器恢复、阿尼亚 RUN 写作业动画与误加侧栏 + 撤除。**原生 Windows Terminal 标签栏 + 改绑仍未交付；本版用户 Windows 实机未验证。** P 保持原行为，HTTP 监听仍需配置、真实 CLI 尚未联调。[发布与附件核验](docs/testing/results/2026-12-16-alpha9-release.md)。
@@ -88,7 +90,7 @@ Alpha 4 已包含 OSC 8 隐藏的 Markdown 目标保留及满宽边框误拒绝�
 - **眨眼保持稳定**：保留眨眼，修正睁眼／闭眼图的身体横向偏移；清理猫身与名字之间随换帧跳动的碎片，见[补充验证](docs/testing/results/2026-11-26-pet-fragment.md)。
 - **日常入口已更新**：退出旧工作台，再用桌面快捷方式重开即可生效，后台 Run 保留；本次公开 Alpha 2 已包含这些功能；日常旧安装不会自动替换。
 
-工作区侧栏显示会话与分组。`Alt+J/K` 切换会话视图，[`Alt+1～9` 直达已打开的视图](docs/testing/results/2026-11-28-numbered-tabs.md)，`Ctrl+S` 显隐侧栏，`F6` 切换管理与终端焦点。管理模式按 `?` 查看快捷键。`F2` 重命名当前活动或选中项，`n` 沿用最近成功或默认配置创建，`N` 显式编辑，`x` 关闭视图。临时提示在底部留白上方显示。[标题与分栏预览](docs/testing/results/2026-12-19-workspace-hierarchy.md)。
+工作区侧栏显示会话与分组。`Alt+J/K` 切换会话视图，[`Alt+1～9` 直达已打开的视图](docs/testing/results/2026-11-28-numbered-tabs.md)，`Ctrl+S` 显隐侧栏，`F6` 切换管理与终端焦点。管理模式按 `?` 查看快捷键。`F2` 重命名当前活动或选中项，`n` 沿用最近成功或默认配置创建，`N` 显式编辑，`x` 关闭视图。Alpha 11 的临时提示显示在底部留白上方。当前开发版移除常驻标题，将模式和临时提示放在物理末行。[本地模式反馈对照](docs/testing/results/2026-12-19-workspace-mode-feedback.md)。
 
 日常便携 Windows Terminal 的原生“＋”使用独立普通 PowerShell，英文标签名 `Terminal`；它与工作台内管理 `n`／`N` 新建 Session 分开。保留标题栏及窗口按钮，宿主界面配置为英文；已打开窗口的语言可能需下次正常重开宿主生效。[配置边界](docs/CONFIGURATION.md#原生-windows-terminal-新标签)与[实际验证](docs/testing/results/2026-11-28-native-terminal-default.md)单列；Alpha 2 包含此原生新标签配置。
 
@@ -300,10 +302,12 @@ Alpha 5 的新建已简化为 **名称＋可选命令**：管理 `n` 保留一�
 
 连接行显示终端观测到的当前程序，隐藏 pwsh/powershell 等启动shell；无法识别则只显示连接状态。启动命令/历史保持原值。
 
-[终端预置配置](docs/TERMINAL_PROFILES.md)已随 Alpha 8 发布：管理 `P` 选择保存的名称／目录／首条命令，Enter 在当前工作台新建 Tab 并执行；Ctrl+N 新增、Ctrl+E 编辑、Ctrl+S 保存。原 Run 重连不重放。Windows **Agent Session Desk v2 Status Test** demo 已更新到 `aa0ee27d`，保留新建后读行失败回退修复，并新增阿尼亚 RUN 写作业动画，见[交付记录](docs/testing/results/2026-12-15-anya-homework.md#windows-demo-已更新)。
+[终端预置配置](docs/TERMINAL_PROFILES.md)已随 Alpha 8 发布：管理 `P` 选择保存的名称／目录／首条命令，Enter 在当前工作台新建 Tab 并执行；Ctrl+N 新增、Ctrl+E 编辑、Ctrl+S 保存。原 Run 重连不重放。
 
-当前开发源码沿用一份 `terminal-profiles.toml`（schema 1），新增离线 `profiles path`／`check [FILE]`／`import FILE`，便于用户和 AI 查询、校验及按原 ID 去重导入。UI 与 CLI 共用文件，旧版原地升级无需转换；[字段、Windows 转义、完整样例与迁移步骤](docs/TERMINAL_PROFILES.md)已补全。[本轮本地验证](docs/testing/results/2026-12-16-profiles-config.md)不等于新命令已包含于公开 Alpha 9、Windows demo 或完成实机验证。
+Windows 桌面快捷方式 **Agent Session Desk v2 Status Test** 已更新至 2026-12-20 工作区构建，包含 CodeAgent 编号提问提醒、终端 Markdown 链接修复及工作区界面更新。[Windows demo 交付记录](docs/testing/results/2026-12-20-windows-demo.md)。
 
-开发源码已撤除误加的侧栏 **[+]**。用户要求替换原生终端 Tab 栏已有 +，该宿主接入尚未完成；现有 n／N 新建和 P 预置保持。历史 Alpha 8 附件及 Windows demo 尚未包含此次撤除，见[调查与验证边界](docs/testing/results/2026-12-16-native-host-plus.md)。
+当前开发源码沿用一份 `terminal-profiles.toml`（schema 1），新增离线 `profiles path`／`check [FILE]`／`import FILE`，便于用户和 AI 查询、校验及按原 ID 去重导入。UI 与 CLI 共用文件，旧版原地升级无需转换。[字段、Windows 转义、完整样例与迁移步骤](docs/TERMINAL_PROFILES.md) · [配置命令验证](docs/testing/results/2026-12-16-profiles-config.md)。
+
+开发源码已撤除误加的侧栏 **[+]**。用户要求替换原生终端 Tab 栏已有 +，该宿主接入尚未完成。现有 n／N 新建和 P 预置保持。[调查与验证边界](docs/testing/results/2026-12-16-native-host-plus.md)。
 
 开发版管理模式：Session 行 **d／Delete 删除会话**，默认取消，成功后移除列表及全部视图／Alt 导航引用；**s 仅停止**，大写 S 仍为设置。组标题 d 沿原移除组语义，CLI stop 不变。Alpha 7 尚为 d 停止；[新决定与本地验证](docs/adr/0116-management-d-session-deletion.md)。

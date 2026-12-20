@@ -14,6 +14,9 @@ func (m *Model) failWorkspace(err error) {
 		m.groupOrder.quitting = false
 	}
 	w := m.workspace
+	if w.conn != nil {
+		w.rememberSnapshot(w.streamSource, w.screen)
+	}
 	w.disconnect()
 	w.err = err
 	w.focused = false

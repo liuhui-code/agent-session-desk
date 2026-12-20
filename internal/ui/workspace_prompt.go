@@ -49,6 +49,6 @@ func (m *Model) renderWorkspaceCopyPrompt(frame string, g workspaceGeometry) str
 	}
 	lines := strings.Split(frame, "\n")
 	line := lines[cursor.Y]
-	lines[cursor.Y] = ansi.Cut(line, 0, g.x) + m.styles.workspaceHeadingMuted.Render(ensureExactWidth(prompt, g.width)) + ansi.Cut(line, g.x+g.width, m.width)
+	lines[cursor.Y] = ansi.Cut(line, 0, g.x) + m.styles.workspaceMuted.Render(ensureExactWidth(prompt, g.width)) + ansi.Cut(line, g.x+g.width, m.width)
 	return strings.Join(lines, "\n")
 }

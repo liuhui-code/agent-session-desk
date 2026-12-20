@@ -9,7 +9,7 @@ import (
 )
 
 func TestAlpha11BuildIdentity(t *testing.T) {
-	if Version != "0.1.0-alpha.11" || !strings.HasPrefix(Build(), Version) {
+	if Version != "0.1.0-alpha.12" || !strings.HasPrefix(Build(), Version) {
 		t.Fatalf("Alpha 11 release must identify its own version: %q", Build())
 	}
 }

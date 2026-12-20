@@ -137,6 +137,7 @@ func (m *Model) view() tea.View {
 		view.AltScreen = true
 		m.applyWorkspaceColors(&view)
 		view.MouseMode = tea.MouseModeAllMotion
+		view.ReportFocus = true
 		view.Cursor = m.workspaceCursor()
 		return view
 	}

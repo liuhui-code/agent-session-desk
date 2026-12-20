@@ -35,6 +35,7 @@ type profileEditor struct {
 	focus      int
 	existing   bool
 	validation bool
+	paste      *profileClipboardRequest
 }
 type profilesLoaded struct {
 	dialog  *profileDialog
@@ -83,6 +84,8 @@ func (m *Model) openProfiles() tea.Cmd {
 
 func (m *Model) profilesEvent(msg tea.Msg) (tea.Cmd, bool) {
 	switch v := msg.(type) {
+	case profileClipboardResult:
+		return m.finishProfileClipboardPaste(v), true
 	case profilesLoaded:
 		d := m.profiles.dialog
 		if d != v.dialog {
@@ -162,6 +165,9 @@ func (m *Model) profilesEvent(msg tea.Msg) (tea.Cmd, bool) {
 	switch v := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = max(0, v.Width), max(0, v.Height)
+		if d.editor != nil && !m.profileFits() {
+			d.editor.cancelClipboardPaste()
+		}
 		m.sizeProfiles()
 		return nil, true
 	case tea.KeyReleaseMsg, tea.MouseReleaseMsg, tea.MouseMotionMsg:

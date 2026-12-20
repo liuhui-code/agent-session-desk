@@ -29,17 +29,20 @@ func detectKind(s terminal.Screen) (digest [32]byte, found, known bool, kind str
 		return digest, false, false, ""
 	}
 	var lines [terminal.MaxHeight]string
-	bytes, runs := 0, 0
+	bytes, rawBytes, runs := 0, 0, 0
+	// The grid can contribute at most one byte of ASCII padding per cell.
+	rawLimit := MaxScanBytes + s.Width*s.Height
 	for y := range s.RowCount() {
 		row := s.RowAt(y)
 		var b strings.Builder
 		for j := range row.RunCount() {
 			r := row.RunAt(j)
-			bytes += len(r.Text)
 			runs++
-			if bytes > MaxScanBytes || runs > maxScanRuns || r.Flags&64 != 0 || !utf8.ValidString(r.Text) {
+			if len(r.Text) > MaxScanBytes-b.Len() || len(r.Text) > rawLimit-rawBytes ||
+				runs > maxScanRuns || r.Flags&64 != 0 || !utf8.ValidString(r.Text) {
 				return digest, false, false, ""
 			}
+			rawBytes += len(r.Text)
 			for _, c := range r.Text {
 				if unicode.IsControl(c) {
 					return digest, false, false, ""
@@ -48,6 +51,10 @@ func detectKind(s terminal.Screen) (digest [32]byte, found, known bool, kind str
 			b.WriteString(r.Text)
 		}
 		lines[y] = strings.TrimRight(b.String(), " ")
+		bytes += len(lines[y])
+		if bytes > MaxScanBytes {
+			return digest, false, false, ""
+		}
 	}
 	if o := scanPickers(lines[:s.Height]); o.Found || !o.Known {
 		return o.Digest, o.Found, o.Known, o.Kind

@@ -35,6 +35,9 @@ func ScanVisible(text string) Observation {
 }
 
 func scanPickers(lines []string) Observation {
+	if o := codeAgentPicker(lines); o.Found || !o.Known {
+		return o
+	}
 	if o := devecoPicker(lines); o.Found || !o.Known {
 		return o
 	}

@@ -21,6 +21,7 @@ func (m *Model) renderWorkspace() string {
 		return ""
 	}
 	w, g := m.workspace, m.workspaceGeometry()
+	cached := m.workspaceCachedLabel(g)
 	var content string
 	switch {
 	case len(w.tabs) == 0 && m.listErr != nil:
@@ -33,7 +34,7 @@ func (m *Model) renderWorkspace() string {
 		content = m.styles.dim.Render("Checking for existing sessions…")
 	case len(w.tabs) == 0:
 		content = m.styles.dim.Render("No open views · Create a terminal or reopen one from the sidebar")
-	case w.busy && (w.screen.Width == 0 || g.headerRows == 0):
+	case w.busy && cached == "":
 		content = m.styles.dim.Render("Connecting to the original terminal…")
 	case w.err != nil:
 		if w.screen.Width > 0 && w.screen.Height > 0 && g.noticeY >= 0 {
@@ -47,6 +48,7 @@ func (m *Model) renderWorkspace() string {
 		content = w.screen.RenderWithCopyStyles(g.width, g.height, m.styles.copy)
 	}
 	content = fitFrame(content, g.width, g.height)
+	content = m.renderDocumentUnderline(content)
 	right := m.renderWorkspaceTerminal(g, content)
 	body := right
 	if g.left > 0 {
@@ -55,11 +57,19 @@ func (m *Model) renderWorkspace() string {
 	}
 	if g.above > 0 {
 		body = m.renderWorkspaceSidebarPane(g)
-		if g.terminalHeight > 0 {
+		if g.height > 0 {
 			body += strings.Repeat("\n", m.tokens.layout.stackedGap+1) + right
 		}
 	}
-	frame := m.renderWorkspaceNotice(m.padWorkspaceBody(body, g), g)
+	frame := m.padWorkspaceBody(body, g)
+	if cached != "" {
+		// The margin above the pane is already outside the native viewport.
+		lines := strings.Split(frame, "\n")
+		line := strings.Repeat(" ", g.x) + m.styles.workspaceMuted.Render(cached)
+		lines[g.y-1] = ensureExactWidth(line, m.width)
+		frame = strings.Join(lines, "\n")
+	}
+	frame = m.renderWorkspaceNotice(frame, g)
 	return m.renderWorkspaceCopyPrompt(frame, g)
 }
 

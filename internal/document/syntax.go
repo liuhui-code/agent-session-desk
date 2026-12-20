@@ -1,10 +1,38 @@
 package document
 
-import "strings"
+import (
+	"strings"
+	"unicode"
+	"unicode/utf8"
+)
 
 // Visible prose separators delimit bare paths. Names containing these marks or
 // whitespace need Markdown/ASCII quotes; delimited targets are parsed first.
 func proseSeparator(r rune) bool { return strings.ContainsRune("，。；：！？、", r) }
+
+// A parenthesized path separated from preceding text is self-contained. A
+// parenthesis adjoining an earlier path fragment can still be its filename.
+func parenthesizedReference(text string, start, end int) bool {
+	if start < 1 || end >= len(text) {
+		return false
+	}
+	left, size := utf8.DecodeLastRuneInString(text[:start])
+	right, _ := utf8.DecodeRuneInString(text[end:])
+	if !(left == '(' && right == ')' || left == '（' && right == '）') {
+		return false
+	}
+	if start == size {
+		return true
+	}
+	previous, _ := utf8.DecodeLastRuneInString(text[:start-size])
+	return unicode.IsSpace(previous) || proseSeparator(previous)
+}
+
+func hasAbsolutePrefix(text string) bool {
+	// Recognition runs on all platforms, including when it sees a Windows path.
+	return strings.HasPrefix(text, "/") || strings.HasPrefix(text, `\\`) || strings.Contains(text, "://") ||
+		len(text) > 2 && text[1] == ':' && (text[2] == '/' || text[2] == '\\')
+}
 
 // Protect complete AND malformed Markdown syntax locally. One unrelated link
 // must not disable every bare reference on the row; conversely its fragments

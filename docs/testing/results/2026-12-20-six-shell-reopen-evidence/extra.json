@@ -1,0 +1,54 @@
+{
+  "boundRetry": {
+    "metadata": {
+      "backupIntact": true,
+      "existingTargetRefused": true,
+      "identityCount": 6,
+      "ok": true,
+      "originalIntact": true,
+      "restoredFileUntouched": true,
+      "schema": 12
+    },
+    "privateFixtures": 0,
+    "privateImages": [],
+    "realPowerShell": {
+      "exit": 0,
+      "passes": 1,
+      "skips": 0
+    },
+    "scope": "non-agent-ff6b0ca0",
+    "ui": {
+      "exit": 0,
+      "passes": 1,
+      "skips": 0
+    },
+    "update": {
+      "previouslyPassed": true
+    }
+  },
+  "initialExtra": {
+    "metadata": {
+      "error": "Restored identity missing in slot 1",
+      "line": 50,
+      "ok": false
+    },
+    "privateFixtures": 0,
+    "privateImages": [],
+    "realPowerShell": {
+      "exit": 1,
+      "passes": 0,
+      "skips": 0
+    },
+    "scope": "non-agent-74698bb6",
+    "ui": {
+      "exit": 1,
+      "passes": 2,
+      "skips": 0
+    },
+    "update": {
+      "exit": 0,
+      "passes": 1,
+      "skips": 0
+    }
+  }
+}

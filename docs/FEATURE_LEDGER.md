@@ -1,5 +1,21 @@
 # Feature Ledger
 
+2026-12-20 FL-004／FL-015／FL-018：五次真实 Windows Terminal 会话删除后，观察到目标 PowerShell、专属 psmux 和控制台宿主退出，监听和活连接清空。共享工作台的线程／句柄短测基线及范围见[资源回收实测](testing/results/2026-12-20-session-deletion-resources.md)。
+
+2026-12-20 FL-018／FL-015：热连接退出后独立保留已访问会话的同源只读末帧，覆盖后台断流、连接淘汰、管理模态及重试失败。健康热连接仍直接复用，重连首帧核验和终端进程保持原合同。[回归与验证](testing/results/2026-12-20-reconnect-screen-retention.md) · [Windows Terminal 实体重连对照](testing/results/2026-12-20-reconnect-desktop-ab.md)。
+
+2026-12-20 FL-012／FL-016／FL-018：终端 Markdown 使用统一命中和解析，Ctrl 悬浮标记可打开文件，点击重新查询原会话目录。补齐行内文本、引号和括号，修复新受管 PowerShell 在 `cd` 后的相对路径。本地固定解析器及 Windows 10 原生 PowerShell 5.1／7 通过，已纳入当日 Windows demo。[复现与验证](testing/results/2026-12-20-markdown-terminal-links.md) · [交付记录](testing/results/2026-12-20-windows-demo.md)。
+
+2026-12-20 FL-020／FL-018：增加华为 `codeagent` 编号提问面板的疑似提醒，修正宽高网格补白和同步流暂缺发现条目时的漏报。Windows 10 原生合成提问通过，已纳入当日 Windows demo。[复现与验证](testing/results/2026-12-20-codeagent-question-reminder.md) · [交付记录](testing/results/2026-12-20-windows-demo.md)。
+
+2026-12-19 FL-002／FL-018：右侧终端鼠标选区不再显示输入光标，底行标明复制模式，返回实时页恢复真实输入位置。Windows 隔离原生回归通过，demo 已更新。[复现与验证](testing/results/2026-12-19-terminal-pointer-caret.md)。
+
+2026-12-19 FL-001／FL-003：Profiles 编辑字段接入 Windows Ctrl+V 单行粘贴，迟到的剪贴板结果随字段或编辑器切换失效。Windows demo 已更新，37 个选定回归通过，桌面按键待手动确认。[实现与实际验证](testing/results/2026-12-19-profile-clipboard.md)。
+
+2026-12-19 FL-003／FL-018 日常侧栏增强 WORKSPACE 的视觉层级，分组成员显示为子级，窄栏优先保住名称和待办。[侧栏与预览验证](testing/results/2026-12-19-workspace-group-hierarchy.md)。
+
+2026-12-19 FL-003／FL-018／FL-020 按 [ADR-0137](adr/0137-workspace-quiet-mode-feedback.md)使用无常驻标题的工作区和一行模式反馈。会话切换底行稳定，待办仍可点按。[本地回归](testing/results/2026-12-19-workspace-mode-feedback.md)。
+
 2026-12-19 [Alpha 11 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.11)，产品固定 `6cb205d7`。Windows Server 2025 同源门禁与六件公开附件核验通过。用户桌面及原六会话恢复超时仍待复查。[发布记录](testing/results/2026-12-19-alpha11-release.md)。
 
 2026-12-19 FL-003／FL-018 按 [ADR-0136](adr/0136-workspace-compact-headers-and-divider.md)收紧 Sessions 到 Workspace 的距离，加强标题与分栏的视觉区分。堆叠保留当前第二会话与介入提示，缓存画面在同一行标题内标只读。[本地回归](testing/results/2026-12-19-workspace-hierarchy.md)。

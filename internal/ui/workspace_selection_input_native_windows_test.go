@@ -79,7 +79,8 @@ func TestWindowsNativeSelectionReturnsVisibleInputAndPaste(t *testing.T) {
 	defer db.Close()
 	mgr := manager.New(b, db)
 	// Enough output puts the original live prompt on the last native row.
-	script := `function global:prompt { "P> " }; Clear-Host; "SELECT_PUBLIC_2718"; 1..40|ForEach-Object { "ROW_$_" }; "SELECT_PUBLIC_2718"`
+	history := "'" + strings.ReplaceAll(filepath.Join(root, "synthetic-history.txt"), "'", "''") + "'"
+	script := `Set-PSReadLineOption -HistorySavePath ` + history + ` -HistorySaveStyle SaveNothing; function global:prompt { "P> " }; Clear-Host; "SELECT_PUBLIC_2718"; 1..40|ForEach-Object { "ROW_$_" }; "SELECT_PUBLIC_2718"`
 	var startupBytes []byte
 	for _, u := range utf16.Encode([]rune(script)) {
 		startupBytes = append(startupBytes, byte(u), byte(u>>8))
@@ -141,6 +142,11 @@ func TestWindowsNativeSelectionReturnsVisibleInputAndPaste(t *testing.T) {
 	s := until("initial live cursor", func(s selectionProbeState) bool {
 		return s.connected && !s.busy && s.pending == 0 && s.cursor && s.nativeX == 3 && s.nativeY == s.g.height-1 && s.markerRow == s.g.height-2
 	})
+	p.Send(tea.MouseClickMsg{X: s.g.x + 6, Y: s.g.y + s.markerRow, Button: tea.MouseLeft})
+	p.Send(tea.MouseReleaseMsg{X: s.g.x + 6, Y: s.g.y + s.markerRow, Button: tea.MouseLeft})
+	if after := state(); after.pending != 0 || after.copy || !after.cursor || after.nativeX != s.nativeX || after.nativeY != s.nativeY {
+		t.Fatalf("live click changed the PowerShell input cursor: %+v", after)
+	}
 	p.Send(tea.MouseClickMsg{X: s.g.x, Y: s.g.y + s.markerRow, Button: tea.MouseLeft})
 	p.Send(tea.MouseMotionMsg{X: s.g.x + 17, Y: s.g.y + s.markerRow, Button: tea.MouseLeft})
 	p.Send(tea.MouseReleaseMsg{X: s.g.x + 17, Y: s.g.y + s.markerRow, Button: tea.MouseLeft})
@@ -157,6 +163,8 @@ func TestWindowsNativeSelectionReturnsVisibleInputAndPaste(t *testing.T) {
 	time.Sleep(150 * time.Millisecond)
 	if s := state(); !s.copy || !s.selection || s.pending != 0 {
 		t.Fatalf("release did not settle with selection: %+v", s)
+	} else if s.cursor {
+		t.Fatalf("native mouse selection draws an editable cursor: %+v", s)
 	}
 	out.Lock()
 	before := out.buffer.String()

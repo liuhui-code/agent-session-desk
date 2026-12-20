@@ -32,16 +32,20 @@ func (w *workspaceState) copyNavigationCursor() bool {
 }
 func (w *workspaceState) observeCursorInput(action workspaceInput) {
 	switch action.kind {
-	case "scroll", "paste", "clipboard-paste":
+	case "scroll", "paste", "clipboard-paste", "copy-drag", "pointer":
 		w.setCursorRole(workspaceTerminalCursor)
-	case "copy-mode", "copy-drag", "pointer":
+	case "copy-mode":
 		w.setCursorRole(workspaceCopyNavigationCursor)
-	case "text", "key", "key-event":
-		role := workspaceTerminalCursor
-		if w.screen.CopyMode {
-			role = workspaceCopyNavigationCursor
+	case "key-event":
+		if !w.screen.CopyMode {
+			w.setCursorRole(workspaceTerminalCursor)
+			return
 		}
-		w.setCursorRole(role)
+		switch action.key.Identity {
+		case terminal.IdentityUp, terminal.IdentityDown, terminal.IdentityLeft, terminal.IdentityRight,
+			terminal.IdentityHome, terminal.IdentityEnd, terminal.IdentityPageUp, terminal.IdentityPageDown:
+			w.setCursorRole(workspaceCopyNavigationCursor)
+		}
 	}
 }
 func (w *workspaceState) observeCursorFrame() {
@@ -52,7 +56,7 @@ func (w *workspaceState) observeCursorFrame() {
 	}
 }
 func (w *workspaceState) viewportCursor() terminal.Cursor {
-	if w.screen.CopyMode && (w.screen.Selection != nil || w.copyNavigationCursor()) && w.screen.CopyCursor != nil {
+	if w.screen.CopyMode && w.copyNavigationCursor() && w.screen.CopyCursor != nil {
 		return *w.screen.CopyCursor
 	}
 	// No inference from the previous mouse event. A fresh history frame already

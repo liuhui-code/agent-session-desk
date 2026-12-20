@@ -294,3 +294,4 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0134](0134-workspace-bottom-notices.md) | 工作区临时提示与待办使用底部间距 | 已实现 | [回归](../testing/results/2026-12-18-workspace-bottom-notices.md) |
 | [0135](0135-workspace-heading-bands.md) | 工作区统一标题底色并对齐分栏线 | 已实现 | [回归](../testing/results/2026-12-19-workspace-heading-bands.md) |
 | [0136](0136-workspace-compact-headers-and-divider.md) | 单行标题、高对比分栏及堆叠行数 | 已实现／本地验证 | [回归](../testing/results/2026-12-19-workspace-hierarchy.md) |
+| [0137](0137-workspace-quiet-mode-feedback.md) | 移除常驻顶部标题，末行用于模式反馈 | 已实现／本地验证 | [回归](../testing/results/2026-12-19-workspace-mode-feedback.md) |

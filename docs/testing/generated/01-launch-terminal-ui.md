@@ -119,8 +119,9 @@
 7. 在 N／P 的 Enter 确认及 + 创建后的列表 Enter 打开前后，以受控异步回执注入确认键的显式重复事件；分别观察无操作、刷新、resize、原 Run 重连，再明确发送正文与一次 Enter。单独对照终端原生 Enter 长按和不报告 release 的新 Enter。
 8. 普通 PowerShell 使用系统旧 PSReadLine，分别留空／填写一次首命令，经 +／n／N 创建；启动后完全不输入，比较原后端默认 prompt 与外层绘制、计数输入调用。另用部分导入后失败的合成模块验证原读行函数存在／不存在的回退；明确输入、原 Run 重连后再输入。
 9. 使用同一合成预置库，在120×32、80×24、63×20、49×12、40×12、28×12及12×4、2×1对照改前改后的实际Profiles View。覆盖长中文名称、长目录／命令、搜索光标、最后一行选择、新建／编辑各字段和Save焦点、失败反馈、主题切换及Unicode中间光标。纯键盘Tab／Shift+Tab／Enter／Ctrl+S／Esc操作，并点击按钮边界与说明留白。
-10. 按ADR-0123，在无后端环境使用同一exe／参数执行profiles path、check [FILE]、import FILE；以旧schema 1库重复导入并手工编辑、P重开、UI保存，再读同一文件。覆盖相同ID相同内容／冲突、同名不同ID、顺序、未知版本／类型／字段、损坏或缺失源、合并超限、并发新目标发布、跨目录相对cwd及完整Windows转义样例。
-11. 用固定 PSReadLine 实际程序集严格匹配 ReadLine 的 Nullable[bool] 参数。分别验证 Windows PowerShell 5.1 当前加载兼容读行器、允许加载固定包及 Restricted／包不可用的原生输入。可预测路径检查 History、行内样式和右箭头；旧读行器验证候选菜单或顺序补全。通过与工作区一致的 Tab 键事件确认编辑行候选、接受后无执行、明确 Enter 只执行一次，原 Run 重连后仍可补全，覆盖禁用与首命令不重放。
+10. 在 Profiles 编辑字段分别注入宿主粘贴正文和 Windows Ctrl+V 键，覆盖中间光标、Unicode、多行／超限和剪贴板读取失败；将读取结果延迟到切换字段、重开编辑器、缩小隐藏或收到宿主粘贴之后。
+11. 按ADR-0123，在无后端环境使用同一exe／参数执行profiles path、check [FILE]、import FILE；以旧schema 1库重复导入并手工编辑、P重开、UI保存，再读同一文件。覆盖相同ID相同内容／冲突、同名不同ID、顺序、未知版本／类型／字段、损坏或缺失源、合并超限、并发新目标发布、跨目录相对cwd及完整Windows转义样例。
+12. 用固定 PSReadLine 实际程序集严格匹配 ReadLine 的 Nullable[bool] 参数。分别验证 Windows PowerShell 5.1 当前加载兼容读行器、允许加载固定包及 Restricted／包不可用的原生输入。可预测路径检查 History、行内样式和右箭头；旧读行器验证候选菜单或顺序补全。通过与工作区一致的 Tab 键事件确认编辑行候选、接受后无执行、明确 Enter 只执行一次，原 Run 重连后仍可补全，覆盖禁用与首命令不重放。
 
 #### 预期与不变量
 
@@ -133,6 +134,7 @@
 - 确认键的显式 repeat 事件不跨导航／异步创建归属进入终端或连接缓冲；正常终端自身的 Enter 重复和新的明确 Enter 保持。被动观察和原 Run 重连不发送正文／Enter／初始化，首条命令只在新 shell 启动时一次执行。缺少 repeat/release 信息的宿主不猜抬键或按时间吞输入；原生无操作提示符增长必须独立记录，不将模型通过当成未知现场复现。
 - 补全导入／桥接失败必须撤销半安装全局读行函数并恢复原模块清单版本、导出命令及原输入；无操作不新增 prompt、不转发输入，首命令仅一次且重连不重放。明确输入正常到达；支持的环境仍使用真实新 reader，旧环境明确记录原模块回退，不能用自定义 prompt／有首命令的计数替代空首命令默认 prompt 对照。Windows Server／ConPTY 不替代 Windows 10 实体宿主验收，Restricted 信任阻塞独立记录。
 - 按ADR-0122，搜索文字和光标同一物理行；标题、当前选中行、详情、操作与快捷键不重叠。长列表详情标省略号，字段全文／逻辑位置不变；窄窗完整标签与输入成对滚动，保存始终可见且仅实际按钮热区可提交。字段Enter只前进，Save上的Enter或Ctrl+S保存；校验聚焦首个无效字段，I/O失败保留草稿，取消保留原过滤／选择，移除中与成功使用正确反馈。损坏库只读，空状态不可启动；小于28×12仅提示调整尺寸，放大恢复草稿，无隐形输入或提交。主题变化不残留旧输入样式。记录真实Windows宿主／字体／缩放与IME结果，本地投影和交叉构建不得替代实机。P、新Tab、首命令一次及重连不重放保持。
+- 两种粘贴来源只在活动编辑字段的光标处写入单行草稿，拒绝多行和超限文本，延迟的旧结果不能插入其他字段或编辑器。粘贴不保存预置、不启动 Run、不向终端发送输入。分别记录事件注入和 Windows Terminal 实际按键结果。
 - Profiles唯一编辑源仍为metadata同目录的terminal-profiles.toml，schema 1不升级；UI与离线命令同一路径与存储，不初始化后端或数据库。既有库升级不重写，新目标原文复制，已有目标保留原顺序后追加新ID；同ID同内容跳过，重复导入不写，冲突或任一配置无效／未来版本整次拒绝，不部分导入或覆盖原文件。缺失源不变空库；跨目录新相对cwd拒绝，不更改路径含义。字段值、ID、顺序保留，首次发布不覆盖新出现的目标；支持范围与多写者CAS限制明确。手工修改后P重开可见，UI写回同文件；错误保留草稿，未来版本重开只读。检查／导入／保存零Run启动或输入，P新Tab／首命令一次／重连不重放保持；Windows仅构建不得冒充实测。
 
 #### 需要的证据
@@ -1811,12 +1813,12 @@
 5. 声明 WantsMouse 的程序左按／拖／释放，越过 Tab／框，压力填满等待队列；穿插键／粘贴／滚轮／切 Tab／缩放与外部模式／屏幕增长后恢复，核对原程序和新 Run 独立输入。
 6. 对声明 WantsMouse 的实时程序执行三按钮与八种 Shift／Alt／Ctrl 组合、锁定状态、修饰变化及错按钮释放；阻塞 writer 后持续运动、切 Tab，核对最后接受状态释放。无按钮无修饰运动持续 200 次，穿插外部模式／尺寸往返、离开 pane、键／切 Tab 和旧连接回执。
 7. 为VT raw stdin与Win32 ReadConsoleInput分别记录每个显式手势的原始序列和独立区间，对比普通/修饰、hover及单次wheel；与无产品直接终端对照。记录具体OS、实际DLL宿主和明确候选profile。
-8. 按 ADR-0083 输出合成 Markdown 裸路径、引号、Markdown 标记、file URI 与 OSC 8 隐藏目标；覆盖 Unicode 宽字两格、满宽边框、上一行满宽、左右截断、复制翻页、焦点与程序鼠标。先用编辑器替身核对原 Run 单次打开，再将 Windows 默认关联／系统记事本及宿主是否消费点击另行实测；不得触碰用户文档。
+8. 按 ADR-0083 输出合成 Markdown 裸路径、引号、括号、Markdown 标记、file URI 与 OSC 8 隐藏目标；覆盖同行正文、Unicode 宽字两格、满宽边框、上一行满宽、左右截断、复制翻页、焦点与程序鼠标。用编辑器替身核对 Ctrl 悬浮与单击共用目标，以及切换视图后丢弃迟到结果。用两个独立 PowerShell 在 cd 前后打开同名文件核对原 Run 目录；Windows 默认关联、记事本和宿主真实鼠标另验。
 9. 显式原生mouse候选在原pane-writer排入pipe与record操作，分别阻塞前序pipe及native callback；覆盖记录0／部分／过量／失败、整次预付第二槽拒绝、开始后关闭、另pane进展和legacy原节流／BOOL对照。
 10. 在真正press前取得同原writer／epoch／binding／gesture／button的释放预留；阻塞原pipe并占满64 native项、32完成槽、4普通Main准入，确认预付query与release可在原FIFO继续。穿插中间输入、未闭合输入scope、错误scope／writer、重复使用、配额中途失败、关闭与已开始查询后drop。
 11. 在私有便携宿主中真实 Ctrl+竖直滚轮向上/下，核对工作台 profile 实际字体和网格变化，普通 Terminal profile及其他设置保持；覆盖纯Ctrl与锁定态、其他修饰组合、无provider、失败/取消及连续滚轮。
 12. 按 ADR-0107 将主终端 SGR 鼠标报告在 ESC[< 后拆开，延迟超过 Escape 超时再续传；连续报告穿插普通键入／bracketed paste 的相似坐标文字，另测 Windows 发布缓冲区交接后复用、超长片段和独立 Escape。
-13. 按 ADR-0108 输入未提交草稿，滚轮上翻历史再下翻实时页；穿插显式复制键盘导航、选区和搜索、resize／refresh、队列拒绝与断开重连，观察输入光标及原草稿。
+13. 按 ADR-0108 输入未提交草稿，滚轮上翻历史再下翻实时页；穿插历史页左键单击、实时页拖选、普通键入、显式复制键盘导航、搜索、resize／refresh、队列拒绝与断开重连，观察模式标签、选区、输入光标及原草稿。
 14. 按ADR-0109先把A滚到光标不可见的历史页，再切B并切回A，等待新连接的完整帧；另将A显式进入复制导航后重复，穿插Tab重排、连接阻塞、旧代次帧、新Run及关闭视图后重开原Run。
 
 #### 预期与不变量
@@ -1832,7 +1834,7 @@
 - 全局8专用token与普通4隔离，释放不临时再抢native／完成槽；activate才取prefix，中间输入不计本次release。未闭合scope拒绝query且不消耗它，过期不重查，已知failure优先，失败整体归还未用配额且不合成输入；已开始native查询额度保留至真实返回。该原生证据不等于每binding2／真实Main RPC／receiver／Go wire／UI已实现，也不等于Windows松开必达或纯闲置freeze修复。
 - 纯 Ctrl+wheel 不改变 Session 选择、不发送子程序鼠标或模拟键；仅受控私有工作台 profile 字号串行变化，其他组合保留既有路由；不可用或失败可见，配置不被部分覆盖。
 - 已识别鼠标报文保持有界协议状态，坐标尾部不会进入目标 CLI 命令行；发布输入包不被生产者复用覆盖。普通键入／粘贴的 7;10M、M[<35;20;9M 保持逐字内容，不使用文字黑名单；裸 ESC／ESC[ 超时的既有歧义单独记录。Console 合成事件与实体鼠标／宿主边界分开取证。
-- 普通历史滚轮浏览无选区时不把copy cursor误作停留的输入光标；回到实时页使用最新输入坐标且草稿未提交。显式选择／导航／搜索保留原生光标，resize／refresh不清除浏览意图，拒绝准入不改变显示角色；跨连接归属由ADR-0109取代旧事件位合同；滚轮不抢键盘焦点。
+- 历史页单击或拖选只更新后端复制位置及选区，鼠标操作和普通键入不呈现假输入光标，有空间时底行显示复制模式。明确键盘复制导航和搜索光标仍有效；回到实时页使用最新输入坐标且草稿未提交。resize／refresh不清除浏览意图，拒绝准入不改变显示角色；跨连接归属遵循ADR-0109，滚轮不抢键盘焦点。
 - 普通输入光标的显示只由最新已应用帧和可见视口决定，不依赖上次滚轮事件或连接寿命。明确复制角色属于原Tab及Session/Run，切换重连重排不丢失，确认live结束；新Run或新视图不继承旧角色。缓存、待排空输入、未同步帧和迟到旧代次消息不改变其他视图角色；不重放输入或启动新Run。
 
 #### 需要的证据
@@ -1988,7 +1990,7 @@
 
 - 功能：[FL-003](../COVERAGE.md#fl-003)
 - 需求：[FR-03](../COVERAGE.md#fr-03)、[FR-11](../COVERAGE.md#fr-11)
-- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0017](../../adr/0017-sidebar-density-preferences.md)、[ADR-0022](../../adr/0022-default-group-sidebar-navigation.md)、[ADR-0027](../../adr/0027-persistent-workspace-split.md)、[ADR-0034](../../adr/0034-configured-footer-modes.md)、[ADR-0035](../../adr/0035-pinned-source-display-colors.md)、[ADR-0036](../../adr/0036-framework-color-profile-display.md)、[ADR-0037](../../adr/0037-directory-pickers-and-bounded-recents.md)、[ADR-0041](../../adr/0041-minimal-workspace-and-iterm-appearance.md)、[ADR-0101](../../adr/0101-copy-notice-keeps-live-input-visible.md)、[ADR-0128](../../adr/0128-graphite-workspace.md)、[ADR-0131](../../adr/0131-workspace-without-status-footer.md)、[ADR-0132](../../adr/0132-session-discovery-timeout.md)、[ADR-0134](../../adr/0134-workspace-bottom-notices.md)、[ADR-0135](../../adr/0135-workspace-heading-bands.md)、[ADR-0136](../../adr/0136-workspace-compact-headers-and-divider.md)
+- 决策：[ADR-0001](../../adr/0001-architecture-and-reuse.md)、[ADR-0002](../../adr/0002-terminal-backends-and-attach.md)、[ADR-0014](../../adr/0014-upstream-ui-tabs-and-general-terminals.md)、[ADR-0017](../../adr/0017-sidebar-density-preferences.md)、[ADR-0022](../../adr/0022-default-group-sidebar-navigation.md)、[ADR-0027](../../adr/0027-persistent-workspace-split.md)、[ADR-0034](../../adr/0034-configured-footer-modes.md)、[ADR-0035](../../adr/0035-pinned-source-display-colors.md)、[ADR-0036](../../adr/0036-framework-color-profile-display.md)、[ADR-0037](../../adr/0037-directory-pickers-and-bounded-recents.md)、[ADR-0041](../../adr/0041-minimal-workspace-and-iterm-appearance.md)、[ADR-0101](../../adr/0101-copy-notice-keeps-live-input-visible.md)、[ADR-0128](../../adr/0128-graphite-workspace.md)、[ADR-0131](../../adr/0131-workspace-without-status-footer.md)、[ADR-0132](../../adr/0132-session-discovery-timeout.md)、[ADR-0134](../../adr/0134-workspace-bottom-notices.md)、[ADR-0135](../../adr/0135-workspace-heading-bands.md)、[ADR-0136](../../adr/0136-workspace-compact-headers-and-divider.md)、[ADR-0137](../../adr/0137-workspace-quiet-mode-feedback.md)
 - 优先级 / 阶段 / 层次：P1 / M0 / manual
 - 类型：usability、functional
 - 设计 / 执行：`designed / not_run`
@@ -2006,7 +2008,7 @@
 #### 操作步骤
 
 1. 分别以零个、一个和多个会话启动管理器，查看默认页面。
-2. 按 ADR-0128／0135／0136 核对 Sessions／Workspace／会话标题、24% 默认分栏、竖线与正文边界、英文文案及冷蓝焦点。检查共用的独立标题底色、粗体和单行高度，Workspace 紧接 Sessions，63×20 堆叠保留第二个会话与 WAIT。用 Ctrl+PgUp/PgDn、侧栏双击／管理 Enter 打开原逻辑视图，管理 n/x 新建或只关闭视图，检查标题行不触发终端写入或隐藏操作。
+2. 按 ADR-0128／0136／0137 核对分组首行和原生首行、24% 默认分栏、竖线边界及冷蓝焦点。两侧不绘制常驻顶部色带，63×20 堆叠保留第二个会话与 WAIT。用 Ctrl+PgUp/PgDn、侧栏双击／管理 Enter 打开原逻辑视图，管理 n/x 新建或只关闭视图。
 3. 管理焦点 S 打开设置，向下选择侧栏密度行，再用左右／h/l 和空格切换 full／compact／minimal／auto；保存成功后退出并重新打开 UI。
 4. 管理焦点检查 Workspace 默认组和自定义组计数，Alt+V 往返平铺，1 定位组标题，Enter／右／l／Tab 切换折叠；退出重开检查模式／折叠／密度。
 5. 管理 ? 打开五键入门，Tab 切全部快捷键；分别在宽／窄／低窗口用 j/k、方向键、PgUp/PgDn、Ctrl+U/D、Home/End、g/G 到达首尾页，再切回短页。
@@ -2031,9 +2033,9 @@
 - 默认组标题一行；ui.toml v7 串行保存整份偏好，旧 v1–v6 加载不改写，显式修改才升级；模式／折叠不改变原 Run 或终端输入。
 - 帮助还原来源居中紫框、标题／分区／键列角色及短／全列表切换，全部实际命令可滚动到达；末页不显示下方更多，来源与中文换行差异如实记录。
 - 帮助消费关闭键一次，粘贴消费整段并关闭、鼠标留在帮助，不操作后台；原 Tab／Session/Run、CLI 草稿、偏好及生命周期不改，不提供未实现业务的虚假快捷键。
-- 按 ADR-0131 移除常驻快捷菜单和横线，按 ADR-0134 将临时状态和待办放入底部独立行，并在常规尺寸保留底边空隙。切换时底部不闪切换指引，终端末行显示、光标和输入按终端区域路由。Help 提供快捷键，主动历史搜索使用终端末行。消息显示、消失或鼠标悬停不触发终端写入或 resize。
+- 按 ADR-0131／0137 只在 Help 展示快捷键。物理末行显示低调 Terminal 或高亮 Navigation，并与实际临时状态、可点击待办共享。普通切换时底行逐帧保持，额外空行取消。终端末行显示、光标、主动历史搜索与输入仍按终端区域路由，消息变化和悬停不触发 resize 或终端写入。
 - 查询超时显示稳定提示并退避，手动刷新可使用空闲查询槽。冷启动区分等待和已确认空列表，未知或暂时漏报时凭原生连接证据保持原输入。真实退出或流失败撤销权限，切换到无效目标不得显示前一标签的画面或重放输入。
-- 嵌套选中／活动卡片的缩进、标题和元信息保持完整 surface 背景。长名省略后同行状态保持可见，待办显示暖色 WAIT，极窄时用 !。分隔符常态为高对比粗竖线，终端可输入时用焦点色，悬停／拖动时切换实心分隔符。各态贯穿正文，提示行和外边距保留。缓存画面在终端标题内完整显示只读标记。移出／几何变化清除过期悬停，纯悬停不改变选择、比例、焦点或写入终端。
+- 默认分组使用大写、粗体和强调色的 WORKSPACE。常规分组布局中会话名比父组文字向右三格，程序元信息随卡片缩进。平铺沿用原对齐，深层或窄栏优先保留名称及 WAIT／!。选中与活动卡片保持完整 surface 背景。分隔符常态为高对比粗竖线，终端可输入时用焦点色，悬停／拖动时切换实心分隔符。各态贯穿正文。缓存画面只在能于既有上方留白标记只读时显示，缓存末行及活动视口坐标保持。移出／几何变化清除过期悬停。
 - ui.toml 自 v4 的 0 自动／10–90 手动合同保持；旧 v1–v6 加载不改写，显式保存升级 v7，旧 max-v6 读写拒绝 v7。拖动结束仅保存最后预览一次，不依赖松开坐标；运动预览不夹带进其他整份保存，旧成功不回退较新比例，失败恢复旧有效值、显示错误并取消等待退出。终端键仍只输入原 Run。
 - 历史底栏设置在其他整份保存中保留，其值不影响工作区显示。旧 v1–v6 加载及显式升级合同保持，旧程序仍拒读 v7。
 - 非工作台的来源兼容色按原规则，工作台深色栏目使用批准稿取样的显式石墨灰色值。测试分开比较角色和终端内容属性。原终端 RGB／索引颜色、身份与输入不改；16／256 色、Windows／字体／恢复和整体视觉仍需独立证据，前轮差异档案保留。

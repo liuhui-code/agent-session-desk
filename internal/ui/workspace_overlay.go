@@ -29,36 +29,66 @@ func (m *Model) workspaceNotice() string {
 	return notice
 }
 
-func (m *Model) workspaceBottomNotices(g workspaceGeometry) (status, reminder string, reminderX int) {
+type workspaceFooter struct {
+	mode, status, reminder string
+	statusX, reminderX     int
+}
+
+func (m *Model) workspaceFooter(g workspaceGeometry) workspaceFooter {
 	if g.noticeY < 0 || g.bodyWidth == 0 {
-		return "", "", 0
+		return workspaceFooter{}
 	}
-	status = m.workspaceNotice()
-	width := g.bodyWidth
-	gap := m.tokens.workspace.noticeGap
-	if status != "" {
-		width = max(0, (width-gap)/2)
+	t := m.tokens.workspace
+	footer := workspaceFooter{status: m.workspaceNotice(), statusX: g.bodyX}
+	if g.bodyWidth >= t.minPane {
+		label, compact := "Navigation", "Nav"
+		w := m.workspace
+		switch {
+		case w.terminalInputFocused() && w.transition == workspaceIdle && w.screen.CopyMode:
+			label, compact = "Copy mode", "Copy"
+		case w.focused:
+			label, compact = "Terminal", "Term"
+		}
+		if g.bodyWidth < t.modeCompactBelow {
+			label = compact
+		}
+		padding := strings.Repeat(" ", t.modePadding)
+		modeWidth := lipgloss.Width(label) + 2*t.modePadding
+		if g.bodyWidth-modeWidth-t.noticeGap >= t.minPane || (footer.status == "" && len(m.attention.items) == 0) {
+			footer.mode = padding + label + padding
+			footer.statusX += modeWidth + t.noticeGap
+		}
 	}
-	reminder = m.attentionNotice(width)
-	reminderX = g.bodyX
-	if status != "" && reminder != "" {
-		reminderX = g.bodyX + g.bodyWidth - lipgloss.Width(reminder)
-		width = max(0, reminderX-g.bodyX-gap)
-	} else {
-		width = g.bodyWidth
+	right := g.bodyX + g.bodyWidth
+	width := max(0, right-footer.statusX)
+	reminderWidth := width
+	if footer.status != "" && width > 0 {
+		reminderWidth = max(1, (width-t.noticeGap)/2)
 	}
-	status = cellTruncate(status, width, m.tokens.marks.ellipsis)
-	return status, reminder, reminderX
+	footer.reminder = m.attentionNotice(reminderWidth)
+	footer.reminderX = right - lipgloss.Width(footer.reminder)
+	if footer.reminder != "" {
+		width = max(0, footer.reminderX-footer.statusX-t.noticeGap)
+	}
+	footer.status = cellTruncate(footer.status, width, m.tokens.marks.ellipsis)
+	return footer
 }
 
 func (m *Model) renderWorkspaceNotice(frame string, g workspaceGeometry) string {
-	status, reminder, x := m.workspaceBottomNotices(g)
-	if status == "" && reminder == "" {
+	footer := m.workspaceFooter(g)
+	if footer.mode == "" && footer.status == "" && footer.reminder == "" {
 		return frame
 	}
-	line := strings.Repeat(" ", g.bodyX) + m.styles.workspaceHeadingMuted.Render(status)
-	if reminder != "" {
-		line += strings.Repeat(" ", x-g.bodyX-lipgloss.Width(status)) + m.styles.workspaceAlert.Render(reminder)
+	modeStyle := m.styles.workspaceNavigationMode
+	if m.workspace.focused {
+		modeStyle = m.styles.workspaceMuted
+	}
+	line := strings.Repeat(" ", g.bodyX) + modeStyle.Render(footer.mode)
+	if footer.status != "" {
+		line += strings.Repeat(" ", footer.statusX-lipgloss.Width(line)) + m.styles.workspaceMuted.Render(footer.status)
+	}
+	if footer.reminder != "" {
+		line += strings.Repeat(" ", footer.reminderX-lipgloss.Width(line)) + m.styles.workspaceAlert.Render(footer.reminder)
 	}
 	lines := strings.Split(frame, "\n")
 	lines[g.noticeY] = ensureExactWidth(line, m.width)
@@ -67,8 +97,8 @@ func (m *Model) renderWorkspaceNotice(frame string, g workspaceGeometry) string 
 
 func (m *Model) workspaceReminderAt() (text string, x, y int) {
 	g := m.workspaceGeometry()
-	_, text, x = m.workspaceBottomNotices(g)
-	return text, x, g.noticeY
+	footer := m.workspaceFooter(g)
+	return footer.reminder, footer.reminderX, g.noticeY
 }
 
 func (m *Model) workspaceReminderHit(x, y int) bool {

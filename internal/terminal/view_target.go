@@ -17,7 +17,7 @@ type FrameIdentity struct {
 }
 
 func (s Screen) FrameIdentity() (FrameIdentity, bool) {
-	if s.owner == nil {
+	if s.owner == nil || s.readOnly {
 		return FrameIdentity{}, false
 	}
 	s.owner.mu.Lock()

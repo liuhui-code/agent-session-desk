@@ -76,9 +76,13 @@ foreach ($errorText in @('Connecting to the original terminal…', 'Terminal not
     if (Test-AsdResourceUIReady "session-00`n$errorText" 1) { throw 'A disconnected or connecting Tab was accepted.' }
 }
 if (Test-AsdResourceUIReady "  session-00      Read-only  `r`nfixture data" 1) { throw 'A compact read-only Tab was accepted.' }
+if (Test-AsdResourceUIReady "Read-only`nsession-00`nfixture data" 1) { throw 'A standalone read-only label was accepted.' }
 if (-not (Test-AsdResourceUIReady "session-00`nfixture data" 1)) { throw 'Preliminary normal Tab screen was not recognized.' }
 if (Test-AsdResourceUIReady "No open views`nunknown owner" 0) { throw 'Unknown empty workspace was accepted.' }
-if (Test-AsdResourceUIReady ($empty.Replace('Sessions', 'Other output')) 0) { throw 'The empty-state message without the workspace headings was accepted.' }
+if (-not (Test-AsdResourceUIReady ($empty -replace '\r?\n', "`r`n") 0)) { throw 'The current Windows line endings were not accepted.' }
+if (Test-AsdResourceUIReady ($empty.Replace('WORKSPACE', 'Other output')) 0) { throw 'The empty-state message without WORKSPACE was accepted.' }
+if (Test-AsdResourceUIReady ($empty.Replace('Navigation', 'Terminal')) 0) { throw 'The empty-state message without the Navigation badge was accepted.' }
+if (Test-AsdResourceUIReady "$empty`nOther output" 0) { throw 'An earlier Navigation line was mistaken for the bottom badge.' }
 'Resource UI routing/ready guards passed. Unit substitutes only; original HWND and fixture ACK are independently required by native resource execution.'
 
 # Nonzero exits retain an owned-pane diagnostic and keep the original gate.
