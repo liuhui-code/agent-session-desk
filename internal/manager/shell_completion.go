@@ -22,11 +22,6 @@ func prepareNativeShell(l session.Launch) (session.Launch, error) {
 		}
 	}
 	if enabled == "0" {
-		args, _, err := shellintegration.PrepareWithDirectory(l.Executable, l.Args, "")
-		if err != nil {
-			return l, err
-		}
-		l.Args = args
 		return l, nil
 	}
 	// Eligibility is checked before reading or creating any cache directory.
