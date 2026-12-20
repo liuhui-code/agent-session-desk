@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-20 [Alpha 12 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.12)，产品固定 `b2772a39`。三个同源门禁及六件公开附件校验通过。[发布记录](testing/results/2026-12-20-alpha12-release.md)。
+
 2026-12-20 FL-004／FL-015／FL-018：五次真实 Windows Terminal 会话删除后，观察到目标 PowerShell、专属 psmux 和控制台宿主退出，监听和活连接清空。共享工作台的线程／句柄短测基线及范围见[资源回收实测](testing/results/2026-12-20-session-deletion-resources.md)。
 
 2026-12-20 FL-018／FL-015：热连接退出后独立保留已访问会话的同源只读末帧，覆盖后台断流、连接淘汰、管理模态及重试失败。健康热连接仍直接复用，重连首帧核验和终端进程保持原合同。[回归与验证](testing/results/2026-12-20-reconnect-screen-retention.md) · [Windows Terminal 实体重连对照](testing/results/2026-12-20-reconnect-desktop-ab.md)。

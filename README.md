@@ -1,8 +1,8 @@
 # Agent Session Desk
 
-Windows x64 [**v0.1.0-alpha.11 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.11)。本版收紧工作区标题和分栏，底部提示在普通会话切换时保持安静，改进会话发现超时与终端画面中的待办事件识别。Windows Server 2025 同源门禁通过，用户 Windows 桌面和原六会话超时仍待复查。[发布核验](docs/testing/results/2026-12-19-alpha11-release.md)。
+Windows x64 [**v0.1.0-alpha.12 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.12)。本版改进已访问会话重连、终端 Markdown 路径、Profiles 编辑及工作区模式反馈。[发布核验](docs/testing/results/2026-12-20-alpha12-release.md)。
 
-Alpha 12 候选包含会话重连时的同源只读末帧、PowerShell 当前目录下的 Markdown 链接、Profiles 编辑粘贴和单行模式反馈。[Windows 实机重连对照](docs/testing/results/2026-12-20-reconnect-desktop-ab.md) · [会话删除资源复验](docs/testing/results/2026-12-20-session-deletion-resources.md)。
+[Windows 实机重连对照](docs/testing/results/2026-12-20-reconnect-desktop-ab.md) · [会话删除资源复验](docs/testing/results/2026-12-20-session-deletion-resources.md)。
 
 Windows x64 [**v0.1.0-alpha.10**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.10) 包含石墨灰工作区、PowerShell 5.1 原生补全适配、离线 Profiles 命令和桌宠非激活置顶。[发布核验](docs/testing/results/2026-12-18-alpha10-release.md)。
 
