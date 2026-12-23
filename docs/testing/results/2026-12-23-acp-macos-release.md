@@ -26,3 +26,15 @@
 ## 发布范围
 
 只发布 macOS Intel 预发行 ZIP 与校验附件。Windows 本轮跳过，无 Windows 安装包上传。Intel 现场验证不覆盖 Apple Silicon、Mac 实体 IME 和 Claude 账号模型。标签加上平台后缀，旧 Windows 版的更新筛选忽略该标签。既有工作区其他改动保留。README 提供两条可复制的接入方式。
+
+## GitHub 核验
+
+GitHub Release `493993255` 于 2026-12-23 04:09:01 UTC 公开。先从草稿下载三件附件逐字节核对，再公开预发行。匿名重新下载以下公开附件，文件内容与受测原件一致。标签对象 `714fadc81fa3a17369f7402ee01f3b280b87731d` 解引用到受测源码 `b56e40c0a5f609f255e0284c5ba73d0ccda5e487`。README 和发布核验以文档提交追加到 main。[GitHub 版本页](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.13%2Bmacos)
+
+| 附件 | GitHub 资产 ID | 字节数 | SHA-256 |
+| --- | ---: | ---: | --- |
+| `asd-macos-intel-0.1.0-alpha.13.zip` | 925675027 | 13474759 | `b6e162b83cb5cf5884e96774aa01c0e0bec9f040e93753142ed65a7806b0a1f6` |
+| `manifest.macos-intel.json` | 925675030 | 395 | `3dc52f0b3bdf0ea5913b46b4516d53fdb6f86825870cf652ddab105cd113b90b` |
+| `SHA256SUMS.macos-intel` | 925675025 | 193 | `f0665e297d6bb748ac9d674d4c7173e18c097a78385c5cf8bcdb3d72b687f1cc` |
+
+两条路线的受测窗格进程经 `asd stop` 清理，原 PID 98199、98271 均已退出。
