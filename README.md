@@ -1,5 +1,94 @@
 # Agent Session Desk
 
+## macOS Intel 托管 ACP 预览
+
+下载 [macOS Intel ZIP](https://github.com/liuhui-code/agent-session-desk/releases/download/v0.1.0-alpha.13%2Bmacos/asd-macos-intel-0.1.0-alpha.13.zip)，解压后进入包含 `asd` 的目录。包内附构建清单与许可。需要本机的 tmux 3.8 和 Node.js 22 或更新版本，验收使用 Node.js 26.3.0。Windows 继续使用独立发布包。[版本页及校验文件](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.13%2Bmacos)
+
+下面的示例把两个适配器和各自的会话目录放到独立目录。先把 `ASD_TMUX` 换成 tmux 3.8 的绝对路径。
+
+```sh
+ASD="$PWD/asd"
+ASD_TMUX="/absolute/path/to/tmux-3.8"
+ASD_ROOT="$HOME/.asd-acp-demo"
+mkdir -p "$ASD_ROOT/codex-main" "$ASD_ROOT/codex-predict" \
+  "$ASD_ROOT/deepseek-main" "$ASD_ROOT/deepseek-predict"
+npm install --prefix "$ASD_ROOT/adapters" --save-exact \
+  @agentclientprotocol/codex-acp@2.16.1 @openai/codex@0.178.0 \
+  @agentclientprotocol/claude-agent-acp@0.119.2
+
+asd_acp() {
+  namespace="$1"
+  shift
+  "$ASD" --backend "$ASD_TMUX" --namespace "$namespace" \
+    --runtime-dir "$ASD_ROOT/${namespace}-runtime" \
+    --state-dir "$ASD_ROOT/${namespace}-state" "$@"
+}
+```
+
+### Codex
+
+在两个独立目录内用 Codex 配置模型登录。下面的两次登录可以使用同一个获授权的账号。
+
+```sh
+CODEX_HOME="$ASD_ROOT/codex-main" "$ASD_ROOT/adapters/node_modules/.bin/codex" login
+CODEX_HOME="$ASD_ROOT/codex-predict" "$ASD_ROOT/adapters/node_modules/.bin/codex" login
+
+cat > "$ASD_ROOT/codex.toml" <<TOML
+schema_version = 1
+
+[agent]
+kind = "codex"
+adapter = "$ASD_ROOT/adapters/node_modules/@agentclientprotocol/codex-acp/dist/index.js"
+home = "$ASD_ROOT/codex-main"
+
+[prediction]
+kind = "codex"
+adapter = "$ASD_ROOT/adapters/node_modules/@agentclientprotocol/codex-acp/dist/index.js"
+home = "$ASD_ROOT/codex-predict"
+share_turn_text = true
+TOML
+
+asd_acp asd-acp-codex start --name 'Codex ACP' --cwd "$PWD" --acp-profile "$ASD_ROOT/codex.toml"
+asd_acp asd-acp-codex list --json
+# 将下面的 SESSION_ID 换成 list 输出里的会话 ID。
+asd_acp asd-acp-codex attach SESSION_ID
+```
+
+### DeepSeek V4 Pro
+
+这里选择真实 Claude Agent ACP 0.119.2 作为协议适配器，主会话与预测均连接 DeepSeek 的 Anthropic Messages 端点。此路径通过 DeepSeek API 认证。请先在当前 shell 安全加载 `DEEPSEEK_API_KEY`，使用独立的命名空间首次启动 tmux 服务。[DeepSeek 官方接入说明](https://api-docs.deepseek.com/zh-cn/quick_start/agent_integrations/claude_code/)
+
+```sh
+cat > "$ASD_ROOT/deepseek.toml" <<TOML
+schema_version = 1
+
+[agent]
+kind = "claude"
+adapter = "$ASD_ROOT/adapters/node_modules/@agentclientprotocol/claude-agent-acp/dist/index.js"
+home = "$ASD_ROOT/deepseek-main"
+
+[prediction]
+kind = "claude"
+adapter = "$ASD_ROOT/adapters/node_modules/@agentclientprotocol/claude-agent-acp/dist/index.js"
+home = "$ASD_ROOT/deepseek-predict"
+share_turn_text = true
+TOML
+
+(
+  unset ANTHROPIC_API_KEY
+  export ANTHROPIC_BASE_URL='https://api.deepseek.com/anthropic'
+  export ANTHROPIC_MODEL='deepseek-v4-pro'
+  export ANTHROPIC_AUTH_TOKEN="${DEEPSEEK_API_KEY:?load your DeepSeek API key first}"
+  asd_acp asd-acp-deepseek start --name 'DeepSeek V4 Pro' --cwd "$PWD" --acp-profile "$ASD_ROOT/deepseek.toml"
+)
+asd_acp asd-acp-deepseek list --json
+asd_acp asd-acp-deepseek attach SESSION_ID
+```
+
+在任一路线发送「只回复 ASD-ACP-ONE。不要使用工具。」。回合完成后，空草稿会自动显示灰字，输入中文应立即撤回。下一回合结束后按 **F2**，确认原草稿有文字且底部提交计数保持原值。单独按 **Enter** 后，原会话提交计数才加一。**F3** 可复制可见建议。用相同命名空间执行 `stop SESSION_ID` 可结束该 Run。更换 DeepSeek 凭据后用新命名空间启动，或先结束原命名空间的会话再启动。
+
+删除 `[prediction]` 或设 `share_turn_text = false` 关闭预测。启用时，近期已完成的对话文本会发送给独立 ACP 预测进程。Codex 要确认 `read-only`，DeepSeek 所用的 Claude Agent ACP 要声明并处于 `plan` 且禁用工具和 MCP。凭据通过模型配置或当前 shell 提供，避免放入 TOML 或启动参数。已验证真实 Codex 与真实 DeepSeek。Claude Agent ACP 连接 Claude 模型一项只完成本机回环验证。Windows 和图形终端 IME 本轮跳过。[实测证据](docs/testing/results/2026-12-23-acp-macos-release.md)
+
 Windows x64 [**v0.1.0-alpha.12 已公开**](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.12)。本版改进已访问会话重连、终端 Markdown 路径、Profiles 编辑及工作区模式反馈。[发布核验](docs/testing/results/2026-12-20-alpha12-release.md)。
 
 [Windows 实机重连对照](docs/testing/results/2026-12-20-reconnect-desktop-ab.md) · [会话删除资源复验](docs/testing/results/2026-12-20-session-deletion-resources.md)。

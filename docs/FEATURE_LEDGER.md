@@ -1,5 +1,7 @@
 # Feature Ledger
 
+2026-12-23 FL-001／FL-002／FL-018：按 [ADR-0143](adr/0143-managed-acp-terminal.md)新增显式 macOS 托管 ACP 会话。Intel 预发行包通过真实 Codex 和 DeepSeek 的自动灰字、输入撤回及同窗格草稿提交验收。Claude 模型路径保留回环证据。Windows 本轮跳过。[版本与现场验收](testing/results/2026-12-23-acp-macos-release.md)。
+
 2026-12-20 [Alpha 12 已公开](https://github.com/liuhui-code/agent-session-desk/releases/tag/v0.1.0-alpha.12)，产品固定 `b2772a39`。三个同源门禁及六件公开附件校验通过。[发布记录](testing/results/2026-12-20-alpha12-release.md)。
 
 2026-12-20 FL-004／FL-015／FL-018：五次真实 Windows Terminal 会话删除后，观察到目标 PowerShell、专属 psmux 和控制台宿主退出，监听和活连接清空。共享工作台的线程／句柄短测基线及范围见[资源回收实测](testing/results/2026-12-20-session-deletion-resources.md)。

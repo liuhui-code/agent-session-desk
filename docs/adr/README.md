@@ -295,3 +295,4 @@ ADR-0097后续[Connection／程序鼠标](../testing/results/2026-12-05-terminal
 | [0135](0135-workspace-heading-bands.md) | 工作区统一标题底色并对齐分栏线 | 已实现 | [回归](../testing/results/2026-12-19-workspace-heading-bands.md) |
 | [0136](0136-workspace-compact-headers-and-divider.md) | 单行标题、高对比分栏及堆叠行数 | 已实现／本地验证 | [回归](../testing/results/2026-12-19-workspace-hierarchy.md) |
 | [0137](0137-workspace-quiet-mode-feedback.md) | 移除常驻顶部标题，末行用于模式反馈 | 已实现／本地验证 | [回归](../testing/results/2026-12-19-workspace-mode-feedback.md) |
+| [0143](0143-managed-acp-terminal.md) | macOS 托管 ACP 会话与同窗格草稿 | 已实现／Intel 预发行验收 | [实际证据](../testing/results/2026-12-23-acp-macos-release.md) |
