@@ -4,13 +4,18 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"strings"
 	"testing"
 )
 
-func TestAlpha11BuildIdentity(t *testing.T) {
-	if Version != "0.1.0-alpha.12" || !strings.HasPrefix(Build(), Version) {
-		t.Fatalf("Alpha 11 release must identify its own version: %q", Build())
+func TestPlatformBuildIdentity(t *testing.T) {
+	want := "0.1.0-alpha.12"
+	if runtime.GOOS == "darwin" {
+		want = "0.1.0-alpha.13+macos"
+	}
+	if Version != want || !strings.HasPrefix(Build(), want) {
+		t.Fatalf("expected %s for %s, got %q", want, runtime.GOOS, Build())
 	}
 }
 

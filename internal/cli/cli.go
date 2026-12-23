@@ -29,6 +29,7 @@ Usage:
   asd [global options]                         Open the session manager
   asd [global options] doctor                  Probe the terminal backend
   asd [global options] start [options] -- EXE [ARG...]
+  asd [global options] start [--name NAME] [--cwd DIR] --acp-profile FILE
   asd [global options] history [--limit N]      Read recorded metadata as JSON
   asd [global options] history [--limit N]     Read recorded metadata as JSON
   asd [global options] read [--lines N] SESSION_ID  Capture source-tagged screen lines
@@ -189,6 +190,9 @@ func run(ctx context.Context, args []string, input io.Reader, output, errorOutpu
 		}
 		fmt.Fprintln(output, "Agent Session Desk", release.Build())
 		return nil
+	}
+	if command == acpTerminalCommand {
+		return runACPTerminal(ctx, commandArgs, input, output)
 	}
 	if command == "pet-demo" {
 		if configPath != "" || stateDir != "" || options.RuntimeDir != "" || options.Namespace != "" || options.Binary != "" || options.TerminalBundle != "" {

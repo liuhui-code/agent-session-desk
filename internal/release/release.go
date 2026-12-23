@@ -11,8 +11,6 @@ import (
 	"time"
 )
 
-const Version = "0.1.0-alpha.12"
-
 func Build() string {
 	v := Version
 	if b, ok := debug.ReadBuildInfo(); ok {
