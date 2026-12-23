@@ -1,16 +1,18 @@
-# Windows 便携预发布（Alpha 12）
+# Windows 便携预发布（Alpha 13）
 
-Alpha 12 将输入模式和临时提示放在工作区末行。返回已访问会话时，有效后台连接直接复用。需要重连且同一 Run 的末帧可用时，先显示该画面并标为只读，核验新首帧后再恢复交互。首次访问仍可能显示连接提示。导航焦点按 `?` 查看 Help，`Tab` 展开全部快捷键。
+Windows x64 版本使用原生终端会话。Alpha 13 的托管 ACP 会话和灰字预测入口限定为 macOS。
 
-Windows 10 隔离候选已用普通 PowerShell 做实体工作台对照，覆盖关闭帮助后的回切、12 会话轮转、草稿保留及单独的删除资源复验。证据对应报告里的候选程序指纹。真实 Agent、IME 矩阵及长时间资源趋势仍待验证。[重连对照](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.12/docs/testing/results/2026-12-20-reconnect-desktop-ab.md) · [删除资源](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.12/docs/testing/results/2026-12-20-session-deletion-resources.md)。
+本版沿用 Alpha 12 将输入模式和临时提示放在工作区末行。返回已访问会话时，有效后台连接直接复用。需要重连且同一 Run 的末帧可用时，先显示该画面并标为只读，核验新首帧后再恢复交互。首次访问仍可能显示连接提示。导航焦点按 `?` 查看 Help，`Tab` 展开全部快捷键。
 
-Alpha 12 沿用 Alpha 7 的固定 v2 终端运行库。终端选区右键 **Add to chat** 将引用加入原 Agent 的原生输入，保留草稿，发送由用户在原终端操作。普通 shell 对多行粘贴可能自行执行，请按目标程序理解其原生行为。
+Alpha 12 的 Windows 10 隔离候选已用普通 PowerShell 做实体工作台对照，覆盖关闭帮助后的回切、12 会话轮转、草稿保留及单独的删除资源复验。证据对应报告里的候选程序指纹。真实 Agent、IME 矩阵及长时间资源趋势仍待验证。[重连对照](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.12/docs/testing/results/2026-12-20-reconnect-desktop-ab.md) · [删除资源](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.12/docs/testing/results/2026-12-20-session-deletion-resources.md)。
+
+Alpha 13 沿用 Alpha 7 的固定 v2 终端运行库。终端选区右键 **Add to chat** 将引用加入原 Agent 的原生输入，保留草稿，发送由用户在原终端操作。普通 shell 对多行粘贴可能自行执行，请按目标程序理解其原生行为。
 
 管理模式选中 Session 后按 `d`／Delete，确认后持久删除 Session，并撤销列表、已打开视图和全部 Alt 导航目标；管理 `s` 是独立停止入口，组标题 `d` 仍为删除组。Alpha 9 已撤除误加的侧栏 `+`。管理 `n`／`N` 继续新建，`P` 预置入口选择配置后打开当前工作台 Tab。普通 PowerShell 支持历史行内建议和原生补全，Agent CLI 保持原生输入。
 
 工作台在接收并核验终端画面时筛选可见的结构化提问和审批事件，无需 HTTP 配置。可选 HTTP SSE 默认关闭，需显式配置。成功订阅后或收到已绑定事件时才发起待办校准，订阅失败时只重试订阅。回答和审批仍由用户在原终端提交。[HTTP 配置合同](https://github.com/liuhui-code/agent-session-desk/blob/v0.1.0-alpha.12/docs/ATTENTION_HTTP.md)。
 
-Alpha 12 的 metadata 为 **v12**、UI 偏好 v7，其余格式 v1，继续使用 Alpha 7 同一运行库。推荐完整 ZIP 新目录。旧于 Alpha 7 的版本需要使用完整包升级运行库。Alpha 7 起的受管理安装也须满足完整更新合同、原作用域及相关 UI 正常退出。保留原安装及有效备份，不会自动搬迁 data、活 Run 或 Agent 对话。
+Alpha 13 的 metadata 为 **v12**、UI 偏好 v7，其余格式 v1，继续使用 Alpha 7 同一运行库。推荐完整 ZIP 新目录。旧于 Alpha 7 的版本需要使用完整包升级运行库。Alpha 7 起的受管理安装也须满足完整更新合同、原作用域及相关 UI 正常退出。保留原安装及有效备份，不会自动搬迁 data、活 Run 或 Agent 对话。
 
 旧 Alpha 3 的 `update download/apply` 不支持跨状态格式升级，不能将两个版本的 exe 直接互换或用旧程序回退已经迁移的数据库。首次体验请完整解压到新目录，保留原安装和有效元数据备份；没有自动搬迁旧 data／后台会话。明确迁移旧数据前，须核对原 backend/runtime/namespace/state 作用域，并使用 `metadata backup/check/restore` 的显式流程；不要手改数据库版本、清库或覆盖项目／Agent 历史。
 

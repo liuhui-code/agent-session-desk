@@ -11,8 +11,11 @@ import (
 
 func TestPlatformBuildIdentity(t *testing.T) {
 	want := "0.1.0-alpha.12"
-	if runtime.GOOS == "darwin" {
+	switch runtime.GOOS {
+	case "darwin":
 		want = "0.1.0-alpha.13+macos"
+	case "windows":
+		want = "0.1.0-alpha.13"
 	}
 	if Version != want || !strings.HasPrefix(Build(), want) {
 		t.Fatalf("expected %s for %s, got %q", want, runtime.GOOS, Build())
